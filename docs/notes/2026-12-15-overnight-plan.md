@@ -132,14 +132,18 @@ rules above:
 Proposed, so that tonight's code becomes the product. Will to confirm before anyone builds on it.
 
 ```python
-def technique(image, mask, others=None, spacing=None):
+def technique(image, mask, others=None, spacing=None, ranges=None):
     # image, mask: 2D or 3D arrays. others: list of other masks, or None. spacing: pixel size per axis, or None.
+    # ranges: normal values for this kind of object, for physics techniques, or None.
     return {"value": float,      # the measurement, in its own unit
             "map": array_or_None,  # how suspicious each pixel is, higher = worse
             "reason": str}       # one sentence an expert can check in the image
 ```
 
 It never sees a filename, slot letter, dataset name or the answer.
+
+The complete judgement layer returns what `judge(...)` returns in `2026-12-15-product-system-design.md` (also proposed), so
+the winner can replace the fake judge in the product without rewriting.
 
 ## Tracks
 
@@ -260,10 +264,29 @@ catches, where it fails, three hits, three misses, three false alarms, and a sug
 
 One neural quality judge trained on the track 1 masks. Not to ship. It shows how much we lose by staying simple.
 
-## Order
+## Timetable: use the whole night, 10 hours or more
 
-Tracks 1, 2 and 7 start together: the GPU makes masks while the CPU scores techniques. 5 starts as
-soon as the scorer is frozen and runs all night. 3 and 6 follow 2. 4 starts when track 1 has its first masks. 8 comes last. Have a first result for every track by about 05:00, then improve.
+Hours count from the start. The report is due at 08:30 whatever the start time. If there are fewer than 10 hours, shorten
+hours 3 to 8, never the first hour or the last.
+
+| Hours | Work | Must exist at the end |
+|---|---|---|
+| 0 to 1 | Safety check. Build and freeze the scorer. First lamella training starts on the GPU | The simplest complete judgement layer, scored |
+| 1 to 3 | All existing techniques on all data. Downloads, then training on outside data (track 1) | First masks with real model mistakes, and whether agreement still wins on them |
+| 3 to 6 | New techniques, kinds of mistake, more layers (tracks 2, 3, 5) | All six layers compared at least once |
+| 6 to 8 | Unseen models and datasets, worse images, pillars that disagree, cut-offs, reviewer simulation (tracks 4, 5, 6) | A first answer to all 11 questions |
+| 8 to 10 | Attack the best layer: look for cases that fool it, remove parts, repeat with other random seeds | A final layer that survived the held-back data |
+| Last hour | Labelled 3D volumes once, gallery, report | The report, pushed |
+
+- **Keep the GPU and the CPU both busy,** within what `launch` allows. While training runs, score and analyse.
+- **Do not finish early.** If the timetable is done or the score stops rising, the time goes to being more certain, not to
+  tuning the same number. Reserve list, in order:
+  1. Repeat the main results with new random seeds and new splits. Do the winners stay the same?
+  2. Train more and different models, so that more kinds of real mistake are covered.
+  3. Add another outside dataset, then run the layer on it before changing anything.
+  4. Search for failures: the 50 cases where the score is most wrong, sorted by cause.
+  5. Try untested ideas from `2026-12-15-label-free-evaluation-techniques.md`.
+- **Do not pad either.** A long job has to answer one of the 11 questions. Running the same thing for longer does not count.
 
 ## What tonight cannot settle
 
