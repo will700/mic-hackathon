@@ -312,7 +312,7 @@ Keep this short. Replace stale lines; don't add to them.
     Placenta, Techniques. Text cut to one-liners after Will's feedback. Notes: `docs/notes/2026-12-15-lamella-first-numbers.md`
     (corrected 15 Dec), `2026-12-15-vesicle-first-numbers.md`, `2026-12-15-label-free-evaluation-techniques.md`,
     `2026-12-15-ramp-up-cheat-sheet.md` (decisions to make, open questions).
-  - **Will:** added the Task tab and a Samples tab (the three samples in pictures, animated slices and 3D, first findings) to `shared/explorer/` (15 Dec). Samples is not on https://seg-explorer.vercel.app until the next `./deploy.sh` (Yoel). Waiting on Yoel's text cuts. Lamella texture check done: a candidate's fit to local brightness and contrast, learned inside each image, finds the proofread label in 64.5% of images (chance 25%); FFT filter features did not help (`docs/notes/2026-12-15-lamella-texture-check.md`).
+  - **Will:** added the Task tab and a Samples tab (the three samples in pictures, animated slices and 3D, first findings) to `shared/explorer/` (15 Dec). Samples is not on https://seg-explorer.vercel.app until the next `./deploy.sh` (Yoel). Waiting on Yoel's text cuts. Lamella texture check done: a candidate's fit to local brightness and contrast, learned inside each image, finds the proofread label in 64.5% of images (chance 25%); FFT filter features did not help (`docs/notes/2026-12-15-lamella-texture-check.md`). Disagreement-patch test done (dev only): `docs/notes/2026-12-15-lamella-disagreement-patches.md`.
   - **Fred:** nothing recorded
   - **Giorgia:** nothing recorded
 - **Open questions:**
@@ -328,8 +328,10 @@ Keep this short. Replace stale lines; don't add to them.
     ranking. Find patches where candidates disagree or one is the odd one out, then have a vision model (or a cheap
     image check) judge each patch against the picture. Data so far says odd-one-out is weak for *ranking* (lamella:
     the proofread label is last in agreement in only 23 of 169 images; placenta: most-agreeing is best in 0 of 2)
-    but it cannot see errors all candidates share. Close to items 5 and 6 of the techniques note. A vision model
-    would spend API credit, so not started.
+    but it cannot see errors all candidates share. Close to items 5 and 6 of the techniques note. First test done
+    on dev (`docs/notes/2026-12-15-lamella-disagreement-patches.md`): the lone candidate is the proofread one in 26%
+    of odd-one-out patches, and the cheap brightness judge is a coin flip per patch. A vision-model judge on patches
+    of 20 px or more is untested; it would spend API credit.
   - **All four (from Yoel, 15 Dec):** do the Learn path's decision drill (https://seg-explorer.vercel.app/#/learn/decisions),
     press "Copy my picks" and paste them in Slack #b4, so we can compare and settle the split and the angle.
   - **Organisers (from Yoel, 15 Dec):** was the lamella proofread label made by correcting one model's output (model 1
