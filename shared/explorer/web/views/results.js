@@ -38,6 +38,11 @@ const CSS = `
 .res .legend { display: flex; gap: 16px; font-size: 12px; color: var(--muted); margin-top: 8px; flex-wrap: wrap; }
 .res .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
 
+.res .read { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 20px; margin-top: 12px; font-size: 13px; color: var(--muted); }
+.res .read b { color: var(--ink); margin-right: 4px; }
+.res .what { font-size: 14px; color: var(--muted); max-width: 80ch; margin: -2px 0 12px; }
+.res .what b { color: var(--ink); }
+
 /* dataset sections */
 .res .ds { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 28px; align-items: start; margin-top: 10px; }
 .res .figs { display: grid; gap: 6px; }
@@ -68,7 +73,7 @@ const CSS = `
 @media (max-width: 760px) {
   .res .pipe { grid-template-columns: 1fr; }
   .res .pipe .arrow { transform: rotate(90deg); justify-self: center; line-height: 1; }
-  .res .steps, .res .jobs, .res .ds { grid-template-columns: 1fr; }
+  .res .steps, .res .jobs, .res .ds, .res .read { grid-template-columns: 1fr; }
   .res .board { grid-template-columns: 5.5em repeat(3, minmax(0, 1fr)); gap: 4px; }
   .res .cell { padding: 7px; border-left-width: 4px; }
   .res .cell .v { font-size: 17px; }
@@ -109,9 +114,9 @@ export async function mount(root) {
       h('div', { class: 'box' }, h('b', {}, 'In'), h('p', {}, 'An image or volume, plus one or more candidate masks')),
       h('div', { class: 'arrow' }, '→'),
       h('div', { class: 'pillars' },
-        h('div', { class: 'pillar' }, 'Image fit', h('span', {}, 'does the mask match the picture?')),
-        h('div', { class: 'pillar' }, 'Physics', h('span', {}, 'does it look like the real object?')),
-        h('div', { class: 'pillar' }, 'Disagreement', h('span', {}, 'do the other masks say the same?'))),
+        h('div', { class: 'pillar' }, 'Image fit', h('span', {}, 'does the mask match the picture? e.g. is everything labelled lamella lamella-grey?')),
+        h('div', { class: 'pillar' }, 'Physics', h('span', {}, 'does it look like the real object? e.g. one slab, round shells, even membranes')),
+        h('div', { class: 'pillar' }, 'Disagreement', h('span', {}, 'do the other masks say the same? e.g. overlap with the rest, odd one out'))),
       h('div', { class: 'arrow' }, '→'),
       h('div', { class: 'box' }, h('b', {}, 'Out'), h('p', {}, 'Score and rank per mask, a map of likely errors, and accept / review / reject'))),
     h('p', { class: 'here' }, 'This page answers: which checks belong in each pillar?'),
@@ -143,10 +148,15 @@ export async function mount(root) {
       h('span', {}, h('i', { style: { background: 'var(--good)' } }), 'works'),
       h('span', {}, h('i', { style: { background: '#c9a227' } }), 'weak'),
       h('span', {}, h('i', { style: { background: 'var(--bad)' } }), 'fails'),
-      h('span', {}, '3D numbers: rank correlation with the true score, 1 = perfect')),
+      ),
+    h('div', { class: 'read' },
+      h('div', {}, h('b', {}, '58%'), ' How often the check\'s top pick is the human-corrected mask. Picking at random gets 25%.'),
+      h('div', {}, h('b', {}, '0.89'), ' How well the check puts candidates in their true order of quality. 1 = perfect, 0 = random.'),
+      h('div', {}, h('b', {}, 'AUROC'), ' How well it tells bad masks from good ones. 1 = perfect, 0.5 = coin flip.')),
 
     // ---- lamella
     h('h2', {}, 'Lamella'),
+    h('p', { class: 'what' }, h('b', {}, 'Tested: '), '32 checks on 132 electron-microscope images. Each image has 4 candidates: 3 models and 1 a person corrected. The test: can a check find the corrected one without being told?'),
     h('div', { class: 'ds' },
       h('div', { class: 'figs', style: { gridTemplateColumns: 'repeat(3, 1fr)' } },
         fig('lamella_image', ['Image. ', h('b', {}, 'Outlined:'), ' the disputed strip']),
@@ -163,6 +173,7 @@ export async function mount(root) {
 
     // ---- vesicles
     h('h2', {}, 'Vesicles'),
+    h('p', { class: 'what' }, h('b', {}, 'Tested: '), '30 checks on 3D tomograms with 8 candidates each. First rehearsed on 1,890 masks we damaged on purpose, then checked on the 5 tomograms that have the answer.'),
     h('div', { class: 'ds' },
       h('div', { class: 'figs four', style: { gridTemplateColumns: 'repeat(4, 1fr)' } },
         fig('ves_truth', [h('b', {}, 'Answer'), ' (blue)']),
@@ -179,6 +190,7 @@ export async function mount(root) {
 
     // ---- placenta
     h('h2', {}, 'Placenta'),
+    h('p', { class: 'what' }, h('b', {}, 'Tested: '), 'About 40 checks on 3D X-ray volumes with 10 candidates each. Rehearsed on damaged masks in 18 volumes, then checked on the 2 that have the answer.'),
     h('div', { class: 'ds' },
       h('div', { class: 'figs', style: { gridTemplateColumns: 'repeat(3, 1fr)' } },
         fig('pla_truth', [h('b', {}, 'Answer'), ' (blue)']),

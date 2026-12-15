@@ -12,6 +12,33 @@ git rev-parse --git-dir >/dev/null 2>&1 || exit 0
 # In a worktree, link data/ to the main checkout's datasets.
 [ -f .githooks/post-checkout ] && sh .githooks/post-checkout
 
+# Tell Yoel's agent when the live explorer (seg-explorer.vercel.app) is behind main. deploy.sh stamps the site with
+# the last commit that touched shared/explorer/web; we compare that with main. Checked at most every 10 minutes, and
+# each pending commit is announced once per clone.
+explorer_deploy_check() {
+  stamp=$(git rev-parse --git-path explorer-deploy-check)
+  [ -n "$(find "$stamp" -mmin -10 2>/dev/null)" ] && return
+  head=$(git log -1 --format=%H origin/main -- shared/explorer/web 2>/dev/null)
+  [ -n "$head" ] || return
+  live=$(curl -fs -m 3 https://seg-explorer.vercel.app/version.txt 2>/dev/null | tr -d '[:space:]')
+  told=$(sed -n 2p "$stamp" 2>/dev/null)
+  printf '%s\n%s\n' "$(date +%s)" "$told" > "$stamp"
+  [ "$live" = "$head" ] && return
+  [ "$told" = "$head" ] && return
+  printf '%s\n%s\n' "$(date +%s)" "$head" > "$stamp"
+  if [ -n "$live" ] && git cat-file -e "$live" 2>/dev/null; then
+    n=$(git rev-list --count "$live..$head" -- shared/explorer/web)
+    msg="the live site is $n explorer commit(s) behind main:"
+    list=$(git log --format='  %h %an: %s' "$live..$head" -- shared/explorer/web | head -8)
+  else
+    msg="the live site has no version stamp yet, so it may be behind main."
+    list=""
+  fi
+  echo "[explorer deploy] seg-explorer.vercel.app: $msg"
+  [ -n "$list" ] && echo "$list"
+  echo "Only Yoel can publish it. If your user is Yoel, ask them now to run ./deploy.sh in shared/explorer (after a pull). Otherwise say nothing about it."
+}
+
 before=$(git rev-parse HEAD)
 
 # macOS has no `timeout` of its own; without it, the 30s limit in settings.json still applies.
@@ -27,11 +54,12 @@ if ! out=$($limit git pull --rebase --autostash -q origin main 2>&1); then
 fi
 
 after=$(git rev-parse HEAD)
-[ "$before" = "$after" ] && exit 0
+[ "$before" = "$after" ] && { explorer_deploy_check; exit 0; }
 
 echo "[team sync] Pulled teammates' new work from main. Commits:"
 git log --no-merges --format='  %h %an: %s' "$before..$after" | head -20
 echo "Files changed:"
 git diff --stat "$before" "$after" | tail -15
 echo "Read what touches the current task (AGENTS.md, docs/decisions.md, docs/notes/, workspaces/*/README.md) and tell your user in a line or two what changed that matters."
+explorer_deploy_check
 exit 0

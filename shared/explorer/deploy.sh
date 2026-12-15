@@ -18,5 +18,6 @@ else
   SITE=$DATA/_site/seg-explorer                 # holds the link to the Vercel project
   mkdir -p "$SITE" && find "$SITE" -mindepth 1 -maxdepth 1 ! -name .vercel -exec rm -rf {} +
   cp -R web/. "$SITE/"
+  git log -1 --format=%H -- web > "$SITE/version.txt"   # read by .claude/hooks/sync.sh to tell Yoel when the site is behind
   vercel deploy "$SITE" --prod --yes
 fi

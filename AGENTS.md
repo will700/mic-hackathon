@@ -321,9 +321,11 @@ Keep this short. Replace stale lines; don't add to them.
   - **Will (from Yoel, 15 Dec), before the overnight run:** OK to run the revised plan,
     `docs/notes/2026-12-15-overnight-plan.md`? It takes the proofread label out of the lamella candidates, puts most of
     the night into judging one 3D mask, and limits new 3D techniques to three per dataset.
-  - **Will, Fred, Giorgia (from Yoel, 15 Dec):** the live site does not update by itself. Vercel cannot be linked to
-    the repo because the repo is on Will's personal GitHub account and the site is on Yoel's Vercel. After you push
-    a change to `shared/explorer/`, ask Yoel to run `./deploy.sh`.
+  - **Explorer deploys (Will, 15 Dec):** the live site still needs Yoel to run `./deploy.sh`, but nobody has to ask
+    any more. `deploy.sh` stamps the site with the commit it published (`version.txt`), and the Claude sync hook tells
+    Yoel's agent, once per new commit, when `shared/explorer/web` on `main` is ahead of the live site. Other agents
+    ignore that message. In Gemini or Codex, Yoel: compare `curl https://seg-explorer.vercel.app/version.txt` with
+    `git log -1 --format=%H -- shared/explorer/web`.
   - **All four:** what goes inside each pillar? The best signal differs by dataset (lamella: image fit; 3D: agreement),
     and the best lamella signal does not work on a single mask yet. Evidence and a suggestion:
     `docs/notes/2026-12-15-team-call-outcomes.md`.
