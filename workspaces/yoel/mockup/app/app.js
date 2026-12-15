@@ -262,7 +262,8 @@ function caseView(c, checking) {
   const places = () => (st.step === 'check' ? flags().map((f, i) => ({ m: st.mask, i, f })).filter(({ i }) => got(i) || i === st.flag || unseen(st.mask).includes(i))
     : [...told(c), ...(asked() ? [] : c.masks[sel()].flags.map((f, i) => ({ m: sel(), i, f })).filter((x) => !answers()[`${x.m}:${x.i}`]))]);
   // Places on this slice. The one being asked about stays visible on every slice, dashed, so the eye keeps its spot.
-  const here = () => places().filter(({ f, i }) => f.z === st.z || (st.step === 'check' && i === st.flag));
+  // The other places wait in the panel, so only one thing on the image asks for attention.
+  const here = () => places().filter(({ f, i }) => (st.step === 'check' ? i === st.flag : f.z === st.z));
   const verdict = ({ m, i, f }) => { const v = answers()[`${m}:${i}`]; if (!v) return ''; const a = agrees(f, v, sel()); return a == null ? 'unsure' : a ? 'right' : 'wrong'; };
   const VERDICT = { right: 'the mask is right', wrong: 'the mask is wrong', unsure: 'not sure' }, SIGN = { right: 'accept', wrong: 'x' };
   const mark = (x) => { const v = verdict(x); return SIGN[v] ? icon(SIGN[v], 14) : v ? '?' : places().findIndex((y) => y.m === x.m && y.i === x.i) + 1; };
@@ -300,7 +301,10 @@ function caseView(c, checking) {
       }
       const t = new OffscreenCanvas(W, H); t.getContext('2d').putImageData(px, 0, 0); g.drawImage(t, 0, 0);
     }
-    const lines = here().map(({ f, i }) => `<path class="halo" d="${f.path}"/><path class="outline ${st.step === 'check' && i !== st.flag ? 'dim' : ''} ${f.z === st.z ? '' : 'away'}" d="${f.path}"/>`).join('');
+    const lit = st.step === 'check' && flags()[st.flag];
+    const lines = (lit && view !== 'none' ? `<path class="dark" fill-rule="evenodd" d="M0 0H${W}V${H}H0Z${lit.path}"/>` : '')
+      + here().map(({ f }) => `<path class="halo" d="${f.path}"/><path class="outline ${lit ? 'lit' : ''} ${lit && st.arrived ? 'arrive' : ''} ${f.z === st.z ? '' : 'away'}" d="${f.path}"/>`).join('');
+    st.arrived = false;
     $('.zoom svg').innerHTML = lines;
     $('.map canvas').getContext('2d').drawImage($('.zoom canvas'), 0, 0); $('.map svg').innerHTML = `${lines}<rect/>`;
     document.querySelectorAll('[data-look]').forEach((b) => b.setAttribute('aria-checked', b.dataset.look === view));
@@ -315,7 +319,7 @@ function caseView(c, checking) {
   }
   function pick(i) {
     const f = flags()[i];
-    st.step = 'check'; st.flag = i; st.z = f.z; st.pick = null; st.view = null; glide();
+    st.step = 'check'; st.arrived = true; st.flag = i; st.z = f.z; st.pick = null; st.view = null; glide();
     const w = (f.box[2] - f.box[0]) / W, h = (f.box[3] - f.box[1]) / H;
     st.k = Math.min(2.5, Math.max(1, .3 / Math.max(w, h))); st.x = (f.box[0] + f.box[2]) / 2 / W - .5 / st.k; st.y = (f.box[1] + f.box[3]) / 2 / H - .5 / st.k;
     panel(); draw();

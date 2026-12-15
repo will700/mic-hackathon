@@ -71,7 +71,13 @@ kbd { font: var(--regular) var(--t-12)/1 var(--font); color: var(--subtle); bord
 .thumb > .icon { position: absolute; inset: 0; margin: auto; color: var(--stage-subtle); }
 .thumb img, .thumb svg:not(.icon) { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .halo { fill: none; stroke: var(--mark-edge); stroke-width: calc(5px / var(--k, 1)); vector-effect: non-scaling-stroke; }
-.outline.dim { opacity: .55; }
+/* Spotlight: while a question is open, everything outside the outline goes darker.
+   Not in "Image only", because an expert compares greys there. */
+.dark { fill: rgb(0 0 0 / .45); }
+.outline.lit { stroke-width: calc(3.5px / var(--k, 1)); }
+.outline.arrive { animation: arrive .7s cubic-bezier(.2, 0, 0, 1); }
+@keyframes arrive { from { stroke-width: calc(16px / var(--k, 1)); stroke-opacity: .2; } }
+@media (prefers-reduced-motion: reduce) { .outline.arrive { animation: none; } }
 .outline.away { stroke-dasharray: 4 4; opacity: .8; }
 .outline { fill: none; stroke: var(--mark); vector-effect: non-scaling-stroke; stroke-width: calc(2px / var(--k, 1)); }
 

@@ -207,3 +207,5 @@ details[open] > summary .icon { transform: rotate(180deg); }
   .row .thumb { grid-row: span 2; }
   .cell small { display: block; font-size: var(--t-12); font-weight: var(--regular); color: var(--subtle); }
 }
+.map .halo { display: none; }
+.map .outline { stroke-width: 2.5px; stroke-dasharray: none; animation: none; }
