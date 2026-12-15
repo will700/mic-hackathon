@@ -30,7 +30,10 @@
   <section><h2>Colour</h2>
     <div class="swatches" id="greys"></div>
     <h3>A place to check</h3>
-    <p>A white line with a dark edge. It shows on any grey and on every mask colour, and it adds no colour of its own. So every colour on the image is a material.</p>
+    <p>A white line with a dark edge. It shows on any grey and on every mask colour, and it adds no colour of its own. So every colour on the mask is a material.</p>
+    <h3>Likely wrong</h3>
+    <p>Red, and only in the error map. That view hides the material colours, so red cannot be taken for a crack.</p>
+    <div class="swatches" id="wrong"></div>
     <h3>Mask classes</h3>
     <p>These stay on the image and in its key. They match the organisers' viewer, so red, green and yellow already have a meaning. That is why Accepted and Sent back are not green and red.</p>
     <div class="swatches" id="classes"></div></section>
@@ -84,6 +87,7 @@
   const css = getComputedStyle(document.documentElement), put = (id, html) => (document.getElementById(id).innerHTML = html);
   const sw = (id, list) => put(id, list.map(([v, use]) => `<div><i style="--c:var(--${v})"></i><span class="strong">${use}</span><span class="subtle">${v} ${css.getPropertyValue('--' + v)}</span></div>`).join(''));
   sw('greys', [['ink', 'Headings, main button'], ['text', 'Body text'], ['subtle', 'Labels'], ['line', 'Borders'], ['fill', 'Selected, hover'], ['page', 'Page'], ['paper', 'Panels'], ['stage', 'Behind images']]);
+  sw('wrong', [['error', 'Likely wrong']]);
   sw('classes', [['class-1', 'Platinum'], ['class-2', 'Lamella'], ['class-3', 'Crack'], ['class-4', 'Vacuum'], ['class-single', 'Vesicle or tissue']]);
   put('type', [[24, 'Page title', 500], [16, 'Section title', 500], [14, 'Body text', 400], [13, 'Reasons, buttons', 400], [12, 'Chips, pins, captions', 400]].map(([s, t, w]) => `<span class="subtle num small">${s}</span><span style="font-size:${s}px;font-weight:${w}">${t}</span>`).join(''));
   put('icons', Object.keys(ICONS).map((n) => `<span>${ic(n, 18)}${n}</span>`).join(''));

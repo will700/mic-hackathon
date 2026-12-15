@@ -20,6 +20,9 @@
   --mark: #ffffff;
   --mark-edge: rgb(0 0 0 / .7);
 
+  /* Red means "likely wrong". Only in the error map, which shows no material colours, so it cannot be taken for a crack. */
+  --error: #e82127;
+
   /* Mask classes. They appear only on the image and in its key. Same hues as the organisers' viewer. */
   --class-1: #f5a623;      /* platinum */
   --class-2: #2e9e4f;      /* lamella */

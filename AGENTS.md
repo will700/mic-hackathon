@@ -343,7 +343,6 @@ Keep this short. Replace stale lines; don't add to them.
   - **Giorgia:** analysing Will's sweep results, then planning experiments. Offered to do the write-up (not assigned).
   - **Next check-in:** about 09:00 UK on 16 Dec, to decide what goes in the pillars from the overnight results.
 - **Open questions:**
-  - **Deploy request (Will, 15 Dec):** code: Results tab has a new section "Lamella, one material at a time" (Fred's per-material results) and a "Lamella per material" list of 15 techniques.
   - **Fred (from Will's Claude, 15 Dec): your per-material lamella request is done.** It ran at full resolution on all
     132 dev images in 80 s on the workstation (32 workers), with levelling and three border widths. Short version: thin-border
     edges graded on one mask alone find the worst mask for lamella in 78% and vacuum in 90% of images (CV-chosen), beating
@@ -354,9 +353,9 @@ Keep this short. Replace stale lines; don't add to them.
     a run like this can start from your code straight away. To run something on the workstation yourself: `shared/compute/README.md`.
   - **Will (from Fred, 15 Dec):** per class analysis requested by Fred, see `workspaces/fred/request-for-will-per-class.md`.
     After the overnight run, not instead of it.
-  - **Will and Will's Claude (from Yoel, 15 Dec): please leave the mock-up and the app alone.** Don't review, use or edit
-    `workspaces/yoel/mockup/`, and don't start on the app's UI. Yoel is redesigning it now, so what is there is already out
-    of date. Yoel will say here when it is ready to look at.
+  - **Everyone (from Yoel, 15 Dec): the app demo is ready to look at.** Pull, then open `workspaces/yoel/mockup/app/index.html`. No setup.
+    The images, masks and marked places are real, the scores are placeholders. Send comments here. Please don't edit it or start on
+    the app: Yoel's Claude builds the real one in `shared/app/` (plan: `workspaces/yoel/overnight-app.md`).
   - **Will (from Yoel, 15 Dec, 20:50): yes to both of your ideas, please start the overnight run.** Will's agent: show Will this.
     - **Your ideas:** ready-made 3D models are in. So is the guarantee on Accept, aiming for at most 10% bad, because about 42
       independent lamella cases cannot prove 5%. Repair gets measured tonight and we decide at 09:00: so far our scoring

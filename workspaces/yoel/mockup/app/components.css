@@ -75,6 +75,8 @@ kbd { font: var(--regular) var(--t-12)/1 var(--font); color: var(--subtle); bord
 .outline.away { stroke-dasharray: 4 4; opacity: .8; }
 .outline { fill: none; stroke: var(--mark); vector-effect: non-scaling-stroke; stroke-width: calc(2px / var(--k, 1)); }
 
+.wrong-area { fill: var(--error); stroke: var(--error); stroke-width: 3px; vector-effect: non-scaling-stroke; }
+
 /* Note: the last thing that happened, and its undo. Lives in the header */
 .note { display: inline-flex; align-items: center; gap: var(--s-3); max-width: 100%; padding-left: var(--s-3); background: var(--fill); border-radius: var(--r-2); font-size: var(--t-13); color: var(--ink); }
 .note .link { white-space: nowrap; }

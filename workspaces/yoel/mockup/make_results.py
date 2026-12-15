@@ -27,7 +27,7 @@ CLASSES = {"lamella": ["Background", "Platinum", "Lamella", "Crack", "Vacuum"], 
 CUTS = {"lenient": (0.84, 0.79), "balanced": (0.90, 0.78), "cautious": (0.96, 0.75)}
 
 # Picked to fill all three routes, so the counts say nothing about how good real masks are.
-LAMELLA = ["img_0034", "img_0039", "img_0090", "img_0114", "img_0121", "img_0146", "img_0023", "img_0101", "img_0155",
+LAMELLA = ["img_0146", "img_0034", "img_0039", "img_0090", "img_0114", "img_0121", "img_0023", "img_0101", "img_0155",
            "img_0025", "img_0048", "img_0071", "img_0078", "img_0091", "img_0094", "img_0112", "img_0116", "img_0131", "img_0147"]
 
 

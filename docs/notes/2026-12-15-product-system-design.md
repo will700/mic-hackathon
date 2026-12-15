@@ -47,7 +47,7 @@ The brief asks for four things. Someone who judges us must find each one without
 |---|---|---|---|
 | Quality score per mask | Best score | Score of every mask, with the limits of the current mode on one line and three reasons | `scores.csv` |
 | Ranking per image or volume | Ranking of masks | Masks, best first | `scores.csv` |
-| Error map | Outlined on the picture | Its own view: areas the tool trusts go dark | One map per mask |
+| Error map | Red on the picture | Its own view: red is likely wrong | One map per mask |
 | Review queue | The three routes. Most to check first | Accept, retake the image or redo the masks | `decisions.csv` |
 
 **So a case opens on its result, and checking is something you do from there.** Checking then changes the result: the person's answers
@@ -201,8 +201,11 @@ call. We never control a microscope. The lab's own software does that, and we te
 **Safe by default:** it only listens on the machine itself. To open it to a network, the lab must set a password for `POST /cases`, and
 should put the page behind its own sign-in, because anyone who can open the page can decide.
 
-**Starting up in a lab:** run it without `--notify` first. People compare its decisions with their own. When they trust it, they add the
-address, and the loop closes.
+**It must be trustworthy on day one** (Yoel, 15 Dec). We do not ask a lab to test it for weeks first. So we ship the evidence: how often an
+Accept is wrong, measured on images the tool never saw, for each kind of object. Where we cannot show that yet, the tool asks a person.
+
+**The formats are the product's contract.** We document the folder, the web call and the message we send, each with an example, so a lab
+can write its own receiver and use our results inside its own app without ever opening our page.
 
 **For the video:** a short script plays the lab. It sends a case, listens, and on "segment again" sends another model's mask. Then the
 loop closes on screen with real images and no microscope. The script must be labelled as a simulation.
