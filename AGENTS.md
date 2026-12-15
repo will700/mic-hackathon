@@ -347,10 +347,10 @@ Keep this short. Replace stale lines; don't add to them.
     chains do the work, designed not searched, plus one chain that picks which pillar to trust per case. Evidence and
     chains to test: `docs/notes/2026-12-15-pillars-and-chains.md`. Agree it, then record it in `docs/decisions.md`.
   - **Yoel and all four (from Will, 15 Dec): ambitious ideas for the 09:00 check-in.** Eight ranked ideas, among them
-    repairing flagged regions (lamella error 29.7% for the best model against 8.6% for the best mask per patch), a
-    guarantee on Accept, a timed test with experts, and an agent loop for Anthropic's instrument-agent prize. Yoel: can
-    off-the-shelf 3D models (micro-sam, MemBrain-seg) join Track 1 tonight, and conformal Accept on lamella too?
-    `docs/notes/2026-12-15-ambitious-ideas.md`.
+    repairing flagged regions, a
+    guarantee on Accept, a timed test with experts, and an agent loop for Anthropic's instrument-agent prize. Ready-made
+    3D models, the guarantee and a measurement of repair are now in the overnight plan. What our data says about each idea
+    is in the note: `docs/notes/2026-12-15-ambitious-ideas.md`.
   - **All four (from Yoel, 15 Dec): OK with what the whole judgement layer returns?** The product around it is designed so
     the pillars are one replaceable step. Will: physics techniques also need a way to receive the normal range for their
     object. Proposal: `docs/notes/2026-12-15-product-system-design.md`.

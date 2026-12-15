@@ -164,6 +164,9 @@ the winner can replace the fake judge in the product without rewriting.
      answer. It also shows whether the vote misled us.
 2. **Lamella:** about 8 models of different quality, trained on four dev folds, predicting the fifth. 2D models are quick, so
    this must not hold up the 3D training.
+   - **Then add ready-made models (Will's idea),** such as MemBrain-seg for vesicle membranes and micro-sam or SAM2. They were not
+     trained by us, so they make mistakes of a different kind. Use them as they are, check the licence, and drop any that needs
+     more than an hour to get running. A model that marks every membrane is useful too: it is a real way to be wrong.
 3. **Outside 3D data, to test whether it carries over:** after the first two, smallest download first. Train on some volumes
    and predict others, the same way. Organisers welcome extra datasets (event note).
 
@@ -264,6 +267,9 @@ Build complete layers and compare them on the same cases. Start with the first t
   The proposal with its evidence and chains to test: `2026-12-15-pillars-and-chains.md`.
 - **Drop one pillar at a time,** with one mask and with several. Fred has the smallest set for finding the corrected mask
   (`workspaces/fred/smallest-set/`). Spotting bad masks continues in `workspaces/yoel/pillar-combos/`.
+- **A promise on Accept (Will's idea, conformal risk control):** choose the cut-off so that "of accepted cases, at most X% are bad,
+  with 90% confidence". Say first what counts as bad. Count sequences or volumes, not images or masks. Lamella dev has about 42
+  independent cases, so 5% cannot be shown; aim for 10% and report the X that the data supports. Try it on the vesicle volumes too.
 - **Is the number honest?** When we say 0.9, is it 0.9? Check on cases left out, and show how sure the layer is.
 
 ### Track 6. Error maps and the review queue (CPU)
@@ -271,6 +277,10 @@ Build complete layers and compare them on the same cases. Start with the first t
 Combine the maps, flag regions, replace the flagged regions with the true answer, and measure how much the mask improves
 at 5, 10 and 20% of the area reviewed. Compare with reviewing at random near borders. Include breaks between slices,
 which the team asked for on the call.
+
+**One measurement for the 09:00 decision on repair (Will's idea):** in each flagged region, take the version our score likes
+best, and compare the result with the best single mask and with a plain vote. Leave the human-corrected lamella mask out. So far
+our judge loses to the vote. Measure it, do not build a repair feature.
 
 ### Track 7. The physics sheet (reading, no compute)
 

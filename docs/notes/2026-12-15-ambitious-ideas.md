@@ -22,6 +22,19 @@ copies, that the lamella masks are 99% identical, and that the best signal diffe
 | 7 | **Image fit from physics.** Predict what the image should look like from the mask (for example the dark double line of a lipid bilayer, about 4 to 5 nm across) and measure the difference; give physics checks in nanometres using the pixel size | The "physics is the gold standard" message from the opening talk | Full simulation is costly; checks in real units are cheap | Medium |
 | 8 | **Run it on data nobody gave us,** for example a cryo-ET set with several annotations per tomogram from the CZ cryoET Data Portal | Generality on unseen data: one short slide, big credibility | Half a day including download | Never Zenodo record 21804785 (organisers' ban) |
 
+## Checked against our data (15 Dec, Yoel with Claude)
+
+- **#2, repair: we cannot do it yet.** The 8.6% is a *perfect* pick per patch, made with the answer in hand. Our own judge
+  picking per patch is at 40.9%, worse than the plain vote at 17.5% (same note). And the vote is flattered, because the
+  corrected mask is one of the four voters. The overnight run measures whether a better judge beats the vote; decide after that.
+- **#3, guarantee: 5% bad at 90% confidence is out of reach on lamella.** Images from one milling sequence are nearly the same,
+  so dev holds about 42 independent cases. Even if all 42 were accepted and none was bad, we could promise 5.3%. With 22
+  accepted and none bad it is 9.9%. With the 15 sequences of the holdout it is 14%. So aim for "at most 10%" and report what the
+  data supports. It also holds only for images like ours.
+- **#1, #3 and a measurement for #2 are in tonight's plan.** #8 is there as outside data.
+- **#7:** checks in nanometres work on lamella. The vesicle and placenta files carry no voxel size.
+- **#4, #5 and #6** are for the 09:00 check-in.
+
 ## Suggested order (Will's Claude, not agreed)
 
 - **Tonight:** off-the-shelf 3D models into Track 1 (#1), and conformal Accept on lamella (#3). Both are cheap, low risk, and fix
