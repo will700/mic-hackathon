@@ -263,10 +263,12 @@ Keep this short. Replace stale lines; don't add to them.
     `workspaces/yoel/README.md`. Vesicles (3D) is being built, Placenta follows, then it goes on a public link.
     Done: lamella first numbers (`docs/notes/2026-12-15-lamella-first-numbers.md`) and the survey of 40 ways to
     judge quality with no ground truth (`docs/notes/2026-12-15-label-free-evaluation-techniques.md`).
-  - **Will:** all three datasets downloaded, checksums verified and unzipped in `data/` (13:15), including `fibsem/key.csv`. Next: a first look at the vesicle and placenta file formats.
+  - **Will:** datasets are in `data/` (done). Made a "Task" tab for the explorer: the challenge in pictures (`workspaces/will/task-tab/`, see `workspaces/will/README.md`).
   - **Fred:** nothing recorded
   - **Giorgia:** nothing recorded
 - **Open questions:**
+  - **Yoel:** add Will's Task tab to the explorer? Copy `workspaces/will/task-tab/task.js` to `web/views/task.js`
+    and add `task: 'Task'` to `VIEWS` in `app.js`. It needs `uv run workspaces/will/task-tab/prep_task.py` once.
   - **All four:** how to split the work, and which dataset to start on.
   - **All four:** what is our angle on 1.8? Will's proposal (15 Dec, not agreed yet): a few readable, physics-based
     checks per dataset (lamella is one slab, vesicles are spheres of known size, the villous tree is connected) plus
