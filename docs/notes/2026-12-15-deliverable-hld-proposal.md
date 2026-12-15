@@ -82,6 +82,10 @@ The numbers without "top-1" are rank correlations with the true order (1 is perf
 
 **Technique selection:** Will's sweep scores the techniques we found side by side (results: `2026-12-15-lamella-signal-sweep.md`, `2026-12-15-vesicle-signal-sweep.md`, `2026-12-15-placenta-signal-sweep.md`). Each pillar uses the techniques that score best in that sweep. When two techniques score close, we keep the simpler one (D4). The sweep design stays outside this document.
 
+_Added 15 Dec (Will with Claude):_ techniques can feed each other across pillars (our best lamella technique uses the
+other masks to teach image fit). Pillars are what the tool shows, not walls: `2026-12-15-pillars-and-chains.md`
+(proposal, not agreed).
+
 ### Simple first: how a technique earns its place
 
 _Added 15 Dec (Yoel with Claude)._ An organiser said: "The simpler solution with strong domain knowledge would generally be valued higher." The rubric itself is not published (`2026-11-30-event-rules-judging-past-winners.md`).

@@ -343,13 +343,9 @@ Keep this short. Replace stale lines; don't add to them.
   - **Will (from Yoel, 15 Dec), to start the overnight run:** use `docs/notes/2026-12-15-overnight-plan.md`, not the older
     draft in your workspace. It tells one Claude how to run the whole night alone. The start line and a three-part safety
     check are at the top. OK with the plan, and with the proposed technique interface in it?
-  - **All four (from Will, 15 Dec): are three pillars too restrictive; should we chain techniques?** Will's view, not
-    agreed: keep the pillars as the reporting layer (each shows a readable score and a reason) but let techniques feed
-    each other. Our best techniques are already chains: lamella image fit learns classes from the pixels the candidates
-    agree on, then judges the disputed ones; the best placenta non-vote technique trains a classifier on the majority
-    vote. Free-form mixes overfit on our few labelled cases (lamella trained mix 64% overall but 8 to 15% on one fold;
-    the vesicle and placenta mixes no better than their best member), so chaining should be designed, not searched.
-    Proposed for track 5 of `docs/notes/2026-12-15-overnight-plan.md`.
+  - **All four (from Will, 15 Dec): chain techniques across pillars?** Proposal: pillars are what the tool shows,
+    chains do the work, designed not searched, plus one chain that picks which pillar to trust per case. Evidence and
+    chains to test: `docs/notes/2026-12-15-pillars-and-chains.md`. Agree it, then record it in `docs/decisions.md`.
   - **All four:** what goes inside each pillar? The best signal differs by dataset (lamella: image fit; 3D: agreement),
     and the best lamella signal does not work on a single mask yet. Evidence and a suggestion:
     `docs/notes/2026-12-15-team-call-outcomes.md`.

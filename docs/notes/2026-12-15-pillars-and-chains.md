@@ -1,0 +1,55 @@
+# Pillars report, chains do the work: how techniques combine
+
+_2026-12-15, Will with Claude. Source: Will's question on 15 Dec ("are three pillars too restrictive, should we chain
+features?"), checked against the sweep results. Status: proposal, not agreed. Track 5 of
+`2026-12-15-overnight-plan.md` tests it._
+
+Keep the three pillars (image fit, physics, disagreement) as what the tool *shows*, but let techniques feed each other
+across pillars. Design each chain for a reason; don't let a model search free-form mixes.
+
+## Why the pillars should not be walls
+
+Our best techniques already cross pillars:
+
+| Technique | Chain | Result |
+|---|---|---|
+| Lamella image fit | disagreement (the pixels all candidates agree on) teaches image fit what each class looks like, then image fit judges the disputed pixels | 58% top-1 (chance 25%) |
+| Lamella image fit + short boundary | the above, plus a physics penalty on boundary length | 61% |
+| Placenta voxel classifier / per-volume CNN | the majority vote trains an image model, which then judges each mask | 0.76 / 0.84 mean rank correlation on the 2 labelled volumes, best that is not a vote |
+
+Source numbers: `2026-12-15-lamella-signal-sweep.md`, `2026-12-15-placenta-signal-sweep.md`.
+
+## Why the chains should be designed, not searched
+
+Free mixes of many techniques overfit on the few labelled cases we have:
+
+- Lamella: logistic regression on all 32 signals reaches 64% overall but 8 to 15% on one of the 5 folds; a no-training
+  sum of two signals holds 54% there (lamella sweep note).
+- Vesicles: the mix of all signals (0.88) is no better than agreement alone (0.89) (vesicle sweep note).
+- Placenta: the mix chosen on fake damage (0.63) is worse than its best member (0.98 for the loose vote) (placenta sweep note).
+- Spotting bad lamella masks: adding image fit to agreement and physics gains nothing (`workspaces/yoel/pillar-combos/`).
+
+## The proposal
+
+1. **A chain is a technique.** It has a plain reason an expert can check, for example "learn what tissue looks like
+   where the masks agree, then judge where they disagree". It is tested against its best single member and kept only
+   if it beats it by more than the noise ("Simple first" in `2026-12-15-deliverable-hld-proposal.md`).
+2. **It reports under the pillar whose question it answers.** The output stays three readable scores, each with a
+   reason and an error map. The lamella image fit above is an image-fit technique, even though it uses the other masks.
+3. **One chain decides which pillar to trust.** It looks at how many masks there are and whether they share mistakes.
+   Several masks with scattered mistakes (our 3D candidates): disagreement leads. Shared mistakes (lamella models) or
+   only one mask: image fit and physics lead. This is the split we measured between lamella and 3D, and it is why
+   `2026-12-15-3d-agreement-as-stand-in.md` matters.
+4. **The final combiner stays small** and is chosen by leave-one-dataset-out (track 5).
+
+## Chains worth testing tonight
+
+- Disagreement finds where to look; image fit judges each disputed patch (already in track 2 as W8).
+- Image fit learned from agreed pixels, for one mask: learn from the mask's own interior, judge its border.
+- A vesicle the mask leaves out, confirmed by the dark-sheet membrane detector (physics + image fit).
+- The trust switch in point 3, measured as "does choosing the pillar per case beat any fixed pillar?".
+
+## Open
+
+- **All four:** agree this as the design? If so, record it in `docs/decisions.md`.
+- **Fred:** the literature review is the place to find chains other fields already use.

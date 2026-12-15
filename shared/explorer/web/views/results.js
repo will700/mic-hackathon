@@ -84,6 +84,21 @@ const CSS = `
 .res .val { text-align: right; font-variant-numeric: tabular-nums; }
 .res .metric { font-size: 12px; color: var(--muted); margin: 0 0 6px; }
 
+/* chains */
+.res .chains { display: grid; gap: 8px; margin-top: 12px; max-width: 900px; }
+.res .chain { display: grid; grid-template-columns: auto auto auto auto minmax(0, 1fr) auto; gap: 8px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; }
+.res .pl { font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 99px; border: 1.5px solid var(--ink); white-space: nowrap; }
+.res .pl.plus { border-style: dashed; }
+.res .verb { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.res .chain .why { font-size: 13px; color: var(--muted); }
+.res .chain .res-n { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.res .chain .res-n small { display: block; font-size: 11px; font-weight: 400; color: var(--muted); }
+.res .switch { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-top: 12px; max-width: 900px; }
+.res .switch > div { border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; background: var(--surface); }
+.res .switch .if { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+.res .switch .then { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; }
+.res .warn { margin-top: 12px; font-size: 14px; max-width: 80ch; padding: 10px 12px; border-left: 3px solid var(--bad); background: var(--surface); }
+
 /* takeaways */
 .res .jobs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
 .res .job { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; }
@@ -131,6 +146,11 @@ const CSS = `
 }
 
 @media (max-width: 760px) {
+  .res .chain { grid-template-columns: auto auto auto; justify-content: start; }
+  .res .chain > span:nth-child(4) { display: none; }
+  .res .chain .why { grid-column: 1 / -1; }
+  .res .chain .res-n { grid-column: 1 / -1; text-align: left; }
+  .res .switch { grid-template-columns: 1fr; }
   .res .anat { grid-template-columns: minmax(0, 1fr); justify-items: start; }
   .res .anat > * { max-width: 100%; }
   .res .ex .cw { display: none; }
@@ -365,6 +385,25 @@ export async function mount(root) {
       h('div', { class: 'job' }, h('b', {}, 'Physics flags a lone mask'), h('p', {}, 'For when the user has only one mask. Shown on lamella; nothing strong on 3D yet.')),
       h('div', { class: 'job' }, h('b', {}, 'Image fit catches shared mistakes'), h('p', {}, 'The only technique that sees errors all models make. Finds the corrected lamella mask.'))),
     h('p', { style: { marginTop: '14px' } }, h('b', {}, 'Lesson: '), 'tests on fake damage picked the wrong winner twice. Only the real answers count.'),
+
+    h('h2', {}, 'Pillars show, chains do the work'),
+    h('p', { class: 'what' }, 'Proposal, not agreed yet. The three pillars are what the tool shows a person. They are not walls: our best techniques already pass information from one pillar to another.'),
+    h('div', { class: 'chains' },
+      [
+        ['Disagreement', 'teaches', 'Image fit', 'Where all masks agree shows what each class looks like; then judge the disputed pixels against the picture.', '58%', 'lamella'],
+        ['Image fit', 'plus', 'Physics', 'Add a penalty for wiggly borders.', '61%', 'lamella'],
+        ['Disagreement', 'trains', 'Image fit', 'The majority vote trains a small image model, which then judges each mask.', '0.84', 'placenta'],
+      ].map(([a, v, b, why, n, ds]) => h('div', { class: 'chain' },
+        h('span', { class: 'pl' }, a), h('span', { class: 'verb' }, `${v} →`), h('span', { class: 'pl' }, b), h('span'),
+        h('span', { class: 'why' }, why),
+        h('span', { class: 'res-n' }, n, h('small', {}, ds))))),
+    h('p', { style: { marginTop: '18px' } }, h('b', {}, 'One chain picks which pillar to trust, case by case:')),
+    h('div', { class: 'switch' },
+      h('div', {}, h('div', { class: 'if' }, 'Several masks, each wrong in its own way (our 3D data)'),
+        h('div', { class: 'then' }, 'lead with', h('span', { class: 'pl' }, 'Disagreement'))),
+      h('div', {}, h('div', { class: 'if' }, 'Masks that share mistakes (lamella models), or only one mask'),
+        h('div', { class: 'then' }, 'lead with', h('span', { class: 'pl' }, 'Image fit'), '+', h('span', { class: 'pl' }, 'Physics')))),
+    h('p', { class: 'warn' }, h('b', {}, 'Design chains, do not search for them. '), 'A model that mixes all 32 lamella techniques scores 64% overall but 8 to 15% on one unseen group of images. The 3D mixes are no better than their best member. With 7 labelled volumes, a free search memorises them.'),
 
     h('h2', { id: 'res-all' }, `Every technique we tested (${tests.length})`),
     h('p', { class: 'what' }, 'Tap any technique for what it does, how it is computed and its full results. Dot: green works, amber weak, red fails.'),

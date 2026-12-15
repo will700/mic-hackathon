@@ -175,6 +175,7 @@ A technique that wins on one dataset and fails here is marked as belonging to th
 - **Chaining (Will's idea, not agreed):** let one technique feed another where there is a reason, such as agreement between
   masks showing image fit what each class looks like. Design a few chains and test them against their best single member.
   Do not search free-form mixes: they overfit on our few labelled cases. Each pillar still reports its own score.
+  The proposal with its evidence and chains to test: `2026-12-15-pillars-and-chains.md`.
 - **Drop one pillar at a time,** with one mask and with several. Fred has the smallest set for finding the corrected mask
   (`workspaces/fred/smallest-set/`). Spotting bad masks continues in `workspaces/yoel/pillar-combos/`.
 - **Is the number honest?** When we say 0.9, is it 0.9? Check on images left out, and find the point below which the tool
