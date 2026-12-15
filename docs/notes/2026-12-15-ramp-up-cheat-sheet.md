@@ -1,10 +1,10 @@
-# Ramp-up cheat sheet: glossary, the decisions still open, and who can answer what
+# Ramp-up cheat sheet: glossary, the four early choices, and who can answer what
 
 _2026-12-15, Yoel, with Claude. Source: the Learn tab of the explorer (`shared/explorer/web/learn.json`, live at
 https://seg-explorer.vercel.app/#/learn), built from the notes in this folder, the files in `data/` and the papers
 listed at the bottom. Status: written for a reader with no background; lines marked `[?]` are not confirmed._
 
-The words, the four choices the team has not made yet with their trade-offs, and the open questions, in one page.
+The words, the four early choices with their trade-offs (all made on 15 Dec), and the open questions, in one page.
 
 Numbers and lists live in their own notes and are only linked here: the brief and file formats
 (`2026-12-15-challenge-1.8-brief-and-data.md`), lamella numbers (`2026-12-15-lamella-first-numbers.md`), vesicle
@@ -23,10 +23,11 @@ The glossary (51 terms, one line each) lives in one place: the "Cheat sheet" pag
 https://seg-explorer.vercel.app/#/learn/cheat-sheet, stored in `shared/explorer/web/learn.json` under `glossary`.
 Edit it there.
 
-## Decisions still to make
+## The four early choices and their trade-offs
 
-None of these is in `docs/decisions.md`. The Learn tab's drill asks each of us to pick and give a reason, then has
-a "Copy my picks" button so the four answers can be compared in Slack.
+_Updated 2026-12-15 (Yoel): the team settled all four on the 15 Dec calls; see `docs/decisions.md` ("Product direction
+for 1.8" and "Who does what") and `2026-12-15-deliverable-hld-proposal.md`, section 4, for scoring. The tables stay as
+the record of the trade-offs, and the Learn tab's drill still uses them._
 
 **1. Which dataset first?**
 
@@ -37,7 +38,7 @@ a "Copy my picks" button so the four answers can be compared in Slack.
 | Placenta | One simple rule (a connected tree) | 2 answers; 512 MB per volume; duplicate candidate files |
 | All three at once | Each set is hard in a different way; we are four | Three half-built parts and no checked result |
 
-**2. What is our angle?** Option 1 is Will's proposal of 15 Dec, not agreed. See also Yoel's open HLD and deliverable proposal (`2026-12-15-deliverable-hld-proposal.md`).
+**2. What is our angle?** Option 1 was Will's proposal of 15 Dec and is the base of the agreed design.
 
 | Option | For | Against |
 |---|---|---|

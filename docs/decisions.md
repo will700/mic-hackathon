@@ -123,3 +123,21 @@ Append-only. Newest at the bottom. See CLAUDE.md for the format and rules.
 - **Decision:** https://seg-explorer.vercel.app is published in two halves. `./deploy.sh` publishes the code (`shared/explorer/web/`, a few seconds). `./deploy.sh data` publishes the prepared files from `data/_web/` to a second Vercel project, `seg-explorer-data`, which the site reads through the `/data` rewrite in `shared/explorer/web/vercel.json`. Both are run by hand from Yoel's machine; nothing redeploys on push.
 - **Why:** Yoel asked for a redeploy on every push. Vercel only links a project to a personal GitHub repo for the repo's owner, and the repo is on Will's account while the site is on Yoel's, so `vercel git connect` is refused. A GitHub Action could do it with a Vercel token stored on the repo; Yoel chose not to add one. Splitting the data out means a code change no longer re-uploads 66 MB, and would let an automatic deploy work from git alone if we add one later.
 - **Affects:** `shared/explorer/deploy.sh`, `shared/explorer/web/vercel.json`, anyone changing the site
+
+## 2026-12-15: Product direction for 1.8: one QC and triage system with three evidence pillars
+- **Who:** Yoel, Will, Fred and Giorgia (team calls of 15 Dec)
+- **Decision:** We build one label-free quality-control and triage system for all three datasets, as described in `docs/notes/2026-12-15-deliverable-hld-proposal.md` (choices D1 to D7). In short: three evidence pillars (image fit, domain physics, de-duplicated disagreement); the product centres on an expert review queue (accept, review or reject); scores stay readable, with no black box and no chatbot. All three datasets count equally. The tool must also work when given a single segmentation, and compares candidates when there are several. A 3D volume gets one score per candidate, using the 2D rules plus a small extra set. What goes inside each pillar and the triage thresholds are still open.
+- **Why:** The brief asks for a score, a ranking, an error map and a review strategy, and judges value generality and readable domain knowledge. Most real users have one segmentation, not several. Rejected: three separate tools, only picking the proofread lamella label, focusing on lamella first, and choosing a different candidate per slice in 3D.
+- **Affects:** everyone; `shared/`, every experiment
+
+## 2026-12-15: The judged demo is a standalone page, not a tab in the explorer
+- **Who:** Yoel, approved on the team call of 15 Dec
+- **Decision:** The triage dashboard we show judges is a new standalone website. https://seg-explorer.vercel.app stays as our own ramp-up tool. The new page may reuse its slice rendering.
+- **Why:** The explorer was built for us to learn the data. One focused page is clearer for judges and the video. Rejected: adding a triage tab to the explorer.
+- **Affects:** Yoel (building it), `shared/explorer/`
+
+## 2026-12-15: Who does what: Yoel on UI and CLI, the others on experiments
+- **Who:** Yoel, Will, Fred and Giorgia (team calls of 15 Dec)
+- **Decision:** Yoel builds the UI mock-up and later the UI and command-line tool. Will, Fred and Giorgia plan the experiments that decide what goes in the pillars; heavy jobs run through Will's workstation, and Giorgia analyses the results. Everyone contributes to every part. The write-up and video are assigned later.
+- **Why:** A mock-up shows whether we all picture the same product, and the experiments can run overnight meanwhile. Rejected: one person per dataset.
+- **Affects:** everyone

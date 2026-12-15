@@ -291,50 +291,44 @@ Keep this short. Replace stale lines; don't add to them.
   presentations and submissions are on 17 Dec. Facts and rules: `docs/notes/2026-11-30-event-rules-judging-past-winners.md`.
 - **Project:** challenge 1.8, "Segmentation quality assessment without ground truth" (Rosalind Franklin
   Institute). Decided by the team on 15 Dec. Brief and data: `docs/notes/2026-12-15-challenge-1.8-brief-and-data.md`.
+- **Agreed design (team calls, 15 Dec):** one QC and triage system for all three datasets, three evidence pillars, an
+  expert review queue, and a standalone demo page: `docs/notes/2026-12-15-deliverable-hld-proposal.md`. **Read before
+  planning experiments or the UI:** `docs/notes/2026-12-15-team-call-outcomes.md` (four findings that change the plan,
+  an experiment list, what the mock-up must show).
 - **Working:** `shared/explorer/`: the ramp-up site and data explorer, live at https://seg-explorer.vercel.app.
   `shared/splits/`: the lamella dev / holdout split (132 dev / 37 holdout since 15 Dec, was 117 / 52; scripts that
   read `dev` from `lamella_split.json` pick this up on their next run). `shared/bench/`: scores many lamella experiments in parallel on the dev
   images (prototype, tested on a laptop only; anyone may change it, see its `README.md`).
 - **Compute:** in addition to laptops, the team has access to a remote workstation with an **RTX PRO 6000 (96 GB
   VRAM)** (Yoel, 15 Dec), so GPU-based methods (SAM, DINO/foundation embeddings, neural quality judges, fast 3D runs)
-  are feasible. The team also has **Google Colab with Google AI Ultra** and **Anthropic API credits** (Yoel, 15 Dec),
+  are feasible. Will can also queue jobs on three shared 48 GB RTX 6000 cards. To run something heavy, push a script or
+  written prompt to your workspace and tell Will. The team also has **Google Colab with Google AI Ultra** and **Anthropic API credits** (Yoel, 15 Dec),
   so an LLM or vision-model step is affordable if we want one. On the workstation, start heavy jobs with
   `workspaces/will/tools/safe-run` (memory cap per job; a watchdog stops the largest job before memory runs out):
   `docs/notes/2026-12-15-workstation-memory-safety.md`.
 - **In progress** (one line per person):
-  - **Yoel:** the team's ramp-up site and data explorer is finished for now: https://seg-explorer.vercel.app (source
-    in `shared/explorer/`, see `shared/README.md`). Tabs: Learn (a 26-minute question-first path that assumes no
-    background, ending in a decision drill on our open choices), Task and Samples (Will's), Lamella, Vesicles,
-    Placenta, Techniques. Text cut to one-liners after Will's feedback. Notes: `docs/notes/2026-12-15-lamella-first-numbers.md`
-    (corrected 15 Dec), `2026-12-15-vesicle-first-numbers.md`, `2026-12-15-label-free-evaluation-techniques.md`,
-    `2026-12-15-ramp-up-cheat-sheet.md` (decisions to make, open questions), and
-    `2026-12-15-deliverable-hld-proposal.md` (open HLD and deliverable proposal for team discussion).
-  - **Will:** Task and Samples tabs in `shared/explorer/` (done). Label-free signal sweeps done for all three datasets. Lamella (`docs/notes/2026-12-15-lamella-signal-sweep.md`): image fit about 59% top-1 on dev, a combination 64%. Vesicles (`2026-12-15-vesicle-signal-sweep.md`): on the 5 labelled tomograms agreement wins (median Dice with the others, Spearman 0.89); the CNN and image fit that looked strong on synthetic damage fall to 0.34 or less; membrane thickness is the only useful physics check (0.43). Placenta (`2026-12-15-placenta-signal-sweep.md`): on WL011 and WL019 Dice with the "3 or more of the others" vote wins (0.99 and 0.96, picks the best in both), then a per-volume CNN; STAPLE drops to 0.35 to 0.55. Synthetic damage overrates non-agreement signals on 3D. One run left (vesicle CNN on unseen damage types).
-  - **Fred:** nothing recorded
-  - **Giorgia:** nothing recorded
+  - **Yoel:** UI mock-up of the final product with made-up scores (next), then the UI and the command-line tool. The
+    ramp-up site https://seg-explorer.vercel.app is finished for now (source in `shared/explorer/`, see
+    `shared/README.md`).
+  - **Will:** Task and Samples tabs in `shared/explorer/` (done). Label-free signal sweeps done for all three datasets. Lamella (`docs/notes/2026-12-15-lamella-signal-sweep.md`): image fit about 59% top-1 on dev, a combination 64%. Vesicles (`2026-12-15-vesicle-signal-sweep.md`): on the 5 labelled tomograms agreement wins (median Dice with the others, Spearman 0.89); the CNN and image fit that looked strong on synthetic damage fall to 0.34 or less; membrane thickness is the only useful physics check (0.43). Placenta (`2026-12-15-placenta-signal-sweep.md`): on WL011 and WL019 Dice with the "3 or more of the others" vote wins (0.99 and 0.96, picks the best in both), then a per-volume CNN; STAPLE drops to 0.35 to 0.55. Synthetic damage overrates non-agreement signals on 3D. One run left (vesicle CNN on unseen damage types). Next, from the calls: queue overnight experiments with Fred and Giorgia, and email the challenge contacts for sample-preparation slides and a feedback call once we have something to show.
+  - **Fred:** planning the experiments with Will and Giorgia.
+  - **Giorgia:** analysing Will's sweep results, then planning experiments. Offered to do the write-up (not assigned).
+  - **Next check-in:** about 09:00 UK on 16 Dec, to decide what goes in the pillars from the overnight results.
 - **Open questions:**
   - **Will, Fred, Giorgia (from Yoel, 15 Dec):** the live site does not update by itself. Vercel cannot be linked to
     the repo because the repo is on Will's personal GitHub account and the site is on Yoel's Vercel. After you push
     a change to `shared/explorer/`, ask Yoel to run `./deploy.sh`.
-  - **All four:** how to split the work, and which dataset to start on.
-  - **All four:** what is our angle on 1.8? Will's proposal (15 Dec, not agreed yet): a few readable, physics-based
-    checks per dataset (lamella is one slab, vesicles are spheres of known size, the villous tree is connected) plus
-    agreement between candidates. These feed a ranking, an error map and an accept/review/reject queue, scored on
-    the lamella key as "errors caught per % reviewed". Also train and test on proofread labels we deliberately
-    corrupt. No chatbot. Reasons are in the event note's judging and past-winner sections. Yoel's open deliverable and
-    HLD proposal expanding this into a unified 3-pillar + triage system (CLI + `seg-explorer` UI) for team discussion:
-    `docs/notes/2026-12-15-deliverable-hld-proposal.md`. Comment on it line by line in the Claude doc linked at the
-    top of that note.
-  - **All four:** Will's idea (15 Dec, not agreed): use the candidates' disagreement as a *where to look* map, not a
-    ranking. Find patches where candidates disagree or one is the odd one out, then have a vision model (or a cheap
-    image check) judge each patch against the picture. Data so far says odd-one-out is weak for *ranking* (lamella:
-    the proofread label is last in agreement in only 23 of 169 images; placenta: most-agreeing is best in 0 of 2)
-    but it cannot see errors all candidates share. Close to items 5 and 6 of the techniques note. First test done
-    on dev (`docs/notes/2026-12-15-lamella-disagreement-patches.md`): the lone candidate is the proofread one in 26%
-    of odd-one-out patches, and the cheap brightness judge is a coin flip per patch. A vision-model judge on patches
-    of 20 px or more is untested; the team now has Anthropic API credits for it (Yoel, 15 Dec).
-  - **All four (from Yoel, 15 Dec):** do the Learn path's decision drill (https://seg-explorer.vercel.app/#/learn/decisions),
-    press "Copy my picks" and paste them in Slack #b4, so we can compare and settle the split and the angle.
+  - **All four:** what goes inside each pillar? The best signal differs by dataset (lamella: image fit; 3D: agreement),
+    and the best lamella signal does not work on a single mask yet. Evidence and a suggestion:
+    `docs/notes/2026-12-15-team-call-outcomes.md`.
+  - **All four:** where do the accept, review and reject thresholds sit?
+  - **All four:** do we submit from a fresh repository? Said on the 15 Dec call, but `docs/decisions.md` says `shared/`
+    is what we submit. Suggestion: build in `shared/`, copy it to a clean repository at the end.
+  - **All four:** who signs up for Valency MCP (app.valency.io/hub-signup) and runs the literature review with it? We
+    agreed to use it; the call did not settle who.
+  - **All four:** who adds a plain explanation of the techniques to the Learn tab? Will asked for it on the call.
+  - **All four:** vision model as judge on disputed lamella patches of 20 px or more: untested, benchmark only, low
+    priority (`docs/notes/2026-12-15-lamella-disagreement-patches.md`).
   - **Organisers (from Yoel, 15 Dec):** which models are lamella `model_1` to `model_3`, and were they trained on these
     169 images? (What we know, including how proofread labels were made, is in the brief note's lamella section.) How
     is the hidden lamella test scored?
