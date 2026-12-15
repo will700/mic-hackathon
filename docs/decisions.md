@@ -147,3 +147,9 @@ Append-only. Newest at the bottom. See CLAUDE.md for the format and rules.
 - **Decision:** A teammate asks for a deploy with a "Deploy request" line in `AGENTS.md`. The next agent turn on Yoel's machine sees it and runs `shared/explorer/deploy.sh` in the background, without asking Yoel. Steps: "Deploying the site" in `AGENTS.md`. Still no deploy on push; the two-project split from "The explorer's data is its own Vercel project" is unchanged.
 - **Why:** Yoel asked for it, so teammates don't have to wait for Yoel to run the script by hand. It needs no Vercel token on the repo.
 - **Affects:** `AGENTS.md`, `.claude/hooks/sync.sh`, `shared/explorer/deploy.sh`, anyone changing the site
+
+## 2026-12-15: The interface between the judge and the product, and what the product leaves out
+- **Who:** Yoel
+- **Decision:** The formats in `docs/notes/2026-12-15-product-system-design.md`, "The interface", are fixed: the input folder, what the judge returns (checked by `shared/interface/judgement.py`), the results folder and the commands. The review inbox is the home screen. A person can open a folder and watch it run, and in a lab the same inbox stays open while new images arrive. One setting only, three modes named cautious, balanced and lenient, which differ in how often the tool asks a person. Left out: uploading to the public site, mask editing, a 3D viewer, charts, accounts and any other setting.
+- **Why:** The judge is being built separately from the product, so both sides need a fixed format now. The test for every feature is whether it helps someone decide whether to trust a mask, faster. Rejected: a separate screen for watching a run, because it would show the same cases twice.
+- **Affects:** everyone building the judge, Yoel (readers, inbox, command line), `shared/interface/`, the overnight run

@@ -260,7 +260,7 @@ Build complete layers and compare them on the same cases. Start with the first t
 - **When pillars disagree,** list the cases and find out who was right. Test whether disagreement between pillars is itself
   a good reason to choose Review.
 - **Verdict:** a wrong Accept is the costly mistake, because nobody looks at it again. Draw wrong accepts against the share
-  sent to review, and suggest cut-offs for a strict, a middle and a relaxed setting. Use WL006, WL007 and WL016 as real
+  sent to review, and suggest cut-offs for the product's three modes, cautious, balanced and lenient. Use WL006, WL007 and WL016 as real
   examples of bad placenta masks.
 - **Chaining (Will's idea, not agreed):** let one technique feed another where there is a reason, such as agreement between
   masks showing image fit what each class looks like. Design a few chains and test them against their best single member.

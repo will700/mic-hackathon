@@ -10,6 +10,11 @@ Rules: `AGENTS.md`, "Workspaces".
 `splits/lamella_split.json` lists which lamella images to experiment on (`dev`, with 5 grouped folds) and which are
 kept for a final check (`holdout`). Numbers, how it is built and a usage snippet: `splits/README.md`.
 
+### `interface/`: what the judge must return
+
+`interface/judgement.py` checks a judge's output and says in words what is wrong. The format, the input folder, the results
+folder and the commands: `docs/notes/2026-12-15-product-system-design.md`, "The interface".
+
 ### `bench/`: run many lamella experiments in parallel
 
 Scores any number of experiment files on the lamella dev images across all cores and prints one ranked table.
