@@ -23,6 +23,27 @@ RFI withholds 169 unseen lamella images to test solutions. Our tool must score u
 
 ## 2. Proposed product
 
+```mermaid
+flowchart TD
+  case["One case: a raw image or volume and its candidate masks"] --> pillars
+  sweep["Technique sweep (Will): scores the techniques we found"] -. picks the techniques each pillar uses .-> pillars
+  subgraph pillars["Three evidence pillars"]
+    fit["Image fit"]
+    physics["Domain physics"]
+    dis["De-duplicated disagreement"]
+  end
+  pillars -- a readable score from each pillar --> outputs
+  subgraph outputs["Four outputs in one shared format"]
+    score["Quality score"]
+    rank["Ranking"]
+    map["Error map"]
+    queue["Review queue: Accept, Review or Reject"]
+  end
+  outputs --> cli["Command-line tool"]
+  outputs --> dash["Triage dashboard"]
+  queue --> expert["Expert checks the Review cases, marked regions first"]
+```
+
 We build one label-free QC system with one shared output format and two interfaces:
 
 - **Command-line tool (`shared/`):** The CLI reads any dataset folder. It writes scores, rankings, error maps, and a review queue. A demo mode runs on small samples so judges test the tool without a 17 GB download.
@@ -33,6 +54,10 @@ Every dataset flows through three independent evidence pillars:
 1. **Image fit (shared across all three datasets):** This pillar checks whether each mask matches local brightness, contrast, and edges in the raw image.
 2. **Domain physics (one small rule set per dataset):** This pillar checks expected shape and structure for lamella, vesicles, and placenta.
 3. **De-duplicated disagreement (attention signal, not a blind vote):** This pillar removes duplicate masks first. It then marks disputed regions and flags cases where consensus contradicts image fit or physics.
+
+**Technique selection:** Will plans a sweep that scores the techniques we found side by side (`2026-12-15-label-free-evaluation-techniques.md`). Each pillar uses the techniques that score best in that sweep. When two techniques score close, we keep the simpler one (D4). The sweep design stays outside this document.
+
+**Triage decision:** The system sorts every case into Accept (used without review), Review (goes to the expert queue), or Reject (not used). The expert sees only the Review cases and starts at the marked regions. A Reject can also tell a microscope to acquire the data again. That is a possible use, not part of our build. The one-line meanings of Accept and Reject are a first proposal.
 
 ## 3. Product and direction decisions
 
@@ -45,7 +70,7 @@ Each item below states the proposed choice, the reason, and the rejected option.
 
 ### D2. Center the product on the expert review queue, not only slot selection
 
-- **Why:** Past winners closed a loop from measurement to action (`2026-11-30-event-rules-judging-past-winners.md`). On lamella, candidates match on over 99% of pixels. Slot selection alone misses three of the four brief outputs (`2026-12-15-lamella-first-numbers.md`).
+- **Why:** Past winners closed a loop from measurement to action (`2026-11-30-event-rules-judging-past-winners.md`). One organiser hopes for more instrument automation this year, so the decision that our tool drives matters. On lamella, candidates match on over 99% of pixels. Slot selection alone misses three of the four brief outputs (`2026-12-15-lamella-first-numbers.md`).
 - **Rejected:** Focus only on four-way slot classification for lamella.
 
 ### D3. Combine three independent pillars instead of candidate voting alone

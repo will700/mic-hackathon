@@ -316,6 +316,9 @@ Keep this short. Replace stale lines; don't add to them.
     a change to `shared/explorer/`, ask Yoel to run `./deploy.sh`.
   - **Will (from Yoel, 15 Dec):** `shared/bench/` is ready for you to try on the workstation and change freely.
     There is a short note for you at the top of `shared/bench/README.md`.
+  - **Will (from Yoel, 15 Dec):** Yoel says you plan a sweep over all the techniques we found, to see which work
+    best. The HLD proposal now has a "technique selection" step that fills each pillar from its results. Which
+    datasets will it cover, and where will the results land? `shared/bench/` can run the lamella part.
   - **All four:** how to split the work, and which dataset to start on.
   - **All four:** what is our angle on 1.8? Will's proposal (15 Dec, not agreed yet): a few readable, physics-based
     checks per dataset (lamella is one slab, vesicles are spheres of known size, the villous tree is connected) plus
