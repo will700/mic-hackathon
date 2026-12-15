@@ -51,6 +51,12 @@ marked `first pass` until final. Push both straight away. The 08:30 report repla
 | 4 | 07:30 | Try to break the leading design (worst dataset, one mask, bad images, new seeds). One look at the held-back part. Labelled 3D volumes once with the frozen shortlist. Minimal `explanations.html` (12 cases) | Final numbers for the brief |
 | 5 | 08:30 | Report at the top of this file, decision sheet filled, `check_design_data.py --final` passes, pushed | Everything |
 
+**If the chat stops (usage limit, crash):** a timer on the workstation (`workspaces/will/tools/overnight-keepalive`, installed 22:48) checks
+every 10 minutes. If the chat's transcript has not changed for 40 minutes, it starts a headless Claude in the overnight worktree that
+carries on from `workspaces/will/overnight/STATE.md`, retrying until the limit resets, and it stops itself at 08:30 or on the `STOP` file. So:
+**keep `STATE.md` good enough to take over from at all times**, and never let a job run 40 minutes without writing anything to the chat (`launch --wait`
+returns within 25). Log: `data/_work/overnight/keepalive.log`.
+
 **Rules that keep the rungs on time:**
 
 - **Time-box every item at about twice its expected time.** If it overruns, park it: one line in `results.tsv` saying where it got to,
