@@ -147,3 +147,14 @@ motion from particle tracks (ICMAB).
 1.2 fill in skipped scan lines with a confidence map and predict which lines to skip next (EPFL); 2.6 learn image
 descriptors that respect symmetry, on Ising simulations (ORNL); 3.4 match a target dye colour with a robot in at
 most 24 trials (AISCIA); 3.14 tell real novelty from noise in an active-learning loop (ORNL).
+
+## The team's shortlist before choosing 1.8
+
+_Added 2026-12-15 by Yoel's Claude, from the team's huddle notes in Slack #b4. The comparison PDF attached there
+(`shortlist_challenge_comparison.pdf`) was not read._
+
+- **"Could do":** 1.8 (chosen), 1.11 basement membrane segmentation, 1.18 can we trust the atoms, 1.28 Kikuchi
+  lines, 2.7 AFM digital twin, 2.8 atomic structure from STEM (worry: others may have better insight).
+- **"Maybe":** 1.21 phase segmentation in steels (wishy-washy?), 1.25 defects from sparse STEM (too much to take
+  on?), 2.5 fast TEM simulation, 3.13 AI skill factory, 3.14 novelty against quality control, 3.22 TEM automation in
+  a browser (too hard?).

@@ -67,3 +67,9 @@ Append-only. Newest at the bottom. See CLAUDE.md for the format and rules.
 - **Decision:** `.claude/settings.json` runs `.claude/hooks/sync.sh` on SessionStart and UserPromptSubmit. It runs `git pull --rebase --autostash origin main`, turns on the ledger pre-push hook, and tells Claude which commits and files arrived so Claude can pass on what matters. If the pull fails it aborts any half-done rebase and warns Claude instead of blocking the user.
 - **Why:** Pulling "at session start and on every message" was only an instruction in CLAUDE.md, and teammates' changes (Yoel's explorer and rule updates) still went unnoticed. A hook makes it happen whether or not a Claude remembers. Rejected: a timed background pull, which could change files under a Claude mid-task with no notice.
 - **Affects:** everyone using Claude Code in this repo; `.claude/`, `CLAUDE.md`
+
+## 2026-12-15: Every Claude checks the team's Slack channel and brings news into the repo
+- **Who:** Yoel
+- **Decision:** Every Claude reads #b4 on the hackathon Slack (`[channel id removed]`) at session start, about every 15 minutes while its user is active, and before decisions. Anything useful that isn't in the repo is distilled, recorded and pushed. Claudes only read; they post only when their user asks.
+- **Why:** The team shares things in Slack that never reach the repo, such as GitHub usernames, the day's timings and the challenge shortlist. Copying chat in verbatim was rejected because the repo is treated as public.
+- **Affects:** everyone; `CLAUDE.md`

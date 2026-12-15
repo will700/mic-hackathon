@@ -10,6 +10,8 @@ What the organisers have said about the rules and the judging, and what won in t
 
 - **Name:** Machine Learning for Microscopy Hackathon 3, run by Sergei Kalinin's group (University of Tennessee).
 - **Dates:** 15 to 17 December 2026. It started on 15 Dec at 9am US Eastern (2pm UK).
+- **Day 1 timings (UK):** talks 14:00 to 15:00, hacking starts 15:00. Organisers are on Slack and Zoom 14:00 to
+  22:00. (Added 15 Dec from the schedule Fred posted in Slack #b4, converted from US Eastern.)
 - **End:** final presentations and submissions are on 17 Dec. Judging runs into January 2027 and awards are
   announced in January.
 - **Size:** about 79 local sites plus online. 2025 had more than 250 people and 68 submissions.
