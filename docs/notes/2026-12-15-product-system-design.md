@@ -144,6 +144,9 @@ then scores all the masks, so a person's answers can show that a different mask 
 
 `case, rank, mask, source, score, comparable_between_cases, image_fit, physics, disagreement, places_to_check, placeholder_scores`
 
+**As built (15 Dec, night, `shared/app/`):** reasons are a list, so in `scores.csv` their columns come last, one for each name the judge gives. Pictures, packed
+masks and one file per case are in `cases/`. Details: `shared/app/README.md`.
+
 ### 4. The commands (the name `segcheck` is a placeholder, and it is taken on PyPI, so it will change)
 
 | Command | Does |
