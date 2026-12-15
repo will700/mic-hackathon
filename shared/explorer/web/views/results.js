@@ -47,6 +47,17 @@ const CSS = `
 .res .step .n { display: inline-flex; width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: var(--surface); align-items: center; justify-content: center; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
 .res .step p { margin: 0; font-size: 14px; }
 
+/* headline jobs + harsh yardstick */
+.res .jobsnum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+.res .jobsnum > div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+.res .jobsnum .big { font-size: 30px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.res .jobsnum .big small { font-size: 14px; font-weight: 500; color: var(--muted); margin-left: 6px; }
+.res .jobsnum p { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+.res .jobsnum p b { color: var(--ink); font-weight: 600; }
+.res .harsh { margin-top: 14px; padding: 12px 14px; border-left: 3px solid #c9a227; background: var(--surface); max-width: 86ch; font-size: 14px; }
+.res .harsh p { margin: 0 0 6px; }
+.res .harsh p:last-child { margin: 0; }
+
 /* scoreboard */
 .res .board { display: grid; grid-template-columns: 9em repeat(3, 1fr); gap: 6px; margin-top: 14px; }
 .res .board .hd { font-size: 13px; color: var(--muted); padding: 0 4px; align-self: end; }
@@ -160,7 +171,7 @@ const CSS = `
   .res .ex { grid-template-columns: 6.2em repeat(4, minmax(0, 1fr)); gap: 4px 6px; }
   .res .pipe { grid-template-columns: 1fr; }
   .res .pipe .arrow { transform: rotate(90deg); justify-self: center; line-height: 1; }
-  .res .steps, .res .jobs, .res .ds, .res .read { grid-template-columns: 1fr; }
+  .res .steps, .res .jobs, .res .ds, .res .read, .res .jobsnum { grid-template-columns: 1fr; }
   .res .board { grid-template-columns: 5.5em repeat(3, minmax(0, 1fr)); gap: 4px; }
   .res .cell { padding: 7px; border-left-width: 4px; }
   .res .cell .v { font-size: 17px; }
@@ -281,7 +292,7 @@ export async function mount(root) {
       h('div', { class: 'num' }, '0.82', h('small', {}, 'one score per mask'))),
     h('p', { style: { marginTop: '18px' } }, h('b', {}, 'Example. '), 'One lamella image has 4 candidate masks. Three techniques score each of them:'),
     technique(ex),
-    h('p', {}, 'Each technique picks a different candidate, and one image proves nothing. So we run every technique on all 132 lamella images and count how often its pick is the one a person corrected. That count is the score below: image fit gets it right 58% of the time, agreement 30%, random guessing 25%.'),
+    h('p', {}, 'Each technique picks a different candidate, and one image proves nothing. So we run every technique on all 132 lamella images and count how often its pick is the one a person corrected. That count is the score below: image fit gets it right 58% of the time, agreement 30%, random guessing 25%. That is a harsh test, explained below.'),
     h('p', {}, h('b', {}, 'Techniques that ask the same kind of question form a pillar. '), 'The tool combines three pillars:'),
 
     h('div', { class: 'pipe' },
@@ -302,12 +313,22 @@ export async function mount(root) {
       h('div', { class: 'step' }, h('span', { class: 'n' }, '2'), h('p', {}, h('b', {}, 'Rehearse on fake damage. '), 'Break good masks on purpose (thin, holes, specks) and see if the technique notices.')),
       h('div', { class: 'step' }, h('span', { class: 'n' }, '3'), h('p', {}, h('b', {}, 'Check against real answers. '), 'Lamella: is the top pick the human-corrected mask? (132 images). 3D: does the ranking match the true score? (7 volumes)'))),
 
+    // ---- headline: the jobs the tool does
+    h('h2', {}, 'What the tool can already do'),
+    h('div', { class: 'jobsnum' },
+      h('div', {}, h('div', { class: 'big' }, '0.93', h('small', {}, 'AUROC')), h('p', {}, h('b', {}, 'Spots bad lamella masks. '), '0.89 from a single mask. 1 = perfect, 0.5 = coin flip.')),
+      h('div', {}, h('div', { class: 'big' }, '57%', h('small', {}, 'vs 18% random')), h('p', {}, h('b', {}, 'Of wrong lamella pixels caught '), 'by reviewing the worst 20% of masks first. Rule picked after a look, so slightly optimistic.')),
+      h('div', {}, h('div', { class: 'big' }, '0.89–0.97', h('small', {}, '±0.1')), h('p', {}, h('b', {}, 'Ranks 3D candidates. '), 'Only 7 labelled volumes, and their mistakes cancel in a vote, so likely optimistic.'))),
+    h('div', { class: 'harsh' },
+      h('p', {}, h('b', {}, 'Finding the corrected lamella mask is our harshest yardstick. '), 'The model masks already match it on 99.7% of pixels. The best model differs from it by a median of 0.18% of pixels, and by under 0.1% in 27 of 132 images: a few border pixels. Picking it out is close to impossible, so 58% (50% counting each milling sequence once) against 25% by chance is a strong result, not a weak one.'),
+      h('p', {}, 'We report it because it is the only lamella test with a known right answer. The jobs the tool is for are above.')),
+
     // ---- scoreboard
     h('h2', {}, 'Scoreboard'),
     h('div', { class: 'board' },
       h('span'), ['Lamella', 'Vesicles', 'Placenta'].map((d) => h('div', { class: 'hd' }, d)),
       h('div', { class: 'rowh' }, 'Image fit', h('span', {}, 'mask vs picture')),
-      cell('win', '58%', 'finds the corrected mask (chance 25%)'),
+      cell('win', '58%', 'finds the corrected mask: harsh test (chance 25%; 50% per sequence)'),
       cell('fail', '0.30', 'dark-membrane overlap'),
       cell('weak', '0.15', 'plain fit; a learned one gets 0.84'),
       h('div', { class: 'rowh' }, 'Physics', h('span', {}, 'one mask is enough')),
@@ -316,8 +337,8 @@ export async function mount(root) {
       cell('fail', '0', 'no shape rule works'),
       h('div', { class: 'rowh' }, 'Disagreement', h('span', {}, 'needs several masks')),
       cell('fail', '30%', 'cannot find the corrected mask'),
-      cell('win', '0.89', 'ranks candidates'),
-      cell('win', '0.97', 'loose vote ranks candidates')),
+      cell('win', '0.89', 'ranks candidates (5 volumes, ±0.1)'),
+      cell('win', '0.97', 'loose vote ranks candidates (2 volumes)')),
     h('div', { class: 'legend' },
       h('span', {}, h('i', { style: { background: 'var(--good)' } }), 'works'),
       h('span', {}, h('i', { style: { background: '#c9a227' } }), 'weak'),
@@ -339,7 +360,7 @@ export async function mount(root) {
       h('div', {},
         h('p', { class: 'verdict' }, 'The picture wins, voting loses.'),
         h('p', {}, 'The corrected mask is one model\'s output, hand-edited. The models share mistakes, so they outvote the fix.'),
-        h('p', { class: 'metric' }, 'How often the top pick is the corrected mask (dashed: chance)'),
+        h('p', { class: 'metric' }, 'How often the top pick is the corrected mask (dashed: chance). A harsh test: the masks differ by about 0.2% of pixels.'),
         bars([
           ['Trained mix', 64.4], ['Image fit', 58.3], ['Least vacuum', 47.0], ['Smooth boundary', 45.5],
           ['Agreement', 30.3, true], ['DINOv2', 17, true], ['Edge strength', 15.9, true],
@@ -357,7 +378,7 @@ export async function mount(root) {
       h('div', {},
         h('p', { class: 'verdict' }, 'Voting wins.'),
         h('p', {}, 'Each candidate is the answer with one kind of damage, so the vote lands on the answer. Fake-damage tests fooled us here: the CNN scored 0.95 on them and 0.34 on real masks.'),
-        h('p', { class: 'metric' }, 'Rank correlation with the true score, 5 tomograms'),
+        h('p', { class: 'metric' }, 'Rank correlation with the true score, 5 tomograms (±0.1)'),
         bars([
           ['Agreement', 0.89], ['Membrane thickness', 0.43], ['CNN', 0.34, true], ['Image fit', 0.30, true], ['Closed shells', -0.2, true],
         ], { min: -0.4, max: 1, fmt: rho }))),
@@ -373,7 +394,7 @@ export async function mount(root) {
       h('div', {},
         h('p', { class: 'verdict' }, 'A loose vote wins.'),
         h('p', {}, 'The candidates mostly miss tissue, so "marked by at least 3" is closest to the answer. STAPLE, top on fake damage, ranks poorly on the real answers. Only 2 labelled volumes.'),
-        h('p', { class: 'metric' }, 'Rank correlation with the true score, 2 volumes'),
+        h('p', { class: 'metric' }, 'Rank correlation with the true score, 2 volumes (very uncertain)'),
         bars([
           ['Loose vote (3 of 9)', 0.975], ['Learned image model', 0.845], ['Mean agreement', 0.78], ['STAPLE', 0.45, true], ['Image fit', 0.15, true], ['Geometry', 0, true],
         ], { min: -0.4, max: 1, fmt: rho }))),

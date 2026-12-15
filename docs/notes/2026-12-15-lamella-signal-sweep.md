@@ -12,6 +12,13 @@ classifiers do no better than chance.
 
 ## How to read the numbers
 
+**Top-1 is a harsh yardstick** (Will, 15 Dec, measured on the 132 dev images from `data/_web/fibsem/index.json`): the
+three model masks match the proofread label on 99.7% of pixels (median). The best model differs from it by a median of
+0.18% of pixels, and by under 0.1% in 27 of 132 images; the models differ from each other by about the same. Finding
+the proofread label means telling apart masks that differ by a few border pixels, so the ceiling is well below 100% and
+58% (50% per sequence) against 25% is strong. Lead with the tool's jobs instead (spotting bad masks, review queue) and
+give top-1 with this context.
+
 - **top-1:** how often the top-scored candidate is the proofread one. Chance is 25%; one standard error is about 4
   points.
 - **rank:** mean rank of the proofread label, 1 to 4 (chance 2.50).

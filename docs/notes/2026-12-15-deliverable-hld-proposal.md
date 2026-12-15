@@ -175,6 +175,10 @@ All seven were approved on the 15 Dec call. Each item below states the choice, t
 ## 4. How we measure success
 
 - **Lamella (132 dev folds, then one locked check on 37 holdout):** We measure top-1 proofread hit rate by image and by cluster. We also measure mean rank, pillar ablation, and errors caught at 5%, 10%, and 20% review budget.
+- _Added 15 Dec (Will with Claude), suggestion:_ **headline the tool's jobs, not top-1.** Spotting bad masks (lamella
+  AUROC 0.93, 0.89 from one mask) and errors caught per share reviewed (57% at 20%, random 18%) lead. Top-1 is reported
+  as our harshest yardstick, with why: the masks differ by about 0.2% of pixels (`2026-12-15-lamella-signal-sweep.md`).
+  3D numbers always carry their sample size and uncertainty.
 - **Vesicles and placenta:** We run a spot check of rank correlation on the 5 and 2 labelled volumes. We measure recovery rate on controlled mask damage. We also list real anomaly flags across all 67 unlabelled volumes, such as placenta duplicates and `WL006`/`WL007` coverage collapse.
 - **Valency prize:** We use Valency MCP for a real literature review that chooses and justifies the techniques and physical rules. We cite the papers in the summary and video (`2026-11-30-event-rules-judging-past-winners.md`).
 
