@@ -37,4 +37,6 @@ docs page show whatever reasons it is given, in a list: any number, any names. W
 
 ## Log
 
-- 15 Dec, night: started step 1.
+- 15 Dec, 22:10: started step 1.
+- 15 Dec, 22:57: step 1 is built and its own checks pass (`uv run shared/app/test_app.py`). A separate agent is now trying to break it. Step 2 starts after its
+  problems are fixed. In step 2, the tour must move to a bundled sample: today it runs on the person's own images and saves the tour's answers as real ones.
