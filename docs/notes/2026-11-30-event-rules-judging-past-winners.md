@@ -81,19 +81,45 @@ for free. Source: the site's Resources page, read 15 Dec. Thermo Fisher sponsors
 
 ## Past winners
 
-**2025 (68 submissions)**
+**2025 (68 submissions, H-001 to H-068)**
 
-- **Overall winner, $7,000:** "Interpretable Digital Twins for Autonomous STEM Aberration Correction" (a Berkeley
-  Lab group with Peter Ercius). They read the corrector's logs with a language model, fitted simple formulas to
-  them, built a simulated corrector, then trained a controller on it.
-- **Second overall, $3,000:** autonomous EBSD. It compressed diffraction patterns into a small code and used that
-  to steer where the microscope looks next, with no person in the loop.
-- **Covalent second, $3,000:** TwinSpec, a simulated X-ray scattering instrument with a physics-aware model.
-- **Covalent third, $2,000:** RONIN, a network that reads lens aberrations directly from a Ronchigram, trained on
-  simulated Ronchigrams.
-- **Smaller prizes:** nanoparticle sizing in noisy cryo-TEM, an active-learning SEM/STEM agent, ferroelectric
-  domain wall analysis, a plain-English image analysis tool, denoising of X-ray diffraction maps, and matching
-  micrographs to papers.
+_Detail added 15 Dec by Will's Claude from a crawl of https://kaliningroup.github.io/mic_hackathon_2/awards/,
+/submissions/ and the winners' GitHub READMEs. No winner's 1-2 page summary could be read (Google Docs and Box need a
+sign-in), and no judges' comments are published: the awards page says only "based on judging scores and sponsor
+selections". 13 distinct projects won something, and several won two prizes._
+
+| ID | Prize | Project | What it did | Repo |
+|---|---|---|---|---|
+| H-051 | Overall winner $7,000, plus Mat3ra $5,000 compute | Interpretable Digital Twins for Autonomous STEM Aberration Correction (Berkeley Lab, Peter Ercius) | A language-model agent loop ("gate → measure → decide → apply") corrects aberrations. The rules it learns are written to a readable `decision_rules.md` and compiled into a standalone program with no language model in it. Has `--mock` and `--dry-run` modes | https://github.com/tyh0123/RL_STEM |
+| H-065 | Second overall $3,000, plus Polaron $1,000 | Autonomous identification of metal microstructure by latent-space mapping that steers the microscope (EBSD) | Not readable (on Box) | Box only |
+| H-068 | Covalent second $3,000 | TwinSpec: a digital twin for GIWAXS X-ray scattering | A data twin, an instrument twin, and a planner that suggests settings | https://github.com/twinspec, https://www.twinspec.org |
+| H-064 | Covalent third $2,000 | RONIN: reads aberrations from a Ronchigram | Two notebooks, no README | https://github.com/msunda17/RONIN |
+| H-043 | Theia $1,000, plus DENS mystery prize | **NanORange: vesicle and particle detection and sizing in cryo-TEM** | Denoise, Otsu threshold, separate touching particles, fit circles and ellipses, report size statistics, then an explicit **human review** step. No accuracy numbers given | https://github.com/MJRaei/NanORange |
+| H-022 | Toyota Research "Best Interactivity" $1,000 | DeepScan Pro | Unsupervised anomaly scoring of image patches to decide where to scan. "Teacher mode": click one defect and it finds the others. Live Streamlit demo | https://github.com/msehabibur/mic-hackathon-25 |
+| H-035 | Asylum best AFM $1,000 | Ferroelectric domain walls | A network finds the walls, then morphology statistics (for example sinuosity 1.1 ± 0.3 against 1.2 ± 0.5, Spearman ρ ≈ 0.56). Candid about what didn't work | https://github.com/rbulanadi/TeamLASER |
+| H-042 | Polaron runner-up, plus Waviks $500 | EM-Caddie | Plain-English front end to segmentation and image tools (Streamlit) | https://github.com/jmgerac/EM-Caddie |
+| H-041 | JEOL $1,000 | Self-supervised (Noise2Self) denoising of X-ray diffraction maps "without requiring clean reference data" | Compares three networks; states its limit on weak signals | https://github.com/navyanthkusampudi/Denoise_2DXRD |
+| H-014 | MSA student $500, plus COMMAT Canada $500 | VLRIMM: find papers from an SEM micrograph | Blends image and text embedding similarity | https://github.com/iamthomaspruyn/VLRIMM |
+| H-002 | Hugging Face | CLIP-style pretraining on STEM images and their metadata | | https://github.com/benke97/Stemson_Hackathon_2025 |
+| H-062 | Hitachi Canada $300 | ANCHOR: registering histology images on matched nuclei | | https://github.com/Jonah-Wilbur/Microscopy_Hackathon_2025 |
+| H-011 | AISCIA MENA | Foam stability simulator | | https://github.com/sidsouhil/Aiscia-Foam-Stability-Simulator |
+
+**Closest to 1.8:** no 2025 winner did cryoET, CT, FIB-SEM or segmentation quality assessment. NanORange (H-043) is
+the nearest: cryo-TEM vesicle segmentation with a human-review step, and it won the Theia AI-in-microscopy prize
+without reporting any accuracy numbers. An entry that adds a measured quality score to that kind of pipeline goes
+further than it did. Non-winning 2025 entries worth a look, not read: H-037 ice-artefact detection in cryo-EM
+(https://github.com/tharushi94-hub/ML-Cryo-EM-ice-detection-hacakthon), H-044 3D reconstruction from one FIB-SEM
+slice (https://github.com/ahmxdd/3DreconstructionMIChack), H-063 one-shot segmentation with refinement
+(https://github.com/sushant-k-sinha/microseg_lab), H-020 STEM segmentation with unsupervised anomaly detection, and
+H-055 uncertainty-driven AFM sampling.
+
+**How the 2025 winners presented their work** (from READMEs; the summary documents could not be read):
+- A runnable entry point: a live demo (Streamlit), a GIF in the README, or a mock mode that runs without hardware.
+- Human review designed in: NanORange's review step, DeepScan's teacher mode, the winner's supervised first run.
+- Named physical quantities with their spread, plus a frank limitations section.
+- READMEs organised as problem, solution, how it works (with a diagram), install, usage and output layout. The
+  denoising repo mapped each figure in its summary and video to the notebook that makes it.
+- A 2025 submission was a code link, a video link and a document link, the same as this year.
 
 **2024 (19 submissions)**
 
