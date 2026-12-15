@@ -4,7 +4,10 @@
 top=$(git rev-parse --show-toplevel) || exit 0
 main=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
 [ "$top" = "$main" ] && exit 0
-[ -d "$main/data" ] || exit 0
 # Never touch a data/ that is already there.
-[ -e "$top/data" ] || [ -L "$top/data" ] || ln -s "$main/data" "$top/data"
+if [ -e "$top/data" ] || [ -L "$top/data" ]; then exit 0; fi
+mkdir -p "$main/data" # so the link works even if the datasets are downloaded later
+# MSYS setting: on Windows, make a real symlink or fail. The default would copy all 13 GB.
+MSYS=winsymlinks:nativestrict ln -s "$main/data" "$top/data" ||
+  echo "Could not link data/ to $main/data. On Windows, turn on Developer Mode, then run: sh .githooks/post-checkout" >&2
 exit 0
