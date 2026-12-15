@@ -172,6 +172,9 @@ A technique that wins on one dataset and fails here is marked as belonging to th
   what is normal across unlabelled images. Only the last two work with one mask.
 - **How to combine pillars:** plain average, weakest pillar decides, or a small trained formula. Choose by the
   leave-one-dataset-out result, not by the best score at home.
+- **Chaining (Will's idea, not agreed):** let one technique feed another where there is a reason, such as agreement between
+  masks showing image fit what each class looks like. Design a few chains and test them against their best single member.
+  Do not search free-form mixes: they overfit on our few labelled cases. Each pillar still reports its own score.
 - **Drop one pillar at a time,** with one mask and with several. Fred has the smallest set for finding the corrected mask
   (`workspaces/fred/smallest-set/`). Spotting bad masks continues in `workspaces/yoel/pillar-combos/`.
 - **Is the number honest?** When we say 0.9, is it 0.9? Check on images left out, and find the point below which the tool
@@ -214,5 +217,5 @@ track 1 has its first masks. 5 and 8 come last. Have a first result for every tr
 ## Open
 
 - **Will:** OK to run this, and to the interface? If so, please replace your draft with a link here.
-- **All four:** who takes track 7? It fits the Valency literature review, which still has no owner.
+- **Fred:** does your literature review cover track 7, the physics facts and their sources?
 - **Organisers:** are the 3D candidates real model output or damaged copies?

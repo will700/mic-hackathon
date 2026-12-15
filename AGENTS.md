@@ -340,10 +340,9 @@ Keep this short. Replace stale lines; don't add to them.
   - **Giorgia:** analysing Will's sweep results, then planning experiments. Offered to do the write-up (not assigned).
   - **Next check-in:** about 09:00 UK on 16 Dec, to decide what goes in the pillars from the overnight results.
 - **Open questions:**
-<<<<<<< Updated upstream
-  - **Will (from Yoel, 15 Dec), before the overnight run:** OK to run `docs/notes/2026-12-15-overnight-plan.md`? It is
-    now much bigger. Track 1 makes masks with real model mistakes, because the 3D candidates look like damaged copies of
-    the answer, and the proposed technique interface is in "One interface".
+  - **Will (from Yoel, 15 Dec), to start the overnight run:** use `docs/notes/2026-12-15-overnight-plan.md`, not the older
+    draft in your workspace. It tells one Claude how to run the whole night alone. The start line and a three-part safety
+    check are at the top. OK with the plan, and with the proposed technique interface in it?
   - **All four (from Will, 15 Dec): are three pillars too restrictive; should we chain techniques?** Will's view, not
     agreed: keep the pillars as the reporting layer (each shows a readable score and a reason) but let techniques feed
     each other. Our best techniques are already chains: lamella image fit learns classes from the pixels the candidates
@@ -351,11 +350,6 @@ Keep this short. Replace stale lines; don't add to them.
     vote. Free-form mixes overfit on our few labelled cases (lamella trained mix 64% overall but 8 to 15% on one fold;
     the vesicle and placenta mixes no better than their best member), so chaining should be designed, not searched.
     Proposed for track 5 of `docs/notes/2026-12-15-overnight-plan.md`.
-=======
-  - **Will (from Yoel, 15 Dec), to start the overnight run:** use `docs/notes/2026-12-15-overnight-plan.md`, not the older
-    draft in your workspace. It tells one Claude how to run the whole night alone. The start line and a three-part safety
-    check are at the top. OK with the plan, and with the proposed technique interface in it?
->>>>>>> Stashed changes
   - **All four:** what goes inside each pillar? The best signal differs by dataset (lamella: image fit; 3D: agreement),
     and the best lamella signal does not work on a single mask yet. Evidence and a suggestion:
     `docs/notes/2026-12-15-team-call-outcomes.md`.
