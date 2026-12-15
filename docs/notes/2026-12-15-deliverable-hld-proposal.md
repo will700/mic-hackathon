@@ -82,6 +82,37 @@ The numbers without "top-1" are rank correlations with the true order (1 is perf
 
 **Technique selection:** Will's sweep scores the techniques we found side by side (results: `2026-12-15-lamella-signal-sweep.md`, `2026-12-15-vesicle-signal-sweep.md`, `2026-12-15-placenta-signal-sweep.md`). Each pillar uses the techniques that score best in that sweep. When two techniques score close, we keep the simpler one (D4). The sweep design stays outside this document.
 
+### Simple first: how a technique earns its place
+
+_Added 15 Dec (Yoel with Claude)._ An organiser said: "The simpler solution with strong domain knowledge would generally be valued higher." The rubric itself is not published (`2026-11-30-event-rules-judging-past-winners.md`).
+
+**What the team said on the 15 Dec calls:**
+
+- Use as few rules as possible. Use experiments to find the smallest set that works.
+- Rules must be transparent and give the same answer each time, like lint rules in a code base.
+- Choose rules because we understand the problem, not by brute force.
+- Share rules across datasets where we can. Merge techniques that do the same job.
+- Give each score with its reason.
+
+**The data agrees so far:**
+
+| Simple | Complex |
+|---|---|
+| Lamella, find the corrected mask: one image-fit rule, 60.6% | Logistic regression on 32 signals with separate 16-bit weights, 64.4%. The gain is about one standard error (4 points) |
+| Lamella, spot a bad mask: agreement alone, 0.93 AUROC | Best set of up to three rules, 0.94 |
+| Lamella, spot a bad mask from one mask: count the pieces, 0.88 AUROC | Best set of up to three physics rules, 0.89 |
+| Vesicles: median overlap with the others, 0.89 | CNN, 0.34 |
+| Placenta: overlap with the "3 or more of the others" area, 0.99 and 0.96 | STAPLE, 0.55 and 0.35. CNN, 0.89 and 0.80 |
+
+**Suggested test for a technique (not agreed):**
+
+1. We can explain it in one sentence that a microscopist accepts.
+2. It beats the simpler option on held-out images by more than the noise. If not, the simpler one stays.
+3. It gives a reason that the expert can see in the image.
+4. At most two techniques per pillar per dataset.
+
+**Watch out:** agreement is simple and strong, but it contains no domain knowledge. The physics rules carry that part of the rubric, so they must be visible in the tool, the video and the summary.
+
 **Triage decision:** Each candidate gets a score and a rank. Each case (one image or volume) gets one outcome:
 
 - **Accept:** the best candidate is good enough. Use it without review.
@@ -112,7 +143,7 @@ All seven were approved on the 15 Dec call. Each item below states the choice, t
 
 ### D4. Keep every score readable instead of an opaque neural model
 
-- **Why:** Organisers state that simpler solutions with domain knowledge score higher than black boxes (`2026-11-30-event-rules-judging-past-winners.md`). Microscopists need to see why a mask ranks low. If we use our GPU workstation or Google Colab, we add frozen visual features to the same readable image-fit pillar.
+- **Why:** An organiser said that simpler solutions with strong domain knowledge would generally be valued higher (`2026-11-30-event-rules-judging-past-winners.md`). Microscopists need to see why a mask ranks low. Frozen visual features (DINOv2) were tested on lamella and scored below chance, so we do not use them.
 - **Rejected:** An end-to-end neural classifier trained only on 132 lamella images.
 
 ### D5. Build a standalone triage page as the live demo UI
