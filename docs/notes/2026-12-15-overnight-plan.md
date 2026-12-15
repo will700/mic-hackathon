@@ -162,11 +162,11 @@ the winner can replace the fake judge in the product without rewriting.
    - Keep a third of the volumes out of the loop as the held-back part.
    - Never train on the 7 labelled volumes. Predict them too, and keep those masks for the one final check against the real
      answer. It also shows whether the vote misled us.
-2. **Lamella:** about 8 models of different quality, trained on four dev folds, predicting the fifth. 2D models are quick, so
-   this must not hold up the 3D training.
    - **Then add ready-made models (Will's idea),** such as MemBrain-seg for vesicle membranes and micro-sam or SAM2. They were not
      trained by us, so they make mistakes of a different kind. Use them as they are, check the licence, and drop any that needs
      more than an hour to get running. A model that marks every membrane is useful too: it is a real way to be wrong.
+2. **Lamella:** about 8 models of different quality, trained on four dev folds, predicting the fifth. 2D models are quick, so
+   this must not hold up the 3D training.
 3. **Outside 3D data, to test whether it carries over:** after the first two, smallest download first. Train on some volumes
    and predict others, the same way. Organisers welcome extra datasets (event note).
 
