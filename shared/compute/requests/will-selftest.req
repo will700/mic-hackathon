@@ -1,0 +1,8 @@
+who: will
+why: self-test of team-run: allocate 3 GB under a 2 GB cap, must be killed at the cap
+command: nvidia-smi -L || echo "no GPU visible (expected)"; python3 -c "import time; a=[]; [a.append(bytearray(256<<20)) or print(len(a)*256,'MB',flush=True) or time.sleep(0.2) for _ in range(12)]"
+memory: 2G
+gpu: 0
+hours: 1
+outputs: none
+status: pending

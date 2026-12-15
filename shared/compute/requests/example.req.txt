@@ -1,0 +1,8 @@
+who: fred
+why: smallest-set search over all signal subsets on the 132 lamella dev images
+command: uv run workspaces/fred/smallest-set/search.py --workers 8 --out workspaces/fred/smallest-set/out
+memory: 32G
+gpu: 0
+hours: 3
+outputs: workspaces/fred/smallest-set/out
+status: pending
