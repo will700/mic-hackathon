@@ -49,3 +49,10 @@ Append-only. Newest at the bottom. See CLAUDE.md for the format and rules.
 - **Decision:** Nothing secret (API keys, tokens) and nothing private from outside the hackathon is committed. Secrets go in `.env`, which `.gitignore` now excludes.
 - **Why:** The organisers require everything submitted to be open source, so anything committed here should be assumed public.
 - **Affects:** everyone; `.gitignore`
+
+## 2026-12-15: The decisions ledger is immutable
+- **Who:** Yoel
+- **Decision:** No existing line of `docs/decisions.md` is ever changed or removed, including titles. A decision is changed or corrected by adding a new entry with a `Supersedes` line that names the old one; the later entry is what holds. A pre-push hook in `.githooks/` blocks any push that changes or removes ledger lines, and each clone turns it on once with `git config core.hooksPath .githooks`.
+- **Why:** The ledger is the one record every Claude trusts, so it must not be possible for one to rewrite what the team agreed. Rejected: a server-side check, because we push straight to `main` and it could only complain after the fact.
+- **Affects:** everyone; `CLAUDE.md`, `.githooks/pre-push`
+- **Supersedes:** the part of "2026-12-15: Repo is the team's shared memory" rules that marked a replaced entry's title `(superseded by: ...)`. Titles are no longer edited.

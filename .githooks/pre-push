@@ -1,0 +1,12 @@
+#!/bin/sh
+# The decisions ledger is immutable: a push may add lines to docs/decisions.md, never change or remove them.
+# Turn on once per clone: git config core.hooksPath .githooks
+while read -r _ new _ old; do
+  git cat-file -e "$new^{commit}" 2>/dev/null && git cat-file -e "$old^{commit}" 2>/dev/null || continue
+  removed=$(git diff --numstat "$old" "$new" -- docs/decisions.md | cut -f2)
+  if [ "${removed:-0}" != 0 ]; then
+    echo "Push blocked: it changes or removes $removed existing line(s) of docs/decisions.md." >&2
+    echo "The ledger is immutable. Restore the old lines and add a new entry that supersedes them." >&2
+    exit 1
+  fi
+done

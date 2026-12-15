@@ -29,6 +29,8 @@ Also before you make or recommend a decision, and before every push.
 ```
 git pull --rebase --autostash origin main
 ```
+Once per clone or worktree, also run `git config core.hooksPath .githooks`. It turns on the check that protects the
+decisions ledger.
 Then read what changed. At session start read all of it: "Current state" below, `docs/decisions.md`, the titles in
 `docs/notes/` (open the ones that touch your task), and the `README.md` of each teammate's workspace. Later in the
 session, `git diff --stat ORIG_HEAD HEAD` shows what teammates pushed since you last looked.
@@ -65,7 +67,7 @@ session, `git diff --stat ORIG_HEAD HEAD` shows what teammates pushed since you 
 
 | What | Where |
 |---|---|
-| A decision | `docs/decisions.md`: append an entry in the format below |
+| A decision | `docs/decisions.md`, the decisions ledger: append an entry in the format below |
 | A finding, research, how-to, data description or dead end | `docs/notes/YYYY-MM-DD-<topic>.md`, one topic per file |
 | Who is on what, what works, what's blocked, open questions | "Current state" at the bottom of this file |
 | Source material worth keeping as it is (organisers' text and so on) | `docs/reference/` |
@@ -82,18 +84,26 @@ else you can read, pull the useful parts into `docs/notes/`.
 - **Start every note the same way:** a `# Title`, then one line with the date, the person you're working with, the
   source and the status, then a one-sentence summary.
 - **If a teammate's note is wrong or out of date,** correct it in place with a dated line saying what changed and
-  why, and tell your user. Decisions are the exception: never edit one, supersede it.
+  why, and tell your user. The decisions ledger is the exception: it is never edited (see below).
 
-### Decision format
+### The decisions ledger is immutable
+`docs/decisions.md` is a ledger. You add entries at the bottom and never change or remove a line that is already
+there: not to fix a typo, not to reword, not to mark an entry as replaced. A pre-push hook blocks any push that
+does.
+
 ```
 ## YYYY-MM-DD: <short title>
 - **Who:** <person you're working with>
 - **Decision:** <what was decided>
 - **Why:** <the reason, including alternatives rejected>
 - **Affects:** <files, components or people>
+- **Supersedes:** <date and title of the entry this replaces; leave the line out if none>
 ```
-If a new decision replaces an old one, add a new entry and mark the old one's title
-`(superseded by: <new title>)`. Never delete entries.
+
+- **To change or correct a decision,** add a new entry with a `Supersedes` line naming the old one. The old entry
+  stays as it was.
+- **To read the ledger,** read all of it. Where a later entry supersedes an earlier one, the later one is what
+  holds.
 
 ### Never commit
 - **Secrets:** API keys, tokens, passwords. Keep them in `.env`, which git ignores.
@@ -136,7 +146,7 @@ docs/                                                                       the 
 - **Commit context with the change it describes,** or on its own if no code changed, with a message like
   `context: <title>`.
 - **Push straight away.** If the push is rejected because a teammate pushed first, run the same command again.
-- **Conflicts:** `docs/decisions.md` merges itself and keeps both sides' entries. In "Current state" keep both
+- **Conflicts:** the decisions ledger merges itself and keeps both sides' entries. In "Current state" keep both
   people's lines, and the newer one where both changed the same line. Never force-push `main`.
 - **Tell your user in one line** whenever you have recorded or pushed something.
 
