@@ -107,7 +107,7 @@ case "${1:-}" in
     gpuenv=(-E CUDA_VISIBLE_DEVICES=); (( GPU > 0 )) && gpuenv=(-E CUDA_VISIBLE_DEVICES=0)
     printf '[team-run] %s started %s, commit %s, cap %s GB\n$ %s\n' "$REQ" "$(date -Is)" "$COMMIT" "$MEM_G" "$CMD" >>"$log"
     systemd-run --user -q --unit="$UNIT" --collect --working-directory="$wt" \
-      -p MemoryMax="${MEM_G}G" -p MemorySwapMax=0 -p OOMScoreAdjust=1000 \
+      -p MemoryMax="${MEM_G}G" -p MemorySwapMax=0 -p OOMScoreAdjust=1000 -p OOMPolicy=continue \
       -p CPUWeight=50 -p IOWeight=50 -p RuntimeMaxSec="${HOURS}h" \
       -p StandardOutput="append:$log" -p StandardError="append:$log" \
       -E PATH="$PATH" -E HOME="$HOME" "${gpuenv[@]}" \
