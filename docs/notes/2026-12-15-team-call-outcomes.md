@@ -1,6 +1,6 @@
 # Team calls of 15 Dec: what we got wrong, what to test, what the mock-up needs
 
-_2026-12-15, Yoel with Claude. Source: both team calls (16:16 and 17:04 UK, all four present), read from machine
+_2026-12-15, Yoel with Claude. Source: both team calls (16:16 and 17:04 UK, all four present) and a short one at 19:51, read from machine
 transcripts, plus the comments on the proposal doc. Claims were then checked against our notes, Will's code and the
 dataset pages. Three people shared one microphone, so who said what is uncertain in places. Status: complete; the
 experiment list is a suggestion, not agreed._
@@ -110,6 +110,20 @@ Yoel is building it.
 - **The one-mask case** must look complete, without a comparison panel.
 - **Borrow before building:** look at similar review tools, from other fields too, and copy their main features.
 - **Clearly label made-up numbers** so none reach the video or summary.
+
+Added on a second read of the transcripts (15 Dec, evening), including the short 19:51 call:
+
+- **Three parts:** put data in, view the results, work through a live queue (19:51 call).
+- **The queue is the main screen.** Lamella candidates match on over 99% of pixels, so the user's time goes on the bad
+  1%. The good masks stay one click away.
+- **The outcome is per case, not per candidate.** Accept means "use the best one we found". Reject can mean "take the
+  image again". Review is the unsure middle and should not be the biggest group.
+- **The tool points at problems, it does not fix them.** No mask editing.
+- **Comparison may be something that appears, not the default** (an idea, not agreed): score each mask on its own, and
+  bring in the comparison when the masks' scores differ a lot.
+- **Show it to the challenge contacts** once it is usable, and let them try it.
+- **Not settled on the calls:** what the expert does at a flag (confirm, dismiss, or something else), what happens to
+  that answer, and what decides a flag's importance.
 
 ## Ideas raised and parked
 
