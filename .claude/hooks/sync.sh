@@ -14,7 +14,9 @@ git rev-parse --git-dir >/dev/null 2>&1 || exit 0
 
 before=$(git rev-parse HEAD)
 
-if ! out=$(timeout 20 git pull --rebase --autostash -q origin main 2>&1); then
+# macOS has no `timeout` of its own; without it, the 30s limit in settings.json still applies.
+limit=$(command -v timeout >/dev/null 2>&1 && echo "timeout 20")
+if ! out=$($limit git pull --rebase --autostash -q origin main 2>&1); then
   # Don't leave the clone stuck mid-rebase; the autostash comes back on abort.
   if [ -d "$(git rev-parse --git-path rebase-merge)" ] || [ -d "$(git rev-parse --git-path rebase-apply)" ]; then
     git rebase --abort >/dev/null 2>&1
