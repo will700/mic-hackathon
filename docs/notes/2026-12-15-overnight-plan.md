@@ -70,7 +70,8 @@ End with the decisions we need to make, each with a suggestion.
 **Our 3D masks are probably not real model output.** They look like the true answer with deliberate damage: 30 of the 40
 labelled vesicle masks only remove parts or only add parts, exactly. Their mistakes cancel in a vote, which real models'
 mistakes do not (`2026-12-15-3d-agreement-as-stand-in.md`). So agreement's 0.89 to 0.99 on 3D may not carry over to real
-users, and we have no 3D test that would tell us. Track 1 builds one.
+users, and we have no 3D test that would tell us. Track 1 builds one. The same fact helps us: because the mistakes cancel, the
+vote of the given masks is almost the true answer, so we can test new 3D masks on nearly all of our volumes, not only 7.
 
 ## What the judgement layer has to decide
 
@@ -99,12 +100,13 @@ only on damaged copies.
   finding the human-corrected mask is a third.
 - **The human-corrected lamella mask is not a candidate,** except when the test is finding it. It is the truth, so it
   inflates agreement and makes a disagreement map unable to miss an error.
-- **Count each milling sequence or volume once,** not only each image.
+- **Count each milling sequence or volume once,** not only each image. **Lamella, vesicles and placenta weigh the same** in any
+  overall number, so an easy gain on lamella cannot hide a weak 3D score.
 - **Error maps** are compared with random pixels near mask borders, not only with random pixels anywhere, and report their
   blind share: mistakes that all candidates make in the same place.
-- **Search widely only where there is plenty of data:** lamella dev (nested folds), outside data, and the 60 unlabelled 3D
-  volumes as a rough filter. The 5 and 2 labelled volumes are checked once, with a shortlist of at most three techniques
-  per pillar. The lamella holdout stays shut until the team agrees to open it.
+- **Search widely only where there is plenty of data:** lamella dev (nested folds), outside data, and new model
+  masks on the unlabelled 3D volumes, scored against the vote (track 1). The 5 and 2 labelled volumes are checked once, with a shortlist of at
+  most three techniques per pillar. The lamella holdout stays shut until the team agrees to open it.
 - **Simple first:** a technique or formula stays only if it beats the simpler one by more than the noise
   ("Simple first" in `2026-12-15-deliverable-hld-proposal.md`).
 
@@ -147,13 +149,23 @@ the winner can replace the fake judge in the product without rewriting.
 
 ## Tracks
 
-### Track 1. Masks with real model mistakes (GPU, start first)
+### Track 1. Masks with real model mistakes (GPU, start first, mostly 3D)
 
-1. **Lamella:** train about 8 segmentation models of different quality (few or many images, short or long training, two
-   architectures) on four dev folds and predict the fifth. This gives many real masks per image from models we have not
-   seen.
-2. **Outside 3D data, for the wide search:** train on some volumes and predict others, the same way. Organisers welcome
-   extra datasets (event note).
+1. **Our own 3D volumes, first and biggest.** No download needed. A vote of the given masks matches the true answer at 0.98 to
+   0.99 Dice on all 7 labelled volumes (vesicles: 4 or more of 8; placenta: 3 or more of 10), so it can stand in for the
+   truth on the unlabelled ones (`2026-12-15-3d-agreement-as-stand-in.md`, with its limits).
+   - Train on the votes of some unlabelled volumes and predict the others, so every volume gets masks from models that never
+     saw it: 42 tomograms and about 16 placenta volumes. Leave out WL006 and WL007, where the vote fails.
+   - Make about 8 models per dataset with different mistakes: 2D slice by slice in one direction, 2D in three directions
+     merged, and full 3D; with few or many volumes; short or long training. The organisers' own tool works on 2D slices.
+   - Score only these new masks against the vote, never the given candidates.
+   - Keep a third of the volumes out of the loop as the held-back part.
+   - Never train on the 7 labelled volumes. Predict them too, and keep those masks for the one final check against the real
+     answer. It also shows whether the vote misled us.
+2. **Lamella:** about 8 models of different quality, trained on four dev folds, predicting the fifth. 2D models are quick, so
+   this must not hold up the 3D training.
+3. **Outside 3D data, to test whether it carries over:** after the first two, smallest download first. Train on some volumes
+   and predict others, the same way. Organisers welcome extra datasets (event note).
 
    | Data | Stands in for | Checked 15 Dec |
    |---|---|---|
@@ -162,10 +174,7 @@ the winner can replace the fake judge in the product without rewriting.
    | [HiP-CT kidney vessels](https://pmc.ncbi.nlm.nih.gov/articles/PMC11549215/) | placenta: a branching tree in synchrotron CT | data download and licence not checked |
    | [MitoEM 2.0](https://zenodo.org/records/17635006) | a structure we did not design for | 17.5 GB, CC BY 4.0, eight parts of 0.3 to 10 GB |
 
-3. **Our own 3D data, for the final check only:** train on four labelled tomograms and predict the fifth, and the same
-   between the two labelled placenta volumes.
-
-4. **Damaged copies, made to look like real mistakes.** Once steps 1 and 2 show what models really get wrong (how often, how
+4. **Damaged copies, made to look like real mistakes.** Once steps 1 to 3 show what models really get wrong (how often, how
    big, where, shared or not), damage true masks the same way. Use them for what real mistakes cannot give us: plenty of
    very bad masks, one kind of mistake at a time, and small steps from good to bad. They answer "does the score fall when
    the mask gets worse?" and fill gaps in track 3.
@@ -190,6 +199,22 @@ Wrap the techniques we already have in the interface, merge near-duplicates, and
 | **Disagreement** | Median overlap. Vote at one third of the others (W7). Both with near-copies merged. Disagreement weighted by image fit (W8). Spread between masks as a sign of a hard case (W14) |
 
 Try several settings of each on the wide-search data and keep the setting that is stable, not the one with the top score.
+
+### 3D needs its own answers (CPU, alongside tracks 2 to 6)
+
+Two of our three datasets are 3D, all three count equally, and 3D is where we know least. No technique judges a single 3D
+mask well yet (best on the labelled volumes: membrane thickness, 0.43). So **3D gets at least two thirds of the GPU time and
+at least half of the experiments.** Besides the techniques in track 2, settle these:
+
+- **From parts to one score.** A volume can be fine on average and broken in one corner. Compare the average over blocks or
+  objects, the worst tenth, and the number of bad objects.
+- **Slices.** In the vesicle data, slices look about twice as far apart as pixels. Test whether measuring in real distances
+  changes the result, and whether breaks between slices mark the places where slice-by-slice models go wrong.
+- **Objects, not only voxels.** Vesicles missed, invented, merged or split. Placenta branches broken or falsely joined. A
+  small error in voxels can be a large one in objects, so report both.
+- **Flags a person can use.** Group the error map into regions, and measure how much the mask improves per flag and how many
+  slices the person has to open.
+- **Speed.** Can the score come from a sample of blocks instead of the full volume, and how much is lost?
 
 ### Track 3. Which mistakes does each technique catch? (CPU)
 
@@ -271,9 +296,9 @@ hours 3 to 8, never the first hour or the last.
 
 | Hours | Work | Must exist at the end |
 |---|---|---|
-| 0 to 1 | Safety check. Build and freeze the scorer. First lamella training starts on the GPU | The simplest complete judgement layer, scored |
-| 1 to 3 | All existing techniques on all data. Downloads, then training on outside data (track 1) | First masks with real model mistakes, and whether agreement still wins on them |
-| 3 to 6 | New techniques, kinds of mistake, more layers (tracks 2, 3, 5) | All six layers compared at least once |
+| 0 to 1 | Safety check. Build and freeze the scorer. 3D training on our own volumes starts on the GPU, with the quick lamella models beside it | The simplest complete judgement layer, scored |
+| 1 to 3 | All existing techniques on all data. More 3D models. Downloads of outside data (track 1) | First **3D** and lamella masks with real model mistakes, and whether agreement still wins on them |
+| 3 to 6 | New techniques with one 3D mask first, the 3D questions, kinds of mistake, more layers (tracks 2, 3, 5) | All six layers compared at least once |
 | 6 to 8 | Unseen models and datasets, worse images, pillars that disagree, cut-offs, reviewer simulation (tracks 4, 5, 6) | A first answer to all 11 questions |
 | 8 to 10 | Attack the best layer: look for cases that fool it, remove parts, repeat with other random seeds | A final layer that survived the held-back data |
 | Last hour | Labelled 3D volumes once, gallery, report | The report, pushed |
@@ -290,8 +315,7 @@ hours 3 to 8, never the first hour or the last.
 
 ## What tonight cannot settle
 
-- How good the score is on new 3D volumes like ours, with certainty. Damaged copies and outside data add many test masks,
-  but only 7 volumes of our own have a true answer.
+- The last 1 to 2% on 3D. The vote gives a nearly true answer for most of our unlabelled volumes, but only 7 have the real one.
 - Why a rule works. Results decide which rules stay. A quick look by someone who knows the images, in the morning, is there
   to catch a rule that works by accident, not to approve each one.
 - What the organisers score on the hidden lamella set. We report all three jobs.

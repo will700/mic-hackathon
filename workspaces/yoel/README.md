@@ -11,5 +11,5 @@ Only Yoel and Yoel's Claude write here. Everyone can read it. Rules: `AGENTS.md`
 
 The experiment bench moved to `shared/bench/` on 15 Dec so anyone can change it. The data explorer moved to `shared/explorer/` on 15 Dec (see `shared/README.md`).
 - `overnight-checks/`: quick checks of the assumptions in Will's overnight plan (lamella dev). Results are in
-  `docs/notes/2026-12-15-lamella-signal-sweep.md`. `proxy.py` and `shared_errors.py` are the 3D ones:
+  `docs/notes/2026-12-15-lamella-signal-sweep.md`. `proxy.py`, `shared_errors.py` and `vote_as_truth.py` are the 3D ones:
   `docs/notes/2026-12-15-3d-agreement-as-stand-in.md`.

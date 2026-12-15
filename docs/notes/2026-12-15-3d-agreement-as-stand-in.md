@@ -22,6 +22,23 @@ cancels them. Masks from real models share mistakes, and voting cancels far fewe
 The number of masks differs, so the rows are not a clean comparison. Even so, do not assume that agreement will be this
 strong on real 3D model output, or that a technique which tracks agreement here tracks quality there.
 
+## The vote is almost the true answer, so 3D has far more than 7 usable volumes
+
+_Added 2026-12-15. Source: `workspaces/yoel/overnight-checks/vote_as_truth.py`, labelled volumes only._
+
+| | Single masks, Dice with the truth | Vote, Dice with the truth |
+|---|---|---|
+| Vesicles, 4 or more of 8 (5 tomograms) | 0.79 to 0.90 | **0.982 to 0.994** |
+| Placenta, 3 or more of 10 (2 volumes, half size) | 0.73 to 0.94 | **0.980 and 0.989** |
+
+- **Use:** train models on the votes of some unlabelled volumes, predict others, and score those predictions against the
+  vote. That gives real model mistakes on our own 3D images with a nearly true answer, for 42 tomograms and about 16 placenta
+  volumes.
+- **Do not** judge the given candidates against their own vote: agreement would win by construction. Judge new masks only.
+- **Limits:** the vote is 1 to 2% off, so it cannot separate masks closer than about 0.02 Dice. The vote levels were checked
+  on the same 7 volumes. WL006 and WL007 must be left out: eight of their ten masks mark only 1 to 5% of the volume, so the
+  vote fails there.
+
 ## Does agreement judge techniques the way the truth does?
 
 Each technique that looks at one mask (23 for vesicles, 19 for placenta) was scored by its within-volume Spearman, once
