@@ -1,49 +1,37 @@
-# Overnight, 15 to 16 Dec: turn the mock-up into the real app
+# Overnight, 15 to 16 Dec: the app around the judge
 
-_2026-12-15, Yoel with Claude. Status: **steps 1, 4, 5 and 6 approved by Yoel. Steps 2, 3 and 7 explained, waiting for a yes.** Separate from the science run
-(`docs/notes/2026-12-15-overnight-plan.md`), which builds the judge on Will's workstation. This runs on Yoel's laptop and touches only
-`shared/app/` and `workspaces/yoel/`. The design and all formats: `docs/notes/2026-12-15-product-system-design.md`._
+_2026-12-15, Yoel with Claude. Status: **running, approved by Yoel.** Separate from the science run
+(`docs/notes/2026-12-15-overnight-plan.md`), which works out the pillars. This runs on Yoel's laptop and touches only `shared/app/` and
+`workspaces/yoel/`. The design and all formats: `docs/notes/2026-12-15-product-system-design.md`._
 
-**By 08:30:** one command opens a real folder, judges it, and shows the inbox we agreed on. It also works as a lab would use it.
+**By 08:30:** everything around the judge works on a real folder, so the real judge can be dropped in when the pillars are decided.
 
-**Read first:** `docs/notes/2026-12-15-findings-audit.md` (Will, 22:00). It limits what step 2 may claim: lamella gains under about 10 points are
-noise, agreement wins on the given 3D masks by construction, and no rule yet judges a single mask reliably. So the first judge will send many
-cases to a person, and that is the honest result.
+**There is no real judge tonight** (Yoel, 15 Dec). The pillars are not built, so there are no real scores. The app uses a placeholder judge, every
+screen and file says so, and nobody tunes it, measures it or quotes it. It exists only so that the rest can be built and tested.
 
-## In order. Each step works on its own before the next one starts
+## Steps. Each one works before the next starts
 
 | # | Build | Done when |
 |---|---|---|
-| 1 | **Open a folder.** Readers for the plain folder and our three datasets, flags, the results folder, resume after a stop | All 132 lamella dev images and 2 volumes of each 3D set run from the raw files. Stopping half-way and starting again gives the same result |
-| 2 | **A first real judge** to replace the invented scores: a few simple rules that really measure each mask (matches the others, loose pieces, borders on real edges) | It passes `shared/interface/judgement.py`. It is measured on lamella dev against the true answers, counting each milling sequence once, and reported good or bad. Where we have no evidence for a score, it says so and asks a person |
-| 3 | **The app on real results,** live while it runs, with answers saved to disk. The first start offers the tour, on a sample that comes with the tool and never on the person's own data. The working bar also says when a run has stalled or failed | The whole mock-up flow works on step 1's output, and survives a restart |
-| 4 | **One-command install and a small sample** | Works from a clean folder on this laptop with no other setup |
-| 5 | **Plug into a lab:** send a case by web call, get the decision at the lab's own address | Tested with a receiver that is down, slow, and then back |
-| 6 | **The docs,** written as markdown in the repository and shown as a docs section in the app: list of pages on the left, examples with a copy button, next and previous. Pages: quick start, your folder, reading the results, sending a case, receiving decisions (with a 20-line example), writing your own judge, what the tool cannot do | One source, two places to read it. A fresh agent connects to the tool using only these pages |
-| 7 | **The pretend lab** for the video: image, "segment again", better mask, accepted | Runs on its own in under a minute, labelled as a simulation |
+| 1 | **Open a real folder.** Read the plain folder of images and masks (and our three datasets), run the placeholder judge, write the results folder, show it in the app while it runs, and save the person's answers to disk | The raw lamella dev images and one volume of each 3D set go through, from files to screen. Stopping half-way and starting again loses nothing. A broken file goes to a person. A stalled or failed run says so |
+| 2 | **One-command install,** with a small sample and the tour on it | Works from an empty folder on this laptop |
+| 3 | **The lab webhook:** send a case by web call, get the decision at the lab's own address | Tested with a receiver that is down, slow, and then back |
+| 4 | **The docs:** markdown in the repository, shown as a docs section in the app. List of pages on the left, examples with a copy button, next and previous. Quick start, your folder, reading the results, sending a case, receiving decisions, writing your own judge, what the tool cannot do | A fresh agent connects to the tool, and plugs in a judge of its own, using only these pages |
 
-## If there is time, in this order
+## Held until the pillars exist
 
-8. **For the person who builds the models:** where each model goes wrong and which cases to correct first. Will has the script
-   (`workspaces/will/conditions/model_report.py`) and asked on 15 Dec whether to show it. Yoel decides if it goes on a screen.
-9. **Flick between two masks** with one key, in the same spot.
-10. **The public demo,** built and tested but **not published.**
-11. **A first cut of the two-minute video's screen recording.**
+- The real judge, and anything that shows or measures real results.
+- The pretend lab for the video. It needs real decisions to mean anything.
+- Where each model goes wrong (Will's `workspaces/will/conditions/model_report.py`). Yoel has not decided.
 
 ## How it is run
 
-- One Claude oversees. It gives each step to a builder, then has a different agent test it without seeing the builder's reasoning.
-- A cold walkthrough by a fresh "first-time user" after steps 3 and 5, as on 15 Dec.
-- Push after every step that passes. `STATE.md` next to this file says what is done, so a new session can take over.
-- In the morning: a short report at the top of this file with what works, what does not, and what needs a decision.
-- The overnight judge replaces step 2 as soon as it exists. Both follow the same format.
+- One Claude oversees. A builder does a step, then a different agent tests it without seeing the builder's reasoning.
+- Push after every step that passes. The log below says what is done, so a new session can take over.
+- Nothing is published, posted or sent. No name is chosen. No change to the judge's format, Will's files, the holdout images or
+  `workspaces/yoel/mockup/`, which the team is looking at.
+- In the morning: a short report at the top of this file with what works, what does not and what needs a decision.
 
-## Not tonight
+## Log
 
-Nothing is published, posted or sent. No name is chosen. No change to the judge's format, Will's files, the holdout images or the
-mock-up that the team is looking at. No 3D viewer, mask editing, accounts, charts or extra settings.
-
-## Needs from Yoel before bed
-
-- A yes to steps 2, 3 and 7.
-- The laptop plugged in, lid open and online. Other heavy work on it closed.
+- 15 Dec, night: started step 1.
