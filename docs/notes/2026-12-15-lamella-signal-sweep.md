@@ -5,6 +5,8 @@ combinations) on the 132 dev images of `shared/splits/lamella_split.json`. The h
 candidates were shuffled per image. The key was read only to score. Two signals were re-checked independently with
 `shared/bench/` (59.1% and 58.3%, matching). Status: done, including a GPU judge from DINOv2 features._
 
+**Audit, 15 Dec 22:00 (Will with Claude):** Image-fit numbers are reproduced, but cluster c03 (15 frames, moved from holdout to dev after the all-169 run) scores 15 of 15. Without it `energy_l1` is 55.6% and `fit_intensity3` 53.0%. Cluster-bootstrap 95% intervals are about [41, 75], not ±4. Seed noise in `_gauss_fit` (57.6 to 61.4%) covers the λ gap. The 64.4% combination is worse than `energy_l1` on 8-bit (59.3% against 65.5%), is +3.8 points [−9, +18] overall, and a no-training 8-bit/16-bit switch also scores 64.4%. Details: `2026-12-15-findings-audit.md`.
+
 Judging each candidate by how well its labels fit the image, learned inside that image, is the best single idea at
 about 59% (chance 25%). A combination trained across folds that treats 16-bit images separately reaches 64%. Agreement
 between candidates ranks the models well but cannot find the proofread label. Edges, layout rules and trained pixel

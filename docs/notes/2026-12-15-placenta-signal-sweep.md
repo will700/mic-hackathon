@@ -4,6 +4,8 @@ _2026-12-15, Will with Claude. Source: `workspaces/will/sweep-placenta/` (`make_
 `evaluate.py`), run on the 18 unlabelled volumes at 256³. WL011 and WL019, the two labelled volumes, are excluded in
 `common.py`. Status: done, including the final check on WL011 and WL019._
 
+**Audit, 15 Dec 22:00 (Will with Claude):** The ≥3 vote threshold is the only one that picks the best in both volumes (≥2: 0.90/0.71, ≥4: 0.93/0.77), and it was set after the truth had been seen, so treat it as a hypothesis. The CNN is unstable across seeds (WL011 0.50–0.96, WL019 0.66–0.82), so "then a per-volume CNN" is not supported. On placenta, synthetic damage overrates agreement signals most (STAPLE 0.98 → 0.45), not non-agreement ones. STAPLE is correct, not a bug: it misreads remove-only candidates. `geom_outlier` does pick the best in WL019. Details: `2026-12-15-findings-audit.md`.
+
 On damaged copies of a stand-in truth, STAPLE and majority-vote agreement rank masks almost perfectly (Spearman
 0.97 to 0.98). Learned image models come next (0.89 to 0.90), then plain image fit (0.75 to 0.80). Geometry signals
 are weak or useless (0.55 at best, and many near 0). **On the two labelled volumes the picture changes.** The best

@@ -4,6 +4,26 @@ _2026-12-15 evening, Yoel with Claude, building on Will's draft (`workspaces/wil
 waiting for Will's OK. Nothing has been run.** Written so that one Claude can run it alone overnight. (W2) and similar are item numbers in Will's draft, which describes those
 techniques in more detail._
 
+## Corrections from the audit (read first)
+
+_Added 2026-12-15, 22:00 UK, Will with Claude. Source: `2026-12-15-findings-audit.md`. These override anything below that
+says otherwise._
+
+- **The lamella holdout stays shut all night.** Do not open it, not even "once, at the end". Only the team can agree to
+  open it (`docs/decisions.md`). It is also no longer blind for image fit: the all-169 texture run implies about 86% on it.
+- **Track 1 is circular for the disagreement pillar.** New masks are scored against the vote of the given candidates.
+  So any agreement or disagreement technique run on track 1 must compare a new mask only with other new model masks,
+  never with the given candidates or their vote. Otherwise it is scored against its own target.
+- **Look at the held-back part once,** at the end, for the final version only. Do not choose, keep or revert on it
+  during the night: that makes it a validation set. Choose on folds inside the loop's own part.
+- **Known results to reproduce in step 1:** lamella only (agreement among the three models, AUROC 0.93). Take the
+  vesicle 0.89 from `workspaces/will/sweep-vesicles/results/gt_rows.csv` instead of rescoring the labelled volumes.
+- **The 3D candidates are a fixed damage design** (vesicles: 4 types × 2 nested levels; placenta: mostly strict subsets
+  of the truth). Agreement wins on them by construction. Treat a 3D result as real only if it holds on track 1.
+- **Lamella comparisons:** fix the shared random generator in `workspaces/will/sweep-lamella/signals.py` (`_gauss_fit`)
+  or average over seeds. Report top-1 counting each milling sequence once, with a cluster-bootstrap interval. Gaps under
+  about 5 points are noise.
+
 By 09:00 we want everything we need to set up the **judgement layer**: the box in the design where the pillars turn an image
 and its masks into a score, a reason and a verdict. It is the part that matters most, so every experiment must help settle
 one of the questions in "What the judgement layer has to decide".
@@ -125,8 +145,8 @@ rules above:
 - **Fixed rules over trained weights,** unless the trained one wins on every fold.
 - **Select on real-model masks** (track 1) and outside data, not on our 3D candidates. Their mistakes cancel in a vote
   (`2026-12-15-3d-agreement-as-stand-in.md`), so tuning on them tunes to how they were made, not to real models.
-- **Freeze the 3D shortlist in this note before** the labelled volumes are scored, and open the lamella holdout once,
-  at the end.
+- **Freeze the 3D shortlist in this note before** the labelled volumes are scored, and keep the lamella holdout shut
+  (corrected 15 Dec 22:00, see "Corrections from the audit").
 - **Show uncertainty in the tool:** e.g. "0.89 (5 volumes, ±0.1)".
 
 ## One interface

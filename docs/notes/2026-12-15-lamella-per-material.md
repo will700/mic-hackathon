@@ -3,6 +3,8 @@
 2026-12-15, Will with Claude, for Fred's request (`workspaces/fred/request-for-will-per-class.md`). Source: full-resolution
 run on the 132 dev images, code in `workspaces/will/per-class/`, all numbers in its `results.md`. Status: done, first pass.
 
+**Audit, 15 Dec 22:00 (Will with Claude):** The hit rate ranks a single image's three masks, so it needs two or more masks; it is not one-mask. Edges blame model_2 at near its base rate; when the worst mask is not model_2, lamella hits are 57% (n = 44). On the 39 large failures, always blaming model_3 (35) beats edges (31). Vacuum is 89% in `results.md`. Details: `2026-12-15-findings-audit.md`.
+
 Edges along a material's border, graded on one mask alone, find the worst model mask per material better than
 always blaming the usually-worst model, for lamella and vacuum. This is much better than Fred's half-resolution laptop run.
 

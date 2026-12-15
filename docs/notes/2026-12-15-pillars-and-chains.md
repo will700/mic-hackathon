@@ -4,6 +4,8 @@ _2026-12-15, Will with Claude. Source: Will's question on 15 Dec ("are three pil
 features?"), checked against the sweep results. Status: proposal, not agreed. Track 5 of
 `2026-12-15-overnight-plan.md` tests it._
 
+**Audit, 15 Dec 22:00 (Will with Claude):** "A combination reaches 64%" is not better than one signal: +3.8 points [−9, +18], all of it in 19 16-bit images from 6 sequences. Details: `2026-12-15-findings-audit.md`.
+
 Keep the three pillars (image fit, physics, disagreement) as what the tool *shows*, but let techniques feed each other
 across pillars. Design each chain for a reason; don't let a model search free-form mixes.
 

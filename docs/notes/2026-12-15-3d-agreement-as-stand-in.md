@@ -4,6 +4,8 @@ _2026-12-15, Yoel with Claude. Source: `workspaces/yoel/overnight-checks/proxy.p
 unlabelled and 5 labelled vesicle tomograms and the 18 unlabelled and 2 labelled placenta volumes. Status: quick check,
 done once._
 
+**Audit, 15 Dec 22:00 (Will with Claude):** The vote levels (4 of 8, 3 of 10) are the ones that work best against the truth on these same volumes. Track 1 must not feed the given candidates to a disagreement technique, or it is scored against its own target (fixed in the overnight plan). Details: `2026-12-15-findings-audit.md`.
+
 We can screen one-mask techniques on the 60 unlabelled 3D volumes by asking whether they agree with the agreement
 ranking, instead of relying only on the 7 labelled ones. It is a filter, not proof.
 

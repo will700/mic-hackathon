@@ -318,9 +318,9 @@ export async function mount(root) {
     // ---- headline: the jobs the tool does
     h('h2', {}, 'What the tool can already do'),
     h('div', { class: 'jobsnum' },
-      h('div', {}, h('div', { class: 'big' }, '0.93', h('small', {}, 'AUROC')), h('p', {}, h('b', {}, 'Spots bad lamella masks. '), '0.89 from a single mask. 1 = perfect, 0.5 = coin flip.')),
+      h('div', {}, h('div', { class: 'big' }, '0.93', h('small', {}, 'AUROC')), h('p', {}, h('b', {}, 'Spots bad lamella masks. '), '0.89 from a single mask, mostly by spotting hard images (0.66 to 0.72 within one image). 1 = perfect, 0.5 = coin flip.')),
       h('div', {}, h('div', { class: 'big' }, '57%', h('small', {}, 'vs 18% random')), h('p', {}, h('b', {}, 'Of wrong lamella pixels caught '), 'by reviewing the worst 20% of masks first. Rule picked after a look, so slightly optimistic.')),
-      h('div', {}, h('div', { class: 'big' }, '0.89–0.97', h('small', {}, '±0.1')), h('p', {}, h('b', {}, 'Ranks 3D candidates. '), 'Only 7 labelled volumes, and their mistakes cancel in a vote, so likely optimistic.'))),
+      h('div', {}, h('div', { class: 'big' }, '0.89–0.97', h('small', {}, '±0.1')), h('p', {}, h('b', {}, 'Ranks 3D candidates. '), 'Only 7 labelled volumes, and their candidates are the answer with planted damage, so voting wins by construction. Real model masks are the real test.'))),
     h('div', { class: 'harsh' },
       h('p', {}, h('b', {}, 'Finding the corrected lamella mask is our harshest yardstick. '), 'The model masks already match it on 99.7% of pixels. The best model differs from it by a median of 0.18% of pixels, and by under 0.1% in 27 of 132 images: a few border pixels. Picking it out is close to impossible, so 58% (50% counting each milling sequence once) against 25% by chance is a strong result, not a weak one.'),
       h('p', {}, 'We report it because it is the only lamella test with a known right answer. The jobs the tool is for are above.')),
@@ -362,7 +362,7 @@ export async function mount(root) {
       h('div', {},
         h('p', { class: 'verdict' }, 'The picture wins, voting loses.'),
         h('p', {}, 'The corrected mask is one model\'s output, hand-edited. The models share mistakes, so they outvote the fix.'),
-        h('p', { class: 'metric' }, 'How often the top pick is the corrected mask (dashed: chance). A harsh test: the masks differ by about 0.2% of pixels.'),
+        h('p', { class: 'metric' }, 'How often the top pick is the corrected mask (dashed: chance). A harsh test: the masks differ by about 0.2% of pixels. About 42 milling sequences, so gaps under 10 points are noise: the trained mix is no better than image fit.'),
         bars([
           ['Trained mix', 64.4], ['Image fit', 58.3], ['Least vacuum', 47.0], ['Smooth boundary', 45.5],
           ['Agreement', 30.3, true], ['DINOv2', 17, true], ['Edge strength', 15.9, true],
@@ -378,7 +378,7 @@ export async function mount(root) {
         fig('mat_proof', [h('b', {}, 'Corrected mask'), ' (blue). Its border sits on edges: 0.44'])),
       h('div', {},
         h('p', { class: 'verdict' }, 'Thin-border edges find the bad material.'),
-        h('p', {}, 'A border that runs across flat grey is in the wrong place. Measured on a 1 to 3 px band at full resolution, this flags the worst mask for vacuum and lamella far more often than always blaming the model that is usually worst. It also catches 31 of the 39 large failures (12 milling sequences), including every dim-lamella image like this one.'),
+        h('p', {}, 'A border that runs across flat grey is in the wrong place. Measured on a 1 to 3 px band at full resolution, this flags the worst mask for vacuum and lamella far more often than always blaming the model that is usually worst. It catches 31 of the 39 large failures (12 milling sequences), including every dim-lamella image like this one, though always blaming model_3 catches 35. It ranks the 3 masks of one image, so it needs more than one mask.'),
         h('p', { class: 'metric' }, 'How often it flags the worst of the 3 model masks (dashed: chance 33%). Grey: always blame the usually-worst model. Settings chosen on other folds.'),
         bars([
           ['Edges: vacuum', 89], ['Usual worst: vacuum', 72, true], ['Edges: lamella', 78], ['Usual worst: lamella', 66, true],
@@ -397,10 +397,10 @@ export async function mount(root) {
         fig('ves_thick', [h('b', {}, 'A candidate drawn thick')])),
       h('div', {},
         h('p', { class: 'verdict' }, 'Voting wins.'),
-        h('p', {}, 'Each candidate is the answer with one kind of damage, so the vote lands on the answer. Fake-damage tests fooled us here: the CNN scored 0.95 on them and 0.34 on real masks.'),
+        h('p', {}, 'Every tomogram has the same 8 candidates: 4 kinds of damage, each mild and severe. Voting mostly tells mild from severe, so it wins by construction. Fake-damage tests fooled us here: the CNN scored 0.95 on them and 0.34 on real masks.'),
         h('p', { class: 'metric' }, 'Rank correlation with the true score, 5 tomograms (±0.1)'),
         bars([
-          ['Agreement', 0.89], ['Membrane thickness', 0.43], ['CNN', 0.34, true], ['Image fit', 0.30, true], ['Closed shells', -0.2, true],
+          ['Agreement', 0.89], ['Membrane thickness', 0.44], ['CNN', 0.34, true], ['Image fit', 0.30, true], ['Closed shells', -0.2, true],
         ], { min: -0.4, max: 1, fmt: rho }))),
 
     // ---- placenta
@@ -413,10 +413,10 @@ export async function mount(root) {
         fig('pla_loose', [h('b', {}, 'Loose vote'), ' (3 of 10). Misses far less'])),
       h('div', {},
         h('p', { class: 'verdict' }, 'A loose vote wins.'),
-        h('p', {}, 'The candidates mostly miss tissue, so "marked by at least 3" is closest to the answer. STAPLE, top on fake damage, ranks poorly on the real answers. Only 2 labelled volumes.'),
+        h('p', {}, 'The candidates mostly miss tissue, so "marked by at least 3" is closest to the answer. STAPLE, top on fake damage, ranks poorly on the real answers. Only 2 labelled volumes, and "3" was picked with the answer in view.'),
         h('p', { class: 'metric' }, 'Rank correlation with the true score, 2 volumes (very uncertain)'),
         bars([
-          ['Loose vote (3 of 9)', 0.975], ['Learned image model', 0.845], ['Mean agreement', 0.78], ['STAPLE', 0.45, true], ['Image fit', 0.15, true], ['Geometry', 0, true],
+          ['Loose vote (3 of 9)', 0.975], ['Learned image model (1 seed; 0.5 to 0.96 over 6)', 0.845], ['Mean agreement', 0.76], ['STAPLE', 0.45, true], ['Image fit', 0.15, true], ['Geometry', 0, true],
         ], { min: -0.4, max: 1, fmt: rho }))),
 
     // ---- product meaning
@@ -433,7 +433,7 @@ export async function mount(root) {
       [
         ['Disagreement', 'teaches', 'Image fit', 'Where all masks agree shows what each class looks like; then judge the disputed pixels against the picture.', '58%', 'lamella'],
         ['Image fit', 'plus', 'Physics', 'Add a penalty for wiggly borders.', '61%', 'lamella'],
-        ['Disagreement', 'trains', 'Image fit', 'The majority vote trains a small image model, which then judges each mask.', '0.84', 'placenta'],
+        ['Disagreement', 'trains', 'Image fit', 'A small image model trained on the candidates judges each mask. Unstable: 0.50 to 0.96 over seeds.', '0.84', 'placenta'],
       ].map(([a, v, b, why, n, ds]) => h('div', { class: 'chain' },
         h('span', { class: 'pl' }, a), h('span', { class: 'verb' }, `${v} →`), h('span', { class: 'pl' }, b), h('span'),
         h('span', { class: 'why' }, why),

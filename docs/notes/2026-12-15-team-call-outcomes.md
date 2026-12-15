@@ -5,6 +5,8 @@ transcripts, plus the comments on the proposal doc. Claims were then checked aga
 dataset pages. Three people shared one microphone, so who said what is uncertain in places. Status: complete; the
 experiment list is a suggestion, not agreed._
 
+**Audit, 15 Dec 22:00 (Will with Claude):** The repair numbers contain the truth (three-model vote: a 2.6-point gain). The physics checks' one-mask AUROC 0.89 mostly reflects how hard the image is (within-image part 0.66–0.72). Details: `2026-12-15-findings-audit.md`.
+
 The team agreed the direction; this note holds what does not fit elsewhere: the call's claims that the data
 contradicts, the experiments still worth running, and what the UI mock-up must show.
 

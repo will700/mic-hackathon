@@ -4,6 +4,8 @@ _2026-12-15, Yoel (with Claude). Source: literature survey; every paper cited wa
 read, mostly from the abstract, except where marked not verified. Status: survey done, nothing built or tested
 yet; fit and effort figures are our judgement, not results._
 
+**Audit, 15 Dec 22:00 (Will with Claude):** "Disagreement predicts error" is Jiang et al. 2022, not Baek et al. 2022 (arXiv 2206.13089, "Agreement-on-the-line"). Lamella agreement is 33.3% per image but 24.3% counting each milling sequence once, so it is at chance. Details: `2026-12-15-findings-audit.md`.
+
 Forty techniques from medical imaging, statistics, satellite science, machine learning, microscopy and text
 evaluation were checked against our three datasets; the methods that compare a mask with the image, with physics
 or with known answers hold up, and the methods that rely on candidates agreeing with each other do not.

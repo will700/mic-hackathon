@@ -5,6 +5,8 @@ _2026-12-15, Will with Claude. Source: Will asked for brave, high-agency ideas; 
 `2026-12-15-product-system-design.md`) and our results so far. Status: proposal for the 16 Dec 09:00 check-in, nothing
 agreed or started._
 
+**Audit, 15 Dec 22:00 (Will with Claude):** The repair figures (vote 17.5%, judge 40.9%, oracle 8.6%) contain the truth. With the three models only, the vote gives a 2.6-point gain (27.2% against 29.8%). The holdout is no longer blind for image fit, so a guarantee "checked once on the holdout" is not a clean test. Details: `2026-12-15-findings-audit.md`.
+
 Seven ideas, ranked by gain against cost, plus an eighth already in the overnight plan. Two sections added later: testing on other kinds of
 segmentation, and people to contact. What judges reward is domain
 understanding, physical meaning, robustness and a closed loop. Our weak points are that the 3D candidates look like damaged

@@ -5,6 +5,8 @@ lamella images only (`shared/splits/lamella_split.json`), slot order shuffled pe
 score. Status: computed once per variant (two ways of cutting patches), nothing tuned. An earlier run used all 169
 images before the holdout rule landed; only the dev numbers are reported here._
 
+**Audit, 15 Dec 22:00 (Will with Claude):** Every error rate here contains the truth: the vote counts the proofread label, and disputed pixels and oracle patches are cut using it. With the three models only, the vote errs on 27.2% of disputed pixels against 29.8% for model_1, and 8.1% are wrong in all three. Rerun on 132 dev images: the per-image pick is 20.5%, below chance. Details: `2026-12-15-findings-audit.md`.
+
 On the lamella the odd one out is usually wrong, but one time in four it is the proofread label. A cheap brightness
 judge can't tell those cases apart patch by patch (52%, a coin flip). Patch-level choice still has a lot of headroom
 (oracle 8.6% error against 18% for majority), which a stronger judge (a vision model, say) could aim at.

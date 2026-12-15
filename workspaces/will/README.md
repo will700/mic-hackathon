@@ -26,7 +26,7 @@ https://claude.ai/artifact/KEsdA3ceLK7UKwxoEavyZ7 (private). Moved 15 Dec.
 
 `uv run lamella_fft.py` (about 1 min; `FEATS=gabor|intensity|all`). Results and method:
 `docs/notes/2026-12-15-lamella-texture-check.md`. Best: local brightness and contrast, fitted inside each image,
-64.5% top-1 for the proofread label.
+58.3% top-1 for the proofread label on the 132 dev images (64.5% on all 169, which included the holdout).
 
 ## `disagreement-patches/`: where do the candidates disagree, and is the odd one out wrong?
 

@@ -3,6 +3,8 @@
 _2026-12-15, Will with Claude. Source: `workspaces/will/fft-texture/lamella_fft.py` on all 169 lamella images; the
 key was read only to score the guesses. Status: computed once per variant, 6 variants in all, nothing else tuned._
 
+**Audit, 15 Dec 22:00 (Will with Claude):** 64.5% on all 169 against 58.3% on the 132 dev images implies about 32 of 37 (86%) on the current holdout, so the holdout is not blind for image fit. Use 58.3% as the dev bar. Details: `2026-12-15-findings-audit.md`.
+
 > **Correction (2026-12-15, Will with Claude):** every number in this note was measured on all 169 images. That
 > was before the team locked a holdout (`docs/decisions.md`, "Locked holdout sets"). Measured on the dev images
 > only, the brightness-and-contrast check finds the proofread label in **58.3%** of the 132 dev images (53.0% on the

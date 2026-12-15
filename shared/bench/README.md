@@ -10,7 +10,7 @@ _2026-12-15, Yoel. Status: working prototype, tested on a laptop (8 cores, the 1
 >    and `agreement.py` 33.3%.
 > 3. For a model on the GPU add `-j 1`, and `--with torch` (or whatever it needs) after `uv run`.
 >
-> Your brightness check (64.5%, `docs/notes/2026-12-15-lamella-texture-check.md`) is not in here yet. As a `score`
+> Your brightness check (58.3% on the 132 dev images; the 64.5% in its first run included the holdout, `docs/notes/2026-12-15-lamella-texture-check.md`) is not in here yet. As a `score`
 > function it would be the number for new ideas to beat. If something breaks or the format gets in your way,
 > change it; a line in this README saying what changed is enough.
 

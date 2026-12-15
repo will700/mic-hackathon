@@ -4,6 +4,8 @@ _2026-12-15, Will with Claude. Source: `workspaces/will/sweep-vesicles/` (`bench
 `evaluate.py`), run on the 42 unlabelled tomograms. The 5 labelled tomograms were never opened by these steps.
 Status: done._
 
+**Audit, 15 Dec 22:00 (Will with Claude):** Every tomogram's 8 candidates are 4 damage types × 2 nested severity levels. Agreement separates the levels perfectly (AUROC 1.00), and its within-level Spearman is 0.54, so 0.89 mostly measures mild against severe in this generator. Median Dice, soft vote and mean Dice are tied (intervals 0.82–0.95, 0.71–0.97, 0.70–0.93). `shape_thickness_dev` uses the other candidates; the one-mask thickness signal is `shape_thickness_cv` at 0.44. The synthetic benchmark's agreement score is circular (the stand-in truth comes from the same 8 candidates). The `ves-*.log` files are empty; the numbers live in `results/*.csv`. Details: `2026-12-15-findings-audit.md`.
+
 **On the 5 labelled tomograms, agreement wins and nothing else comes close.** The median Dice with the other
 candidates ranks the 8 real candidates with mean Spearman 0.89 (worst tomogram 0.77). The ridge combination of all
 signals reaches 0.88. Every signal that does not use agreement scores 0.44 or less: membrane-thickness consistency
