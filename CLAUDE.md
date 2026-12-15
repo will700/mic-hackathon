@@ -224,7 +224,11 @@ Keep this short. Replace stale lines; don't add to them.
   - **Giorgia:** nothing recorded
 - **Open questions:**
   - **All four:** how to split the work, and which dataset to start on.
-  - **All four:** what is our angle on 1.8? Not written down yet.
+  - **All four:** what is our angle on 1.8? Will's proposal (15 Dec, not agreed yet): a few readable, physics-based
+    checks per dataset (lamella is one slab, vesicles are spheres of known size, the villous tree is connected) plus
+    agreement between candidates. These feed a ranking, an error map and an accept/review/reject queue, scored on
+    the lamella key as "errors caught per % reviewed". Also train and test on proofread labels we deliberately
+    corrupt. No chatbot. Reasons are in the event note's judging and past-winner sections.
   - **Will, Yoel:** Will said in Slack #b4 (15 Dec, 12:59) that a quick data visualiser comes after the download.
     Is that Yoel's explorer, or a second one?
   - **Anyone:** has the team's Claude API credit request been sent? Link is in the event note above.
