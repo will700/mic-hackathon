@@ -2,7 +2,7 @@
 
 _2026-11-30, Yoel. Sources: the hackathon Slack ([our Slack]), the 2026 site
 (kaliningroup.github.io/mic_hackathon_3) and the 2025 and 2024 sites. Status: read on 30 Nov. Submission,
-prizes, compute and timeline updated 15 Dec from Will's re-read of the site (merged here from Will's digital twins
+prizes, compute and timeline updated 15 Dec from Will's re-read of the site, including the Sites, Resources, Beyond Hackathon, About and Code of Conduct pages (merged here from Will's digital twins
 note so event facts have one home)._
 
 What the organisers have said about the rules and the judging, and what won in the last two years.
@@ -17,7 +17,14 @@ What the organisers have said about the rules and the judging, and what won in t
   also on 17 Dec.
 - **After:** judging runs 18 Dec to January 2027. Prizes are announced about 2 to 3 weeks after the deadline.
 - **Size:** about 79 local sites plus online. 2025 had more than 250 people and 68 submissions.
-- **Where we are:** the Manchester site.
+- **Where we are:** the Manchester site. On 15 Dec the Sites page still gave its building and contact as TBA; room
+  details are emailed to registered participants. Other UK sites: Sheffield, Leeds, Imperial, Ulster, and the
+  Rosalind Franklin Institute (Didcot, capped at 25), which set our challenge 1.8. There is also an online option
+  over Zoom and Slack.
+- **After the event (Beyond Hackathon and home pages):** 2027 is for "paper writing and open-source integration",
+  and UTK offers joint projects running code on its Python-controlled STEM and SPM instruments. Nothing there adds
+  rules. The Code of Conduct is generic (true identity at registration, no recording talks without permission) and
+  says nothing about AI use, teams or licences.
 - **Challenges:** 62 of them, released on 14 Dec on a Miro board. Our copy of the full text is
   `docs/reference/2026-12-14-challenge-board.txt`.
 
@@ -62,9 +69,15 @@ What the organisers have said about the rules and the judging, and what won in t
 | Theia Scientific | $1,000 | "Outstanding application of AI to microscopy" |
 | MSA Student Council | $500 plus conference registration | Best student team |
 
-Also a popular-vote poster prize (to be announced), and Blue Scientific £500 for the best solution at the University
-of Sheffield, which only counts if we are registered at that site `[?]` (Will). The rest are for AFM (Oxford
-Instruments $4,000, Nanosurf, Park), for the Valency MCP, or for other regions. Thermo Fisher sponsors but has no named prize.
+Also a popular-vote poster prize (to be announced). Blue Scientific's £500 is for the best solution at the University
+of Sheffield, so it isn't open to us at Manchester. The rest are for AFM (Oxford Instruments $4,000, Nanosurf, Park)
+or for other regions, except Valency's below.
+
+**Valency MCP prize ($750 / $500 / $250), cheap to aim for.** Valency MCP connects Claude to scientific papers with
+source links. It is free for academics (sign up at app.valency.io/hub-signup; setup at docs.valency.io), and the
+prize is "judged on how well Valency MCP helped your project". If we use it for the literature behind our quality
+checks (vesicle sizes, placenta morphology, known segmentation failure modes) and say so in the summary, we enter
+for free. Source: the site's Resources page, read 15 Dec. Thermo Fisher sponsors but has no named prize.
 
 ## Past winners
 
