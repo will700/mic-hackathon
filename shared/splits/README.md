@@ -1,25 +1,43 @@
-# Locked holdout splits (anti-overfitting guardrail)
+# Lamella dev / holdout split
 
-This folder defines the canonical dev / locked-holdout splits for Challenge 1.8.
-**Rule (`AGENTS.md` and `docs/decisions.md`):** do not tune, select models, inspect errors, or run automated search loops against any locked holdout set until the team agrees to unlock a final evaluation checkpoint.
+_2026-12-15, Yoel. Source: `generate_splits.py` in this folder, run on the 169 lamella thumbnails. Status: agreed
+split, changed once on 15 Dec (see `docs/decisions.md`)._
 
-## What is locked
+Experiments run on `dev`. `holdout` is kept for a final check the team agrees on, so that the number we report is
+not one we tuned towards.
 
-| Dataset | Dev (free to iterate on) | Locked holdout (DO NOT TOUCH yet) | Notes |
-|---|---|---|---|
-| **Lamella (`data/fibsem/`)** | **117 images** (`dev`, 41 clusters, 5 group-CV folds in `lamella_split.json`) | **52 images** (`holdout`, 16 clusters in `lamella_split.json`) | Grouped by visual similarity (Pearson $r \ge 0.85$ on 64×48 thumbnails) because the 169 images come from ~57 milling sequences (0 mixed bit depths or pixel sizes). Built without reading `key.csv`. |
-| **Vesicles (`data/cryoet/`)** | 42 unlabelled tomograms + synthetic corruptions | **All 5 GT tomograms:** `008`, `020`, `024`, `030`, `042` | Too few real GT cases to tune on; keep strictly for zero-tuning milestone validation. |
-| **Placenta (`data/placenta/`)** | 18 unlabelled volumes + synthetic corruptions | **Both GT volumes:** `WL011`, `WL019` | Too few real GT cases to tune on; keep strictly for zero-tuning milestone validation. |
-| **External source (organisers' rule)** | — | Zenodo `21804785` | Never download, match against, or train on it. |
-
-## Usage
+| | Images | Clusters | 8-bit | 16-bit |
+|---|---|---|---|---|
+| `dev` (5 grouped folds in `dev_folds`) | 132 | 42 | 113 | 19 |
+| `holdout` | 37 | 15 | 28 | 9 |
 
 ```python
 import json
 split = json.load(open("shared/splits/lamella_split.json"))
-dev_ids = set(split["dev"])            # 117 images — safe for experiments
-folds = split["dev_folds"]             # 5 group-stratified CV folds inside dev
-# holdout_ids = set(split["holdout"])  # 52 images — LOCKED, do not evaluate yet
+dev_ids = set(split["dev"])
+folds = split["dev_folds"]
 ```
 
-Also enforce **slot-order and filename blindness** in every evaluation harness: shuffle candidate order per case and strip slot letters (`A..D`) and filenames (in Lamella, slot `A` is proofread 34.9% of the time by uneven shuffle).
+## How it is built
+
+The 169 images are frames from about 57 milling sequences, and frames from one sequence are near-identical
+(`docs/notes/2026-12-15-lamella-first-numbers.md`). The script groups images whose 64×48 thumbnails correlate at
+r ≥ 0.85 and keeps each group on one side, split separately for 8-bit and 16-bit images. It never reads `key.csv`.
+Cluster `c03` (15 frames) is kept in dev, because it would otherwise be 29% of the holdout.
+
+## What the holdout has already been used for
+
+It is not untouched. Before the split existed (15 Dec, 13:48 UK), three analyses ran on all 169 images and scored
+against the key:
+
+- the first numbers in `docs/notes/2026-12-15-lamella-first-numbers.md`;
+- the texture check, 6 variants (`docs/notes/2026-12-15-lamella-texture-check.md`);
+- a first run of `workspaces/will/disagreement-patches/lamella_patches.py` (its note reports only the later dev run).
+
+Nothing was fitted to the key in any of them. Results computed before the 15 Dec change used the earlier 117-image
+dev set, which is a subset of the current one.
+
+## Vesicles and placenta
+
+There is no split: only 5 vesicle tomograms and 2 placenta volumes have ground truth. Scoring against them is fine.
+Don't point an automated search loop at them.

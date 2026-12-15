@@ -40,27 +40,19 @@ step-by-step prompts.
   your work runnable, verified, documented in its single home and pushed to `main`.
 - **Respect the hard lines.** High agency never overrides the team's guardrails: never edit a teammate's workspace,
   never edit existing lines in `docs/decisions.md`, never force-push `main`, never commit secrets/data/private info,
-  never evaluate on or tune against the locked holdout sets (`shared/splits/`), and never post to Slack without being
+  never tune on the lamella holdout images (`shared/splits/`), and never post to Slack without being
   asked.
 
-## Locked holdout sets — do not touch yet
+## Evaluation data
 
-We must not overfit our only labelled data before the organisers' hidden test evaluation. Until the team explicitly
-decides to unlock a final evaluation checkpoint, **nobody (human or agent) may tune, select models, inspect errors, or
-run automated search loops on any locked holdout set**:
+- **Lamella:** run experiments on the 132 `dev` images in `shared/splits/lamella_split.json` (`dev_folds` gives 5
+  grouped folds). The 37 `holdout` images are kept for a final check the team agrees on.
+- **Vesicles and placenta:** scoring against the 5 and 2 labelled volumes is fine. Don't point an automated search
+  loop at them, because that few cases are easy to memorise.
+- **Scoring scripts** shuffle the candidates' slot order per case and ignore slot letters, filenames and batch IDs.
+- **Organisers' rule:** never download, match against or train on Zenodo record `21804785`.
 
-- **Lamella (`data/fibsem/`):** use ONLY the **117 `dev` images** (and the 5 group-stratified CV folds `dev_folds`)
-  in `shared/splits/lamella_split.json`. The **52 `holdout` images** (16 milling-sequence clusters) are **LOCKED**.
-  Never evaluate new experiments on all 169 images — filter to `dev` first.
-- **Vesicles (`data/cryoet/`):** all **5 ground-truth tomograms** (`008`, `020`, `024`, `030`, `042`) are **LOCKED**
-  against tuning or hill-climbing. Iterate using unsupervised signals or synthetically damaged masks only.
-- **Placenta (`data/placenta/`):** both **ground-truth volumes** (`WL011`, `WL019`) are **LOCKED** against tuning or
-  hill-climbing. Same rule.
-- **Slot-order & filename blindness:** every evaluation script must shuffle candidate slot order per case and strip
-  slot letters (`A..D`), filenames and batch IDs (Lamella slot `A` is proofread 34.9% of the time by uneven shuffle).
-- **External Zenodo source (`21804785`):** organisers' hard rule — never download, match against, or train on it.
-
-Full manifest and rationale: `shared/splits/README.md`.
+Details: `shared/splits/README.md`.
 
 ## This is your job on every task
 
@@ -300,8 +292,8 @@ Keep this short. Replace stale lines; don't add to them.
 - **Project:** challenge 1.8, "Segmentation quality assessment without ground truth" (Rosalind Franklin
   Institute). Decided by the team on 15 Dec. Brief and data: `docs/notes/2026-12-15-challenge-1.8-brief-and-data.md`.
 - **Working:** `shared/explorer/`: the ramp-up site and data explorer, live at https://seg-explorer.vercel.app.
-  `shared/splits/`: canonical dev / locked-holdout splits (`lamella_split.json`: 117 dev / 52 locked holdout across
-  57 milling-sequence clusters; plus all 5 CryoET GT and both Placenta GT locked for milestone checks only).
+  `shared/splits/`: the lamella dev / holdout split (132 dev / 37 holdout since 15 Dec, was 117 / 52; scripts that
+  read `dev` from `lamella_split.json` pick this up on their next run).
 - **Compute:** in addition to laptops, the team has access to a remote workstation with an **RTX PRO 6000 (96 GB
   VRAM)** (Yoel, 15 Dec), so GPU-based methods (SAM, DINO/foundation embeddings, neural quality judges, fast 3D runs)
   are feasible.

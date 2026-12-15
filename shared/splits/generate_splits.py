@@ -2,7 +2,7 @@
 # requires-python = ">=3.11"
 # dependencies = ["numpy", "pillow", "scipy"]
 # ///
-"""Build the deterministic, group-stratified dev / locked-holdout split for Lamella (FIB-SEM).
+"""Build the deterministic, group-stratified dev / holdout split for Lamella (FIB-SEM).
 
 Uses ONLY the raw image thumbnails and image metadata (bit depth, pixel size) — never reads
 `key.csv` or `truth` — so zero label information leaks into split construction.
@@ -29,6 +29,8 @@ OUT_PATH = pathlib.Path(__file__).resolve().parent / "lamella_split.json"
 CORR_THRESHOLD = 0.85
 HOLDOUT_FRACTION = 0.30
 N_FOLDS = 5
+# c03 is 15 near-identical frames; in the holdout it would be 29% of it, so it stays in dev.
+KEEP_IN_DEV = {"c03"}
 SEED = 20261215
 
 
@@ -107,8 +109,8 @@ def main() -> None:
         total = sum(c["size"] for c in cs)
         target = round(HOLDOUT_FRACTION * total)
         h, d = split_stratum(cs, target, SEED + bits * 10000)
-        holdout_clusters.extend(h)
-        dev_clusters.extend(d)
+        holdout_clusters.extend(c for c in h if c["cluster_id"] not in KEEP_IN_DEV)
+        dev_clusters.extend(d + [c for c in h if c["cluster_id"] in KEEP_IN_DEV])
 
     dev_ids = sorted(i for c in dev_clusters for i in c["ids"])
     holdout_ids = sorted(i for c in holdout_clusters for i in c["ids"])
@@ -138,9 +140,8 @@ def main() -> None:
     by_id = {c["id"]: c for c in cases}
     out = {
         "policy": (
-            "LOCKED HOLDOUT. Never tune, select models, inspect errors, or run automated "
-            "search loops on `holdout`. Use `dev` (and `dev_folds` for 5-fold group CV) only. "
-            "Unlock `holdout` only at agreed team milestones."
+            "Experiment on `dev` (`dev_folds` gives 5 grouped CV folds). Keep `holdout` for a "
+            "final check the team agrees on: no tuning or model selection on it before then."
         ),
         "method": {
             "clustering": f"Connected components of 64x48 grayscale thumbnail Pearson r >= {CORR_THRESHOLD}",

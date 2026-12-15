@@ -59,8 +59,7 @@ either, averaged over the classes present.
   169 images come from ~57 distinct milling sequences (median nearest-neighbour correlation 0.996; at $r \ge 0.85$,
   connected components have 0 mixed bit depths and 0 mixed pixel sizes, and the 28 16-bit images come from just 7
   clusters of sizes `[9, 9, 6, 1, 1, 1, 1]`). Random image-level splits therefore leak near-identical frames across
-  train/val/test. Always use the group-stratified dev/holdout split in `shared/splits/lamella_split.json` (117 dev /
-  52 locked holdout, 5 group CV folds).
+  train/val/test. Use the grouped dev/holdout split in `shared/splits/` (sizes in its `README.md`).
 - **Proofread labels are model-first, then human-edited (added 2026-12-15, Yoel):** the organisers' tool AM-seg
   (`Casper-rfi/AM_segmentation_manager`) runs an iterative predict → proofread → retrain loop rather than drawing
   from scratch. Checking exact single-pixel boundary overlap on the 117 `dev` images confirms this: in **13 of 117
