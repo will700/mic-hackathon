@@ -9,7 +9,7 @@ evaluation were checked against our three datasets; the methods that compare a m
 or with known answers hold up, and the methods that rely on candidates agreeing with each other do not.
 
 The full list, with filters by dataset and by what each method needs, is the "Techniques" tab of the explorer
-(`workspaces/yoel/explorer`, data in `web/techniques.json`). This note is the short version.
+(`shared/explorer`, data in `web/techniques.json`). This note is the short version.
 
 ## The problem, and the result every method has to face
 

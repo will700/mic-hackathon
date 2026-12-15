@@ -1,6 +1,6 @@
 # Lamella set: first numbers from all 169 images
 
-_2026-12-15, Yoel with Claude. Source: `workspaces/yoel/explorer/prep/fibsem.py` run on `data/fibsem/`, results in
+_2026-12-15, Yoel with Claude. Source: `shared/explorer/prep/fibsem.py` run on `data/fibsem/`, results in
 `data/_web/fibsem/index.json`. Status: computed and spot-checked in the explorer; the picture-based signals are
 simple first tries, not tuned._
 
@@ -57,6 +57,6 @@ either, averaged over the classes present.
 
 ## Where to look
 
-Open the explorer's Lamella tab (`workspaces/yoel/README.md` says how). "Guess" mode lets you test your own eye;
+Open the explorer's Lamella tab (https://seg-explorer.vercel.app, or `shared/README.md` to run it locally). "Guess" mode lets you test your own eye;
 "Across all images" has the table above and a scatter of every candidate. Every number per candidate is in
 `data/_web/fibsem/index.json` under `cases[].slots`.

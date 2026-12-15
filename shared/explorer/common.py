@@ -7,8 +7,9 @@ import json
 import os
 from pathlib import Path
 
-# this file is workspaces/yoel/explorer/common.py, so the repository root is three folders up
-DATA = Path(os.environ.get("MIC18_DATA", Path(__file__).resolve().parents[3] / "data"))
+# the repository root is the nearest folder above this file that holds AGENTS.md
+ROOT = next(p for p in Path(__file__).resolve().parents if (p / "AGENTS.md").exists())
+DATA = Path(os.environ.get("MIC18_DATA", ROOT / "data"))
 RAW = {"fibsem": DATA / "fibsem", "cryoet": DATA / "cryoet", "placenta": DATA / "placenta"}
 WEB = DATA / "_web"  # safe to delete and rebuild
 

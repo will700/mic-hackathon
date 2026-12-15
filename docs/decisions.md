@@ -97,3 +97,10 @@ Append-only. Newest at the bottom. See CLAUDE.md for the format and rules.
 - **Decision:** Every session that changes files works in its own git worktree on its own branch. Nobody edits or commits in the main checkout, which stays clean on `main` and holds the real `data/`. Finished work is still pushed straight to `main` from the worktree, with no pull requests, so "Everything lands on main" still holds.
 - **Why:** Several agent sessions on one machine share a checkout's files and index, so they can overwrite each other or commit each other's unfinished work. `data/` is now linked into every worktree automatically, so a worktree costs no extra download.
 - **Affects:** everyone; `AGENTS.md`, `README.md`, `.githooks/post-checkout`
+
+## 2026-12-15: The explorer lives in shared/explorer, not in a personal workspace
+- **Who:** Yoel
+- **Decision:** The explorer moved from `workspaces/yoel/explorer/` to `shared/explorer/`. Personal workspaces are for personal working material only. Everything else about it is unchanged: one prep script per dataset writes small browser files to `data/_web/<dataset>/`, `python3 serve.py` serves it locally, `./deploy.sh` republishes https://seg-explorer.vercel.app.
+- **Why:** It is a tool for the whole team, and keeping team material in a personal workspace bloats that workspace and hides it from the others.
+- **Affects:** `shared/explorer/`, `shared/README.md`, `workspaces/yoel/README.md`; anyone with a path to the old location
+- **Supersedes:** 2026-12-15: Data explorer lives in workspaces/yoel/explorer, its cache in data/_web

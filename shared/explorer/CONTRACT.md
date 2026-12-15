@@ -14,7 +14,7 @@ and bad candidates look like and what signals might separate them.
 ## Layout
 
 ```
-workspaces/yoel/explorer/     (run every command from this folder)
+shared/explorer/     (run every command from this folder)
   common.py        paths: DATA (the repo's data/ folder), RAW[dataset] for fibsem, cryoet, placenta, WEB (data/_web, the derived cache), out_dir(), write_index()
   serve.py         python3 serve.py  ->  http://localhost:8018 ; /data/ maps to common.WEB
   prep/<dataset>.py   one script per dataset: raw files -> small browser files in WEB/<dataset>/

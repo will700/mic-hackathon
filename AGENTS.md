@@ -275,14 +275,13 @@ Keep this short. Replace stale lines; don't add to them.
   presentations and submissions are on 17 Dec. Facts and rules: `docs/notes/2026-11-30-event-rules-judging-past-winners.md`.
 - **Project:** challenge 1.8, "Segmentation quality assessment without ground truth" (Rosalind Franklin
   Institute). Decided by the team on 15 Dec. Brief and data: `docs/notes/2026-12-15-challenge-1.8-brief-and-data.md`.
-- **Working:** nothing in `shared/` yet.
+- **Working:** `shared/explorer/`: the ramp-up site and data explorer, live at https://seg-explorer.vercel.app.
 - **In progress** (one line per person):
-  - **Yoel:** the data explorer, live at https://seg-explorer.vercel.app (every image beside all its candidates,
-    numbers per candidate, works on a phone; source in `workspaces/yoel/explorer/`). A guided "Learn" path that
-    assumes no background is being added as the first tab. Overview, Lamella and Techniques tabs work now: run instructions in
-    `workspaces/yoel/README.md`. Vesicles (3D) is being built, Placenta follows, then it goes on a public link.
-    Done: lamella first numbers (`docs/notes/2026-12-15-lamella-first-numbers.md`) and the survey of 40 ways to
-    judge quality with no ground truth (`docs/notes/2026-12-15-label-free-evaluation-techniques.md`).
+  - **Yoel:** the team's ramp-up site and data explorer, live at https://seg-explorer.vercel.app (source in
+    `shared/explorer/`, see `shared/README.md`). Live: Overview, Lamella, Vesicles, Techniques. Being built: Placenta
+    and a guided "Learn" path that assumes no background. Being cut down after Will's "too much text" feedback.
+    Notes so far: `docs/notes/2026-12-15-lamella-first-numbers.md`, `2026-12-15-vesicle-first-numbers.md`,
+    `2026-12-15-label-free-evaluation-techniques.md`.
   - **Will:** datasets are in `data/` (done). Made a "Task" tab for the explorer: the challenge in pictures (`workspaces/will/task-tab/`, see `workspaces/will/README.md`).
   - **Fred:** nothing recorded
   - **Giorgia:** nothing recorded
