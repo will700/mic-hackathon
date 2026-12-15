@@ -42,8 +42,8 @@ When the overall picture changes (what works, what's in progress, who's on what,
 ## Current state
 _Last updated: 2026-12-15_
 
-- **Project:** TBD, not yet decided
+- **Project:** Challenge 1.8, segmentation quality assessment without ground truth (see docs/decisions.md)
 - **Owners:** TBD
 - **Working:** nothing yet
-- **In progress:** repo set up
-- **Blocked / open questions:** what we're building
+- **In progress:** downloading the 3 datasets into data/
+- **Blocked / open questions:** split of work; which dataset to start on; GitHub usernames for Fred and Giorgia
