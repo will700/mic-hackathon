@@ -33,3 +33,7 @@ https://claude.ai/artifact/KEsdA3ceLK7UKwxoEavyZ7 (private). Moved 15 Dec.
 `SPLIT=pattern|blob uv run lamella_patches.py` (about 20 s; needs the `fft-texture` feature cache). Dev images
 only. Results: `docs/notes/2026-12-15-lamella-disagreement-patches.md`. The odd one out is wrong in 3 of 4 patches,
 and the brightness judge is a coin flip per patch.
+
+## `tools/`: memory safety on the workstation
+`safe-run` (cap one job), `oom-watchdog`, `mark-jobs`: `docs/notes/2026-12-15-workstation-memory-safety.md`.
+`team-run`: runs teammates' requested jobs after Will approves each one, with a hard memory cap: `shared/compute/README.md`.

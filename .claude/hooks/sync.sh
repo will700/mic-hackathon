@@ -61,6 +61,19 @@ if [ -d data/_site/seg-explorer/.vercel ] && asks=$(grep '^ *- \*\*Deploy reques
   echo "$asks"
 fi
 
+# Teammates' compute requests (shared/compute/README.md). Only Will's workstation runs oom-watchdog, so only agents
+# there are told. They ask Will before starting anything.
+if systemctl --user is-active -q oom-watchdog 2>/dev/null; then
+  pending=$(for r in shared/compute/requests/*.req; do
+    [ -f "$r" ] && grep -q '^status: *pending' "$r" && echo "  $(basename "$r") from $(sed -n 's/^who: *//p' "$r" | head -1)"
+  done)
+  if [ -n "$pending" ]; then
+    echo "[compute request] Teammates ask to run jobs on this workstation:"
+    echo "$pending"
+    echo "Tell Will now. For each, run workspaces/will/tools/team-run check <request> and show him the output. Start one only on his explicit yes for it in this chat (shared/compute/README.md, \"For Will's agent\")."
+  fi
+fi
+
 [ "$before" = "$after" ] && { explorer_deploy_check; exit 0; }
 
 echo "[team sync] Pulled teammates' new work from main. Commits:"

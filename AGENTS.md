@@ -324,8 +324,8 @@ Keep this short. Replace stale lines; don't add to them.
   VRAM)** (Yoel, 15 Dec), so GPU-based methods (SAM, DINO/foundation embeddings, neural quality judges, fast 3D runs)
   are feasible. Will can also queue jobs on three shared 48 GB RTX 6000 cards. **Key work runs on the workstation; stretch goals and extras go to the University cluster CSF3**, not
   the workstation (Will, 15 Dec). The CSF3 queue can take days and Will's account is low priority, so CSF3 jobs go on
-  Yoel's account. How: `docs/notes/2026-12-15-csf3-for-the-team.md`, job files in `shared/csf3/`. To run something heavy, push a script or
-  written prompt to your workspace and tell Will. The team also has **Google Colab with Google AI Ultra** and **Anthropic API credits** (Yoel, 15 Dec),
+  Yoel's account. How: `docs/notes/2026-12-15-csf3-for-the-team.md`, job files in `shared/csf3/`. **To run a job on Will's workstation, push a request file
+  and Will approves each run; jobs get a hard memory cap: `shared/compute/README.md`.** The team also has **Google Colab with Google AI Ultra** and **Anthropic API credits** (Yoel, 15 Dec),
   so an LLM or vision-model step is affordable if we want one. On the workstation, start heavy jobs with
   `workspaces/will/tools/safe-run` (memory cap per job; a watchdog stops the largest job before memory runs out):
   `docs/notes/2026-12-15-workstation-memory-safety.md`.

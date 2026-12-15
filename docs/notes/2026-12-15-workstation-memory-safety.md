@@ -3,7 +3,7 @@
 _2026-12-15 (updated 16:25), Will with Claude. Source: tested on the RTX PRO 6000 workstation (128 cores, 251 GB RAM, 15 GB swap).
 Status: in place and running._
 
-Run heavy jobs with `workspaces/will/tools/safe-run`. A watchdog service stops the largest experiment job before the
+Run heavy jobs with `workspaces/will/tools/safe-run`. Teammates' jobs go through `shared/compute/README.md` (Will approves each, same caps). A watchdog service stops the largest experiment job before the
 machine runs out of memory, so one job can no longer take down everyone's sessions.
 
 ## What happened
