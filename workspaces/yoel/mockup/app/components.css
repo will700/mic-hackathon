@@ -10,6 +10,7 @@ h3 { font-size: var(--t-13); line-height: 1.4; font-weight: var(--medium); color
 button { font: inherit; color: inherit; cursor: pointer; }
 a { color: inherit; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+[data-pointer] :focus-visible { outline: none; }
 .on-stage :focus-visible { outline-color: var(--stage-text); }
 .icon { flex: none; display: block; }
 .num { font-variant-numeric: tabular-nums; }

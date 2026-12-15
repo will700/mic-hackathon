@@ -6,9 +6,9 @@ const icon = (n, size = 16) => `<svg class="icon" width="${size}" height="${size
 const CASES = Object.fromEntries(RESULTS.cases.map((c) => [c.id, c]));
 const OBJECT = { lamella: 'Lamella', vesicle: 'Vesicles', placenta: 'Placenta' };
 const ROUTES = {
-  review: { name: 'Needs you', icon: 'review', what: 'The tool is not sure. You decide.' },
+  review: { name: 'Needs you', formal: 'Review', icon: 'review', what: 'The tool is not sure. You decide.' },
   accept: { name: 'Accepted', icon: 'accept', what: 'The best mask is used.' },
-  reject: { name: 'Sent back', icon: 'reject', what: 'Needs a new image or new masks.' },
+  reject: { name: 'Sent back', formal: 'Rejected', icon: 'reject', what: 'Needs a new image or new masks.' },
 };
 const PILLARS = { image_fit: 'Fits the image', physics: 'Right shape', disagreement: 'Matches others' };
 const MODES = {  // how often the tool asks a person
@@ -71,7 +71,7 @@ function queue() {
     <div class="queue-head" id="head"></div>
     <div id="live"></div>
     <div class="routes" role="tablist" aria-label="Where cases went">${Object.entries(ROUTES).map(([k, r]) => `
-      <button role="tab" data-tab="${k}" aria-selected="${k === tab}"><b></b><span class="name">${icon(r.icon, 18)}${r.name}</span><small>${r.what}</small></button>`).join('')}</div>
+      <button role="tab" data-tab="${k}" aria-selected="${k === tab}"><b></b><span class="name">${icon(r.icon, 18)}${r.name}${r.formal ? ` <span class="formal">(${r.formal})</span>` : ''}</span><small>${r.what}</small></button>`).join('')}</div>
     <div id="list">${list.length ? `<ol class="list">${list.map(row).join('')}</ol>` : empty()}</div>
     <p class="small subtle" id="models"></p>
   </main>`;
@@ -432,6 +432,9 @@ function render() {
   c ? caseView(c) : page === 'start' || store.n == null ? start() : queue();
   scrollTo(0, 0);
 }
+// The focus ring is for people on a keyboard. A re-drawn button that gets its focus back after a click does not need one.
+addEventListener('pointerdown', () => { document.documentElement.dataset.pointer = ''; }, true);
+addEventListener('keydown', () => { delete document.documentElement.dataset.pointer; }, true);
 addEventListener('hashchange', render);
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('.menu[open]')) { $('.menu').open = false; $('.menu summary').focus(); } else keys?.(e); });
 addEventListener('click', (e) => { const m = $('.menu[open]'); if (m && e.target.isConnected && !m.contains(e.target)) m.open = false; });

@@ -42,6 +42,8 @@
 .routes b { font-size: var(--t-24); line-height: 1.2; font-weight: var(--medium); color: var(--ink); font-variant-numeric: tabular-nums; }
 .routes .name { display: flex; align-items: center; gap: 6px; font-size: var(--t-16); font-weight: var(--medium); color: var(--ink); }
 .routes button[aria-selected="true"] b, .routes button[aria-selected="true"] .name { color: var(--paper); }
+.routes .formal { font-size: var(--t-12); font-weight: var(--regular); color: var(--subtle); }
+.routes button[aria-selected="true"] .formal { color: #d4d4d4; }
 .routes small { grid-column: 2; font-size: var(--t-13); }
 .routes :focus-visible { outline-offset: -4px; }
 .routes button[aria-selected="true"]:focus-visible { outline-color: var(--paper); }
