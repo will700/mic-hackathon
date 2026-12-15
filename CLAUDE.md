@@ -203,4 +203,5 @@ Keep this short. Replace stale lines; don't add to them.
     Is that Yoel's explorer, or a second one?
   - **Anyone:** has the team's Claude API credit request been sent? One request per team:
     https://kaliningroup.github.io/mic_hackathon_3/api-credits/
-  - **Organisers:** what is the submission format this year? In 2025 it was code, a video and a document.
+  - **Organisers:** submission procedure is "to be updated soon" (format is known: video, 1-2 page summary, code;
+    due 17 Dec 11:59 PM US Eastern). Re-check the agenda page on 17 Dec.

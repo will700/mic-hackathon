@@ -32,6 +32,8 @@ What the organisers have said about the rules and the judging, and what won in t
 - **Claude API credits are available,** one request per team:
   https://kaliningroup.github.io/mic_hackathon_3/api-credits/
 - **Submission format:** not stated for 2026 as of 30 Nov. In 2025 each entry had code, a video and a document.
+  _Updated 15 Dec (Will): now published. Due 17 Dec, 11:59 PM US Eastern; a ~2-minute video, a 1 to 2 page summary
+  (Google Docs preferred) and code. Details in `docs/notes/2026-12-15-digital-twins-and-site-recheck.md`._
 
 ## How it is judged
 
@@ -50,7 +52,7 @@ What the organisers have said about the rules and the judging, and what won in t
 |---|---|---|
 | Covalent Metrology | $5,000 | General |
 | NTT DATA | $5,000 | Category not announced |
-| Anthropic | not announced | New sponsor this year, category not announced |
+| Anthropic | Claude API credits | Updated 15 Dec: three awards, "Overall Winner, Overall Runner-up, and The best agent-driven instrument project" |
 | DECTRIS | $1,000 | Detector maker |
 | JEOL | $1,000 | Electron microscope maker |
 | Theia Scientific | $1,000 | "Outstanding application of AI to microscopy" |
