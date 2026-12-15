@@ -46,6 +46,49 @@ Mean Dice over the three models, where the proofread mask has the material: crac
 cracks. Will's crack numbers differ because he also counts images where only a model has cracks, and scores "neither has any" as 1.
 Pictures of 12 large mistakes: `failure_gallery_*.png` in `workspaces/fred/standalone/`.
 
+## Where the models go wrong (added 15 Dec, 22:20)
+
+Source: `workspaces/fred/standalone/priorities.py`, all 132 dev images, full resolution. The three models get 0.47% of pixels wrong. 44% of those
+are "deep": over 5 px from any proofread border, so not just a wobbly line.
+
+| Deep mistake (proofread, then model) | Share | Sequences over 500 px | Biggest sequence | Mostly made by |
+|---|---|---|---|---|
+| lamella called vacuum | 24% | 6 | 84% (c18) | `model_3`, 97% |
+| background called lamella | 23% | 24 | 20% | `model_2`, 69% |
+| lamella called background | 15% | 13 | 36% | `model_3`, 70% |
+| Pt called background | 13% | 9 | 34% | `model_3`, 76% |
+| lamella called Pt | 8% | 4 | 52% | `model_3`, 58% |
+| background called vacuum | 7% | 10 | 56% | `model_3`, 86% |
+
+- Lamella is on one side of 75% of deep mistakes, Pt 27%, cracks 1%. Cracks have the worst Dice only because they are small.
+- Five of 42 sequences (c18, c02, c31, c17, c24) hold 68% of the deep wrong pixels.
+- Only 3% of deep wrong pixels are wrong in all three models.
+
+**How often each check is wrong.** Picking the proofread mask of 4 (luck: 75%), per image, then each sequence counted once: one piece then
+`energy_l1` 33%, 44%; `energy_l1` 39%, 50%; vacuum area 53%, 58%; specks 69%, 70%; agreement 70%, 77%; whole-mask edge 84%, 86%.
+Naming the worst of the 3 models per material (luck: 67%), per image:
+
+| Check | Pt | Lamella | Cracks | Vacuum |
+|---|---|---|---|---|
+| Agreement with the other 2 models | 16% | 9% | 12% | 3% |
+| Edges (thin border) | 43% | 23% | 37% | 10% |
+| Always blame `model_2` | 41% | 34% | 30% | 28% |
+| `energy_l1`, whole mask | 62% | 58% | 65% | 54% |
+
+## Error maps from one mask (added 15 Dec, 22:20)
+
+Source: `workspaces/fred/standalone/error_maps.py`; pictures `error_map_step_*.png` there. Each border is cut into short stretches, and a stretch is
+marked when the brightness step across it is well below the usual step for that mask. "Misplaced" means over half the stretch is more than 5 px from the
+proofread border.
+
+- **Works as a "look here" guide.** Fair test (settings chosen on 4 folds of sequences, always 40 px and 0.3 of the median): marks 12% of the
+  border, finds 60% of misplaced stretches, and 39% of marks are right against 8% at random. Vacuum 60% right, lamella 42%, Pt 30%, cracks 25%.
+- **Does not say whether a mask is good:** it marks 11% of the border on proofread masks too, because some true borders are faint.
+- **Outlines a big mistake, does not fill it in.**
+- **Measure the step averaged along the border, not the gradient at each pixel.** Image grain counts as gradient: on `img_0155` that version found 4 of 129
+  misplaced stretches, and the step version 81.
+- 42 versions were tried, and the step version was added after the first missed `img_0155`, so expect the numbers to be slightly high.
+
 ## How much was tried, and what was cut down
 
 - Set search: 9,177 sets of 1 to 3 from 38 checks could be scored, with 100 other groupings as a check. Filters: 20 versions. Shape rules: 745 settings,

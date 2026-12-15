@@ -44,6 +44,17 @@ _Added 2026-12-15, 23:00 UK, Will with Claude. Source: `2026-12-15-error-conditi
   material and condition, with advice and the cases to correct first (`report(...)["text"]`). Label-free by default;
   from the expert's corrections once the queue has returned some.
 
+## Fred's additions: look at the images every round (read third)
+
+_Added 2026-12-15, 22:20 UK, Fred with Claude. Full text: `workspaces/fred/overnight-plan-amendments.md`. These add to the tracks below and
+replace nothing._
+
+- **Visual loop, all night, beside the 3D work:** each round, open the worst images for one material, say what is physically wrong, and
+  only then choose the next experiment. Test each idea on images the loop did not look at.
+- **Where to look first on lamella:** lamella against background (38% of deep wrong pixels, 29 sequences), then Pt borders (27%, 14
+  sequences). Cracks are 1%, so leave them. The five worst sequences are c18, c02, c31, c17 and c24.
+- **Track 6:** darkness maps on vesicles and placenta too, and darkness together with edges.
+
 By 09:00 we want everything we need to set up the **judgement layer**: the box in the design where the pillars turn an image
 and its masks into a score, a reason and a verdict. It is the part that matters most, so every experiment must help settle
 one of the questions in "What the judgement layer has to decide".
@@ -460,5 +471,6 @@ hours 3 to 8, never the first hour or the last.
 ## Open
 
 - **Will:** OK to run this, and to the interface? If so, please replace your draft with a link here.
-- **Fred:** does your literature review cover track 7, the physics facts and their sources?
+- **Fred, answered 15 Dec:** his literature review covers track 7 for lamella, not for vesicles or placenta. Rules, sources and what our data says:
+  `workspaces/fred/overnight-plan-amendments.md`, section 5.
 - **Organisers:** are the 3D candidates real model output or damaged copies?
