@@ -40,6 +40,9 @@ Simplest first. All use the same shortlist of techniques and the same folds, and
 | `data_groups` | Groups found from which mistakes the techniques catch together, on the training folds |
 | `learned` | A small forest on all techniques. Shows how much simplicity costs. Not for shipping |
 
+**For `by_region` with one mask,** start from Fred's border-step map (`workspaces/fred/standalone/error_maps.py`). On lamella it finds where to look, but does not say whether the mask is
+good (`2026-12-15-fred-smallest-set-and-standalone.md`). That is an early hint for D6: with one mask we may only be able to point at places.
+
 **Controls:** `random_groups` (three random groups, 200 times), `random_score`, `image_average` (D6), and, where sources repeat across cases, `source_only`
 (the source's average quality on the training folds).
 
