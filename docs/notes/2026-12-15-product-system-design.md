@@ -147,6 +147,48 @@ run at all, or if a case could not be read.
 | Readers, flags, results folder, commands | Formats 1 to 3, with the stand-in judge | Yoel |
 | Inbox and case screens | Format 3 | Yoel |
 
+## Plugging into an automated lab
+
+_Added 15 Dec (Yoel's idea, worked out with Claude). Proposed. It adds to the interface above and changes nothing in it, so the judge is not
+affected._
+
+The lab runs our tool on its own server. It is one program: the inbox page, the judge and a small web address that other software can
+call. We never control a microscope. The lab's own software does that, and we tell it what we decided.
+
+```
+ microscope -> lab's segmentation -> [ our tool: judge -> inbox ] -> lab's own software
+      ^                                                                     |
+      +------------------ "image again" or "segment again" -----------------+
+```
+
+**Cases come in, two ways**
+
+| Way | For |
+|---|---|
+| A watched folder (`--watch`), in the layout of format 1 | Big volumes, and software that can only save files |
+| `POST /cases` with the image, its masks and the kind of object | Software that can make a web call. The answer is a case number, at once |
+
+**Decisions go out, one way.** The lab gives us one web address (`--notify <address>`), and we call it each time something is settled:
+
+```json
+{"event": "decided", "case": "grid3_lamella7", "version": 1, "outcome": "accept", "mask": "model_2",
+ "decided_by": "tool", "next_step": null, "mode": "balanced", "why": "Nothing stands out."}
+```
+
+- **`event`** is `needs_person` when a case joins the inbox, so the lab can send a chat message, and `decided` when it is settled.
+- **Why a call and not a reply:** most cases settle in seconds, but some wait hours for a person. The lab's software must not sit and wait.
+- **`version` goes up** when a person changes a decision later. The highest version counts.
+- **If the lab's address does not answer,** we keep trying, and `decisions.csv` always has everything.
+
+**Safe by default:** it only listens on the machine itself. To open it to a network, the lab must set a password for `POST /cases`, and
+should put the page behind its own sign-in, because anyone who can open the page can decide.
+
+**Starting up in a lab:** run it without `--notify` first. People compare its decisions with their own. When they trust it, they add the
+address, and the loop closes.
+
+**For the video:** a short script plays the lab. It sends a case, listens, and on "segment again" sends another model's mask. Then the
+loop closes on screen with real images and no microscope. The script must be labelled as a simulation.
+
 ## Rules that keep it simple and safe
 
 1. **The page never calculates a score.** It only shows what is in the results folder. The command line and the page can then never
