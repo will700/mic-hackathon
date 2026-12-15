@@ -179,5 +179,36 @@ for k, (name, pillar, what, how) in PLA.items():
                + ([["Catches", s["caught (rho>=0.6)"] or "none"], ["Misses or reversed", s["missed/reversed (rho<=0.2)"] or "none"]] if s else []),
         code=f"workspaces/will/sweep-placenta/signals.py ({k})"))
 
+# lamella, one material at a time (Fred's question): does a grade of one mask flag the worst of the 3 model masks?
+MAT = {
+    **{f"edges_w{w}_{lv}": (f"Borders on strong edges, {w} px" + ("" if lv == "none" else ", flat field" if lv == "flat" else ", plane levelled"), IF,
+        "Does this material's border sit on a sharp edge in the image?",
+        f"Mean gradient magnitude (Gaussian σ 1, Sobel) on a {w} px band along the material's border, in this mask only."
+        + {"none": "", "flat": " Image first divided by a heavy blur (σ = width / 8).", "plane": " A first-order plane fitted to that material's pixels first subtracted."}[lv])
+       for w in (1, 3, 7) for lv in ("none", "flat", "plane")},
+    **{f"fit_{lv}": ("Self-learned image fit" + ("" if lv == "none" else ", flat field" if lv == "flat" else ", plane levelled"), IF,
+        "Does this material look like itself, judged from this mask's own labels?",
+        "A Gaussian per class on brightness, local mean (σ 3, 8) and contrast, learned from this mask's labels; mean log posterior of the material's own pixels.")
+       for lv in ("none", "flat", "plane")},
+    "phys": ("Material physics", PH, "Is the material shaped as it should be?",
+             "Lamella: share in its largest piece. Pt: all on one side of the lamella. Vacuum: none inside the slab. Cracks: inside the lamella and thin."),
+    "dimlam": ("Vacuum that looks like lamella", IF, "Is some of the vacuum as bright as the lamella (model_3's typical mistake)?",
+               "Share of the mask's vacuum pixels whose grey is nearer the mask's lamella median than its vacuum median."),
+    "dimlam_flat": ("Vacuum that looks like lamella, flat field", IF, "Same, after flat-fielding.", "As above on the flat-fielded image."),
+}
+S = json.load(open(W / "per-class/summary.json")); MATS = ("Pt", "lamella", "vacuum")
+pc = lambda x: f"{x*100:.0f}%"
+for k, (name, pillar, what, how) in MAT.items():
+    ms = [m for m in MATS if k in S[m]["grades"]]
+    hits = [S[m]["grades"][k]["hit"] for m in ms]; v = round(sum(h[0] for h in hits) / len(ms) * 100, 1)
+    det = [[f"Flags the worst mask: {m}", f"{pc(h[0])} ({pc(h[1])}–{pc(h[2])}) of {S[m]['n']} images; always blaming the usual worst model {pc(S[m]['baseline'][0])}"]
+           for m, h in zip(ms, hits)]
+    if k in S["cracks"]["grades"]:
+        h = S["cracks"]["grades"][k]["hit"]; det.append(["Cracks (few images)", f"{pc(h[0])} ({pc(h[1])}–{pc(h[2])}) of {S['cracks']['n']} images"])
+    m13 = [f"{m} {pc(S[m]['grades'][k]['m1m3'][0])}" for m in ms if S[m]["grades"][k]["m1m3"]]
+    if m13: det.append(["Orders model_1 and model_3 right (chance 50%)", ", ".join(m13)])
+    tests.append(dict(ds="fibsem_mat", id=k, name=name, pillar=pillar, what=what, how=how, score=v, unit="%", chance=33.3,
+        verdict=verdict(v, 50, 70), detail=det, code=f"workspaces/will/per-class/per_class.py ({k})"))
+
 OUT.write_text(json.dumps({"tests": tests}, indent=0))
-print(len(tests), "tests;", {d: sum(t["ds"] == d for t in tests) for d in ("fibsem", "cryoet", "placenta")}, OUT.stat().st_size // 1024, "kB")
+print(len(tests), "tests;", {d: sum(t["ds"] == d for t in tests) for d in ("fibsem", "fibsem_mat", "cryoet", "placenta")}, OUT.stat().st_size // 1024, "kB")

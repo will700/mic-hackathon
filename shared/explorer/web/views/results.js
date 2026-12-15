@@ -200,7 +200,7 @@ const text = (parts) => parts.map((p) => (typeof p === 'string' ? p : p.textCont
 const fig = (src, cap) => h('figure', {}, h('img', { src: `results/${src}.webp`, alt: text(cap), loading: 'lazy' }), h('figcaption', {}, ...cap));
 const cell = (cls, v, t) => h('div', { class: `cell ${cls}` }, h('div', { class: 'v' }, v), h('div', { class: 't' }, t));
 
-const DS = { fibsem: 'Lamella', cryoet: 'Vesicles', placenta: 'Placenta' };
+const DS = { fibsem: 'Lamella', fibsem_mat: 'Lamella per material', cryoet: 'Vesicles', placenta: 'Placenta' };
 const PILLARS = ['Image fit', 'Physics', 'Disagreement', 'Learned or combined'];
 
 /** Every test we ran, per dataset, grouped by pillar; each row opens to a full explanation. */
@@ -219,7 +219,7 @@ function allTests(tests) {
     return h('span', { class: 'mini', 'aria-hidden': 'true' },
       !pct(t) && h('span', { class: 'z', style: { left: `${z}%` } }),
       h('i', { style: { left: `${Math.min(z, b)}%`, width: `${Math.max(Math.abs(b - z), 1)}%` } }),
-      pct(t) && h('span', { class: 'c', style: { left: `${pos(t, 25)}%` } }));
+      pct(t) && h('span', { class: 'c', style: { left: `${pos(t, t.chance ?? 25)}%` } }));
   };
   const row = (t) => h('details', { class: 't' },
     h('summary', {}, icon('next', 14),
@@ -237,7 +237,9 @@ function allTests(tests) {
       h('code', {}, t.code)));
   function draw() {
     const mine = tests.filter((t) => t.ds === st.ds);
-    count.textContent = st.ds === 'fibsem' ? 'Score: how often it finds the corrected mask (dashed: chance)' : 'Score: rank correlation with the true quality on the labelled volumes';
+    count.textContent = st.ds === 'fibsem' ? 'Score: how often it finds the corrected mask (dashed: chance)'
+      : st.ds === 'fibsem_mat' ? 'Score: how often it flags the worst of the 3 model masks, mean of Pt, lamella and vacuum (dashed: chance)'
+      : 'Score: rank correlation with the true quality on the labelled volumes';
     list.replaceChildren(...PILLARS.map((p) => {
       const ts = mine.filter((t) => t.pillar === p).sort((a, b) => (b.score ?? -9) - (a.score ?? -9));
       return ts.length ? h('section', { class: 'grp' }, h('h3', {}, `${p} · ${ts.length}`), ts.map(row)) : null;
@@ -366,6 +368,24 @@ export async function mount(root) {
           ['Agreement', 30.3, true], ['DINOv2', 17, true], ['Edge strength', 15.9, true],
         ], { max: 70, ref: 25 }))),
 
+    // ---- lamella, one material at a time
+    h('h2', {}, 'Lamella, one material at a time'),
+    h('p', { class: 'what' }, h('b', {}, 'Tested: '), '15 techniques that each see one mask, on the same 132 images. Fred\'s question: for each material (Pt, lamella, cracks, vacuum), which of the 3 model masks got it most wrong? A job the tool needs: say not just "this mask is bad" but "its vacuum is bad".'),
+    h('div', { class: 'ds' },
+      h('div', { class: 'figs', style: { gridTemplateColumns: 'repeat(3, 1fr)' } },
+        fig('mat_image', ['Image 155. ', h('b', {}, 'The slab\'s top is dim lamella.')]),
+        fig('mat_model3', [h('b', {}, 'model_3 calls it vacuum.'), ' Its border crosses flat grey: edge score 0.33']),
+        fig('mat_proof', [h('b', {}, 'Corrected mask'), ' (blue). Its border sits on edges: 0.44'])),
+      h('div', {},
+        h('p', { class: 'verdict' }, 'Thin-border edges find the bad material.'),
+        h('p', {}, 'A border that runs across flat grey is in the wrong place. Measured on a 1 to 3 px band at full resolution, this flags the worst mask for vacuum and lamella far more often than always blaming the model that is usually worst. It also catches 31 of the 39 large failures (12 milling sequences), including every dim-lamella image like this one.'),
+        h('p', { class: 'metric' }, 'How often it flags the worst of the 3 model masks (dashed: chance 33%). Grey: always blame the usually-worst model. Settings chosen on other folds.'),
+        bars([
+          ['Edges: vacuum', 89], ['Usual worst: vacuum', 72, true], ['Edges: lamella', 78], ['Usual worst: lamella', 66, true],
+          ['Edges: Pt', 62], ['Usual worst: Pt', 59, true], ['Edges: cracks', 43], ['Image fit (own labels)', 38, true], ['Physics', 45, true],
+        ], { max: 100, ref: 33 }),
+        h('p', { class: 'metric', style: { marginTop: '8px' } }, 'Edges failed the harsh whole-mask test above (16%): the corrected mask differs by a few border pixels. Per material it is the best one-mask technique we have. Levelling the image changes nothing.'))),
+
     // ---- vesicles
     h('h2', {}, 'Vesicles'),
     h('p', { class: 'what' }, h('b', {}, 'Tested: '), '34 techniques on 3D tomograms with 8 candidates each. First rehearsed on 1,890 masks we damaged on purpose, then checked on the 5 tomograms that have the answer.'),
@@ -404,7 +424,7 @@ export async function mount(root) {
     h('div', { class: 'jobs' },
       h('div', { class: 'job' }, h('b', {}, 'Disagreement ranks'), h('p', {}, 'Best ranker on 3D, and best at spotting bad lamella masks (0.93). Needs several masks.')),
       h('div', { class: 'job' }, h('b', {}, 'Physics flags a lone mask'), h('p', {}, 'For when the user has only one mask. Shown on lamella; nothing strong on 3D yet.')),
-      h('div', { class: 'job' }, h('b', {}, 'Image fit catches shared mistakes'), h('p', {}, 'The only technique that sees errors all models make. Finds the corrected lamella mask.'))),
+      h('div', { class: 'job' }, h('b', {}, 'Image fit catches shared mistakes'), h('p', {}, 'The only technique that sees errors all models make. Finds the corrected lamella mask, and edges show which material a lone mask got wrong.'))),
     h('p', { style: { marginTop: '14px' } }, h('b', {}, 'Lesson: '), 'tests on fake damage picked the wrong winner twice. Only the real answers count.'),
 
     h('h2', {}, 'Pillars show, chains do the work'),
@@ -431,12 +451,12 @@ export async function mount(root) {
     allTests(tests),
 
     h('h2', {}, 'Dropped'),
-    h('div', { class: 'chips' }, ['DINOv2 features', 'FFT texture', 'Pixel classifiers', 'Edge strength', 'Layout model', 'Patch brightness judge', 'Vesicle CNN', 'STAPLE', 'Slice-to-slice checks']
+    h('div', { class: 'chips' }, ['DINOv2 features', 'FFT texture', 'Pixel classifiers', 'Edge strength, whole mask', 'Layout model', 'Patch brightness judge', 'Vesicle CNN', 'STAPLE', 'Slice-to-slice checks']
       .map((t) => h('span', {}, t))),
 
     h('h2', {}, 'Next'),
     h('p', {}, 'Ask the organisers how the hidden lamella test is scored. Find a technique that works on one 3D mask. Try a vision model on disputed lamella patches.'),
 
-    h('p', { class: 'src' }, 'Details: docs/notes/2026-12-15-*-signal-sweep.md and workspaces/yoel/pillar-combos/'),
+    h('p', { class: 'src' }, 'Details: docs/notes/2026-12-15-*-signal-sweep.md, docs/notes/2026-12-15-lamella-per-material.md and workspaces/yoel/pillar-combos/'),
   ));
 }

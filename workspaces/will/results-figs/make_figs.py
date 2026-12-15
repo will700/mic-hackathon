@@ -118,7 +118,26 @@ def placenta():
     for t in (3, 6):
         m = v >= t; print(f"placenta vote>={t}: dice to truth on this slice {2 * (m & gt).sum() / (m.sum() + gt.sum()):.3f}")
 
+# ------------------------------------------------------------------ lamella, one material at a time
+def per_material(i="img_0155", c=4):
+    """Edge map with model_3's and the proofread vacuum border: model_3's runs through flat grey, the proofread one on
+    the edge. Key read only to say which mask is which."""
+    import sys; sys.path.insert(0, str(R / "workspaces/will/per-class")); import per_class as P
+    key = {r["image_id"]: r for r in csv.DictReader(open(R / "data/fibsem/key.csv"))}[i]
+    img, labs = P.load(i); g = P.grad(img)
+    m3, pr = (labs[next(s for s in "ABCD" if key[s] == w)] for w in ("model_3", "proofread"))
+    sc = {w: float(g[P.border(l, c, 1)].mean()) for w, l in (("model_3", m3), ("proofread", pr))}
+    k = 2; sl = (slice(None, None, k), slice(None, None, k))                  # whole image at half size
+    base = grey(img)[sl]; e = np.clip(ndi.gaussian_filter(g, 1.5) / np.percentile(g, 99.5), 0, 1)
+    edge = np.repeat((e * 255).astype(np.uint8)[..., None], 3, -1)[sl]
+    def bd(o, l, col): o = o.copy(); o[ndi.binary_dilation(P.border(l, c, 1), iterations=2)[sl]] = col; return o
+    im = base
+    save("mat_image", im); save("mat_model3", bd(edge, m3, hexrgb("#e8590c"))); save("mat_proof", bd(edge, pr, TRUTH))
+    print("per-material example", i, {k: round(v, 3) for k, v in sc.items()}, "crop", base.shape)
+    (OUT / "mat_example.json").write_text(json.dumps(dict(image=i, material="vacuum", edges={k: round(v, 3) for k, v in sc.items()})))
+
 if __name__ == "__main__":
     import sys
     if "lamella" in sys.argv: lamella()
-    else: lamella(); vesicles(); placenta()
+    elif "per_material" in sys.argv: per_material()
+    else: lamella(); vesicles(); placenta(); per_material()

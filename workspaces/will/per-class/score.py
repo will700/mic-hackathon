@@ -94,6 +94,7 @@ def blame_usual(c, ims):
     return out
 
 
+SUMMARY = {}
 lines += ["## Part 2: can one mask alone show the bad material?", "",
           "Hit = the grade's lowest-scoring model mask is the one with the lowest Dice for that material (luck 33%).",
           "m1 vs m3 = the grade orders model_1 and model_3 as Dice does (luck 50%).",
@@ -108,13 +109,16 @@ for c, cname in P.MAT.items():
     if not res: continue
     ims = next(iter(res.values())).keys()
     base = boot(blame_usual(c, ims))
+    SUMMARY[cname] = dict(n=len(ims), seqs=len({P.SEQ[i] for i in ims}), baseline=base, grades={})
     lines += [f"### {cname} ({len(ims)} images where the models differ)", "",
               f"Always blame the model usually worst (chosen on the other folds): {fmt(*base)}", "",
               "| Grade | Hit | m1 vs m3 |", "|---|---|---|"]
     rows = []
     for n, r in res.items():
         h = boot(r); pv = {i: v for i, v in pairs[n].items() if v}
-        rows.append((h[0], f"| {n} | {fmt(*h)} | {fmt(*boot(pv)) if len(pv) >= 10 else '—'} |"))
+        pr = boot(pv) if len(pv) >= 10 else None
+        SUMMARY[cname]["grades"][n] = dict(hit=h, m1m3=pr)
+        rows.append((h[0], f"| {n} | {fmt(*h)} | {fmt(*pr) if pr else '—'} |"))
     for fam in sorted({family(n) for n in res}):
         cv = {}
         for i in ims:
@@ -123,7 +127,8 @@ for c, cname in P.MAT.items():
             best = max(cand, key=lambda n: np.mean([v[0] for j, v in res[n].items() if P.FOLD[j] != f] or [0]))
             if i in res[best]: cv[i] = res[best][i]
         if len(cand) > 1 and len(cv) >= 10:
-            h = boot(cv); rows.append((h[0], f"| **{fam}, CV best** | {fmt(*h)} | |"))
+            h = boot(cv); SUMMARY[cname]["grades"][f"{fam}_cv"] = dict(hit=h, m1m3=None)
+            rows.append((h[0], f"| **{fam}, CV best** | {fmt(*h)} | |"))
     lines += [r for _, r in sorted(rows, key=lambda x: -x[0])] + [""]
 
 Path(__file__).with_name("results.md").write_text("\n".join(lines))
@@ -161,3 +166,5 @@ hit = sum(r["edges_w1_none_flags"] == r["worst"] for r in big)
 lines2.insert(3, f"edges_w1_none flags the worst mask in {hit} of {len(big)} large failures.\n")
 with open(Path(__file__).with_name("results.md"), "a") as f: f.write("\n".join(lines2) + "\n")
 print("\n".join(lines2))
+SUMMARY["large_failures"] = dict(caught=int(hit), n=len(big), seqs=len({r['sequence'] for r in big}))
+Path(__file__).with_name("summary.json").write_text(json.dumps(SUMMARY, indent=1, default=float))
