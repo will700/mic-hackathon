@@ -1,0 +1,62 @@
+# Lamella set: first numbers from all 169 images
+
+_2026-12-15, Yoel with Claude. Source: `workspaces/yoel/explorer/prep/fibsem.py` run on `data/fibsem/`, results in
+`data/_web/fibsem/index.json`. Status: computed and spot-checked in the explorer; the picture-based signals are
+simple first tries, not tuned._
+
+Voting between the four candidates barely beats chance at finding the person-corrected ("proofread") label, because
+the three models agree with each other more than with the person; signals read from the picture and from the
+tidiness of the label do better.
+
+## How often simple rules find the proofread label without the key
+
+Chance is 25%. With 169 images, about 32% is two standard errors above chance.
+
+| Rule | Hit rate |
+|---|---|
+| Agrees most with the other three (mean IoU over classes) | 29.0% |
+| Agrees most with the other three (share of matching pixels) | 33.7% |
+| Agrees least with the other three | 13.6% |
+| Class boundaries sit on the strongest edges of the picture | 30.8% |
+| Grey level is most even inside each class | 42.6% |
+| Fewest specks (regions under 64 pixels). Chosen after looking at the key | 31.3% |
+| Labels the smallest area as vacuum. Chosen after looking at the key | 46.7% |
+| Always answer slot A. Read off the key, do not use | 34.9% |
+
+Mean IoU ("intersection over union") is the overlap of two label maps for one class, area in both divided by area in
+either, averaged over the classes present.
+
+## What this says
+
+- **The proofread label is neither the consensus nor the outlier.** Ranked by agreement with the other three it
+  comes 1st in 49 images, 2nd in 49, 3rd in 48 and last in 23. It is rarely last, so low agreement can rule a
+  candidate out, but high agreement cannot pick it.
+- **Agreement does rank the models.** Across all candidates, agreement with the other three against true score has
+  correlation 0.90, and the model that agrees most is the best model in 145 of 169 images. Part of this is built
+  in, because the proofread label is one of "the other three".
+- **The models are all close to the proofread label**, so the differences are small and local:
+
+  | | Model 1 | Model 2 | Model 3 |
+  |---|---|---|---|
+  | Mean IoU against proofread | 0.940 | 0.957 | 0.923 |
+  | Pixels that match | 99.67% | 99.56% | 99.13% |
+  | IoU on the cracks and holes class | 0.40 | 0.60 | 0.50 |
+
+- **Which model is "best" depends on the score.** Model 2 wins on mean IoU only because of the tiny cracks class.
+  Per image, model 1 is closest to proofread in 104 of 169 on matching pixels.
+- **Mean IoU is fragile.** A class that appears in only one of two maps drops it a lot. The worst scores are all
+  model 3 (0.48 on img_0085).
+- **No model output is ever identical to the proofread label.** Models 1 and 3 are the closest pair in 73 images.
+- **Proofread labels are tidier.** Mean specks per label: 0.65 for proofread against 1.2, 2.0 and 2.8 for models
+  1 to 3. Mean separate lamella pieces: 1.33 against 1.65, 2.3 and 2.6.
+- **Bit depth splits the set.** 28 images are 16 bit and 141 are 8 bit. "Least vacuum" hits 75% on the 16-bit
+  ones and 41% on the 8-bit ones; "agrees most (pixels)" hits 0% and 40%. Small sample, but the two groups may
+  need separate handling. `[?]` Will: do the 16-bit images come from a different detector or session?
+- **The slot shuffle is uneven:** proofread is in A 59 times, B 35, C 34, D 41. Do not rely on it for the hidden
+  test set.
+
+## Where to look
+
+Open the explorer's Lamella tab (`workspaces/yoel/README.md` says how). "Guess" mode lets you test your own eye;
+"Across all images" has the table above and a scatter of every candidate. Every number per candidate is in
+`data/_web/fibsem/index.json` under `cases[].slots`.
