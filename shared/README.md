@@ -10,6 +10,11 @@ Rules: `AGENTS.md`, "Workspaces".
 `splits/lamella_split.json` lists which lamella images to experiment on (`dev`, with 5 grouped folds) and which are
 kept for a final check (`holdout`). Numbers, how it is built and a usage snippet: `splits/README.md`.
 
+### `bench/`: run many lamella experiments in parallel
+
+Scores any number of experiment files on the lamella dev images across all cores and prints one ranked table.
+A prototype that anyone may change. How to run it and write an experiment: `bench/README.md`.
+
 ### `explorer/`: the team's ramp-up site and data viewer
 
 **Open it: https://seg-explorer.vercel.app** (no setup, works on a phone).

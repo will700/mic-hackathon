@@ -11,7 +11,7 @@ An experiment is one .py file, anywhere in the repo, that defines:
         # labels: (4, H, W) array of class ids, the 4 candidates in a shuffled order
         return four numbers, higher = more likely to be the proofread label
 
-Run:  uv run workspaces/yoel/bench/run.py path/to/exp1.py path/to/exp2.py ... [-j WORKERS] [--limit N_IMAGES]
+Run:  uv run shared/bench/run.py path/to/exp1.py path/to/exp2.py ... [-j WORKERS] [--limit N_IMAGES]
 
 Only the dev images of shared/splits/lamella_split.json are used. The slot order is shuffled per image and the
 experiment never sees slot letters, filenames or the key. Every run is appended to data/_work/bench/results.tsv.

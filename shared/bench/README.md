@@ -1,7 +1,7 @@
 # Lamella experiment bench: run many ideas in parallel, one comparable number each
 
 _2026-12-15, Yoel. Status: working prototype, tested on a laptop (8 cores, the 132 dev images, 3 experiments in
-5 seconds). Not yet run on the GPU workstation. Not a team interface yet: it lives here until the team wants it._
+5 seconds). Not yet run on the GPU workstation. It is in `shared/` so anyone can change it: nothing here is fixed._
 
 Borrowed from Karpathy's autoresearch (https://github.com/karpathy/autoresearch): the scoring code is fixed and
 nobody edits it, each idea is one small file, every idea gets the same single number, and every run is logged.
@@ -9,17 +9,17 @@ nobody edits it, each idea is one small file, every idea gets the same single nu
 ## Run it
 
 ```bash
-uv run workspaces/yoel/bench/run.py workspaces/yoel/bench/experiments/*.py
+uv run shared/bench/run.py shared/bench/experiments/*.py
 ```
 
 Needs `uv` (https://docs.astral.sh/uv/) and the lamella data in `data/fibsem/` (download commands in the root
 `README.md`). Options: `-j N` worker processes (default: all cores; use `-j 1` for a model that sits on one GPU),
 `--limit N` for a quick look at the first N images. An experiment that needs extra packages:
-`uv run --with torch workspaces/yoel/bench/run.py my_exp.py -j 1`.
+`uv run --with torch shared/bench/run.py my_exp.py -j 1`.
 
 ## Write an experiment
 
-One `.py` file anywhere in the repo (your own workspace) with one function:
+One `.py` file anywhere in the repo (your own workspace, say) with one function:
 
 ```python
 def score(image, labels):
@@ -52,6 +52,11 @@ reproduces the baseline in `docs/notes/2026-12-15-lamella-first-numbers.md`.
 
 Ask your agent something like: "Take techniques 1 to 6 from `docs/notes/2026-12-15-label-free-evaluation-techniques.md`.
 Start one subagent per technique. Each writes one experiment file in my workspace, runs it with the bench and
-reports its row. Do not edit `run.py`." One file per idea means agents cannot overwrite each other.
+reports its row. Leave `run.py` alone." One file per idea means agents cannot overwrite each other.
+
+## Changing the runner
+
+Change `run.py` however you need. After a change, `experiments/chance.py` should still print exactly 25.0% and
+2.50. If you change how the numbers are computed, rows already in `results.tsv` no longer compare with new ones.
 
 Lamella only for now. Vesicles and placenta need their own loader and score.

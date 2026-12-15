@@ -293,7 +293,8 @@ Keep this short. Replace stale lines; don't add to them.
   Institute). Decided by the team on 15 Dec. Brief and data: `docs/notes/2026-12-15-challenge-1.8-brief-and-data.md`.
 - **Working:** `shared/explorer/`: the ramp-up site and data explorer, live at https://seg-explorer.vercel.app.
   `shared/splits/`: the lamella dev / holdout split (132 dev / 37 holdout since 15 Dec, was 117 / 52; scripts that
-  read `dev` from `lamella_split.json` pick this up on their next run).
+  read `dev` from `lamella_split.json` pick this up on their next run). `shared/bench/`: scores many lamella experiments in parallel on the dev
+  images (prototype, tested on a laptop only; anyone may change it, see its `README.md`).
 - **Compute:** in addition to laptops, the team has access to a remote workstation with an **RTX PRO 6000 (96 GB
   VRAM)** (Yoel, 15 Dec), so GPU-based methods (SAM, DINO/foundation embeddings, neural quality judges, fast 3D runs)
   are feasible.
@@ -303,8 +304,7 @@ Keep this short. Replace stale lines; don't add to them.
     background, ending in a decision drill on our open choices), Task and Samples (Will's), Lamella, Vesicles,
     Placenta, Techniques. Text cut to one-liners after Will's feedback. Notes: `docs/notes/2026-12-15-lamella-first-numbers.md`
     (corrected 15 Dec), `2026-12-15-vesicle-first-numbers.md`, `2026-12-15-label-free-evaluation-techniques.md`,
-    `2026-12-15-ramp-up-cheat-sheet.md` (decisions to make, open questions). New: `workspaces/yoel/bench/`, a
-    runner that scores many lamella experiments in parallel on the dev images (prototype, tested on a laptop only).
+    `2026-12-15-ramp-up-cheat-sheet.md` (decisions to make, open questions).
   - **Will:** added the Task tab and a Samples tab (the three samples in pictures, animated slices and 3D, first findings) to `shared/explorer/` (15 Dec). Samples is not on https://seg-explorer.vercel.app until the next `./deploy.sh` (Yoel). Waiting on Yoel's text cuts. Lamella texture check done: a candidate's fit to local brightness and contrast, learned inside each image, finds the proofread label in 64.5% of images (chance 25%); FFT filter features did not help (`docs/notes/2026-12-15-lamella-texture-check.md`). Disagreement-patch test done (dev only): `docs/notes/2026-12-15-lamella-disagreement-patches.md`.
   - **Fred:** nothing recorded
   - **Giorgia:** nothing recorded
