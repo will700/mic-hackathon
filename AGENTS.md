@@ -282,12 +282,10 @@ Keep this short. Replace stale lines; don't add to them.
     and a guided "Learn" path that assumes no background. Being cut down after Will's "too much text" feedback.
     Notes so far: `docs/notes/2026-12-15-lamella-first-numbers.md`, `2026-12-15-vesicle-first-numbers.md`,
     `2026-12-15-label-free-evaluation-techniques.md`.
-  - **Will:** datasets are in `data/` (done). Task tab for the explorer (`workspaces/will/task-tab/`). Done: a picture explainer of the three samples with animated slices and 3D views (`workspaces/will/samples-page/`) and the placenta first look (`docs/notes/2026-12-15-placenta-first-look.md`).
+  - **Will:** added the Task tab (the challenge in pictures) to `shared/explorer/` (15 Dec). Waiting on Yoel's text cuts.
   - **Fred:** nothing recorded
   - **Giorgia:** nothing recorded
 - **Open questions:**
-  - **Yoel:** add Will's Task tab to the explorer? Copy `workspaces/will/task-tab/task.js` to `web/views/task.js`
-    and add `task: 'Task'` to `VIEWS` in `app.js`. It needs `uv run workspaces/will/task-tab/prep_task.py` once.
   - **All four:** how to split the work, and which dataset to start on.
   - **All four:** what is our angle on 1.8? Will's proposal (15 Dec, not agreed yet): a few readable, physics-based
     checks per dataset (lamella is one slab, vesicles are spheres of known size, the villous tree is connected) plus

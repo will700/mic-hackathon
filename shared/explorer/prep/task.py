@@ -3,7 +3,7 @@
 # dependencies = ["numpy", "tifffile", "imagecodecs", "pillow"]
 # ///
 """Pictures for the explorer's Task tab: one slice of a vesicle volume and one of a placenta volume, each with
-every candidate mask and the true answer. Writes data/_web/task/. Run: uv run prep_task.py [--force]"""
+every candidate mask and the true answer. Writes data/_web/task/. Run from shared/explorer: uv run prep/task.py [--force] (after prep/fibsem.py)"""
 import json
 import sys
 from pathlib import Path

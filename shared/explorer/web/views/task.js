@@ -1,6 +1,5 @@
 // Task tab: the challenge in pictures. What we are asked, what we are given, what we make, what we hand in.
-// Written by Will's Claude for Yoel's explorer (workspaces/yoel/explorer). Data: data/_web/fibsem (Yoel's prep)
-// and data/_web/task (workspaces/will/task-tab/prep_task.py).
+// Data: data/_web/fibsem (prep/fibsem.py) and data/_web/task (prep/task.py).
 import { h, data, CANDIDATE, TRUTH, LAMELLA_CLASSES } from '../lib.js';
 
 const CSS = `

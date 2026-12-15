@@ -1,7 +1,7 @@
 // Hash router: #/<view>/<rest...>. Each view is views/<view>.js exporting
 //   async function mount(root, params) -> { route?(params), unmount?() } | undefined
 // The view is mounted once; later hash changes inside the same view call route(params).
-const VIEWS = { overview: 'Overview', fibsem: 'Lamella', cryoet: 'Vesicles', placenta: 'Placenta', techniques: 'Techniques' };
+const VIEWS = { overview: 'Overview', task: 'Task', fibsem: 'Lamella', cryoet: 'Vesicles', placenta: 'Placenta', techniques: 'Techniques' };
 
 const nav = document.getElementById('nav');
 const root = document.getElementById('view');

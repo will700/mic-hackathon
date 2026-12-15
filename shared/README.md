@@ -13,7 +13,7 @@ A web app that shows every image beside all of its candidate segmentations, with
 candidates from bad ones without the answer, plus a list of techniques borrowed from other fields. A guided "Learn"
 path that assumes no background is being added as the first tab.
 
-**State (15 Dec):** Overview, Lamella, Vesicles and Techniques are live. Placenta and Learn are being built.
+**State (15 Dec):** Overview, Task (Will: the challenge in pictures), Lamella, Vesicles and Techniques are live. Placenta and Learn are being built.
 
 **Run it locally** (only needed to change it; needs the datasets in `data/`, see the top-level `README.md`, and
 [uv](https://docs.astral.sh/uv/)):
@@ -22,6 +22,7 @@ cd shared/explorer
 uv run prep/fibsem.py      # once per dataset: builds the small browser files in data/_web/
 uv run prep/cryoet.py
 uv run prep/placenta.py
+uv run prep/task.py        # pictures for the Task tab (after prep/fibsem.py)
 python3 serve.py           # then open http://localhost:8018 (it also prints the address for a phone)
 ./deploy.sh                # republish to https://seg-explorer.vercel.app (needs the Vercel CLI, logged in as the owner)
 ```
