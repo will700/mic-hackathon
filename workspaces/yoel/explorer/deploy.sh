@@ -3,8 +3,8 @@
 # Needs the Vercel CLI, logged in. The free plan caps an upload at 100 MB, so the whole cache must stay under that.
 set -eu
 cd "$(dirname "$0")"
-SITE=../../../data/_site            # under data/, so git ignores it
-rm -rf "$SITE" && mkdir -p "$SITE/data"
+SITE=../../../data/_site/seg-explorer            # under data/, so git ignores it
+mkdir -p "$SITE" && find "$SITE" -mindepth 1 -maxdepth 1 ! -name .vercel -exec rm -rf {} + && mkdir -p "$SITE/data"
 cp -R web/. "$SITE/"
 for d in fibsem cryoet placenta; do [ -d "../../../data/_web/$d" ] && cp -R "../../../data/_web/$d" "$SITE/data/"; done
 du -sh "$SITE"

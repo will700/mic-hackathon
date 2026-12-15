@@ -1,6 +1,6 @@
 // Techniques tab: how other fields judge quality with no answer key, and how each method fits our three datasets.
 // All content lives in ../techniques.json (built from a literature survey); this file only lays it out.
-import { h } from '../lib.js';
+import { h, icon } from '../lib.js';
 
 const CSS = `
 .tech { overflow-wrap: anywhere; }
@@ -20,6 +20,8 @@ const CSS = `
 .tech .note p { margin: 12px 0 2px; }
 .tech .note p:first-child { margin-top: 0; }
 .tech .tools { margin: 12px 0 4px; }
+.tech .toc { padding-bottom: 8px; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
+.tech [hidden] { display: none !important; }
 .tech .tools select { min-height: 44px; max-width: 100%; }
 .tech details { border-top: 1px solid var(--line); }
 .tech .family > details:last-child { border-bottom: 1px solid var(--line); }
@@ -103,10 +105,12 @@ export async function mount(root, params = []) {
 
   const list = h('div', {});
   const count = h('span', { class: 'muted small num' });
+  const clear = h('button', { class: 'btn', hidden: true, onclick: () => { st.dataset = st.need = ''; selDataset.value = selNeed.value = ''; render(); } }, icon('x'), 'Clear filters');
   function render() {
     rows.clear();
     const shown = all.filter(matches);
-    count.textContent = `Showing ${shown.length} of ${all.length}`;
+    count.textContent = `${shown.length} of ${all.length} techniques`;
+    clear.hidden = !st.dataset && !st.need;
     list.replaceChildren(...families.map((fam) => {
       const mine = shown.filter((t) => t.family === fam);
       if (st.dataset) mine.sort((a, b) => RANK[a.fit[st.dataset]] - RANK[b.fit[st.dataset]]);
@@ -145,29 +149,31 @@ export async function mount(root, params = []) {
     h('h1', {}, 'Techniques borrowed from other fields'),
     h('p', {}, 'We have to rank candidate segmentations of an image, and say where each is probably wrong, without the true answer. Other fields have met the same problem: hospitals checking automatic organ outlines, satellite scientists comparing instruments that all have errors, statisticians rating diagnostic tests with no perfect test, and microscopists measuring resolution with no reference.'),
     h('p', {}, `This page lists ${all.length} of their methods and judges each one for our three datasets: what it needs, the assumption that can fail, and roughly how long it takes to build. Fit and effort are our own judgement; the evidence lines say what the papers report.`),
+    h('nav', { class: 'chips toc', 'aria-label': 'On this page' }, [['first', 'Try first'], ['combos', 'Combinations'], ['all', `All ${all.length} techniques`], ['checked', 'How this was checked']]
+      .map(([id, label]) => h('a', { href: `#/techniques`, onclick: (e) => { e.preventDefault(); document.getElementById(`tech-${id}`).scrollIntoView({ block: 'start' }); } }, label))),
     h('div', { class: 'note' },
       h('p', {}, h('b', {}, 'The test every method has to pass. '), doc.lamella_finding),
       h('p', {}, h('b', {}, `Undermined (${byVerdict('undermined').length})`)), chips(byVerdict('undermined')),
       h('p', {}, h('b', {}, `Weakened (${byVerdict('weakened').length})`)), chips(byVerdict('weakened')),
       h('p', {}, h('b', {}, `Survive (${byVerdict('survives').length}): `), 'everything else, because it judges a mask against the image, against physics or against known answers, not against the other candidates.')),
 
-    h('h2', {}, 'Try these first'),
+    h('h2', { id: 'tech-first' }, 'Try these first'),
     h('ol', { class: 'first' }, doc.try_first.map((x) => h('li', {}, jump(x.id), h('p', {}, x.why)))),
 
-    h('h2', {}, 'Combinations worth building'),
+    h('h2', { id: 'tech-combos' }, 'Combinations worth building'),
     doc.combinations.map((c) => h('div', { class: 'combo' },
       h('h3', {}, c.name),
       chips(c.ids.map((id) => byId.get(id))),
       h('p', {}, c.why))),
 
-    h('h2', {}, 'All techniques'),
+    h('h2', { id: 'tech-all' }, 'All techniques'),
     h('div', { class: 'tools' },
       h('label', {}, 'Fits', selDataset),
       h('label', {}, 'Needs', selNeed),
-      count),
+      count, clear),
     list,
 
-    h('h2', {}, 'How this was checked'),
+    h('h2', { id: 'tech-checked' }, 'How this was checked'),
     h('p', { class: 'muted' }, doc.how_checked),
   ));
 

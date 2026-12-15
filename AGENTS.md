@@ -258,8 +258,9 @@ Keep this short. Replace stale lines; don't add to them.
   Institute). Decided by the team on 15 Dec. Brief and data: `docs/notes/2026-12-15-challenge-1.8-brief-and-data.md`.
 - **Working:** nothing in `shared/` yet.
 - **In progress** (one line per person):
-  - **Yoel:** the data explorer in `workspaces/yoel/explorer/` (every image beside all its candidates, numbers per
-    candidate, works on a phone). Overview, Lamella and Techniques tabs work now: run instructions in
+  - **Yoel:** the data explorer, live at https://seg-explorer.vercel.app (every image beside all its candidates,
+    numbers per candidate, works on a phone; source in `workspaces/yoel/explorer/`). A guided "Learn" path that
+    assumes no background is being added as the first tab. Overview, Lamella and Techniques tabs work now: run instructions in
     `workspaces/yoel/README.md`. Vesicles (3D) is being built, Placenta follows, then it goes on a public link.
     Done: lamella first numbers (`docs/notes/2026-12-15-lamella-first-numbers.md`) and the survey of 40 ways to
     judge quality with no ground truth (`docs/notes/2026-12-15-label-free-evaluation-techniques.md`).

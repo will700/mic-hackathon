@@ -67,6 +67,7 @@ export function panZoom(el, view, { W, H, onChange = () => {}, onTap, maxK = 16 
     view.y -= (dy / r.height) * H / view.k;
   };
   const reset = () => { view.k = 1; view.x = view.y = 0; changed(); };
+  view.reset = reset; // for a visible "Reset zoom" button
   const on = {
     wheel(e) {
       // Zoomed out, a plain wheel scrolls the page; hold Ctrl or Cmd, pinch on a trackpad, or double click to zoom in.

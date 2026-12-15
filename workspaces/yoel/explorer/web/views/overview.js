@@ -3,7 +3,8 @@ import { h, data, pct } from '../lib.js';
 
 const CSS = `
 .ov .sets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 28px; margin: 12px 0 36px; }
-.ov .set { display: grid; grid-template-rows: subgrid; grid-row: span 10; gap: 0; }
+.ov .set { display: grid; grid-template-rows: subgrid; grid-row: span 11; gap: 0; }
+.ov .set.labels { display: none; color: var(--muted); font-size: 13px; }
 .ov .set .well { aspect-ratio: 3 / 2; margin-bottom: 12px; }
 .ov .set .well img { width: 100%; height: 100%; object-fit: cover; }
 .ov .set .well span { position: absolute; inset: 0; display: grid; place-items: center; color: #8b9096; font-size: 13px; padding: 12px; text-align: center; }
@@ -15,6 +16,11 @@ const CSS = `
 .ov li { margin-bottom: 6px; }
 .ov section { margin-bottom: 36px; }
 .ov .lede { font-size: 17px; }
+@media (min-width: 900px) {
+  .ov .sets { grid-template-columns: 150px repeat(3, minmax(0, 1fr)); }
+  .ov .set.labels { display: grid; }
+  .ov .set:not(.labels) > div > small.lab { display: none; }
+}
 @media (max-width: 760px) {
   .ov .sets { grid-template-columns: 1fr; }
   .ov .set { grid-template-rows: none; grid-row: auto; margin-bottom: 32px; }
@@ -55,7 +61,8 @@ const SETS = [
   },
 ];
 
-const row = (label, value) => h('div', {}, h('small', {}, label), value);
+const LABELS = ['What it shows', 'Cases and candidates', 'Cases where we have the answer', 'What is asked', 'What is hidden from us', 'What a right answer tends to look like', 'Size on disk'];
+const row = (i, value) => h('div', {}, h('small', { class: 'lab' }, LABELS[i]), value);
 
 export async function mount(root) {
   const indexes = await Promise.all(SETS.map((s) => data(`${s.id}/index.json`).catch(() => null)));
@@ -71,12 +78,13 @@ export async function mount(root) {
       h('div', { class: 'well' }, hero),
       h('h2', {}, s.name),
       h('p', { class: 'muted', style: { margin: '0 0 10px' } }, s.kind),
-      row('What it shows', s.what),
-      row('Cases and candidates', h('span', { class: 'num' }, `${sum?.cases ?? s.cases} cases, ${s.cands} candidates each`)),
-      row('Cases where we have the answer', h('span', { class: 'num' }, s.truth)),
-      row('What is asked', s.task),
-      row('What is hidden from us', s.hidden),
-      row('What a right answer tends to look like', h('span', {}, s.regular, h('small', {}, `Size on disk ${s.size}`))),
+      row(0, s.what),
+      row(1, h('span', { class: 'num' }, `${sum?.cases ?? s.cases} cases, ${s.cands} candidates each`)),
+      row(2, h('span', { class: 'num' }, s.truth)),
+      row(3, s.task),
+      row(4, s.hidden),
+      row(5, s.regular),
+      row(6, h('span', { class: 'num' }, s.size)),
       h('a', { class: 'btn', href: `#/${s.id}` }, `Open ${s.tab}`));
   });
 
@@ -106,7 +114,7 @@ export async function mount(root) {
       h('p', { class: 'muted' }, 'One rule: the lamella pictures come from a public dataset, and using that dataset to find the corrected labels is not allowed.')),
     h('section', {},
       h('h2', {}, 'The three datasets'),
-      h('div', { class: 'sets' }, sets),
+      h('div', { class: 'sets' }, h('div', { class: 'set labels', 'aria-hidden': 'true' }, h('span'), h('span'), h('span'), LABELS.map((l) => h('div', {}, l)), h('span')), sets),
       h('p', { class: 'muted' }, 'Lines marked [?] are our reading of the physics and still need Will to confirm.')),
     seen.length ? h('section', {}, h('h2', {}, 'First things the numbers say'), h('ul', {}, seen)) : null,
     h('section', {},
