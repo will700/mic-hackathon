@@ -1,7 +1,7 @@
 # Placenta set: what the files are and a first look at the candidates
 
 _2026-12-15, Will with Claude. Source: the files in `data/placenta/Hackathon/`, read with
-`workspaces/will/samples-page/prep_samples.py` and a one-off scoring of the 10 candidates of WL011 against its true
+`shared/explorer/prep/samples.py` and a one-off scoring of the 10 candidates of WL011 against its true
 label at full resolution, plus md5 of all 200 candidate files. Status: computed on one case with the answer
 (WL011); WL019 not scored yet._
 
@@ -42,5 +42,5 @@ give copies the same score, and copies inflate each other's agreement. The vesic
 
 ## Where to look
 
-The explainer page (private artifact, ask Will for access): https://claude.ai/artifact/KEsdA3ceLK7UKwxoEavyZ7,
-placenta section. Source: `workspaces/will/samples-page/`.
+The Samples tab of the explorer (`shared/explorer/web/views/samples.js`), placenta section; pictures from
+`shared/explorer/prep/samples.py`.

@@ -7,6 +7,6 @@ DATA=../../data
 SITE=$DATA/_site/seg-explorer            # under data/, so git ignores it
 mkdir -p "$SITE" && find "$SITE" -mindepth 1 -maxdepth 1 ! -name .vercel -exec rm -rf {} + && mkdir -p "$SITE/data"
 cp -R web/. "$SITE/"
-for d in fibsem cryoet placenta task learn; do [ -d "$DATA/_web/$d" ] && cp -R "$DATA/_web/$d" "$SITE/data/"; done
+for d in fibsem cryoet placenta task learn samples; do [ -d "$DATA/_web/$d" ] && cp -R "$DATA/_web/$d" "$SITE/data/"; done
 du -sh "$SITE"
 vercel deploy "$SITE" --prod --yes "$@"

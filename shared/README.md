@@ -13,7 +13,7 @@ A web app that shows every image beside all of its candidate segmentations, with
 candidates from bad ones without the answer, plus a list of techniques borrowed from other fields. A guided "Learn"
 path that assumes no background is being added as the first tab.
 
-**State (15 Dec):** live tabs: Task (the challenge in pictures, by Will), Lamella, Vesicles, Placenta, Techniques. A
+**State (15 Dec):** live tabs: Task (the challenge in pictures, by Will), Samples (what the three samples are, with animated slices and 3D views, by Will), Lamella, Vesicles, Placenta, Techniques. A
 guided "Learn" path is being built. Anyone can edit: one file per tab in `explorer/web/views/`.
 
 **Run it locally** (only needed to change it; needs the datasets in `data/`, see the top-level `README.md`, and
@@ -24,6 +24,7 @@ uv run prep/fibsem.py      # once per dataset: builds the small browser files in
 uv run prep/cryoet.py
 uv run prep/placenta.py
 uv run prep/task.py        # pictures for the Task tab (after prep/fibsem.py)
+uv run prep/samples.py     # pictures for the Samples tab (about 10 s)
 python3 serve.py           # then open http://localhost:8018 (it also prints the address for a phone)
 python3 live.py            # or this while editing: http://localhost:8019, the page reloads on every save
 ./deploy.sh                # republish to https://seg-explorer.vercel.app (needs the Vercel CLI, logged in as the owner)

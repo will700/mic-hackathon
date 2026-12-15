@@ -2,23 +2,27 @@
 # requires-python = ">=3.11"
 # dependencies = ["numpy", "tifffile", "imagecodecs", "pillow", "scipy"]
 # ///
-"""Pictures and numbers for the "Samples" explainer page. Writes into the folder given as the first argument
-(default data/_web/samples). Run: uv run prep_samples.py [out_dir]"""
-import csv, json, sys
+"""Pictures and numbers for the explorer's Samples tab: what each of the three samples is, with flipbooks of one
+3D case per set and point clouds for a 3D view. Writes data/_web/samples/. Run from shared/explorer:
+uv run prep/samples.py [--force]   (about 10 s)"""
+import csv, json, sys, pathlib
 from pathlib import Path
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+from common import RAW, out_dir
 
 import numpy as np
 import tifffile
 from PIL import Image
 from scipy import ndimage as ndi
 
-ROOT = Path(__file__).resolve().parents[3]
-DATA = ROOT / "data"
-OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else DATA / "_web" / "samples"
-OUT.mkdir(parents=True, exist_ok=True)
-VES = DATA / "cryoet" / "CryoET_Synaptic_Vesicle"
-PLA = DATA / "placenta" / "Hackathon"
-LAM = DATA / "fibsem"
+OUT = out_dir("samples")
+if (OUT / "stats.json").exists() and "--force" not in sys.argv:
+    print(f"{OUT} already built; pass --force to rebuild")
+    sys.exit(0)
+VES = RAW["cryoet"] / "CryoET_Synaptic_Vesicle"
+PLA = RAW["placenta"] / "Hackathon"
+LAM = RAW["fibsem"]
+TRUTH = (47, 107, 255)  # lib.js TRUTH: blue only ever means the known answer
 stats = {}
 
 
@@ -42,7 +46,7 @@ def outline(mask, rgb, width=1, fill=60):
 
 
 # ---------- Lamella ----------
-CLS = {1: (150, 160, 175), 2: (91, 141, 239), 3: (232, 93, 79), 4: (64, 196, 180)}  # GIS, lamella, cracks, vacuum
+CLS = {1: (245, 166, 35), 2: (46, 158, 79), 3: (229, 56, 59), 4: (242, 210, 27)}  # lib.js LAMELLA_CLASSES: GIS, lamella, cracks, vacuum
 rows = list(csv.DictReader(open(LAM / "data.csv")))
 key = {r["image_id"]: r for r in csv.DictReader(open(LAM / "key.csv"))}
 
@@ -50,7 +54,7 @@ key = {r["image_id"]: r for r in csv.DictReader(open(LAM / "key.csv"))}
 def lam_colour(lab):
     out = np.zeros(lab.shape + (4,), np.uint8)
     for c, rgb in CLS.items():
-        out[lab == c] = (*rgb, 150 if c != 4 else 110)
+        out[lab == c] = (*rgb, 140 if c != 4 else 90)
     return Image.fromarray(out, "RGBA")
 
 
@@ -94,12 +98,12 @@ for k in range(len(zs)):
     sheet[y * S:(y + 1) * S, x * S:(x + 1) * S] = frames[k]
     msheet[y * S:(y + 1) * S, x * S:(x + 1) * S] = masks[k]
 save(Image.fromarray(sheet), "ves_sheet.webp", quality=78)
-save(outline(msheet, (255, 196, 61)), "ves_mask_sheet.png", optimize=True)
+save(outline(msheet, TRUTH), "ves_mask_sheet.png", optimize=True)
 zmid = Z // 2
 # denoise a little for the hero picture (cryo-ET is very noisy): average 5 slices
 hero = u8(vol[zmid - 2:zmid + 3].mean(0))
 save(Image.fromarray(hero), "ves_hero.webp", quality=85)
-save(outline(gt[zmid], (255, 196, 61), 2), "ves_hero_gt.png", optimize=True)
+save(outline(gt[zmid], TRUTH, 2), "ves_hero_gt.png", optimize=True)
 # candidate agreement on the hero slice
 preds = sorted((VES / "segmentations").glob("CryoET008_pred_*.tif"))
 agree = np.zeros(gt.shape[1:], np.float32)
@@ -109,9 +113,8 @@ for p in preds:
 agree /= len(preds)
 stats["ves_candidates_hero"] = len(preds)
 heat = np.zeros(agree.shape + (4,), np.uint8)
-cm = np.array([[66, 135, 245], [255, 196, 61], [232, 93, 79]], float)  # few -> half -> all
 t = agree
-heat[..., :3] = (120, 225, 255)  # one hue; opacity = share of candidates that mark the pixel
+heat[..., :3] = (232, 89, 12)  # lib.js CANDIDATE[0]  # one hue; opacity = share of candidates that mark the pixel
 heat[..., 3] = (t * 235).astype(np.uint8)
 save(Image.fromarray(heat, "RGBA"), "ves_agree.png", optimize=True)
 # vesicle list for the 3D view
@@ -149,9 +152,9 @@ for k in range(len(zs)):
     sheet[y * S:(y + 1) * S, x * S:(x + 1) * S] = frames[k]
     msheet[y * S:(y + 1) * S, x * S:(x + 1) * S] = masks[k]
 save(Image.fromarray(sheet), "pla_sheet.webp", quality=78)
-save(outline(msheet, (240, 98, 146), fill=0), "pla_mask_sheet.png", optimize=True)
+save(outline(msheet, TRUTH, fill=0), "pla_mask_sheet.png", optimize=True)
 save(Image.fromarray(u8(pmid, plo, phi)), "pla_hero.webp", quality=85)
-save(outline(pg[D // 2], (240, 98, 146), 2, fill=35), "pla_hero_gt.png", optimize=True)
+save(outline(pg[D // 2], TRUTH, 2, fill=35), "pla_hero_gt.png", optimize=True)
 ppreds = sorted((PLA / "segmentations").glob("WL011_pred_*.tif"))
 agree = np.zeros(pg.shape[1:], np.float32)
 for p in ppreds:
@@ -160,7 +163,7 @@ for p in ppreds:
 agree /= len(ppreds)
 t = agree
 heat = np.zeros(agree.shape + (4,), np.uint8)
-heat[..., :3] = (120, 225, 255)  # one hue; opacity = share of candidates that mark the pixel
+heat[..., :3] = (232, 89, 12)  # lib.js CANDIDATE[0]  # one hue; opacity = share of candidates that mark the pixel
 heat[..., 3] = (t * 235).astype(np.uint8)
 save(Image.fromarray(heat, "RGBA"), "pla_agree.png", optimize=True)
 # 3D point cloud of the tree surface, 4x downsampled
@@ -189,4 +192,4 @@ for name, root, ext in (("vesicles", VES, ".tiff"), ("placenta", PLA, ".tif")):
                             "candidates_total": sum(per.values()), "with_truth": len(list((root / "sample_groundtruth").iterdir())),
                             "depths": sorted(set(s[0] for s in shapes.values())), "xy": sorted(set(tuple(s[1:]) for s in shapes.values()))}
 json.dump(stats, open(OUT / "stats.json", "w"), indent=1)
-print(json.dumps(stats, indent=1))
+print(f"wrote {OUT}")

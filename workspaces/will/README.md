@@ -7,6 +7,8 @@ Only Will and Will's agents write here. Everyone can read it. Rules: `AGENTS.md`
 The "Task" tab (the challenge in pictures) now lives in the team explorer: `shared/explorer/web/views/task.js`, data
 from `shared/explorer/prep/task.py`. Moved 15 Dec.
 
-## `samples-page/`: a picture explainer of the three samples
+## Samples tab: moved to `shared/explorer/`
 
-Animated slices, 3D views and first findings for all three datasets. See `samples-page/README.md`.
+The picture explainer of the three samples is the explorer's "Samples" tab: `shared/explorer/web/views/samples.js`,
+data from `shared/explorer/prep/samples.py`. A standalone snapshot (older colours) stays at
+https://claude.ai/artifact/KEsdA3ceLK7UKwxoEavyZ7 (private). Moved 15 Dec.
