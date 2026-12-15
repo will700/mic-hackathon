@@ -1,0 +1,640 @@
+// Rune Icons 0.1.0, outline style (https://runeicons.com, Apache 2.0), copied in so the page needs no build step or network.
+const ICONS = {
+  back: "<g fill=\"none\"><path d=\"M12 5L5 12L12 19M5 12H19\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>",
+  next: "<g fill=\"none\"><path d=\"M9 18L15 12L9 6\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>",
+  prev: "<g fill=\"none\"><path d=\"M15 18L9 12L15 6\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>",
+  accept: "<g fill=\"none\"><path d=\"M20 6L9 17L4 12\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>",
+  review: "<g fill=\"none\"><path d=\"M2.06202 12.3481C1.97868 12.1236 1.97868 11.8766 2.06202 11.6521C2.87372 9.68397 4.25153 8.00116 6.02079 6.81701C7.79004 5.63287 9.87106 5.00073 12 5.00073C14.129 5.00073 16.21 5.63287 17.9792 6.81701C19.7485 8.00116 21.1263 9.68397 21.938 11.6521C22.0214 11.8766 22.0214 12.1236 21.938 12.3481C21.1263 14.3163 19.7485 15.9991 17.9792 17.1832C16.21 18.3674 14.129 18.9995 12 18.9995C9.87106 18.9995 7.79004 18.3674 6.02079 17.1832C4.25153 15.9991 2.87372 14.3163 2.06202 12.3481Z\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\r\n<path d=\"M12 15C13.6569 15 15 13.6569 15 12C15 10.3431 13.6569 9 12 9C10.3431 9 9 10.3431 9 12C9 13.6569 10.3431 15 12 15Z\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>",
+  reject: "<g fill=\"none\"><path d=\"M3 12C3 9.61305 3.94821 7.32387 5.63604 5.63604C7.32387 3.94821 9.61305 3 12 3C14.516 3.00947 16.931 3.99122 18.74 5.74L21 8M16 8H21V3M21 12C21 14.3869 20.0518 16.6761 18.364 18.364C16.6761 20.0518 14.3869 21 12 21C9.48395 20.9905 7.06897 20.0088 5.26 18.26L3 16M3 21V16H8\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>",
+  flag: "<g fill=\"none\"><path d=\"M4 22V4C4 3.84475 4.03614 3.69164 4.10557 3.55279C4.175 3.41393 4.2758 3.29315 4.4 3.2C5.43858 2.42107 6.70178 2 8 2C11 2 13 4 15.333 4C16.6663 4 17.6887 3.73333 18.4 3.2C18.5486 3.08857 18.7252 3.02072 18.9102 3.00404C19.0952 2.98736 19.2811 3.02252 19.4472 3.10557C19.6133 3.18863 19.753 3.31629 19.8507 3.47427C19.9483 3.63224 20 3.81429 20 4V14C20 14.1552 19.9639 14.3084 19.8944 14.4472C19.825 14.5861 19.7242 14.7069 19.6 14.8C18.5614 15.5789 17.2982 16 16 16C13 16 11 14 8 14C6.52412 14 5.10002 14.544 4 15.528\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>",
+  layers: "<g fill=\"none\"><g clip-path=\"url(#layouts-layers-2--clip0_1_3467)\">\r\n<path d=\"M20 14.2849L21.5 15.1299C21.6539 15.2171 21.7819 15.3436 21.871 15.4965C21.96 15.6493 22.0069 15.823 22.0069 15.9999C22.0069 16.1768 21.96 16.3505 21.871 16.5034C21.7819 16.6562 21.6539 16.7827 21.5 16.8699L13 21.7399C12.696 21.9154 12.3511 22.0079 12 22.0079C11.6489 22.0079 11.304 21.9154 11 21.7399L2.49999 16.8699C2.34609 16.7827 2.21808 16.6562 2.12902 16.5034C2.03997 16.3505 1.99304 16.1768 1.99304 15.9999C1.99304 15.823 2.03997 15.6493 2.12902 15.4965C2.21808 15.3436 2.34609 15.2171 2.49999 15.1299L3.99999 14.2849M13 13.7399C12.696 13.9154 12.3511 14.0078 12 14.0078C11.6489 14.0078 11.304 13.9154 11 13.7399L2.49999 8.86989C2.34609 8.78267 2.21808 8.65619 2.12902 8.50335C2.03997 8.35051 1.99304 8.17679 1.99304 7.99989C1.99304 7.823 2.03997 7.64927 2.12902 7.49643C2.21808 7.34359 2.34609 7.21711 2.49999 7.12989L11 2.25989C11.304 2.08436 11.6489 1.99194 12 1.99194C12.3511 1.99194 12.696 2.08436 13 2.25989L21.5 7.12989C21.6539 7.21711 21.7819 7.34359 21.871 7.49643C21.96 7.64927 22.0069 7.823 22.0069 7.99989C22.0069 8.17679 21.96 8.35051 21.871 8.50335C21.7819 8.65619 21.6539 8.78267 21.5 8.86989L13 13.7399Z\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\r\n</g>\r\n<defs>\r\n<clipPath id=\"layouts-layers-2--clip0_1_3467\">\r\n<rect width=\"24\" height=\"24\" fill=\"white\"/>\r\n</clipPath>\r\n</defs></g>",
+  alert: "<g fill=\"none\"><path d=\"M12 9V13M12 17H12.01M21.7301 18.0002L13.7301 4.00022C13.5556 3.69243 13.3027 3.43641 12.997 3.25829C12.6913 3.08017 12.3438 2.98633 11.9901 2.98633C11.6363 2.98633 11.2888 3.08017 10.9831 3.25829C10.6774 3.43641 10.4245 3.69243 10.2501 4.00022L2.25005 18.0002C2.07373 18.3056 1.98128 18.6521 1.98206 19.0047C1.98284 19.3573 2.07683 19.7035 2.2545 20.008C2.43217 20.3126 2.6872 20.5648 2.99375 20.7391C3.30029 20.9133 3.64746 21.0034 4.00005 21.0002H20.0001C20.351 20.9999 20.6956 20.9072 20.9993 20.7315C21.3031 20.5558 21.5553 20.3033 21.7306 19.9993C21.9059 19.6954 21.9981 19.3506 21.998 18.9997C21.9979 18.6488 21.9055 18.3041 21.7301 18.0002Z\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>",
+  info: "<g fill=\"none\"><path d=\"M12 16V12M12 8H12.01M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12Z\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>",
+  export: "<g fill=\"none\"><path d=\"M12 17V3M18 11L12 17L6 11M19 21H5\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>",
+  camera: "<g fill=\"none\"><path d=\"M13.997 4C14.3578 3.99999 14.7119 4.09759 15.0217 4.28244C15.3316 4.46729 15.5856 4.73251 15.757 5.05L16.243 5.95C16.4144 6.26749 16.6684 6.53271 16.9783 6.71756C17.2881 6.90241 17.6422 7.00001 18.003 7H20C20.5304 7 21.0391 7.21071 21.4142 7.58579C21.7893 7.96086 22 8.46957 22 9V18C22 18.5304 21.7893 19.0391 21.4142 19.4142C21.0391 19.7893 20.5304 20 20 20H4C3.46957 20 2.96086 19.7893 2.58579 19.4142C2.21071 19.0391 2 18.5304 2 18V9C2 8.46957 2.21071 7.96086 2.58579 7.58579C2.96086 7.21071 3.46957 7 4 7H5.997C6.35742 7.00002 6.71115 6.90264 7.02078 6.71817C7.33041 6.53369 7.58444 6.26897 7.756 5.952L8.245 5.048C8.41656 4.73103 8.67059 4.46631 8.98022 4.28183C9.28985 4.09736 9.64358 3.99998 10.004 4H13.997Z\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\r\n<path d=\"M12 16C13.6569 16 15 14.6569 15 13C15 11.3431 13.6569 10 12 10C10.3431 10 9 11.3431 9 13C9 14.6569 10.3431 16 12 16Z\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>",
+  x: "<g fill=\"none\"><path d=\"M18 6L6 18M6 6L18 18\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>",
+  down: "<g fill=\"none\"><path d=\"M6 9L12 15L18 9\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>",
+};
+
+// The page: #/ (inbox), #/case/<id> and #/start. It shows what is in the results folder and works out no score.
+// It began as a copy of workspaces/yoel/mockup/app. No framework and no build step.
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const icon = (n, size = 16) => `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true">${ICONS[n]}</svg>`;
+const ROUTES = {
+  review: { name: 'Needs you', formal: 'Review', icon: 'review', what: 'The tool is not sure. You decide.' },
+  accept: { name: 'Accepted', icon: 'accept', what: 'The best mask is used.' },
+  reject: { name: 'Sent back', formal: 'Rejected', icon: 'reject', what: 'Needs a new image or new masks.' },
+};
+const MODES = {  // how often the tool asks a person
+  cautious: ['Cautious', 'Asks about anything it doubts.'], balanced: ['Balanced', 'Asks when it is not sure.'], lenient: ['Lenient', 'Asks only about the hardest. More mistakes can slip through.'],
+};
+const CLASS_NOTE = { Lamella: 'the thin slab', Platinum: 'protective layer on its edge', Crack: 'a crack or hole', Vacuum: 'empty space', Background: 'what surrounds it', Vesicle: 'a small round bubble', Tissue: 'part of the placenta tree' };
+const CLASS_RGB = [null, [245, 166, 35], [46, 158, 79], [229, 56, 59], [242, 210, 27]], SINGLE = [40, 184, 176];
+
+
+/* Talking to the tool. It holds the truth: this page asks for news and sends what the person says. Nothing is kept here. */
+let RUN = null, OBJECT = {}, CASES = {}, ALL = [], mode = 'balanced', down = false;  // ALL: the judged cases, in the order they arrived
+const sync = { boot: '', rev: 0, timer: 0, sending: false, watched: false };  // watched: this page saw the run going
+const isJudged = (c) => c.status === 'done' || c.status === 'failed';
+async function ask(what, body) {  // what the tool answers, or { error } in words for the person
+  let r;
+  try { r = await fetch(`/api/${what}`, body && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); } catch { connection(false); return { error: 'The tool is not answering.' }; }
+  connection(true);
+  try { return await r.json(); } catch { return { error: 'The tool gave an answer this page does not understand. Reload the page.' }; }
+}
+function connection(up) {
+  if (down === !up) return;
+  down = !up; $('.off')?.remove();
+  if (down) $('.notice')?.insertAdjacentHTML('afterend', offline());
+  if ($('#live')) strip();
+}
+const offline = () => (down ? `<div class="notice off" role="alert">${icon('alert')} The tool has stopped. Nothing you do now is saved. Start it again and this page carries on.</div>` : '');
+async function poll() {
+  clearTimeout(sync.timer);
+  const s = await ask(`state?since=${sync.rev}&boot=${sync.boot}`);
+  if (!s.error) take(s);
+  clearTimeout(sync.timer); sync.timer = setTimeout(poll, RUN?.status === 'running' ? 700 : 2000);
+}
+function take(s) {
+  OBJECT = s.objects;
+  if (!s.open) { const had = RUN; RUN = null; CASES = {}; ALL = []; sync.boot = ''; sync.rev = 0; if (had || !sync.ready) { sync.ready = true; render(); } return; }
+  const fresh = s.boot !== sync.boot || !sync.ready;  // another folder, or the tool was started again
+  if (!fresh && s.rev < sync.rev) return;             // an older answer that arrived late
+  if (fresh) { CASES = {}; ALL = []; }
+  const was = RUN?.status, changed = [], again = [];
+  for (const c of s.cases) {
+    const old = CASES[c.id], redone = old && (old.files !== c.files || old.judge !== c.judge || old.status !== c.status);
+    if (old) { for (const k in old) delete old[k]; Object.assign(old, c); } else CASES[c.id] = c;  // the same object, as an open case holds on to it
+    const now = CASES[c.id], at = ALL.indexOf(now);
+    if (isJudged(now) && at < 0) ALL.push(now); else if (!isJudged(now) && at >= 0) ALL.splice(at, 1);
+    changed.push(now); if (redone) again.push(now);
+  }
+  Object.assign(sync, { boot: s.boot, rev: s.rev, ready: true }); RUN = s.run;
+  if (RUN.status === 'running') sync.watched = true;
+  const other = mode !== s.mode; mode = s.mode;
+  const [, page, id] = location.hash.split('/');
+  if (fresh || (page === 'case' && (!shown || again.includes(shown)))) { if (page === 'case' || page !== 'start') render(); return; }
+  if (page === 'case') { if ($('#left')) $('#left').textContent = `${plural(inRoute('review').length, 'case')} left`; return; }
+  if (page === 'start' || !$('#list')) return;
+  if (other) return queue();
+  changed.forEach(patch);
+  if (changed.length || was !== RUN.status) { if (!$('#list li')) $('#list').innerHTML = empty(); counts(); }
+  strip();
+}
+// Write down what the person said. True only once it is on disk.
+async function tell(lines) {
+  if (sync.sending) return false;
+  sync.sending = true;
+  const r = await ask('say', { lines });
+  if (!r.error) { const s = await ask(`state?since=${sync.rev}&boot=${sync.boot}`); if (!s.error) take(s); }
+  sync.sending = false;
+  if (r.error) { note = { text: `Not saved. ${r.error}`, label: '', act: () => {}, bad: true }; showNote(); } else if (note?.bad) { note = null; showNote(); }
+  return !r.error;
+}
+const about = (c) => ({ case: c.id, files: c.files, judge: c.judge });
+const answerLines = (c, flags) => Object.entries(flags).map(([k, says]) => { const [m, i] = k.split(':').map(Number); return { kind: 'answer', ...about(c), mask: m + 1, place: i + 1, says }; });
+const decisionLine = (c, d) => ({ kind: 'decision', ...about(c), outcome: d.outcome || null, mask: d.outcome === 'accept' ? d.mask + 1 : null, next_step: d.outcome === 'reject' ? d.next : '' });
+
+// What the person said is kept apart from what the tool said. The person always wins.
+const said = (c) => c.said || {};
+// Does mask j agree with what the person said about place f? null: cannot tell.
+const agrees = (f, v, j) => (v === 'unsure' ? null : v === 'mask' ? f.by[j] === f.says : v === 'others' ? (f.others != null ? f.by[j] === f.others : f.by[j] !== f.says) : f.by[j] === f.says || f.by[j] === f.others ? false : null);
+const told = (c) => Object.entries(said(c).flags || {}).map(([k, v]) => { const [m, i] = k.split(':').map(Number); return { m, i, v, f: c.masks[m].flags[i] }; });
+const tally = (c, j) => told(c).reduce((t, { f, v }) => { const a = agrees(f, v, j); if (a != null) t[a ? 'right' : 'wrong'] += 1; return t; }, { right: 0, wrong: 0 });
+// The tool accepted it, and then a person found a mistake in that mask: it needs the person again. The server works out c.doubted.
+const doubted = (c, m = mode) => c.verdict[m] === 'accept' && c.doubted;
+const ruling = (c, m = mode) => (doubted(c, m) ? 'review' : c.verdict[m]);
+const route = (c) => said(c).outcome || ruling(c);
+const mistakes = (n) => (n === 1 ? 'a mistake' : `${n} mistakes`);
+const best = (c) => c.masks[c.order[0]];
+const toCheck = (c) => (c.status === 'failed' ? -1 : best(c).flags.reduce((n, f) => n + f.size, 0) / (c.size[0] * c.size[1] * c.slices));
+const judged = () => ALL, running = () => RUN?.status === 'running';
+// While cases still arrive, new ones go to the end, so nothing moves under the pointer. After that, most to check first.
+let arrival = false;
+const inRoute = (r) => { const l = judged().filter((c) => route(c) === r); return arrival ? l : l.sort((a, b) => toCheck(b) - toCheck(a)); };
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+
+const notice = () => ((RUN ? RUN.placeholder : true) ? `<div class="notice">${icon('info')} Placeholder scores. There is no real judge yet, so do not use them.</div>` : '<div class="notice" hidden></div>') + offline();
+const routeChip = (r) => `<span class="route ${r}">${icon(ROUTES[r].icon, 14)}${ROUTES[r].name}</span>`;
+const picture = (c, ending) => `/results/cases/${encodeURIComponent(c.file)}.${ending}?v=${c.files}-${c.judge}`;  // a new result is a new address
+const thumb = (c) => {
+  const f = c.masks.length ? best(c).flags : [];
+  const z = f[0]?.z;
+  return `<span class="thumb">${c.status === 'failed' ? icon('alert', 24) : `<img src="${picture(c, 'thumb.webp')}" alt="" loading="lazy"><svg viewBox="${c.thumb.join(' ')}" preserveAspectRatio="none">${f.filter((x) => x.z === z).map((x) => `<path class="wrong-area" d="${x.path}"/>`).join('')}</svg>`}</span>`;
+};
+
+/* Inbox: the home screen. A run is the inbox filling up. */
+let tab = 'review';
+const asks = (m) => judged().filter((c) => !said(c).outcome && ruling(c, m) === 'review').length;
+function queue() {
+  arrival = running();
+  const list = inRoute(tab);
+  $('#app').innerHTML = `${notice()}
+  <header class="top"><a class="brand" href="#/">Segmentation check</a><span class="grow">${noteHtml()}</span>
+    <button class="btn quiet" id="tour-again" hidden>${icon('info')}<span class="hide-small">Take the tour</span></button>
+    <a class="btn quiet hide-small" id="new-run" href="#/start">New run</a>
+    <details class="menu modes"><summary class="btn quiet"><span>${MODES[mode][0]}<span class="hide-small"> mode</span></span>${icon('down')}</summary>
+      <div class="sheet"><h2 id="mode-h">How often should it ask you?</h2>
+        <div role="radiogroup" aria-labelledby="mode-h">${Object.entries(MODES).map(([k, [n, what]]) => `<button role="radio" data-mode="${k}" aria-checked="${k === mode}"><span><b>${n}</b>${what}</span><span class="num"></span></button>`).join('')}</div>
+        <p class="small subtle">Your own decisions never change.</p></div></details>
+    <details class="menu" id="export"><summary class="btn quiet" aria-label="Export">${icon('export')}<span class="hide-small">Export</span></summary><div class="sheet">${exportList()}<p class="small subtle">Always up to date in ${esc(RUN.results)}</p></div></details></header>
+  <main class="queue">
+    <div class="queue-head" id="head"></div>
+    <div id="live"></div>
+    <div id="notes"></div>
+    <div class="routes" role="tablist" aria-label="Where cases went">${Object.entries(ROUTES).map(([k, r]) => `
+      <button role="tab" data-tab="${k}" aria-selected="${k === tab}"><b></b><span class="name">${icon(r.icon, 18)}${r.name}${r.formal ? ` <span class="formal">(${r.formal})</span>` : ''}</span><small>${r.what}</small></button>`).join('')}</div>
+    <div id="list">${list.length ? `${columns()}<ol class="list">${list.map(row).join('')}</ol>` : empty()}</div>
+    <p class="small subtle" id="models"></p>
+  </main>`;
+  document.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => { tab = b.dataset.tab; queue(); $(`[data-tab="${tab}"]`).focus(); }));
+  document.querySelectorAll('[data-mode]').forEach((b) => (b.onclick = async () => { await tell([{ kind: 'mode', mode: b.dataset.mode }]); queue(); $('.menu.modes').open = true; $(`[data-mode="${mode}"]`).focus(); }));
+  document.querySelectorAll('[data-export]').forEach((b) => (b.onclick = () => download(b.dataset.export)));
+  $('#tour-again').onclick = () => tourStart();
+  counts(); strip(); wireNote();
+}
+function counts() {
+  const n = (r) => judged().filter((c) => route(c) === r).length, need = inRoute('review'), mine = judged().filter((c) => said(c).outcome).length;
+  document.querySelectorAll('[data-tab]').forEach((b) => { $('b', b).textContent = n(b.dataset.tab); });
+  document.querySelectorAll('[data-mode]').forEach((b) => { $('.num', b).textContent = `${plural(asks(b.dataset.mode), 'case')}${running() ? ' so far' : ''}`; });
+  const begun = mine || need.some((c) => Object.keys(said(c).flags || {}).length);
+  $('#head').innerHTML = `<div><h1>${need.length ? `${plural(need.length, 'case')} need${need.length === 1 ? 's' : ''} you` : RUN.done < RUN.total ? 'Nothing needs you yet' : 'Nothing needs you'}</h1>
+      <p>${RUN.done < RUN.total ? `${RUN.done} of ${plural(RUN.total, 'case')} judged.` : `The tool judged ${plural(ALL.length, 'case')} and settled ${ALL.length - mine - need.length} on its own.`}${mine ? ` You settled ${mine}.` : ''}</p></div>
+    ${need.length ? `<a class="btn main big" href="#/case/${encodeURIComponent((tour.on && need.find((c) => c.id === tour.id) || need[0]).id)}/check">${begun ? 'Continue' : 'Start checking'}${icon('next')}</a>` : ''}`;
+  // One line for the person who builds the models: whose mask came out best most often
+  const won = {}, named = judged().filter((c) => c.masks.length > 1 && best(c).source);
+  named.forEach((c) => { won[best(c).source] = (won[best(c).source] || 0) + 1; });
+  const [top, second] = Object.entries(won).sort((a, b) => b[1] - a[1]);
+  $('#models').textContent = !running() && top && top[1] > (second?.[1] || 0) ? `${RUN.placeholder ? 'By the placeholder scores, ' : ''}${top[0]} drew the best mask most often, in ${top[1]} of the ${named.length} cases with several masks.` : '';
+  $('#tour-again').hidden = !tourCase();
+  $('#notes').innerHTML = [...RUN.notes, RUN.warning].filter(Boolean).map((t) => `<p class="small subtle">${esc(t)}</p>`).join('');
+}
+
+/* The run. Each line says what is true now, from what the tool reports */
+const lasting = (s) => (s < 90 ? plural(Math.max(1, Math.round(s)), 'second') : s < 5400 ? plural(Math.round(s / 60), 'minute') : plural(Math.round(s / 3600), 'hour'));
+function strip() {
+  const el = $('#live'), r = RUN; if (!el || !r) return;
+  const at = `${r.done} of ${r.total}`, on = r.current.length > 1 ? `${r.current[0]} and ${r.current.length - 1} more` : r.current[0];
+  const [look, title, text, act, name] =
+    down ? ['still', 'Not connected', 'The tool has stopped. This page shows the last it heard.']
+    : r.status === 'running' && r.quiet ? ['still', `No progress for ${lasting(r.quiet)}`, `Still on ${on || 'the first image'}. Very large images can take this long.`, 'pause', 'Pause']
+    : r.status === 'running' ? ['spin', `Checking image ${Math.min(r.done + 1, r.total)} of ${r.total}`, [on, r.seconds_left && `About ${lasting(r.seconds_left)} left`].filter(Boolean).join('. '), 'pause', 'Pause']
+    : r.status === 'watching' ? ['still', 'Waiting for new images', `${plural(r.done, 'image')} checked so far.`]
+    : r.status === 'paused' ? ['still', `Paused. ${at} images checked`, 'What is done is saved.', 'continue', 'Continue']
+    : r.status === 'failed' ? ['alert', `The run failed. ${at} images checked`, r.error, 'continue', 'Try again']
+    : r.status === 'stopped' ? ['alert', `The run stopped. ${at} images checked`, 'The tool was closed before it was done. What is done is saved.', 'continue', 'Continue']
+    : sync.watched ? ['accept', `Finished. ${plural(r.total, 'image')} checked`, ALL.some((c) => c.status === 'failed') ? `${ALL.filter((c) => c.status === 'failed').length} could not be judged. They are under Needs you.` : 'Every image has a result.'] : [];
+  if (!title) { el.innerHTML = ''; return; }
+  if (el.dataset.look !== `${look}${act}` || !$('.working')) {
+    el.dataset.look = `${look}${act}`;
+    el.innerHTML = `<section class="working" aria-label="Run">${look === 'spin' ? '<i class="spin" aria-hidden="true"></i>' : icon({ still: 'info' }[look] || look, 20)}<div><b></b><p class="small"></p></div>
+      ${act && (r.mine || act !== 'pause') ? `<button class="btn quiet" id="run-do">${name}</button>` : ''}<progress max="1" aria-label="Cases judged"></progress></section>`;
+    if ($('#run-do')) $('#run-do').onclick = async (e) => {
+      e.target.disabled = true;
+      const x = await ask(act, {}); if (x.error) { note = { text: x.error, label: '', act: () => {} }; showNote(); }
+      el.dataset.look = ''; await poll();
+    };
+  }
+  $('.working b').textContent = title; $('.working p').textContent = text; $('.working progress').value = r.total ? r.done / r.total : 0;
+}
+function patch(c) {  // one case changed: put its row where it belongs and leave the other rows alone
+  const li = [...document.querySelectorAll('#list li')].find((x) => x.dataset.id === c.id), here = isJudged(c) && route(c) === tab;
+  if (li && here) li.outerHTML = row(c); else if (li) li.remove();
+  else if (here) { const ol = $('#list ol'); ol ? ol.insertAdjacentHTML('beforeend', row(c)) : ($('#list').innerHTML = `${columns()}<ol class="list">${row(c)}</ol>`); }
+}
+const row = (c) => {
+  const a = said(c), m = c.masks.length && best(c), f = m ? m.flags.length : 0, r = route(c), q = m ? m.quality : null;
+  const line = a.outcome === 'accept' ? `You accepted mask ${a.mask + 1}.` : a.outcome === 'reject' ? `You sent it back. Next step: ${a.next}.`
+    : doubted(c) ? `You found ${mistakes(tally(c, c.order[0]).wrong)} in the mask the tool accepted.` : r === 'accept' ? `The tool accepted mask ${c.order[0] + 1}.` : c.why;
+  const done = Object.keys(a.flags || {}).filter((k) => k.startsWith(`${c.order[0]}:`)).length, top = c.order.slice(0, 3).map((i) => i + 1).join(', ');
+  return `<li data-id="${esc(c.id)}"><a class="row" href="#/case/${encodeURIComponent(c.id)}">${thumb(c)}
+    <div><span class="id">${esc(c.id)}</span> <span class="subtle small">${OBJECT[c.object]}${c.slices > 1 ? `, ${c.raw[2]} slices` : ''}</span><p>${esc(line)}</p></div>
+    <span class="cell"><small>Places</small>${f ? (done ? `${done} of ${f} done` : f) : m ? 'none' : ''}</span>
+    <span class="cell"><small>Ranking</small>${!m ? '' : c.masks.length === 1 ? 'one mask' : `${top}${c.order.length > 3 ? ` <i>+${c.order.length - 3}</i>` : ''}`}</span>
+    <span class="cell big-n"><small>Score</small>${q != null ? Math.round(q * 100) : m ? '<i>not yet</i>' : ''}</span>
+    ${icon('next', 18)}</a></li>`;
+};
+const columns = () => `<div class="row heads" aria-hidden="true"><span>Error map</span><span>${arrival ? 'Case' : tab === 'review' ? 'Case, most to check first' : 'Case'}</span><span>Places to check</span><span>Ranking of masks</span><span>Best score</span><span></span></div>`;
+const empty = () => {
+  const done = tab === 'review' && RUN.done === RUN.total;
+  return `<div class="list empty"><h2>${RUN.done < RUN.total ? 'Nothing here yet' : done ? 'You are done' : 'No cases here'}</h2>
+  <p>${RUN.done < RUN.total ? 'Cases appear here as the tool judges them.' : done ? `All ${ALL.length} cases have an outcome. Scores, ranking and your answers are under Export.` : 'Cases appear here once you or the tool decide them.'}</p>
+  ${done ? `<button class="btn main big" data-export="decisions">${icon('export')}Export decisions</button>` : ''}</div>`;
+};
+
+const pc = (x) => (x == null ? '' : Math.round(x * 100));
+const EXPORTS = { decisions: ['Decisions', 'One row per case: accept, review or reject.'], scores: ['Scores and ranking', 'One row per mask, best first in each case.'], answers: ['Your answers', 'One row per place you checked.'] };
+const exportList = () => Object.entries(EXPORTS).map(([k, [name, what]]) => `<button data-export="${k}" ${k === 'answers' && !judged().some((c) => told(c).length) ? 'disabled' : ''}><span><b>${name}</b>${what}</span>${icon('export')}</button>`).join('');
+async function download(name) {  // the tool makes these files, so the page and the command line can never disagree
+  let text = '';
+  try { const r = await fetch(`/results/${name}.csv`); if (!r.ok) throw r; const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = `${name}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); text = `Saved ${name}.csv to your downloads.`; }
+  catch { text = `${name}.csv could not be saved. Is the tool still running?`; }
+  note = { text, label: '', act: () => {} }; queue();
+}
+
+/* Case */
+let shown = null, loaded = {};  // loaded: the masks of the case on screen. One case at a time, as a volume takes tens of megabytes here
+function unpack(c) {
+  const from = picture(c, 'masks.gz');
+  if (!loaded[from]) loaded = { [from]: fetch(from).then((r) => { if (!r.ok) throw r; return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }).then((b) => {
+    const n = c.size[0] * c.size[1] * c.slices; return c.masks.map((m, i) => new Uint8Array(b, i * n, n));
+  }) };
+  return loaded[from];
+}
+const LOOKS = { mask: 'Mask', error: 'Error map', none: 'Image only' };
+let keys = null;
+const norm = (v) => v.toLowerCase();
+function caseView(c, checking) {
+  shown = c;
+  const queueNow = inRoute('review'), at = queueNow.indexOf(c), r = route(c);
+  const link = (x) => `#/case/${encodeURIComponent(x.id)}${checking ? '/check' : ''}`;
+  const go = (k) => queueNow[k] && link(queueNow[k]);
+  const st = { mask: said(c).mask ?? c.order[0] ?? 0, z: 0, flag: -1, step: 'result', view: null, pick: null, open: false, last: null, data: null, img: null, k: 1, x: 0, y: 0 };
+  const flags = () => c.masks[st.mask]?.flags || [];
+  const answers = () => said(c).flags || {};
+  const fkey = (i) => `${st.mask}:${i}`, got = (i) => answers()[fkey(i)];
+  // Still to ask about mask j: not answered yet, and not a spot the person already answered for another mask.
+  const apart = (f, g) => f.z !== g.z || f.box[0] > g.box[2] || g.box[0] > f.box[2] || f.box[1] > g.box[3] || g.box[1] > f.box[3];
+  const unseen = (j) => c.masks[j].flags.map((f, i) => i).filter((i) => !answers()[`${j}:${i}`] && told(c).every((t) => t.m === j || apart(t.f, c.masks[j].flags[i])));
+  const open = () => unseen(st.mask)[0] ?? -1;
+
+  $('#app').innerHTML = `${notice()}
+  <header class="top"><a class="btn quiet" href="#/">${icon('back')}All cases</a>
+    <span class="strong">${esc(c.id)}</span><span class="subtle small hide-small">${OBJECT[c.object]}</span>${r === 'review' ? '' : routeChip(r)}<span class="grow">${noteHtml()}</span>
+    ${at >= 0 ? `<span class="subtle small num hide-small" id="left">${plural(queueNow.length, 'case')} left</span>
+    <a class="btn quiet icon-only" aria-label="Previous case" ${go(at - 1) ? `href="${go(at - 1)}"` : 'aria-disabled="true" style="opacity:.4"'}>${icon('prev')}</a>
+    <a class="btn quiet icon-only" aria-label="Next case" ${go(at + 1) ? `href="${go(at + 1)}"` : 'aria-disabled="true" style="opacity:.4"'}>${icon('next')}</a>` : ''}</header>
+  <main class="case"><section class="stage on-stage" aria-label="Image"><div class="view"></div><div class="under"></div></section><aside class="panel"></aside></main>`;
+
+  /* Decide: three ways out, each says what happens next */
+  async function settle(what) {
+    const before = { ...said(c) }, list = inRoute('review'), at = list.indexOf(c), m = sel();
+    if (!await tell([decisionLine(c, what === 'accept' ? { outcome: 'accept', mask: m } : { outcome: 'reject', next: what })])) return;
+    note = { text: what === 'accept' ? `${c.id}: mask ${m + 1} accepted.` : `${c.id}: sent back. Next step: ${what}.`, label: 'Undo decision', act: async () => {
+      if (!await tell([decisionLine(c, before)])) return;
+      const back = `#/case/${encodeURIComponent(c.id)}`; location.hash === back ? render() : (location.hash = back);
+    } };
+    if (tour.on) { location.hash = '#/'; return; }
+    const next = list[at + 1] || list.find((x) => x !== c);
+    location.hash = at >= 0 && next ? link(next) : '#/';
+  }
+  const back = `<div class="back"><button class="btn two" data-do="image again">${icon('camera')}<span><b>Retake the image</b>The image is bad</span></button>
+    <button class="btn two" data-do="segment again">${icon('reject')}<span><b>Redo the masks</b>The masks are bad</span></button></div>`;
+  const wire = () => { document.querySelectorAll('[data-do]').forEach((b) => (b.onclick = () => settle(b.dataset.do))); wireNote(); };
+
+  if (c.status === 'failed') {
+    $('.view').innerHTML = `<p class="nothing">There is no image to show.</p>`; $('.under').remove();
+    $('.panel').innerHTML = `<div class="scroll"><div class="part"><h2>${esc(c.why)}</h2><p>${esc(c.error)}</p><p>${esc(c.fix)}</p></div></div><div class="foot">${back}</div>`;
+    return wire();
+  }
+
+  const [W, H] = c.size;
+  $('.view').innerHTML = `<div class="frame" style="--ar:${W / H}"><div class="zoom"><canvas width="${W}" height="${H}"></canvas><svg viewBox="0 0 ${W} ${H}"></svg></div><div class="pins"></div></div>
+    <div class="map" style="--ar:${W / H}" hidden><canvas width="${W}" height="${H}"></canvas><svg viewBox="0 0 ${W} ${H}"></svg></div>`;
+  $('.under').innerHTML = `${c.slices > 1 ? `<div class="jump"><span><span class="num" id="z-now"></span><small>Tall bars have more to check</small></span><div class="track"><div class="bars">${'<i></i>'.repeat(c.slices)}</div><input type="range" min="0" max="${c.slices - 1}" aria-label="Slice"></div><button class="btn" id="back-z" hidden></button></div>` : ''}
+    <div class="choice looks" role="radiogroup" aria-label="What to show">${Object.entries(LOOKS).map(([k, n]) => `<button role="radio" data-look="${k}">${n}</button>`).join('')}</div>
+    <span class="zoomer"><button class="btn icon-only" id="out" aria-label="Zoom out">−</button><button class="btn icon-only" id="in" aria-label="Zoom in">+</button><button class="btn" id="whole">Whole image</button></span>
+    <div class="keys">${c.classes.slice(1).map((n, i) => `<span class="key" style="--c:var(--class-${c.classes.length > 2 ? i + 1 : 'single'})">${n}</span>`).join('')}</div>`;
+  const legend = $('.keys').innerHTML;
+  const frame = $('.frame'), zoom = $('.zoom');
+
+  /* Looking around: drag, scroll, pinch on a trackpad, or the buttons */
+  const look = (k, cx = .5, cy = .5) => {
+    k = Math.min(10, Math.max(1, k));
+    st.x += cx * (1 / st.k - 1 / k); st.y += cy * (1 / st.k - 1 / k); st.k = k; place();
+  };
+  const at01 = (e) => { const b = frame.getBoundingClientRect(); return [(e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height]; };
+  $('.view').addEventListener('wheel', (e) => { e.preventDefault(); still(); look(st.k * Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .002)), ...at01(e)); }, { passive: false });
+  let grab = null;
+  frame.onpointerdown = (e) => { if (e.target.closest('.pin') || st.k === 1) return; grab = [e.clientX, e.clientY]; frame.setPointerCapture(e.pointerId); still(); };
+  frame.onpointermove = (e) => { if (!grab) return; const b = frame.getBoundingClientRect(); st.x -= (e.clientX - grab[0]) / b.width / st.k; st.y -= (e.clientY - grab[1]) / b.height / st.k; grab = [e.clientX, e.clientY]; place(); };
+  frame.onpointerup = frame.onpointercancel = () => { grab = null; };
+  const still = () => { zoom.style.transition = 'none'; }, glide = () => { zoom.style.transition = ''; };
+  $('#in').onclick = () => { glide(); look(st.k * 1.6); }; $('#out').onclick = () => { glide(); look(st.k / 1.6); };
+  $('#whole').onclick = () => { glide(); st.k = 1; place(); };
+  document.querySelectorAll('[data-look]').forEach((b) => (b.onclick = () => { st.view = b.dataset.look; draw(); }));
+  if (c.slices > 1) { $('.jump input').oninput = (e) => { st.z = +e.target.value; draw(); }; $('#back-z').onclick = () => { st.z = flags()[st.flag].z; draw(); };
+    $('.bars').onclick = (e) => { const b = $('.bars').getBoundingClientRect(); st.z = Math.min(c.slices - 1, Math.max(0, Math.floor((e.clientX - b.left) / b.width * c.slices))); draw(); }; }
+
+  const tip = (f) => f.path.slice(1, -1).split('L').map((p) => p.split(' ').map(Number)).reduce((a, b) => (b[1] < a[1] ? b : a));
+  // Which mask the result is about: the one chosen in the list, else the one that fits the answers best, else the tool's best.
+  const asked = () => told(c).filter((t) => t.v !== 'unsure').length;
+  const ranked = () => (asked() ? [...c.order].sort((a, b) => { const x = tally(c, a), y = tally(c, b); return (y.right - y.wrong) - (x.right - x.wrong); }) : c.order);
+  const sel = () => st.pick ?? (st.step === 'check' ? st.mask : said(c).outcome === 'accept' ? said(c).mask : ranked()[0]);
+  // The places on screen: while checking, those of the mask being asked about. In the result, also every place already answered.
+  const places = () => (st.step === 'check' ? flags().map((f, i) => ({ m: st.mask, i, f })).filter(({ i }) => got(i) || i === st.flag || unseen(st.mask).includes(i))
+    : [...told(c), ...(asked() ? [] : c.masks[sel()].flags.map((f, i) => ({ m: sel(), i, f })).filter((x) => !answers()[`${x.m}:${x.i}`]))]);
+  // Places on this slice. The one being asked about stays visible on every slice, dashed, so the eye keeps its spot.
+  // The other places wait in the panel, so only one thing on the image asks for attention.
+  const here = () => places().filter(({ f, i }) => (st.step === 'check' ? i === st.flag : f.z === st.z));
+  const verdict = ({ m, i, f }) => { const v = answers()[`${m}:${i}`]; if (!v) return ''; const a = agrees(f, v, sel()); return a == null ? 'unsure' : a ? 'right' : 'wrong'; };
+  const VERDICT = { right: 'the mask is right', wrong: 'the mask is wrong', unsure: 'not sure' }, SIGN = { right: 'accept', wrong: 'x' };
+  const mark = (x) => { const v = verdict(x); return SIGN[v] ? icon(SIGN[v], 14) : v ? '?' : places().findIndex((y) => y.m === x.m && y.i === x.i) + 1; };
+  const look_ = () => st.view ?? (st.step === 'check' || asked() || !c.masks[sel()].flags.length ? 'mask' : 'error');
+
+  function place() {  // where the picture sits; cheap, so it can run on every drag step
+    st.x = Math.min(1 - 1 / st.k, Math.max(0, st.x)); st.y = Math.min(1 - 1 / st.k, Math.max(0, st.y));
+    zoom.style.transform = `scale(${st.k}) translate(${-st.x * 100}%, ${-st.y * 100}%)`;
+    frame.style.setProperty('--k', st.k); frame.style.cursor = st.k > 1 ? 'grab' : ''; frame.style.touchAction = st.k > 1 ? 'none' : '';
+    $('.map').hidden = st.k < 1.05;
+    const box = $('.map rect'); if (box) { box.setAttribute('x', st.x * W); box.setAttribute('y', st.y * H); box.setAttribute('width', W / st.k); box.setAttribute('height', H / st.k); }
+    $('#whole').disabled = $('#out').disabled = st.k === 1;
+    $('.pins').innerHTML = here().map((q) => {
+      const { f, i, m } = q, [px, py] = tip(f), x = (px / W - st.x) * st.k, y = (py / H - st.y) * st.k;
+      if (x < 0 || x > 1 || y < 0 || y > 1) return '';
+      return `<button class="pin ${verdict(q)}" aria-label="Place ${i + 1}${verdict(q) ? `, ${VERDICT[verdict(q)]}` : ''}" aria-current="${st.step === 'check' && i === st.flag}" data-pin="${m}:${i}" style="left:${Math.min(.97, Math.max(.03, x)) * 100}%;top:${Math.min(.96, Math.max(.04, y)) * 100}%">${mark(q)}</button>`;
+    }).join('');
+    document.querySelectorAll('[data-pin]').forEach((b) => (b.onclick = () => { const [m, i] = b.dataset.pin.split(':').map(Number); st.mask = m; pick(i); }));
+  }
+  function draw() {
+    const g = $('.zoom canvas').getContext('2d');
+    if (st.img) c.slices > 1 ? g.drawImage(st.img, st.z % 8 * W, Math.floor(st.z / 8) * H, W, H, 0, 0, W, H) : g.drawImage(st.img, 0, 0, W, H);
+    const view = look_();
+    if (st.data && view !== 'none') {
+      const v = st.data[sel()], ask = st.data[st.mask], o = st.z * W * H, px = new ImageData(W, H);
+      // While a question is open, the disputed pixels stay uncoloured: the person sees the image and not the mask's answer.
+      const blank = (i) => st.step === 'check' && ask[i] & 128;
+      for (let i = 0; i < W * H; i++) {
+        if (view === 'error') { px.data.set(v[o + i] & 128 ? [232, 33, 39, 205] : [0, 0, 0, 40], i * 4); continue; }  // red: likely wrong
+        const k = v[o + i] & 127;
+        if (!k || blank(o + i)) continue;
+        const same = (n) => (v[n] & 127) === k || blank(n);
+        const edge = (i % W < W - 1 && !same(o + i + 1)) || (i + W < W * H && !same(o + i + W));
+        px.data.set([...(c.classes.length > 2 ? CLASS_RGB[k] : SINGLE), edge ? 255 : 56], i * 4);
+      }
+      const t = new OffscreenCanvas(W, H); t.getContext('2d').putImageData(px, 0, 0); g.drawImage(t, 0, 0);
+    }
+    const lit = st.step === 'check' && flags()[st.flag];
+    const lines = (lit && view !== 'none' ? `<path class="dark" fill-rule="evenodd" d="M0 0H${W}V${H}H0Z${lit.path}"/>` : '')
+      + here().map(({ f }) => `<path class="halo" d="${f.path}"/><path class="outline ${lit ? 'lit' : ''} ${lit && st.arrived ? 'arrive' : ''} ${f.z === st.z ? '' : 'away'}" d="${f.path}"/>`).join('');
+    st.arrived = false;
+    $('.zoom svg').innerHTML = lines;
+    $('.map canvas').getContext('2d').drawImage($('.zoom canvas'), 0, 0); $('.map svg').innerHTML = `${lines}<rect/>`;
+    document.querySelectorAll('[data-look]').forEach((b) => b.setAttribute('aria-checked', b.dataset.look === view));
+    $('.keys').innerHTML = view === 'mask' ? legend : view === 'error' ? '<span class="key" style="--c:var(--error)">Likely wrong</span>' : '';
+    if (c.slices > 1) {
+      const p = c.masks[sel()].profile, most = Math.max(...p, 1), f = flags()[st.flag];
+      document.querySelectorAll('.bars i').forEach((el, i) => { el.style.height = `${100 * p[i] / most}%`; el.className = i === st.z ? 'on' : ''; });
+      $('.jump input').value = st.z; $('#z-now').textContent = `Slice ${Math.min(c.raw[2], st.z * c.step[1] + 1)} of ${c.raw[2]}`;
+      $('#back-z').hidden = !(st.step === 'check' && f && f.z !== st.z); if (f) $('#back-z').textContent = `Back to place ${nth(st.flag)}`;
+    }
+    place();
+  }
+  function pick(i) {
+    const f = flags()[i];
+    st.step = 'check'; st.arrived = true; st.flag = i; st.z = f.z; st.pick = null; st.view = null; glide();
+    const w = (f.box[2] - f.box[0]) / W, h = (f.box[3] - f.box[1]) / H;
+    st.k = Math.min(2.5, Math.max(1, .3 / Math.max(w, h))); st.x = (f.box[0] + f.box[2]) / 2 / W - .5 / st.k; st.y = (f.box[1] + f.box[3]) / 2 / H - .5 / st.k;
+    panel(); draw();
+  }
+  function result() { st.step = 'result'; st.pick = null; st.view = null; st.k = 1; glide(); const p = places()[0]; if (p) st.z = p.f.z; panel(); draw(); }
+
+  /* Check: one place, one question, answered by looking */
+  const two = (f) => (c.classes.length > 2 && f.others != null ? [f.says, f.others].sort((a, b) => !a - !b || a - b).map((k) => [c.classes[k], k === f.says ? 'mask' : 'others'])
+    : ((n, yes) => [[n, yes ? 'mask' : 'others'], [n === 'Vesicle' ? 'Not a vesicle' : `Not ${norm(n)}`, yes ? 'others' : 'mask']])(c.classes[c.classes.length > 2 ? f.says : 1], f.others == null || f.says === 1));
+  // The same key always means the same thing, whatever order the answers are in.
+  const keyOf = (name, v) => ({ else: 'E', unsure: 'U' }[v] || Math.max(0, c.classes.indexOf(name)));
+  const swatch = (name) => { const k = c.classes.indexOf(name); return `<i class="swatch" style="${k > 0 ? `background:var(--class-${c.classes.length > 2 ? k : 'single'})` : ''}"></i>`; };
+  const extra = (f) => (c.classes.length > 2 && f.others != null ? [['Something else', 'else'], ['Not sure', 'unsure']] : [['Not sure', 'unsure']]);
+  const same = (i) => flags().map((f, j) => j).filter((j) => j !== i && !got(j) && flags()[j].says === flags()[i].says && flags()[j].others === flags()[i].others);
+  const word = (i, v) => ({ else: 'something else', unsure: 'not sure' }[v] || norm(two(flags()[i]).find((o) => o[1] === v)[0]));
+  async function answer(list, v) {
+    const before = Object.fromEntries(list.map((i) => [fkey(i), got(i) ?? null]));
+    if (!await tell(answerLines(c, Object.fromEntries(list.map((i) => [fkey(i), v]))))) return;
+    st.last = { list, v, before };
+    open() >= 0 ? pick(open()) : result();
+  }
+  const nth = (i) => places().findIndex((x) => x.i === i) + 1;
+  const listed = (l) => l.map((j) => places().findIndex((x) => x.i === j) + 1).join(', ').replace(/, (\d+)$/, ' and $1');
+  function lastLine() {
+    if (!st.last) return '';
+    const { list, v } = st.last, i = list[0], more = v === 'unsure' || v === 'else' ? [] : same(i), n = list.length;
+    const what = v === 'unsure' ? `You were not sure about place ${nth(i)}.`
+      : `${n > 1 ? `${n} places` : `Place ${nth(i)}`}: you said ${word(i, v)}. ${v === 'mask' ? `Mask ${st.mask + 1} says the same.` : `Mask ${st.mask + 1} does not, so it is wrong there.`}`;
+    return `<div class="last" role="status"><p>${what}</p><button class="link" id="undo">Undo answer</button>${more.length ? `<button class="link" id="more">Answer ${word(i, v)} for ${more.length === 1 ? 'place' : 'places'} ${listed(more)} too</button>` : ''}</div>`;
+  }
+  /* Result: what the tool found, changed by what the person said. One conclusion, then the ranking it rests on */
+  function conclusion() {
+    const t = asked(), top = ranked()[0], w = tally(c, top), n = w.right + w.wrong, q = best(c).quality, one = c.masks.length === 1, name = `Mask ${top + 1}`;
+    const all = n === 1 ? 'your answer' : n === 2 ? 'both of your answers' : `all ${n} of your answers`;
+    const rest = unseen(top).length, yet = rest ? ` ${plural(rest, 'more place')} to check in it.` : '';
+    const was = top !== c.order[0] ? ` The tool had ranked mask ${c.order[0] + 1} first.` : '';
+    if (said(c).outcome === 'accept') return [`You accepted mask ${said(c).mask + 1}`, 'You can still change this.'];
+    if (said(c).outcome) return ['You sent this back', `Next step: ${said(c).next}. You can still change this.`];
+    if (t && !w.right) return [one ? 'This mask does not fit what you saw' : 'No mask fits what you saw', one ? `It is wrong in ${n === 1 ? 'the place' : `all ${n} places`} you checked.` : 'Every mask is wrong in the places you checked.'];
+    if (t && !w.wrong) return [`${name} fits what you saw`, `It agrees with ${all}.${was}${yet}`];
+    if (t) return [`${name} comes closest to what you saw`, `It agrees with ${w.right} of your ${n} answers.${was}${yet}`];
+    if (r === 'accept') return [`The tool accepted mask ${top + 1}`, `It scores ${pc(q)}${one ? '' : `, the best of ${c.masks.length}`}.`];
+    if (r === 'reject') return ['The tool sent this back', `The highest score is ${pc(q)}. No mask is good enough to use.`];
+    return [one ? 'The tool is not sure about this mask' : `${name} looks best, but the tool is not sure`, `${best(c).flags.length ? `${plural(best(c).flags.length, 'place')} in it may be wrong, shown in red.` : c.limit ? '' : 'Its score is not high enough to accept by itself.'}${c.limit ? ` ${c.limit}` : ''}`];
+  }
+  const scale = (m) => {  // one line from 0 to 100: where each mode draws the limits, and where the masks are
+    const dots = `${c.order.map((j) => `<u class="${c.masks[j] === m ? 'on' : ''}" style="left:${pc(c.masks[j].quality)}%"></u>`).join('')}`;
+    if (!RUN.cuts?.[mode]) return `<div class="scale" role="img" aria-label="Score ${pc(m.quality)} of 100"><div class="line">${dots}</div></div>`;  // this judge does not say where its limits are
+    const [yes, no] = RUN.cuts[mode].map((x) => x * 100);
+    return `<div class="scale" role="img" aria-label="Score ${pc(m.quality)}. Below ${no} is sent back, from ${no} the tool asks you, from ${yes} it accepts.">
+      <div class="zones"><span style="width:${no}%">Send back</span><span style="width:${yes - no}%">Ask</span><span style="width:${100 - yes}%">Accept</span></div>
+      <div class="line"><i style="left:${no}%"></i><i style="left:${yes}%"></i>${dots}</div></div>`;
+  };
+  const ranking = () => {
+    const t = asked(), on = sel(), m = c.masks[on], none = best(c).quality == null;
+    return `${c.masks.length > 1 ? `<div class="rank ${t ? 'with' : ''}" role="radiogroup" aria-label="Masks, best first">
+      <div class="rank-head" aria-hidden="true"><span>Masks, best first</span>${t ? '<span>Your answers</span>' : ''}<span>Score</span></div>
+      ${ranked().map((j) => { const x = c.masks[j], w = tally(c, j); return `<button role="radio" aria-checked="${j === on}" data-mask="${j}"><span><b>Mask ${j + 1}</b>${x.source ? ` <small>${esc(x.source)}</small>` : ''}</span>${t ? `<span>${w.right} of ${w.right + w.wrong}</span>` : ''}<b class="num">${pc(x.quality ?? x.rank_score)}</b></button>`; }).join('')}</div>` : ''}
+      ${none ? `<p class="small subtle">${c.masks.length > 1 ? 'These scores only rank the masks in this case.' : `Score ${pc(m.rank_score)} of 100. It cannot be compared with other cases.`}</p>` : scale(m)}
+      ${m.reasons.length ? `<details ${st.open ? 'open' : ''}><summary>Why mask ${on + 1} scores ${pc(m.quality ?? m.rank_score)}${icon('down')}</summary>${reasons(m)}</details>` : ''}`;
+  };
+  function panel() {
+    const had = document.activeElement?.closest('.panel'), n = flags().length;
+    let main, foot;
+    if (st.step === 'check') {
+      const f = flags()[st.flag];
+      main = `<div class="part"><h3>Place ${places().findIndex((x) => x.i === st.flag) + 1} of ${places().length}</h3>
+        <div class="spots">${places().map((x) => `<button class="pin ${verdict(x)}" data-pick="${x.i}" aria-current="${x.i === st.flag}" aria-label="Place ${x.i + 1}${verdict(x) ? `, ${VERDICT[verdict(x)]}` : ', not checked'}">${mark(x)}</button>`).join('')}</div>
+        <h2 class="question" tabindex="-1">What is inside the outline?</h2>
+        <div class="answers">${two(f).map(([name, v]) => `<button class="answer" data-say="${v}" aria-pressed="${got(st.flag) === v}">${swatch(name)}<span><b>${name}</b>${CLASS_NOTE[name] || ''}</span><kbd>${keyOf(name, v)}</kbd></button>`).join('')}</div>
+        <div class="others">${extra(f).map(([name, v]) => `<button class="btn quiet" data-say="${v}" aria-pressed="${got(st.flag) === v}">${name} <kbd>${keyOf(name, v)}</kbd></button>`).join('')}</div>
+        ${lastLine()}</div>`;
+      foot = `<button class="btn quiet" id="now">Stop and see the result</button>`;
+    } else {
+      const [head, text] = conclusion(), t = asked(), on = sel(), w = tally(c, on), more = unseen(on), left = t ? more.length : c.masks[on].flags.length;
+      const held = !doubted(c) && r === 'accept' && on === (said(c).mask ?? c.order[0]), open_ = r === 'review';
+      // One filled button: the next sensible step. Accept only earns it from the person's own answers.
+      const accept = held ? '' : `<button class="btn tall ${open_ && t && !w.wrong && !left ? 'main' : ''}" data-do="accept">${icon('accept')}Accept mask ${on + 1}${w.wrong ? ' anyway' : ''}<kbd>A</kbd></button>`;
+      const check = left ? `<button class="btn tall ${open_ && !w.wrong ? 'main' : ''}" id="again">${icon('flag')}Check ${t ? `its ${more.length === 1 ? 'other place' : `${more.length} other places`}` : plural(left, 'place')}<kbd>C</kbd></button>` : '';
+      main = `<div class="part"><h2 class="head" tabindex="-1">${head}</h2><p>${esc(text)}</p>${st.last ? '<button class="link" id="undo">Undo last answer</button>' : ''}</div><div class="part">${ranking()}</div>`;
+      foot = `${check}${accept}<p class="small subtle or">Or send it back</p>${back}`;
+    }
+    $('.panel').innerHTML = `<div class="scroll">${main}</div><div class="foot">${foot}</div>`;
+    document.querySelectorAll('[data-pick]').forEach((b) => (b.onclick = () => pick(+b.dataset.pick)));
+    document.querySelectorAll('[data-say]').forEach((b) => (b.onclick = () => answer([st.flag], b.dataset.say)));
+    document.querySelectorAll('[data-mask]').forEach((b) => (b.onclick = () => { st.pick = +b.dataset.mask; panel(); draw(); $(`[data-mask="${st.pick}"]`).focus(); }));
+    if ($('details', $('.panel'))) $('details', $('.panel')).ontoggle = (e) => { st.open = e.target.open; };
+    if ($('#now')) $('#now').onclick = result;
+    if ($('#again')) $('#again').onclick = () => { const j = sel(), next = asked() ? unseen(j)[0] : 0; st.mask = j; st.last = null; pick(asked() ? next : Math.max(0, open())); };
+    if ($('#undo')) $('#undo').onclick = async () => { if (!await tell(answerLines(c, st.last.before))) return; const i = st.last.list[0]; st.mask = +Object.keys(st.last.before)[0].split(':')[0]; st.last = null; pick(i); };
+    if ($('#more')) $('#more').onclick = () => answer([...same(st.last.list[0])], st.last.v);
+    wire();
+    if (had) $('.panel h2').focus({ preventScroll: true });  // a keyboard user carries on where they were
+  }
+  keys = (e) => {
+    if (tour.on && tour.info) return;  // a tip is open and covers the screen
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key.toUpperCase(), say = st.step === 'check' && [...two(flags()[st.flag]), ...extra(flags()[st.flag])].find(([n, v]) => String(keyOf(n, v)) === k)?.[1];
+    const way = st.step === 'result' && { A: '[data-do="accept"]', C: '#again', I: '[data-do="image again"]', M: '[data-do="segment again"]' }[k];
+    if (say) answer([st.flag], say).then(() => $('.panel h2')?.focus({ preventScroll: true }));
+    else if (way && $(way)) $(way).click();
+    else if (e.key === '+' || e.key === '=') $('#in').click(); else if (e.key === '-') $('#out').click();
+    else if (c.slices > 1 && /^Arrow(Left|Right)$/.test(e.key) && !e.target.matches('input')) { st.z = Math.min(c.slices - 1, Math.max(0, st.z + (e.key === 'ArrowLeft' ? -1 : 1))); draw(); }
+    else return;
+    e.preventDefault();
+  };
+  st.z = flags()[0]?.z ?? Math.floor(c.slices / 2);
+  checking && r === 'review' && open() >= 0 ? pick(open()) : result();
+  const img = new Image(); img.onload = () => { st.img = img; if ($('.frame') === frame) draw(); }; img.onerror = () => { if ($('.frame') === frame) $('.under').insertAdjacentHTML('afterbegin', '<span>The image could not be loaded. Reload the page to try again.</span>'); }; img.src = picture(c, 'webp');
+  unpack(c).then((d) => { st.data = d; if ($('.frame') === frame) draw(); }, () => { if ($('.frame') === frame) $('.under').insertAdjacentHTML('afterbegin', '<span>The masks could not be loaded. Reload the page to try again.</span>'); });
+}
+const bar = (v, mark) => `<span class="score"><i ${mark ? 'class="marked"' : ''} style="--v:${Math.round(v * 100)};--m:${Math.round((mark || 0) * 100)}"></i><b>${Math.round(v * 100)}</b></span>`;
+// Whatever the judge gives as reasons, in its order: any number, any names
+const reasons = (m) => `<dl class="reasons">${m.reasons.map((r) => `<div><dt><span>${esc(r.name)}</span>${r.score == null ? '' : bar(r.score)}</dt><dd>${esc(r.reason)}</dd></div>`).join('')}</dl>`;
+
+// The last decision, with its undo. It sits in the header, so it covers nothing and needs no timer.
+let note = null;
+const noteHtml = () => (note ? `<span class="note" role="status"><span>${esc(note.text)}</span><button class="link" id="note-do">${note.label}</button><button class="btn quiet icon-only" id="note-x" aria-label="Close this message">${icon('x')}</button></span>` : '');
+function wireNote() {
+  if ($('#note-do')) $('#note-do').onclick = () => { const f = note.act; note = null; $('.note').remove(); f(); };
+  if ($('#note-x')) $('#note-x').onclick = () => { note = null; $('.note').remove(); };
+}
+function showNote() { const el = $('.top .grow'); if (el) { el.innerHTML = noteHtml(); wireNote(); } }
+
+/* Start: choose a folder, say what is in it, go */
+function start() {
+  $('#app').innerHTML = `${notice()}
+  <header class="top"><a class="brand" href="#/">Segmentation check</a><span class="grow"></span>${RUN ? `<a class="btn quiet" href="#/">${icon('back')}Back to the inbox</a>` : ''}</header>
+  <main class="start">
+    <div><h1>Find the bad masks without the right answer</h1><p class="lead">Open a folder of microscope images and the masks a model drew on them. The tool accepts the good ones, sends back the bad ones and asks you about the rest.</p></div>
+    <section><h2>Open a folder</h2><p>It needs a folder called images, and a folder called masks with one folder for each model. A mask has the same file name as its image. Your images stay on this computer.</p>
+      <button class="btn main big" id="choose">Choose a folder</button>
+      <form class="path"><label for="folder">Or paste where it is</label><div><input class="field" id="folder" autocomplete="off" spellcheck="false" value="${esc(remembered())}"><button class="btn big" id="look">Open</button></div></form>
+      <p class="warn" role="alert" id="oops" hidden></p></section>
+    <section id="found" hidden></section>
+    <p class="small subtle">Icons: <a href="https://runeicons.com">Rune Icons</a>, Apache 2.0.</p>
+  </main>`;
+  const oops = (text) => { $('#oops').hidden = !text; $('#oops').innerHTML = text ? `${icon('alert')}<span>${esc(text)}</span>` : ''; };
+  const blue = (el) => { document.querySelectorAll('.start .main').forEach((b) => b.classList.remove('main')); el?.classList.add('main'); };
+  async function look(folder) {
+    oops(''); $('#found').hidden = true; blue($('#choose'));
+    if (!folder.trim()) return oops('Choose a folder, or paste where it is.');
+    const f = await ask('look', { folder });
+    if (!$('#found')) return;
+    if (f.error) return oops(f.error);
+    $('#folder').value = f.folder;
+    const last = f.sources.length - 1, from = f.sources.length > 4 ? `${f.sources.length} models` : f.sources.map((s, i) => `${i ? (i === last ? ' and ' : ', ') : ''}${s}`).join('');
+    $('#found').innerHTML = `<h2 tabindex="-1">${plural(f.images, 'image')}${f.sources.length ? `, with masks from ${esc(from)}` : ', and no masks'}</h2>
+      ${f.bare ? `<p>${f.bare} ${f.bare === 1 ? 'image has' : 'images have'} no mask. The tool will ask you about ${f.bare === 1 ? 'it' : 'them'}.</p>` : ''}${f.notes.map((n) => `<p>${esc(n)}</p>`).join('')}
+      <h3 id="kind-h">What is in the images?</h3>
+      <div class="choice" role="radiogroup" aria-labelledby="kind-h">${Object.entries(OBJECT).map(([k, n]) => `<button role="radio" data-kind="${k}" aria-checked="${k === f.guess}">${n}</button>`).join('')}</div>
+      <details class="where"><summary>Results are saved in the folder itself${icon('down')}</summary><label class="small" for="results">Save them here</label><input class="field" id="results" autocomplete="off" spellcheck="false" value="${esc(f.results)}"></details>
+      ${RUN && RUN.status === 'running' && RUN.mine ? `<p class="warn">${icon('alert')}<span>This pauses the run that is going now. Open its folder again to carry on.</span></p>` : ''}
+      <button class="btn big" id="begin" disabled>Start checking${icon('next')}</button>`;
+    if (!f.results.startsWith(f.folder)) $('.where summary').firstChild.textContent = 'Where results are saved';
+    $('#found').hidden = false;
+    const ready = () => { const k = $('[data-kind][aria-checked="true"]'); $('#begin').disabled = !k; blue(k && $('#begin')); };
+    document.querySelectorAll('[data-kind]').forEach((b) => (b.onclick = () => { document.querySelectorAll('[data-kind]').forEach((x) => x.setAttribute('aria-checked', x === b)); ready(); }));
+    ready(); $('#found h2').focus({ preventScroll: true }); $('#found').scrollIntoView({ block: 'nearest' });
+    $('#begin').onclick = async (e) => {
+      e.target.disabled = true; oops('');
+      const x = await ask('open', { folder: f.folder, object: $('[data-kind][aria-checked="true"]').dataset.kind, results: $('#results').value });
+      if (x.error) { e.target.disabled = false; return oops(x.error); }
+      try { localStorage.setItem('folder', f.folder); } catch { /* then it is not filled in next time */ }
+      tab = 'review'; note = null; sync.watched = true; location.hash = '#/'; await poll();
+    };
+  }
+  $('.path').onsubmit = (e) => { e.preventDefault(); look($('#folder').value); };
+  $('#choose').onclick = async (e) => {
+    const b = e.currentTarget; b.disabled = true; b.textContent = 'Waiting for the folder window';
+    const r = await ask('choose', {});
+    if (!b.isConnected) return;
+    b.disabled = false; b.textContent = 'Choose a folder';
+    if (r.folder) look(r.folder); else if (r.none) { oops('This computer has no folder window for the tool to open. Paste where the folder is instead.'); $('#folder').focus(); } else if (r.error) oops(r.error);
+  };
+}
+const remembered = () => { try { return localStorage.getItem('folder') || ''; } catch { return ''; } };
+
+/* Tour: the person finishes one real case while tips point at what matters. A tip either explains (Next) or waits for the
+   person to do it. Steps that wait leave the lit part clickable and block the rest. */
+const tour = { on: false, i: 0, info: false, id: '' };
+// It needs a case that still waits for the person and has two places to ask about. What they do in the tour is real and is saved.
+const tourCase = () => inRoute('review').find((c) => c.status === 'done' && c.masks.length > 1 && best(c).flags.length > 1 && !told(c).length);
+const answered = () => told(CASES[tour.id]).length, settled = () => !!said(CASES[tour.id]).outcome;
+const TOUR = [  // one short line each. If a tip needs more words, fix the screen instead
+  { on: '#live', text: ['The tool is checking your images', 'This bar moves while it works.'], skip: () => !running() },
+  { on: '.routes', text: ['Every image goes into one of these lists', '<b>Needs you</b> is your to-do list.'] },
+  { get on() { return `#list li[data-id="${CSS.escape(tour.id)}"]`; }, text: ['One row is one image', 'Red marks likely mistakes.'] },
+  { on: '#head .main', text: ['Blue is your next step', 'Click it.'], until: () => /\/check$/.test(location.hash) },
+  { on: '.answers', lit: '.case', text: ['What is in the lit area?', 'Click your answer.'], until: () => answered() > 0 },
+  { on: '.answers', lit: '.case', text: ['And this one?', 'Answer again.'], until: () => answered() > 1 },
+  { on: '.rank', text: ['Your answers re-ranked the masks', 'The best match is now first.'] },
+  { on: '.foot', text: ['Keep following blue', 'You finish by accepting a mask.'], until: () => settled() || /Place/.test($('.panel h3')?.textContent || '') },
+  { quiet: true, until: settled },
+  { on: '.routes', text: ['Done. That image is off your list', 'You can open it again any time.'] },
+  { on: '.modes', text: ['Too many questions, or too few?', 'Change how often it asks you.'] },
+  { on: '#export', text: ['Save your results', 'Decisions, scores and answers.'] },
+  { on: '#new-run', text: ['Ready for more images?', 'Start a new run here.'], skip: () => !$('#new-run')?.offsetWidth },
+];
+function tourStart() {
+  const c = tourCase(); if (!c) return;
+  tab = 'review'; note = null; Object.assign(tour, { on: true, i: 0, id: c.id });
+  if (location.hash && location.hash !== '#/') location.hash = '#/'; else render();
+  if (!$('#tour')) document.body.insertAdjacentHTML('beforeend', '<div id="tour"><i></i><i></i><i></i><i></i><i class="cover"></i><div class="ring"></div><div class="tip" role="dialog" aria-live="polite"></div></div>');
+  tour.shown = -1; requestAnimationFrame(tourFrame);
+}
+function tourEnd() { tour.on = tour.info = false; $('#tour')?.remove(); if (!location.hash || location.hash === '#/') queue(); }
+function tourFrame() {  // follows the lit part on every frame, so scrolling, resizing and new rows cannot leave it behind
+  if (!tour.on) return;
+  if (!CASES[tour.id] || !RUN) return tourEnd();
+  const step = TOUR[tour.i], box = $('#tour');
+  if (!step) return tourEnd();
+  const next = () => { tour.i += 1; };
+  if (step.until?.() || step.skip?.()) { next(); return requestAnimationFrame(tourFrame); }
+  const el = step.on && $(step.on), b = el?.getBoundingClientRect();
+  box.hidden = !b || !b.width; tour.info = !box.hidden && !step.until;
+  if (!box.hidden) {
+    const tip = $('.tip', box), W = innerWidth, H = innerHeight, p = 6;
+    if (tour.shown !== tour.i) {
+      tour.shown = tour.i; el.scrollIntoView({ block: 'center' });
+      const real = TOUR.filter((x) => !x.quiet), at = real.indexOf(step) + 1, last = tour.i === TOUR.length - 1;
+      tip.innerHTML = `<p class="small subtle">${at} of ${real.length}</p><h2>${step.text[0]}</h2><p>${step.text[1]}</p><div><button class="link" id="tour-x">${last ? '' : 'Skip the tour'}</button>${step.until ? '' : `<button class="btn main" id="tour-n">${last ? 'Finish' : 'Next'}</button>`}</div>`;
+      $('#tour-x').onclick = tourEnd; if ($('#tour-n')) { $('#tour-n').onclick = next; $('#tour-n').focus({ preventScroll: true }); }
+      $('.cover', box).hidden = !!step.until;
+    }
+    const x0 = Math.max(0, b.left - p), y0 = Math.max(0, b.top - p), x1 = Math.min(W, b.right + p), y1 = Math.min(H, b.bottom + p);
+    const put = (n, x, y, w, h) => Object.assign(n.style, { left: `${x}px`, top: `${y}px`, width: `${Math.max(0, w)}px`, height: `${Math.max(0, h)}px` });
+    // Some steps need more than the thing they point at: to answer a question you must see the image
+    const l = step.lit ? $(step.lit).getBoundingClientRect() : { left: x0, top: y0, right: x1, bottom: y1 };
+    const [a, c, d, e] = box.children; put(a, 0, 0, W, l.top); put(c, 0, l.bottom, W, H - l.bottom); put(d, 0, l.top, l.left, l.bottom - l.top); put(e, l.right, l.top, W - l.right, l.bottom - l.top);
+    put($('.cover', box), x0, y0, x1 - x0, y1 - y0); put($('.ring', box), x0, y0, x1 - x0, y1 - y0);
+    // The tip goes where there is room: below, above, left, right, or over the corner of something very large
+    const w = tip.offsetWidth, h = tip.offsetHeight, g = 14, mid = Math.min(W - w - 12, Math.max(12, (x0 + x1) / 2 - w / 2)), side = Math.min(H - h - 12, Math.max(12, y0));
+    const [x, y] = y1 + g + h < H ? [mid, y1 + g] : y0 - g - h > 0 ? [mid, y0 - g - h] : x0 - g - w > 0 ? [x0 - g - w, side] : x1 + g + w < W ? [x1 + g, side] : [x0 + 20, y0 + 20];
+    tip.style.transform = `translate(${x}px, ${y}px)`;
+  }
+  requestAnimationFrame(tourFrame);
+}
+
+function render() {
+  keys = null; shown = null;
+  const [, page, id, step] = location.hash.split('/');
+  let name = ''; try { name = decodeURIComponent(id || ''); } catch { /* a broken link opens the inbox */ }
+  const c = page === 'case' && CASES[name];
+  c && isJudged(c) ? caseView(c, step === 'check') : page === 'start' || !RUN ? start() : queue();
+  scrollTo(0, 0);
+}
+// The focus ring is for people on a keyboard. A re-drawn button that gets its focus back after a click does not need one.
+addEventListener('pointerdown', () => { document.documentElement.dataset.pointer = ''; }, true);
+addEventListener('keydown', () => { delete document.documentElement.dataset.pointer; }, true);
+addEventListener('hashchange', () => { if (!running()) sync.watched = false; render(); });
+addEventListener('keydown', (e) => { const m = $('.menu[open]'); if (e.key === 'Escape' && tour.on) tourEnd(); else if (e.key === 'Escape' && m) { m.open = false; $('summary', m).focus(); } else keys?.(e); });
+addEventListener('click', (e) => { if (e.target.isConnected) document.querySelectorAll('.menu[open]').forEach((m) => { if (!m.contains(e.target)) m.open = false; }); });
+poll();
