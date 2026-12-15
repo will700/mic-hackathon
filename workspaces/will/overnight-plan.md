@@ -90,6 +90,59 @@ reports these four for every feature:
    proofread label.
 9. **Disagreement map as the error map.** Already easy to compute. Scored on scorecard item 4 for all three datasets.
 
+### More features worth adding
+
+These came from going back through the techniques note (`2026-12-15-label-free-evaluation-techniques.md`) and today's
+results. Items 10, 13, 14 and 16 are the strongest: each one fills a gap that items 1 to 9 leave open.
+
+**Image fit**
+
+10. **Reverse classification accuracy** ([Valindria et al. 2017](https://arxiv.org/abs/1702.03407)). Treat the
+    candidate as if it were true. Train the simple per-image class model on it, apply that model to the most similar
+    *other* dev images, and score it against their proofread labels. A good mask teaches a model that works
+    elsewhere. It needs one mask and gives an **absolute** score (scorecard item 3).
+    - **Lamella only:** on 3D, the reference images would be the 7 labelled volumes, which the spot-check rule
+      protects.
+    - **Cost:** moderate CPU.
+
+**Physics: the instrument and the way the masks were made**
+
+11. **Slice-direction artefacts (3D).** If the candidates come from 2D models run slice by slice, their errors show as
+    streaks and steps along one axis. Compare boundary roughness in the xy plane with xz and yz: a mask much rougher
+    along z than in-plane is suspect. It needs one mask, and both 3D datasets. It is readable, and it fits Giorgia's
+    point about `volume-segmantics`.
+12. **Vesicles: missed-vesicle detector (recall).** Find dark closed rings of vesicle size in the image, using the
+    sheetness map we already compute, that the mask does not mark. Every current vesicle feature checks what *is*
+    marked; this one checks what is missing. It needs one mask, and each miss is a region for the error map.
+13. **Lamella: image-difficulty score for each case.** FIB images have known artefacts: curtaining (vertical stripes
+    from milling), charging, low contrast. Measure them per image (stripe energy in the Fourier transform, local
+    contrast) and test whether they predict how accurate the candidates are. That gives a case-level reason to send
+    an image to review ("heavy curtaining") that a microscopist recognises at once. It needs no mask.
+
+**Disagreement**
+
+14. **How much the candidates disagree, as case difficulty.** The mean pairwise disagreement in a case may predict the
+    best candidate's accuracy there. That gives case-level triage (wide disagreement means review) on all three
+    datasets, and it is exactly the scorecard's item 3.
+15. **Per-class reliability for each candidate (Dawid–Skene).** In a lamella image, a candidate may be reliable on
+    vacuum but poor on cracks. Dawid–Skene ([1979](https://doi.org/10.2307/2346806)) estimates that per class from
+    the agreement table alone, with no truth. It is cheap and readable ("model C over-calls cracks"), and it gives a
+    per-class reason in the UI.
+
+**Combining features**
+
+16. **A predictor of the quality score, for lamella** (item 2 of the techniques note). Fit a small, readable model
+    (logistic or ridge regression, a few features) that predicts each candidate's pixel accuracy from the features
+    above, cross-validated by fold. That gives the **calibrated** score that the accept and reject lines need. It
+    differs from today's combination, which only picks the best candidate within an image.
+
+**Deliberately left out**
+
+- **A "was this edited by a human?" detector,** for example polygon-like straight runs or brush marks on the boundary.
+  It would probably find the proofread lamella label well, but it measures where a label came from, not whether it is
+  right. That games the test and does nothing for a real user. We should say this in the write-up rather than build
+  it. `[?]` team view.
+
 ## Then, if the features are in (morning, minutes each)
 
 - **Smallest set for lamella** (Fred's idea): every set of 1 to 3 features, chosen on 4 folds and scored on the fifth,
@@ -109,9 +162,10 @@ reports these four for every feature:
 - **Order:**
   1. The scorecard script, run on the features we already have. That gives a baseline table within the hour.
   2. Self-fit (1) and the membrane profile (2): the two that fill the single-mask gap.
-  3. Disagreement (7, 8, 9).
-  4. The physics rules (4, 5, 6).
-  5. 16-bit (3).
+  3. Disagreement (7, 8, 9), with case difficulty (14) and image difficulty (13).
+  4. The physics rules (4, 5, 6), with slice-direction artefacts (11) and missed vesicles (12).
+  5. Reverse classification accuracy (10), Dawid–Skene (15) and 16-bit (3).
+  6. In the morning, once the features exist: the quality predictor (16).
 - **Pushing:** each feature is pushed with its four numbers as soon as it finishes, so a half-done night still
   leaves a usable table. A summary goes at the top of this file by 08:30.
 - **Guardrails:**
