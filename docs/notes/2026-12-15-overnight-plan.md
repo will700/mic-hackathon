@@ -24,6 +24,26 @@ says otherwise._
   or average over seeds. Report top-1 counting each milling sequence once, with a cluster-bootstrap interval. Gaps under
   about 5 points are noise.
 
+## Image conditions and retrain advice (read second)
+
+_Added 2026-12-15, 23:00 UK, Will with Claude. Source: `2026-12-15-error-conditions.md` (code in
+`workspaces/will/conditions/`). These add to the tracks below._
+
+- **Do not redo:** the condition-aware vote on lamella (trust each model by brightness, contrast or border distance,
+  learned on 4 folds). It cuts wrong pixels by about 7.5% overall and gives nothing on disputed pixels. That settles the
+  09:00 repair question for lamella: no repair feature.
+- **Track 3, kinds of mistake:** add image-condition kinds (shadow, bright glow, curtaining or texture, flat, border, frame)
+  next to the shape kinds. Use `workspaces/will/conditions/model_report.py` (`profile_case`, then `report`). Run it on the
+  track 1 masks in both modes: label-free (the other new masks) and against the vote. Question: does label-free retrain advice
+  hold on real 3D model output, as it does on lamella (finds 2 of 3 top weaknesses in its top 3, all 3 in its top 6)?
+  Apply the track 1 rule: compare new masks only with other new masks.
+- **Track 6, error maps:** add a darkness map as a second channel next to disagreement. On lamella it catches 36% of the
+  pixels all three models get wrong (luck 20%), which disagreement cannot see. Measure review gain at 5, 10 and 20% of the
+  area for disagreement alone against disagreement or darkness.
+- **Track 5, outputs:** the layer should also give the model builder one block per mask source: its top weaknesses by
+  material and condition, with advice and the cases to correct first (`report(...)["text"]`). Label-free by default;
+  from the expert's corrections once the queue has returned some.
+
 By 09:00 we want everything we need to set up the **judgement layer**: the box in the design where the pillars turn an image
 and its masks into a score, a reason and a verdict. It is the part that matters most, so every experiment must help settle
 one of the questions in "What the judgement layer has to decide".

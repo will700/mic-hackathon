@@ -1,7 +1,7 @@
 # Image conditions that make the segmentations wrong, in all three datasets
 
-2026-12-15, Will with Claude. Source: Fred's finding that the lamella models go wrong in shadows (told by Will, 15 Dec;
-Fred's own write-up is not in the repo yet), widened to more conditions and to the 3D sets. Code and full tables:
+2026-12-15, Will with Claude. Source: Fred's finding that the lamella models go wrong in shadows (`2026-12-15-fred-smallest-set-and-standalone.md`,
+`workspaces/fred/standalone/vacuum_shading.py`), widened to more conditions and to the 3D sets. Code and full tables:
 `workspaces/will/conditions/`. Scored against the truth on the 132 lamella dev images and the 7 labelled 3D volumes;
 nothing tuned. Status: first pass, checked by eye on example images.
 
@@ -75,6 +75,48 @@ three give the same wrong label), so a disagreement map cannot see them (see `20
 - **Darkness is a real but modest second channel** (1.8× luck). It finds some unanimous errors that disagreement misses.
 - **Low contrast is worse than luck on lamella.** The shared errors sit on borders, where contrast is high, so "faint"
   does not carry over from 3D to the lamella's shared errors. Only darkness does.
+
+## A vote that trusts each model by condition (lamella, added 15 Dec, 22:45)
+
+Source: `workspaces/will/conditions/condition_vote.py`, `results_condition_vote.md`. Only the three model masks vote.
+A table learned on 4 dev folds says which label is right for each pattern of model labels in each condition (material =
+the models' plurality label, brightness or contrast fifth, border distance), scored on the 5th fold, intervals re-drawing
+milling sequences.
+
+| Rule | Wrong pixels, all | Change vs plain vote | Wrong, disputed pixels | Change vs plain vote |
+|---|---|---|---|---|
+| Plain vote | 0.319% | | 26.7% | |
+| model_1 alone | 0.318% | 0.000 [-0.046, +0.044] | 25.6% | -1.0 [-3.4, +1.2] |
+| Learned per pattern, no condition | 0.321% | +0.003 [-0.023, +0.023] | 29.5% | +2.9 [+1.1, +4.8] |
+| + brightness | **0.294%** | **-0.024 [-0.046, -0.006]** | 25.7% | -1.0 [-2.6, +0.8] |
+| + border distance | 0.303% | -0.015 [-0.035, +0.000] | 25.6% | -1.0 [-2.5, +0.5] |
+
+- **Small real gain, no repair feature.** Brightness cuts wrong pixels by about 7.5% but nothing on disputed pixels.
+  Learning per pattern without conditions is worse than a plain vote: which model is right changes between sequences.
+- **What it learned is readable:** in the brightest fifth of the Pt, where only model_2 says lamella, model_2 is right 83%
+  of the time. model_1 and model_3 share that mistake, so the vote keeps it.
+
+## Retrain advice for the model builder, with or without the truth (added 15 Dec, 23:00)
+
+Source: `workspaces/will/conditions/model_report.py`, `results_model_report.md`. It gives, for each mask source, its
+top weaknesses by material and condition, what it calls the pixels, a line of advice and the cases to correct first.
+Without the truth, a model counts as wrong where the other two agree and it differs. With an expert's corrections, it
+counts as wrong where it differs from them. Works on 2D and 3D. It is meant for the model builder in
+`2026-12-15-product-system-design.md` ("which images does my model get wrong, so I know what to retrain on?").
+
+| Model | Lifts, label-free against truth (Spearman, 27 cells) | Truth's top 3 found by label-free in its top 3 / top 6 |
+|---|---|---|
+| model_1 | +0.63 | 2 / 3 |
+| model_2 | +0.79 | 2 / 3 |
+| model_3 | +0.72 | 2 / 3 |
+
+- **Without the truth it finds model_3's shadow problem:** dark lamella called vacuum, with the same cases to correct
+  first as the truth gives (img_0023, img_0155, img_0101). It also finds dark background called vacuum (12×).
+- **One label-free mistake:** it blames model_2 for dark background called lamella, which the truth does not rank.
+  This is the expected failure where the other two models share an error.
+- **Border cells are large for every model** (borders placed differently from proofread). That is real, but the advice line
+  for it is generic.
+- Cases are images, not sequences: near-identical frames make the "in N% of cases" share look firmer than it is.
 
 ## What it means for the tool
 
