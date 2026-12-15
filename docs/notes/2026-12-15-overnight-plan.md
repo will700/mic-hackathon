@@ -121,7 +121,7 @@ By 09:00 each row has an answer with numbers, or a clear "we could not settle th
 |---|---|---|---|
 | 1 | Which techniques go in each pillar? | Every technique on every dataset, on masks with **real model mistakes** | 1, 2 |
 | 2 | Do the pillars cover different mistakes? | Which kinds of mistake each technique catches, and which nothing catches | 3 |
-| 3 | Which pillar do we trust, and when? | Results split by situation: one, two or many masks; clean or poor image; shared or scattered mistakes | 4, 5 |
+| 3 | Which pillar do we trust, and when? | Results split by situation: one, two or many masks; clean or poor image; shared or scattered mistakes | 4, 5, 5b |
 | 4 | What if the pillars disagree? | Every case where they do: which one was right, how often, and what gives it away | 5 |
 | 5 | How do three pillars become one score? | Complete layers compared side by side on data they were not tuned on | 5 |
 | 6 | What does the score mean? | Predicted against true quality, and how sure it is | 5 |
@@ -198,6 +198,8 @@ the winner can replace the fake judge in the product without rewriting.
      saw it: 42 tomograms and about 16 placenta volumes. Leave out WL006 and WL007, where the vote fails.
    - Make about 8 models per dataset with different mistakes: 2D slice by slice in one direction, 2D in three directions
      merged, and full 3D; with few or many volumes; short or long training. The organisers' own tool works on 2D slices.
+   - Include pairs that differ in **one** thing, such as 2D against 3D with the same training volumes, and repeat at least one pair
+     with a second random seed. Track 5b needs this to tell a method's mistakes from one model's luck.
    - Score only these new masks against the vote, never the given candidates.
    - Keep a third of the volumes out of the loop as the held-back part.
    - Never train on the 7 labelled volumes. Predict them too, and keep those masks for the one final check against the real
@@ -266,10 +268,7 @@ Sort real mistakes into kinds: missing object, extra object, border too thick, b
 object split, wrong class. Fill in technique × kind. Two techniques that catch the same kinds are one technique, so keep
 the simpler. A kind that nothing catches is a gap to name in the write-up.
 
-**Also segmentation method × kind of mistake (Will's idea):** we know how each track 1 model was made, so record its recipe (2D or
-3D, amount of training data, length of training, or the ready-made model's name) on every row of the table. Does a kind of mistake
-point to a method that avoids it on volumes neither has seen? If so, the review can suggest one. Why only these masks can
-answer it: `2026-12-15-judge-router.md`.
+**Also segmentation method × kind of mistake (Will's idea):** experiments M1 and M2 in track 5b. Record each model's recipe on every row.
 
 ### Track 4. Does it generalise? (CPU, after the first masks from track 1)
 
@@ -299,10 +298,7 @@ Build complete layers and compare them on the same cases. Start with the first t
 | F. Small trained formula | Only if it wins on every fold |
 
 - **Layer D is the leading candidate (Will, 15 Dec):** the sweeps split on how many masks there are and whether they share mistakes, not on pillar. Report "does D beat the best fixed pillar in each situation?" first, and test D with reverse classification accuracy and Dawid–Skene (track 2) in place of their pillar's current best.
-- **Judge router (Yoel's idea), a version of layer D:** also route on what the image looks like. On lamella it gave no reliable gain
-  (`2026-12-15-judge-router.md`), so do not repeat that. Save contrast, noise, sharpness, stripes and voxel size per case, then test
-  on the 3D masks from track 1: (a) image features, (b) the technique that did best on **one checked case** from the same
-  session or the same volume's other blocks. Keep either only if it beats the best fixed technique on unseen volumes, with an interval clear of zero.
+- **Judge router (Yoel's idea), a version of layer D:** experiments R1 to R6 in track 5b.
 - **Compare them in every situation in question 3,** with the settings made without the dataset being scored. Choose the
   layer that holds up best in its worst situation, not the one with the highest average.
 - **One scale:** try rank within the case, distance from a known physical range, and distance from what is normal across
@@ -322,6 +318,45 @@ Build complete layers and compare them on the same cases. Start with the first t
   with 90% confidence". Say first what counts as bad. Count sequences or volumes, not images or masks. Lamella dev has about 42
   independent cases, so 5% cannot be shown; aim for 10% and report the X that the data supports. Try it on the vesicle volumes too.
 - **Is the number honest?** When we say 0.9, is it 0.9? Check on cases left out, and show how sure the layer is.
+
+### Track 5b. Routing: does the best technique, or the best method, depend on the image? (CPU, after the first track 1 masks)
+
+_Added 2026-12-15, 22:10 UK, Yoel with Claude. Background and the lamella test already done: `2026-12-15-judge-router.md`. Helps settle
+question 3. It trains no extra models beyond track 1's, and gives way to questions 1, 3, 5 and 7 if time is short._
+
+**What the data allows (checked 15 Dec):** the 3D files carry no voxel size and no session, so neither can be a feature. Vesicle
+tomograms look much alike (noise 0.030 to 0.051 after stretching each middle slice to the same range), so a router has little to work
+with there. Placenta varies far more (0.001 to 0.016), but its two noisiest volumes, WL006 and WL007, are left out because the vote
+fails on them. That is why R3 makes its own bad images.
+
+**Setup for all of them:**
+
+- **Table:** one row per case × technique, plus the image features: noise, contrast, sharpness, stripes, overall brightness, and the share
+  of dark pixels inside the masks (never the truth). Fix the techniques (at most 8, from different families) and the features before looking at any result.
+- **Score of a technique on a case:** true quality of the mask it picks, minus that of the best mask there. Also its rank correlation
+  with true quality. Truth is proofread for lamella dev and the vote for new 3D masks. Agreement uses only other new masks.
+- **The bar is the best fixed technique, chosen on the training folds,** separately for each dataset. Otherwise a router that only
+  recognises the dataset looks clever. Folds split by milling sequence or volume.
+- **Control:** the same router with the features shuffled between cases. It must do clearly worse.
+
+| # | Question | Experiment | Useful if |
+|---|---|---|---|
+| **R1** | Is there anything to route? **Run first** | Split each case's masks into two halves by model. Does the technique that wins on one half also win on the other, more often than the best fixed technique does? Lamella now has about 11 model masks per image instead of 3, so this is a new test there too | Clear of zero. **If not, skip R2 and R4 on that dataset:** the winner is luck, so nothing can predict it |
+| **R2** | Can the image pick the technique? | Three routers only: one readable rule, nearest cases, small forest. On 3D, and on lamella with the new masks | Beats the bar on unseen volumes |
+| **R3** | Which image problem breaks which technique? | Same masks, image made worse in 4 steps, one problem at a time: noise, blur, low contrast, shadow, stripes. Plot each technique's score at each step. Share the images with track 4 | Two techniques swap places at some step, **and** the rule "past this point, use the other" also helps on real images with that problem |
+| **R4** | Does the best technique change *within* an image? | Cut disputed areas into patches and label them by brightness, contrast and closeness to a border. Which technique finds the true mistakes in each kind? Will's test chose between models this way, not between techniques | One rule beats the bar on unseen volumes |
+| **R5** | Does one checked case calibrate the rest? | Lamella: 1, 2 or 3 checked frames, used on the rest of the sequence. 3D: 1, 2 or 3 checked blocks, used on blocks of the same volume that do not touch them. Compare with checked cases from *another* sequence or volume. Try switching technique, and a gentler re-weighting | Beats the bar, and beats the checked cases from elsewhere |
+| **R6** | Should a bad image mean Review? | Keep the best fixed technique. Send cases to review by its score alone, then by its score plus image problems. Compare wrong accepts at the same share reviewed | Fewer wrong accepts at 10, 20 and 30% reviewed |
+| **M1** | Can we recommend a better method? | On training volumes, learn which method avoids each kind of mistake. On unseen volumes, find the mask's main mistake **without the truth**, swap to the suggested method and measure the real gain | Beats always suggesting the method that is best overall |
+| **M2** | Can a mask show what kind of method made it? | Predict 2D by slice or 3D from the mask alone (roughness between slices, loose pieces, border smoothness). Test on model families left out, including the ready-made ones | Right on families it never saw. With so few models it is a lead, not proof. Do not use it to name the given candidates' methods |
+
+- **Order:** R1, R5, R6, R3, M1, then R2, R4, M2. R5 and R6 come early because they fit the product as it is designed now.
+- **Stop rules:** two tries per experiment. An interval that includes zero is a no; write it down and move on.
+- **Report:** one line per experiment with the gain, its interval, the number of volumes or sequences, and how many versions were tried.
+  Then one answer: ship a fixed layer, the trust switch, calibration from checked cases, or an image router. If nothing beats
+  fixed, say so: the product is simpler.
+- **Starting code:** `workspaces/yoel/judge-router/router.py` (R2, shuffled control, intervals) and `one_checked_frame.py` (R5). Both
+  are written for lamella, so copy what you need into the overnight folder.
 
 ### Track 6. Error maps and the review queue (CPU)
 
@@ -360,7 +395,7 @@ hours 3 to 8, never the first hour or the last.
 | 0 to 1 | Safety check. Build and freeze the scorer. 3D training on our own volumes starts on the GPU, with the quick lamella models beside it | The simplest complete judgement layer, scored |
 | 1 to 3 | All existing techniques on all data. More 3D models. Downloads of outside data (track 1) | First **3D** and lamella masks with real model mistakes, and whether agreement still wins on them |
 | 3 to 6 | New techniques with one 3D mask first, the 3D questions, kinds of mistake, more layers (tracks 2, 3, 5) | All six layers compared at least once |
-| 6 to 8 | Unseen models and datasets, worse images, pillars that disagree, cut-offs, reviewer simulation (tracks 4, 5, 6) | A first answer to all 11 questions |
+| 6 to 8 | Unseen models and datasets, worse images, pillars that disagree, routing, cut-offs, reviewer simulation (tracks 4, 5, 5b, 6) | A first answer to all 11 questions |
 | 8 to 10 | Attack the best layer: look for cases that fool it, remove parts, repeat with other random seeds | A final layer that survived the held-back data |
 | Last hour | Labelled 3D volumes once, gallery, report | The report, pushed |
 
