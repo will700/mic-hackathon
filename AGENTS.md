@@ -309,7 +309,7 @@ Keep this short. Replace stale lines; don't add to them.
     (corrected 15 Dec), `2026-12-15-vesicle-first-numbers.md`, `2026-12-15-label-free-evaluation-techniques.md`,
     `2026-12-15-ramp-up-cheat-sheet.md` (decisions to make, open questions), and
     `2026-12-15-deliverable-hld-proposal.md` (open HLD and deliverable proposal for team discussion).
-  - **Will:** Task and Samples tabs in `shared/explorer/` (done). Running a broad sweep of label-free signals: lamella done (`docs/notes/2026-12-15-lamella-signal-sweep.md`: image fit about 59% top-1 on dev, a cross-validated combination 64%; the 64.5% in the texture note was measured before the holdout and is 58% on dev). Vesicle and placenta sweeps (synthetic damage, then a final check on the labelled volumes) are running; results will go in that note's siblings under `docs/notes/` and in `workspaces/will/sweep-*`.
+  - **Will:** Task and Samples tabs in `shared/explorer/` (done). Running a broad sweep of label-free signals: lamella done (`docs/notes/2026-12-15-lamella-signal-sweep.md`: image fit about 59% top-1 on dev, a cross-validated combination 64%; the 64.5% in the texture note was measured before the holdout and is 58% on dev). Vesicle and placenta sweeps (synthetic damage, then a final check on the labelled volumes) were killed by running out of memory at 16:05 and restarted at 16:14 under memory caps; code in `workspaces/will/sweep-vesicles/` and `sweep-placenta/`, results to follow in `docs/notes/`. `safe-run` had been silently running jobs with no cap; fixed (`docs/notes/2026-12-15-workstation-memory-safety.md`).
   - **Fred:** nothing recorded
   - **Giorgia:** nothing recorded
 - **Open questions:**
