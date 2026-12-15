@@ -29,6 +29,11 @@ Also before you make or recommend a decision, and before every push.
 ```
 git pull --rebase --autostash origin main
 ```
+**This is automatic in Claude Code.** A project hook (`.claude/settings.json` running `.claude/hooks/sync.sh`) pulls
+`main` at session start and before every user message, and puts any new commits and changed files into your context.
+When you see a `[team sync]` message, read what touches your task and tell your user what matters. If it says the
+pull FAILED, tell your user and fix it before acting. Still pull by hand before you make or recommend a decision and
+before every push, since a teammate may have pushed mid-turn. The hook also does the next step for you.
 Once per clone or worktree, also run `git config core.hooksPath .githooks`. It turns on the check that protects the
 decisions ledger.
 Then read what changed. At session start read all of it: "Current state" below, `docs/decisions.md`, the titles in
@@ -172,7 +177,7 @@ Keep this short. Replace stale lines; don't add to them.
   - **Yoel:** building the data explorer in `workspaces/yoel/explorer/` (a local web viewer for the three
     datasets: every image beside all its candidates, 3D views, per-candidate numbers) and a survey of ways to judge
     quality with no ground truth (`docs/notes/2026-12-15-label-free-evaluation-techniques.md`, being written).
-  - **Will:** downloading the three datasets into `data/`
+  - **Will:** downloading the three datasets into `data/` (FIB-SEM and cryoET done, placenta about 13:10)
   - **Fred:** nothing recorded
   - **Giorgia:** nothing recorded
 - **Open questions:**
