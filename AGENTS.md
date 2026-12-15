@@ -311,7 +311,10 @@ Keep this short. Replace stale lines; don't add to them.
     ramp-up site https://seg-explorer.vercel.app is finished for now (source in `shared/explorer/`, see
     `shared/README.md`).
   - **Will:** Task, Samples and Results tabs in `shared/explorer/` (done; Results sums up every technique test so far with numbers copied from the sweep notes, so update both together; Yoel to `./deploy.sh`). Label-free signal sweeps done for all three datasets. Lamella (`docs/notes/2026-12-15-lamella-signal-sweep.md`): image fit about 59% top-1 on dev, a combination 64%. Vesicles (`2026-12-15-vesicle-signal-sweep.md`): on the 5 labelled tomograms agreement wins (median Dice with the others, Spearman 0.89); the CNN and image fit that looked strong on synthetic damage fall to 0.34 or less; membrane thickness is the only useful physics check (0.43). Placenta (`2026-12-15-placenta-signal-sweep.md`): on WL011 and WL019 Dice with the "3 or more of the others" vote wins (0.99 and 0.96, picks the best in both), then a per-volume CNN; STAPLE drops to 0.35 to 0.55. Synthetic damage overrates non-agreement signals on 3D. The vesicle CNN catches most damage types it never saw but is blind to membrane thickness, which is how the real candidates differ. Next: overnight experiments; draft plan, not agreed yet, in `workspaces/will/overnight-plan.md` (features for each pillar plus one scorecard). Also from the calls: and email the challenge contacts for sample-preparation slides and a feedback call once we have something to show.
-  - **Fred:** planning the experiments with Will and Giorgia.
+  - **Fred:** smallest-set search on lamella ("Smallest set for lamella" in `workspaces/will/overnight-plan.md`), in
+    `workspaces/fred/smallest-set/`, using `workspaces/will/sweep-lamella/scores.json`. Starts from Yoel's first pass
+    (`docs/notes/2026-12-15-lamella-signal-sweep.md`, "Checks before the overnight run") rather than repeating it.
+    Also planning the experiments with Will and Giorgia.
   - **Giorgia:** analysing Will's sweep results, then planning experiments. Offered to do the write-up (not assigned).
   - **Next check-in:** about 09:00 UK on 16 Dec, to decide what goes in the pillars from the overnight results.
 - **Open questions:**
