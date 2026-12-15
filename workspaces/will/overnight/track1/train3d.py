@@ -29,6 +29,10 @@ RECIPES = {
     "u3d_s0": dict(dim=3, seed=0, iters=3000, base=16),
     "u3d_s1": dict(dim=3, seed=1, iters=3000, base=16),
     "u3d_few": dict(dim=3, seed=0, iters=1500, base=16, nvol=2),
+    # added 23:40: more kinds of mistake
+    "u2d_s2": dict(dim=2, seed=2, iters=3000, base=32),
+    "u2d_lowres": dict(dim=2, seed=0, iters=3000, base=32, scale=2),
+    "u3d_long": dict(dim=3, seed=0, iters=8000, base=16),
 }
 dev = "cuda"
 
@@ -183,11 +187,15 @@ def main():
             targets = sorted(c for c, v in cases.items() if v["part"] in ("sealed", "labelled") or (v["part"] == "loop" and v["half"] != h))
             print(f"{rname} h{h}: train {len(tr)} {tr}", flush=True)
             t0 = time.time()
-            net = train(ds, R, [data[c] for c in tr])
+            sc = R.get("scale", 1)
+            ds_ = (lambda a: a[:, ::sc, ::sc]) if sc > 1 else (lambda a: a)
+            net = train(ds, R, [(ds_(data[c][0]), ds_(data[c][1])) for c in tr])
             tt = time.time() - t0
             for c in targets:
                 t1 = time.time()
-                p = predict(net, R, ds, data[c][0])
+                p = predict(net, R, ds, np.ascontiguousarray(ds_(data[c][0])))
+                if sc > 1:
+                    p = np.repeat(np.repeat(p, sc, 1), sc, 2)[:, : data[c][0].shape[1], : data[c][0].shape[2]]
                 m = p >= 0.5
                 np.savez_compressed(f"{T1}/masks/{c}__{rname}__h{h}.npz", mask=np.packbits(m, axis=-1), prob=(p * 255).astype(np.uint8),
                                     shape=np.array(m.shape), train=np.array(tr), train_s=tt, pred_s=time.time() - t1)

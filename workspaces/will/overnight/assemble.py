@@ -14,7 +14,7 @@ import techniques as T  # noqa: E402
 
 REPO = os.path.abspath(os.path.join(HERE, "../../.."))
 TAB = os.path.join(REPO, "data/_work/overnight/tab")
-OUT = os.path.join(HERE, "design"); os.makedirs(OUT, exist_ok=True)
+OUT = os.path.join(HERE, "design_outside" if os.environ.get("OUTSIDE") == "1" else "design"); os.makedirs(OUT, exist_ok=True)
 FINAL = os.environ.get("FINAL") == "1"
 
 
@@ -24,13 +24,17 @@ def main():
         o = pickle.load(open(f, "rb"))
         C.append(o["case"]); M += o["masks"]; S += o["scores"]; G += o["regions"]
     C, M, S, G = pd.DataFrame(C), pd.DataFrame(M), pd.DataFrame(S), pd.DataFrame(G)
+    # outside data (SynapseNet) goes to its own folder: it is the test of a dataset the judge never saw (question 10)
+    OUTS = os.environ.get("OUTSIDE") == "1"
+    keep = C.dataset.isin(["synapse"]) if OUTS else ~C.dataset.isin(["synapse"])
+    C = C[keep]; M = M[M.case.isin(C.case)]; S = S[S.mask_id.isin(M.mask_id)]; G = G[G.mask_id.isin(M.mask_id)]
     part = C.set_index("case").part
     shut = M.case.map(part) != "loop"
     truthcols = ["true_quality", "n_wrong"] + [c for c in M if c.startswith("err_")]
     for c in truthcols:
         if c not in M: M[c] = None
     sealed_truth = M.loc[shut, ["mask_id"] + truthcols].copy()
-    sealed_truth.to_csv(os.path.join(REPO, "data/_work/overnight/sealed_truth.csv.gz"), index=False)  # stays off git
+    sealed_truth.to_csv(os.path.join(REPO, "data/_work/overnight/sealed_truth" + ("_outside" if OUTS else "") + ".csv.gz"), index=False)  # stays off git
     if not FINAL:
         M.loc[shut, truthcols] = None
         gs = G.mask_id.map(M.set_index("mask_id").case).map(part) != "loop"

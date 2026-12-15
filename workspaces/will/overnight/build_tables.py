@@ -34,8 +34,9 @@ CFG = {  # object definition per dataset (what counts as the object), not the da
     "lamella": dict(fg=[2], frag=[1, 2, 3, 4], layer=(1, 2), spacing=(1, 1), block=(64, 64), binary=False),
     "vesicle": dict(fg=[1], frag=[1], spacing=(2, 1, 1), block=(5, 64, 64), binary=True),
     "placenta": dict(fg=[1], frag=[1], spacing=(1, 1, 1), block=(32, 32, 32), binary=True),
+    "synapse": dict(fg=[1], frag=[1], spacing=(1, 1, 1), block=(16, 64, 64), binary=True),
 }
-T1RECIPES = ["u2d_s0", "u2d_s1", "u2d_short", "u2d_small", "u2d_3dir", "u3d_s0", "u3d_s1", "u3d_few"]
+T1RECIPES = ["u2d_s0", "u2d_s1", "u2d_short", "u2d_small", "u2d_3dir", "u3d_s0", "u3d_s1", "u3d_few", "u2d_s2", "u2d_lowres", "u3d_long"]
 LRECIPES = ["l_s0", "l_s1", "l_short", "l_small", "l_lowres", "l_8bit", "l_few", "l_noaug"]
 
 
@@ -62,7 +63,7 @@ def lamella_case(i):
 
 
 def vol_case(c):
-    info = T1[c]; ds = "vesicle" if info["dataset"] == "ves" else "placenta"
+    info = T1[c]; ds = {"ves": "vesicle", "pla": "placenta", "syn": "synapse"}[info["dataset"]]
     z = np.load(f"{W}/t1/cache/{c}.npz"); sh = tuple(z["shape"])
     img = z["img"].astype(np.float32)
     vote = np.unpackbits(z["vote"], axis=-1)[..., : sh[-1]].astype(np.uint8)
@@ -74,7 +75,7 @@ def vol_case(c):
             q = np.load(f)
             masks.append(dict(mask_id=f"{c}/{r}", source="track1", recipe=r, seed=1 if r.endswith("s1") else 0,
                               m=np.unpackbits(q["mask"], axis=-1)[..., : sh[-1]].astype(np.uint8)))
-    truth, kind = vote, "vote"
+    truth, kind = vote, ("label" if ds == "synapse" else "vote")
     if info["part"] == "labelled":
         truth, kind = None, "label"
         if FINAL:
@@ -239,7 +240,7 @@ def main():
     jobs = []
     if "lamella" in which:
         jobs += [(lamella_case, i) for i in sorted(FOLD)]
-    for ds, short in (("vesicle", "ves"), ("placenta", "pla")):
+    for ds, short in (("vesicle", "ves"), ("placenta", "pla"), ("synapse", "syn")):
         if ds in which:
             jobs += [(vol_case, c) for c, v in sorted(T1.items()) if v["dataset"] == short and v["part"] != "excluded"]
     with Pool(nw, maxtasksperchild=4) as p:
