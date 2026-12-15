@@ -8,6 +8,29 @@ const CSS = `
 .res h2 { margin-top: 44px; font-size: 22px; }
 .res .kicker { font-size: 13px; color: var(--muted); margin: 0 0 4px; }
 
+/* what is a technique */
+.res .anat { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto auto; gap: 12px; align-items: center; margin: 16px 0 6px; max-width: 820px; }
+.res .anat .ins { display: grid; gap: 6px; }
+.res .anat .in { font-size: 13px; padding: 5px 10px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface); white-space: nowrap; }
+.res .anat .in.must { border-color: var(--ink); font-weight: 600; }
+.res .anat .in small { color: var(--muted); font-weight: 400; }
+.res .anat .calc { border: 1.5px solid var(--ink); border-radius: var(--radius); padding: 12px 14px; background: var(--surface); }
+.res .anat .calc b { display: block; }
+.res .anat .calc span { font-size: 13px; color: var(--muted); }
+.res .anat .num { font-size: 30px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: center; line-height: 1; }
+.res .anat .num small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); margin-top: 4px; }
+.res .anat .ar { color: var(--muted); font-size: 22px; }
+.res .ex { display: grid; grid-template-columns: 9.5em repeat(4, minmax(0, 92px)); gap: 6px 10px; align-items: center; margin-top: 14px; }
+.res .ex .cand { text-align: center; font-size: 13px; align-self: start; }
+.res .ex .cand img { width: 100%; border-radius: 4px; display: block; margin-bottom: 4px; }
+.res .ex .tag.truth { font-size: 11px; padding: 0 5px; }
+.res [hidden] { display: none !important; }
+.res .ex .rl { font-size: 14px; font-weight: 600; }
+.res .ex .rl small { display: block; font-weight: 400; font-size: 12px; color: var(--muted); }
+.res .ex .v { text-align: center; font-variant-numeric: tabular-nums; font-size: 15px; padding: 5px 0; border-radius: var(--radius); }
+.res .ex .v.top { background: var(--ink); color: var(--surface); font-weight: 600; }
+.res .ex .hint { grid-column: 1 / -1; font-size: 12px; color: var(--muted); }
+
 /* product pipeline */
 .res .pipe { display: grid; grid-template-columns: 1fr auto 1.6fr auto 1.2fr; gap: 10px; align-items: stretch; margin: 18px 0 8px; }
 .res .pipe .box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; }
@@ -108,6 +131,13 @@ const CSS = `
 }
 
 @media (max-width: 760px) {
+  .res .anat { grid-template-columns: minmax(0, 1fr); justify-items: start; }
+  .res .anat > * { max-width: 100%; }
+  .res .ex .cw { display: none; }
+  .res .anat .ar { transform: rotate(90deg); justify-self: center; }
+  .res .anat .ins { display: flex; flex-wrap: wrap; gap: 4px; }
+  .res .anat .num { justify-self: center; }
+  .res .ex { grid-template-columns: 6.2em repeat(4, minmax(0, 1fr)); gap: 4px 6px; }
   .res .pipe { grid-template-columns: 1fr; }
   .res .pipe .arrow { transform: rotate(90deg); justify-self: center; line-height: 1; }
   .res .steps, .res .jobs, .res .ds, .res .read { grid-template-columns: 1fr; }
@@ -186,15 +216,54 @@ function allTests(tests) {
   return [h('div', { class: 'alltools' }, h('div', { class: 'choice' }, btns), count), list];
 }
 
+/** The worked example: three techniques score the four candidates of one lamella image. */
+function technique(ex) {
+  if (!ex) return null;
+  const C = ex.candidates;
+  const ROWS = [
+    ['Image fit', 'does it match the picture?', 'fit', (v) => v.toFixed(2), 'max'],
+    ['Agreement', '% pixels shared with the others', 'agree', (v) => `${v.toFixed(2)}%`, 'max'],
+    ['Pieces', 'regions in the mask, fewer is better', 'pieces', (v) => String(v), 'min'],
+  ];
+  const tags = C.map((c) => h('span', { class: 'tag truth', hidden: true }, 'human-corrected'));
+  const reveal = h('button', { class: 'btn', onclick: () => { tags.forEach((t, i) => (t.hidden = C[i].who !== 'proofread')); reveal.hidden = true; } }, 'Show which one a person corrected');
+  return h('div', {},
+    h('div', { class: 'ex' },
+      h('span'),
+      C.map((c, i) => h('div', { class: 'cand' }, h('img', { src: `results/${c.img}.webp`, alt: `Candidate ${c.slot}`, loading: 'lazy' }), h('span', { class: 'cw' }, 'Candidate '), c.slot, h('br'), tags[i])),
+      ROWS.flatMap(([name, sub, k, fmt, best]) => {
+        const vals = C.map((c) => c[k]); const top = best === 'max' ? Math.max(...vals) : Math.min(...vals);
+        return [h('div', { class: 'rl' }, name, h('small', {}, sub)), ...vals.map((v) => h('div', { class: `v${v === top ? ' top' : ''}` }, fmt(v)))];
+      }),
+      h('div', { class: 'hint' }, 'Dark cell: the candidate that technique would pick. Crops of lamella image ', ex.image.replace('img_', ''), '; outline: where the candidates disagree.')),
+    h('div', { class: 'tools' }, reveal));
+}
+
 export async function mount(root) {
+  const ex = await fetch('results/example.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
   const tests = await fetch('results/tests.json').then((r) => (r.ok ? r.json() : { tests: [] })).then((d) => d.tests).catch(() => []);
   root.append(h('div', { class: 'page res' },
     h('style', {}, CSS),
     h('p', { class: 'kicker' }, 'Results, 15 Dec'),
-    h('h1', {}, 'Which checks actually work?'),
-    h('p', { class: 'lede' }, 'Our tool scores segmentations with no right answer to compare against. It does that with three kinds of evidence. We tested ', h('a', { href: '#/results', onclick: (e) => { e.preventDefault(); document.getElementById('res-all').scrollIntoView({ block: 'start' }); } }, `${tests.length} checks`), ' to see which ones belong in each.'),
+    h('h1', {}, 'Which techniques actually work?'),
+    h('p', { class: 'lede' }, 'Our tool has to say how good a segmentation is when nobody knows the right answer. It does that with techniques. We tested ', h('a', { href: '#/results', onclick: (e) => { e.preventDefault(); document.getElementById('res-all').scrollIntoView({ block: 'start' }); } }, `${tests.length} techniques`), '.'),
 
-    // ---- product
+    h('h2', {}, 'What is a technique?'),
+    h('p', {}, 'A small calculation that looks at one candidate mask and gives back one number: how good this mask looks. It never sees the right answer. Other notes call it a check or a signal.'),
+    h('div', { class: 'anat' },
+      h('div', { class: 'ins' },
+        h('span', { class: 'in must' }, 'One mask'),
+        h('span', { class: 'in' }, '+ the image ', h('small', {}, 'sometimes')),
+        h('span', { class: 'in' }, '+ the other masks ', h('small', {}, 'sometimes'))),
+      h('span', { class: 'ar' }, '→'),
+      h('div', { class: 'calc' }, h('b', {}, 'A question, as a calculation'), h('span', {}, 'e.g. "is the lamella one smooth slab?" or "does each label match the grey level under it?"')),
+      h('span', { class: 'ar' }, '→'),
+      h('div', { class: 'num' }, '0.82', h('small', {}, 'one score per mask'))),
+    h('p', { style: { marginTop: '18px' } }, h('b', {}, 'Example. '), 'One lamella image has 4 candidate masks. Three techniques score each of them:'),
+    technique(ex),
+    h('p', {}, 'Each technique picks a different candidate, and one image proves nothing. So we run every technique on all 132 lamella images and count how often its pick is the one a person corrected. That count is the score below: image fit gets it right 58% of the time, agreement 30%, random guessing 25%.'),
+    h('p', {}, h('b', {}, 'Techniques that ask the same kind of question form a pillar. '), 'The tool combines three pillars:'),
+
     h('div', { class: 'pipe' },
       h('div', { class: 'box' }, h('b', {}, 'In'), h('p', {}, 'An image or volume, plus one or more candidate masks')),
       h('div', { class: 'arrow' }, '→'),
@@ -204,13 +273,13 @@ export async function mount(root) {
         h('div', { class: 'pillar' }, 'Disagreement', h('span', {}, 'do the other masks say the same? e.g. overlap with the rest, odd one out'))),
       h('div', { class: 'arrow' }, '→'),
       h('div', { class: 'box' }, h('b', {}, 'Out'), h('p', {}, 'Score and rank per mask, a map of likely errors, and accept / review / reject'))),
-    h('p', { class: 'here' }, 'This page answers: which checks belong in each pillar?'),
+    h('p', { class: 'here' }, 'This page answers: which techniques belong in each pillar?'),
 
     // ---- how
     h('h2', {}, 'How we tested'),
     h('div', { class: 'steps' },
-      h('div', { class: 'step' }, h('span', { class: 'n' }, '1'), h('p', {}, h('b', {}, 'Score every candidate blind. '), 'Each check gives one number per mask without seeing the answer.')),
-      h('div', { class: 'step' }, h('span', { class: 'n' }, '2'), h('p', {}, h('b', {}, 'Rehearse on fake damage. '), 'Break good masks on purpose (thin, holes, specks) and see if the check notices.')),
+      h('div', { class: 'step' }, h('span', { class: 'n' }, '1'), h('p', {}, h('b', {}, 'Score every candidate blind. '), 'Each technique gives one number per mask without seeing the answer.')),
+      h('div', { class: 'step' }, h('span', { class: 'n' }, '2'), h('p', {}, h('b', {}, 'Rehearse on fake damage. '), 'Break good masks on purpose (thin, holes, specks) and see if the technique notices.')),
       h('div', { class: 'step' }, h('span', { class: 'n' }, '3'), h('p', {}, h('b', {}, 'Check against real answers. '), 'Lamella: is the top pick the human-corrected mask? (132 images). 3D: does the ranking match the true score? (7 volumes)'))),
 
     // ---- scoreboard
@@ -235,13 +304,13 @@ export async function mount(root) {
       h('span', {}, h('i', { style: { background: 'var(--bad)' } }), 'fails'),
       ),
     h('div', { class: 'read' },
-      h('div', {}, h('b', {}, '58%'), ' How often the check\'s top pick is the human-corrected mask. Picking at random gets 25%.'),
-      h('div', {}, h('b', {}, '0.89'), ' How well the check puts candidates in their true order of quality. 1 = perfect, 0 = random.'),
+      h('div', {}, h('b', {}, '58%'), ' How often the technique\'s top pick is the human-corrected mask. Picking at random gets 25%.'),
+      h('div', {}, h('b', {}, '0.89'), ' How well the technique puts candidates in their true order of quality. 1 = perfect, 0 = random.'),
       h('div', {}, h('b', {}, 'AUROC'), ' How well it tells bad masks from good ones. 1 = perfect, 0.5 = coin flip.')),
 
     // ---- lamella
     h('h2', {}, 'Lamella'),
-    h('p', { class: 'what' }, h('b', {}, 'Tested: '), '32 checks on 132 electron-microscope images. Each image has 4 candidates: 3 models and 1 a person corrected. The test: can a check find the corrected one without being told?'),
+    h('p', { class: 'what' }, h('b', {}, 'Tested: '), '38 techniques on 132 electron-microscope images. Each image has 4 candidates: 3 models and 1 a person corrected. The test: can a technique find the corrected one without being told?'),
     h('div', { class: 'ds' },
       h('div', { class: 'figs', style: { gridTemplateColumns: 'repeat(3, 1fr)' } },
         fig('lamella_image', ['Image. ', h('b', {}, 'Outlined:'), ' the disputed strip']),
@@ -258,7 +327,7 @@ export async function mount(root) {
 
     // ---- vesicles
     h('h2', {}, 'Vesicles'),
-    h('p', { class: 'what' }, h('b', {}, 'Tested: '), '30 checks on 3D tomograms with 8 candidates each. First rehearsed on 1,890 masks we damaged on purpose, then checked on the 5 tomograms that have the answer.'),
+    h('p', { class: 'what' }, h('b', {}, 'Tested: '), '34 techniques on 3D tomograms with 8 candidates each. First rehearsed on 1,890 masks we damaged on purpose, then checked on the 5 tomograms that have the answer.'),
     h('div', { class: 'ds' },
       h('div', { class: 'figs four', style: { gridTemplateColumns: 'repeat(4, 1fr)' } },
         fig('ves_truth', [h('b', {}, 'Answer'), ' (blue)']),
@@ -275,7 +344,7 @@ export async function mount(root) {
 
     // ---- placenta
     h('h2', {}, 'Placenta'),
-    h('p', { class: 'what' }, h('b', {}, 'Tested: '), 'About 40 checks on 3D X-ray volumes with 10 candidates each. Rehearsed on damaged masks in 18 volumes, then checked on the 2 that have the answer.'),
+    h('p', { class: 'what' }, h('b', {}, 'Tested: '), '38 techniques on 3D X-ray volumes with 10 candidates each. Rehearsed on damaged masks in 18 volumes, then checked on the 2 that have the answer.'),
     h('div', { class: 'ds' },
       h('div', { class: 'figs', style: { gridTemplateColumns: 'repeat(3, 1fr)' } },
         fig('pla_truth', [h('b', {}, 'Answer'), ' (blue)']),
@@ -294,11 +363,11 @@ export async function mount(root) {
     h('div', { class: 'jobs' },
       h('div', { class: 'job' }, h('b', {}, 'Disagreement ranks'), h('p', {}, 'Best ranker on 3D, and best at spotting bad lamella masks (0.93). Needs several masks.')),
       h('div', { class: 'job' }, h('b', {}, 'Physics flags a lone mask'), h('p', {}, 'For when the user has only one mask. Shown on lamella; nothing strong on 3D yet.')),
-      h('div', { class: 'job' }, h('b', {}, 'Image fit catches shared mistakes'), h('p', {}, 'The only check that sees errors all models make. Finds the corrected lamella mask.'))),
+      h('div', { class: 'job' }, h('b', {}, 'Image fit catches shared mistakes'), h('p', {}, 'The only technique that sees errors all models make. Finds the corrected lamella mask.'))),
     h('p', { style: { marginTop: '14px' } }, h('b', {}, 'Lesson: '), 'tests on fake damage picked the wrong winner twice. Only the real answers count.'),
 
-    h('h2', { id: 'res-all' }, `Every test we ran (${tests.length})`),
-    h('p', { class: 'what' }, 'Tap any test for what it does, how it is computed and its full results. Dot: green works, amber weak, red fails.'),
+    h('h2', { id: 'res-all' }, `Every technique we tested (${tests.length})`),
+    h('p', { class: 'what' }, 'Tap any technique for what it does, how it is computed and its full results. Dot: green works, amber weak, red fails.'),
     allTests(tests),
 
     h('h2', {}, 'Dropped'),
@@ -306,7 +375,7 @@ export async function mount(root) {
       .map((t) => h('span', {}, t))),
 
     h('h2', {}, 'Next'),
-    h('p', {}, 'Ask the organisers how the hidden lamella test is scored. Find a check that works on one 3D mask. Try a vision model on disputed lamella patches.'),
+    h('p', {}, 'Ask the organisers how the hidden lamella test is scored. Find a technique that works on one 3D mask. Try a vision model on disputed lamella patches.'),
 
     h('p', { class: 'src' }, 'Details: docs/notes/2026-12-15-*-signal-sweep.md and workspaces/yoel/pillar-combos/'),
   ));

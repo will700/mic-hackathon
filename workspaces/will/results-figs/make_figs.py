@@ -70,6 +70,18 @@ def lamella():
     ring = ndi.binary_dilation(blob, iterations=3)[sl]
     box = lambda o: outline(o, ring, (255, 255, 255), 2)
     save("lamella_image", box(base), 2); save("lamella_agree", box(paint(L[g])), 2); save("lamella_fit", box(paint(L[p])), 2)
+    # Worked example for "what is a technique": three techniques score each of this image's 4 candidates.
+    m = ndi.gaussian_filter(a, 3); agree = (L == L[:1]).all(0); dis = ~agree
+    mu = {k: (m[agree & (L[0] == k)].mean(), m[agree & (L[0] == k)].std() + 1e-3) for k in range(5) if (agree & (L[0] == k)).sum() > 50}
+    key = {r["image_id"]: r for r in csv.DictReader(open(R / "data/fibsem/key.csv"))}[i]
+    ex = []
+    for q, l in enumerate(L):
+        fit = np.concatenate([(-0.5 * ((m[dis & (l == k)] - mu[k][0]) / mu[k][1]) ** 2 - np.log(mu[k][1])) for k in np.unique(l[dis]) if k in mu]).mean()
+        ag = np.mean([(l == o).mean() for j, o in enumerate(L) if j != q])
+        pieces = sum(ndi.label(l == k)[1] for k in range(1, 5))
+        save(f"tech_c{q}", box(paint(l)), 1)
+        ex.append(dict(img=f"tech_c{q}", slot="ABCD"[q], who=key["ABCD"[q]], fit=round(float(fit), 2), agree=round(float(ag) * 100, 2), pieces=int(pieces)))
+    (OUT / "example.json").write_text(json.dumps(dict(image=i, candidates=ex), indent=1)); print(ex)
     return i
 
 # ------------------------------------------------------------------ vesicles
@@ -107,4 +119,6 @@ def placenta():
         m = v >= t; print(f"placenta vote>={t}: dice to truth on this slice {2 * (m & gt).sum() / (m.sum() + gt.sum()):.3f}")
 
 if __name__ == "__main__":
-    lamella(); vesicles(); placenta()
+    import sys
+    if "lamella" in sys.argv: lamella()
+    else: lamella(); vesicles(); placenta()
