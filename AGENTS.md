@@ -328,7 +328,8 @@ Keep this short. Replace stale lines; don't add to them.
   `workspaces/will/tools/safe-run` (memory cap per job; a watchdog stops the largest job before memory runs out):
   `docs/notes/2026-12-15-workstation-memory-safety.md`.
 - **In progress** (one line per person):
-  - **Yoel:** UI mock-up of the final product with made-up scores (next), then the UI and the command-line tool. The
+  - **Yoel:** clickable UI mock-up and design system, done as a first version: open `workspaces/yoel/mockup/app/index.html`
+    (its `README.md` lists the choices to argue about). Next: your comments, then the UI and the command-line tool. The
     ramp-up site https://seg-explorer.vercel.app is finished for now (source in `shared/explorer/`, see
     `shared/README.md`).
   - **Will:** Task, Samples and Results tabs in `shared/explorer/` (done; Results sums up every technique test so far with numbers copied from the sweep notes, so update both together). Label-free signal sweeps done for all three datasets. Lamella (`docs/notes/2026-12-15-lamella-signal-sweep.md`): image fit about 59% top-1 on dev, a combination 64%. Vesicles (`2026-12-15-vesicle-signal-sweep.md`): on the 5 labelled tomograms agreement wins (median Dice with the others, Spearman 0.89); the CNN and image fit that looked strong on synthetic damage fall to 0.34 or less; membrane thickness is the only useful physics check (0.43). Placenta (`2026-12-15-placenta-signal-sweep.md`): on WL011 and WL019 Dice with the "3 or more of the others" vote wins (0.99 and 0.96, picks the best in both), then a per-volume CNN; STAPLE drops to 0.35 to 0.55. Synthetic damage overrates non-agreement signals on 3D. The vesicle CNN catches most damage types it never saw but is blind to membrane thickness, which is how the real candidates differ. Next: overnight experiments; plan in `docs/notes/2026-12-15-overnight-plan.md` (Yoel's revision of Will's draft, waiting for Will's OK). Also from the calls: and email the challenge contacts for sample-preparation slides and a feedback call once we have something to show.
@@ -358,6 +359,10 @@ Keep this short. Replace stale lines; don't add to them.
     and the best lamella signal does not work on a single mask yet. Evidence and a suggestion:
     `docs/notes/2026-12-15-team-call-outcomes.md`.
   - **All four:** where do the accept, review and reject thresholds sit?
+  - **All four (from Yoel, 15 Dec): which licence, and who makes the code public?** This repository is private and has no
+    licence file. The rules need public, open-source code. Suggestion: MIT, added to whatever we submit.
+  - **All four (from Yoel, 15 Dec): OK to ship as open source that runs locally, plus a public demo with finished results?** Reasons:
+    `docs/notes/2026-12-15-product-system-design.md`, "Where it runs".
   - **All four:** do we submit from a fresh repository? Said on the 15 Dec call, but `docs/decisions.md` says `shared/`
     is what we submit. Suggestion: build in `shared/`, copy it to a clean repository at the end.
   - **All four:** who signs up for Valency MCP (app.valency.io/hub-signup) and runs the literature review with it? We

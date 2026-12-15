@@ -2,7 +2,7 @@
 
 _2026-12-15, Yoel with Claude. Sources: the agreed design (`2026-12-15-deliverable-hld-proposal.md`), the 15 Dec calls
 (`2026-12-15-team-call-outcomes.md`), the overnight plan (`2026-12-15-overnight-plan.md`) and the files the explorer
-already makes. Status: proposal, not agreed, nothing built._
+already makes. Status: proposal, not agreed. A clickable mock-up with a fake judge exists: `workspaces/yoel/mockup/`._
 
 The product is a pipeline that writes a results folder, and a page that reads it. The judgement layer (the pillars) is one
 replaceable step in the middle, so we can build everything else tonight against a fake one.
@@ -85,6 +85,17 @@ def judge(image, masks, object, spacing=None):
 
 Microscope volumes are gigabytes, so the data stays put and only small pictures reach the browser. This also means the public
 demo needs no server, no login and no database.
+
+### Open source and local, with a public demo (suggested, not agreed)
+
+- **The product is the repository.** The rules ask for open-source code, a GitHub link, a video and a summary. Nobody asks for
+  a hosted service. One command should install and run it.
+- **The public demo is a shop window.** It shows finished results, so it cannot crash or cost money while judges look, from
+  18 Dec into January. Several 2025 winners had a live demo or a mode that runs without hardware (event note).
+- **Not a hosted service where people upload data.** Volumes are gigabytes, unpublished data should stay in the lab, and we
+  would have to pay for and look after a server.
+- **Same page in both places,** so there is one thing to build.
+- **Blockers found on 15 Dec:** the GitHub repository is private and has no licence file. Both must change before we submit.
 
 ## Not building
 

@@ -1,0 +1,39 @@
+/* Design tokens. Every size and colour in the app comes from here. The reasons are in design-system.html. */
+:root {
+  /* Greys carry the interface. */
+  --ink: #1f1f1f;          /* headings, numbers, the main button */
+  --text: #525252;         /* body text */
+  --subtle: #707070;       /* labels, captions. 4.9:1 on white, the lightest grey allowed for text */
+  --line: #e6e6e6;
+  --fill: #f5f5f5;         /* selected, hover, tracks */
+  --paper: #ffffff;
+  --page: #fafafa;
+
+  /* The image sits on near-black, so the eye judges its greys and not ours. */
+  --stage: #0b0b0c;
+  --stage-text: #f2f2f2;
+  --stage-subtle: #a3a3a3;
+  --stage-line: #2e2e30;
+
+  /* One signal colour. It means "check here" and nothing else. */
+  --suspect: #c4106a;         /* on white, 5.9:1 */
+  --suspect-fill: #fdeef5;
+  --suspect-on-image: #ff4fa3;
+
+  /* Mask classes. They appear only on the image and in its key. Same hues as the organisers' viewer. */
+  --class-1: #f5a623;      /* platinum */
+  --class-2: #2e9e4f;      /* lamella */
+  --class-3: #e5383b;      /* crack */
+  --class-4: #f2d21b;      /* vacuum */
+  --class-single: #28b8b0; /* vesicle or tissue: sets with one class */
+
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --t-12: 12px; --t-13: 13px; --t-14: 14px; --t-16: 16px; --t-24: 24px;
+  --regular: 400; --medium: 500;
+
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px;
+  --r-1: 4px; --r-2: 8px;
+  --tap: 32px;
+}
+@media (pointer: coarse) { :root { --tap: 44px; } }

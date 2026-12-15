@@ -4,6 +4,9 @@ Only Yoel and Yoel's Claude write here. Everyone can read it. Rules: `AGENTS.md`
 
 ## What's here
 
+`mockup/`: **worth a look.** Clickable mock-up of the product with placeholder scores, and its design system. Open
+`mockup/app/index.html`, no setup.
+
 `technique-example/`: one technique per pillar, run on one lamella image, with a picture. Explained in
 `docs/notes/2026-12-15-deliverable-hld-proposal.md`, "What a technique is".
 

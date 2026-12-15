@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design system, segmentation check</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<style>
+  main { max-width: 960px; margin: 0 auto; padding: var(--s-7) var(--s-5); display: grid; gap: var(--s-7); }
+  section { display: grid; gap: var(--s-4); }
+  section > p, .rules { max-width: 68ch; }
+  .rules { margin: 0; padding-left: 20px; display: grid; gap: var(--s-2); }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s-4) var(--s-3); }
+  .swatches div { display: grid; gap: 2px; font-size: var(--t-13); }
+  .swatches i { height: 56px; border-radius: var(--r-2); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .08); margin-bottom: 4px; background: var(--c); }
+  .panel { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-2); padding: var(--s-5); display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-4); }
+  .panel.on-stage { background: var(--stage); border-color: var(--stage); color: var(--stage-text); }
+  .stack { display: grid; gap: var(--s-3); }
+  .type { display: grid; grid-template-columns: 48px 1fr; gap: var(--s-2) var(--s-4); align-items: baseline; color: var(--ink); }
+  .icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: var(--s-4); width: 100%; }
+  .icons span { display: grid; justify-items: center; gap: 6px; font-size: var(--t-12); color: var(--ink); text-align: center; }
+  table { border-collapse: collapse; font-size: var(--t-13); width: 100%; } th, td { text-align: left; padding: 8px 16px 8px 0; border-top: 1px solid var(--line); vertical-align: top; } th { font-weight: var(--medium); color: var(--subtle); border: 0; }
+  td { color: var(--ink); }
+</style>
+<header class="top" style="display:flex;align-items:center;gap:16px;padding:12px 24px;background:var(--paper);border-bottom:1px solid var(--line)"><span class="strong">Design system</span><a class="btn quiet" href="index.html">Open the mock-up</a></header>
+<main>
+  <section><h1>The image is the only colourful thing</h1>
+    <p>An expert opens this tool to judge grey images. So the interface is grey too, and it steps back. Colour appears on the image, or it points at the image.</p></section>
+
+  <section><h2>Colour</h2>
+    <div class="swatches" id="greys"></div>
+    <h3>One signal</h3>
+    <p>Pink means "check here" and nothing else. No mask class uses it, and it shows up on grey, green and yellow. A checked place turns grey.</p>
+    <div class="swatches" id="signal"></div>
+    <h3>Mask classes</h3>
+    <p>These stay on the image and in its key. They match the organisers' viewer, so red, green and yellow already have a meaning. That is why Accepted and Sent back are not green and red.</p>
+    <div class="swatches" id="classes"></div></section>
+
+  <section><h2>Type</h2>
+    <p>Inter where it is installed, the system font elsewhere. Two weights. The base is 14 so that text stays readable in the two-minute video.</p>
+    <div class="panel"><div class="type" id="type"></div></div></section>
+
+  <section><h2>Icons</h2><p>Rune Icons, outline style, at 14, 16 or 18. An icon sits next to its word. The few without one, like the arrows, carry a spoken label.</p><div class="panel"><div class="icons" id="icons"></div></div></section>
+
+  <section><h2>Components</h2>
+    <h3>Where a case goes</h3><div class="panel" id="routes"></div>
+    <p>An icon and a word, so nobody needs to see colour to read it. Only "Needs you" is filled, because only that one wants something from the reader.</p>
+    <h3>Buttons</h3><div class="panel"><button class="btn main" id="b1"></button><button class="btn" id="b2"></button><button class="btn">Looks fine</button><button class="btn" aria-pressed="true">Real problem</button><button class="btn quiet">Run it yourself</button><button class="btn" disabled>Whole image</button></div>
+    <p>Accept becomes the filled button only after every place is checked and none is a real problem. Before that, nothing on the screen pushes the reader towards it. A wrong Accept is the costly mistake.</p>
+    <div class="panel on-stage" id="stagebtns"></div>
+    <h3>Choice</h3><div class="panel"><div class="choice" role="radiogroup" aria-label="Example"><button role="radio" aria-checked="false">Relaxed</button><button role="radio" aria-checked="true">Middle</button><button role="radio" aria-checked="false">Strict</button></div></div>
+    <h3>Places to check</h3><div class="panel"><span class="pin">1</span><span class="pin">2</span><span class="pin done">3</span><span class="places" id="places"></span></div>
+    <p>A number means the same place on the image, on the small map and in the list.</p>
+    <h3>Score</h3><div class="panel"><div class="stack" style="width:320px"><span class="score"><i style="--v:82"></i><b>82</b></span><span class="score"><i style="--v:26"></i><b>26</b></span><span class="subtle small">Not used</span></div></div>
+    <p>A score always has a reason in words under it. When we cannot work one out, we say so. We never show 0 for "unknown".</p></section>
+
+  <section><h2>Words</h2>
+    <p>Our reviewers include people who have never seen a lamella. These rules come from <a href="https://www.skills.sh/cursor/plugins/unslop">unslop</a>, plus one word per thing.</p>
+    <table><tr><th>We say</th><th>We do not say</th><th>Why</th></tr>
+      <tr><td>Mask</td><td>Candidate, prediction, segmentation label</td><td>One name, used everywhere</td></tr>
+      <tr><td>Place to check</td><td>Anomaly, error region</td><td>The tool suspects. It does not know</td></tr>
+      <tr><td>Fits the image</td><td>Image fit score</td><td>It reads as a claim that can be true or false</td></tr>
+      <tr><td>Right shape</td><td>Domain physics</td><td>The same</td></tr>
+      <tr><td>Matches others</td><td>De-duplicated disagreement</td><td>High is good, like the other two</td></tr>
+      <tr><td>Marked lamella where most other masks say platinum.</td><td>Low inter-candidate agreement detected.</td><td>The reader can check it in the image</td></tr>
+      <tr><td>Image again, Segment again</td><td>Reject</td><td>It names the next step</td></tr></table></section>
+
+  <section><h2>Rules for a new screen</h2>
+    <ol class="rules"><li>Give the image the most room. Put it on near-black.</li><li>One question at a time. Answering moves to the next place.</li><li>A person can always decide early, change a mind or undo.</li><li>Show what the tool does not know, in words.</li><li>Everything works with a keyboard, at phone width, and without colour.</li><li>Placeholder scores carry the black notice at the top until real ones replace them.</li></ol></section>
+</main>
+<script src="icons.js"></script>
+<script>
+  const ic = (n, s = 16) => `<svg class="icon" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" aria-hidden="true">${ICONS[n]}</svg>`;
+  const css = getComputedStyle(document.documentElement), put = (id, html) => (document.getElementById(id).innerHTML = html);
+  const sw = (id, list) => put(id, list.map(([v, use]) => `<div><i style="--c:var(--${v})"></i><span class="strong">${use}</span><span class="subtle">${v} ${css.getPropertyValue('--' + v)}</span></div>`).join(''));
+  sw('greys', [['ink', 'Headings, main button'], ['text', 'Body text'], ['subtle', 'Labels'], ['line', 'Borders'], ['fill', 'Selected, hover'], ['page', 'Page'], ['paper', 'Panels'], ['stage', 'Behind images']]);
+  sw('signal', [['suspect', 'On white'], ['suspect-on-image', 'On an image']]);
+  sw('classes', [['class-1', 'Platinum'], ['class-2', 'Lamella'], ['class-3', 'Crack'], ['class-4', 'Vacuum'], ['class-single', 'Vesicle or tissue']]);
+  put('type', [[24, 'Page title', 500], [16, 'Section title', 500], [14, 'Body text', 400], [13, 'Reasons, buttons', 400], [12, 'Chips, pins, captions', 400]].map(([s, t, w]) => `<span class="subtle num small">${s}</span><span style="font-size:${s}px;font-weight:${w}">${t}</span>`).join(''));
+  put('icons', Object.keys(ICONS).map((n) => `<span>${ic(n, 18)}${n}</span>`).join(''));
+  put('routes', [['review', 'Needs you'], ['accept', 'Accepted'], ['reject', 'Sent back']].map(([k, n]) => `<span class="route ${k}">${ic(k, 14)}${n}</span>`).join(''));
+  put('b1', ic('accept') + 'Accept mask 3'); put('b2', ic('camera') + 'Image again'); put('places', ic('flag') + '6 places');
+  put('stagebtns', `<button class="btn" aria-pressed="true">${ic('layers')}Mask</button><button class="btn">${ic('flag')}Flags</button>`);
+</script>
+</html>
