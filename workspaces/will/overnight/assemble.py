@@ -1,0 +1,54 @@
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["numpy", "pandas", "scipy"]
+# ///
+"""Per-case pickles (build_tables.py) -> the design tables in workspaces/will/overnight/design/.
+Sealed and labelled masks keep true quality and mistakes empty unless FINAL=1 (the one final look).
+"""
+import glob, os, pickle, sys
+import pandas as pd
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import techniques as T  # noqa: E402
+
+REPO = os.path.abspath(os.path.join(HERE, "../../.."))
+TAB = os.path.join(REPO, "data/_work/overnight/tab")
+OUT = os.path.join(HERE, "design"); os.makedirs(OUT, exist_ok=True)
+FINAL = os.environ.get("FINAL") == "1"
+
+
+def main():
+    C, M, S, G = [], [], [], []
+    for f in sorted(glob.glob(f"{TAB}/*.pkl")):
+        o = pickle.load(open(f, "rb"))
+        C.append(o["case"]); M += o["masks"]; S += o["scores"]; G += o["regions"]
+    C, M, S, G = pd.DataFrame(C), pd.DataFrame(M), pd.DataFrame(S), pd.DataFrame(G)
+    part = C.set_index("case").part
+    shut = M.case.map(part) != "loop"
+    truthcols = ["true_quality", "n_wrong"] + [c for c in M if c.startswith("err_")]
+    for c in truthcols:
+        if c not in M: M[c] = None
+    sealed_truth = M.loc[shut, ["mask_id"] + truthcols].copy()
+    sealed_truth.to_csv(os.path.join(REPO, "data/_work/overnight/sealed_truth.csv.gz"), index=False)  # stays off git
+    if not FINAL:
+        M.loc[shut, truthcols] = None
+        gs = G.mask_id.map(M.set_index("mask_id").case).map(part) != "loop"
+        for c in ("wrong_share", "kind"):
+            if c not in G: G[c] = None
+            G.loc[gs, c] = None
+    K = pd.DataFrame([dict(technique=k, pillar=v[0], by_need=v[1], needs_image=v[2], needs_others=v[3], needs_ranges=v[4], kind=v[5], sentence=v[6])
+                      for k, v in T.META.items()])
+    S = S.drop(columns=["reason"])
+    for c in [c for c in S if c == "value"]:
+        S[c] = S[c].astype(float).round(6)
+    S["seconds"] = S.seconds.round(4)
+    for c in G.select_dtypes("float").columns:
+        G[c] = G[c].round(5)
+    C.to_csv(f"{OUT}/cases.csv.gz", index=False); M.to_csv(f"{OUT}/masks.csv.gz", index=False)
+    K.to_csv(f"{OUT}/techniques.csv", index=False); S.to_csv(f"{OUT}/scores.csv.gz", index=False); G.to_csv(f"{OUT}/regions.csv.gz", index=False)
+    print(C.groupby(["dataset", "part"]).size().to_string()); print(len(M), "masks", len(S), "scores", len(G), "regions")
+
+
+if __name__ == "__main__":
+    main()

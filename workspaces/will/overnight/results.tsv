@@ -1,0 +1,6 @@
+time	experiment	why	result	seconds	kept
+22:25	safety check	plan rule	launch --status ok; 500 GB job refused; 2 GB-capped job using 4 GB killed (exit 137), session fine	60	yes
+22:28	t1 prep 3D	stand-in truth for track 1	67 volumes cached; vote = 4+ of 8 (vesicles), 3+ of 10 (placenta, 256^3); split: vesicles 28 loop / 14 sealed / 5 labelled, placenta 11 loop / 5 sealed / 2 labelled / 2 excluded (WL006, WL007)	120	yes
+22:30	t1 3D training started	track 1: real model mistakes on 3D	8 recipes x 2 halves per dataset; first vesicle 2D model 0.73 to 0.90 Dice vs the vote on unseen volumes	-	running
+22:31	t1 lamella fold models started	track 1 lamella	8 recipes x 5 dev folds; l_s0 pixel accuracy 0.958 to 0.993 vs proofread on the left-out fold	-	running
+22:47	scorer self-check	loop step 1	random spot AUROC 0.53, truth 1.00, random pick top-1 0.31 (4 masks), truth 1.00; lamella agreement of the 3 given models AUROC 0.925 (known 0.93). FROZEN	10	yes
