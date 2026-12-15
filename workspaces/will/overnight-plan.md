@@ -1,5 +1,8 @@
 # Overnight experiments, 15 to 16 Dec: features for the three pillars (draft)
 
+**Superseded (Will, 15 Dec 22:25):** the plan that runs is `docs/notes/2026-12-15-overnight-plan.md`. Keep this file only for the
+technique details behind its item numbers (W1, W2 and so on).
+
 _2026-12-15 evening, Will with Claude. Status: **draft for Will to discuss, not agreed with the team.** Built on the
 sweep results (`docs/notes/2026-12-15-{lamella,vesicle,placenta}-signal-sweep.md`) and on the call outcomes
 (`docs/notes/2026-12-15-team-call-outcomes.md`). Once agreed, it moves to `docs/notes/` and the experiment list in the

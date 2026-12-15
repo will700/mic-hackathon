@@ -1,8 +1,48 @@
 # Overnight experiments, 15 to 16 Dec: everything we need to design and build the judge
 
-_2026-12-15 evening, Yoel with Claude, building on Will's draft (`workspaces/will/overnight-plan.md`). Status: **proposed,
-waiting for Will's OK. Nothing has been run.** Written so that one Claude can run it alone overnight. (W2) and similar are item numbers in Will's draft, which describes those
+_2026-12-15 evening, Yoel with Claude, building on Will's draft (`workspaces/will/overnight-plan.md`). Status: **approved by Will, 15 Dec 22:25;
+not started yet.** Written so that one Claude can run it alone overnight. (W2) and similar are item numbers in Will's draft, which describes those
 techniques in more detail._
+
+_2026-12-15, 22:25 UK: **approved by Will**, with the priority order below added (Will with Claude). It overrides the timetable
+further down wherever the two differ. Fred's and Yoel's additions are in._
+
+## Priority order: useful answers early, then keep going (read this first)
+
+_Will, 15 Dec 22:25._ The plan below is bigger than one night. So the night runs in rungs: **each rung ends with answers pushed to
+`main`**, so that if the run dies at 03:00 we still have something to decide on at 09:00. Never wait for a later rung to report an
+earlier one. After the last rung, **keep running** down the reserve list until 08:30: a finished list is not a reason to stop.
+
+**The morning brief.** From the end of rung 1, keep a section called `## Morning brief` at the very top of this file, above this one,
+and rewrite it (do not append) at the end of every rung and at least every 90 minutes: what is answered so far, with numbers and
+intervals, what is running, and what failed. Fill the answers table in `2026-12-15-judge-design-decision.md` as each answer arrives,
+marked `first pass` until final. Push both straight away. The 08:30 report replaces the brief.
+
+| Rung | Clock (latest) | Work | Answers it gives at 09:00 |
+|---|---|---|---|
+| 0 | start + 30 min | Safety check. **Start 3D track 1 training on the GPU at once** (it has the longest lead time; begin with 2D slice-by-slice and full 3D on vesicles, one seed pair), then the quick lamella fold models beside it | Nothing yet, but the GPU is never idle from here |
+| 1 | 01:00 | Frozen scorer (checks in step 1 of the loop). Design tables in `workspaces/will/overnight/design/` built from **what already exists**: lamella dev with the 3 given models, the 3D candidates, and the technique values already computed in `workspaces/will/sweep-*`, `per-class/`, `conditions/` and `workspaces/fred/standalone/`. No new techniques. Score `one_check`, `flat`, `by_need`, `pillars` and the controls (`random_groups`, `random_score`, `image_average`), jobs pick and spot, with 0 and several other masks | **D1, D2, D6** first pass, on lamella; questions 1 and 5 for existing techniques |
+| 2 | 03:00 | Verdict curve: wrong accepts against share sent to review, and the conformal cut-off counted per milling sequence (question 7). First **R1** and first **R7** on lamella with the new fold models. **Does agreement still win on the first track 1 3D masks?** (question 1 for 3D, the biggest unknown). D7: how often the top reason names the real main mistake | **Q7, R7 first pass, D7**, and the first 3D result on real model mistakes |
+| 3 | 05:30 | All ten designs scored (A1). Track 3, mistakes × technique on track 1 masks. Track 6 review gain at 5, 10, 20% with disagreement, darkness and both. R5 and R6. `check_design_data.py` passes (without `--final`) | **A1 / question 13, D3, D4, D9**, questions 2 and 8 |
+| 4 | 07:30 | Try to break the leading design (worst dataset, one mask, bad images, new seeds). One look at the held-back part. Labelled 3D volumes once with the frozen shortlist. Minimal `explanations.html` (12 cases) | Final numbers for the brief |
+| 5 | 08:30 | Report at the top of this file, decision sheet filled, `check_design_data.py --final` passes, pushed | Everything |
+
+**Rules that keep the rungs on time:**
+
+- **Time-box every item at about twice its expected time.** If it overruns, park it: one line in `results.tsv` saying where it got to,
+  and move on. Come back to it only from the reserve list.
+- **Highest return first.** Reuse computed values before computing new ones; lamella and existing 3D candidates before outside data;
+  first-pass answers to the 09:00 decisions (D1, D2, D6, D7, Q7, R7, A1) before anything else. If a rung is late, cut from the bottom of it,
+  never skip the push at its end.
+- **Run in parallel, not in turn.** GPU training (track 1) runs in the background all night under `launch`; the CPU does the analysis
+  of the rungs meanwhile. Use `launch --wait` in the background while you work, never as a pause.
+- **Fred's visual loop** (one material per round, `visual-log.md`) runs in the gaps while jobs train, at most about 30 minutes a round,
+  starting from rung 2. It feeds new checks into rung 3 onwards.
+- **Later and only if the rungs are on time:** outside datasets (track 1 step 3) and ready-made models beyond one quick try, R3, R4,
+  M1, M2, the neural yardstick, the full gallery (track 8). These are the start of the reserve list, ahead of the list at the end of
+  the timetable.
+- **Never stop before 08:30.** When everything above is done, go down the reserve list: new seeds and splits on the main results, more
+  model kinds, outside data, failure search, untested ideas. Each job must still answer one of the 13 questions.
 
 ## The pillars are an open question (read first)
 
@@ -466,7 +506,7 @@ hours 3 to 8, never the first hour or the last.
 
 ## Open
 
-- **Will:** OK to run this, and to the interface? If so, please replace your draft with a link here.
+- **Will, answered 15 Dec 22:25:** yes to the plan, with the priority order at the top. His draft now points here.
 - **Fred, answered 15 Dec:** his literature review covers track 7 for lamella, not for vesicles or placenta. Rules, sources and what our data says:
   `workspaces/fred/overnight-plan-amendments.md`, section 5.
 - **Organisers:** are the 3D candidates real model output or damaged copies?
