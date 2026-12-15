@@ -25,6 +25,8 @@ class App:
             readers.scan(folder)  # before anything is written
             if self.runner:
                 self.runner.stop()
+            if results and not pathlib.Path(results).expanduser().is_absolute():
+                raise Problem("Paste the whole path of the place for the results, from the start.")
             store = Store(results or self.results or folder / "results", create=True)
             runner = Runner(store, folder, object, self.spec, self.workers)
             self.store, self.runner, self.boot = store, runner.start(), secrets.token_hex(4)
@@ -44,7 +46,7 @@ class App:
         if not folder.is_absolute():
             raise Problem("Paste the whole path of the folder, from the start.")
         found = readers.scan(folder)
-        return {"folder": str(folder.resolve()), "images": len(found["cases"]), "sources": found["sources"], "guess": found["guess"], "notes": found["notes"],
+        return {"folder": str(folder.resolve()), "images": len(found["cases"]), "most": max(len(c["masks"]) for c in found["cases"]), "sources": found["sources"], "guess": found["guess"], "notes": found["notes"],
                 "results": str(pathlib.Path(self.results or folder.resolve() / "results")), "bare": sum(not c["masks"] for c in found["cases"])}
 
     def state(self, since, boot):
@@ -73,7 +75,7 @@ class App:
             pace = (time.time() - runner.began) / runner.finished if mine and runner.finished >= 3 else None  # a guess from one case is no guess
             return {**base, "open": True, "boot": self.boot, "rev": store.rev, "mode": store.mode(),
                     "run": {"status": status, "mine": mine, "error": run.get("error"), "folder": run.get("folder"), "results": str(store.path), "object": run.get("object"),
-                            "judge": run.get("judge", {}).get("name"), "placeholder": run.get("placeholder_scores", True), "cuts": run.get("cuts"), "notes": run.get("notes", []),
+                            "judge": run.get("judge", {}).get("name"), "placeholder": run.get("placeholder_scores", True) or any(c["placeholder_scores"] for c in judged), "cuts": run.get("cuts"), "notes": run.get("notes", []),
                             "warning": store.warning, "total": len(all_), "done": len(judged), "current": [c["id"] for c in all_ if c["status"] == "running"],
                             "quiet": round(quiet) if status == "running" and quiet > max(QUIET, 5 * slowest) else 0, "seconds_left": round(pace * left) if pace else None},
                     "cases": [{**c, "said": said.get(id, {}), "doubted": store.doubted(c, said.get(id, {}))} for id, c in store.cases.items() if store.revs[id] > since]}

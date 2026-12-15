@@ -40,3 +40,7 @@ docs page show whatever reasons it is given, in a list: any number, any names. W
 - 15 Dec, 22:10: started step 1.
 - 15 Dec, 22:57: step 1 is built and its own checks pass (`uv run shared/app/test_app.py`). A separate agent is now trying to break it. Step 2 starts after its
   problems are fixed. In step 2, the tour must move to a bundled sample: today it runs on the person's own images and saves the tour's answers as real ones.
+- 15 Dec, 23:40: the tester found 20 problems in step 1. The worst: a running command could wipe a decision made on the page out of `decisions.csv`, a case that could not be
+  read could never be settled, and changed files dropped a decision in silence. All fixed and covered by the checks, except these, left on purpose: no time limit for a judge that
+  hangs (it is reported after a minute), and "New run" is hidden on a phone. New rule: if files change after a person decided, the case goes back to that person.
+- 15 Dec, 23:40: started step 2.

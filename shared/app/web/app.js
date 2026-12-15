@@ -65,10 +65,11 @@ function take(s) {
   const was = RUN?.status, changed = [], again = [];
   for (const c of s.cases) {
     const old = CASES[c.id], redone = old && (old.files !== c.files || old.judge !== c.judge || old.status !== c.status);
+    const elsewhere = old && !sync.sending && old.said?.outcome !== c.said?.outcome;  // decided in another window
     if (old) { for (const k in old) delete old[k]; Object.assign(old, c); } else CASES[c.id] = c;  // the same object, as an open case holds on to it
     const now = CASES[c.id], at = ALL.indexOf(now);
     if (isJudged(now) && at < 0) ALL.push(now); else if (!isJudged(now) && at >= 0) ALL.splice(at, 1);
-    changed.push(now); if (redone) again.push(now);
+    changed.push(now); if (redone || elsewhere) again.push(now);
   }
   Object.assign(sync, { boot: s.boot, rev: s.rev, ready: true }); RUN = s.run;
   if (RUN.status === 'running') sync.watched = true;
@@ -94,7 +95,7 @@ async function tell(lines) {
 }
 const about = (c) => ({ case: c.id, files: c.files, judge: c.judge });
 const answerLines = (c, flags) => Object.entries(flags).map(([k, says]) => { const [m, i] = k.split(':').map(Number); return { kind: 'answer', ...about(c), mask: m + 1, place: i + 1, says }; });
-const decisionLine = (c, d) => ({ kind: 'decision', ...about(c), outcome: d.outcome || null, mask: d.outcome === 'accept' ? d.mask + 1 : null, next_step: d.outcome === 'reject' ? d.next : '' });
+const decisionLine = (c, d) => ({ kind: 'decision', ...about(c), outcome: d.outcome || null, mask: d.outcome === 'accept' ? d.mask + 1 : null, next_step: d.outcome === 'reject' ? d.next : '', saw: said(c).outcome || null });
 
 // What the person said is kept apart from what the tool said. The person always wins.
 const said = (c) => c.said || {};
@@ -104,7 +105,9 @@ const told = (c) => Object.entries(said(c).flags || {}).map(([k, v]) => { const 
 const tally = (c, j) => told(c).reduce((t, { f, v }) => { const a = agrees(f, v, j); if (a != null) t[a ? 'right' : 'wrong'] += 1; return t; }, { right: 0, wrong: 0 });
 // The tool accepted it, and then a person found a mistake in that mask: it needs the person again. The server works out c.doubted.
 const doubted = (c, m = mode) => c.verdict[m] === 'accept' && c.doubted;
-const ruling = (c, m = mode) => (doubted(c, m) ? 'review' : c.verdict[m]);
+// They decided on it, and then its files changed. It is theirs again, unless the change is what they asked for. Also from the server.
+const lapsed = (c) => { const e = said(c).earlier; return e && `You ${e.outcome === 'accept' ? `accepted mask ${e.mask + 1}` : 'sent this back'} before. Its files have changed since, so decide again.`; };
+const ruling = (c, m = mode) => (doubted(c, m) || lapsed(c) ? 'review' : c.verdict[m]);
 const route = (c) => said(c).outcome || ruling(c);
 const mistakes = (n) => (n === 1 ? 'a mistake' : `${n} mistakes`);
 const best = (c) => c.masks[c.order[0]];
@@ -206,7 +209,7 @@ function patch(c) {  // one case changed: put its row where it belongs and leave
 const row = (c) => {
   const a = said(c), m = c.masks.length && best(c), f = m ? m.flags.length : 0, r = route(c), q = m ? m.quality : null;
   const line = a.outcome === 'accept' ? `You accepted mask ${a.mask + 1}.` : a.outcome === 'reject' ? `You sent it back. Next step: ${a.next}.`
-    : doubted(c) ? `You found ${mistakes(tally(c, c.order[0]).wrong)} in the mask the tool accepted.` : r === 'accept' ? `The tool accepted mask ${c.order[0] + 1}.` : c.why;
+    : lapsed(c) || (doubted(c) ? `You found ${mistakes(tally(c, c.order[0]).wrong)} in the mask the tool accepted.` : r === 'accept' ? `The tool accepted mask ${c.order[0] + 1}.` : c.why);
   const done = Object.keys(a.flags || {}).filter((k) => k.startsWith(`${c.order[0]}:`)).length, top = c.order.slice(0, 3).map((i) => i + 1).join(', ');
   return `<li data-id="${esc(c.id)}"><a class="row" href="#/case/${encodeURIComponent(c.id)}">${thumb(c)}
     <div><span class="id">${esc(c.id)}</span> <span class="subtle small">${OBJECT[c.object]}${c.slices > 1 ? `, ${c.raw[2]} slices` : ''}</span><p>${esc(line)}</p></div>
@@ -261,7 +264,7 @@ function caseView(c, checking) {
 
   $('#app').innerHTML = `${notice()}
   <header class="top"><a class="btn quiet" href="#/">${icon('back')}All cases</a>
-    <span class="strong">${esc(c.id)}</span><span class="subtle small hide-small">${OBJECT[c.object]}</span>${r === 'review' ? '' : routeChip(r)}<span class="grow">${noteHtml()}</span>
+    <span class="strong" title="${esc(c.id)}">${esc(c.id)}</span><span class="subtle small hide-small">${OBJECT[c.object]}</span>${r === 'review' ? '' : routeChip(r)}<span class="grow">${noteHtml()}</span>
     ${at >= 0 ? `<span class="subtle small num hide-small" id="left">${plural(queueNow.length, 'case')} left</span>
     <a class="btn quiet icon-only" aria-label="Previous case" ${go(at - 1) ? `href="${go(at - 1)}"` : 'aria-disabled="true" style="opacity:.4"'}>${icon('prev')}</a>
     <a class="btn quiet icon-only" aria-label="Next case" ${go(at + 1) ? `href="${go(at + 1)}"` : 'aria-disabled="true" style="opacity:.4"'}>${icon('next')}</a>` : ''}</header>
@@ -269,7 +272,7 @@ function caseView(c, checking) {
 
   /* Decide: three ways out, each says what happens next */
   async function settle(what) {
-    const before = { ...said(c) }, list = inRoute('review'), at = list.indexOf(c), m = sel();
+    const before = { ...said(c) }, list = inRoute('review'), at = list.indexOf(c), m = what === 'accept' ? sel() : 0;
     if (!await tell([decisionLine(c, what === 'accept' ? { outcome: 'accept', mask: m } : { outcome: 'reject', next: what })])) return;
     note = { text: what === 'accept' ? `${c.id}: mask ${m + 1} accepted.` : `${c.id}: sent back. Next step: ${what}.`, label: 'Undo decision', act: async () => {
       if (!await tell([decisionLine(c, before)])) return;
@@ -286,6 +289,7 @@ function caseView(c, checking) {
   if (c.status === 'failed') {
     $('.view').innerHTML = `<p class="nothing">There is no image to show.</p>`; $('.under').remove();
     $('.panel').innerHTML = `<div class="scroll"><div class="part"><h2>${esc(c.why)}</h2><p>${esc(c.error)}</p><p>${esc(c.fix)}</p></div></div><div class="foot">${back}</div>`;
+    keys = (e) => { const what = { I: 'image again', M: 'segment again' }[e.key.toUpperCase()]; if (what && !e.metaKey && !e.ctrlKey && !e.altKey) settle(what); };
     return wire();
   }
 
@@ -425,6 +429,7 @@ function caseView(c, checking) {
     if (t && !w.right) return [one ? 'This mask does not fit what you saw' : 'No mask fits what you saw', one ? `It is wrong in ${n === 1 ? 'the place' : `all ${n} places`} you checked.` : 'Every mask is wrong in the places you checked.'];
     if (t && !w.wrong) return [`${name} fits what you saw`, `It agrees with ${all}.${was}${yet}`];
     if (t) return [`${name} comes closest to what you saw`, `It agrees with ${w.right} of your ${n} answers.${was}${yet}`];
+    if (lapsed(c)) return ['This case has changed', lapsed(c)];
     if (r === 'accept') return [`The tool accepted mask ${top + 1}`, `It scores ${pc(q)}${one ? '' : `, the best of ${c.masks.length}`}.`];
     if (r === 'reject') return ['The tool sent this back', `The highest score is ${pc(q)}. No mask is good enough to use.`];
     return [one ? 'The tool is not sure about this mask' : `${name} looks best, but the tool is not sure`, `${best(c).flags.length ? `${plural(best(c).flags.length, 'place')} in it may be wrong, shown in red.` : c.limit ? '' : 'Its score is not high enough to accept by itself.'}${c.limit ? ` ${c.limit}` : ''}`];
@@ -530,8 +535,8 @@ function start() {
     if (!$('#found')) return;
     if (f.error) return oops(f.error);
     $('#folder').value = f.folder;
-    const last = f.sources.length - 1, from = f.sources.length > 4 ? `${f.sources.length} models` : f.sources.map((s, i) => `${i ? (i === last ? ' and ' : ', ') : ''}${s}`).join('');
-    $('#found').innerHTML = `<h2 tabindex="-1">${plural(f.images, 'image')}${f.sources.length ? `, with masks from ${esc(from)}` : ', and no masks'}</h2>
+    const last = f.sources.length - 1, from = f.sources.length > f.most ? '' : f.sources.length > 4 ? `${f.sources.length} models` : f.sources.map((s, i) => `${i ? (i === last ? ' and ' : ', ') : ''}${s}`).join('');
+    $('#found').innerHTML = `<h2 tabindex="-1">${plural(f.images, 'image')}${!f.sources.length ? ', and no masks' : from ? `, with masks from ${esc(from)}` : `, with up to ${plural(f.most, 'mask')} each`}</h2>
       ${f.bare ? `<p>${f.bare} ${f.bare === 1 ? 'image has' : 'images have'} no mask. The tool will ask you about ${f.bare === 1 ? 'it' : 'them'}.</p>` : ''}${f.notes.map((n) => `<p>${esc(n)}</p>`).join('')}
       <h3 id="kind-h">What is in the images?</h3>
       <div class="choice" role="radiogroup" aria-labelledby="kind-h">${Object.entries(OBJECT).map(([k, n]) => `<button role="radio" data-kind="${k}" aria-checked="${k === f.guess}">${n}</button>`).join('')}</div>

@@ -3,7 +3,7 @@
 Runs in a process of its own, so a judge that crashes takes one case with it and not the run. Whatever goes wrong with the files
 or the judge, the case goes to a person with the reason. Only a failure to write the result stops the run.
 """
-import gzip, hashlib, importlib.util, io, json, os, pathlib, sys, threading, time
+import gzip, hashlib, importlib.util, io, json, os, pathlib, sys, threading, time, traceback
 import numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
@@ -53,8 +53,15 @@ def load_judge(spec):
     seen = hashlib.sha1(f"{FORMAT}:{name}".encode())
     for f in files:
         seen.update(f.read_bytes())
+    cuts = getattr(judge, "cuts", None)
+    if cuts is not None:
+        try:
+            cuts = {m: [float(x) for x in cuts[m]] for m in MODES}
+            assert all(len(v) == 2 and 0 <= v[1] <= v[0] <= 1 for v in cuts.values())
+        except Exception:
+            raise Problem(f"{name}.cuts must give two numbers for each of {', '.join(MODES)}: accept from, send back below. Both from 0 to 1.")
     # A judge is a stand-in until its own file says `judge.placeholder = False`, so nobody shows made-up scores as real by accident.
-    return judge, {"name": name, "version": seen.hexdigest()[:12], "placeholder": bool(getattr(judge, "placeholder", True)), "cuts": getattr(judge, "cuts", None)}
+    return judge, {"name": name, "version": seen.hexdigest()[:12], "placeholder": bool(getattr(judge, "placeholder", True)), "cuts": cuts}
 
 
 _judges = {}
@@ -133,9 +140,10 @@ def swap_in(path, data):
 
 
 def file_name(id):
-    """A safe name for a case's files. It never has a dot, so no case can land on another one's thumbnail."""
+    """A safe name for a case's files. It never has a dot, so no case can land on another one's thumbnail. Capitals count as unsafe:
+    on a Mac or Windows, A and a are the same file."""
     safe = "".join(c if c.isascii() and (c.isalnum() or c in "-_") else "_" for c in id)[:80]
-    return safe if safe == id else f"{safe}-{hashlib.sha1(id.encode()).hexdigest()[:8]}"
+    return safe if safe == id == id.lower() else f"{safe}-{hashlib.sha1(id.encode()).hexdigest()[:8]}"
 
 
 def webp(a, quality):
@@ -158,6 +166,11 @@ def work(case, object, spec, out):
     except Problem as e:
         why, *more = e.args
         entry.update(status="failed", why=why, error=more[0] if more else "", fix=more[1] if len(more) > 1 else "Fix the file and run the tool again. The case then comes back here by itself.")
+        pictures = {}
+    except Exception as e:  # a file or a judge did something nobody thought of. It may cost this case, never the run
+        traceback.print_exc()
+        entry.update(status="failed", why="This case could not be judged.", error=f"{type(e).__name__}: {e}"[:400], fix="Look at the files of this case and run the tool again.",
+                     masks=[], order=[], verdict=dict.fromkeys(MODES, "review"))
         pictures = {}
     entry["seconds"] = round(time.monotonic() - began, 2)
     for ending, data in pictures.items():
@@ -198,7 +211,7 @@ def judge_files(case, object, judge, entry):
 
     crash = "The case is fine, the judge is not. Fix the judge and run the tool again."
     try:
-        said = judge(image, masks, object, spacing)
+        said = judge(image, list(masks), object, spacing)
     except (Exception, SystemExit) as e:
         raise Problem("The judge failed on this case.", f"{type(e).__name__}: {e}"[:400], crash)
     try:

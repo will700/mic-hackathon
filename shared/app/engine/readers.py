@@ -9,8 +9,9 @@ import tifffile
 from . import SHARED, Problem
 
 
-def scan(folder):
-    """What is in this folder: {"cases", "sources", "guess": the likely kind of object or None, "notes": [sentences]}."""
+def scan(folder, empty=False):
+    """What is in this folder: {"cases", "sources", "guess": the likely kind of object or None, "notes": [sentences]}.
+    empty: a folder without images is fine, as they are still to come."""
     folder = pathlib.Path(folder).expanduser()
     if not folder.is_dir():
         raise Problem(f"There is no folder at {folder}.")
@@ -22,7 +23,7 @@ def scan(folder):
             raise Problem(f"There are several sets of images in this folder. Open one of them: {', '.join(sorted(d.name for d in here)[:4])}.")
         if here:
             found = match(here[0])(here[0])
-            if not found["cases"]:
+            if not found["cases"] and not empty:
                 raise Problem(f"There are no TIFF images to check in {here[0]}.")
             found["sources"] = sorted({s for c in found["cases"] for s, _ in c["masks"]}, key=natural)
             return found
@@ -57,6 +58,10 @@ def plain(folder):
     lost = [f"{s}/{f.name}" for s, files in sources.items() for f in files.values() if f not in used]
     if lost:
         notes.append(f"{len(lost)} mask{'s have' if len(lost) > 1 else ' has'} no image with the same name, so {'they were' if len(lost) > 1 else 'it was'} left out: {', '.join(lost[:3])}{' and more' if len(lost) > 3 else ''}.")
+    other = [f"{d.name}/{f.name}" for d in (folder / "images", *(folder / "masks" / s for s in sources)) for f in d.iterdir()
+             if not f.name.startswith(".") and not (f.is_file() and f.suffix.lower() in (".tif", ".tiff"))]
+    if other:
+        notes.append(f"{len(other)} other thing{'s are' if len(other) > 1 else ' is'} in these folders and not a TIFF file, so left out: {', '.join(sorted(other)[:3])}{' and more' if len(other) > 3 else ''}.")
     return {"cases": cases, "guess": None, "notes": notes}
 
 
@@ -101,16 +106,29 @@ def volume_set(folder):
     return {"cases": cases, "guess": "vesicle" if first.startswith("CryoET") else "placenta" if first.startswith("WL") else None, "notes": []}
 
 
+_stamps = {}
+
+
+def stamp(f):
+    """Changes when the content of a file changes, so a copied or touched file is still the same. A volume is too big to read for
+    this: there it is the size and the time."""
+    try:
+        s = os.stat(f)
+        key = str(f), s.st_size, s.st_mtime_ns
+        if s.st_size > 64e6:
+            return key[1:]
+        if key not in _stamps:
+            with open(f, "rb") as h:
+                _stamps[key] = hashlib.file_digest(h, "sha1").hexdigest()
+        return _stamps[key]
+    except OSError:
+        return None
+
+
 def fingerprint(case, object):
-    """Changes when the image, a mask or the kind of object changes. Size and time, not content: volumes are gigabytes."""
-    def stamp(f):
-        try:
-            s = os.stat(f)
-            return [s.st_size, s.st_mtime_ns]
-        except OSError:
-            return None
-    key = [object, stamp(case["image"]), [[source, stamp(f)] for source, f in case["masks"]]]
-    return hashlib.sha1(json.dumps(key).encode()).hexdigest()[:16]
+    """Two parts, "image-masks", so it can be told which of the two changed."""
+    parts = [object, stamp(case["image"])], [[source, stamp(f)] for source, f in case["masks"]]
+    return "-".join(hashlib.sha1(json.dumps(p).encode()).hexdigest()[:10] for p in parts)
 
 
 _tiff = logging.getLogger("tifffile")  # it talks to us, not to the person's terminal
@@ -151,7 +169,7 @@ def _read(path, what):
         raise Problem(f"{what} could not be read. It may be damaged, or not a TIFF file.") from e
     finally:
         _tiff.removeHandler(log)
-    a = a.reshape(shape)
+    a = np.asarray(a).reshape(shape)  # a mapped file knows its own name, and the judge must not
     if a.ndim > 3 or a.ndim == 3 and a.shape[0] == 1:
         a = a.reshape([n for n in a.shape if n > 1])
     if a.ndim not in (2, 3) or 0 in a.shape:
@@ -203,13 +221,13 @@ def mask(path, source, shape, classes):
     a, _ = _read(path, what)
     if a.shape != shape:
         raise Problem(f"{what} is {size(a.shape)} and the image is {size(shape)}.")
+    if a.dtype.kind not in "uib" and not (a.dtype.kind == "f" and all(np.isfinite(p).all() and (p == np.floor(p)).all() for p in ([a] if a.ndim == 2 else a))):
+        raise Problem(f"{what} does not hold whole class numbers. If it holds probabilities, turn them into classes first.")
+    if a.min() < 0 or len(classes) > 2 and a.max() >= len(classes):
+        raise Problem(f"{what} uses class number {int(a.min() if a.min() < 0 else a.max())}. This kind of object has classes 0 to {len(classes) - 1}.")
     if len(classes) == 2:
         a = (a > 0).astype(np.uint8)
     else:
-        if a.dtype.kind not in "uib" and not (a == np.floor(a)).all():
-            raise Problem(f"{what} does not hold whole class numbers.")
-        if a.min() < 0 or a.max() >= len(classes):
-            raise Problem(f"{what} uses class number {int(a.min() if a.min() < 0 else a.max())}. This kind of object has classes 0 to {len(classes) - 1}.")
         a = a.astype(np.uint8)
     if not a.any():
         raise Problem(f"{what} is empty. Nothing is marked in it.")

@@ -9,7 +9,7 @@
     uv run shared/app/run.py run FOLDER --object lamella --watch keeps judging new images as they land
     uv run shared/app/run.py view RESULTS                        opens the inbox on a run you already have
 """
-import argparse, pathlib, sys, threading, webbrowser
+import argparse, pathlib, sys, threading, time, webbrowser
 from engine import NAME, OBJECTS, Problem
 
 
@@ -33,13 +33,13 @@ def run(args):
     from engine import readers
     from engine.results import Runner, Store
     folder = pathlib.Path(args.folder).expanduser().resolve()
-    readers.scan(folder)  # before anything is written
+    readers.scan(folder, empty=args.watch)  # before anything is written
     store = Store(args.results or folder / "results", create=True)
     if args.mode and args.mode != store.mode():
         store.say([{"kind": "mode", "mode": args.mode}])
 
     def line(c):
-        where = "could not be judged" if c["status"] == "failed" else {"accept": "accept", "review": "needs a person", "reject": "send back"}[c["verdict"][store.mode()]]
+        where = "could not be judged" if c["status"] == "failed" else {"accept": "accept", "review": "needs a person", "reject": "send back"}[store.decision(c, store.said().get(c["id"], {}), store.mode())[0]]
         print(f"[{len(store.judged())}/{len(store.cases)}] {c['id']}: {where}. {c['why']} ({c['seconds']} s)", flush=True)
 
     runner = Runner(store, folder, args.object, args.judge, args.workers, args.watch, line)
@@ -52,8 +52,12 @@ def run(args):
         print(f"{before} of {len(store.cases)} cases were already judged.")
     runner.start()
     try:
-        while runner.alive():
-            runner.thread.join(.5)
+        told = None
+        while runner.alive():  # not thread.join: in Python 3.12 a Ctrl-C during it makes the thread look finished
+            time.sleep(.1)
+            if store.run["status"] == "running" and time.time() - store.moved > 60 and told != store.moved:
+                told = store.moved
+                print(f"No news for a minute. Still on {', '.join(c['id'] for c in list(store.cases.values()) if c['status'] == 'running') or 'the last case'}.", flush=True)
     except KeyboardInterrupt:
         runner.stop()
     n, status = store.count(), store.run["status"]
@@ -77,8 +81,7 @@ def main():
     web.add_argument("--port", type=int, default=argparse.SUPPRESS)
     web.add_argument("--no-browser", action="store_true", default=argparse.SUPPRESS, help="do not open the browser")
     ap = argparse.ArgumentParser(prog=NAME, description=__doc__.split("\n\n")[0], parents=[both, web])
-    ap.set_defaults(judge="placeholder", workers=None, port=8321, no_browser=False, results=None)
-    ap.add_argument("--results", help="where results go (default: a folder called results inside the folder you open)")
+    ap.add_argument("--results", default=argparse.SUPPRESS, help="where results go (default: a folder called results inside the folder you open)")
     sub = ap.add_subparsers(dest="do")
     r = sub.add_parser("run", parents=[both], help="judge a folder without opening a page")
     r.add_argument("folder")
@@ -88,7 +91,8 @@ def main():
     r.add_argument("--watch", action="store_true", help="keep going and judge new images as they land")
     v = sub.add_parser("view", parents=[both, web], help="open the inbox on results you already have")
     v.add_argument("folder", metavar="RESULTS")
-    args = ap.parse_args()
+    # Not set_defaults: the parsers share these options, and one after the command would reset one given before it
+    args = argparse.Namespace(**{"judge": "placeholder", "workers": None, "port": 8321, "no_browser": False, "results": None, **vars(ap.parse_args())})
     try:
         if args.workers is not None and args.workers < 1:
             raise Problem("--workers must be 1 or more.")

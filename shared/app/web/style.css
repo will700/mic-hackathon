@@ -382,6 +382,9 @@ details[open] > summary .icon { transform: rotate(180deg); }
 .reasons { margin: 0; padding-top: var(--s-1); }
 /* Hundreds of rows: the browser only lays out the ones near the screen. Searching the page still finds them all */
 .list > li { content-visibility: auto; contain-intrinsic-size: auto 97px; }
-.row .id, .row p, .sheet p, .top .strong { overflow-wrap: anywhere; }
+.row .id, .row p, .sheet p, .rank small { overflow-wrap: anywhere; }
+.top .strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.top .btn, .top .route { flex: none; }
+.rank button > span { min-width: 0; padding-block: 4px; }
 .zones span { min-width: 0; }
 .zones span:last-child { display: flex; justify-content: flex-end; }  /* a narrow label grows to the left, not off the panel */

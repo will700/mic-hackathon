@@ -15,6 +15,7 @@ from .judging import MODES, swap_in
 
 NEXT = ("image again", "segment again")
 SAYS = ("mask", "others", "else", "unsure")
+OURS = ("run.json", "answers.jsonl", "scores.csv", "decisions.csv")
 
 
 def now():
@@ -24,7 +25,10 @@ def now():
 class Lock:
     """One run per results folder. The system lets go of it when the process ends, however it ends."""
     def __init__(self, path):
-        self.f = open(path, "a")
+        try:
+            self.f = open(path, "a")
+        except OSError as e:
+            raise Problem(f"Results cannot be saved in {path.parent}: {e.strerror or e}.")
         try:
             import fcntl
             fcntl.flock(self.f, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -55,8 +59,11 @@ class Store:
         self.moved, self.wrote = time.time(), 0
         try:
             if create:
+                theirs = [n for n in OURS if (self.path / n).exists()]
+                if theirs and not (self.path / "cases").is_dir():
+                    raise Problem(f"{self.path} already holds a {theirs[0]} that this tool did not make. Choose another place for the results.")
                 (self.path / "cases").mkdir(parents=True, exist_ok=True)
-                for f in [*self.path.glob("*.tmp"), *(self.path / "cases").glob("*.tmp")]:
+                for f in [*(f for n in OURS for f in self.path.glob(f"{n}.*.tmp")), *(self.path / "cases").glob("*.tmp")]:
                     f.unlink(missing_ok=True)
             elif not (self.path / "run.json").is_file():
                 raise Problem(f"There are no results in {self.path}. Choose the folder that holds run.json.")
@@ -89,8 +96,9 @@ class Store:
                 for f in sorted((self.path / "cases").glob("*.json")):
                     try:
                         entry = json.loads(f.read_text(encoding="utf-8"))
-                        if f.stem == entry["file"] == judging.file_name(entry["id"]):
-                            self.put(entry)
+                        new, old = self.run.get("judge", {}).get("version"), self.cases.get(entry["id"], {}).get("files")
+                        if f.stem == entry["file"] == judging.file_name(entry["id"]) and entry["judge"] == (new or entry["judge"]) and entry["files"] == (old or entry["files"]):
+                            self.put(entry)  # not if it is left from before the judge or the files changed
                     except (ValueError, KeyError, TypeError):
                         pass  # it counts as not judged
             self.listen()
@@ -112,7 +120,7 @@ class Store:
             return
         data = f.read_bytes()
         self.heard, self.lines = len(data), []
-        for raw in data.decode("utf-8", "replace").splitlines():
+        for raw in data.decode("utf-8", "replace").split("\n"):
             try:
                 line = json.loads(raw)
                 line["kind"]
@@ -128,26 +136,50 @@ class Store:
 
     def said(self):
         """For each case: what the person said that still holds. An answer is about one place of one judge, so it holds while the files
-        and the judge are the same. A decision is about the files, so it also holds when the judge changes."""
+        and the judge are the same. A decision is about the files, so it also holds when the judge changes. When the files changed
+        after a decision, it becomes "earlier" and the case goes back to the person, unless the change is what they asked for."""
         out = {}
         for line in self.lines:
             c = self.cases.get(line.get("case"))
-            if not c or line["kind"] == "mode" or not c.get("files") or line.get("files") != c["files"]:
+            if not c or line["kind"] == "mode" or not c.get("files"):
                 continue
-            s = out.setdefault(c["id"], {"flags": {}})
+            s, same = out.setdefault(c["id"], {"flags": {}}), line.get("files") == c["files"]
+            m = self.which(c, line)
             if line["kind"] == "decision":
-                for k in ("outcome", "mask", "next"):
-                    s.pop(k, None)
+                s.pop("earlier", None)
+                holds = same and (line.get("outcome") != "accept" or m is not None)
+                if holds:
+                    for k in ("outcome", "mask", "next"):
+                        s.pop(k, None)
                 if line.get("outcome"):
-                    s.update(outcome=line["outcome"], next=line.get("next_step") or "")
-                    if line.get("mask"):
-                        s["mask"] = line["mask"] - 1
-            elif line.get("judge") == c.get("judge"):
-                key = f"{line['mask'] - 1}:{line['place'] - 1}"
+                    what = {"outcome": line["outcome"], "next": line.get("next_step") or "", **({"mask": m if holds else line["mask"] - 1} if line.get("mask") else {})}
+                    if holds:
+                        s.update(what)
+                    elif not self.as_asked(line, c):
+                        s["earlier"] = what
+            elif same and m is not None and line.get("judge") == c.get("judge"):
+                key = f"{m}:{line['place'] - 1}"
                 s["flags"].pop(key, None)
                 if line.get("says"):
                     s["flags"][key] = line["says"]
+        for s in out.values():
+            if s.get("outcome"):
+                s.pop("earlier", None)
         return out
+
+    @staticmethod
+    def which(c, line):
+        """The mask a line is about. By the name of its source, as the numbers shift when a mask cannot be read for once."""
+        if not line.get("mask") or "masks" not in c:
+            return line["mask"] - 1 if line.get("mask") else None
+        return next((i for i, m in enumerate(c["masks"]) if m["source"] == line.get("source")), None)
+
+    @staticmethod
+    def as_asked(line, c):
+        """The person asked for a new image, or new masks, and here they are. So the tool may judge the case as a new one."""
+        old, new = (line.get("files") or "").split("-"), c["files"].split("-")
+        part = NEXT.index(line["next_step"]) if line.get("next_step") in NEXT else None
+        return part is not None and len(old) == len(new) == 2 and old[part] != new[part]
 
     @staticmethod
     def doubted(c, said):
@@ -168,6 +200,8 @@ class Store:
                 c = self.cases.get(line.get("case"))
                 if not c or c["status"] not in ("done", "failed") or line.get("files") != c["files"] or line.get("judge") != c["judge"]:
                     raise Problem("This case has changed since you opened it. Look at it again before you decide.")
+                if kind == "decision" and "saw" in line and line["saw"] != self.said().get(c["id"], {}).get("outcome"):
+                    raise Problem("This case was decided in another window a moment ago. Look at it again.")
                 new = {"time": now(), "kind": kind, "case": c["id"]}
                 m = line.get("mask")
                 if m is not None and not (type(m) is int and 1 <= m <= len(c["masks"])):
@@ -211,10 +245,10 @@ class Store:
         return [c for c in self.cases.values() if c["status"] in ("done", "failed")]
 
     def decision(self, c, said, mode):
-        tool = c["verdict"][mode]
+        tool = c.get("verdict", {}).get(mode, "")  # none yet: it is waiting to be judged again
         if said.get("outcome"):
             return said["outcome"], "person", "" if said.get("mask") is None else said["mask"] + 1, said.get("next", ""), tool
-        if tool == "accept" and self.doubted(c, said):
+        if "earlier" in said or tool == "accept" and self.doubted(c, said):
             return "review", "", "", "", tool
         return tool, "" if tool == "review" else "tool", c["order"][0] + 1 if tool == "accept" else "", "", tool
 
@@ -229,7 +263,8 @@ class Store:
         said, mode, pc = self.said(), self.mode(), lambda x: "" if x is None else round(100 * x, 1)
         if name == "decisions":
             rows = [["case", "outcome", "decided_by", "mask", "next_step", "tool_said", "mode", "placeholder_scores"]]
-            rows += [[c["id"], *self.decision(c, said.get(c["id"], {}), mode), mode, c["placeholder_scores"]] for c in self.judged()]
+            listed = [c for c in self.cases.values() if c["status"] in ("done", "failed") or said.get(c["id"], {}).get("outcome")]
+            rows += [[c["id"], *self.decision(c, said.get(c["id"], {}), mode), mode, c.get("placeholder_scores", self.run.get("placeholder_scores", True))] for c in listed]
         elif name == "scores":
             # One column for each reason the judge gave, whatever they are called, after the columns that are always there
             keys = list(dict.fromkeys(r["key"] for c in self.judged() for m in c["masks"] for r in m["reasons"]))
@@ -253,12 +288,13 @@ class Store:
 
     def tables(self, scores=True):
         with self.lock:
+            self.listen()  # the person may be deciding in another process, on the page
             for name in ("decisions", "scores")[:2 if scores else 1]:
                 try:
                     swap_in(self.path / f"{name}.csv", self.table(name).encode())
                     self.warning = None
-                except PermissionError:  # a spreadsheet has it open. It is made from the other files, so nothing is lost
-                    self.warning = f"{name}.csv is open in another program, so it could not be updated. Close it there."
+                except PermissionError:  # on Windows a spreadsheet has it open. It is made from the other files, so nothing is lost
+                    self.warning = f"{name}.csv could not be updated. " + ("It is open in another program. Close it there." if os.name == "nt" else f"This account may not write in {self.path}.")
 
     def write(self, force=True):
         """run.json and the two tables. They hold every case, so during a run they are written once a second at most."""
@@ -282,8 +318,11 @@ class Runner:
         before = store.run.get("folder")
         if before and before != str(self.folder) and pathlib.Path(before).is_dir():
             raise Problem(f"{store.path} holds the results of another folder, {before}. Choose another place for these.")
+        was = store.run.get("object", object)
+        if was != object and any(s.get("outcome") for s in store.said().values()):
+            raise Problem(f"{store.path} holds your decisions about {OBJECTS[was]['name'].lower()}. Choose that kind, or another place for these results.")
         self.judge = judging.load_judge(spec)[1]
-        found = readers.scan(self.folder)  # says at once if the folder is no good
+        found = readers.scan(self.folder, empty=watch)  # says at once if the folder is no good
         self.held, self.stopping, self.tried, self.alone, self.settling = Lock(store.path / ".lock"), threading.Event(), set(), set(), {}
         self.pool, self.began, self.finished, self.first = None, time.time(), 0, True
         store.run.update(format=FORMAT, tool=NAME, folder=str(self.folder), object=object, judge={k: self.judge[k] for k in ("name", "version")},
@@ -308,19 +347,23 @@ class Runner:
     def plan(self, found):
         """The cases still to judge. A case is done when the same files were judged by the same judge. One that failed gets another
         chance in a new run, as the disk or the judge may have recovered."""
-        self.store.run["notes"] = found["notes"]
-        todo = []
+        here, todo = {case["id"] for case in found["cases"]}, []
+        gone = [id for id in self.store.cases if id not in here]
+        if self.first:
+            for id in [id for id in gone if self.store.cases[id]["status"] not in ("done", "failed")]:
+                gone.remove(id); del self.store.cases[id], self.store.revs[id]
+        self.store.run["notes"] = found["notes"] + ([f"{len(gone)} image{'s are' if len(gone) > 1 else ' is'} no longer in the folder. The results are kept."] if gone else [])
         for case in found["cases"]:
             case["files"] = readers.fingerprint(case, self.object)
             old = self.store.cases.get(case["id"], {})
             same = old.get("files") == case["files"] and old.get("judge") == self.judge["version"]
-            if same and (old["status"] == "done" or old["status"] == "failed" and (case["id"], case["files"]) in self.tried):
+            if same and (old["status"] == "done" and "problem" not in old or old["status"] in ("done", "failed") and (case["id"], case["files"]) in self.tried):
                 continue
             if self.watch and not self.first and not self.arrived(case, found["sources"]):
                 continue
             self.tried.add((case["id"], case["files"]))
-            if not (same and old["status"] == "failed"):  # a failed one stays on the list while it is tried again
-                self.store.put({"id": case["id"], "status": "waiting", "object": self.object})
+            if not (same and old["status"] in ("done", "failed")):  # one that had a problem stays on the list while it is tried again
+                self.store.put({"id": case["id"], "status": "waiting", "object": self.object, "files": case["files"]})
             todo.append(case)
         self.first = False
         return todo
@@ -350,7 +393,7 @@ class Runner:
                         self.status("watching")
                     self.stopping.wait(2)
                 if self.watch and not self.todo:
-                    self.todo.extend(c for c in self.plan(readers.scan(self.folder)) if c["id"] not in {b["id"] for b in busy.values()})
+                    self.todo.extend(c for c in self.plan(readers.scan(self.folder, empty=True)) if c["id"] not in {b["id"] for b in busy.values()})
                     if self.todo and self.store.run["status"] != "running":
                         self.began, self.finished = time.time(), 0
                         self.status("running")

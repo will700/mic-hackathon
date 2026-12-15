@@ -91,19 +91,26 @@ def test_readers_and_failures():
     (f / "images/._c0.tif").write_bytes(b"a file macOS leaves behind")
     save(f / "images/other.tiff", im); save(f / "masks/model_1/other.tif", m)                         # .tiff and .tif
     save(f / "masks/model_1/nobody.tif", m)
+    save(f / "images/inf.tif", im); save(f / "masks/model_1/inf.tif", np.where(m, np.inf, 0).astype(np.float32))
+    save(f / "images/complex.tif", im); tifffile.imwrite(f / "masks/model_1/complex.tif", m.astype(np.complex64))
+    save(f / "images/minus.tif", im); save(f / "masks/model_1/minus.tif", m.astype(np.int8) - 1)
+    save(f / "images/twin.tif", im); save(f / "images/TWIN2.tif", im); (f / "images/photo.png").write_bytes(b"x")
+    save(f / "images/float.tif", im); save(f / "masks/model_1/float.tif", m.astype(np.float32))        # whole numbers written as 1.0 are fine
     s = go(f)
     c = s.cases
-    assert s.run["status"] == "finished" and len(c) == 12, (s.run, list(c))
+    assert "photo.png" in s.run["notes"][1], s.run["notes"]
+    assert judging.file_name("CELL").lower() != judging.file_name("cell"), "two images would share a picture on a Mac"
+    assert s.run["status"] == "finished" and len(c) == 18, (s.run, list(c))
     assert "nobody" in s.run["notes"][0]
-    words = {"no mask": "no mask", "shape": "160 x 119", "empty": "empty", "class": "class number 18", "blank": "blank", "colour": "colour", "corrupt": "could not be read", "cut": "could not be read"}
+    words = {"no mask": "no mask", "shape": "160 x 119", "empty": "empty", "class": "class number 18", "blank": "blank", "colour": "colour", "corrupt": "could not be read", "cut": "could not be read", "inf": "whole class", "complex": "whole class", "minus": "class number -1"}
     for id, word in words.items():
         assert c[id]["status"] == "failed" and word in c[id]["why"], (id, c[id]["why"])
     assert c["c0"]["status"] == c["other"]["status"] == "done" and len(c["c0"]["masks"]) == 3
     assert c["mixed"]["status"] == "done" and len(c["mixed"]["masks"]) == 2 and "model_3" in c["mixed"]["why"]
-    for id in [*words, "mixed", "one & only (2)", "other"]:  # a failure, a broken part or a single mask is never settled by the tool
+    for id in [*words, "mixed", "one & only (2)", "other", "float"]:  # a failure, a broken part or a single mask is never settled by the tool
         assert set(c[id]["verdict"].values()) == {"review"}, id
     table = {r["case"]: r for r in csv.DictReader(open(f / "results/decisions.csv"))}
-    assert len(table) == 12 and all(table[id]["outcome"] == "review" and table[id]["placeholder_scores"] == "True" for id in words)
+    assert len(table) == 18 and all(table[id]["outcome"] == "review" and table[id]["placeholder_scores"] == "True" for id in words)
     assert all(x["placeholder_scores"] for x in c.values())
     # a mask file is read back as it was drawn (size 160 x 120 is shown at full size)
     e = c["c0"]
@@ -128,6 +135,8 @@ def test_binary_masks_and_volumes():
     assert p["says"] == 0 and p["others"] == 1 and p["by"] == [0, 1, 1] and 14 <= p["z"] <= 21, p
     assert all(m["quality"] is None for m in c["masks"]) and set(c["verdict"].values()) == {"review"}
     assert len(json.dumps(c)) < 60_000
+    save(f / "masks/m0/v.tif", np.where(ball, .97, .02).astype(np.float32))  # probabilities are not a mask: above 0 is nearly everywhere
+    c = go(f, object="vesicle").cases["v"]; assert "probabilities" in c["why"] and len(c["masks"]) == 2 and set(c["verdict"].values()) == {"review"}, c["why"]
 
 
 def test_lamella_set_leaks_nothing():
@@ -158,7 +167,10 @@ def test_judges():
     assert [r["name"] for r in ok.cases["c0"]["masks"][0]["reasons"]] == ["Fits the image"]
     assert go(f, TMP / "r-mark", spec=judge_file("mark", "def judge(*a): return good(*a)\n")).cases["c0"]["placeholder_scores"], "not marked as real, so a placeholder"
     for name, body, word in (("raises", "def judge(*a): raise ValueError('no <b>luck</b>')\n", "failed"), ("exits", "def judge(*a): sys.exit(3)\n", "failed"),
-                             ("wrong", "def judge(*a): r = good(*a); r['masks'][0]['rank_score'] = 7; return r\n", "cannot use"), ("none", "def judge(*a): return None\n", "cannot use")):
+                             ("wrong", "def judge(*a): r = good(*a); r['masks'][0]['rank_score'] = 7; return r\n", "cannot use"), ("none", "def judge(*a): return None\n", "cannot use"),
+                             ("eats", "def judge(image, masks, *a): r = good(image, masks, *a); masks.pop(); return r\n", "")):
+        if name == "eats":  # the judge got its own list, so nothing is lost
+            assert all(c["status"] == "done" and len(c["masks"]) == 3 for c in go(f, TMP / "r-eats", spec=judge_file(name, body)).cases.values()); continue
         s = go(f, TMP / f"r-{name}", spec=judge_file(name, body))
         assert s.run["status"] == "finished"
         for c in s.cases.values():
@@ -187,6 +199,13 @@ def test_any_reasons():
     assert judging.reasons is keep
 
 
+def test_options():
+    """An option counts before the command and after it."""
+    f, run = folder("options", 1), lambda *a: subprocess.run([sys.executable, str(HERE / "run.py"), *a], capture_output=True, text=True, timeout=60)
+    for args in (("--judge", "no.py:x", "run", str(f), "--object", "lamella"), ("run", str(f), "--object", "lamella", "--judge", "no.py:x")):
+        out = run(*args); assert out.returncode == 1 and "no judge at no.py:x" in out.stderr, (args, out)
+
+
 def test_resume():
     f = folder("resume", 14)
     whole = go(f, TMP / "whole")
@@ -210,8 +229,15 @@ def test_resume():
     # nothing changed: nothing is judged. One mask changed: one case is judged. Another judge: all of them
     seen = []
     go(f, TMP / "whole", on_case=lambda c: seen.append(c["id"])); assert seen == []
-    save(f / "masks/model_1/c3.tif", picture(3)[1]); go(f, TMP / "whole", on_case=lambda c: seen.append(c["id"])); assert seen == ["c3"]
+    save(f / "masks/model_2/c3.tif", picture(3)[1]); go(f, TMP / "whole", on_case=lambda c: seen.append(c["id"])); assert seen == ["c3"]
     go(f, TMP / "whole", on_case=lambda c: seen.append(c["id"]), spec=judge_file("new", "def judge(*a): return good(*a)\n")); assert len(seen) == 15
+    # results of the judge before are not shown as results of this one
+    s = Store(TMP / "killed"); s.run["judge"] = {"name": "new", "version": "new"}; s.run["placeholder_scores"] = False
+    for c in list(s.cases.values())[1:]:
+        s.put({"id": c["id"], "status": "waiting", "object": "lamella", "files": c["files"]})
+    s.write(); assert len(Store(TMP / "killed").judged()) == 1
+    (TMP / "mine").mkdir(); (TMP / "mine/scores.csv").write_text("my own"); (TMP / "mine/thesis.tmp").write_text("my own")
+    fails(lambda: Store(TMP / "mine", create=True), "did not make"); assert len(list((TMP / "mine").iterdir())) == 2
     (TMP / "killed/run.json").write_text('{"cases": [')  # a damaged list is made again from the cases
     assert len(Store(TMP / "killed").judged()) == 14
     fails(lambda: Runner(Store(TMP / "whole", create=True), folder("another", 1), "lamella"), "another folder")
@@ -247,10 +273,24 @@ def test_person_wins():
                 {**base, "kind": "decision", "files": "old", "outcome": "reject", "next_step": "image again"}):
         fails(lambda: s.say([bad]))
     assert (f / "results/answers.jsonl").stat().st_size == size
-    # new files: the old decision was about other masks, so the case asks again. A new judge keeps it
-    s = Store(f / "results"); s.say([{"kind": "decision", **{k: base[k] for k in base}, "outcome": "reject", "next_step": "segment again"}])
-    s = go(f, spec=judge_file("later", "def judge(*a): return good(*a)\n")); assert s.said()["c0"]["outcome"] == "reject"
-    save(f / "masks/model_1/c0.tif", picture(9)[1]); s = go(f, spec=judge_file("later", "def judge(*a): return good(*a)\n")); assert "c0" not in s.said()
+    fails(lambda: s.say([{**base, "kind": "decision", "outcome": "accept", "mask": 1, "saw": "reject"}]), "another window")
+    # another judge, or the same files with another date: the decision stays, also in the table while the case waits to be judged again
+    later = judge_file("later", "def judge(*a): return good(*a)\n")
+    decide = lambda **d: s.say([{"kind": "decision", "case": "c0", "files": s.cases["c0"]["files"], "judge": s.cases["c0"]["judge"], **d}])
+    s = Store(f / "results"); decide(outcome="reject", next_step="segment again")
+    (f / "images/c0.tif").touch(); s = go(f, spec=later); assert s.said()["c0"]["outcome"] == "reject"
+    s.put({"id": "c0", "status": "waiting", "object": "lamella", "files": s.cases["c0"]["files"]}); s.tables(); assert row()["outcome"] == "reject", "a decision left the table during a run"
+    # what they asked for is here: the tool judges it as a new case
+    s = go(f, spec=later); save(f / "masks/model_1/c0.tif", np.roll(picture()[1], 5, 1)); s = go(f, spec=later)
+    assert s.said()["c0"] == {"flags": {}} and row()["outcome"] == s.cases["c0"]["verdict"]["balanced"] == "accept"
+    # something else changed after they decided: it goes back to them, and never to an Accept by the tool
+    decide(outcome="reject", next_step="segment again"); save(f / "images/c0.tif", picture(8)[0]); s = go(f, spec=later)
+    assert s.said()["c0"]["earlier"]["outcome"] == "reject" and (row()["outcome"], row()["tool_said"], row()["decided_by"]) == ("review", "accept", "")
+    decide(outcome="accept", mask=2); assert row()["outcome"] == "accept" and "earlier" not in s.said()["c0"]
+    # the numbers of the masks shift when one cannot be read. The decision is about a mask, not a number
+    c = s.cases["c0"]; c["masks"], c["order"] = c["masks"][1:], [0, 1]; s.tables(); assert row()["mask"] == "1"
+    fails(lambda: Runner(Store(f / "results"), f, "vesicle"), "your decisions")
+    (f / "images/c3.tif").unlink(); assert "no longer" in go(f, spec=later).run["notes"][-1]
 
 
 def test_watch():
@@ -265,7 +305,16 @@ def test_watch():
         save(f / f"masks/model_{k}/late.tif", m)
     save(f / "images/late.tif", im)
     assert until(lambda: s.cases.get("late", {}).get("status") == "done"), s.cases.keys()
+    # the person decides on the page, in another process, while this one goes on
+    page = Store(f / "results"); c = page.cases["c0"]
+    page.say([{"kind": "decision", "case": "c0", "files": c["files"], "judge": c["judge"], "outcome": "reject", "next_step": "image again"}, {"kind": "mode", "mode": "lenient"}])
+    s.write(); r0 = next(r for r in csv.DictReader(open(f / "results/decisions.csv")) if r["case"] == "c0")
+    assert (r0["outcome"], r0["decided_by"], r0["mode"]) == ("reject", "person", "lenient"), "the run wiped out a decision"
     r.stop(); assert s.run["status"] == "paused"
+    (TMP / "hot/images").mkdir(parents=True); (TMP / "hot/masks").mkdir()  # a lab starts the tool before its first image
+    p = subprocess.Popen([sys.executable, str(HERE / "run.py"), "run", str(TMP / "hot"), "--object", "lamella", "--watch"], stdout=subprocess.PIPE, text=True)
+    assert until(lambda: (TMP / "hot/results/run.json").exists() and json.loads((TMP / "hot/results/run.json").read_text())["status"] == "watching")
+    p.send_signal(signal.SIGINT); out = p.communicate(timeout=20)[0]; assert p.returncode == 130 and "Stopped." in out, (p.returncode, out)
 
 
 def test_server():

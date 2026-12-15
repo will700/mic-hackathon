@@ -8,7 +8,7 @@ uv run shared/app/run.py                                        opens the inbox 
 uv run shared/app/run.py run FOLDER --object lamella            the same without a page
 uv run shared/app/run.py run FOLDER --object lamella --watch    keeps judging new images as they land
 uv run shared/app/run.py view RESULTS                           opens the inbox on a run you already have
-uv run shared/app/test_app.py                                   the checks, about 30 seconds, no dataset needed
+uv run shared/app/test_app.py                                   the checks, about 30 seconds, longer on a busy computer, no dataset needed
 ```
 
 **Try it on our data:** start the first command with `--results data/_work/app/lamella`, then paste the full path of `data/fibsem` (132 images, about 30
@@ -31,16 +31,20 @@ uv run shared/app/run.py run FOLDER --object lamella --judge path/to/file.py:fun
 - `spacing` is the pixel size in nm for each axis, or None. Only the lamella set has it.
 - It may need more packages: `uv run --with torch shared/app/run.py ...`.
 - A changed judge judges every case again. The app looks at all `.py` files beside it, but not at a model's weights.
-- **Reasons are a list** of any length, with any names, on the page and in `scores.csv` (one column for each, at the end). `reasons()` in `engine/judging.py` is the
-  only place that knows today's three names.
+- **Reasons:** today the check accepts only `image_fit`, `physics` and `disagreement`, and each may be None. Everything after the check, on the page and in `scores.csv` (one
+  column for each, at the end), takes a list of any length with any names. If the team changes the groups, change the checker and `reasons()` in `engine/judging.py`.
+- There is no time limit. If a judge hangs, the page and the terminal say after a minute which case it is on. Stop the run, and it continues from there next time.
 
 ## What it promises
 
 - **A failure is never an Accept.** An unreadable file, a wrong shape, an empty mask or a crash goes to a person. If one of several masks is bad, the rest are still judged, but
   a person decides.
 - **Stopping loses nothing.** A case counts once its own file is written. A run continues where it stopped, and tries failed cases again.
-- **The person wins.** Their lines in `answers.jsonl` are only added to. A decision holds while the image and masks are the same. An answer about a place also needs the same judge,
-  as another judge marks other places.
+- **The person wins.** Their lines in `answers.jsonl` are only added to. A decision holds while the content of the image and masks is the same (for files over 64 MB: size and
+  date). An answer about a place also needs the same judge, as another judge marks other places.
+- **A changed file never undoes a decision in silence.** The case goes back to the person and says why. The exception is a change they asked for: after "Retake the image" a new
+  image is judged as a new case, and so are new masks after "Redo the masks".
+- **The tool never touches a file it did not make.** It refuses a results folder that holds someone else's `scores.csv`.
 - **The judge never sees** the names of the mask sources. The human-corrected lamella mask, the true masks and the 37 holdout images are never opened.
 - **Only this computer** can reach the page, and other websites in the same browser are refused.
 
@@ -64,3 +68,5 @@ takes about 42 s and 2.5 GB. Big volumes run one at a time. The page gets small 
 One-command install, a sample that comes with it, the web call and webhook for labs, and the docs section. Also: pinch zoom on a phone, and masks in anything but TIFF.
 
 **Not tested:** Windows and Linux, network drives, and a judge that uses the graphics card.
+
+**Good to know:** in the CSV files, a name that starts with `=`, `+`, `-` or `@` gets a `'` in front, or a spreadsheet would run it as a formula.
