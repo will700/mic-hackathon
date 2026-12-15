@@ -4,8 +4,9 @@ _2026-12-15 evening, Yoel with Claude, building on Will's draft (`workspaces/wil
 waiting for Will's OK. Nothing has been run.** Written so that one Claude can run it alone overnight. (W2) and similar are item numbers in Will's draft, which describes those
 techniques in more detail._
 
-By 09:00 we want proof of which techniques work on masks and images they have never seen, not just a table of which ones
-win on our own candidates.
+By 09:00 we want everything we need to set up the **judgement layer**: the box in the design where the pillars turn an image
+and its masks into a score, a reason and a verdict. It is the part that matters most, so every experiment must help settle
+one of the questions in "What the judgement layer has to decide".
 
 ## For the Claude running this
 
@@ -26,7 +27,9 @@ microscopist can follow.
 1. Build one scorer first. Check that random scores give chance, true quality gives a perfect score, and it reproduces
    known results (agreement among the three lamella models, AUROC 0.93; vesicle median overlap, Spearman 0.89). Have a
    subagent look for leaks. Then freeze it. Never change it to make a result look better.
-2. Score what we already have. That is the baseline.
+2. Build the **simplest complete judgement layer** from techniques we already have: image and masks in; score, reason, error
+   map and verdict out. Score it. That is the baseline, and it must exist before any new technique is built. From then on,
+   judge every change by what it does to the whole layer, not only to one pillar.
 3. Change one thing, score it, and **keep it only if** it improves on unseen data by more than the noise, or does as well
    with fewer rules or in less time. Otherwise undo it. Regularly try *removing* rules.
 4. Put the effort where the table of pillar, dataset and one or several masks is weakest. Follow up on what works: other
@@ -48,13 +51,19 @@ microscopist can follow.
 **Lines not to cross:** no lamella holdout, no Zenodo 21804785, no paid APIs, no Slack or email, no `sudo`, no force push,
 and do not stop processes you did not start. Score the labelled 3D volumes once, at the end, with the final shortlist.
 
+**Save every raw value, not only the averages.** Keep one table with a row per mask: dataset, case, where the mask came
+from, its true quality, which mistakes it has, and the value and run time of every technique. Anyone can then answer a new
+question in the morning in minutes, without rerunning anything. Put it in `data/_work/overnight/`, with a summary small
+enough for git.
+
 **Keep a trail** in `workspaces/will/overnight/`: `results.tsv`, one row per experiment including failures (what, why,
 score, time taken, kept or not), and `STATE.md`, with what is done, running and next, good enough for a new session to take
 over. Push at least every 30 minutes.
 
-**By 08:30,** put a one-page report at the top of this file and push it: what failed first, then the best rules per dataset
-with one mask and with several, baseline against final on the held-back data, what carries over and what does not, and
-the decisions we need to make, each with a suggestion.
+**By 08:30,** put a one-page report at the top of this file and push it: what failed first, then the recommended
+judgement layer (what is in each pillar, how they combine, when it accepts, reviews or rejects), then an answer to each of
+the 11 questions with its numbers: baseline against final on the held-back data, what carries over and what does not.
+End with the decisions we need to make, each with a suggestion.
 
 ## Why the plan grew
 
@@ -63,21 +72,25 @@ labelled vesicle masks only remove parts or only add parts, exactly. Their mista
 mistakes do not (`2026-12-15-3d-agreement-as-stand-in.md`). So agreement's 0.89 to 0.99 on 3D may not carry over to real
 users, and we have no 3D test that would tell us. Track 1 builds one.
 
-## What we need on the table at 09:00
+## What the judgement layer has to decide
 
-| # | We need | It decides | Track |
+By 09:00 each row has an answer with numbers, or a clear "we could not settle this, because".
+
+| # | Question | Evidence we need | Track |
 |---|---|---|---|
-| 1 | Masks with **real model mistakes** and known answers, in 2D and 3D | Whether any other result can be trusted | 1 |
-| 2 | Every technique scored on every dataset, with one mask and with several | What can go in each pillar | 2 |
-| 3 | Which **kinds of mistake** each technique catches | Which techniques belong together | 3 |
-| 4 | What happens on **unseen** models, image sequences, datasets and image quality | What generalises | 4 |
-| 5 | The best way to turn three pillars into one score | The scoring formula | 5 |
-| 6 | Predicted against true quality, and when to say "not sure" | Accept, review and reject lines | 5 |
-| 7 | How much a mask improves when a person fixes what we flag | Whether the review queue is worth having | 6 |
-| 8 | Physical facts with numbers and sources | The physics rules | 7 |
-| 9 | Pictures of hits, misses and false alarms, and one page per technique | Our own judgement, the UI and the video | 8 |
+| 1 | Which techniques go in each pillar? | Every technique on every dataset, on masks with **real model mistakes** | 1, 2 |
+| 2 | Do the pillars cover different mistakes? | Which kinds of mistake each technique catches, and which nothing catches | 3 |
+| 3 | Which pillar do we trust, and when? | Results split by situation: one, two or many masks; clean or poor image; shared or scattered mistakes | 4, 5 |
+| 4 | What if the pillars disagree? | Every case where they do: which one was right, how often, and what gives it away | 5 |
+| 5 | How do three pillars become one score? | Complete layers compared side by side on data they were not tuned on | 5 |
+| 6 | What does the score mean? | Predicted against true quality, and how sure it is | 5 |
+| 7 | When do we accept, review or reject? | Wrong accepts against the share of cases sent to a person, at every cut-off | 5 |
+| 8 | Where should the expert look first? | How much the mask improves for each flag checked, under different orderings | 6 |
+| 9 | Is the reason we give the true one? | When we say "membrane too thick", is it? Checked against the real mistake | 3, 6 |
+| 10 | What does a new dataset need? | The layer run on a dataset it knows nothing about, with and without physical ranges for the object | 4, 7 |
+| 11 | Do we believe it ourselves? | Pictures of hits, misses and false alarms, one page per technique | 8 |
 
-**If the night runs short: 1, 2, 4 and 9.** A smaller set of techniques tested on real mistakes beats a large one tested
+**If the night runs short: 1, 3, 5 and 7,** plus pictures of the failures. A smaller set of techniques tested on real mistakes beats a large one tested
 only on damaged copies.
 
 ## Scoring rules
@@ -194,20 +207,35 @@ the simpler. A kind that nothing catches is a gap to name in the write-up.
 
 A technique that wins on one dataset and fails here is marked as belonging to that dataset only.
 
-### Track 5. From pillars to one score (CPU, after tracks 2 and 4)
+### Track 5. The judgement layer itself (CPU, from the start, all night)
 
-- **How to put techniques on one scale:** rank within the case, distance from a known physical range, or distance from
-  what is normal across unlabelled images. Only the last two work with one mask.
-- **How to combine pillars:** plain average, weakest pillar decides, or a small trained formula. Choose by the
-  leave-one-dataset-out result, not by the best score at home.
+Build complete layers and compare them on the same cases. Start with the first two, and add the rest as techniques arrive.
+
+| Layer | How it decides |
+|---|---|
+| A. Best single technique | The bar to beat |
+| B. Plain average | Every pillar counts the same |
+| C. Weakest pillar decides | One bad pillar is enough to send the case to review |
+| D. Trust switch | Picks which pillar leads from the number of masks, whether they share mistakes, and image quality |
+| E. Designed chains | One technique feeds another, for a reason |
+| F. Small trained formula | Only if it wins on every fold |
+
+- **Compare them in every situation in question 3,** with the settings made without the dataset being scored. Choose the
+  layer that holds up best in its worst situation, not the one with the highest average.
+- **One scale:** try rank within the case, distance from a known physical range, and distance from what is normal across
+  unlabelled images. Only the last two work with one mask.
+- **When pillars disagree,** list the cases and find out who was right. Test whether disagreement between pillars is itself
+  a good reason to choose Review.
+- **Verdict:** a wrong Accept is the costly mistake, because nobody looks at it again. Draw wrong accepts against the share
+  sent to review, and suggest cut-offs for a strict, a middle and a relaxed setting. Use WL006, WL007 and WL016 as real
+  examples of bad placenta masks.
 - **Chaining (Will's idea, not agreed):** let one technique feed another where there is a reason, such as agreement between
   masks showing image fit what each class looks like. Design a few chains and test them against their best single member.
   Do not search free-form mixes: they overfit on our few labelled cases. Each pillar still reports its own score.
   The proposal with its evidence and chains to test: `2026-12-15-pillars-and-chains.md`.
 - **Drop one pillar at a time,** with one mask and with several. Fred has the smallest set for finding the corrected mask
   (`workspaces/fred/smallest-set/`). Spotting bad masks continues in `workspaces/yoel/pillar-combos/`.
-- **Is the number honest?** When we say 0.9, is it 0.9? Check on images left out, and find the point below which the tool
-  should say "not sure, review". Use WL006, WL007 and WL016 as real examples of bad placenta masks.
+- **Is the number honest?** When we say 0.9, is it 0.9? Check on cases left out, and show how sure the layer is.
 
 ### Track 6. Error maps and the review queue (CPU)
 
@@ -221,8 +249,7 @@ For lamella, vesicles and placenta: each fact, its normal range, where the numbe
 data obeys it. A physics rule is four things: a property to measure, its normal range for that kind of object, how far
 outside is serious, and where in the image it broke. Rules belong to the object (lamella, vesicle, villous tree), not to
 2D or 3D. Check every rule against the true masks first. "One connected piece" sounded right and the true WL011
-mask has 525 pieces. Nobody has to approve it before the
-run.
+mask has 525 pieces. Nobody has to approve it before the run.
 
 ### Track 8. Gallery and one page per technique (CPU, last)
 
@@ -235,8 +262,8 @@ One neural quality judge trained on the track 1 masks. Not to ship. It shows how
 
 ## Order
 
-Tracks 1, 2 and 7 start together: the GPU makes masks while the CPU scores techniques. 3 and 6 follow 2. 4 starts when
-track 1 has its first masks. 5 and 8 come last. Have a first result for every track by about 05:00, then improve.
+Tracks 1, 2 and 7 start together: the GPU makes masks while the CPU scores techniques. 5 starts as
+soon as the scorer is frozen and runs all night. 3 and 6 follow 2. 4 starts when track 1 has its first masks. 8 comes last. Have a first result for every track by about 05:00, then improve.
 
 ## What tonight cannot settle
 
