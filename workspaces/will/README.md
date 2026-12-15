@@ -12,3 +12,9 @@ from `shared/explorer/prep/task.py`. Moved 15 Dec.
 The picture explainer of the three samples is the explorer's "Samples" tab: `shared/explorer/web/views/samples.js`,
 data from `shared/explorer/prep/samples.py`. A standalone snapshot (older colours) stays at
 https://claude.ai/artifact/KEsdA3ceLK7UKwxoEavyZ7 (private). Moved 15 Dec.
+
+## `fft-texture/`: does each candidate's labelling fit the image?
+
+`uv run lamella_fft.py` (about 1 min; `FEATS=gabor|intensity|all`). Results and method:
+`docs/notes/2026-12-15-lamella-texture-check.md`. Best: local brightness and contrast, fitted inside each image,
+64.5% top-1 for the proofread label.

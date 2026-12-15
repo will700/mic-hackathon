@@ -282,7 +282,7 @@ Keep this short. Replace stale lines; don't add to them.
     built: a guided "Learn" path that assumes no background. Text is being cut to one-liners after Will's feedback.
     Notes so far: `docs/notes/2026-12-15-lamella-first-numbers.md`, `2026-12-15-vesicle-first-numbers.md`,
     `2026-12-15-label-free-evaluation-techniques.md`.
-  - **Will:** added the Task tab and a Samples tab (the three samples in pictures, animated slices and 3D, first findings) to `shared/explorer/` (15 Dec). Samples is not on https://seg-explorer.vercel.app until the next `./deploy.sh` (Yoel). Waiting on Yoel's text cuts.
+  - **Will:** added the Task tab and a Samples tab (the three samples in pictures, animated slices and 3D, first findings) to `shared/explorer/` (15 Dec). Samples is not on https://seg-explorer.vercel.app until the next `./deploy.sh` (Yoel). Waiting on Yoel's text cuts. Lamella texture check done: a candidate's fit to local brightness and contrast, learned inside each image, finds the proofread label in 64.5% of images (chance 25%); FFT filter features did not help (`docs/notes/2026-12-15-lamella-texture-check.md`).
   - **Fred:** nothing recorded
   - **Giorgia:** nothing recorded
 - **Open questions:**
