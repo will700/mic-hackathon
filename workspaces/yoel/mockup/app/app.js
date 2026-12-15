@@ -50,7 +50,7 @@ const routeChip = (r) => `<span class="route ${r}">${icon(ROUTES[r].icon, 14)}${
 const thumb = (c) => {
   const f = c.masks.length ? best(c).flags : [];
   const z = f[0]?.z, [w, h] = c.size;
-  return `<span class="thumb">${c.error ? icon('alert', 24) : `<img src="results/${esc(c.id)}_thumb.webp" alt="" loading="lazy"><svg viewBox="${c.slices > 1 ? '0 43 256 170' : `0 0 ${w} ${h}`}" preserveAspectRatio="none">${f.filter((x) => x.z === z).map((x) => `<path class="outline" d="${x.path}"/>`).join('')}</svg>`}</span>`;
+  return `<span class="thumb">${c.error ? icon('alert', 24) : `<img src="results/${esc(c.id)}_thumb.webp" alt="" loading="lazy"><svg viewBox="${c.slices > 1 ? '0 43 256 170' : `0 0 ${w} ${h}`}" preserveAspectRatio="none">${f.filter((x) => x.z === z).map((x) => `<path class="halo" d="${x.path}"/><path class="outline" d="${x.path}"/>`).join('')}</svg>`}</span>`;
 };
 
 /* Inbox: the home screen. A run is the inbox filling up. */
@@ -64,7 +64,7 @@ function queue() {
     <a class="btn quiet hide-small" href="#/start">New run</a>
     <details class="menu"><summary class="btn quiet">${MODES[store.mode][0]} mode${icon('down')}</summary>
       <div class="sheet"><h2 id="mode-h">How often should it ask you?</h2>
-        <div role="radiogroup" aria-labelledby="mode-h">${Object.entries(MODES).map(([k, [n, what]]) => `<button role="radio" data-mode="${k}" aria-checked="${k === store.mode}"><span><b>${n}</b>${what}</span><span class="num">${plural(asks(k), 'case')}</span></button>`).join('')}</div>
+        <div role="radiogroup" aria-labelledby="mode-h">${Object.entries(MODES).map(([k, [n, what]]) => `<button role="radio" data-mode="${k}" aria-checked="${k === store.mode}"><span><b>${n}</b>${what}</span><span class="num"></span></button>`).join('')}</div>
         <p class="small subtle">Your own decisions never change.</p></div></details>
     <button class="btn" id="export" aria-label="Export decisions">${icon('export')}Export decisions</button></header>
   <main class="queue">
@@ -83,6 +83,7 @@ function queue() {
 function counts() {
   const n = (r) => judged().filter((c) => route(c) === r).length, need = inRoute('review'), mine = judged().filter((c) => said(c).outcome).length;
   document.querySelectorAll('[data-tab]').forEach((b) => { $('b', b).textContent = n(b.dataset.tab); });
+  document.querySelectorAll('[data-mode]').forEach((b) => { $('.num', b).textContent = `${plural(asks(b.dataset.mode), 'case')}${running() ? ' so far' : ''}`; });
   const begun = mine || need.some((c) => Object.keys(said(c).flags || {}).length);
   $('#head').innerHTML = `<div><h1>${need.length ? `${plural(need.length, 'case')} need${need.length === 1 ? 's' : ''} you` : running() ? 'Nothing needs you yet' : 'Nothing needs you'}</h1>
       <p>${running() ? `${store.n} of ${ALL.length} cases judged.` : `The tool judged ${plural(ALL.length, 'case')} and settled ${ALL.length - mine - need.length} on its own.`}${mine ? ` You settled ${mine}.` : ''}</p></div>
@@ -102,7 +103,7 @@ function strip() {
   if (!running()) { el.innerHTML = ''; return; }
   const c = ALL[store.n], m = c.masks.length && best(c), shown = (k) => STEPS.indexOf(k) < run.step, out = run.step > STEPS.length;
   el.innerHTML = `<section class="live on-stage" aria-label="Run">
-    <span class="thumb">${c.error ? icon('alert', 24) : `<img src="results/${esc(c.id)}${c.slices > 1 ? '_thumb' : ''}.webp" alt=""><svg viewBox="${c.slices > 1 ? '0 43 256 170' : `0 0 ${c.size[0]} ${c.size[1]}`}" preserveAspectRatio="none">${run.step >= STEPS.length && m ? m.flags.filter((f) => f.z === m.flags[0].z).map((f) => `<path class="outline" d="${f.path}"/>`).join('') : ''}</svg>`}</span>
+    <span class="thumb">${c.error ? icon('alert', 24) : `<img src="results/${esc(c.id)}${c.slices > 1 ? '_thumb' : ''}.webp" alt=""><svg viewBox="${c.slices > 1 ? '0 43 256 170' : `0 0 ${c.size[0]} ${c.size[1]}`}" preserveAspectRatio="none">${run.step >= STEPS.length && m ? m.flags.filter((f) => f.z === m.flags[0].z).map((f) => `<path class="halo" d="${f.path}"/><path class="outline" d="${f.path}"/>`).join('') : ''}</svg>`}</span>
     <div class="now"><p><b>${esc(c.id)}</b> <span>${OBJECT[c.object]}${m ? `, ${plural(c.masks.length, 'mask')}` : ''}</span></p>
       ${c.error ? `<p>${esc(c.why)}</p>` : `<dl>${STEPS.map((k) => `<div class="${shown(k) ? '' : 'wait'}"><dt>${PILLARS[k]}</dt><dd>${!shown(k) ? '' : m.pillars[k] ? Math.round(m.pillars[k].score * 100) : 'only one mask'}</dd></div>`).join('')}</dl>`}
       <p class="out">${out || (c.error && run.step) ? `${icon(ROUTES[route(c)].icon)}${ROUTES[route(c)].name}` : run.on ? 'Judging' : 'Paused'}</p></div>
@@ -335,7 +336,7 @@ function caseView(c) {
     let main;
     if (st.step === 'check') {
       main = `<div class="part"><h3>Place ${st.flag + 1} of ${n}</h3>${spots}
-        <h2 class="question" tabindex="-1">What is inside the pink line?</h2>
+        <h2 class="question" tabindex="-1">What is inside the outline?</h2>
         <div class="answers">${two(f).map(([name, v]) => `<button class="answer" data-say="${v}" aria-pressed="${got(st.flag) === v}">${swatch(name)}<span><b>${name}</b>${CLASS_NOTE[name] || ''}</span><kbd>${keyOf(name, v)}</kbd></button>`).join('')}</div>
         <div class="others">${extra(f).map(([name, v]) => `<button class="btn quiet" data-say="${v}" aria-pressed="${got(st.flag) === v}">${name} <kbd>${keyOf(name, v)}</kbd></button>`).join('')}</div>
         ${lastLine()}</div>`;
@@ -415,9 +416,8 @@ function start() {
     <div><h1>Find the bad masks without the right answer</h1><p class="lead">Open a folder of microscope images and the masks a model drew on them. The tool accepts the good ones, sends back the bad ones and asks you about the rest.</p></div>
     <section><h2>See it work</h2><p>${plural(ALL.length, 'case')} from three public datasets. It takes about ${Math.round(ALL.length * .32 * (STEPS.length + 3) / 10) * 10} seconds, and you can start answering straight away.</p>${Object.keys(store.cases).length ? `<p class="warn">${icon('alert')}<span>This clears the decisions and answers from your last run. <a href="#/">Go back to it</a></span></p>` : ''}
       <div class="pair"><button class="btn main big" id="watch">Watch it run${icon('next')}</button><button class="btn quiet big" id="jump">Skip to the results</button></div></section>
-    <section><h2>Use your own images</h2><p>Install it on your machine and open a folder. Your images never leave it.</p>
-      <div class="code">segcheck</div>
-      <p class="small subtle">This command does not exist yet, and neither does the name.</p></section>
+    <section><h2>Use your own images</h2><p>You will install it on your machine and open a folder. Your images never leave it.</p>
+      <p class="small subtle">Not built yet.</p></section>
     <p class="small subtle">Images: Rosalind Franklin Institute. Lamella set <a href="https://zenodo.org/records/24786597">Zenodo 24786597</a>, CC BY 4.0, shown smaller with masks drawn on. Vesicle and placenta sets are CC0. Icons: <a href="https://runeicons.com">Rune Icons</a>, Apache 2.0.</p>
   </main>`;
   const begin = (n) => { halt(); store = { cases: {}, mode: store.mode, n }; arrival = n < ALL.length; tab = 'review'; run.step = 0; save(); if (n < ALL.length) go(); location.hash === '#/' || !location.hash ? render() : (location.hash = '#/'); };
@@ -433,5 +433,6 @@ function render() {
   scrollTo(0, 0);
 }
 addEventListener('hashchange', render);
-addEventListener('keydown', (e) => keys?.(e));
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('.menu[open]')) { $('.menu').open = false; $('.menu summary').focus(); } else keys?.(e); });
+addEventListener('click', (e) => { const m = $('.menu[open]'); if (m && e.target.isConnected && !m.contains(e.target)) m.open = false; });
 render();

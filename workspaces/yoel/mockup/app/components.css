@@ -47,12 +47,11 @@ kbd { font: var(--regular) var(--t-12)/1 var(--font); color: var(--subtle); bord
 .route { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 8px 0 6px; border-radius: 12px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font-size: var(--t-12); font-weight: var(--medium); white-space: nowrap; }
 .route.review { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 
-/* Pin: a place to check. Its number, or what the person found there. The shape inside says it, not the colour. */
-.pin { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 5px; border: 0; border-radius: 12px; background: var(--suspect); color: #fff; font-size: var(--t-12); font-weight: var(--medium); font-variant-numeric: tabular-nums; flex: none; }
-.pin.right, .pin.unsure { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1px var(--subtle); }
-.pin.wrong { background: var(--ink); color: var(--paper); }
-.pin[aria-current="true"] { outline: 2px solid var(--ink); outline-offset: 2px; }
-.places { display: inline-flex; align-items: center; gap: 5px; color: var(--suspect); font-weight: var(--medium); font-size: var(--t-13); white-space: nowrap; }
+/* Pin: a place to check. Outlined: to do. Black: the one you are on. Grey: answered, and the sign says what was found. */
+.pin { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 5px; border: 0; border-radius: 12px; background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1px var(--edge); font-size: var(--t-12); font-weight: var(--medium); font-variant-numeric: tabular-nums; flex: none; }
+.pin.right, .pin.wrong, .pin.unsure { background: var(--line); box-shadow: none; }
+.pin[aria-current="true"] { background: var(--ink); color: var(--paper); box-shadow: none; }
+.places { display: inline-flex; align-items: center; gap: 5px; color: var(--ink); font-weight: var(--medium); font-size: var(--t-13); white-space: nowrap; }
 
 /* Score: a number and a bar. A missing score says why and shows no bar. */
 .score { display: grid; grid-template-columns: 1fr 28px; align-items: center; gap: 8px; }
@@ -70,10 +69,10 @@ kbd { font: var(--regular) var(--t-12)/1 var(--font); color: var(--subtle); bord
 .thumb { position: relative; display: block; width: 108px; aspect-ratio: 3 / 2; border-radius: var(--r-1); overflow: hidden; background: var(--stage); flex: none; }
 .thumb > .icon { position: absolute; inset: 0; margin: auto; color: var(--stage-subtle); }
 .thumb img, .thumb svg:not(.icon) { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.halo { fill: none; stroke: rgb(0 0 0 / .45); stroke-width: calc(5px / var(--k, 1)); vector-effect: non-scaling-stroke; }
+.halo { fill: none; stroke: var(--mark-edge); stroke-width: calc(5px / var(--k, 1)); vector-effect: non-scaling-stroke; }
 .outline.dim { opacity: .55; }
 .outline.away { stroke-dasharray: 4 4; opacity: .8; }
-.outline { fill: none; stroke: var(--suspect-on-image); vector-effect: non-scaling-stroke; stroke-width: calc(2.5px / var(--k, 1)); }
+.outline { fill: none; stroke: var(--mark); vector-effect: non-scaling-stroke; stroke-width: calc(2px / var(--k, 1)); }
 
 /* Note: the last thing that happened, and its undo. Lives in the header */
 .note { display: inline-flex; align-items: center; gap: var(--s-3); max-width: 100%; padding-left: var(--s-3); background: var(--fill); border-radius: var(--r-2); font-size: var(--t-13); color: var(--ink); }

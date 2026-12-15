@@ -13,7 +13,7 @@ masks are left out, as a real user would not have them.
 ## How it works for a person
 
 1. **Open a folder** and watch the inbox fill. Each case is accepted, sent back, or kept for you.
-2. **Answer "what is inside the pink line?"** for each place where the masks disagree. The area is left uncoloured, and the tool does
+2. **Answer "what is inside the outline?"** for each place where the masks disagree. The area is left uncoloured, and the tool does
    not say which mask claims what until you have answered.
 3. **Decide.** Your answers are applied to every mask, so the page can say "mask 1 agrees with 6 of your 6 answers".
 4. **Export** the decisions, and your answers if you want them.

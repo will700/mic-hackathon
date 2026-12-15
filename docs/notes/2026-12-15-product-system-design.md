@@ -126,7 +126,7 @@ then scores all the masks, so a person's answers can show that a different mask 
 
 `case, outcome, decided_by, mask, next_step, tool_said, mode, placeholder_scores`
 
-### 4. The commands (the name `segcheck` is a placeholder)
+### 4. The commands (the name `segcheck` is a placeholder, and it is taken on PyPI, so it will change)
 
 | Command | Does |
 |---|---|

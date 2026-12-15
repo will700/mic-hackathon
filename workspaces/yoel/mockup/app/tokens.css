@@ -16,10 +16,9 @@
   --stage-subtle: #a3a3a3;
   --stage-line: #2e2e30;
 
-  /* One signal colour. It means "check here" and nothing else. */
-  --suspect: #c4106a;         /* on white, 5.9:1 */
-  --suspect-fill: #fdeef5;
-  --suspect-on-image: #ff4fa3;
+  /* A place to check is a white line with a dark edge, so it shows on any grey and on every mask colour. */
+  --mark: #ffffff;
+  --mark-edge: rgb(0 0 0 / .7);
 
   /* Mask classes. They appear only on the image and in its key. Same hues as the organisers' viewer. */
   --class-1: #f5a623;      /* platinum */

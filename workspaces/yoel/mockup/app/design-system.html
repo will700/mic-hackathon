@@ -25,13 +25,12 @@
 <header class="top" style="display:flex;align-items:center;gap:16px;padding:12px 24px;background:var(--paper);border-bottom:1px solid var(--line)"><span class="strong">Design system</span><a class="btn quiet" href="index.html">Open the mock-up</a></header>
 <main>
   <section><h1>The image is the only colourful thing</h1>
-    <p>An expert opens this tool to judge grey images. So the interface is grey too, and it steps back. Colour appears on the image, or it points at the image.</p></section>
+    <p>An expert opens this tool to judge grey images. So the interface is grey too, and it steps back. The only colours are the materials in the masks.</p></section>
 
   <section><h2>Colour</h2>
     <div class="swatches" id="greys"></div>
-    <h3>One signal</h3>
-    <p>Pink means "check here" and nothing else. No mask class uses it, and it shows up on grey, green and yellow. A checked place turns black or white.</p>
-    <div class="swatches" id="signal"></div>
+    <h3>A place to check</h3>
+    <p>A white line with a dark edge. It shows on any grey and on every mask colour, and it adds no colour of its own. So every colour on the image is a material.</p>
     <h3>Mask classes</h3>
     <p>These stay on the image and in its key. They match the organisers' viewer, so red, green and yellow already have a meaning. That is why Accepted and Sent back are not green and red.</p>
     <div class="swatches" id="classes"></div></section>
@@ -50,8 +49,8 @@
     <div class="panel on-stage" id="stagebtns"></div>
     <h3>Choice</h3><div class="panel"><div class="choice" role="radiogroup" aria-label="Example"><button role="radio" aria-checked="false">Cautious</button><button role="radio" aria-checked="true">Balanced</button><button role="radio" aria-checked="false">Lenient</button></div></div>
     <p>The only setting. Each mode shows how many cases it would ask about before you pick it.</p>
-    <h3>Places to check</h3><div class="panel"><span class="pin">1</span><span class="pin">2</span><span class="pin right" id="p1"></span><span class="pin wrong" id="p2"></span><span class="pin unsure">?</span><span class="places" id="places"></span></div>
-    <p>A number means the same place on the image and in the list. After an answer it shows what the person found: mask right, mask wrong, not sure.</p>
+    <h3>Places to check</h3><div class="panel"><span class="pin" aria-current="true">1</span><span class="pin">2</span><span class="pin right" id="p1"></span><span class="pin wrong" id="p2"></span><span class="pin unsure">?</span><span class="places" id="places"></span></div>
+    <p>Black is the place you are on, outlined is still to do, grey is answered. The sign says what the person found: mask right, mask wrong, not sure.</p>
     <h3>Score</h3><div class="panel"><div class="stack" style="width:320px"><span class="score"><i class="marked" style="--v:82;--m:90"></i><b>82</b></span><span class="score"><i style="--v:26"></i><b>26</b></span><span class="subtle small">Not used</span></div></div>
     <p>A score always has a reason in words under it. The mark shows where the current mode accepts. When we cannot work one out, we say so. We never show 0 for "unknown".</p></section>
 
@@ -63,12 +62,12 @@
       <tr><td>Fits the image</td><td>Image fit score</td><td>It reads as a claim that can be true or false</td></tr>
       <tr><td>Right shape</td><td>Domain physics</td><td>The same</td></tr>
       <tr><td>Matches others</td><td>De-duplicated disagreement</td><td>High is good, like the other two</td></tr>
-      <tr><td>What is inside the pink line?</td><td>Is this a real error?</td><td>An expert can answer it by looking</td></tr>
+      <tr><td>What is inside the outline?</td><td>Is this a real error?</td><td>An expert can answer it by looking</td></tr>
       <tr><td>Retake the image, Redo the masks</td><td>Reject</td><td>It names the next step</td></tr></table></section>
 
   <section><h2>Rules for a new screen, and where they come from</h2>
     <table><tr><th>Rule</th><th>How we do it</th><th>Source</th></tr>
-      <tr><td>Ask what the person sees, not what they think of the tool</td><td>"What is inside the pink line?" with the two materials as answers</td><td>Familiarity (Harper); match with the real world (Nielsen)</td></tr>
+      <tr><td>Ask what the person sees, not what they think of the tool</td><td>"What is inside the outline?" with the two materials as answers</td><td>Familiarity (Harper); match with the real world (Nielsen)</td></tr>
       <tr><td>The person looks first. The tool's view comes after</td><td>The disputed area has no colour until it is answered. The question does not say which mask claims what</td><td>In a study of 199 people, designs that made them think first cut over-reliance on an AI's suggestion. Adding an explanation did not appear to (<a href="https://arxiv.org/abs/2102.09692">Buçinca 2021</a>)</td></tr>
       <tr><td>One question at a time</td><td>Check, then decide. Scores stay closed, one level deep</td><td><a href="https://www.nngroup.com/articles/progressive-disclosure/">Progressive disclosure</a></td></tr>
       <tr><td>Say what will happen before the click</td><td>Every way out has a line under it. Every mode shows its count</td><td>Interaction stability (Harper); convey consequences (Microsoft 16)</td></tr>
@@ -85,7 +84,6 @@
   const css = getComputedStyle(document.documentElement), put = (id, html) => (document.getElementById(id).innerHTML = html);
   const sw = (id, list) => put(id, list.map(([v, use]) => `<div><i style="--c:var(--${v})"></i><span class="strong">${use}</span><span class="subtle">${v} ${css.getPropertyValue('--' + v)}</span></div>`).join(''));
   sw('greys', [['ink', 'Headings, main button'], ['text', 'Body text'], ['subtle', 'Labels'], ['line', 'Borders'], ['fill', 'Selected, hover'], ['page', 'Page'], ['paper', 'Panels'], ['stage', 'Behind images']]);
-  sw('signal', [['suspect', 'On white'], ['suspect-on-image', 'On an image']]);
   sw('classes', [['class-1', 'Platinum'], ['class-2', 'Lamella'], ['class-3', 'Crack'], ['class-4', 'Vacuum'], ['class-single', 'Vesicle or tissue']]);
   put('type', [[24, 'Page title', 500], [16, 'Section title', 500], [14, 'Body text', 400], [13, 'Reasons, buttons', 400], [12, 'Chips, pins, captions', 400]].map(([s, t, w]) => `<span class="subtle num small">${s}</span><span style="font-size:${s}px;font-weight:${w}">${t}</span>`).join(''));
   put('icons', Object.keys(ICONS).map((n) => `<span>${ic(n, 18)}${n}</span>`).join(''));
