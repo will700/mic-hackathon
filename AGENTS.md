@@ -346,6 +346,9 @@ Keep this short. Replace stale lines; don't add to them.
   - **All four (from Will, 15 Dec): chain techniques across pillars?** Proposal: pillars are what the tool shows,
     chains do the work, designed not searched, plus one chain that picks which pillar to trust per case. Evidence and
     chains to test: `docs/notes/2026-12-15-pillars-and-chains.md`. Agree it, then record it in `docs/decisions.md`.
+  - **All four (from Yoel, 15 Dec): OK with what the whole judgement layer returns?** The product around it is designed so
+    the pillars are one replaceable step. Will: physics techniques also need a way to receive the normal range for their
+    object. Proposal: `docs/notes/2026-12-15-product-system-design.md`.
   - **All four:** what goes inside each pillar? The best signal differs by dataset (lamella: image fit; 3D: agreement),
     and the best lamella signal does not work on a single mask yet. Evidence and a suggestion:
     `docs/notes/2026-12-15-team-call-outcomes.md`.

@@ -49,6 +49,8 @@ We build one label-free QC system with one shared output format and two interfac
 - **Command-line tool (its own folder in `shared/`, name not fixed):** The CLI reads any dataset folder. It writes scores, rankings, error maps, and a review queue. A demo mode runs on small samples so judges test the tool without a 17 GB download.
 - **Interactive triage dashboard (a standalone website, not the Explorer):** The web app runs in a browser. It shows ranked candidates, pillar scores, error maps, and an Accept, Review, or Reject queue.
 
+How the parts around the pillars fit together (proposal): `2026-12-15-product-system-design.md`.
+
 Every dataset flows through three independent evidence pillars:
 
 1. **Image fit (shared across all three datasets):** This pillar checks whether each mask matches local brightness, contrast, and edges in the raw image.
