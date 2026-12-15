@@ -10,6 +10,9 @@ Only Yoel and Yoel's Claude write here. Everyone can read it. Rules: `AGENTS.md`
 `technique-example/`: one technique per pillar, run on one lamella image, with a picture. Explained in
 `docs/notes/2026-12-15-deliverable-hld-proposal.md`, "What a technique is".
 
+`judge-router/`: can the image tell us which technique to trust? Run `router.py`, then `one_checked_frame.py`. Findings:
+`docs/notes/2026-12-15-judge-router.md`.
+
 `pillar-combos/`: which pillar spots a bad lamella mask, alone and combined. Physics does it with one mask.
 
 The experiment bench moved to `shared/bench/` on 15 Dec so anyone can change it. The data explorer moved to `shared/explorer/` on 15 Dec (see `shared/README.md`).

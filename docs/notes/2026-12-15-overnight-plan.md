@@ -226,6 +226,11 @@ Sort real mistakes into kinds: missing object, extra object, border too thick, b
 object split, wrong class. Fill in technique × kind. Two techniques that catch the same kinds are one technique, so keep
 the simpler. A kind that nothing catches is a gap to name in the write-up.
 
+**Also segmentation method × kind of mistake (Will's idea):** we know how each track 1 model was made, so record its recipe (2D or
+3D, amount of training data, length of training, or the ready-made model's name) on every row of the table. Does a kind of mistake
+point to a method that avoids it on volumes neither has seen? If so, the review can suggest one. Why only these masks can
+answer it: `2026-12-15-judge-router.md`.
+
 ### Track 4. Does it generalise? (CPU, after the first masks from track 1)
 
 | Test | Passes if |
@@ -254,6 +259,10 @@ Build complete layers and compare them on the same cases. Start with the first t
 | F. Small trained formula | Only if it wins on every fold |
 
 - **Layer D is the leading candidate (Will, 15 Dec):** the sweeps split on how many masks there are and whether they share mistakes, not on pillar. Report "does D beat the best fixed pillar in each situation?" first, and test D with reverse classification accuracy and Dawid–Skene (track 2) in place of their pillar's current best.
+- **Judge router (Yoel's idea), a version of layer D:** also route on what the image looks like. On lamella it gave no reliable gain
+  (`2026-12-15-judge-router.md`), so do not repeat that. Save contrast, noise, sharpness, stripes and voxel size per case, then test
+  on the 3D masks from track 1: (a) image features, (b) the technique that did best on **one checked case** from the same
+  session or the same volume's other blocks. Keep either only if it beats the best fixed technique on unseen volumes, with an interval clear of zero.
 - **Compare them in every situation in question 3,** with the settings made without the dataset being scored. Choose the
   layer that holds up best in its worst situation, not the one with the highest average.
 - **One scale:** try rank within the case, distance from a known physical range, and distance from what is normal across
