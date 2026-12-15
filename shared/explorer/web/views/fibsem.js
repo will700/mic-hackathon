@@ -76,14 +76,8 @@ const CSS = `
 
 const WHO = { proofread: 'Proofread', model_1: 'Model 1', model_2: 'Model 2', model_3: 'Model 3' };
 const WHO_COLOR = { model_1: CANDIDATE[0], model_2: CANDIDATE[1], model_3: CANDIDATE[2], proofread: TRUTH };
-// What each label class is, in plain words. "(to be confirmed)" marks what Will should check.
-const CLASS_MEANS = {
-  0: 'everything else, left uncoloured.',
-  1: 'a protective metal coat put on before cutting. GIS is the gas system that lays it down. (to be confirmed)',
-  2: 'the thin slice being cut, the part worth keeping.',
-  3: 'damage inside the slice.',
-  4: 'empty space where the beam has already cut material away. (to be confirmed)',
-};
+// What each label class is, in a few words. Will to confirm the platinum and vacuum lines.
+const CLASS_MEANS = { 0: 'everything else', 1: 'a protective metal coat', 2: 'the thin slice being cut', 3: 'damage in the slice', 4: 'empty space' };
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const nice = (id) => id.replace('_', ' ');
 // '#rrggbb' -> the 32 bit value canvas pixel buffers hold (alpha, blue, green, red)
@@ -226,15 +220,13 @@ export async function mount(root, params = []) {
   function syncControls() {
     press(fillBtn, !st.outline); press(lineBtn, st.outline); press(diffBtn, st.diff);
     diffNote.textContent = st.diff && cur
-      ? `Showing only the ${pct(cur.share, 2)} of the picture where the four do not all agree. White means this candidate says background there.` : '';
+      ? `Only the ${pct(cur.share, 2)} of the picture where the four disagree. White: this candidate says background.` : '';
   }
   const swatch = (c) => h('span', { class: `swatch${c.color ? '' : ' none'}`, style: { background: c.color || 'transparent' } });
   const about = h('aside', { class: 'about' },
     h('h3', {}, 'What you are looking at'),
     h('p', {}, h('a', { href: '#/learn' }, 'New here? Start with Learn')),
-    h('p', { class: 'muted' }, 'A microscope picture of a frozen cell. An ion beam is cutting it down to a thin slice, the lamella.'),
-    h('p', { class: 'muted' }, 'A to D are four candidates: attempts at colouring in what each pixel is. Three are by computer models. One, the proofread label, was corrected by a person. Press Guess to test your eye.'),
-    h('p', { class: 'muted' }, 'Each colour is a class, one kind of thing in the picture:'),
+    h('p', { class: 'muted' }, 'A to D are candidates: four attempts at colouring in this picture, one proofread (corrected by a person).'),
     h('ul', {}, [2, 1, 3, 4, 0].map((k) => h('li', {}, swatch(LAMELLA_CLASSES[k]), h('b', {}, LAMELLA_CLASSES[k].name), h('span', { class: 'muted' }, `: ${CLASS_MEANS[k]}`)))));
 
   const revealed = () => st.shown || (cur && guesses.has(cur.c.id));
@@ -267,9 +259,9 @@ export async function mount(root, params = []) {
     showBtn.textContent = show ? 'Hide answer' : 'Show answer';
     showBtn.hidden = !!picked; // a guess cannot be taken back
     const hits = [...guesses].filter(([id, s]) => cases[byId.get(id)].truth === s).length;
-    tally.textContent = guesses.size ? `Your guesses: ${hits} right of ${guesses.size} (${pct(hits / guesses.size)}, blind guessing gets 25%)` : '';
+    tally.textContent = guesses.size ? `Your guesses: ${hits} right of ${guesses.size} (${pct(hits / guesses.size)}, chance is 25%)` : '';
     hint.textContent = !picking ? '' : st.single
-      ? 'Flip through A to D, then press Pick on the one you think a person corrected.'
+      ? 'Flip through A to D, then press Pick on your guess.'
       : 'Click the candidate you think a person corrected.';
     syncControls();
 
@@ -281,7 +273,7 @@ export async function mount(root, params = []) {
 
     const who = (s) => (s === c.truth ? h('span', { class: 'tag truth' }, 'Proofread') : h('span', { class: 'tag' }, WHO[c.slots[s].who]));
     panes.forEach((p, i) => {
-      if (p.slot < 0) { p.cap.replaceChildren(h('b', {}, 'Picture'), h('span', { class: 'muted' }, 'as taken, nothing coloured in')); return; }
+      if (p.slot < 0) { p.cap.replaceChildren(h('b', {}, 'Picture'), h('span', { class: 'muted' }, 'nothing coloured in')); return; }
       const s = SLOTS[p.slot], info = c.slots[s];
       const isTruth = show && s === c.truth;
       p.well.classList.toggle('answer', isTruth);
@@ -309,18 +301,18 @@ export async function mount(root, params = []) {
       h('thead', {}, h('tr', {}, h('th', {}, show ? '' : 'Measured without the answer'), SLOTS.map((s) => h('th', { class: 'num' }, s)))),
       h('tbody', {},
         show && row('Made by', null, (x, s) => who(s)),
-        show && row('Score', 'Overlap with the proofread label: shared area divided by total area, averaged over the classes (mean IoU). 1 is identical.', (x, s) => (s === c.truth ? '' : fix(x.vs_truth.miou, 3))),
-        show && row('Pixels that match', 'Share of pixels given the same class as in the proofread label.', (x, s) => (s === c.truth ? '' : pct(x.vs_truth.px, 2))),
-        row(cls(1), 'Share of the picture given this class.', (x) => pct(x.cover[1], 2)),
+        show && row('Score', 'Overlap with the proofread label (mean IoU). 1 is identical.', (x, s) => (s === c.truth ? '' : fix(x.vs_truth.miou, 3))),
+        show && row('Pixels that match', 'Pixels coloured the same as the proofread label.', (x, s) => (s === c.truth ? '' : pct(x.vs_truth.px, 2))),
+        row(cls(1), 'Share of the picture given this colour.', (x) => pct(x.cover[1], 2)),
         row(cls(2), null, (x) => pct(x.cover[2], 2)),
         row(cls(3), null, (x) => pct(x.cover[3], 3)),
-        row(cls(4), 'A rule to try: pick the candidate with the least vacuum.', (x) => pct(x.cover[4], 2), best((x) => x.cover[4], -1)),
-        row('Lamella pieces', 'Separate patches labelled lamella. A tidy candidate has one.', (x) => x.lamella_regions),
-        row('Crack patches', 'Separate patches labelled cracks and holes.', (x) => x.crack_regions),
-        row('Specks', 'Labelled patches under 64 pixels of the full-size picture. Rule: fewest.', (x) => x.specks, best((x) => x.specks, -1)),
-        row('Edge signal', 'How much stronger the picture\'s edges are along this candidate\'s outlines than on average. 1 is no better than chance. Rule: highest.', (x) => fix(x.edge, 2), best((x) => x.edge ?? -1, 1)),
-        row('Grey evenness', 'How much of the picture\'s light and dark the classes explain. Higher means each class is more evenly grey. Rule: highest.', (x) => fix(x.uniform, 4), best((x) => x.uniform, 1)),
-        row('Agreement', 'Average overlap with the other three candidates: shared area divided by total area (mean IoU). 1 is identical. Rule: highest.', (x) => fix(x.agree, 3), best((x) => x.agree, 1))));
+        row(cls(4), 'Rule: least vacuum.', (x) => pct(x.cover[4], 2), best((x) => x.cover[4], -1)),
+        row('Lamella pieces', 'Separate lamella patches. A tidy candidate has one.', (x) => x.lamella_regions),
+        row('Crack patches', 'Separate patches of cracks and holes.', (x) => x.crack_regions),
+        row('Specks', 'Patches under 64 full-size pixels. Rule: fewest.', (x) => x.specks, best((x) => x.specks, -1)),
+        row('Edge signal', 'Outlines sitting on the picture\'s edges. 1 is chance. Rule: highest.', (x) => fix(x.edge, 2), best((x) => x.edge ?? -1, 1)),
+        row('Grey evenness', 'How evenly grey each coloured part is. Rule: highest.', (x) => fix(x.uniform, 4), best((x) => x.uniform, 1)),
+        row('Agreement', 'Overlap with the other three (mean IoU). 1 is identical. Rule: highest.', (x) => fix(x.agree, 3), best((x) => x.agree, 1))));
 
     // 4 x 4 agreement, shaded from the lowest value in the grid (white) to 1 (grey)
     const low = Math.min(...c.iou.flat());
@@ -334,14 +326,14 @@ export async function mount(root, params = []) {
 
     numbers.replaceChildren(
       h('div', {}, h('div', { class: 'scroll-x' }, table), h('p', { class: 'muted small', style: { marginTop: '8px' } },
-        'Bold is the candidate a simple rule would pick from that row. How often each rule finds the proofread label is under "Across all images".')),
+        'Bold: what a simple rule would pick. Hit rates are under "Across all images".')),
       h('div', {}, h('h3', {}, 'How much each pair agrees'), h('div', { class: 'scroll-x' }, grid), h('p', { class: 'muted small', style: { marginTop: '8px' } },
-        'Large number: overlap of the two (mean IoU), where 1 is identical. Small number: share of pixels given the same class. Darker is closer.')));
+        'Large: overlap (mean IoU), 1 is identical. Small: pixels coloured the same.')));
   }
 
   const tip = h('p', { class: 'muted small', style: { marginTop: '8px' } }, phone
-    ? 'Pinch or double tap to zoom. Once zoomed in, one finger pans.'
-    : 'Double click to zoom in and back out, wheel to zoom further, drag to pan. All panes move together. Arrow keys change image.');
+    ? 'Pinch or double tap to zoom, then drag to pan.'
+    : 'Double click to zoom, drag to pan. Arrow keys change image.');
   const controls = h('div', { class: 'tools' },
     h('label', {}, 'Label opacity', h('input', { type: 'range', min: 0, max: 1, step: 0.05, value: st.opacity, 'aria-label': 'Label opacity', oninput: (e) => { st.opacity = +e.target.value; draw(); } })),
     h('span', { class: 'choice' }, fillBtn, lineBtn),
@@ -429,26 +421,26 @@ export async function mount(root, params = []) {
     ...[1, 2, 3, 4].map((k) => [[swatch(LAMELLA_CLASSES[k]), `${LAMELLA_CLASSES[k].name} IoU`], (m) => fix(m.class_iou[k], 3)])];
   const dot = (who) => h('span', { class: 'swatch', style: { background: WHO_COLOR[who], borderRadius: '50%' } });
   const all = h('div', { class: 'all' },
-    h('p', { class: 'note small', style: { marginTop: '4px' } }, 'Each image has four candidates, in slots A to D: attempts at colouring in its parts. Three are by models. One, the proofread label, was corrected by a person. The answer key says which slot holds it. This page uses the key to look for checks that work without it. Opening an image from here does not reveal its answer.'),
+    h('p', { class: 'note small', style: { marginTop: '4px' } }, 'This page uses the answer key: which candidate (slot A to D) was proofread, meaning corrected by a person. ', h('a', { href: '#/learn' }, 'New here? Start with Learn')),
     h('h2', {}, 'Can a simple rule find the proofread label?'),
-    h('p', {}, `Each rule looks at one image's four candidates, without the key, and picks one. The hit rate is how often it picks the proofread label, over all ${n} images. Blind guessing gets 25% (the tick on each bar). With only ${n} images, a rule must clear about ${pct(luck)} to be more than luck.`),
-    h('p', { class: 'muted small' }, 'Words used below: a class is one kind of thing in the picture (lamella, platinum, cracks, vacuum). Mean IoU is how much two candidates overlap, from 0 to 1 (identical).'),
+    h('p', {}, 'Each rule picks one candidate per image without the key. Hit rate: how often it picks the proofread one.'),
+    h('p', { class: 'muted small' }, 'Class: a kind of part, like lamella. Mean IoU: overlap of two candidates, 1 is identical.'),
     h('table', { class: 'rules' },
       h('thead', {}, h('tr', {}, h('th', {}, 'Rule'), h('th', { class: 'num' }, 'Hit rate'))),
       h('tbody', {}, ix.rules.map((r) => h('tr', {},
-        h('td', {}, r.name, h('small', {}, r.how)),
+        h('td', {}, r.name, h('small', {}, `${r.how.split('. ')[0].replace(/\.$/, '')}.`)), // first sentence only
         h('td', { class: 'num' }, h('span', { class: `meter${r.after_key ? ' keyed' : ''}` }, h('i', { style: { width: pct(r.rate, 1) } }), h('u')), pct(r.rate, 1)))))),
-    h('p', { class: 'muted small', style: { marginTop: '8px' } }, 'Grey bar: the rule was chosen after looking at the key, so its hit rate flatters it. Treat it as a lead to test, not a result.'),
+    h('p', { class: 'muted small', style: { marginTop: '8px' } }, `Tick: chance, 25%. Under about ${pct(luck)} is luck. Grey bar: rule chosen after seeing the key, so it flatters.`),
 
     h('h2', {}, 'How close is each model to the proofread label?'),
-    h('p', {}, 'IoU is overlap: the area two labels share divided by the area either covers. 1 is identical. Mean IoU averages it over the classes, so the tiny cracks class weighs as much as the large ones. The share of matching pixels is dominated by the large classes. The two rank the models differently.'),
+    h('p', {}, 'Mean IoU averages overlap over the classes, so tiny cracks count as much as large parts.'),
     h('div', { class: 'scroll-x' }, h('table', {},
       h('thead', {}, h('tr', {}, h('th', {}, `Mean over ${n} images`), Object.keys(ix.models).map((who) => h('th', { class: 'num' }, dot(who), WHO[who])))),
       h('tbody', {}, modelRows.map(([label, f]) => h('tr', {}, h('th', {}, label), Object.values(ix.models).map((m) => h('td', { class: 'num' }, f(m)))))))),
 
     h('h2', {}, 'Does agreeing with the others mean being right?'),
-    h('p', {}, `Every candidate is a dot. Agreement is its average overlap (mean IoU) with the other three. True score is its overlap with the proofread label. Among the three models, yes: agreement tracks the true score (correlation ${fix(ix.consensus.r, 2)}, where 1 is perfect). The model that agrees most with the others is truly the best model in ${ix.consensus.best_model_hits} of ${n} images. Part of that is built in, because one of "the others" is the proofread label itself.`),
-    h('p', {}, `The proofread labels (blue, all at true score 1) do not sit furthest right. That is why "most agreement" does not find them. Sorted by agreement, the proofread label comes first in ${ranks[0]} images, second in ${ranks[1]}, third in ${ranks[2]} and last in ${ranks[3]}.`),
+    h('p', {}, `Each dot is a candidate. Among models, agreement tracks true score (correlation ${fix(ix.consensus.r, 2)}); the most agreeing model is best in ${ix.consensus.best_model_hits} of ${n} images.`),
+    h('p', { class: 'muted small' }, `Partly built in: "the others" include the proofread label. Proofread labels (blue) rank 1st, 2nd, 3rd, 4th by agreement in ${ranks.join(', ')} images.`),
     h('p', { class: 'small key' }, Object.keys(WHO).map((who) => h('span', {}, dot(who), WHO[who]))),
     plotBox,
     plotNote);
