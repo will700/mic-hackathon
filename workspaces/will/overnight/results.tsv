@@ -4,3 +4,9 @@ time	experiment	why	result	seconds	kept
 22:30	t1 3D training started	track 1: real model mistakes on 3D	8 recipes x 2 halves per dataset; first vesicle 2D model 0.73 to 0.90 Dice vs the vote on unseen volumes	-	running
 22:31	t1 lamella fold models started	track 1 lamella	8 recipes x 5 dev folds; l_s0 pixel accuracy 0.958 to 0.993 vs proofread on the left-out fold	-	running
 22:47	scorer self-check	loop step 1	random spot AUROC 0.53, truth 1.00, random pick top-1 0.31 (4 masks), truth 1.00; lamella agreement of the 3 given models AUROC 0.925 (known 0.93). FROZEN	10	yes
+23:05	leak review (subagent)	loop step 1	no real leaks; fixed: where=NaN without truth (was 1.0), docstring says spot AUROC is pooled; noted: track 1 fold models span design folds (indirect, accepted)	80	yes
+23:10	rung 1 lamella tables (3 given + l_s0)	D1 D2 D6 first pass	spot one mask: one_check shape_frag 0.94, image_average 0.75, pillars 0.83; several: situation 0.96, pillars 0.93 (level); see morning brief	60	yes
+23:12	Q7 verdict.py	question 7	conformal 10%: 7-10% bad among accepted (upper90 12-16%), 30-40% reviewed	30	yes
+23:13	R1 lamella 4 masks	is there anything to route	gain -0.0001 (-0.0003 to 0), 42 groups: no	10	yes
+23:14	R6 lamella	D9	image problems add nothing to wrong accepts (CIs include 0)	10	yes
+23:15	track 6 lamella	question 8	10% area: disagreement 64%, darkness 38%, both 60%, random near borders 32%, one-mask maps 57%	10	yes

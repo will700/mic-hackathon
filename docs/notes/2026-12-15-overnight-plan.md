@@ -1,7 +1,31 @@
 # Overnight experiments, 15 to 16 Dec: everything we need to design and build the judge
 
+## Morning brief
+
+_Rewritten at every rung by the overnight Claude. Last: 15 Dec, rung 1 (about 22:45 UK). **First pass, lamella only;** 3D track 1 masks are
+still training. Numbers: `workspaces/will/overnight/design/` (run `compare.py`, `verdict.py`, `r1.py`, `r6.py`, `track6.py` there; each
+takes seconds). Trail: `workspaces/will/overnight/results.tsv` and `STATE.md`._
+
+- **Safety check passed; scorer frozen** (random 0.53, truth 1.00, reproduces lamella agreement AUROC 0.925 against the known 0.93). A
+  subagent found no leaks; small fixes logged.
+- **Masks so far:** lamella dev, the 3 given models plus our own fold model `l_s0` (4 per image, 528 masks, 42 sequences). The other 7
+  lamella recipes and the 3D models (8 recipes per dataset, real model mistakes scored against the vote) are training on the GPU.
+- **D6, one mask, lamella:** we can spot a bad mask, not just a hard image. Best single check, small loose pieces (`shape_frag`, chosen on
+  every fold): AUROC 0.94 (0.91 to 0.96) for the worst quarter; the control that gives every mask its image's average gets 0.75. Averaging
+  all checks is worse with one mask (0.84).
+- **D1, grouping, lamella:** with several masks most designs are level (AUROC 0.93 to 0.96; `situation` 0.96, `pillars` 0.93,
+  `by_need` 0.93, which is the same grouping as pillars in practice). With one mask, grouping costs 0.10. Leaning: no fixed groups.
+- **Q7, the promise on Accept, lamella:** with a cut-off chosen on other folds and the conformal rule at 10%, accepted masks were 7 to 10%
+  bad (90% upper bound 12 to 16%), with 30 to 40% sent to review. 5% needs about half reviewed.
+- **R1, lamella (4 masks):** no routing signal. The technique that wins on half of a case's masks does no better on the other half than the
+  fixed one (gain -0.0001, interval -0.0003 to 0). To be repeated with 11 masks per image.
+- **R6 / D9, lamella:** adding image problems to the score does not reduce wrong accepts at 10, 20 or 30% reviewed (all intervals include 0).
+- **Q8, where to look, lamella:** reviewing 10% of the area by disagreement fixes 64% of wrong pixels (random near borders 32%,
+  one-mask maps 57%). Adding darkness does not help here (60%).
+- **Failed or open:** nothing failed. Not yet: any 3D answer, D2, D3, D7 (reasons are weak so far), A1 with all designs on 3D.
+
 _2026-12-15 evening, Yoel with Claude, building on Will's draft (`workspaces/will/overnight-plan.md`). Status: **approved by Will, 15 Dec 22:25;
-not started yet.** Written so that one Claude can run it alone overnight. (W2) and similar are item numbers in Will's draft, which describes those
+running since 22:25.** Written so that one Claude can run it alone overnight. (W2) and similar are item numbers in Will's draft, which describes those
 techniques in more detail._
 
 _2026-12-15, 22:25 UK: **approved by Will**, with the priority order below added (Will with Claude). It overrides the timetable

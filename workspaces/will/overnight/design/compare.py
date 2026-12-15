@@ -6,7 +6,7 @@
     uv run compare.py [--part loop|sealed|labelled] [--selfcheck]
 Rules: datasets weigh the same; each milling sequence / volume counts once (average inside a group first); intervals
 come from redrawing groups (1000 draws, 95%); 'bad' = the worst quarter of masks in that dataset and setting (by true
-quality); pick = quality lost against the best mask of the case; where = share of wrong pixels in the first 10% of
+quality); pick = quality lost against the best mask of the case; spot AUROC is pooled over the dataset's masks (bootstrap by group); where = share of wrong pixels in the first 10% of
 area. A design is 'level' with the best if the 95% interval of the paired difference includes zero; the simplest level
 design wins (order of DESIGNS).
 """
@@ -146,7 +146,7 @@ def main():
             metric = {"pick": "quality lost (lower is better)", "spot": "AUROC for the worst quarter", "where": "share of wrong pixels in the first 10% of area"}[job]
             print(f"\n### job {job}, {setting} other masks: {metric}. Best {best}; simplest level with it: **{winner}**\n")
             cols = ["overall", "lo", "hi"] + dsets + [c for c in t.columns if c.endswith("_hit") or c.endswith("wrong_accept20")] + ["diff_lo", "diff_hi", "level"]
-            print(t[cols].astype(float).round(3).to_markdown() if hasattr(t, "to_markdown") else t[cols].round(3).to_string())
+            print(t[cols].astype(float).round(4 if job == "pick" else 3).to_markdown())
     r = reasons(Dd, M)
     if not r.empty:
         print("\n### D7: the named reason is the real main mistake (bad masks)\n")

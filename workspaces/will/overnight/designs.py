@@ -126,6 +126,13 @@ def run_dataset(ds, M, S, G, K, C):
         Gd["_wrong"] = Gd.wrong_share * Gd.pixels if "wrong_share" in Gd else np.nan
         Gd = Gd.merge(mm[["n_pixels", "n_wrong"]], left_on="mask_id", right_index=True, how="left")
         Gd["_row"] = Gd.mask_id.map({m: i for i, m in enumerate(mids)})
+        # by_region at mask level: suspicion of each region (mean of the normalised maps), added up by size
+        if len(Gd) and mapcols:
+            Gd["_susp"] = nanmean(np.stack([Gd[f"n_{c}"].values for c in mapcols], 1))
+            agg = (Gd._susp * Gd.pixels).groupby(Gd._row).sum() / Gd.groupby("_row").n_pixels.first()
+            region_score = -agg.reindex(range(len(mids))).fillna(0).values
+        else:
+            region_score = np.zeros(len(mids))
         folds = sorted(set(fold[part == "loop"]))
         targets = [(f, (part == "loop") & (fold != f), (part == "loop") & (fold == f)) for f in folds] + [(-1, part == "loop", part != "loop")]
         res = {d: {j: np.full(len(mids), np.nan) for j in ("pick", "spot", "where")} for d in DESIGNS}
@@ -184,6 +191,10 @@ def run_dataset(ds, M, S, G, K, C):
                     rg_metric.append(dict(dataset=ds, setting=setting, fold=f, job=job, draw=r, value=job_objective(s_r[te], q[te], case[te], job)))
                 sc["random_groups"] = (acc, list(range(len(cols))))
                 sc["random_score"] = (rng.random(len(q)), [])
+                sc["by_region"] = (region_score, [cols.index(c) for c in mapcols])
+                CHOICES.append(dict(dataset=ds, setting=setting, fold=f, job=job, one_check=cols[best], by_job="+".join(cols[j] for j in fw),
+                                    pillars_how=how, one_check_sign=float(P.sign[best]),
+                                    signs=";".join(f"{c}:{int(x)}" for c, x in zip(cols, P.sign))))
                 sc["image_average"] = (pd.Series(sc["flat"][0]).groupby(case).transform("mean").values, list(range(len(cols))))
                 src = (mm.source + "|" + mm.recipe).values
                 means = pd.Series(q[tr]).groupby(src[tr]).mean()
@@ -224,7 +235,7 @@ def run_dataset(ds, M, S, G, K, C):
                         budget = 0.10 * gg.npx.iloc[0]
                         take = gg[gg.px.cumsum() <= budget + gg.px.iloc[0] * 0.5]
                         nw = gg.nw.iloc[0]
-                        res[d]["where"][r] = 1.0 if not nw or np.isnan(nw) else float(np.nansum(take.w) / nw)
+                        res[d]["where"][r] = np.nan if np.isnan(nw) else 1.0 if nw == 0 else float(np.nansum(take.w) / nw)
         for d in DESIGNS:
             for job in ("pick", "spot", "where"):
                 if job == "pick" and setting == "zero": continue
@@ -234,6 +245,9 @@ def run_dataset(ds, M, S, G, K, C):
                                     reason_kind=reasons[d][i], setting=setting, dataset=ds))
         rnd += rg_metric
     return out, rnd
+
+
+CHOICES = []
 
 
 def main():
@@ -248,6 +262,7 @@ def main():
     Dd = pd.DataFrame(out); Dd["score"] = Dd.score.round(6)
     Dd.to_csv(f"{D}/designs.csv.gz", index=False)
     pd.DataFrame(rnd).to_csv(f"{D}/random_groups.csv", index=False)
+    pd.DataFrame(CHOICES).to_csv(f"{D}/choices.csv", index=False)
 
 
 if __name__ == "__main__":

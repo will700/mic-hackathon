@@ -96,7 +96,10 @@ If time is short, keep D1, D2, D6 and D7.
 
 | # | Suggestion | Numbers, with interval and number of sequences or volumes | Sure, leaning or open |
 |---|---|---|---|
-| D1 to D9 | _not run yet_ | | |
+| D1 | **First pass:** no fixed groups. With one mask the single best check beats every grouping | Lamella, 42 sequences, 4 masks per image: spot AUROC one mask, `one_check` 0.94 (0.91 to 0.96) against `pillars` 0.83 and `flat` 0.84; several masks, `situation` 0.96, `by_job` 0.94, `pillars` 0.93 (all level). `by_need` gives the same groups as `pillars` in practice. No 3D yet | leaning, lamella only |
+| D6 | **First pass:** yes on lamella, one mask spots bad masks beyond hard images | `one_check` (small loose pieces) 0.94 against `image_average` 0.75, 42 sequences | leaning, lamella only |
+| D9 | **First pass:** warning only, verdict alone | R6: wrong accepts at 10/20/30% reviewed unchanged by adding image problems; intervals include 0 | leaning, lamella only |
+| D2 to D5, D7, D8 | _first pass due by 03:00_ | | |
 
 Then, below this table: the recommended design in five sentences, what would change our minds, and a **draft** entry for `docs/decisions.md`. Do not add it to the ledger.
 That is for the team at 09:00.
