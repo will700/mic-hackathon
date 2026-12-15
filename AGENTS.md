@@ -267,7 +267,7 @@ half-finished work.
   nudge them.
 
 ## Current state
-_Last updated: 2026-12-15 (Yoel)_
+_Last updated: 2026-12-15 (Will)_
 
 Keep this short. Replace stale lines; don't add to them.
 
@@ -282,7 +282,7 @@ Keep this short. Replace stale lines; don't add to them.
     and a guided "Learn" path that assumes no background. Being cut down after Will's "too much text" feedback.
     Notes so far: `docs/notes/2026-12-15-lamella-first-numbers.md`, `2026-12-15-vesicle-first-numbers.md`,
     `2026-12-15-label-free-evaluation-techniques.md`.
-  - **Will:** datasets are in `data/` (done). Made a "Task" tab for the explorer: the challenge in pictures (`workspaces/will/task-tab/`, see `workspaces/will/README.md`).
+  - **Will:** datasets are in `data/` (done). Task tab for the explorer (`workspaces/will/task-tab/`). Done: a picture explainer of the three samples with animated slices and 3D views (`workspaces/will/samples-page/`) and the placenta first look (`docs/notes/2026-12-15-placenta-first-look.md`).
   - **Fred:** nothing recorded
   - **Giorgia:** nothing recorded
 - **Open questions:**
@@ -301,6 +301,7 @@ Keep this short. Replace stale lines; don't add to them.
     the Techniques tab (`techniques.json`, about 11k words): 40 cards with idea ~50 words, evidence ~40, sources ~40,
     fit ~45, assumption ~30. Suggest one line per card, with details collapsed or removed. The Lamella tab
     (`views/fibsem.js`) has several 30 to 70 word explainers; cut each to one short line. Do the same on Overview.
+  - **Organisers (from Will, 15 Dec):** are the 3D candidates real model outputs or damaged copies of the truth? Why are 4 placenta candidate pairs identical files? Is the placenta label the villous tissue (85% of WL011)? Details in the placenta note.
   - **Anyone:** has the team's Claude API credit request been sent? Link is in the event note above.
   - **Organisers:** how do we submit? The procedure is "to be updated soon". Deadline and format are in the event
     note above. Re-check the agenda page on 17 Dec.

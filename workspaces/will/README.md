@@ -18,3 +18,7 @@ candidates flickering over them and a dot per case, blue where we have the answe
 
 **State (15 Dec):** checked by screenshot at desktop and phone width. The scores drawn in "What we build" and
 "Score and rank" are a sketch (candidate agreement), not our method.
+
+## `samples-page/`: a picture explainer of the three samples
+
+Animated slices, 3D views and first findings for all three datasets. See `samples-page/README.md`.
