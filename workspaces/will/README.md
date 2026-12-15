@@ -34,6 +34,10 @@ https://claude.ai/artifact/KEsdA3ceLK7UKwxoEavyZ7 (private). Moved 15 Dec.
 only. Results: `docs/notes/2026-12-15-lamella-disagreement-patches.md`. The odd one out is wrong in 3 of 4 patches,
 and the brightness judge is a coin flip per patch.
 
+## `conditions/`: which image conditions make masks wrong
+Shadows, faint membrane, glow, curtaining, per model and dataset, scored against the truth. Findings:
+`docs/notes/2026-12-15-error-conditions.md`.
+
 ## `tools/`: memory safety on the workstation
 `safe-run` (cap one job), `oom-watchdog`, `mark-jobs`: `docs/notes/2026-12-15-workstation-memory-safety.md`.
 `team-run`: runs teammates' requested jobs after Will approves each one, with a hard memory cap: `shared/compute/README.md`.
