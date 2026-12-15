@@ -5,7 +5,8 @@ _2026-12-15, Will with Claude. Source: Will asked for brave, high-agency ideas; 
 `2026-12-15-product-system-design.md`) and our results so far. Status: proposal for the 16 Dec 09:00 check-in, nothing
 agreed or started._
 
-Seven ideas, ranked by gain against cost, plus an eighth already in the overnight plan. What judges reward is domain
+Seven ideas, ranked by gain against cost, plus an eighth already in the overnight plan. Two sections added later: testing on other kinds of
+segmentation, and people to contact. What judges reward is domain
 understanding, physical meaning, robustness and a closed loop. Our weak points are that the 3D candidates look like damaged
 copies, that the lamella masks are 99% identical, and that the best signal differs between datasets.
 

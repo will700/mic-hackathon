@@ -361,7 +361,8 @@ Keep this short. Replace stale lines; don't add to them.
     stretch goals there, such as extra track 1 models or outside data, never work the submission depends on.
   - **Yoel and all four (from Will, 15 Dec): ambitious ideas for the 09:00 check-in.** Eight ranked ideas, among them
     repairing flagged regions, a
-    guarantee on Accept, a timed test with experts, and an agent loop for Anthropic's instrument-agent prize. Ready-made
+    guarantee on Accept, a timed test with experts, and an agent loop for Anthropic's instrument-agent prize. Also: testing on other kinds of segmentation (lung CT, nuclei,
+    histology), and people to contact, starting with asking the setters to run the tool on their 169 hidden images. Ready-made
     3D models, the guarantee and a measurement of repair are now in the overnight plan. What our data says about each idea
     is in the note: `docs/notes/2026-12-15-ambitious-ideas.md`.
   - **All four (from Yoel, 15 Dec): OK with what the whole judgement layer returns?** The product around it is designed so
