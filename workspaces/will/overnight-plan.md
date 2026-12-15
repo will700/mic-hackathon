@@ -1,122 +1,133 @@
-# Overnight experiments, 15 to 16 Dec: draft plan
+# Overnight experiments, 15 to 16 Dec: features for the three pillars (draft)
 
 _2026-12-15 evening, Will with Claude. Status: **draft for Will to discuss, not agreed with the team.** Built on the
-sweep results (`docs/notes/2026-12-15-{lamella,vesicle,placenta}-signal-sweep.md`) and on the call outcomes and
-experiment list in `docs/notes/2026-12-15-team-call-outcomes.md`. Once agreed, it moves to `docs/notes/` and the
-experiment list in the call note points to it._
+sweep results (`docs/notes/2026-12-15-{lamella,vesicle,placenta}-signal-sweep.md`) and on the call outcomes
+(`docs/notes/2026-12-15-team-call-outcomes.md`). Once agreed, it moves to `docs/notes/` and the experiment list in the
+call note points to it._
 
-**Goal for the 09:00 check-in on 16 Dec:** have enough evidence to decide what goes in each pillar, whether
-single-mask mode is real, and where the accept, review and reject lines sit. Every experiment below answers one of
-those three. Anything that doesn't is parked.
+**Goal for the 09:00 check-in on 16 Dec:** a filled-in table of pillar × dataset, giving the best one or two features
+in each cell, with numbers. Tonight we build the features that are missing and score every candidate feature, old and
+new, on the same scorecard.
 
-## What we know now (one line each)
+## Where each pillar stands now
 
-- **Lamella:** image fit finds the proofread label (about 59%, a combination 64%). Agreement ranks the three models
-  well but cannot find the proofread one (30%). 16-bit images behave differently.
-- **Vesicles:** on the 5 labelled tomograms, agreement wins (0.89). Membrane thickness is the only useful physics check
-  (0.43). Image fit and the CNN fail on real candidates.
-- **Placenta:** on the 2 labelled volumes, Dice with the "3 or more of the others" vote wins (0.99, 0.96). Then a
-  per-volume CNN. Geometry is noise.
-- **Synthetic damage misleads on 3D.** It made image fit and the CNN look good, and they weren't.
-- **Gap 1:** the tool must work with **one mask**, and every winner above needs several.
-- **Gap 2:** everything so far *ranks* candidates within a case. Accept and reject need a score that means the same
-  thing **across cases** ("this mask is about 90% right"). Nobody has measured that yet.
-- **Gap 3:** the review queue and error map are the product, but whether flagged regions contain the real errors has
-  only been measured on lamella patches.
+| Pillar | Lamella | Vesicles | Placenta |
+|---|---|---|---|
+| **Image fit** | strong: brightness and contrast fitted per image, 58–61% top-1 (needs the 4 candidates) | fails on real candidates (0.30 or less) | inconsistent (−0.16 and +0.41); a per-volume voxel classifier does better (0.91 and 0.60) |
+| **Physics** | boundary smoothness 45.5%, and 58% on 16-bit | membrane thickness 0.43, the only one that works | geometry is noise; the true WL011 label has 525 pieces, so "one connected piece" is wrong |
+| **Disagreement** | ranks the 3 models well (+0.54), but can't find the proofread label (30%) | wins (0.89) | "3 or more of the others" vote wins (0.99, 0.96); STAPLE drops to 0.35–0.55 |
 
-## The experiments, in priority order
+The weak cells are image fit for 3D, physics everywhere, and anything that works with **one mask**. Tonight goes
+there.
 
-### E1. Can one mask be scored on its own? (decides single-mask mode)
+## The scorecard: every feature gets the same four numbers
 
-- **What:** score each candidate *alone*, with no other candidates.
-  - **Lamella:** image fit learned from the mask's own labels. Fit each class's brightness and contrast from pixels
-    well inside that class (eroded a few pixels), then score how well the pixels near the boundaries fit their
-    assigned class. Also boundary smoothness, which already works alone (45.5%).
-  - **Vesicles and placenta:** reuse the per-mask signals already computed that don't use other candidates
-    (thickness, image fit, shape). No new run.
-- **Measured two ways:**
-  1. **Within an image:** top-1 and Spearman, as in the sweep. Compare with the 4-candidate image fit (58.3%) to see
-     what we lose without the others.
-  2. **Across images (gap 2):** pool every candidate from every image, then compute the Spearman between score and
-     true accuracy, plus the AUROC for "accuracy below X". This is the test of whether a single score can drive
-     accept and reject.
-- **Data:** lamella dev (132), 5 folds. On 3D, only a spot check on the 7 labelled volumes (60 candidates), with no
-  search over settings.
-- **Compute:** CPU, under an hour. **Owner:** Will (Claude).
+A feature only goes into a pillar if we know what it can do, so one shared script (`workspaces/will/overnight/`)
+reports these four for every feature:
 
-### E2. Do the flagged regions contain the errors? (decides the error map and the queue)
+1. **Ranks candidates:** within-case top-1 and Spearman. This is what the sweep measured.
+2. **Works on one mask:** yes or no. If yes, the same numbers computed without the other candidates.
+3. **Means the same across cases:** pool every candidate from every case, then compute the Spearman between score and
+   true accuracy, and the AUROC for "accuracy below X". Accept and reject need this, and nothing has been measured on
+   it yet.
+4. **Finds the errors:** review the top 5, 10 and 20% of regions the feature flags, and count the share of the real
+   error pixels caught, against random regions.
 
-- **What:** for each kind of map, rank regions by how suspicious they look, "review" the top 5, 10 and 20%, and count
-  the share of all real error pixels or voxels caught. Compare with random regions as the baseline.
-- **Maps to test:**
-  - **disagreement:** where candidates differ, weighted by how many disagree;
-  - **image-fit residual:** pixels whose label fits the image worst; this also works with one mask;
-  - **boundary roughness**;
-  - **3D only:** vesicles that are not closed shells or are too thin or thick; small isolated pieces; slice-to-slice
-    breaks. The call note says continuity may be useful for marking regions even though it can't rank; this tests
-    that.
-- **Data:** lamella dev; spot check on the 7 labelled 3D volumes (allowed: scoring, no search).
-- **Compute:** CPU, 1 to 2 hours, mostly the 3D volumes. **Owner:** Will (Claude). Giorgia could take the analysis of
-  the results.
+**Data:**
+- **Lamella:** dev (132 images), 5 folds. The holdout is never loaded.
+- **3D:** the 7 labelled volumes, as a spot check only, with no search over settings (team rule). The broken-copies
+  benchmark is no longer used to pick features: it misled us on 3D.
 
-### E3. The smallest set of signals for lamella (Fred's idea)
+## Features to build and test, by pillar
 
-- **What:** try every set of 1, 2 and 3 signals from the about 30 already scored (4,525 sets). Combine each set with
-  the no-training z-score sum, which held up best on the hard fold. Pick the set inside 4 folds and score it on the
-  fold left out (nested). Also drop one pillar at a time. Report top-1 per image **and per milling sequence**, since
-  the per-sequence figure is about 9 points lower.
-- **Why nested:** the best of 4,525 sets wins partly by luck. Only the left-out-fold score counts.
-- **Lamella only** (team rule: no automated search on the labelled 3D volumes).
-- **Compute:** CPU, minutes; the scores are saved already (`workspaces/will/sweep-lamella/scores.json`). **Owner:**
-  Fred, if he wants it, otherwise Will (Claude).
+### Image fit: does the mask match the picture?
 
-### E4. Accept, review and reject lines (needs E1)
+1. **Self-fit, one shared feature for all three datasets (top priority).** Learn each class's look from the mask's own
+   interior (eroded, away from the boundary), then score how well the boundary band fits its assigned class. It needs
+   only one mask, so it fills the biggest gap, and a single feature across all three datasets fits the generality
+   story.
+   - **Lamella:** brightness and contrast, as in the current winner. Compare with the 4-candidate version (58.3%).
+   - **Placenta:** the per-volume voxel classifier, already 0.91 and 0.60 when trained on agreement voxels, retrained
+     on the mask's own interior.
+   - **Vesicles:** see the next item. A plain interior fit can't work on a membrane 2 to 3 px thick.
+2. **Vesicles: membrane profile.** Take the intensity profile across the membrane, at right angles to the mask, at
+   many points. The real membrane is a dark band with a measurable width. Measure where the mask's edges sit on that
+   band (for example at half depth). This targets exactly how the real candidates differ: drawn too thin or too thick.
+   Our CNN was blind to that, and mask-only thickness got 0.43. It works on one mask, and it doubles as a physics
+   feature.
+3. **Lamella, 16-bit:** image fit fails on 16-bit images (26–32%). Try per-image intensity normalisation (percentile
+   stretch) before the fit. Only 19 dev images from a few sequences, so read the result as a hint.
 
-- **What:** on lamella dev, plot how accurate the accepted masks are against the share accepted, using the best
-  score from E1 that works across images. Propose two cut-offs, for example "accept if the predicted accuracy is
-  above A, reject if it is below B". Cut-offs are chosen on 4 folds and checked on the fifth.
-- **Also:** a simple per-case rule for 3D, such as reject when the candidates disagree wildly or the best one still
-  fails physics, as a proposal only. There is too little 3D truth to fit cut-offs.
-- **Compute:** minutes, after E1. **Owner:** Will (Claude); Giorgia could check it.
+### Physics: is it the right kind of object?
 
-### E5. Is the damage benchmark worth keeping at all? (cheap check)
+4. **Lamella: slab rules.** A lamella is one slab about 200 nm thick, with vacuum on either side and platinum (GIS) at
+   the front edge. Features:
+   - evenness of the lamella's thickness along its length;
+   - platinum touching the lamella's front edge only;
+   - no vacuum inside the slab except as cracks.
 
-- **What:** on lamella, where real model errors and the answers exist, damage the proofread labels the same way we
-  damaged 3D masks. Score the signals on the damaged copies and on the real candidates, then compare the two
-  rankings of the signals.
-- **Why:** on 3D the benchmark ranked signals differently from reality. If it does the same on lamella, we drop it
-  from the method and say so in the write-up. If it agrees, it stays as a test bench. This replaces "train on damaged
-  data" from the call list, which our 3D results already answer: it did not transfer.
-- **Compute:** CPU, about 1 hour. **Owner:** Will (Claude).
+   The class-transition model failed (28%), but it learned the layout from other candidates. These are fixed rules,
+   so they work on one mask.
+5. **Vesicles: per-object checks.** Flag each vesicle separately rather than averaging over the whole mask:
+   - membrane thickness outside the image-measured width (item 2);
+   - diameter outside 0.5–2× the tomogram's median;
+   - an open ring where the image shows a closed one.
 
-## Parked (not tonight)
+   Scored on scorecard item 4 (finds errors), not on ranking. Whole-mask shape signals didn't rank, but they may mark
+   the right places.
+6. **Placenta: smoothness at the right scale.** The tissue boundary is smooth at the scale of villi but rough at the
+   voxel level. Two features: surface-to-volume after a light smoothing, and the share of tiny pieces under N voxels.
+   Do not use "one piece". Expect little here; if nothing works, physics on placenta only marks regions.
 
-- **Vision model on disputed lamella patches.** It costs paid API credits, so it needs the team's OK, and it is low
-  priority on the call list.
-- **Combining the best region of each candidate into one mask.** An extra, not in the brief.
-- **More CNN work.** It fails on real 3D candidates, and the team wants readable scores.
-- **GPU.** Nothing above needs it. The heavy lifting is already done, and tonight's jobs are CPU-light. If someone has
-  a GPU idea that answers one of the three questions, it can run in parallel.
+### Disagreement: where do the candidates differ?
+
+7. **De-duplicate, then vote at a low threshold.** Merge near-identical candidates first: placenta has identical pairs.
+   Then score each candidate against the "k or more of the others" map. Choose k on lamella dev, then apply the same
+   rule (as a fraction of candidates) to 3D without tuning. "3 or more of 10" won on placenta, and the plain majority
+   did worse.
+8. **Disagreement weighted by image fit.** In a disputed region, trust the candidates whose labels fit the image better
+   there. This joins two pillars without a black box, and it targets lamella, where plain agreement can't find the
+   proofread label.
+9. **Disagreement map as the error map.** Already easy to compute. Scored on scorecard item 4 for all three datasets.
+
+## Then, if the features are in (morning, minutes each)
+
+- **Smallest set for lamella** (Fred's idea): every set of 1 to 3 features, chosen on 4 folds and scored on the fifth,
+  plus dropping one pillar at a time.
+- **Accept, review and reject lines:** from the best feature on scorecard item 3, chosen on 4 lamella folds and
+  checked on the fifth.
+
+## Parked
+
+- Vision model on patches (paid API, needs the team's OK).
+- More CNN work (fails on real 3D candidates; not readable).
+- Training on damaged masks (our 3D results already say it does not transfer).
+- Merging the best regions into one mask (not in the brief).
 
 ## How it runs
 
-- **Order:** E1 and E3 first (fast), then E2 and E5 in parallel, then E4 once E1 is in.
+- **Order:**
+  1. The scorecard script, run on the features we already have. That gives a baseline table within the hour.
+  2. Self-fit (1) and the membrane profile (2): the two that fill the single-mask gap.
+  3. Disagreement (7, 8, 9).
+  4. The physics rules (4, 5, 6).
+  5. 16-bit (3).
+- **Pushing:** each feature is pushed with its four numbers as soon as it finishes, so a half-done night still
+  leaves a usable table. A summary goes at the top of this file by 08:30.
 - **Guardrails:**
-  - the lamella holdout (37 images) is never loaded;
-  - 3D labelled volumes are for spot checks only, with no search over settings;
-  - every heavy job runs under `safe-run` with a cap, and the caps add up to less than free memory;
-  - results are cached per case, so a killed job resumes;
-  - logs are not committed while their job is running.
-- **Outputs:** one results file per experiment in `workspaces/will/overnight/`, and one note per finished experiment
-  in `docs/notes/`, pushed as each one finishes. A summary table goes on top of this file by about 08:30 for the
-  09:00 check-in.
+  - lamella holdout untouched;
+  - 3D labelled volumes for spot checks only;
+  - heavy jobs under `safe-run` with caps that add up to less than free memory;
+  - results cached per case;
+  - logs committed only after the job ends.
+- **Compute:** almost all CPU, a few hours in total. The workstation is far from full, so the features run in
+  parallel.
 
 ## For the two of us to settle first
 
-1. Is gap 2 (a score that means the same across cases) as central as I think? If the hidden lamella test only asks
-   "pick the proofread one", E1's second measure matters less for the competition, but it still matters for the
-   product.
-2. Should Fred and Giorgia get E3 and the analysis of E2 and E4, or do we run everything and they review in the
-   morning?
-3. Which goal does the lamella ranking aim at: find the proofread label, or the most accurate mask? This is an open
-   question for the organisers. E1 and E3 can report both.
+1. Is this the right feature list? Anything from the techniques note (`2026-12-15-label-free-evaluation-techniques.md`)
+   or the call that should be added or cut?
+2. Do Fred and Giorgia take pieces? For example, Fred the lamella slab rules (4) and the smallest-set search, and
+   Giorgia the scorecard analysis in the morning.
+3. Should the lamella ranking aim at "find the proofread label" or "find the most accurate mask"? This is open with
+   the organisers, so the scorecard reports both.
