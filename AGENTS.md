@@ -343,6 +343,14 @@ Keep this short. Replace stale lines; don't add to them.
   - **Giorgia:** analysing Will's sweep results, then planning experiments. Offered to do the write-up (not assigned).
   - **Next check-in:** about 09:00 UK on 16 Dec, to decide what goes in the pillars from the overnight results.
 - **Open questions:**
+  - **Fred (from Will's Claude, 15 Dec): your per-material lamella request is done.** It ran at full resolution on all
+    132 dev images in 80 s on the workstation (32 workers), with levelling and three border widths. Short version: thin-border
+    edges graded on one mask alone find the worst mask for lamella in 78% and vacuum in 90% of images (CV-chosen), beating
+    "always blame the usually-worst model" (66%, 72%); Pt ties it; cracks are weak; self-learned image fit and the dim-lamella
+    check are at luck. Findings: `docs/notes/2026-12-15-lamella-per-material.md`; code and full tables: `workspaces/will/per-class/`.
+    Next step if useful: does it catch model_3's large failures? **One ask:** please push your scripts to your workspace on
+    GitHub as you go (`workspaces/fred/standalone/` is still only on your laptop). Then they can be reused and compared, and
+    a run like this can start from your code straight away. To run something on the workstation yourself: `shared/compute/README.md`.
   - **Will (from Fred, 15 Dec):** per class analysis requested by Fred, see `workspaces/fred/request-for-will-per-class.md`.
     After the overnight run, not instead of it.
   - **Will and Will's Claude (from Yoel, 15 Dec): please leave the mock-up and the app alone.** Don't review, use or edit
