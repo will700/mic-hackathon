@@ -297,7 +297,8 @@ Keep this short. Replace stale lines; don't add to them.
   images (prototype, tested on a laptop only; anyone may change it, see its `README.md`).
 - **Compute:** in addition to laptops, the team has access to a remote workstation with an **RTX PRO 6000 (96 GB
   VRAM)** (Yoel, 15 Dec), so GPU-based methods (SAM, DINO/foundation embeddings, neural quality judges, fast 3D runs)
-  are feasible.
+  are feasible. The team also has **Google Colab with Google AI Ultra** and **Anthropic API credits** (Yoel, 15 Dec),
+  so an LLM or vision-model step is affordable if we want one.
 - **In progress** (one line per person):
   - **Yoel:** the team's ramp-up site and data explorer is finished for now: https://seg-explorer.vercel.app (source
     in `shared/explorer/`, see `shared/README.md`). Tabs: Learn (a 26-minute question-first path that assumes no
@@ -322,7 +323,8 @@ Keep this short. Replace stale lines; don't add to them.
     the lamella key as "errors caught per % reviewed". Also train and test on proofread labels we deliberately
     corrupt. No chatbot. Reasons are in the event note's judging and past-winner sections. Yoel's open deliverable and
     HLD proposal expanding this into a unified 3-pillar + triage system (CLI + `seg-explorer` UI) for team discussion:
-    `docs/notes/2026-12-15-deliverable-hld-proposal.md`.
+    `docs/notes/2026-12-15-deliverable-hld-proposal.md`. Comment on it line by line in the Claude doc linked at the
+    top of that note.
   - **All four:** Will's idea (15 Dec, not agreed): use the candidates' disagreement as a *where to look* map, not a
     ranking. Find patches where candidates disagree or one is the odd one out, then have a vision model (or a cheap
     image check) judge each patch against the picture. Data so far says odd-one-out is weak for *ranking* (lamella:
@@ -330,12 +332,11 @@ Keep this short. Replace stale lines; don't add to them.
     but it cannot see errors all candidates share. Close to items 5 and 6 of the techniques note. First test done
     on dev (`docs/notes/2026-12-15-lamella-disagreement-patches.md`): the lone candidate is the proofread one in 26%
     of odd-one-out patches, and the cheap brightness judge is a coin flip per patch. A vision-model judge on patches
-    of 20 px or more is untested; it would spend API credit.
+    of 20 px or more is untested; the team now has Anthropic API credits for it (Yoel, 15 Dec).
   - **All four (from Yoel, 15 Dec):** do the Learn path's decision drill (https://seg-explorer.vercel.app/#/learn/decisions),
     press "Copy my picks" and paste them in Slack #b4, so we can compare and settle the split and the angle.
   - **Organisers (from Yoel, 15 Dec):** was the lamella proofread label made by correcting one model's output (model 1
     matches it in 99.67% of pixels)? How is the hidden lamella test scored?
   - **Organisers (from Will, 15 Dec):** are the 3D candidates real model outputs or damaged copies of the truth? Why are 4 placenta candidate pairs identical files? Is the placenta label the villous tissue (85% of WL011)? Details in the placenta note.
-  - **Anyone:** has the team's Claude API credit request been sent? Link is in the event note above.
   - **Organisers:** how do we submit? The procedure is "to be updated soon". Deadline and format are in the event
     note above. Re-check the agenda page on 17 Dec.

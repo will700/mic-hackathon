@@ -1,6 +1,6 @@
 # Proposal: QC and triage system for microscopy segmentations
 
-_2026-12-15, Yoel. Sources: challenge 1.8 brief (`2026-12-15-challenge-1.8-brief-and-data.md`), event rules (`2026-11-30-event-rules-judging-past-winners.md`), and day-1 dataset notes. Status: open proposal for team discussion, not a team decision. Written under ASD-STE100 rules (`github.com/danyuchn/asd-ste100-skill`)._
+_2026-12-15, Yoel. Sources: challenge 1.8 brief (`2026-12-15-challenge-1.8-brief-and-data.md`), event rules (`2026-11-30-event-rules-judging-past-winners.md`), and day-1 dataset notes. Status: open proposal for team discussion, not a team decision. Written under ASD-STE100 rules (`github.com/danyuchn/asd-ste100-skill`). To comment line by line, use the Claude doc copy at https://claude.ai/artifact/6kg9vYageerfzeY34NeX9T (ask Yoel for access). This note stays the source of truth, and agreed comments go back into it._
 
 This proposal defines one quality-control (QC) and triage system for all three datasets. The team uses it to agree on product direction before work starts.
 
@@ -55,7 +55,7 @@ Each item below states the proposed choice, the reason, and the rejected option.
 
 ### D4. Keep every score readable instead of an opaque neural model
 
-- **Why:** Organisers state that simpler solutions with domain knowledge score higher than black boxes (`2026-11-30-event-rules-judging-past-winners.md`). Microscopists need to see why a mask ranks low. If we use our GPU workstation, we add frozen visual features to the same readable image-fit pillar.
+- **Why:** Organisers state that simpler solutions with domain knowledge score higher than black boxes (`2026-11-30-event-rules-judging-past-winners.md`). Microscopists need to see why a mask ranks low. If we use our GPU workstation or Google Colab, we add frozen visual features to the same readable image-fit pillar.
 - **Rejected:** An end-to-end neural classifier trained only on 132 lamella images.
 
 ### D5. Extend `seg-explorer.vercel.app` as the live demo UI
@@ -84,5 +84,5 @@ Each item below states the proposed choice, the reason, and the rejected option.
 1. Do all four teammates accept the unified three-pillar and triage-queue direction?
 2. Should we weight all three datasets equally, or focus first on lamella and prove generality on the two 3D sets?
 3. How do we split four tracks (lamella core, vesicles 3D, placenta 3D, and shared CLI, UI, and submission)?
-4. Should we test a vision model on large (20 px or more) lamella dispute patches (`2026-12-15-lamella-disagreement-patches.md`)?
-5. Who registers the team for Valency MCP and Anthropic API credits today?
+4. We have Anthropic API credits (Yoel, 15 Dec). Should we use them to test a vision model on large (20 px or more) lamella dispute patches (`2026-12-15-lamella-disagreement-patches.md`)?
+5. Who registers the team for Valency MCP today? The team already has Anthropic API credits.
