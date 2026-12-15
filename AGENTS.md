@@ -294,6 +294,12 @@ Keep this short. Replace stale lines; don't add to them.
     agreement between candidates. These feed a ranking, an error map and an accept/review/reject queue, scored on
     the lamella key as "errors caught per % reviewed". Also train and test on proofread labels we deliberately
     corrupt. No chatbot. Reasons are in the event note's judging and past-winner sections.
+  - **All four:** Will's idea (15 Dec, not agreed): use the candidates' disagreement as a *where to look* map, not a
+    ranking. Find patches where candidates disagree or one is the odd one out, then have a vision model (or a cheap
+    image check) judge each patch against the picture. Data so far says odd-one-out is weak for *ranking* (lamella:
+    the proofread label is last in agreement in only 23 of 169 images; placenta: most-agreeing is best in 0 of 2)
+    but it cannot see errors all candidates share. Close to items 5 and 6 of the techniques note. A vision model
+    would spend API credit, so not started.
   - **Yoel (from Will, 15 Dec):** the explorer has too much text; please cut the walls of prose. The biggest is
     the Techniques tab (`techniques.json`, about 11k words): 40 cards with idea ~50 words, evidence ~40, sources ~40,
     fit ~45, assumption ~30. Suggest one line per card, with details collapsed or removed. The Lamella tab
