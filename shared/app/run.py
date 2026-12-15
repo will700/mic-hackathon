@@ -57,8 +57,8 @@ def run(args):
     except KeyboardInterrupt:
         runner.stop()
     n, status = store.count(), store.run["status"]
-    print(f"{n['accept']} accepted, {n['review']} need a person, {n['reject']} sent back. {n['broken']} could not be read or judged in full, and need a person too." if n["broken"]
-          else f"{n['accept']} accepted, {n['review']} need a person, {n['reject']} sent back.")
+    broken = f" ({n['broken']} of them could not be read or judged in full)" if n["broken"] else ""
+    print(f"{n['accept']} accepted, {n['review']} need a person{broken}, {n['reject']} sent back.")
     print(f"Results: {store.path}")
     if status == "failed":
         print(f"The run stopped. {store.run['error']}", file=sys.stderr)

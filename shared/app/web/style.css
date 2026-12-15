@@ -383,4 +383,5 @@ details[open] > summary .icon { transform: rotate(180deg); }
 /* Hundreds of rows: the browser only lays out the ones near the screen. Searching the page still finds them all */
 .list > li { content-visibility: auto; contain-intrinsic-size: auto 97px; }
 .row .id, .row p, .sheet p, .top .strong { overflow-wrap: anywhere; }
+.zones span { min-width: 0; }
 .zones span:last-child { display: flex; justify-content: flex-end; }  /* a narrow label grows to the left, not off the panel */

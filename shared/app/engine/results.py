@@ -219,10 +219,11 @@ class Store:
         return tool, "" if tool == "review" else "tool", c["order"][0] + 1 if tool == "accept" else "", "", tool
 
     def count(self):
-        """How many cases went where, and how many had a file or a judge that failed."""
+        """How many cases went where, and how many of those that wait for a person had a file or a judge that failed."""
         said, mode = self.said(), self.mode()
-        n = collections.Counter(self.decision(c, said.get(c["id"], {}), mode)[0] for c in self.judged())
-        return {**{k: n[k] for k in ("accept", "review", "reject")}, "broken": sum(c["status"] == "failed" or "problem" in c for c in self.judged())}
+        went = [(self.decision(c, said.get(c["id"], {}), mode)[0], c) for c in self.judged()]
+        n = collections.Counter(k for k, _ in went)
+        return {**{k: n[k] for k in ("accept", "review", "reject")}, "broken": sum(k == "review" and (c["status"] == "failed" or "problem" in c) for k, c in went)}
 
     def table(self, name):
         said, mode, pc = self.said(), self.mode(), lambda x: "" if x is None else round(100 * x, 1)
