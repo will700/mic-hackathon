@@ -38,7 +38,8 @@ const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 /** Shared zoom and pan for a line-up, mouse and touch.
  *  view = { k, x, y }: zoom factor (1 = whole image) and the top-left corner in image pixels. Pass the SAME object
  *  to every canvas of a line-up so they move together, and redraw them all in onChange.
- *  Wheel or pinch zooms, drag pans, double click or double tap resets. onTap(event) fires for a press that did not
+ *  Double click or double tap zooms in (and back out); pinch, or the wheel once zoomed in or with Ctrl/Cmd held,
+ *  zooms; drag pans. onTap(event) fires for a press that did not
  *  move. While zoomed out a one-finger drag scrolls the page as usual; once zoomed in it pans the image.
  *  Returns a function that removes the listeners. */
 export function panZoom(el, view, { W, H, onChange = () => {}, onTap, maxK = 16 }) {
@@ -67,7 +68,13 @@ export function panZoom(el, view, { W, H, onChange = () => {}, onTap, maxK = 16 
   };
   const reset = () => { view.k = 1; view.x = view.y = 0; changed(); };
   const on = {
-    wheel(e) { e.preventDefault(); zoomAt(e.clientX, e.clientY, view.k * Math.exp(-e.deltaY * 0.002)); changed(); },
+    wheel(e) {
+      // Zoomed out, a plain wheel scrolls the page; hold Ctrl or Cmd, pinch on a trackpad, or double click to zoom in.
+      if (view.k <= 1.01 && !e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      zoomAt(e.clientX, e.clientY, view.k * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.002)));
+      changed();
+    },
     pointerdown(e) {
       if (!pts.size) moved = 0;
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -93,11 +100,11 @@ export function panZoom(el, view, { W, H, onChange = () => {}, onTap, maxK = 16 
     pointerup(e) {
       if (!pts.delete(e.pointerId) || pts.size || moved >= 6) return;
       const now = performance.now();
-      if (e.pointerType !== 'mouse' && now - lastTap < 300) reset(); else onTap?.(e);
+      if (e.pointerType !== 'mouse' && now - lastTap < 300) on.dblclick(e); else onTap?.(e);
       lastTap = now;
     },
     pointercancel(e) { pts.delete(e.pointerId); },
-    dblclick: reset,
+    dblclick(e) { if (view.k > 1.01) reset(); else { zoomAt(e.clientX, e.clientY, 3); changed(); } },
   };
   for (const [k, f] of Object.entries(on)) el.addEventListener(k, f, { passive: false });
   el.style.touchAction = 'pan-x pan-y';
