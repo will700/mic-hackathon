@@ -3,7 +3,7 @@
 _2026-12-15, Will with Claude. Source: `workspaces/will/sweep-lamella/` (harness, 32 signals, cross-validated
 combinations) on the 132 dev images of `shared/splits/lamella_split.json`. The holdout was never loaded, and
 candidates were shuffled per image. The key was read only to score. Two signals were re-checked independently with
-`shared/bench/` (59.1% and 58.3%, matching). Status: done for the CPU signals; the GPU (DINOv2) judge is below._
+`shared/bench/` (59.1% and 58.3%, matching). Status: done, including a GPU judge from DINOv2 features._
 
 Judging each candidate by how well its labels fit the image, learned inside that image, is the best single idea at
 about 59% (chance 25%). A combination trained across folds that treats 16-bit images separately reaches 64%. Agreement
@@ -47,6 +47,8 @@ against 59% per image, so part of the score comes from large sequences of near-i
 | Shortest total boundary | tidiness | 19.7% | 2.54 | +0.28 | | | |
 | Agrees least with the others | agreement | 15.9% | 2.73 | -0.54 | 10% | 53% | |
 | Strongest image edges on the label boundaries | edges | 15.9% | 2.62 | +0.23 | 19% | 0% | |
+| Image fit with DINOv2 features (ViT-B/14, PCA to 4, 8 or 16 dims within each image) | image fit (GPU) | 15 to 19% | 2.7 | ~0 | | | |
+| The same, plus brightness and contrast | image fit (GPU) | 28 to 39% | 2.1 to 2.5 | +0.1 | | | |
 
 ## Combinations (5-fold group cross-validation on dev; each fold scored by a model trained on the other four)
 
@@ -76,7 +78,7 @@ The no-training sum was picked after seeing the 117-image table, so treat it as 
   cannot find the proofread label (30%). The organisers' suggestion, "score on likely accuracy", favours agreement.
   "Which is the proofread one" favours image fit. We need to know which the hidden test scores. See the open question
   for the organisers in `AGENTS.md`.
-- **Dead ends:** edge strength on the boundaries, the class-layout transition model, near-dispute and per-patch class
+- **Dead ends:** DINOv2 features (below chance alone, and they drag brightness and contrast down from 58% to 28-39%; its 14 px patches are too coarse for the thin disputed bands), edge strength on the boundaries, the class-layout transition model, near-dispute and per-patch class
   models, and the FFT filter bank (`2026-12-15-lamella-texture-check.md`).
 
 ## Run it
