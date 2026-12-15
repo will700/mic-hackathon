@@ -1,6 +1,6 @@
 // Results tab: what we tested, how, and what it means for the product. Pictures from
 // workspaces/will/results-figs/make_figs.py (written to web/results/). Numbers from the sweep notes in docs/notes/.
-import { h } from '../lib.js';
+import { h, icon } from '../lib.js';
 
 const CSS = `
 .res { max-width: 1040px; }
@@ -70,6 +70,43 @@ const CSS = `
 .res .chips span { font-size: 13px; padding: 3px 9px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface); text-decoration: line-through; color: var(--muted); }
 .res .src { font-size: 12px; color: var(--muted); margin-top: 36px; }
 
+/* all tests */
+.res .alltools { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 12px 0 6px; }
+.res .alltools .count { font-size: 13px; color: var(--muted); }
+.res .grp { margin-top: 18px; }
+.res .grp h3 { font-size: 14px; margin: 0 0 4px; color: var(--muted); font-weight: 500; }
+.res details.t { border-top: 1px solid var(--line); }
+.res .grp details.t:last-child { border-bottom: 1px solid var(--line); }
+.res details.t > summary { display: grid; grid-template-columns: 14px minmax(0, 1fr) minmax(60px, 160px) 3.6em 10px; gap: 10px; align-items: center; padding: 9px 0; min-height: 44px; cursor: pointer; list-style: none; font-size: 14px; }
+.res details.t > summary::-webkit-details-marker { display: none; }
+.res details.t > summary > .icon { color: var(--muted); transition: transform .15s; }
+.res details.t[open] > summary > .icon { transform: rotate(90deg); }
+.res details.t > summary:hover .nm b { text-decoration: underline; }
+.res details.t .nm b { font-weight: 500; }
+.res details.t .nm small { display: block; color: var(--muted); font-size: 12px; }
+.res details.t .mini { position: relative; height: 8px; background: var(--bg); border-radius: 2px; box-shadow: inset 0 0 0 1px var(--line); }
+.res details.t .mini i { position: absolute; top: 0; bottom: 0; border-radius: 2px; background: var(--ink); }
+.res details.t .mini .z { position: absolute; top: -3px; bottom: -3px; width: 1px; background: var(--muted); }
+.res details.t .mini .c { position: absolute; top: -3px; bottom: -3px; border-left: 1.5px dashed var(--bad); }
+.res details.t .sc { text-align: right; font-variant-numeric: tabular-nums; }
+.res .vd { width: 10px; height: 10px; border-radius: 50%; }
+.res .vd.works { background: var(--good); } .res .vd.weak { background: #c9a227; } .res .vd.fails { background: var(--bad); }
+.res .tb { padding: 2px 0 16px 24px; font-size: 14px; max-width: 86ch; }
+.res .tb p { margin: 0 0 6px; }
+.res .tb .how { color: var(--muted); font-size: 13px; }
+.res .tb dl { display: grid; grid-template-columns: 15em minmax(0, 1fr); gap: 4px 14px; margin: 8px 0; font-size: 13px; }
+.res .tb dt { color: var(--muted); }
+.res .tb dd { margin: 0; }
+.res .tb code { font-size: 12px; color: var(--muted); }
+.res .fakebar { display: grid; grid-template-columns: 6.5em minmax(0, 220px) 3em; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); }
+@media (max-width: 760px) {
+  .res details.t > summary { grid-template-columns: 14px minmax(0, 1fr) 3.4em 10px; }
+  .res details.t > summary .mini { display: none; }
+  .res .tb { padding-left: 0; }
+  .res .tb dl { grid-template-columns: 1fr; gap: 0; }
+  .res .tb dt { margin-top: 6px; }
+}
+
 @media (max-width: 760px) {
   .res .pipe { grid-template-columns: 1fr; }
   .res .pipe .arrow { transform: rotate(90deg); justify-self: center; line-height: 1; }
@@ -102,12 +139,60 @@ const text = (parts) => parts.map((p) => (typeof p === 'string' ? p : p.textCont
 const fig = (src, cap) => h('figure', {}, h('img', { src: `results/${src}.webp`, alt: text(cap), loading: 'lazy' }), h('figcaption', {}, ...cap));
 const cell = (cls, v, t) => h('div', { class: `cell ${cls}` }, h('div', { class: 'v' }, v), h('div', { class: 't' }, t));
 
+const DS = { fibsem: 'Lamella', cryoet: 'Vesicles', placenta: 'Placenta' };
+const PILLARS = ['Image fit', 'Physics', 'Disagreement', 'Learned or combined'];
+
+/** Every test we ran, per dataset, grouped by pillar; each row opens to a full explanation. */
+function allTests(tests) {
+  const st = { ds: 'fibsem' };
+  const list = h('div', {});
+  const count = h('span', { class: 'count' });
+  const btns = Object.entries(DS).map(([k, label]) => h('button', { class: 'btn', 'aria-pressed': String(k === st.ds),
+    onclick: () => { st.ds = k; btns.forEach((b, i) => b.setAttribute('aria-pressed', String(Object.keys(DS)[i] === k))); draw(); } },
+    `${label} (${tests.filter((t) => t.ds === k).length})`));
+  const pct = (t) => t.unit === '%';
+  const pos = (t, v) => (pct(t) ? v / 70 : (v + 0.5) / 1.5) * 100;     // % on 0..70, rho on -0.5..1
+  const fmt = (t, v) => (v == null ? 'n/a' : pct(t) ? `${v}%` : (v < 0 ? '−' : '') + Math.abs(v).toFixed(2));
+  const mini = (t, v) => {
+    const z = pct(t) ? 0 : pos(t, 0), b = Math.max(0, Math.min(100, pos(t, v)));
+    return h('span', { class: 'mini', 'aria-hidden': 'true' },
+      !pct(t) && h('span', { class: 'z', style: { left: `${z}%` } }),
+      h('i', { style: { left: `${Math.min(z, b)}%`, width: `${Math.max(Math.abs(b - z), 1)}%` } }),
+      pct(t) && h('span', { class: 'c', style: { left: `${pos(t, 25)}%` } }));
+  };
+  const row = (t) => h('details', { class: 't' },
+    h('summary', {}, icon('next', 14),
+      h('span', { class: 'nm' }, h('b', {}, t.name), h('small', {}, t.what)),
+      mini(t, t.score),
+      h('span', { class: 'sc' }, fmt(t, t.score)),
+      h('span', { class: `vd ${t.verdict}`, title: t.verdict, 'aria-label': t.verdict })),
+    h('div', { class: 'tb' },
+      h('p', {}, h('b', {}, 'What it asks: '), t.what),
+      h('p', { class: 'how' }, h('b', {}, 'How: '), t.how),
+      t.fake != null && h('div', {},
+        h('div', { class: 'fakebar' }, 'Fake damage', mini(t, t.fake), fmt(t, t.fake)),
+        h('div', { class: 'fakebar' }, 'Real answers', mini(t, t.score), fmt(t, t.score))),
+      h('dl', {}, t.detail.flatMap(([a, b]) => [h('dt', {}, a), h('dd', {}, b)])),
+      h('code', {}, t.code)));
+  function draw() {
+    const mine = tests.filter((t) => t.ds === st.ds);
+    count.textContent = st.ds === 'fibsem' ? 'Score: how often it finds the corrected mask (dashed: chance)' : 'Score: rank correlation with the true quality on the labelled volumes';
+    list.replaceChildren(...PILLARS.map((p) => {
+      const ts = mine.filter((t) => t.pillar === p).sort((a, b) => (b.score ?? -9) - (a.score ?? -9));
+      return ts.length ? h('section', { class: 'grp' }, h('h3', {}, `${p} · ${ts.length}`), ts.map(row)) : null;
+    }).filter(Boolean));
+  }
+  draw();
+  return [h('div', { class: 'alltools' }, h('div', { class: 'choice' }, btns), count), list];
+}
+
 export async function mount(root) {
+  const tests = await fetch('results/tests.json').then((r) => (r.ok ? r.json() : { tests: [] })).then((d) => d.tests).catch(() => []);
   root.append(h('div', { class: 'page res' },
     h('style', {}, CSS),
     h('p', { class: 'kicker' }, 'Results, 15 Dec'),
     h('h1', {}, 'Which checks actually work?'),
-    h('p', { class: 'lede' }, 'Our tool scores segmentations with no right answer to compare against. It does that with three kinds of evidence. We tested about 70 checks to see which ones belong in each.'),
+    h('p', { class: 'lede' }, 'Our tool scores segmentations with no right answer to compare against. It does that with three kinds of evidence. We tested ', h('a', { href: '#/results', onclick: (e) => { e.preventDefault(); document.getElementById('res-all').scrollIntoView({ block: 'start' }); } }, `${tests.length} checks`), ' to see which ones belong in each.'),
 
     // ---- product
     h('div', { class: 'pipe' },
@@ -211,6 +296,10 @@ export async function mount(root) {
       h('div', { class: 'job' }, h('b', {}, 'Physics flags a lone mask'), h('p', {}, 'For when the user has only one mask. Shown on lamella; nothing strong on 3D yet.')),
       h('div', { class: 'job' }, h('b', {}, 'Image fit catches shared mistakes'), h('p', {}, 'The only check that sees errors all models make. Finds the corrected lamella mask.'))),
     h('p', { style: { marginTop: '14px' } }, h('b', {}, 'Lesson: '), 'tests on fake damage picked the wrong winner twice. Only the real answers count.'),
+
+    h('h2', { id: 'res-all' }, `Every test we ran (${tests.length})`),
+    h('p', { class: 'what' }, 'Tap any test for what it does, how it is computed and its full results. Dot: green works, amber weak, red fails.'),
+    allTests(tests),
 
     h('h2', {}, 'Dropped'),
     h('div', { class: 'chips' }, ['DINOv2 features', 'FFT texture', 'Pixel classifiers', 'Edge strength', 'Layout model', 'Patch brightness judge', 'Vesicle CNN', 'STAPLE', 'Slice-to-slice checks']
