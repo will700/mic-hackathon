@@ -55,6 +55,24 @@ Every dataset flows through three independent evidence pillars:
 2. **Domain physics (one small rule set per dataset):** This pillar checks expected shape and structure for lamella, vesicles, and placenta.
 3. **De-duplicated disagreement (attention signal, not a blind vote):** This pillar removes duplicate masks first. It then marks disputed regions and flags cases where consensus contradicts image fit or physics.
 
+### What a technique is, and how it fits in a pillar
+
+_Added 15 Dec (Yoel with Claude)._ A **technique** is a small calculation. It takes a mask, and sometimes the raw image or the other masks. It gives back one number: how good this mask looks. Other notes call it a "signal" or a "grader". A **pillar** is a group of techniques that ask the same question. The table gives the techniques tested so far, with the result on the cases that have answers.
+
+| Pillar | The question | Needs | Techniques tested |
+|---|---|---|---|
+| Image fit | Does the mask match the picture? | Mask and image. Our best lamella version also needs the other masks | Lamella: brightness and contrast match (58% top-1, chance 25%). Vesicles: overlap with dark membranes (0.30). Placenta: brightness step at the border (weak, not consistent) |
+| Domain physics | Does the mask look like the real object? | Mask only | Lamella: smooth border (46% top-1), few pieces (33%). Vesicles: constant membrane thickness (0.42 to 0.44). Placenta: none works yet |
+| Disagreement | Do the other masks say the same? | Two or more masks | Lamella: matching pixels (30% top-1). Vesicles: median overlap with the others (0.89). Placenta: overlap with "3 or more of the others" (0.99 and 0.96) |
+
+The numbers without "top-1" are rank correlations with the true order (1 is perfect, 0 is no better than chance). The 3D numbers come from 5 and 2 volumes.
+
+**Example on one real image** (`img_0096`, picked because it is clear, so it is not proof that the techniques work): `workspaces/yoel/technique-example/techniques_img0096.png`. Model 2 paints lamella over a bright area above the slab. Image fit and the piece count both rate it worst. Agreement does too, but it puts the human-corrected mask third of four, because the three good masks are almost the same.
+
+**From techniques to one score:** put each technique on the same scale (how far is this mask above or below the average mask for this case), then add them. Lamella image fit plus border smoothness, added this way, gives 61% top-1 with no training. This ranks the masks of one case. Accept and Reject need a score that means the same thing across cases, which we do not have yet (E1 in `workspaces/will/overnight-plan.md`).
+
+**From techniques to the error map:** some techniques can also give a number for each pixel or object. The places with bad numbers are the regions that the expert sees first.
+
 **Input rules (agreed on the 15 Dec call):**
 
 - The tool must work when the user gives only one segmentation. With one mask, it skips the comparison step. With several masks, it also compares them.
