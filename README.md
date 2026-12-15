@@ -8,8 +8,8 @@ Team: Will, Fred, Yoel, Giorgia. Agent rules: `AGENTS.md` (also loaded by `CLAUD
 
 | Folder | What it holds |
 |---|---|
-| `workspaces/<name>/` | Each person's own working space. Only its owner writes there; everyone can read it |
-| `shared/` | The team's combined work, and what we submit |
+| `workspaces/<name>/` | Each person's sandbox for experimenting freely (prototypes, scripts, benchmarks, dead ends) until something is verified and ready to promote into `shared/`. Only its owner writes there; everyone can read it |
+| `shared/` | Promoted, team-wide tools, splits (`shared/splits/`), and combined code — this is what everyone builds on and what we submit |
 | `docs/` | Shared context: `decisions.md`, `notes/` (findings, research, how-tos), `reference/` (source material) |
 | `data/` | Datasets, git-ignored |
 

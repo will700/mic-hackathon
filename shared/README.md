@@ -5,6 +5,14 @@ Rules: `AGENTS.md`, "Workspaces".
 
 ## What's here
 
+### `splits/`: canonical dev / locked-holdout splits
+
+Defines the anti-overfitting holdout splits that all experiments must obey (`AGENTS.md`, "Locked holdout sets").
+- `splits/lamella_split.json`: 117 `dev` images (5 group-stratified CV folds) vs **52 `holdout` images (LOCKED)**,
+  grouped across the 57 visual milling-sequence clusters so near-identical frames cannot leak across splits.
+- `splits/README.md`: exact locked GT IDs for all three datasets (including the 5 CryoET and 2 Placenta GT cases)
+  and usage snippet.
+
 ### `explorer/`: the team's ramp-up site and data viewer
 
 **Open it: https://seg-explorer.vercel.app** (no setup, works on a phone).

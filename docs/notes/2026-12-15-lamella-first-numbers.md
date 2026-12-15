@@ -54,6 +54,12 @@ either, averaged over the classes present.
   need separate handling. `[?]` Will: do the 16-bit images come from a different detector or session?
 - **The slot shuffle is uneven:** proofread is in A 59 times, B 35, C 34, D 41. Do not rely on it for the hidden
   test set.
+- **Milling-sequence clusters (added 2026-12-15, Yoel):** pairwise Pearson correlation on 64×48 thumbnails shows the
+  169 images come from ~57 distinct milling sequences (median nearest-neighbour correlation 0.996; at $r \ge 0.85$,
+  connected components have 0 mixed bit depths and 0 mixed pixel sizes, and the 28 16-bit images come from just 7
+  clusters of sizes `[9, 9, 6, 1, 1, 1, 1]`). Random image-level splits therefore leak near-identical frames across
+  train/val/test. Always use the group-stratified dev/holdout split in `shared/splits/lamella_split.json` (117 dev /
+  52 locked holdout, 5 group CV folds).
 
 ## Where to look
 

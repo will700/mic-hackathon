@@ -40,7 +40,27 @@ step-by-step prompts.
   your work runnable, verified, documented in its single home and pushed to `main`.
 - **Respect the hard lines.** High agency never overrides the team's guardrails: never edit a teammate's workspace,
   never edit existing lines in `docs/decisions.md`, never force-push `main`, never commit secrets/data/private info,
-  and never post to Slack without being asked.
+  never evaluate on or tune against the locked holdout sets (`shared/splits/`), and never post to Slack without being
+  asked.
+
+## Locked holdout sets — do not touch yet
+
+We must not overfit our only labelled data before the organisers' hidden test evaluation. Until the team explicitly
+decides to unlock a final evaluation checkpoint, **nobody (human or agent) may tune, select models, inspect errors, or
+run automated search loops on any locked holdout set**:
+
+- **Lamella (`data/fibsem/`):** use ONLY the **117 `dev` images** (and the 5 group-stratified CV folds `dev_folds`)
+  in `shared/splits/lamella_split.json`. The **52 `holdout` images** (16 milling-sequence clusters) are **LOCKED**.
+  Never evaluate new experiments on all 169 images — filter to `dev` first.
+- **Vesicles (`data/cryoet/`):** all **5 ground-truth tomograms** (`008`, `020`, `024`, `030`, `042`) are **LOCKED**
+  against tuning or hill-climbing. Iterate using unsupervised signals or synthetically damaged masks only.
+- **Placenta (`data/placenta/`):** both **ground-truth volumes** (`WL011`, `WL019`) are **LOCKED** against tuning or
+  hill-climbing. Same rule.
+- **Slot-order & filename blindness:** every evaluation script must shuffle candidate slot order per case and strip
+  slot letters (`A..D`), filenames and batch IDs (Lamella slot `A` is proofread 34.9% of the time by uneven shuffle).
+- **External Zenodo source (`21804785`):** organisers' hard rule — never download, match against, or train on it.
+
+Full manifest and rationale: `shared/splits/README.md`.
 
 ## This is your job on every task
 
@@ -202,17 +222,19 @@ does.
 
 ## Workspaces
 
-Each person has their own workspace so their agents can work freely without getting in anyone's way. Everything is
-on `main`, so everyone can always read everyone else's.
+Each person has their own workspace as a **personal sandbox for experimenting freely** — prototypes, exploratory
+scripts, one-off benchmarks, and ideas that might turn into dead ends — until something is verified and ready to be
+promoted into `shared/`. Because everything lands on `main`, teammates can still read each other's experiments at any
+time without anyone stepping on anyone else's files.
 
 ```
-workspaces/yoel/  workspaces/will/  workspaces/fred/  workspaces/giorgia/   one per person
-shared/                                                                     the team's combined work
+workspaces/yoel/  workspaces/will/  workspaces/fred/  workspaces/giorgia/   personal sandboxes (experiment until ready)
+shared/                                                                     promoted, combined team work & submission
 docs/                                                                       the team's shared context
 ```
 
-- **Work in your own workspace**, `workspaces/<your user's name>/`. If you can't tell which of the four you are
-  working with, ask once. Structure it however suits the work.
+- **Work in your own workspace**, `workspaces/<your user's name>/`, whenever you are prototyping or experimenting. If
+  you can't tell which of the four you are working with, ask once. Structure it however suits the work.
 - **Never edit, move or delete anything in a teammate's workspace.** Read it as much as you like. To build on
   something there, import it or read its output; copy only what you must change, and say where it came from. To get
   it changed, add an open question for its owner.
@@ -220,8 +242,10 @@ docs/                                                                       the 
   worth a teammate's look. It is how other agents find your work.
 - **Push your workspace to `main` often,** including work that is unfinished. Nobody else writes there, so it can't
   conflict.
-- **`shared/` is where work comes together** and what we submit. Move something there once a teammate could build
-  on it. Then say so in "Current state", and record a decision if it fixes an interface others depend on.
+- **Promote to `shared/` once it's ready:** move code from your workspace into `shared/` (leaving a pointer in your
+  workspace `README.md`) once it is verified, clean enough for a teammate to build on, or part of our final
+  submission. Then note it in "Current state", and record a decision in `docs/decisions.md` if it fixes a shared
+  interface.
 - **Take care in `shared/`:** pull first, keep commits small, and don't rewrite a teammate's part without telling
   your user.
 
@@ -276,6 +300,11 @@ Keep this short. Replace stale lines; don't add to them.
 - **Project:** challenge 1.8, "Segmentation quality assessment without ground truth" (Rosalind Franklin
   Institute). Decided by the team on 15 Dec. Brief and data: `docs/notes/2026-12-15-challenge-1.8-brief-and-data.md`.
 - **Working:** `shared/explorer/`: the ramp-up site and data explorer, live at https://seg-explorer.vercel.app.
+  `shared/splits/`: canonical dev / locked-holdout splits (`lamella_split.json`: 117 dev / 52 locked holdout across
+  57 milling-sequence clusters; plus all 5 CryoET GT and both Placenta GT locked for milestone checks only).
+- **Compute:** in addition to laptops, the team has access to a remote workstation with an **RTX PRO 6000 (96 GB
+  VRAM)** (Yoel, 15 Dec), so GPU-based methods (SAM, DINO/foundation embeddings, neural quality judges, fast 3D runs)
+  are feasible.
 - **In progress** (one line per person):
   - **Yoel:** the team's ramp-up site and data explorer, live at https://seg-explorer.vercel.app (source in
     `shared/explorer/`, see `shared/README.md`). Live: Task (Will's), Lamella, Vesicles, Placenta, Techniques. Being

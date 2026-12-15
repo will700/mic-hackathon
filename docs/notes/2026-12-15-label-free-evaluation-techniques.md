@@ -129,6 +129,9 @@ Treat candidates as raters and infer quality from how they agree.
 - **Out of reach without a GPU:** deep generative checks of image and mask, and the learned per-object error
   detectors from brain mapping ([Zung et al. 2017](https://arxiv.org/abs/1708.02599)). Their framing (score
   objects one by one for merge and split errors) is still worth copying for vesicles.
+  _(Updated 2026-12-15, Yoel: the team now has access to a remote workstation with an **RTX PRO 6000, 96 GB VRAM**,
+  so GPU-based methods — including SAM, DINO/foundation patch embeddings, neural quality predictors, and fast 3D
+  processing — are back in reach where they add real value over simpler physics checks.)_
 
 ### 3. Consistency with the raw image (survive)
 
