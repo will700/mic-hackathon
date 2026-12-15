@@ -1,0 +1,216 @@
+"""From a folder to cases, and from TIFF files to arrays. The true masks and the corrected lamella mask are never opened.
+
+A case is {"id", "image": path, "masks": [(source, path), ...]}. The source is the folder name the mask came from. It is shown
+to the person and never reaches the judge.
+"""
+import csv, hashlib, json, logging, os, pathlib, re
+import numpy as np
+import tifffile
+from . import SHARED, Problem
+
+
+def scan(folder):
+    """What is in this folder: {"cases", "sources", "guess": the likely kind of object or None, "notes": [sentences]}."""
+    folder = pathlib.Path(folder).expanduser()
+    if not folder.is_dir():
+        raise Problem(f"There is no folder at {folder}.")
+    try:
+        kinds = ((("images", "masks"), plain), (("data.csv", "key.csv"), lamella_set), (("image", "segmentations"), volume_set))
+        match = lambda d: next((read for names, read in kinds if all((d / n).exists() for n in names)), None)
+        here = [folder] if match(folder) else [d for d in folder.iterdir() if d.is_dir() and match(d)]  # a download often adds one folder around the data
+        if len(here) > 1:
+            raise Problem(f"There are several sets of images in this folder. Open one of them: {', '.join(sorted(d.name for d in here)[:4])}.")
+        if here:
+            found = match(here[0])(here[0])
+            if not found["cases"]:
+                raise Problem(f"There are no TIFF images to check in {here[0]}.")
+            found["sources"] = sorted({s for c in found["cases"] for s, _ in c["masks"]}, key=natural)
+            return found
+    except OSError as e:
+        raise Problem(f"The folder {folder} could not be read: {e.strerror or e}.")
+    raise Problem("This folder needs two folders inside it: images, and masks with one folder for each model.")
+
+
+def natural(name):
+    return [int(p) if p.isdigit() else p.lower() for p in re.split(r"(\d+)", name)]
+
+
+def tiffs(folder):
+    return sorted((f for f in folder.iterdir() if f.suffix.lower() in (".tif", ".tiff") and not f.name.startswith(".") and f.is_file()), key=lambda f: natural(f.name))
+
+
+def plain(folder):
+    images = tiffs(folder / "images")
+    stems = [f.stem for f in images]
+    sources = {d.name: {f.name: f for f in tiffs(d)} for d in sorted((folder / "masks").iterdir(), key=lambda d: natural(d.name)) if d.is_dir() and not d.name.startswith(".")}
+    notes, used = [], set()
+    if not sources:
+        notes.append("There are no folders inside masks. Put each model's masks in a folder of its own." if tiffs(folder / "masks") else "The masks folder is empty.")
+    cases = []
+    for f in images:
+        alone, masks = stems.count(f.stem) == 1, []
+        for source, files in sources.items():
+            hit = files.get(f.name) or (next((m for m in files.values() if m.stem == f.stem), None) if alone else None)  # a.tif and a.tiff
+            if hit:
+                masks.append((source, hit)); used.add(hit)
+        cases.append({"id": f.stem if alone else f.name, "image": f, "masks": masks})
+    lost = [f"{s}/{f.name}" for s, files in sources.items() for f in files.values() if f not in used]
+    if lost:
+        notes.append(f"{len(lost)} mask{'s have' if len(lost) > 1 else ' has'} no image with the same name, so {'they were' if len(lost) > 1 else 'it was'} left out: {', '.join(lost[:3])}{' and more' if len(lost) > 3 else ''}.")
+    return {"cases": cases, "guess": None, "notes": notes}
+
+
+def lamella_set(folder):
+    """The organisers' lamella set. Only our dev images. The mask a person corrected is left out, as a real user has none, and
+    nothing here or later says which slot it was in: errors name the model, not the file."""
+    split = SHARED / "splits/lamella_split.json"
+    if not split.exists():
+        raise Problem("The lamella set can only be opened inside our repository: shared/splits says which images are kept for the final check.")
+    split = json.loads(split.read_text())
+    dev, held = set(split["dev"]), set(split["holdout"])
+    assert not dev & held
+    with open(folder / "key.csv", newline="") as f:
+        who = {r["image_id"]: r for r in csv.DictReader(f)}
+
+    def inside(name):  # a path from the table, which may not lead out of the folder
+        p = pathlib.PurePosixPath(name)
+        if p.is_absolute() or ".." in p.parts:
+            raise Problem("data.csv names a file outside this folder.")
+        return folder / p
+
+    cases, left = [], 0
+    with open(folder / "data.csv", newline="") as f:
+        for r in csv.DictReader(f):
+            if r["image_id"] not in dev:
+                left += 1
+                continue
+            masks = [(who[r["image_id"]][s], inside(r[f"label_{s}"])) for s in "ABCD" if who[r["image_id"]][s] != "proofread"]
+            cases.append({"id": r["image_id"], "image": inside(r["image"]), "masks": masks})
+    return {"cases": cases, "guess": "lamella", "notes": [f"{left} images are kept for the team's final check and were left out."] if left else []}
+
+
+def volume_set(folder):
+    """The organisers' vesicle and placenta sets: image/<id>.tif and segmentations/<id>_pred_<number>.tif."""
+    masks = {}
+    for f in tiffs(folder / "segmentations"):
+        m = re.fullmatch(r"(.+)_pred_(\w+)", f.stem)
+        if m:
+            masks.setdefault(m[1], []).append((f"pred_{m[2]}", f))
+    cases = [{"id": f.stem, "image": f, "masks": masks.get(f.stem, [])} for f in tiffs(folder / "image")]
+    first = cases[0]["id"] if cases else ""
+    return {"cases": cases, "guess": "vesicle" if first.startswith("CryoET") else "placenta" if first.startswith("WL") else None, "notes": []}
+
+
+def fingerprint(case, object):
+    """Changes when the image, a mask or the kind of object changes. Size and time, not content: volumes are gigabytes."""
+    def stamp(f):
+        try:
+            s = os.stat(f)
+            return [s.st_size, s.st_mtime_ns]
+        except OSError:
+            return None
+    key = [object, stamp(case["image"]), [[source, stamp(f)] for source, f in case["masks"]]]
+    return hashlib.sha1(json.dumps(key).encode()).hexdigest()[:16]
+
+
+_tiff = logging.getLogger("tifffile")  # it talks to us, not to the person's terminal
+_tiff.propagate = False
+_tiff.addHandler(logging.NullHandler())
+
+
+class _Log(logging.Handler):
+    """tifffile fills a damaged part with zeros and only logs it. For us a damaged file must never look like a good one."""
+    def __init__(self):
+        super().__init__(logging.ERROR)
+        self.said = []
+
+    def emit(self, record):
+        self.said.append(record.getMessage())
+
+
+def _read(path, what):
+    log = _Log()
+    _tiff.addHandler(log)
+    try:
+        with tifffile.TiffFile(path) as t:
+            s = t.series[0]
+            if any(a in s.axes and n > 1 for a, n in zip(s.axes, s.shape) if a in "SC"):
+                raise Problem(f"{what} is in colour or has several channels. The tool needs one grey image.")
+            shape, about = [n for n, a in zip(s.shape, s.axes) if a not in "SC"], t.pages[0].description
+            # A big volume is mapped, not loaded, so the system can drop what is not in use. "c" protects the file itself.
+            a = tifffile.memmap(path, mode="c") if s.dataoffset and s.nbytes > 64e6 else s.asarray()
+        if log.said:
+            raise ValueError(log.said[0])
+    except Problem:
+        raise
+    except MemoryError:
+        raise Problem(f"{what} is too big for the memory of this computer.")
+    except FileNotFoundError:
+        raise Problem(f"{what} is missing.")
+    except Exception as e:
+        raise Problem(f"{what} could not be read. It may be damaged, or not a TIFF file.") from e
+    finally:
+        _tiff.removeHandler(log)
+    a = a.reshape(shape)
+    if a.ndim > 3 or a.ndim == 3 and a.shape[0] == 1:
+        a = a.reshape([n for n in a.shape if n > 1])
+    if a.ndim not in (2, 3) or 0 in a.shape:
+        raise Problem(f"{what} has the shape {size(a.shape)}. The tool needs a flat image or one volume.")
+    return a, about
+
+
+def size(shape):
+    return " x ".join(map(str, reversed(shape)))  # width first, as people say it
+
+
+def voxels(path):
+    """Number of pixels and bytes for each, without reading them. (0, 0) if the file cannot be opened: reading it says why."""
+    try:
+        with tifffile.TiffFile(path) as t:
+            return int(np.prod(t.series[0].shape)), t.series[0].dtype.itemsize
+    except Exception:
+        return 0, 0
+
+
+def memory():
+    try:
+        return os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")
+    except (AttributeError, ValueError, OSError):  # Windows
+        return None
+
+
+def image(path):
+    """(array, pixel size in nm for each axis or None)."""
+    a, about = _read(path, "The image")
+    if a.dtype.kind not in "uif":
+        raise Problem(f"The image holds {a.dtype} values. The tool needs plain numbers.")
+    parts = [a] if a.ndim == 2 else a
+    if a.dtype.kind == "f" and not all(np.isfinite(p).all() for p in parts):
+        raise Problem("The image has missing values in it.")
+    lo, hi = min(p.min() for p in parts), max(p.max() for p in parts)
+    if lo == hi:
+        raise Problem("The image is blank. Every pixel has the same value.")
+    try:  # the lamella set writes its pixel size in the description, in metres
+        px = json.loads(about)["pixel_size"]
+        return a, (px["y"] * 1e9, px["x"] * 1e9) if a.ndim == 2 else None
+    except Exception:
+        return a, None
+
+
+def mask(path, source, shape, classes):
+    """Class numbers as uint8. With one class, any number above 0 means that class: many tools write 255, or number the objects."""
+    what = f"The mask from {source}"
+    a, _ = _read(path, what)
+    if a.shape != shape:
+        raise Problem(f"{what} is {size(a.shape)} and the image is {size(shape)}.")
+    if len(classes) == 2:
+        a = (a > 0).astype(np.uint8)
+    else:
+        if a.dtype.kind not in "uib" and not (a == np.floor(a)).all():
+            raise Problem(f"{what} does not hold whole class numbers.")
+        if a.min() < 0 or a.max() >= len(classes):
+            raise Problem(f"{what} uses class number {int(a.min() if a.min() < 0 else a.max())}. This kind of object has classes 0 to {len(classes) - 1}.")
+        a = a.astype(np.uint8)
+    if not a.any():
+        raise Problem(f"{what} is empty. Nothing is marked in it.")
+    return a

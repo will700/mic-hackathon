@@ -1,0 +1,19 @@
+"""The app around the judge. Formats: docs/notes/2026-12-15-product-system-design.md, "The interface"."""
+import pathlib
+
+NAME = "maskcheck"  # a working name, and the only place it is written. The real one is not chosen
+FORMAT = 1          # raise it when the files in a results folder change shape. Every case is then judged again
+HERE = pathlib.Path(__file__).resolve().parent
+SHARED = HERE.parents[1]  # shared/, where the interface checker and the lamella split live
+
+# A new kind of object is one line here. Class 0 is always the background. "thin" things (membranes, one or two pixels
+# wide) are kept when a picture is made smaller, instead of being outvoted by what is around them.
+OBJECTS = {
+    "lamella": {"name": "Lamella", "classes": ["Background", "Platinum", "Lamella", "Crack", "Vacuum"]},
+    "vesicle": {"name": "Vesicles", "classes": ["Background", "Vesicle"], "thin": True},
+    "placenta": {"name": "Placenta", "classes": ["Background", "Tissue"]},
+}
+
+
+class Problem(Exception):
+    """Something went wrong and a person can act on it. The message is shown to them as it is."""

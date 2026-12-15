@@ -1,0 +1,231 @@
+"""One case, start to finish: read the files, ask the judge, check its answer, find the places, write the pictures and the result.
+
+Runs in a process of its own, so a judge that crashes takes one case with it and not the run. Whatever goes wrong with the files
+or the judge, the case goes to a person with the reason. Only a failure to write the result stops the run.
+"""
+import gzip, hashlib, importlib.util, io, json, os, pathlib, sys, threading, time
+import numpy as np
+from PIL import Image
+from scipy import ndimage as ndi
+from skimage import measure
+from . import FORMAT, HERE, OBJECTS, SHARED, Problem, readers
+
+sys.path.append(str(SHARED / "interface"))
+from judgement import MODES, check  # noqa: E402  the one home of the judge's format
+
+FLAT, DEEP, SLICES, ROW = 768, 256, 64, 8  # longest side of a flat picture, of a slice, slices shown, slices in a row
+SUSPECT = 0.5                              # a pixel of the judge's map counts as likely wrong from here up
+LEAST, LEAST_ALONE, MOST = 60, 4, 6        # smallest place in display pixels (with one mask: smaller), and how many to ask about
+
+
+# The only place that knows how a judge names its reasons. Everything after it, on screen and in the files, shows a list: any
+# number, any names. If the judge's format changes, change this. A name that is not here is shown as it is.
+LABELS = {"image_fit": "Fits the image", "physics": "Right shape", "disagreement": "Matches others"}
+
+
+def reasons(mask):
+    return [{"key": k, "name": LABELS.get(k, k.replace("_", " ").capitalize()), "score": number(p["score"]), "reason": p["reason"]} for k, p in mask["pillars"].items() if p]
+
+
+def number(x):
+    return None if x is None else round(float(x), 4)
+
+
+def load_judge(spec):
+    """"path/to/file.py:function" or "placeholder" -> (function, what a results folder says about it)."""
+    if spec == "placeholder":
+        from .placeholder import placeholder_judge as judge
+        name, files = "placeholder_judge", [HERE / "placeholder.py"]
+    else:
+        path, _, name = spec.rpartition(":")
+        path = pathlib.Path(path).expanduser().resolve()
+        if not name or path.suffix != ".py" or not path.is_file():
+            raise Problem(f"There is no judge at {spec}. Write it as path/to/file.py:function.")
+        sys.path.insert(0, str(path.parent))  # so it can import what lies beside it
+        try:
+            module = importlib.util.module_from_spec(where := importlib.util.spec_from_file_location("plugged_in_judge", path))
+            sys.modules["plugged_in_judge"] = module
+            where.loader.exec_module(module)
+            judge = getattr(module, name)
+        except (Exception, SystemExit) as e:
+            raise Problem(f"The judge in {path.name} could not be loaded. {type(e).__name__}: {e}")
+        files = sorted(path.parent.glob("*.py"))  # a change in a helper beside it is a change of judge too
+    seen = hashlib.sha1(f"{FORMAT}:{name}".encode())
+    for f in files:
+        seen.update(f.read_bytes())
+    # A judge is a stand-in until its own file says `judge.placeholder = False`, so nobody shows made-up scores as real by accident.
+    return judge, {"name": name, "version": seen.hexdigest()[:12], "placeholder": bool(getattr(judge, "placeholder", True)), "cuts": getattr(judge, "cuts", None)}
+
+
+_judges = {}
+
+
+def start_worker():
+    """Stop together with the app, also when it is killed, so nothing keeps writing behind its back."""
+    import multiprocessing as mp, signal
+    signal.signal(signal.SIGINT, signal.SIG_IGN)  # Ctrl-C is for the app, which then stops us
+    parent = mp.parent_process()
+    threading.Thread(target=lambda: (parent.join(), os._exit(1)), daemon=True).start()
+
+
+def shrink(v, fz, f, how):
+    """(Z, Y, X) to one value for each block of fz x f x f. A few slices at a time, so memory stays small."""
+    if fz == f == 1 and how != "mean":
+        return np.asarray(v)
+    Z, Y, X = v.shape
+    h, w = -(-Y // f), -(-X // f)
+    rows = []
+    for z in range(0, Z, fz):
+        s = np.pad(v[z:z + fz], ((0, 0), (0, h * f - Y), (0, w * f - X)), "edge")
+        blocks = lambda a: a.reshape(len(a), h, f, w, f)
+        if how == "mean":
+            if Z > 1:  # volumes are noisy
+                s = ndi.gaussian_filter(s.astype(np.float32), (0, 1, 1))
+            rows.append(blocks(s).mean((0, 2, 4), dtype=np.float32))
+        elif how == "any":
+            rows.append(blocks(s).max((0, 2, 4)))
+        else:  # the class most of the block has. A tie goes to the higher class, so nothing marked vanishes at 50%
+            s = s.astype(np.uint8)
+            kinds = np.flatnonzero(np.bincount(s.ravel()))
+            rows.append(kinds[::-1][np.argmax([blocks(s == k).sum((0, 2, 4), dtype=np.int32) for k in kinds[::-1]], 0)].astype(np.uint8))
+    return np.stack(rows)
+
+
+def places(bad, masks, i, least):
+    """The error map of mask i as a short list of places, biggest first. Each says what every mask has there."""
+    lab, n = ndi.label(bad, np.ones((3, 3, 3)))
+    if not n:
+        return []
+    sizes, boxes, found = np.bincount(lab.ravel())[1:], ndi.find_objects(lab), []
+    H, W = bad.shape[1:]
+    for k in np.argsort(-sizes, kind="stable")[:MOST]:
+        if sizes[k] < least:
+            break
+        box = boxes[k]
+        region = lab[box] == k + 1
+        z = int(region.sum((1, 2)).argmax())
+        ys, xs = np.nonzero(region[z])
+        y0, x0 = box[1].start, box[2].start
+        by = [int(np.bincount(m[box][region]).argmax()) for m in masks]
+        others = by[:i] + by[i + 1:]
+        most = max(others, key=others.count) if others else None
+        fat = np.pad(ndi.binary_dilation(np.pad(region[z], 4), iterations=3), 1)
+        line = measure.approximate_polygon(max(measure.find_contours(fat.astype(float), 0.5), key=len) - 5, 0.8)
+        found.append({"z": box[0].start + z, "box": [int(x0 + xs.min()), int(y0 + ys.min()), int(x0 + xs.max()) + 1, int(y0 + ys.max()) + 1], "size": int(sizes[k]),
+                      "path": "M" + "L".join(f"{min(W, max(0, x + x0)):.0f} {min(H, max(0, y + y0)):.0f}" for y, x in line) + "Z",
+                      "says": by[i], "others": most if others and most != by[i] and others.count(most) * 2 > len(others) else None, "by": by})
+    return found
+
+
+def swap_in(path, data):
+    """Write beside, then rename: a reader sees the old file or the new one, never half of one."""
+    tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
+    with open(tmp, "wb") as f:
+        f.write(data)
+    for wait in (.05, .2, 1, None):
+        try:
+            return os.replace(tmp, path)
+        except PermissionError:  # Windows, while another program has the file open
+            if wait is None:
+                tmp.unlink(missing_ok=True)
+                raise
+            time.sleep(wait)
+
+
+def file_name(id):
+    """A safe name for a case's files. It never has a dot, so no case can land on another one's thumbnail."""
+    safe = "".join(c if c.isascii() and (c.isalnum() or c in "-_") else "_" for c in id)[:80]
+    return safe if safe == id else f"{safe}-{hashlib.sha1(id.encode()).hexdigest()[:8]}"
+
+
+def webp(a, quality):
+    buf = io.BytesIO()
+    Image.fromarray(a).save(buf, "webp", quality=quality)
+    return buf.getvalue()
+
+
+def work(case, object, spec, out):
+    """Judge one case and write it. Returns the entry that run.json lists."""
+    began, out = time.monotonic(), pathlib.Path(out)
+    if spec not in _judges:
+        _judges[spec] = load_judge(spec)
+    judge, about = _judges[spec]
+    entry = {"id": case["id"], "file": file_name(case["id"]), "status": "done", "object": object, "files": case["files"], "judge": about["version"],
+             "placeholder_scores": about["placeholder"], "classes": OBJECTS[object]["classes"], "masks": [], "order": [], "verdict": dict.fromkeys(MODES, "review")}
+    (out / f"{entry['file']}.json").unlink(missing_ok=True)  # from here until the last line this case counts as not judged
+    try:
+        pictures = judge_files(case, object, judge, entry)
+    except Problem as e:
+        why, *more = e.args
+        entry.update(status="failed", why=why, error=more[0] if more else "", fix=more[1] if len(more) > 1 else "Fix the file and run the tool again. The case then comes back here by itself.")
+        pictures = {}
+    entry["seconds"] = round(time.monotonic() - began, 2)
+    for ending, data in pictures.items():
+        swap_in(out / f"{entry['file']}.{ending}", data)
+    swap_in(out / f"{entry['file']}.json", json.dumps(entry, separators=(",", ":")).encode())
+    return entry
+
+
+def judge_files(case, object, judge, entry):
+    about, names = OBJECTS[object], OBJECTS[object]["classes"]
+    count, width = readers.voxels(case["image"])
+    need, have = count * (width + 2 * len(case["masks"]) + 2), readers.memory()
+    if have and need > .8 * have:
+        raise Problem("This volume is too big for this computer.", f"It needs about {need / 1e9:.0f} GB of memory and there are {have / 1e9:.0f} GB.", "Run the tool on a bigger computer, or cut the volume into parts.")
+    image, spacing = readers.image(case["image"])
+    if not case["masks"]:
+        raise Problem("There is no mask for this image.", "No folder in masks has a file with the same name.")
+    masks, sources, trouble = [], [], []
+    for source, path in case["masks"]:
+        try:
+            masks.append(readers.mask(path, source, image.shape, names))
+            sources.append(source)
+        except Problem as e:
+            trouble.append(str(e))
+    if not masks:
+        raise Problem(trouble[0], " ".join(trouble[1:]))
+
+    # Small copies for the page, made before the judge runs, so nothing it does to the arrays can change what a person sees.
+    deep = image.ndim == 3
+    cube = lambda a: a if deep else a[None]
+    Z, Y, X = cube(image).shape
+    fz, f = -(-Z // SLICES), max(1, -(-max(Y, X) // (DEEP if deep else FLAT)))
+    how = "any" if about.get("thin") else "most"
+    small = np.stack([shrink(cube(m), fz, f, how) for m in masks])
+    grey = shrink(cube(image), fz, f, "mean")
+    lo, hi = np.percentile(grey, (.5, 99.5))
+    grey = (np.clip((grey - lo) / max(hi - lo, 1e-9), 0, 1) * 255).astype(np.uint8)
+
+    crash = "The case is fine, the judge is not. Fix the judge and run the tool again."
+    try:
+        said = judge(image, masks, object, spacing)
+    except (Exception, SystemExit) as e:
+        raise Problem("The judge failed on this case.", f"{type(e).__name__}: {e}"[:400], crash)
+    try:
+        check(said, masks)
+    except Exception as e:
+        raise Problem("The judge gave an answer the tool cannot use.", str(e)[:400], crash)
+    bad = np.stack([np.zeros(small.shape[1:], bool) if m["map"] is None else shrink(cube(np.asarray(m["map"]) >= SUSPECT), fz, f, how).astype(bool) for m in said["masks"]])
+
+    one = len(masks) == 1
+    for i, (m, source) in enumerate(zip(said["masks"], sources)):
+        entry["masks"].append({"source": source, "rank_score": number(m["rank_score"]), "quality": number(m["quality"]),
+                               "reasons": reasons(m), "flags": places(bad[i], small, i, LEAST_ALONE if one else LEAST), **({"profile": bad[i].sum((1, 2)).tolist()} if deep else {})})
+    order = sorted(range(len(masks)), key=lambda i: -said["masks"][i]["rank_score"])
+    best = entry["masks"][order[0]]
+    D, H, W = grey.shape
+    z = best["flags"][0]["z"] if best["flags"] else D // 2
+    w, h = min(W, H * 1.5), min(H, W / 1.5)  # the middle of the picture, 3 wide to 2 high
+    thumb = [int((W - w) / 2), int((H - h) / 2), max(1, int(w)), max(1, int(h))]
+    entry.update(size=[W, H], slices=D, raw=[X, Y, Z], step=[f, fz], thumb=thumb, order=order, verdict=dict(said["verdict"]), why=said["why"])
+    if best["quality"] is None:
+        entry["limit"] = "With one mask there is nothing to compare it with, so the tool asks you." if one else "The tool can rank these masks. It cannot yet tell how good the best one is, so it asks you."
+    if trouble:  # it could still judge the rest, but it must not settle a case that has a broken part
+        entry.update(verdict=dict.fromkeys(MODES, "review"), why=trouble[0], problem=" ".join(trouble), limit=" ".join(trouble) + " So the tool asks you.")
+
+    sheet = np.zeros((-(-D // ROW) * H, ROW * W), np.uint8) if deep else grey[0]
+    for k in range(D if deep else 0):
+        sheet[k // ROW * H:k // ROW * H + H, k % ROW * W:k % ROW * W + W] = grey[k]
+    x, y, w, h = thumb
+    little = np.asarray(Image.fromarray(grey[z, y:y + h, x:x + w]).resize((192, 128), Image.LANCZOS))
+    return {"webp": webp(sheet, 60), "thumb.webp": webp(little, 75), "masks.gz": gzip.compress((small | (bad.astype(np.uint8) << 7)).tobytes(), 6, mtime=0)}

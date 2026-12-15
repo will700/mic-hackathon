@@ -1,0 +1,311 @@
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["numpy", "tifffile", "imagecodecs", "pillow", "scipy", "scikit-image"]
+# ///
+"""Checks the parts that can break: uv run shared/app/test_app.py   (under a minute, makes its own small images, needs no dataset)"""
+import csv, gzip, http.client, json, pathlib, shutil, signal, subprocess, sys, tempfile, threading, time
+import numpy as np
+import tifffile
+from engine import Problem, judging, readers
+from engine.results import Runner, Store
+from engine.server import App, serve
+
+HERE = pathlib.Path(__file__).resolve().parent
+TMP = pathlib.Path(tempfile.mkdtemp(prefix="app-test-"))
+
+
+def fails(act, *words):
+    try:
+        act()
+    except Problem as e:
+        assert all(w in str(e) for w in words), str(e)
+        return str(e)
+    raise AssertionError("this should not have worked")
+
+
+def save(path, a):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tifffile.imwrite(path, a, compression="zlib")
+
+
+def picture(seed=0, shape=(120, 160)):
+    """A grey image with a slab in it, and its mask."""
+    rng = np.random.default_rng(seed)
+    m = np.zeros(shape, np.uint8)
+    m[30:90, 40:120] = 2
+    m[30:38, 40:120] = 1
+    return (rng.normal(90, 8, shape) + m * 40).clip(0, 255).astype(np.uint8), m
+
+
+def folder(name, n=3, sources=("model_1", "model_2", "model_3")):
+    f = TMP / name
+    for i in range(n):
+        im, m = picture(i)
+        save(f / f"images/c{i}.tif", im)
+        for k, s in enumerate(sources):
+            mine = m.copy()
+            mine[40:60, 40 + 2 * k:40 + 14 * k] = 0
+            save(f / f"masks/{s}/c{i}.tif", mine)
+    return f
+
+
+def go(f, results=None, object="lamella", **more):
+    store = Store(results or f / "results", create=True)
+    Runner(store, f, object, **more).start().thread.join()
+    return store
+
+
+def judge_file(name, body):
+    p = TMP / "judges" / name / "j.py"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text("import os, sys, numpy as np\ndef good(image, masks, object, spacing=None, q=.99, v='accept'):\n"
+                 "    return {'masks': [{'rank_score': q, 'quality': q, 'map': None, 'pillars': {'image_fit': {'score': q, 'reason': 'x'}, 'physics': None, 'disagreement': None}} for m in masks],\n"
+                 "            'verdict': dict.fromkeys(('cautious', 'balanced', 'lenient'), v), 'why': 'ok'}\n" + body)
+    return f"{p}:judge"
+
+
+def same(a, b):
+    """Two results folders hold the same, apart from how long things took."""
+    strip = lambda s: {i: {k: v for k, v in c.items() if k != "seconds"} for i, c in Store(s).cases.items()}
+    assert strip(a) == strip(b)
+    for f in sorted((a / "cases").iterdir()):
+        if f.suffix != ".json":
+            assert f.read_bytes() == (b / "cases" / f.name).read_bytes(), f.name
+    for t in ("scores.csv", "decisions.csv"):
+        assert sorted((a / t).read_text().splitlines()) == sorted((b / t).read_text().splitlines())
+
+
+def test_readers_and_failures():
+    f = folder("awkward", 1)
+    im, m = picture()
+    save(f / "images/one & only (2).tif", im); save(f / "masks/model_1/one & only (2).tif", m)      # one mask, awkward name
+    save(f / "images/no mask.tif", im)
+    save(f / "images/shape.tif", im); save(f / "masks/model_1/shape.tif", m[:-1])
+    save(f / "images/empty.tif", im); save(f / "masks/model_1/empty.tif", m * 0)
+    save(f / "images/mixed.tif", im); save(f / "masks/model_1/mixed.tif", m); save(f / "masks/model_2/mixed.tif", m); (f / "masks/model_3/mixed.tif").write_bytes(b"not a tiff")
+    save(f / "images/class.tif", im); save(f / "masks/model_1/class.tif", m * 9)
+    save(f / "images/blank.tif", im * 0 + 7); save(f / "masks/model_1/blank.tif", m)
+    save(f / "images/colour.tif", np.stack([im] * 3, -1)); save(f / "masks/model_1/colour.tif", m)
+    (f / "images/corrupt.tif").write_bytes(b"II*\0garbage"); save(f / "masks/model_1/corrupt.tif", m)
+    tifffile.imwrite(f / "images/cut.tif", im); cut = (f / "images/cut.tif").read_bytes(); (f / "images/cut.tif").write_bytes(cut[:len(cut) // 2]); save(f / "masks/model_1/cut.tif", m)
+    (f / "images/._c0.tif").write_bytes(b"a file macOS leaves behind")
+    save(f / "images/other.tiff", im); save(f / "masks/model_1/other.tif", m)                         # .tiff and .tif
+    save(f / "masks/model_1/nobody.tif", m)
+    s = go(f)
+    c = s.cases
+    assert s.run["status"] == "finished" and len(c) == 12, (s.run, list(c))
+    assert "nobody" in s.run["notes"][0]
+    words = {"no mask": "no mask", "shape": "160 x 119", "empty": "empty", "class": "class number 18", "blank": "blank", "colour": "colour", "corrupt": "could not be read", "cut": "could not be read"}
+    for id, word in words.items():
+        assert c[id]["status"] == "failed" and word in c[id]["why"], (id, c[id]["why"])
+    assert c["c0"]["status"] == c["other"]["status"] == "done" and len(c["c0"]["masks"]) == 3
+    assert c["mixed"]["status"] == "done" and len(c["mixed"]["masks"]) == 2 and "model_3" in c["mixed"]["why"]
+    for id in [*words, "mixed", "one & only (2)", "other"]:  # a failure, a broken part or a single mask is never settled by the tool
+        assert set(c[id]["verdict"].values()) == {"review"}, id
+    table = {r["case"]: r for r in csv.DictReader(open(f / "results/decisions.csv"))}
+    assert len(table) == 12 and all(table[id]["outcome"] == "review" and table[id]["placeholder_scores"] == "True" for id in words)
+    assert all(x["placeholder_scores"] for x in c.values())
+    # a mask file is read back as it was drawn (size 160 x 120 is shown at full size)
+    e = c["c0"]
+    shown = np.frombuffer(gzip.decompress((f / f"results/cases/{e['file']}.masks.gz").read_bytes()), np.uint8).reshape(3, 120, 160) & 127
+    assert (shown[0] == tifffile.imread(f / "masks/model_1/c0.tif")).all()
+    (TMP / "nothing").mkdir(); fails(lambda: readers.scan(TMP / "nothing"), "images, and masks")
+    (TMP / "outer").mkdir(); shutil.move(folder("inner", 1), TMP / "outer/inner"); go(TMP / "outer"); assert len(readers.scan(TMP / "outer")["cases"]) == 1, "its own results folder got in the way"
+    fails(lambda: readers.scan(TMP / "nowhere"), "no folder")
+
+
+def test_binary_masks_and_volumes():
+    f = TMP / "volume"
+    rng = np.random.default_rng(0)
+    zz, yy, xx = np.mgrid[:70, :300, :260]
+    ball = ((zz - 35) ** 2 + (yy - 150) ** 2 + (xx - 100) ** 2 < 400)
+    save(f / "images/v.tif", (rng.normal(0, 1, ball.shape) - ball).astype(np.float32))
+    for k in range(3):
+        save(f / f"masks/m{k}/v.tif", ((ball if k else ball & (xx < 100)) * 255).astype(np.uint8))  # 255, as many tools write it
+    c = go(f, object="vesicle").cases["v"]
+    assert c["status"] == "done" and c["slices"] == 35 and c["raw"] == [260, 300, 70] and c["step"] == [2, 2] and c["size"] == [130, 150], c
+    p = c["masks"][0]["flags"][0]
+    assert p["says"] == 0 and p["others"] == 1 and p["by"] == [0, 1, 1] and 14 <= p["z"] <= 21, p
+    assert all(m["quality"] is None for m in c["masks"]) and set(c["verdict"].values()) == {"review"}
+    assert len(json.dumps(c)) < 60_000
+
+
+def test_lamella_set_leaks_nothing():
+    f, split = TMP / "fibsem", json.loads((HERE.parent / "splits/lamella_split.json").read_text())
+    ids, (im, m) = [split["dev"][0], split["holdout"][0], split["dev"][1]], picture()
+    f.mkdir()
+    with open(f / "data.csv", "w") as d, open(f / "key.csv", "w") as k:
+        d.write("image_id,image,label_A,label_B,label_C,label_D\n"); k.write("image_id,A,B,C,D\n")
+        for i, who in zip(ids, ("model_2,proofread,model_3,model_1", "proofread,model_1,model_2,model_3", "model_1,model_2,model_3,proofread")):
+            d.write(f"{i},i/{i}.tif," + ",".join(f"{s}/{i}.tif" for s in "ABCD") + "\n"); k.write(f"{i},{who}\n")
+            save(f / f"i/{i}.tif", im)
+            for s in "ABCD":
+                save(f / f"{s}/{i}.tif", m)
+    (f / f"A/{ids[0]}.tif").write_bytes(b"broken")
+    s = go(f)
+    assert set(s.cases) == {ids[0], ids[2]}, "a holdout image was opened"
+    assert [x["source"] for x in s.cases[ids[2]]["masks"]] == ["model_1", "model_2", "model_3"]
+    for file in (f / "results").rglob("*.*"):
+        if file.suffix in (".json", ".csv"):
+            text = file.read_text()
+            assert "proofread" not in text and ids[1] not in text and not any(f"{x}/{i}" in text for x in "ABCD" for i in ids), file
+
+
+def test_judges():
+    f = folder("judges", 2)
+    ok = go(f, TMP / "r-ok", spec=judge_file("ok", "def judge(*a): return good(*a)\njudge.placeholder = False\n"))
+    assert all(c["verdict"]["balanced"] == "accept" and not c["placeholder_scores"] for c in ok.cases.values()), "a good judge must be heard"
+    assert [r["name"] for r in ok.cases["c0"]["masks"][0]["reasons"]] == ["Fits the image"]
+    assert go(f, TMP / "r-mark", spec=judge_file("mark", "def judge(*a): return good(*a)\n")).cases["c0"]["placeholder_scores"], "not marked as real, so a placeholder"
+    for name, body, word in (("raises", "def judge(*a): raise ValueError('no <b>luck</b>')\n", "failed"), ("exits", "def judge(*a): sys.exit(3)\n", "failed"),
+                             ("wrong", "def judge(*a): r = good(*a); r['masks'][0]['rank_score'] = 7; return r\n", "cannot use"), ("none", "def judge(*a): return None\n", "cannot use")):
+        s = go(f, TMP / f"r-{name}", spec=judge_file(name, body))
+        assert s.run["status"] == "finished"
+        for c in s.cases.values():
+            assert c["status"] == "failed" and word in c["why"] and set(c["verdict"].values()) == {"review"}, (name, c)
+    # a judge that takes its process down: only the case that did it fails
+    body = "def judge(image, masks, object, spacing=None):\n    if image[0, 0] == 0: os._exit(9)\n    return good(image, masks, object)\n"
+    g = folder("dies", 5)
+    im = tifffile.imread(g / "images/c2.tif"); im[0, 0] = 0; save(g / "images/c2.tif", im)
+    s = go(g, spec=judge_file("dies", body), workers=3)
+    assert {i: c["status"] for i, c in s.cases.items()} == {"c0": "done", "c1": "done", "c2": "failed", "c3": "done", "c4": "done"}, {i: c["why"] for i, c in s.cases.items()}
+    fails(lambda: judging.load_judge(judge_file("syntax", "def judge(:\n")), "could not be loaded"); fails(lambda: judging.load_judge("nothing.py:judge"), "no judge")
+    # the whole product runs on the interface's own smallest judge
+    s = go(f, TMP / "r-stand", spec=f"{HERE.parent / 'interface/judgement.py'}:stand_in")
+    assert all(c["status"] == "done" and set(c["verdict"].values()) == {"review"} for c in s.cases.values())
+
+
+def test_any_reasons():
+    """The page and the files take reasons of any number and name, so the judge's groups can change."""
+    f, keep = folder("reasons", 1), judging.reasons
+    s = go(f)
+    for names in ([], ["too_thin"], ["a", "b", "c", "d", "e"]):
+        s.cases["c0"]["masks"][0]["reasons"] = [{"key": k, "name": k, "score": .5, "reason": "x"} for k in names]
+        s.cases["c0"]["masks"] = s.cases["c0"]["masks"][:1]; s.cases["c0"]["order"] = [0]
+        rows = list(csv.DictReader(s.table("scores").splitlines()))
+        assert list(rows[0])[8:] == names and all(rows[0][k] == "50.0" for k in names)
+    assert judging.reasons is keep
+
+
+def test_resume():
+    f = folder("resume", 14)
+    whole = go(f, TMP / "whole")
+    args = [sys.executable, str(HERE / "run.py"), "run", str(f), "--object", "lamella", "--results", str(TMP / "killed"), "--workers", "2"]
+    slow = judge_file("slow", "import time\n")  # only to be sure that another judge means another version
+    assert judging.load_judge("placeholder")[1]["version"] != judging.load_judge(slow.replace(":judge", ":good"))[1]["version"]
+    p = subprocess.Popen(args, stdout=subprocess.PIPE, text=True)
+    for line in p.stdout:
+        if line.startswith("[4/"):
+            p.send_signal(signal.SIGKILL)
+            break
+    p.wait(); time.sleep(.5)
+    n = len(list((TMP / "killed/cases").glob("*.json")))
+    assert 4 <= n < 14, n
+    with open(TMP / "killed/cases/c9.json.1.tmp", "w") as t:
+        t.write("{half")
+    out = subprocess.run(args, capture_output=True, text=True)
+    assert out.returncode == 0 and f"{n} of 14 cases were already judged" in out.stdout, out.stdout + out.stderr
+    assert out.stdout.count("\n[") == 14 - n, "it judged a finished case again"
+    same(TMP / "whole", TMP / "killed"); assert not list((TMP / "killed").rglob("*.tmp"))
+    # nothing changed: nothing is judged. One mask changed: one case is judged. Another judge: all of them
+    seen = []
+    go(f, TMP / "whole", on_case=lambda c: seen.append(c["id"])); assert seen == []
+    save(f / "masks/model_1/c3.tif", picture(3)[1]); go(f, TMP / "whole", on_case=lambda c: seen.append(c["id"])); assert seen == ["c3"]
+    go(f, TMP / "whole", on_case=lambda c: seen.append(c["id"]), spec=judge_file("new", "def judge(*a): return good(*a)\n")); assert len(seen) == 15
+    (TMP / "killed/run.json").write_text('{"cases": [')  # a damaged list is made again from the cases
+    assert len(Store(TMP / "killed").judged()) == 14
+    fails(lambda: Runner(Store(TMP / "whole", create=True), folder("another", 1), "lamella"), "another folder")
+
+
+def test_person_wins():
+    f = folder("person", 4)
+    s = go(f)
+    c = s.cases["c0"]
+    base = {"case": "c0", "files": c["files"], "judge": c["judge"]}
+    row = lambda: next(r for r in csv.DictReader(open(f / "results/decisions.csv")) if r["case"] == "c0")
+    s.say([{"kind": "decision", **base, "outcome": "reject", "next_step": "image again"}])
+    assert (row()["outcome"], row()["decided_by"], row()["next_step"]) == ("reject", "person", "image again")
+    s.say([{"kind": "decision", **base, "outcome": "accept", "mask": 2, "next_step": ""}])
+    for mode in ("cautious", "lenient", "balanced"):
+        s.say([{"kind": "mode", "mode": mode}]); assert (row()["outcome"], row()["decided_by"], row()["mask"], row()["mode"]) == ("accept", "person", "2", mode)
+    before = (f / "results/answers.jsonl").read_bytes()
+    with open(f / "results/answers.jsonl", "ab") as a:
+        a.write(b'{"kind": "decision", "case": "c0", "outc')  # the power went while a line was written
+    s = Store(f / "results")
+    assert s.said()["c0"]["outcome"] == "accept" and s.said()["c0"]["mask"] == 1, "a decision was lost in a restart"
+    s.say([{"kind": "decision", **base, "outcome": None}]); assert "outcome" not in Store(f / "results").said()["c0"], "undo was not written"
+    assert (f / "results/answers.jsonl").read_bytes().startswith(before), "old lines were changed"
+    # an answer against the mask that the tool accepted brings the case back
+    c = s.cases["c0"]; c["verdict"] = dict.fromkeys(judging.MODES, "accept"); m = c["order"][0]
+    c["masks"][m]["flags"] = c["masks"][m]["flags"] or [{"z": 0, "box": [1, 2, 3, 4], "path": "M0 0Z", "size": 9, "says": 2, "others": 1, "by": [2, 1, 1]}]
+    s.say([{"kind": "answer", **base, "mask": m + 1, "place": 1, "says": "others"}]); assert (row()["outcome"], row()["tool_said"]) == ("review", "accept")
+    s.say([{"kind": "answer", **base, "mask": m + 1, "place": 1, "says": None}]); assert row()["outcome"] == "accept"
+    # what does not fit is refused, and nothing is written
+    size = (f / "results/answers.jsonl").stat().st_size
+    for bad in ({**base, "kind": "decision", "outcome": "accept"}, {**base, "kind": "decision", "outcome": "accept", "mask": 9}, {**base, "kind": "decision", "outcome": "reject", "next_step": "sell it"},
+                {**base, "kind": "answer", "mask": 1, "place": 99, "says": "mask"}, {**base, "kind": "answer", "mask": True, "place": 1, "says": "mask"}, {"kind": "mode", "mode": "brave"}, {"kind": "x"},
+                {**base, "kind": "decision", "files": "old", "outcome": "reject", "next_step": "image again"}):
+        fails(lambda: s.say([bad]))
+    assert (f / "results/answers.jsonl").stat().st_size == size
+    # new files: the old decision was about other masks, so the case asks again. A new judge keeps it
+    s = Store(f / "results"); s.say([{"kind": "decision", **{k: base[k] for k in base}, "outcome": "reject", "next_step": "segment again"}])
+    s = go(f, spec=judge_file("later", "def judge(*a): return good(*a)\n")); assert s.said()["c0"]["outcome"] == "reject"
+    save(f / "masks/model_1/c0.tif", picture(9)[1]); s = go(f, spec=judge_file("later", "def judge(*a): return good(*a)\n")); assert "c0" not in s.said()
+
+
+def test_watch():
+    f = folder("watch", 1)
+    s = Store(f / "results", create=True)
+    r = Runner(s, f, "lamella", watch=True).start()
+    until = lambda ok, secs=25: next((True for _ in range(secs * 10) if ok() or time.sleep(.1)), False)
+    assert until(lambda: s.run["status"] == "watching")
+    fails(lambda: Runner(Store(f / "results"), f, "lamella"), "Another run")
+    im, m = picture(5)
+    for k in (1, 2, 3):
+        save(f / f"masks/model_{k}/late.tif", m)
+    save(f / "images/late.tif", im)
+    assert until(lambda: s.cases.get("late", {}).get("status") == "done"), s.cases.keys()
+    r.stop(); assert s.run["status"] == "paused"
+
+
+def test_server():
+    f = folder("web & more", 2)
+    app = App(); server = serve(app, 0); port = server.server_address[1]
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    assert server.server_address[0] == "127.0.0.1"
+
+    def ask(path, body=None, **headers):
+        h = http.client.HTTPConnection("127.0.0.1", port)
+        h.request("POST" if body is not None else "GET", path, json.dumps(body) if body is not None else None, {"Content-Type": "application/json", **{k.replace("_", "-"): v for k, v in headers.items()}})
+        r = h.getresponse()
+        return r.status, r.read()
+
+    secret = f / "secret.txt"; secret.write_text("secret")
+    assert json.loads(ask("/api/state")[1])["open"] is False
+    assert ask("/api/open", {"folder": str(f), "object": "spoon"})[0] == 400 and ask("/api/open", {"folder": str(TMP / 'nowhere'), "object": "lamella"})[0] == 400
+    assert ask("/api/open", {"folder": f'"{f}"', "object": "lamella"})[0] == 200
+    app.runner.thread.join()
+    s = json.loads(ask("/api/state")[1]); assert s["run"]["status"] == "finished" and s["run"]["done"] == 2 and len(s["cases"]) == 2
+    assert json.loads(ask(f"/api/state?since={s['rev']}&boot={s['boot']}")[1])["cases"] == []
+    assert ask("/results/cases/c0.webp")[0] == 200 and ask("/results/decisions.csv")[0] == 200
+    (f / "results/cases/link.webp").symlink_to(secret)
+    for path in ("/../run.py", "/engine/server.py", "/results/cases/../run.json", "/results/cases/..%2f..%2fsecret.txt", "/results/cases/%2e%2e/run.json", "/results/run.json", "/results/cases/link.webp", "/results/cases/c0.json", "//etc/passwd", "/results/cases//etc/passwd"):
+        code, text = ask(path); assert code == 404 and b"secret" not in text, path
+    # another website in the same browser, or a name that points at this computer
+    for h in ({"Origin": "http://evil.example"}, {"Host": f"evil.example:{port}"}, {"Origin": "null"}):
+        assert ask("/api/pause", {}, **h)[0] == 403 and ask("/api/state", None, **h)[0] == 403
+    assert ask("/api/pause", {}, Content_Type="text/plain")[0] == 400 and ask("/api/say", {"lines": "x"})[0] == 400
+    c = s["cases"][0]
+    assert ask("/api/say", {"lines": [{"kind": "decision", "case": c["id"], "files": c["files"], "judge": c["judge"], "outcome": "accept", "mask": 1}]})[0] == 200
+    server.shutdown(); server.server_close()
+    again = App(); again.show(f / "results")  # the tool is started again
+    assert next(x for x in again.state(0, None)["cases"] if x["id"] == c["id"])["said"]["outcome"] == "accept"
+
+
+if __name__ == "__main__":
+    try:
+        for name, test in list(globals().items()):
+            if name.startswith("test_") and (len(sys.argv) < 2 or sys.argv[1] in name):
+                began = time.time(); test(); print(f"ok  {name[5:].replace('_', ' ')} ({time.time() - began:.1f} s)", flush=True)
+    finally:
+        shutil.rmtree(TMP, ignore_errors=True)

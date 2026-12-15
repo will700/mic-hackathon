@@ -1,0 +1,213 @@
+"""The page's server. It listens on this computer only, and hands out three things: the page, the results folder that is open, and the
+list of what is inside a folder the person chose."""
+import http.server, json, mimetypes, os, pathlib, re, secrets, subprocess, sys, threading, time, urllib.parse
+from . import HERE, NAME, OBJECTS, Problem, judging, readers
+from .results import Lock, Runner, Store
+
+WEB = {"/": "index.html", "/app.js": "app.js", "/style.css": "style.css"}
+PICTURE = re.compile(r"/results/cases/([A-Za-z0-9_-]+\.(?:webp|thumb\.webp|masks\.gz))")
+QUIET = 60  # seconds without news before the page says so, or five times the slowest case so far if that is longer
+
+
+class App:
+    """What is open now: one results folder, and the run that fills it if this process started one."""
+    def __init__(self, spec="placeholder", workers=None, results=None):
+        self.spec, self.workers, self.results = spec, workers, results
+        self.store, self.runner, self.boot, self.lock, self.choosing = None, None, "", threading.RLock(), threading.Lock()
+
+    def show(self, path):
+        with self.lock:
+            self.store, self.runner, self.boot = Store(path), None, secrets.token_hex(4)
+
+    def open(self, folder, object, results=None):
+        with self.lock:
+            folder = pathlib.Path(folder).expanduser().resolve()
+            readers.scan(folder)  # before anything is written
+            if self.runner:
+                self.runner.stop()
+            store = Store(results or self.results or folder / "results", create=True)
+            runner = Runner(store, folder, object, self.spec, self.workers)
+            self.store, self.runner, self.boot = store, runner.start(), secrets.token_hex(4)
+
+    def go_on(self):
+        """Carry on with a run that was paused, stopped or failed."""
+        with self.lock:
+            if self.runner and self.runner.alive():
+                return
+            run = self.store.run
+            if judging.load_judge(self.spec)[1]["version"] != run["judge"]["version"]:
+                raise Problem(f"This run was made with another judge, {run['judge']['name']}. Continue it with the command that started it.")
+            self.runner = Runner(self.store, run["folder"], run["object"], self.spec, self.workers).start()
+
+    def look(self, folder):
+        folder = pathlib.Path(folder.strip().strip("'\"")).expanduser()  # people paste paths with quotes around them
+        if not folder.is_absolute():
+            raise Problem("Paste the whole path of the folder, from the start.")
+        found = readers.scan(folder)
+        return {"folder": str(folder.resolve()), "images": len(found["cases"]), "sources": found["sources"], "guess": found["guess"], "notes": found["notes"],
+                "results": str(pathlib.Path(self.results or folder.resolve() / "results")), "bare": sum(not c["masks"] for c in found["cases"])}
+
+    def state(self, since, boot):
+        base = {"name": NAME, "objects": {k: o["name"] for k, o in OBJECTS.items()}}
+        with self.lock:
+            store, runner = self.store, self.runner
+        if not store:
+            return {**base, "open": False}
+        mine = bool(runner and runner.alive())
+        if not mine:
+            store.refresh()
+        with store.lock:
+            since = since if boot == self.boot else 0
+            run, said, all_ = store.run, store.said(), list(store.cases.values())
+            judged = [c for c in all_ if c["status"] in ("done", "failed")]
+            status = run.get("status", "stopped")
+            if status in ("running", "watching") and not mine:
+                try:
+                    Lock(store.path / ".lock").close()
+                    status = "stopped"  # nobody holds it, so whoever was running has gone
+                except (Problem, OSError):
+                    if store.run.get("updated") != getattr(store, "told", None):
+                        store.told, store.moved = store.run.get("updated"), time.time()
+            quiet, slowest = time.time() - store.moved, max([c.get("seconds") or 0 for c in judged], default=0)
+            left = len(all_) - len(judged)
+            pace = (time.time() - runner.began) / runner.finished if mine and runner.finished >= 3 else None  # a guess from one case is no guess
+            return {**base, "open": True, "boot": self.boot, "rev": store.rev, "mode": store.mode(),
+                    "run": {"status": status, "mine": mine, "error": run.get("error"), "folder": run.get("folder"), "results": str(store.path), "object": run.get("object"),
+                            "judge": run.get("judge", {}).get("name"), "placeholder": run.get("placeholder_scores", True), "cuts": run.get("cuts"), "notes": run.get("notes", []),
+                            "warning": store.warning, "total": len(all_), "done": len(judged), "current": [c["id"] for c in all_ if c["status"] == "running"],
+                            "quiet": round(quiet) if status == "running" and quiet > max(QUIET, 5 * slowest) else 0, "seconds_left": round(pace * left) if pace else None},
+                    "cases": [{**c, "said": said.get(id, {}), "doubted": store.doubted(c, said.get(id, {}))} for id, c in store.cases.items() if store.revs[id] > since]}
+
+    def choose(self):
+        """The computer's own folder window. {"folder": path}, or {"closed": true}, or {"none": true} where there is no such window."""
+        if not self.choosing.acquire(blocking=False):
+            return {"closed": True}
+        try:
+            ask = "Choose the folder with your images and masks"
+            if sys.platform == "darwin":
+                p = subprocess.run(["osascript", "-e", "activate", "-e", f'POSIX path of (choose folder with prompt "{ask}")'], capture_output=True, text=True)
+                gone = p.returncode and "-128" not in p.stderr  # -128: the person pressed Cancel
+            else:
+                code = f"import tkinter as t, tkinter.filedialog as f; r = t.Tk(); r.withdraw(); r.attributes('-topmost', True); print(f.askdirectory(title={ask!r}))"
+                p = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
+                gone = p.returncode
+            path = p.stdout.strip()
+            return {"folder": path} if path else {"none": True} if gone else {"closed": True}
+        except OSError:
+            return {"none": True}
+        finally:
+            self.choosing.release()
+
+
+class Handler(http.server.BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+    app = None
+
+    def log_message(self, *a):
+        pass
+
+    def send(self, body, kind="application/json", code=200, **headers):
+        if not isinstance(body, bytes):
+            body = json.dumps(body, separators=(",", ":")).encode()
+        self.send_response(code)
+        for k, v in {"Content-Type": kind, "Content-Length": len(body), "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Cross-Origin-Resource-Policy": "same-origin",
+                     "Content-Security-Policy": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; frame-ancestors 'none'", **{k.replace("_", "-"): v for k, v in headers.items()}}.items():
+            self.send_header(k, str(v))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def ours(self):
+        """Only our own page may talk to us. Any website open in the same browser can send requests to this address too."""
+        port = self.server.server_address[1]
+        here = {f"127.0.0.1:{port}", f"localhost:{port}"}
+        origin = self.headers.get("Origin")
+        return self.headers.get("Host") in here and (origin is None or origin.removeprefix("http://") in here)
+
+    def answer(self, act):
+        if not self.ours():
+            self.close_connection = True
+            return self.send({"error": "This address only answers its own page."}, code=403)
+        try:
+            return act()
+        except Problem as e:
+            return self.send({"error": str(e)}, code=400)
+        except (BrokenPipeError, ConnectionResetError):
+            return None  # the page was closed
+        except OSError as e:
+            return self.send({"error": f"That could not be saved or read. {e.strerror or e}."}, code=500)
+
+    def do_GET(self):
+        self.answer(self.get)
+
+    def do_POST(self):
+        self.answer(self.post)
+
+    def get(self):
+        url = urllib.parse.urlsplit(self.path)
+        ask = {k: v[0] for k, v in urllib.parse.parse_qs(url.query).items()}
+        app, store = self.app, self.app.store
+        if url.path in WEB:
+            name = WEB[url.path]
+            return self.send((HERE.parent / "web" / name).read_bytes(), f"{mimetypes.guess_type(name)[0]}; charset=utf-8")
+        if url.path == "/api/state":
+            return self.send(app.state(int(ask.get("since", "0")) if ask.get("since", "0").isdigit() else 0, ask.get("boot")))
+        m = PICTURE.fullmatch(url.path)
+        if store and m:
+            f = store.path / "cases" / m[1]
+            if f.is_file() and f.resolve().parent == store.path / "cases":  # a link in there may not lead out
+                kind = "image/webp" if m[1].endswith("webp") else "application/octet-stream"
+                return self.send(f.read_bytes(), kind, Cache_Control="private, max-age=86400")  # the page asks with ?v=, so a new result is a new address
+        m = re.fullmatch(r"/results/(decisions|scores|answers)\.csv", url.path)
+        if store and m:
+            with store.lock:
+                return self.send(store.table(m[1]).encode("utf-8-sig"), "text/csv; charset=utf-8", Content_Disposition=f'attachment; filename="{m[1]}.csv"')
+        return self.send({"error": "There is nothing here."}, code=404)
+
+    def post(self):
+        size = int(self.headers.get("Content-Length") or 0)
+        if size > 1e6 or self.headers.get_content_type() != "application/json":
+            self.close_connection = True
+            return self.send({"error": "The page sent something the tool does not understand."}, code=400)
+        try:
+            ask = json.loads(self.rfile.read(size) or b"{}")
+            assert isinstance(ask, dict) and all(isinstance(ask.get(k) or "", str) for k in ("folder", "object", "results"))
+        except (ValueError, AssertionError):
+            return self.send({"error": "The page sent something the tool does not understand."}, code=400)
+        app = self.app
+        if self.path == "/api/choose":
+            return self.send(app.choose())
+        if self.path == "/api/look":
+            return self.send(app.look(ask.get("folder") or ""))
+        if self.path == "/api/open":
+            app.open(app.look(ask.get("folder") or "")["folder"], ask.get("object") or "", ask.get("results"))
+            return self.send({"ok": True})
+        if not app.store:
+            raise Problem("No folder is open.")
+        if self.path == "/api/pause":
+            if app.runner:
+                app.runner.stop()
+            return self.send({"ok": True})
+        if self.path == "/api/continue":
+            app.go_on()
+            return self.send({"ok": True})
+        if self.path == "/api/say":
+            lines = ask.get("lines")
+            if not isinstance(lines, list) or not all(isinstance(x, dict) for x in lines) or len(lines) > 1000:
+                raise Problem("That is not an answer.")
+            app.store.refresh()
+            app.store.say(lines)
+            return self.send({"ok": True})
+        return self.send({"error": "There is nothing here."}, code=404)
+
+
+def serve(app, port=8321):
+    """A server that is ready to run. If the port is taken it finds a free one."""
+    handler = type("Bound", (Handler,), {"app": app})
+    for p in (port, 0):
+        try:
+            http.server.ThreadingHTTPServer.daemon_threads = True
+            http.server.ThreadingHTTPServer.allow_reuse_address = os.name != "nt"
+            return http.server.ThreadingHTTPServer(("127.0.0.1", p), handler)
+        except OSError:
+            if p == 0:
+                raise
