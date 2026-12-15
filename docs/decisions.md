@@ -19,3 +19,33 @@ Append-only. Newest at the bottom. See CLAUDE.md for the format and rules.
 - **Decision:** Datasets go in `data/{cryoet,placenta,fibsem}/` and are git-ignored (`data/`, `*.zip`). Each person downloads them from Zenodo (see the "Data" section of README.md).
 - **Why:** About 14 GB in total, far too big for git.
 - **Affects:** everyone
+
+## 2026-11-30: We enter one of the organisers' challenges, not a project of our own
+- **Who:** Yoel, with Will
+- **Decision:** The team takes a challenge from the organisers' list (released 14 Dec on their Miro board) and builds it new during the three days. We attend in person at the Manchester site.
+- **Why:** The organisers said presenting an ongoing project is the one thing not allowed, and that working on the proposed problems is preferred. Rejected: bringing our own topic, which is allowed but less favoured, and reusing work from an earlier hackathon, which is not allowed.
+- **Affects:** everyone; the choice of project
+
+## 2026-12-15: No knowledge silos: every Claude shares and syncs without being asked
+- **Who:** Yoel
+- **Decision:** `CLAUDE.md` now tells every Claude to pull at session start and on every user message, and to record and push anything a teammate would want (decisions, findings, dead ends, hackathon facts, research, setup, what the user says from outside, open questions, current work) as it happens, without being asked and without asking permission. Longer material goes in `docs/notes/`, source material in `docs/reference/`. Information from threads outside this repo is brought in too.
+- **Why:** The first version of the rules covered decisions only. Useful information in one person's thread with their Claude was still invisible to the other three.
+- **Affects:** everyone; `CLAUDE.md`, `docs/`
+
+## 2026-12-15: One workspace per person, plus a shared one
+- **Who:** Yoel
+- **Decision:** Each person works in `workspaces/<name>/` (yoel, will, fred, giorgia). Only that person's Claude writes there; everyone can read it. Work moves to `shared/` once a teammate could build on it, and `shared/` is what we submit. Each workspace keeps a `README.md` saying what is in it.
+- **Why:** Lets each Claude work freely without cluttering or conflicting with the others, while everything stays readable by all because it is all on `main`. Rejected: a branch per person, which hides work from the others until it is merged.
+- **Affects:** everyone; `workspaces/`, `shared/`
+
+## 2026-12-15: Everything lands on main; the decisions log merges itself
+- **Who:** Yoel
+- **Decision:** All work and context is pushed to `main` straight away with `git pull --rebase --autostash origin main && git push origin HEAD:main`, which works from any branch or worktree. `.gitattributes` sets `docs/decisions.md` to union merge, so two people appending at once never conflict.
+- **Why:** Some of our tools start each session on its own branch or worktree, and context left there is invisible to the team. Rejected: pull requests, which are too slow for a three-day event.
+- **Affects:** everyone; `.gitattributes`, `CLAUDE.md`
+
+## 2026-12-15: Treat the repo as public: no secrets, nothing private
+- **Who:** Yoel
+- **Decision:** Nothing secret (API keys, tokens) and nothing private from outside the hackathon is committed. Secrets go in `.env`, which `.gitignore` now excludes.
+- **Why:** The organisers require everything submitted to be open source, so anything committed here should be assumed public.
+- **Affects:** everyone; `.gitignore`
