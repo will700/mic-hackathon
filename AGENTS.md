@@ -394,6 +394,8 @@ Keep this short. Replace stale lines; don't add to them.
     gives each mask source's top weaknesses by material and image condition (shadow, glow, texture, border), advice and cases to
     correct first, label-free or from the queue's corrections. It fits the model-builder row in `2026-12-15-product-system-design.md`.
     It would add one block per source to `run.json`; your call how and whether it shows. Evidence: `docs/notes/2026-12-15-error-conditions.md`.
+  - **Yoel (from Will, 15 Dec): let the expert draw on the mask during review?** Not decided. Evidence: answers fix about 34% of wrong lamella pixels,
+    and 23% sit in visible spots the app never asks about. `workspaces/yoel/draw-value/README.md`.
   - **Will, Fred and Giorgia (from Yoel, 15 Dec): the interface is settled, build against it.** What the judge returns, the input
     folder, the results folder and the commands: `docs/notes/2026-12-15-product-system-design.md`, "The interface". Check your
     judge's output with `shared/interface/judgement.py`. If it does not work for you, say so here first.

@@ -4,6 +4,8 @@ Only Yoel and Yoel's Claude write here. Everyone can read it. Rules: `AGENTS.md`
 
 ## What's here
 
+`draw-value/`: what an expert's answers alone can fix in a lamella mask, and what would need drawing.
+
 `mockup/`: **worth a look.** Clickable mock-up of the product with placeholder scores, and its design system. Open
 `mockup/app/index.html`, no setup.
 
