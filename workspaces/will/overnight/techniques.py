@@ -20,6 +20,7 @@ META = {
     "shape_area": ("physics", "mask", 0, 0, 1, "missing", "Share of the image the object covers, compared with what is normal."),
     "shape_thick": ("physics", "mask", 0, 0, 1, "thick", "Typical thickness of the object, compared with what is normal."),
     "shape_zjump": ("physics", "mask", 0, 0, 0, "split", "3D only: how much the mask jumps between slices, compared with within a slice (slice-by-slice models jump)."),
+    "shape_layer": ("physics", "mask", 0, 0, 0, "missing", "Object rule: a protective layer (lamella: Pt) should run across the full width of the object it caps. Share of the width it covers."),
     "agree_median": ("disagreement", "others", 0, 1, 0, "extra", "Median overlap with the other masks."),
     "agree_vote": ("disagreement", "others", 0, 1, 0, "extra", "Overlap with the vote of the other masks (a third or more for 3D, the commonest label for lamella)."),
     "agree_fitw": ("disagreement", "others", 1, 1, 0, "extra", "Overlap with a vote of the other masks in which each counts by how well it fits the image."),
@@ -170,6 +171,17 @@ def shape_zjump(image, mask, ctx, fg=None, **k):
     return dict(value=-float(v), map=mp, reason=f"changes {v:.1f}x more between slices than within one")
 
 
+def shape_layer(image, mask, ctx, layer=None, **k):
+    if layer is None: return None
+    lay, obj = layer
+    cols = np.flatnonzero((mask == obj).sum(0) > 3)
+    if not len(cols): return dict(value=0.0, map=None, reason="no object found")
+    cov = (mask[:, cols[0]:cols[-1] + 1] == lay).any(0)
+    v = float(cov.mean())
+    mp = np.zeros(mask.shape, np.float32); mp[:, cols[0]:cols[-1] + 1][:, ~cov] = (mask[:, cols[0]:cols[-1] + 1][:, ~cov] == obj)
+    return dict(value=v, map=mp, reason=f"the layer covers {100 * v:.0f}% of the object's width")
+
+
 def dice_multi(a, b, classes):
     ds = []
     for c in classes:
@@ -229,6 +241,6 @@ def agree_size(image, mask, ctx, others, classes, binary, fg=None, **k):
     return dict(value=v, map=None, reason=f"the object is {100 * abs(v):.0f}% {'bigger' if v > 0 else 'smaller'} than in the vote of the others")
 
 
-ONE = ["fit_fisher", "fit_tex", "fit_edge", "fit_self", "cond_dark", "shape_frag", "shape_rough", "shape_area", "shape_thick", "shape_zjump"]
+ONE = ["fit_fisher", "fit_tex", "fit_edge", "fit_self", "cond_dark", "shape_frag", "shape_rough", "shape_area", "shape_thick", "shape_zjump", "shape_layer"]
 OTHERS = ["agree_median", "agree_vote", "agree_fitw", "agree_ds", "agree_size"]
 FUN = {n: globals()[n] for n in ONE + OTHERS}

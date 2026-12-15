@@ -10,3 +10,12 @@ One material per round. Look at the worst masks on folds 0-2 only, say what is p
 - **Idea for one mask:** the slab rule. The lamella's left and right edges should be straight lines, with no lamella outside them.
 - **Test on folds 3-4 (52 images, 208 masks):** straight-edge rule AUROC 0.69, outside-the-walls 0.60, small loose pieces 0.955; loose pieces
   plus the straight-edge rule 0.915 (worse). **Dropped.** The top-end overreach is not a side-edge problem; loose pieces already catch most bad masks.
+
+## Round 2, 15 Dec ~23:30: Pt borders (given models)
+- Pictures: `round2_1_0.png` (Pt against background), `round2_1_2.png` (Pt against lamella). Pt against vacuum is tiny (under 250 px).
+- **What is wrong:** model_3 drops the Pt layer at both corners where it meets the bright trench walls, and breaks the rest of it into
+  specks. Disagreement catches 86 to 100%.
+- **Idea for one mask:** the Pt layer should run across the whole width of the lamella (share of lamella columns holding any Pt).
+- **Test on folds 3-4 (52 images, 208 masks):** AUROC 0.88 for the worst quarter overall and 0.88 for the worst quarter of Pt errors,
+  against 0.955 and 0.81 for small loose pieces. Together 0.961 overall (+0.006, noise) and 0.86 for Pt. **Kept** as technique
+  `shape_layer`: it is a clear, checkable reason for a Pt mistake, which loose pieces are not.

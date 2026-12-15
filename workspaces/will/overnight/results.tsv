@@ -11,3 +11,4 @@ time	experiment	why	result	seconds	kept
 23:14	R6 lamella	D9	image problems add nothing to wrong accepts (CIs include 0)	10	yes
 23:15	track 6 lamella	question 8	10% area: disagreement 64%, darkness 38%, both 60%, random near borders 32%, one-mask maps 57%	10	yes
 23:25	visual round 1 + slab rule	Fred loop, lamella vs background	slab edge AUROC 0.69, outside 0.60 vs shape_frag 0.955 on folds 3-4; adding hurts (0.915). Dropped	120	no
+23:35	visual round 2 + Pt cover rule	Fred loop, Pt borders	pt_cover AUROC 0.88 (worst quarter) and 0.88 (Pt errors) vs frag 0.955 / 0.81 on folds 3-4; kept as shape_layer	120	yes

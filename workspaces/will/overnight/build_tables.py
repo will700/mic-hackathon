@@ -31,7 +31,7 @@ CLUSTER = {i: c["cluster_id"] for c in SPLIT["clusters"] for i in c["ids"]}
 T1 = json.load(open(f"{W}/t1/split.json"))
 FINAL = os.environ.get("FINAL") == "1"
 CFG = {  # object definition per dataset (what counts as the object), not the dataset's name; spacing per axis; block size
-    "lamella": dict(fg=[2], frag=[1, 2, 3, 4], spacing=(1, 1), block=(64, 64), binary=False),
+    "lamella": dict(fg=[2], frag=[1, 2, 3, 4], layer=(1, 2), spacing=(1, 1), block=(64, 64), binary=False),
     "vesicle": dict(fg=[1], frag=[1], spacing=(2, 1, 1), block=(5, 64, 64), binary=True),
     "placenta": dict(fg=[1], frag=[1], spacing=(1, 1, 1), block=(32, 32, 32), binary=True),
 }
@@ -161,7 +161,7 @@ def do_case(arg):
         for tn in T.ONE:
             t0 = time.time()
             try:
-                kw = dict(fg=cfg["frag"] if tn == "shape_frag" else cfg["fg"], spacing=cfg["spacing"], rng=rng)
+                kw = dict(fg=cfg["frag"] if tn == "shape_frag" else cfg["fg"], spacing=cfg["spacing"], rng=rng, layer=cfg.get("layer"))
                 r = T.FUN[tn](img, m, ctx, **kw)
                 st = "ok" if r is not None else "not_applicable"
             except Exception as ex:  # noqa

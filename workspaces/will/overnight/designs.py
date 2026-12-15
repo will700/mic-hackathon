@@ -19,7 +19,7 @@ D = os.path.join(HERE, "design")
 DESIGNS = "one_check flat by_need pillars by_job by_mistake by_region situation data_groups learned random_groups random_score image_average source_only".split()
 KINDS2 = {"shape_area": ("extra", "missing"), "shape_thick": ("thick", "thin"), "shape_rough": ("thick", "thin"), "agree_size": ("extra", "missing")}
 N_RANDOM = int(os.environ.get("N_RANDOM", 200))
-NOMAP_ONE = ["fit_edge", "fit_self", "cond_dark", "shape_frag", "shape_zjump"]
+NOMAP_ONE = ["fit_edge", "fit_self", "cond_dark", "shape_frag", "shape_zjump", "shape_layer"]
 MAP_OTHERS = ["agree_median", "agree_vote", "agree_fitw"]
 
 
