@@ -304,7 +304,8 @@ Keep this short. Replace stale lines; don't add to them.
     background, ending in a decision drill on our open choices), Task and Samples (Will's), Lamella, Vesicles,
     Placenta, Techniques. Text cut to one-liners after Will's feedback. Notes: `docs/notes/2026-12-15-lamella-first-numbers.md`
     (corrected 15 Dec), `2026-12-15-vesicle-first-numbers.md`, `2026-12-15-label-free-evaluation-techniques.md`,
-    `2026-12-15-ramp-up-cheat-sheet.md` (decisions to make, open questions).
+    `2026-12-15-ramp-up-cheat-sheet.md` (decisions to make, open questions), and
+    `2026-12-15-deliverable-hld-proposal.md` (open HLD and deliverable proposal for team discussion).
   - **Will:** added the Task tab and a Samples tab (the three samples in pictures, animated slices and 3D, first findings) to `shared/explorer/` (15 Dec). Samples is not on https://seg-explorer.vercel.app until the next `./deploy.sh` (Yoel). Waiting on Yoel's text cuts. Lamella texture check done: a candidate's fit to local brightness and contrast, learned inside each image, finds the proofread label in 64.5% of images (chance 25%); FFT filter features did not help (`docs/notes/2026-12-15-lamella-texture-check.md`). Disagreement-patch test done (dev only): `docs/notes/2026-12-15-lamella-disagreement-patches.md`.
   - **Fred:** nothing recorded
   - **Giorgia:** nothing recorded
@@ -319,7 +320,9 @@ Keep this short. Replace stale lines; don't add to them.
     checks per dataset (lamella is one slab, vesicles are spheres of known size, the villous tree is connected) plus
     agreement between candidates. These feed a ranking, an error map and an accept/review/reject queue, scored on
     the lamella key as "errors caught per % reviewed". Also train and test on proofread labels we deliberately
-    corrupt. No chatbot. Reasons are in the event note's judging and past-winner sections.
+    corrupt. No chatbot. Reasons are in the event note's judging and past-winner sections. Yoel's open deliverable and
+    HLD proposal expanding this into a unified 3-pillar + triage system (CLI + `seg-explorer` UI) for team discussion:
+    `docs/notes/2026-12-15-deliverable-hld-proposal.md`.
   - **All four:** Will's idea (15 Dec, not agreed): use the candidates' disagreement as a *where to look* map, not a
     ranking. Find patches where candidates disagree or one is the odd one out, then have a vision model (or a cheap
     image check) judge each patch against the picture. Data so far says odd-one-out is weak for *ranking* (lamella:

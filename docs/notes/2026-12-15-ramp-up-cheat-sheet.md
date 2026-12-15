@@ -37,7 +37,7 @@ a "Copy my picks" button so the four answers can be compared in Slack.
 | Placenta | One simple rule (a connected tree) | 2 answers; 512 MB per volume; duplicate candidate files |
 | All three at once | Each set is hard in a different way; we are four | Three half-built parts and no checked result |
 
-**2. What is our angle?** Option 1 is Will's proposal of 15 Dec, not agreed.
+**2. What is our angle?** Option 1 is Will's proposal of 15 Dec, not agreed. See also Yoel's open HLD and deliverable proposal (`2026-12-15-deliverable-hld-proposal.md`).
 
 | Option | For | Against |
 |---|---|---|
