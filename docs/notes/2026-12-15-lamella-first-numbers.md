@@ -61,6 +61,13 @@ either, averaged over the classes present.
   clusters of sizes `[9, 9, 6, 1, 1, 1, 1]`). Random image-level splits therefore leak near-identical frames across
   train/val/test. Always use the group-stratified dev/holdout split in `shared/splits/lamella_split.json` (117 dev /
   52 locked holdout, 5 group CV folds).
+- **Proofread labels are model-first, then human-edited (added 2026-12-15, Yoel):** the organisers' tool AM-seg
+  (`Casper-rfi/AM_segmentation_manager`) runs an iterative predict → proofread → retrain loop rather than drawing
+  from scratch. Checking exact single-pixel boundary overlap on the 117 `dev` images confirms this: in **13 of 117
+  dev images**, `proofread` shares **86% to 99.4%** of its exact boundary pixel coordinates with `model_3` (e.g.
+  `img_0092`: 99.4% exact boundary overlap, 0.44% pixels changed). Across all 117 `dev` images, median exact
+  boundary overlap with `proofread` is 53.7% (`model_1`), 51.0% (`model_3`), and 37.1% (`model_2`). Keep this in
+  mind so we score genuine image/physics quality rather than overfitting to proofreading-tool artifacts.
 
 ## Correction, 15 Dec (Yoel with Claude)
 
