@@ -32,29 +32,29 @@ const SETS = [
   {
     id: 'fibsem', tab: 'Lamella', script: 'fibsem.py', name: 'Lamella milling',
     kind: '2D pictures from a scanning electron microscope',
-    what: 'A thin slice of frozen cell (a lamella) being cut by an ion beam. Each pixel is labelled as background, platinum layer, lamella, crack or hole, or vacuum.',
+    what: 'A thin slice of frozen cell (a lamella) being cut by an ion beam. Every pixel gets one of five labels.',
     cases: 169, cands: '4', truth: 'all 169',
-    task: 'One of the four candidates was corrected by a person. Say which, or better, score all four.',
-    hidden: 'A second set of 169 pictures we never see. Whatever we build is judged there.',
+    task: 'One candidate was corrected by a person. Say which, or score all four.',
+    hidden: 'A second set of 169 pictures. We are judged there.',
     regular: 'One slab, vacuum on both sides, platinum along one edge [?]',
     size: '1.1 GB',
   },
   {
     id: 'cryoet', tab: 'Vesicles', script: 'cryoet.py', name: 'Synaptic vesicles',
     kind: '3D volumes from cryo-electron tomography of mouse brain',
-    what: 'Small membrane bubbles inside nerve endings. Each voxel (3D pixel) is marked vesicle or not.',
-    cases: 47, cands: 'up to 8', truth: '5 of 47',
-    task: 'Rank the candidates of every volume from best to worst and show where each is likely wrong.',
+    what: 'Small bubbles inside nerve endings. The masks mark each bubble\'s skin: thin rings in a slice.',
+    cases: 47, cands: '8', truth: '5 of 47',
+    task: 'Rank the candidates of each volume. Show where each is likely wrong.',
     hidden: 'The answer for the other 42 volumes.',
-    regular: 'Near-spherical, all of similar size [?]',
+    regular: 'Closed, round shells of similar size [?]',
     size: '4 GB',
   },
   {
     id: 'placenta', tab: 'Placenta', script: 'placenta.py', name: 'Placenta villous tree',
     kind: '3D volumes from synchrotron X-ray CT of human placenta',
-    what: 'The villous tree, the branching structure that carries the baby\'s blood vessels. Each voxel is marked tree or not.',
+    what: 'The villous tree: the branching tissue that carries the baby\'s blood vessels.',
     cases: 20, cands: 'up to 10', truth: '2 of 20',
-    task: 'Rank the candidates of every volume from best to worst and show where each is likely wrong.',
+    task: 'Rank the candidates of each volume. Show where each is likely wrong.',
     hidden: 'The answer for the other 18 volumes.',
     regular: 'One connected, branching structure [?]',
     size: '11.6 GB',
@@ -91,19 +91,19 @@ export async function mount(root) {
   const seen = [];
   if (rule('consensus')) {
     seen.push(h('li', {}, 'Lamella: picking the candidate that agrees most with the other three finds the person-corrected one in ',
-      h('b', { class: 'num' }, pct(rule('consensus').rate)), ' of pictures. Blind guessing gets 25%. The three models agree with each other more than with the person, so simple voting does not work here.'));
+      h('b', { class: 'num' }, pct(rule('consensus').rate)), ' of pictures. Blind guessing gets 25%, so voting does not work here.'));
   }
   if (fib?.models) {
     const m = Object.values(fib.models).map((x) => x.miou);
     seen.push(h('li', {}, 'Lamella: all three models are close to the corrected label (average overlap ',
-      h('span', { class: 'num' }, `${pct(Math.min(...m))} to ${pct(Math.max(...m))}`), '), so the differences to look for are small and local: thin cracks, edges, specks.'));
+      h('span', { class: 'num' }, `${pct(Math.min(...m))} to ${pct(Math.max(...m))}`), '). The differences are small: thin cracks, edges, specks.'));
   }
 
   root.append(h('style', {}, CSS), h('div', { class: 'page ov' },
     h('section', {},
       h('h1', {}, 'Which segmentation can you trust?'),
-      h('p', { class: 'lede' }, 'A segmentation is a picture coloured in by a program: every pixel gets a label saying what it is. Programs get this wrong, and checking by eye does not scale. The challenge (1.8, set by the Rosalind Franklin Institute) is to judge how good a segmentation is without having the right answer to compare against.'),
-      h('p', {}, 'For every image we are given several candidate segmentations made by models of varying quality. For a few images we also get the right answer; for most we do not. This tool shows each image beside all of its candidates, with the numbers that might tell good from bad.')),
+      h('p', { class: 'lede' }, 'A segmentation is a picture coloured in by a program: every pixel gets a label. The challenge is to judge how good one is without the right answer.'),
+      h('p', {}, 'Each image comes with several candidates. A few images also come with the answer.')),
     h('section', {},
       h('h2', {}, 'What has to be handed in'),
       h('ol', {},
@@ -111,18 +111,18 @@ export async function mount(root) {
         h('li', {}, 'A ranking of the candidates for every image or volume.'),
         h('li', {}, 'Numbers or maps that show where a candidate is probably wrong.'),
         h('li', {}, 'A plan for which images or regions an expert should check first.')),
-      h('p', { class: 'muted' }, 'One rule: the lamella pictures come from a public dataset, and using that dataset to find the corrected labels is not allowed.')),
+      h('p', { class: 'muted' }, 'One rule: we may not use the public dataset the lamella pictures came from.')),
     h('section', {},
       h('h2', {}, 'The three datasets'),
       h('div', { class: 'sets' }, h('div', { class: 'set labels', 'aria-hidden': 'true' }, h('span'), h('span'), h('span'), LABELS.map((l) => h('div', {}, l)), h('span')), sets),
-      h('p', { class: 'muted' }, 'Lines marked [?] are our reading of the physics and still need Will to confirm.')),
+      h('p', { class: 'muted' }, '[?] marks physics that Will still has to confirm.')),
     seen.length ? h('section', {}, h('h2', {}, 'First things the numbers say'), h('ul', {}, seen)) : null,
     h('section', {},
       h('h2', {}, 'Where to start'),
       h('ol', {},
-        h('li', {}, h('a', { href: '#/fibsem' }, 'Lamella'), ': switch on "Guess" and try to spot the person-corrected candidate yourself. It is the only set where every guess can be checked.'),
+        h('li', {}, h('a', { href: '#/fibsem' }, 'Lamella'), ': switch on "Guess" and test your own eye.'),
         h('li', {}, 'Then "Across all images" in the same tab: which simple rules beat chance.'),
-        h('li', {}, h('a', { href: '#/cryoet' }, 'Vesicles'), ' and ', h('a', { href: '#/placenta' }, 'Placenta'), ': scrub through slices, turn candidates on and off in 3D, and see how much they disagree.'),
-        h('li', {}, h('a', { href: '#/techniques' }, 'Techniques'), ': how other fields score quality with no right answer, and which of their methods fit ours.'))),
+        h('li', {}, h('a', { href: '#/cryoet' }, 'Vesicles'), ' and ', h('a', { href: '#/placenta' }, 'Placenta'), ': scrub through slices and compare candidates in 3D.'),
+        h('li', {}, h('a', { href: '#/techniques' }, 'Techniques'), ': how other fields score quality with no right answer.'))),
   ));
 }
