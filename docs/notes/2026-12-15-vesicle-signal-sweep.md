@@ -2,8 +2,7 @@
 
 _2026-12-15, Will with Claude. Source: `workspaces/will/sweep-vesicles/` (`bench.py`, `features.py`, `cnn.py`,
 `evaluate.py`), run on the 42 unlabelled tomograms. The 5 labelled tomograms were never opened by these steps.
-Status: benchmark, final check on the 5 labelled tomograms and one robustness run done; the CNN type-held-out run is
-still going._
+Status: done._
 
 **On the 5 labelled tomograms, agreement wins and nothing else comes close.** The median Dice with the other
 candidates ranks the 8 real candidates with mean Spearman 0.89 (worst tomogram 0.77). The ridge combination of all
@@ -96,7 +95,25 @@ The whole benchmark was rerun with a plain majority vote (5 or more of 8) as the
 signals' scores barely move: the Spearman between the two rankings of all 36 signals is 0.996, and no signal moves by
 more than 0.05 (`results/eval_maj5_synthetic.csv` against `results/eval_bounds_synthetic.csv`).
 
-## Still running
+## Does the CNN generalise to damage it never saw?
 
-- **CNN on damage types it never saw** (`HOLDOUT_TYPES=1 cnn.py train`, expected about 19:30 on 15 Dec). After the final
-  check this matters less: the CNN already fails on the real candidates.
+The CNN was retrained twice with 6-fold cross-validation (`HOLDOUT_TYPES=1`, run fold by fold with `ONLY_VARIANT` and
+`ONLY_FOLD`). Run A was trained on `thin`, `speckle`, `punch_holes`, `false_rings`, `merge` and `shift`, run B on the
+other five types. Each was then scored on the types it never saw. The numbers are Spearman with the true Dice, each
+type scored together with the undamaged mask.
+
+| Unseen type | Held-out model | Model trained on all types |
+|---|---|---|
+| `thin` | **0.38** | 1.00 |
+| `thicken` | **0.75** | 1.00 |
+| `delete_vesicles` | 0.89 | 0.99 |
+| `false_membrane` | 0.94 | 0.99 |
+| `merge` | 0.97 | 1.00 |
+| `speckle`, `punch_holes`, `false_rings`, `false_blobs`, `box_cutout`, `shift` | 0.99 to 1.00 | 1.00 |
+
+When all unseen types are pooled in one ranking, the held-out models drop to 0.54 (A) and 0.68 (B), against 0.92 and
+0.97 for the full model. The CNN catches most unseen damage, but its scores are not comparable across damage types.
+Its blind spot is **membrane thickness**: it cannot judge a membrane drawn too thin or too thick unless it was shown
+that damage. That is also how the real vesicle candidates differ from each other (subsets are thinner, supersets
+thicker), which explains why it falls to 0.34 on the labelled tomograms. It is also why `shape_thickness_*` is the
+only physics signal that works there. Results: `results/cnn_bounds.csv` (columns `cnn_typeheldout_A` and `_B`).
