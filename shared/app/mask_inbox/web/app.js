@@ -17,6 +17,7 @@ const ICONS = {
 };
 
 // The page: #/ (inbox), #/case/<id> and #/start. It shows what is in the results folder and works out no score.
+// The same page under /sample/ is about the sample images: its own run and its own answers, apart from what the person has open.
 // It began as a copy of workspaces/yoel/mockup/app. No framework and no build step.
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -30,6 +31,7 @@ const MODES = {  // how often the tool asks a person
   cautious: ['Cautious', 'Asks about anything it doubts.'], balanced: ['Balanced', 'Asks when it is not sure.'], lenient: ['Lenient', 'Asks only about the hardest. More mistakes can slip through.'],
 };
 const CLASS_NOTE = { Lamella: 'the thin slab', Platinum: 'protective layer on its edge', Crack: 'a crack or hole', Vacuum: 'empty space', Background: 'what surrounds it', Vesicle: 'a small round bubble', Tissue: 'part of the placenta tree' };
+const SAMPLE = location.pathname.startsWith('/sample/');
 const CLASS_RGB = [null, [245, 166, 35], [46, 158, 79], [229, 56, 59], [242, 210, 27]], SINGLE = [40, 184, 176];
 
 
@@ -39,7 +41,7 @@ const sync = { boot: '', rev: 0, timer: 0, sending: false, watched: false };  //
 const isJudged = (c) => c.status === 'done' || c.status === 'failed';
 async function ask(what, body) {  // what the tool answers, or { error } in words for the person
   let r;
-  try { r = await fetch(`/api/${what}`, body && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); } catch { connection(false); return { error: 'The tool is not answering.' }; }
+  try { r = await fetch(`api/${what}`, body && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); } catch { connection(false); return { error: 'The tool is not answering.' }; }
   connection(true);
   try { return await r.json(); } catch { return { error: 'The tool gave an answer this page does not understand. Reload the page.' }; }
 }
@@ -58,6 +60,7 @@ async function poll() {
 }
 function take(s) {
   OBJECT = s.objects;
+  if (SAMPLE && !s.open) return location.replace('/');  // the tool was started again, so this sample is gone
   if (!s.open) { const had = RUN; RUN = null; CASES = {}; ALL = []; sync.boot = ''; sync.rev = 0; if (had || !sync.ready) { sync.ready = true; render(); } return; }
   const fresh = s.boot !== sync.boot || !sync.ready;  // another folder, or the tool was started again
   if (!fresh && s.rev < sync.rev) return;             // an older answer that arrived late
@@ -73,9 +76,10 @@ function take(s) {
   }
   Object.assign(sync, { boot: s.boot, rev: s.rev, ready: true }); RUN = s.run;
   if (RUN.status === 'running') sync.watched = true;
+  if (SAMPLE && memory('toured') !== s.boot) { memory('toured', s.boot); sync.watched = true; mode = s.mode; return tourStart(); }  // each sample opens with its tour, once
   const other = mode !== s.mode; mode = s.mode;
   const [, page, id] = location.hash.split('/');
-  if (fresh || (page === 'case' && (!shown || again.includes(shown)))) { if (page === 'case' || page !== 'start') render(); return; }
+  if (fresh || (page === 'case' && (!shown || again.includes(shown)))) { if (page !== 'start' || !$('#app').firstChild) render(); return; }
   if (page === 'case') { if ($('#left')) $('#left').textContent = `${plural(inRoute('review').length, 'case')} left`; return; }
   if (page === 'start' || !$('#list')) return;
   if (other) return queue();
@@ -118,9 +122,10 @@ let arrival = false;
 const inRoute = (r) => { const l = judged().filter((c) => route(c) === r); return arrival ? l : l.sort((a, b) => toCheck(b) - toCheck(a)); };
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
-const notice = () => ((RUN ? RUN.placeholder : true) ? `<div class="notice">${icon('info')} Placeholder scores. There is no real judge yet, so do not use them.</div>` : '<div class="notice" hidden></div>') + offline();
+const notice = () => ((RUN ? RUN.placeholder : true) ? `<div class="notice">${icon('info')} Placeholder scores. There is no real judge yet, so do not use them.</div>` : '<div class="notice" hidden></div>') + offline()
+  + (SAMPLE ? `<div class="notice sample"><span>These are sample images. Nothing you do here is kept.</span><a href="${home()}">${memory('own') ? 'Back to your images' : 'Open your own folder'}</a></div>` : '');
 const routeChip = (r) => `<span class="route ${r}">${icon(ROUTES[r].icon, 14)}${ROUTES[r].name}</span>`;
-const picture = (c, ending) => `/results/cases/${encodeURIComponent(c.file)}.${ending}?v=${c.files}-${c.judge}`;  // a new result is a new address
+const picture = (c, ending) => `results/cases/${encodeURIComponent(c.file)}.${ending}?v=${c.files}-${c.judge}`;  // a new result is a new address
 const thumb = (c) => {
   const f = c.masks.length ? best(c).flags : [];
   const z = f[0]?.z;
@@ -135,13 +140,13 @@ function queue() {
   const list = inRoute(tab);
   $('#app').innerHTML = `${notice()}
   <header class="top"><a class="brand" href="#/">Segmentation check</a><span class="grow">${noteHtml()}</span>
-    <button class="btn quiet" id="tour-again" hidden>${icon('info')}<span class="hide-small">Take the tour</span></button>
-    <a class="btn quiet hide-small" id="new-run" href="#/start">New run</a>
+    <button class="btn quiet" id="tour-again" aria-label="Take the tour">${icon('info')}<span class="hide-small">Take the tour</span></button>
+    <a class="btn quiet hide-small" id="new-run" href="/#/start">New run</a>
     <details class="menu modes"><summary class="btn quiet"><span>${MODES[mode][0]}<span class="hide-small"> mode</span></span>${icon('down')}</summary>
       <div class="sheet"><h2 id="mode-h">How often should it ask you?</h2>
         <div role="radiogroup" aria-labelledby="mode-h">${Object.entries(MODES).map(([k, [n, what]]) => `<button role="radio" data-mode="${k}" aria-checked="${k === mode}"><span><b>${n}</b>${what}</span><span class="num"></span></button>`).join('')}</div>
         <p class="small subtle">Your own decisions never change.</p></div></details>
-    <details class="menu" id="export"><summary class="btn quiet" aria-label="Export">${icon('export')}<span class="hide-small">Export</span></summary><div class="sheet">${exportList()}<p class="small subtle">Always up to date in ${esc(RUN.results)}</p></div></details></header>
+    <details class="menu" id="export"><summary class="btn quiet" aria-label="Export">${icon('export')}<span class="hide-small">Export</span></summary><div class="sheet">${exportList()}<p class="small subtle">${SAMPLE ? 'These are the results of the sample images.' : `Always up to date in ${esc(RUN.results)}`}</p></div></details></header>
   <main class="queue">
     <div class="queue-head" id="head"></div>
     <div id="live"></div>
@@ -150,11 +155,12 @@ function queue() {
       <button role="tab" data-tab="${k}" aria-selected="${k === tab}"><b></b><span class="name">${icon(r.icon, 18)}${r.name}${r.formal ? ` <span class="formal">(${r.formal})</span>` : ''}</span><small>${r.what}</small></button>`).join('')}</div>
     <div id="list">${list.length ? `${columns()}<ol class="list">${list.map(row).join('')}</ol>` : empty()}</div>
     <p class="small subtle" id="models"></p>
+    ${SAMPLE ? `<p class="small subtle">Images and masks: Casper Berger and Michele Darrow, <a href="https://doi.org/10.5281/zenodo.24786597" target="_blank" rel="noopener">Zenodo 24786597</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. We made them smaller.</p>` : ''}
   </main>`;
   document.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => { tab = b.dataset.tab; queue(); $(`[data-tab="${tab}"]`).focus(); }));
   document.querySelectorAll('[data-mode]').forEach((b) => (b.onclick = async () => { await tell([{ kind: 'mode', mode: b.dataset.mode }]); queue(); $('.menu.modes').open = true; $(`[data-mode="${mode}"]`).focus(); }));
   document.querySelectorAll('[data-export]').forEach((b) => (b.onclick = () => download(b.dataset.export)));
-  $('#tour-again').onclick = () => tourStart();
+  $('#tour-again').onclick = async (e) => { e.currentTarget.disabled = true; const x = await trySample(); if (x) { note = { text: x, label: '', act: () => {}, bad: true }; queue(); } };
   counts(); strip(); wireNote();
 }
 function counts() {
@@ -170,7 +176,6 @@ function counts() {
   named.forEach((c) => { won[best(c).source] = (won[best(c).source] || 0) + 1; });
   const [top, second] = Object.entries(won).sort((a, b) => b[1] - a[1]);
   $('#models').textContent = !running() && top && top[1] > (second?.[1] || 0) ? `${RUN.placeholder ? 'By the placeholder scores, ' : ''}${top[0]} drew the best mask most often, in ${top[1]} of the ${named.length} cases with several masks.` : '';
-  $('#tour-again').hidden = !tourCase();
   $('#notes').innerHTML = [...RUN.notes, RUN.warning].filter(Boolean).map((t) => `<p class="small subtle">${esc(t)}</p>`).join('');
 }
 
@@ -231,7 +236,7 @@ const EXPORTS = { decisions: ['Decisions', 'One row per case: accept, review or 
 const exportList = () => Object.entries(EXPORTS).map(([k, [name, what]]) => `<button data-export="${k}" ${k === 'answers' && !judged().some((c) => told(c).length) ? 'disabled' : ''}><span><b>${name}</b>${what}</span>${icon('export')}</button>`).join('');
 async function download(name) {  // the tool makes these files, so the page and the command line can never disagree
   let text = '';
-  try { const r = await fetch(`/results/${name}.csv`); if (!r.ok) throw r; const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = `${name}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); text = `Saved ${name}.csv to your downloads.`; }
+  try { const r = await fetch(`results/${name}.csv`); if (!r.ok) throw r; const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = `${name}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); text = `Saved ${name}.csv to your downloads.`; }
   catch { text = `${name}.csv could not be saved. Is the tool still running?`; }
   note = { text, label: '', act: () => {} }; queue();
 }
@@ -520,7 +525,7 @@ function start() {
   <main class="start">
     <div><h1>Find the bad masks without the right answer</h1><p class="lead">Open a folder of microscope images and the masks a model drew on them. The tool accepts the good ones, sends back the bad ones and asks you about the rest.</p></div>
     <section><h2>Open a folder</h2><p>It needs a folder called images, and a folder called masks with one folder for each model. A mask has the same file name as its image. Your images stay on this computer.</p>
-      <button class="btn main big" id="choose">Choose a folder</button>
+      <div class="pair"><button class="btn main big" id="choose">Choose a folder</button><button class="btn big" id="try">No folder ready? Try it on sample images</button></div>
       <form class="path"><label for="folder">Or paste where it is</label><div><input class="field" id="folder" autocomplete="off" spellcheck="false" value="${esc(remembered())}"><button class="btn big" id="look">Open</button></div></form>
       <p class="warn" role="alert" id="oops" hidden></p></section>
     <section id="found" hidden></section>
@@ -551,11 +556,16 @@ function start() {
     $('#begin').onclick = async (e) => {
       e.target.disabled = true; oops('');
       const x = await ask('open', { folder: f.folder, object: $('[data-kind][aria-checked="true"]').dataset.kind, results: $('#results').value });
-      if (x.error) { e.target.disabled = false; return oops(x.error); }
+      if (x.error) {
+        e.target.disabled = false; oops(x.error); $('#oops').scrollIntoView({ block: 'nearest' });
+        if (/another place/.test(x.error)) { $('.where').open = true; $('#results').focus(); }
+        return;
+      }
       try { localStorage.setItem('folder', f.folder); } catch { /* then it is not filled in next time */ }
       tab = 'review'; note = null; sync.watched = true; location.hash = '#/'; await poll();
     };
   }
+  $('#try').onclick = async (e) => { e.currentTarget.disabled = true; oops(''); const x = await trySample(true); if (x && $('#try')) { $('#try').disabled = false; oops(x); } };
   $('.path').onsubmit = (e) => { e.preventDefault(); look($('#folder').value); };
   $('#choose').onclick = async (e) => {
     const b = e.currentTarget; b.disabled = true; b.textContent = 'Waiting for the folder window';
@@ -567,39 +577,55 @@ function start() {
 }
 const remembered = () => { try { return localStorage.getItem('folder') || ''; } catch { return ''; } };
 
-/* Tour: the person finishes one real case while tips point at what matters. A tip either explains (Next) or waits for the
+/* Sample: a page of its own, so leaving it brings back what the person had open. This tab remembers where that was */
+function memory(k, v) { try { if (v === undefined) return JSON.parse(sessionStorage.getItem(k)); sessionStorage.setItem(k, JSON.stringify(v)); } catch { return null; } }
+const home = () => `/${memory('was')?.hash || ''}`;
+async function trySample(stay = false) {  // stay: skipping the tour leaves them on the sample, as that is what they asked for
+  const r = await ask('sample', {}); if (r.error) return r.error;
+  if (SAMPLE) return location.reload();
+  memory('own', !!RUN); memory('was', { hash: location.hash, tab, stay, y: scrollY, watched: sync.watched });
+  location.href = '/sample/';
+}
+if (!SAMPLE) { const was = memory('was'); if (was) { tab = was.tab; sync.watched = was.watched; sync.y = was.y; memory('was', null); } }
+
+/* Tour: the person finishes one sample case while tips point at what matters. A tip either explains (Next) or waits for the
    person to do it. Steps that wait leave the lit part clickable and block the rest. */
 const tour = { on: false, i: 0, info: false, id: '' };
-// It needs a case that still waits for the person and has two places to ask about. What they do in the tour is real and is saved.
-const tourCase = () => inRoute('review').find((c) => c.status === 'done' && c.masks.length > 1 && best(c).flags.length > 1 && !told(c).length);
+// It needs a case that waits for the person and has two places to ask about. Chosen once all are judged, so it is always the same one.
+const tourCase = () => (running() ? null : inRoute('review').sort((a, b) => toCheck(b) - toCheck(a)).find((c) => c.status === 'done' && c.masks.length > 1 && best(c).flags.length > 1 && !told(c).length));
 const answered = () => told(CASES[tour.id]).length, settled = () => !!said(CASES[tour.id]).outcome;
 const TOUR = [  // one short line each. If a tip needs more words, fix the screen instead
-  { on: '#live', text: ['The tool is checking your images', 'This bar moves while it works.'], skip: () => !running() },
+  { on: '#live', text: ['The tool checks every image by itself', 'This bar moves while it works.'] },  // six small images are done in seconds, so it must read well after that too
   { on: '.routes', text: ['Every image goes into one of these lists', '<b>Needs you</b> is your to-do list.'] },
   { get on() { return `#list li[data-id="${CSS.escape(tour.id)}"]`; }, text: ['One row is one image', 'Red marks likely mistakes.'] },
   { on: '#head .main', text: ['Blue is your next step', 'Click it.'], until: () => /\/check$/.test(location.hash) },
   { on: '.answers', lit: '.case', text: ['What is in the lit area?', 'Click your answer.'], until: () => answered() > 0 },
-  { on: '.answers', lit: '.case', text: ['And this one?', 'Answer again.'], until: () => answered() > 1 },
+  { on: '.answers', lit: '.case', text: ['And this one?', 'Answer again.'], until: () => answered() > 0 && !$('.answers') },  // until there are no more places
   { on: '.rank', text: ['Your answers re-ranked the masks', 'The best match is now first.'] },
-  { on: '.foot', text: ['Keep following blue', 'You finish by accepting a mask.'], until: () => settled() || /Place/.test($('.panel h3')?.textContent || '') },
+  { on: '.foot', get text() { return $('.foot .main') ? ['Keep following blue', 'You finish by accepting a mask.'] : ['No mask fits all your answers', 'Accept the closest one, or send it back.']; }, until: () => settled() || /Place/.test($('.panel h3')?.textContent || '') },
   { quiet: true, until: settled },
   { on: '.routes', text: ['Done. That image is off your list', 'You can open it again any time.'] },
   { on: '.modes', text: ['Too many questions, or too few?', 'Change how often it asks you.'] },
   { on: '#export', text: ['Save your results', 'Decisions, scores and answers.'] },
   { on: '#new-run', text: ['Ready for more images?', 'Start a new run here.'], skip: () => !$('#new-run')?.offsetWidth },
 ];
+// The rest of the tour is about one case. Right after the install the first run takes some seconds longer
+const WAIT = { on: '#live', text: ['One moment', 'The tool is still checking the images.'], wait: true };
 function tourStart() {
-  const c = tourCase(); if (!c) return;
-  tab = 'review'; note = null; Object.assign(tour, { on: true, i: 0, id: c.id });
+  tab = 'review'; note = null; Object.assign(tour, { on: true, i: 0, id: '' });
   if (location.hash && location.hash !== '#/') location.hash = '#/'; else render();
   if (!$('#tour')) document.body.insertAdjacentHTML('beforeend', '<div id="tour"><i></i><i></i><i></i><i></i><i class="cover"></i><div class="ring"></div><div class="tip" role="dialog" aria-live="polite"></div></div>');
-  tour.shown = -1; requestAnimationFrame(tourFrame);
+  tour.shown = null; requestAnimationFrame(tourFrame);
 }
-function tourEnd() { tour.on = tour.info = false; $('#tour')?.remove(); if (!location.hash || location.hash === '#/') queue(); }
+function tourEnd(skipped) {
+  if (!skipped || memory('was')?.stay === false) return location.assign(home());
+  tour.on = tour.info = false; $('#tour')?.remove(); if (!location.hash || location.hash === '#/') queue();
+}
 function tourFrame() {  // follows the lit part on every frame, so scrolling, resizing and new rows cannot leave it behind
   if (!tour.on) return;
-  if (!CASES[tour.id] || !RUN) return tourEnd();
-  const step = TOUR[tour.i], box = $('#tour');
+  if (!tour.id && tourCase()) { tour.id = tourCase().id; queue(); }  // drawn again, so the list is in order and the blue button leads to this case
+  if (!tour.id && !running()) return tourEnd(true);  // the run failed or was stopped
+  const step = !tour.id && tour.i > 1 ? WAIT : TOUR[tour.i], box = $('#tour');
   if (!step) return tourEnd();
   const next = () => { tour.i += 1; };
   if (step.until?.() || step.skip?.()) { next(); return requestAnimationFrame(tourFrame); }
@@ -607,11 +633,11 @@ function tourFrame() {  // follows the lit part on every frame, so scrolling, re
   box.hidden = !b || !b.width; tour.info = !box.hidden && !step.until;
   if (!box.hidden) {
     const tip = $('.tip', box), W = innerWidth, H = innerHeight, p = 6;
-    if (tour.shown !== tour.i) {
-      tour.shown = tour.i; el.scrollIntoView({ block: 'center' });
-      const real = TOUR.filter((x) => !x.quiet), at = real.indexOf(step) + 1, last = tour.i === TOUR.length - 1;
-      tip.innerHTML = `<p class="small subtle">${at} of ${real.length}</p><h2>${step.text[0]}</h2><p>${step.text[1]}</p><div><button class="link" id="tour-x">${last ? '' : 'Skip the tour'}</button>${step.until ? '' : `<button class="btn main" id="tour-n">${last ? 'Finish' : 'Next'}</button>`}</div>`;
-      $('#tour-x').onclick = tourEnd; if ($('#tour-n')) { $('#tour-n').onclick = next; $('#tour-n').focus({ preventScroll: true }); }
+    if (tour.shown !== step) {
+      tour.shown = step; el.scrollIntoView({ block: 'center' });
+      const real = TOUR.filter((x) => !x.quiet), at = (step.wait ? tour.i : real.indexOf(step)) + 1, last = tour.i === TOUR.length - 1;
+      tip.innerHTML = `<p class="small subtle">${at} of ${real.length}</p><h2>${step.text[0]}</h2><p>${step.text[1]}</p><div><button class="link" id="tour-x">${last ? '' : 'Skip the tour'}</button>${step.until || step.wait ? '' : `<button class="btn main" id="tour-n">${last ? 'Finish' : 'Next'}</button>`}</div>`;
+      $('#tour-x').onclick = () => tourEnd(true); if ($('#tour-n')) { $('#tour-n').onclick = next; $('#tour-n').focus({ preventScroll: true }); }
       $('.cover', box).hidden = !!step.until;
     }
     const x0 = Math.max(0, b.left - p), y0 = Math.max(0, b.top - p), x1 = Math.min(W, b.right + p), y1 = Math.min(H, b.bottom + p);
@@ -634,12 +660,12 @@ function render() {
   let name = ''; try { name = decodeURIComponent(id || ''); } catch { /* a broken link opens the inbox */ }
   const c = page === 'case' && CASES[name];
   c && isJudged(c) ? caseView(c, step === 'check') : page === 'start' || !RUN ? start() : queue();
-  scrollTo(0, 0);
+  scrollTo(0, sync.y || 0); if (sync.ready) sync.y = 0;
 }
 // The focus ring is for people on a keyboard. A re-drawn button that gets its focus back after a click does not need one.
 addEventListener('pointerdown', () => { document.documentElement.dataset.pointer = ''; }, true);
 addEventListener('keydown', () => { delete document.documentElement.dataset.pointer; }, true);
 addEventListener('hashchange', () => { if (!running()) sync.watched = false; render(); });
-addEventListener('keydown', (e) => { const m = $('.menu[open]'); if (e.key === 'Escape' && tour.on) tourEnd(); else if (e.key === 'Escape' && m) { m.open = false; $('summary', m).focus(); } else keys?.(e); });
+addEventListener('keydown', (e) => { const m = $('.menu[open]'); if (e.key === 'Escape' && tour.on) tourEnd(true); else if (e.key === 'Escape' && m) { m.open = false; $('summary', m).focus(); } else keys?.(e); });
 addEventListener('click', (e) => { if (e.target.isConnected) document.querySelectorAll('.menu[open]').forEach((m) => { if (!m.contains(e.target)) m.open = false; }); });
 poll();

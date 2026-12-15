@@ -32,7 +32,7 @@ uv run shared/app/run.py run FOLDER --object lamella --judge path/to/file.py:fun
 - It may need more packages: `uv run --with torch shared/app/run.py ...`.
 - A changed judge judges every case again. The app looks at all `.py` files beside it, but not at a model's weights.
 - **Reasons:** today the check accepts only `image_fit`, `physics` and `disagreement`, and each may be None. Everything after the check, on the page and in `scores.csv` (one
-  column for each, at the end), takes a list of any length with any names. If the team changes the groups, change the checker and `reasons()` in `engine/judging.py`.
+  column for each, at the end), takes a list of any length with any names. If the team changes the groups, change the checker and `reasons()` in `mask_inbox/judging.py`.
 - There is no time limit. If a judge hangs, the page and the terminal say after a minute which case it is on. Stop the run, and it continues from there next time.
 
 ## What it promises
@@ -52,12 +52,12 @@ uv run shared/app/run.py run FOLDER --object lamella --judge path/to/file.py:fun
 
 | File | Does |
 |---|---|
-| `engine/readers.py` | Folder to cases, TIFF to arrays. Our three datasets have a small reader each |
-| `engine/judging.py` | One case: read, judge, check, find the places, write |
-| `engine/results.py` | The results folder, what the person said, and the run |
-| `engine/server.py` | The page's server |
-| `engine/placeholder.py` | The stand-in judge, from the mock-up |
-| `engine/__init__.py` | The working name (one constant) and the kinds of object |
+| `mask_inbox/readers.py` | Folder to cases, TIFF to arrays. Our three datasets have a small reader each |
+| `mask_inbox/judging.py` | One case: read, judge, check, find the places, write |
+| `mask_inbox/results.py` | The results folder, what the person said, and the run |
+| `mask_inbox/server.py` | The page's server |
+| `mask_inbox/placeholder.py` | The stand-in judge, from the mock-up |
+| `mask_inbox/__init__.py` | The working name (one constant) and the kinds of object |
 | `web/` | The page. It started as a copy of `workspaces/yoel/mockup/app`. Its rules: `design-system.html` there |
 
 **Size and speed** (8-core laptop with 16 GB, placeholder judge, not a claim about a real one): a lamella image takes 0.3 to 1.6 s and four run at once, 0.9 GB in all. A 512 cubed placenta volume with 10 masks

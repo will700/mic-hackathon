@@ -6,9 +6,9 @@
 import csv, gzip, http.client, json, pathlib, shutil, signal, subprocess, sys, tempfile, threading, time
 import numpy as np
 import tifffile
-from engine import Problem, judging, readers
-from engine.results import Runner, Store
-from engine.server import App, serve
+from mask_inbox import Problem, judging, readers
+from mask_inbox.results import Runner, Store
+from mask_inbox.server import App, serve
 
 HERE = pathlib.Path(__file__).resolve().parent
 TMP = pathlib.Path(tempfile.mkdtemp(prefix="app-test-"))

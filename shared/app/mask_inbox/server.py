@@ -1,6 +1,6 @@
 """The page's server. It listens on this computer only, and hands out three things: the page, the results folder that is open, and the
 list of what is inside a folder the person chose."""
-import http.server, json, mimetypes, os, pathlib, re, secrets, subprocess, sys, threading, time, urllib.parse
+import http.server, json, mimetypes, os, pathlib, re, secrets, subprocess, sys, tempfile, threading, time, urllib.parse
 from . import HERE, NAME, OBJECTS, Problem, judging, readers
 from .results import Lock, Runner, Store
 
@@ -10,10 +10,31 @@ QUIET = 60  # seconds without news before the page says so, or five times the sl
 
 
 class App:
-    """What is open now: one results folder, and the run that fills it if this process started one."""
-    def __init__(self, spec="placeholder", workers=None, results=None):
+    """What is open now: one results folder, and the run that fills it if this process started one. The sample is a second App of its
+    own, with its own page under /sample/, so whatever a person tries there cannot reach what they have open."""
+    def __init__(self, spec="placeholder", workers=None, results=None, sample=True):
+        self.sample, self.temporary = App(sample=False) if sample else None, None  # always the placeholder: the tour needs a case it asks about
         self.spec, self.workers, self.results = spec, workers, results
         self.store, self.runner, self.boot, self.lock, self.choosing = None, None, "", threading.RLock(), threading.Lock()
+
+    def try_sample(self):
+        """The images that come with the tool, fresh each time, with results in a temporary folder."""
+        with self.sample.lock:
+            try:
+                old, new = self.sample.temporary, tempfile.TemporaryDirectory(prefix=f"{NAME}-sample-", ignore_cleanup_errors=True)
+            except OSError as e:
+                raise Problem(f"The sample needs a place for temporary files, and there is none: {e.strerror or e}. Is the disk full?")
+            self.sample.open(HERE / "sample", "lamella", pathlib.Path(new.name) / "results")
+            self.sample.temporary = new
+            if old:
+                old.cleanup()
+
+    def close(self):
+        for app in (self, self.sample):
+            if app and app.runner:
+                app.runner.stop()
+            if app and app.temporary:
+                app.temporary.cleanup()
 
     def show(self, path):
         with self.lock:
@@ -144,22 +165,27 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def do_POST(self):
         self.answer(self.post)
 
-    def get(self):
+    def where(self):
+        """Who is asked, for what, and with which options. Everything under /sample/ is about the sample."""
         url = urllib.parse.urlsplit(self.path)
         ask = {k: v[0] for k, v in urllib.parse.parse_qs(url.query).items()}
-        app, store = self.app, self.app.store
-        if url.path in WEB:
-            name = WEB[url.path]
-            return self.send((HERE.parent / "web" / name).read_bytes(), f"{mimetypes.guess_type(name)[0]}; charset=utf-8")
-        if url.path == "/api/state":
+        return (self.app.sample, url.path[7:], ask) if url.path.startswith("/sample/") else (self.app, url.path, ask)
+
+    def get(self):
+        app, path, ask = self.where()
+        store = app.store
+        if path in WEB:
+            name = WEB[path]
+            return self.send((HERE / "web" / name).read_bytes(), f"{mimetypes.guess_type(name)[0]}; charset=utf-8")
+        if path == "/api/state":
             return self.send(app.state(int(ask.get("since", "0")) if ask.get("since", "0").isdigit() else 0, ask.get("boot")))
-        m = PICTURE.fullmatch(url.path)
+        m = PICTURE.fullmatch(path)
         if store and m:
             f = store.path / "cases" / m[1]
             if f.is_file() and f.resolve().parent == store.path / "cases":  # a link in there may not lead out
                 kind = "image/webp" if m[1].endswith("webp") else "application/octet-stream"
                 return self.send(f.read_bytes(), kind, Cache_Control="private, max-age=86400")  # the page asks with ?v=, so a new result is a new address
-        m = re.fullmatch(r"/results/(decisions|scores|answers)\.csv", url.path)
+        m = re.fullmatch(r"/results/(decisions|scores|answers)\.csv", path)
         if store and m:
             with store.lock:
                 return self.send(store.table(m[1]).encode("utf-8-sig"), "text/csv; charset=utf-8", Content_Disposition=f'attachment; filename="{m[1]}.csv"')
@@ -175,24 +201,27 @@ class Handler(http.server.BaseHTTPRequestHandler):
             assert isinstance(ask, dict) and all(isinstance(ask.get(k) or "", str) for k in ("folder", "object", "results"))
         except (ValueError, AssertionError):
             return self.send({"error": "The page sent something the tool does not understand."}, code=400)
-        app = self.app
-        if self.path == "/api/choose":
+        app, path, _ = self.where()
+        if path == "/api/sample":
+            self.app.try_sample()
+            return self.send({"ok": True})
+        if path == "/api/choose":
             return self.send(app.choose())
-        if self.path == "/api/look":
+        if path == "/api/look":
             return self.send(app.look(ask.get("folder") or ""))
-        if self.path == "/api/open":
+        if path == "/api/open":
             app.open(app.look(ask.get("folder") or "")["folder"], ask.get("object") or "", ask.get("results"))
             return self.send({"ok": True})
         if not app.store:
             raise Problem("No folder is open.")
-        if self.path == "/api/pause":
+        if path == "/api/pause":
             if app.runner:
                 app.runner.stop()
             return self.send({"ok": True})
-        if self.path == "/api/continue":
+        if path == "/api/continue":
             app.go_on()
             return self.send({"ok": True})
-        if self.path == "/api/say":
+        if path == "/api/say":
             lines = ask.get("lines")
             if not isinstance(lines, list) or not all(isinstance(x, dict) for x in lines) or len(lines) > 1000:
                 raise Problem("That is not an answer.")
@@ -202,14 +231,16 @@ class Handler(http.server.BaseHTTPRequestHandler):
         return self.send({"error": "There is nothing here."}, code=404)
 
 
-def serve(app, port=8321):
-    """A server that is ready to run. If the port is taken it finds a free one."""
+def serve(app, port=None):
+    """A server that is ready to run. Without a port it takes the usual one, or any free one if that is taken."""
     handler = type("Bound", (Handler,), {"app": app})
-    for p in (port, 0):
+    http.server.ThreadingHTTPServer.daemon_threads = True
+    http.server.ThreadingHTTPServer.allow_reuse_address = os.name != "nt"
+    for p in (8321, 0) if port is None else (port,):
         try:
-            http.server.ThreadingHTTPServer.daemon_threads = True
-            http.server.ThreadingHTTPServer.allow_reuse_address = os.name != "nt"
             return http.server.ThreadingHTTPServer(("127.0.0.1", p), handler)
-        except OSError:
-            if p == 0:
-                raise
+        except (OSError, OverflowError):
+            pass
+    if port is None:
+        raise Problem(f"This computer does not let the tool open a page. Use it without one: {NAME} run FOLDER --object lamella.")
+    raise Problem(f"Port {port} is taken or not allowed. Leave out --port and the tool finds a free one.")

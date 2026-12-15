@@ -10,8 +10,11 @@ from scipy import ndimage as ndi
 from skimage import measure
 from . import FORMAT, HERE, OBJECTS, SHARED, Problem, readers
 
-sys.path.append(str(SHARED / "interface"))
-from judgement import MODES, check  # noqa: E402  the one home of the judge's format
+try:
+    from .judgement import MODES, check  # installed: hatch_build.py put a copy in the package
+except ImportError:
+    sys.path.append(str(SHARED / "interface"))
+    from judgement import MODES, check  # in the repository: the one home of the judge's format
 
 FLAT, DEEP, SLICES, ROW = 768, 256, 64, 8  # longest side of a flat picture, of a slice, slices shown, slices in a row
 SUSPECT = 0.5                              # a pixel of the judge's map counts as likely wrong from here up
