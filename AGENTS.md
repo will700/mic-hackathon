@@ -261,7 +261,7 @@ Keep this short. Replace stale lines; don't add to them.
   - **Yoel:** building the data explorer in `workspaces/yoel/explorer/` (a local web viewer for the three
     datasets: every image beside all its candidates, 3D views, per-candidate numbers) and a survey of ways to judge
     quality with no ground truth (`docs/notes/2026-12-15-label-free-evaluation-techniques.md`, being written).
-  - **Will:** downloading the three datasets into `data/`. 12:58: cryoET zip downloaded (not yet unzipped into `data/cryoet/`), placenta 6.2/9.4 GB (ETA ~13:10), FIB-SEM has the CSVs and preview but `data.zip` (1.1 GB) still to fetch
+  - **Will:** all three datasets downloaded, checksums verified and unzipped in `data/` (13:15), including `fibsem/key.csv`. Next: a first look at the vesicle and placenta file formats.
   - **Fred:** nothing recorded
   - **Giorgia:** nothing recorded
 - **Open questions:**
