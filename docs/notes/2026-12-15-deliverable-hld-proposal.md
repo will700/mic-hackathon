@@ -104,6 +104,12 @@ _Added 15 Dec (Yoel with Claude)._ An organiser said: "The simpler solution with
 | Vesicles: median overlap with the others, 0.89 | CNN, 0.34 |
 | Placenta: overlap with the "3 or more of the others" area, 0.99 and 0.96 | STAPLE, 0.55 and 0.35. CNN, 0.89 and 0.80 |
 
+**Which rules can be shared, from the results so far:**
+
+- **Agreement: yes.** "Typical overlap with the other masks" works on all three: lamella 0.93 AUROC for bad masks (measured as matching pixels), vesicles 0.89, placenta 0.89 and 0.79 (rank correlation, median Dice). The "3 or more of the others" vote is better on placenta, but that is 2 volumes. Run E in `workspaces/yoel/overnight-plan-proposal.md` tests one shared rule.
+- **Image fit: the question only.** The brightness and contrast match works on lamella. No image-fit rule is reliable on both 3D datasets.
+- **Physics: the form only.** Counting pieces works on lamella and fails on placenta (-0.07 and -0.29). Suggestion: one shared rule form, "measure a property and compare it with what the real object should have", with a different property for each dataset (lamella: one piece; vesicles: even membrane thickness; placenta: none found yet).
+
 **Suggested test for a technique (not agreed):**
 
 1. We can explain it in one sentence that a microscopist accepts.
