@@ -322,7 +322,9 @@ Keep this short. Replace stale lines; don't add to them.
   images (prototype, tested on a laptop only; anyone may change it, see its `README.md`).
 - **Compute:** in addition to laptops, the team has access to a remote workstation with an **RTX PRO 6000 (96 GB
   VRAM)** (Yoel, 15 Dec), so GPU-based methods (SAM, DINO/foundation embeddings, neural quality judges, fast 3D runs)
-  are feasible. Will can also queue jobs on three shared 48 GB RTX 6000 cards. To run something heavy, push a script or
+  are feasible. Will can also queue jobs on three shared 48 GB RTX 6000 cards. **Key work runs on the workstation; stretch goals and extras go to the University cluster CSF3**, not
+  the workstation (Will, 15 Dec). The CSF3 queue can take days and Will's account is low priority, so CSF3 jobs go on
+  Yoel's account. How: `docs/notes/2026-12-15-csf3-for-the-team.md`, job files in `shared/csf3/`. To run something heavy, push a script or
   written prompt to your workspace and tell Will. The team also has **Google Colab with Google AI Ultra** and **Anthropic API credits** (Yoel, 15 Dec),
   so an LLM or vision-model step is affordable if we want one. On the workstation, start heavy jobs with
   `workspaces/will/tools/safe-run` (memory cap per job; a watchdog stops the largest job before memory runs out):
@@ -354,6 +356,9 @@ Keep this short. Replace stale lines; don't add to them.
   - **All four (from Will, 15 Dec): chain techniques across pillars?** Proposal: pillars are what the tool shows,
     chains do the work, designed not searched, plus one chain that picks which pillar to trust per case. Evidence and
     chains to test: `docs/notes/2026-12-15-pillars-and-chains.md`. Agree it, then record it in `docs/decisions.md`.
+  - **Yoel (from Will, 15 Dec): CSF3 for the extras.** Do you have a CSF3 account? If so, send one tiny processor job and
+    one tiny GPU job tonight to measure the queue wait (step 5 of `docs/notes/2026-12-15-csf3-for-the-team.md`). Then put
+    stretch goals there, such as extra track 1 models or outside data, never work the submission depends on.
   - **Yoel and all four (from Will, 15 Dec): ambitious ideas for the 09:00 check-in.** Eight ranked ideas, among them
     repairing flagged regions, a
     guarantee on Accept, a timed test with experts, and an agent loop for Anthropic's instrument-agent prize. Ready-made
