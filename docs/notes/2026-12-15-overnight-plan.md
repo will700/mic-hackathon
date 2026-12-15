@@ -1,117 +1,172 @@
-# Overnight experiments, 15 to 16 Dec
+# Overnight experiments, 15 to 16 Dec: everything we need to build the pillars
 
-_2026-12-15 evening, Yoel with Claude, revising Will's draft (`workspaces/will/overnight-plan.md`). Status: **Yoel's
-version, waiting for Will's OK before the run starts.** Numbers in brackets such as (W2) are item numbers in Will's
-draft, which has the longer description of each technique._
+_2026-12-15 evening, Yoel with Claude, building on Will's draft (`workspaces/will/overnight-plan.md`). Status: **proposed,
+waiting for Will's OK. Nothing has been run.** (W2) and similar are item numbers in Will's draft, which describes those
+techniques in more detail._
 
-Tonight we fix how lamella is scored, then spend most of the time on judging a single vesicle or placenta mask, which
-nothing does well yet.
+By 09:00 we want proof of which techniques work on masks and images they have never seen, not just a table of which ones
+win on our own candidates.
 
-**Goal for 09:00 on 16 Dec:** know which one or two rules go in each pillar for each dataset, with numbers.
+## Why the plan grew
 
-## What we know now
+**Our 3D masks are probably not real model output.** They look like the true answer with deliberate damage: 30 of the 40
+labelled vesicle masks only remove parts or only add parts, exactly. Their mistakes cancel in a vote, which real models'
+mistakes do not (`2026-12-15-3d-agreement-as-stand-in.md`). So agreement's 0.89 to 0.99 on 3D may not carry over to real
+users, and we have no 3D test that would tell us. Track 1 builds one.
 
-| | Lamella | Vesicles | Placenta |
+## What we need on the table at 09:00
+
+| # | We need | It decides | Track |
 |---|---|---|---|
-| **Several masks** | agreement spots bad masks (AUROC 0.93) [1] | agreement ranks them (Spearman 0.89) [2] | a "3 or more of the others" vote ranks them (0.99, 0.96) [3] |
-| **One mask** | physics spots bad masks (AUROC 0.89) [1] | weak: membrane thickness (0.43) [2] | nothing holds up on both labelled volumes [3] |
-| **Finds the human-corrected mask** | image fit, 58 to 61% [4] | not a task here | not a task here |
-| **Marks the bad regions** | only disagreement tried, in one form [5] | untested | untested |
+| 1 | Masks with **real model mistakes** and known answers, in 2D and 3D | Whether any other result can be trusted | 1 |
+| 2 | Every technique scored on every dataset, with one mask and with several | What can go in each pillar | 2 |
+| 3 | Which **kinds of mistake** each technique catches | Which techniques belong together | 3 |
+| 4 | What happens on **unseen** models, image sequences, datasets and image quality | What generalises | 4 |
+| 5 | The best way to turn three pillars into one score | The scoring formula | 5 |
+| 6 | Predicted against true quality, and when to say "not sure" | Accept, review and reject lines | 5 |
+| 7 | How much a mask improves when a person fixes what we flag | Whether the review queue is worth having | 6 |
+| 8 | Physical facts with numbers and sources | The physics rules | 7 |
+| 9 | Pictures of hits, misses and false alarms, and one page per technique | Our own judgement, the UI and the video | 8 |
 
-Sources: [1] `workspaces/yoel/pillar-combos/README.md`, [2] `2026-12-15-vesicle-signal-sweep.md`,
-[3] `2026-12-15-placenta-signal-sweep.md`, [4] `2026-12-15-lamella-signal-sweep.md`,
-[5] `2026-12-15-lamella-disagreement-patches.md`.
+**If the night runs short: 1, 2, 4 and 9.** A smaller set of techniques tested on real mistakes beats a large one tested
+only on damaged copies.
 
 ## Scoring rules
 
-Every technique goes through one shared script and gets the same numbers:
+- **Two jobs, reported separately:** ranking the masks of one case, and spotting a bad mask across cases. On lamella,
+  finding the human-corrected mask is a third.
+- **The human-corrected lamella mask is not a candidate,** except when the test is finding it. It is the truth, so it
+  inflates agreement and makes a disagreement map unable to miss an error.
+- **Count each milling sequence or volume once,** not only each image.
+- **Error maps** are compared with random pixels near mask borders, not only with random pixels anywhere, and report their
+  blind share: mistakes that all candidates make in the same place.
+- **Search widely only where there is plenty of data:** lamella dev (nested folds), outside data, and the 60 unlabelled 3D
+  volumes as a rough filter. The 5 and 2 labelled volumes are checked once, with a shortlist of at most three techniques
+  per pillar. The lamella holdout stays shut until the team agrees to open it.
+- **Simple first:** a technique or formula stays only if it beats the simpler one by more than the noise
+  ("Simple first" in `2026-12-15-deliverable-hld-proposal.md`).
 
-1. **Ranks the masks of one case:** top-1 and Spearman.
-2. **Spots a bad mask across cases:** pool all cases, then Spearman with true quality, and on lamella the AUROC for the
-   worst quarter.
-3. **Needs one mask or several.**
-4. **Finds the errors:** share of wrong pixels caught when reviewing the 5, 10 and 20% most suspicious pixels. Compare
-   with random pixels and with random pixels *near a mask border*. Most errors sit at borders, so beating plain random
-   proves little.
+## One interface
 
-Five rules keep the numbers honest:
+Proposed, so that tonight's code becomes the product. Will to confirm before anyone builds on it.
 
-- **The human-corrected lamella mask is not a candidate,** except when the test is finding it. It is the truth, so
-  leaving it in inflates agreement, and a disagreement map then cannot miss an error.
-- **Finding the corrected mask and spotting a bad mask are reported separately.** Different pillars win them.
-- **Every error map reports its blind share:** wrong pixels where all candidates agree. On lamella this is 13 to 27% of
-  a model's errors [4].
-- **Lamella results count each milling sequence once as well as each image.** Image fit falls from 58% to 49% that way.
-- **3D techniques are fixed before scoring:** at most three new ones per dataset, with the expected direction written
-  down (table below). With 7 labelled volumes, the best of 16 could win by luck.
+```python
+def technique(image, mask, others=None, spacing=None):
+    # image, mask: 2D or 3D arrays. others: list of other masks, or None. spacing: pixel size per axis, or None.
+    return {"value": float,      # the measurement, in its own unit
+            "map": array_or_None,  # how suspicious each pixel is, higher = worse
+            "reason": str}       # one sentence an expert can check in the image
+```
 
-Data: lamella dev only, never the holdout. The 7 labelled 3D volumes are for a spot check, with no search over settings.
-Damaged copies are not used to choose techniques.
+It never sees a filename, slot letter, dataset name or the answer.
 
-## What to run, in order
+## Tracks
 
-**A. Baseline scorecard.** Run the saved techniques through the fixed scoring script. Merge near-duplicates first:
-perimeter with layout, specks with pieces, and the two brightness fits. Drop identical placenta files.
+### Track 1. Masks with real model mistakes (GPU, start first)
 
-**B and C. Judging one 3D mask. Most of the night goes here.**
+1. **Lamella:** train about 8 segmentation models of different quality (few or many images, short or long training, two
+   architectures) on four dev folds and predict the fifth. This gives many real masks per image from models we have not
+   seen.
+2. **Outside 3D data, for the wide search:** train on some volumes and predict others, the same way. Organisers welcome
+   extra datasets (event note).
 
-| Dataset | Technique | In one sentence | Expected direction |
-|---|---|---|---|
-| Vesicles | Membrane profile (W2) | Do the mask's edges sit on the edges of the dark membrane band in the image? | closer is better |
-| Vesicles | Missed vesicles (W12) | Are there dark closed rings of vesicle size that the mask leaves out? | fewer is better |
-| Vesicles | Slice artefacts (W11) | Is the border much rougher between slices than within a slice? | less rough is better |
-| Placenta | Self-fit (W1) | Does the border look like the side it was put on, judging by the mask's own inside and outside? | better fit is better |
-| Placenta | Slice artefacts (W11) | Same as for vesicles | less rough is better |
+   | Data | Stands in for | Checked 15 Dec |
+   |---|---|---|
+   | [CryoVesNet training set, EMPIAR-12195](https://www.ebi.ac.uk/empiar/EMPIAR-12195/) | vesicles, cryo tomograms of rat synaptosomes | 8.9 GB with the raw tilt series |
+   | [SynapseNet training data](https://zenodo.org/records/14330011) | vesicles, other microscopes | 5.5 GB, CC BY 4.0 |
+   | [HiP-CT kidney vessels](https://pmc.ncbi.nlm.nih.gov/articles/PMC11549215/) | placenta: a branching tree in synchrotron CT | data download and licence not checked |
+   | [MitoEM 2.0](https://zenodo.org/records/17635006) | a structure we did not design for | 17.5 GB, CC BY 4.0, eight parts of 0.3 to 10 GB |
 
-For self-fit, run plain brightness and contrast first. Will's trained voxel classifier stays only if it clearly beats that.
+3. **Our own 3D data, for the final check only:** train on four labelled tomograms and predict the fifth, and the same
+   between the two labelled placenta volumes.
 
-Check the settings by eye on unlabelled volumes before scoring on the labelled ones.
+- **First result to report:** how many mistakes the models share, and whether agreement still wins. If it does not, the
+  3D plan for several masks changes.
+- **Never** use Zenodo 21804785 or the model weights in it. Before using outside data, check that none of its images are
+  ours. If one is, drop it. Do not look up answers for our own cases.
 
-**D. Error maps, all three datasets (W5, W9).** Score four maps: where the candidates disagree, breaks between slices
-(3D only), small loose pieces, and rough borders. On vesicles, also flag single vesicles with an odd thickness or
-diameter. Breaks between slices failed at ranking whole masks, but nobody has tested them for marking regions, and the
-team asked for this on the call.
+### Track 2. Technique library and wide screen (CPU)
 
-**E. One agreement rule for all datasets? (W7).** Compare two rules fixed in advance: median overlap with the other
-masks, and overlap with a "one third or more of the others" vote. On placenta that vote is the rule that already won,
-so vesicles are the real test. The vote does not apply to lamella, where only two other model masks remain.
+Wrap the techniques we already have in the interface, merge near-duplicates, and run them all on everything. Then add:
 
-**F. Which cases are hard? (W13, W14).** Test whether the spread between candidates, or curtaining and low contrast in
-the image, predicts how good the best mask is. Lamella first, then a spot check on 3D.
+| Pillar | New techniques |
+|---|---|
+| **Image fit** | Membrane profile: do the mask's edges sit on the dark band's edges? (W2). Texture inside against outside (the best placenta lead so far). Self-fit of the border, simple features first (W1). Border sits on a real edge, at several widths. Rebuild the picture from the mask and compare |
+| **Physics** | Per-object size, thickness and roundness against an expected range (W5). Vesicles the mask leaves out (W12). Rougher between slices than within them (W11). Slab rules for lamella (W4). Loose pieces, holes, broken branches |
+| **Disagreement** | Median overlap. Vote at one third of the others (W7). Both with near-copies merged. Disagreement weighted by image fit (W8). Spread between masks as a sign of a hard case (W14) |
 
-**G. Combinations, rerun tonight whenever a lamella technique finishes.** Nested search over sets of 1 to 3, plus
-dropping one pillar at a time. So far no set beats the best single technique at finding the corrected mask, and adding
-physics to agreement barely helps at spotting bad ones (0.94 against 0.93).
-- Finding the corrected mask: Fred, `workspaces/fred/smallest-set/`.
-- Spotting a bad mask: `workspaces/yoel/pillar-combos/combos.py`, with the new technique added.
-- On 3D there is no search. Score one fixed sum: agreement plus the membrane profile (vesicles) or self-fit (placenta).
+Try several settings of each on the wide-search data and keep the setting that is stable, not the one with the top score.
 
-**H. Only if time is left, all on lamella unless stated:**
-- Reverse classification (W10), with reference images from *other* milling sequences only. The most similar images are
-  near-identical frames, so their corrected masks almost give the answer away.
-- Quality predictor (W16), trained on model masks only. Otherwise a quarter of its targets are exactly 100%.
-- Slab rules (W4), agreement weighted by image fit (W8), Dawid-Skene (W15), 16-bit images (W3), placenta smoothness (W6).
-- Self-fit on lamella (W1), only with new features. With brightness and contrast it was at chance [4].
+### Track 3. Which mistakes does each technique catch? (CPU)
 
-**Not tonight:** the vision model on patches, more CNN work, training on damaged masks, merging candidates into one mask,
-and a "was this edited by a human?" detector.
+Sort real mistakes into kinds: missing object, extra object, border too thick, border too thin, two objects merged, one
+object split, wrong class. Fill in technique × kind. Two techniques that catch the same kinds are one technique, so keep
+the simpler. A kind that nothing catches is a gap to name in the write-up.
+
+### Track 4. Does it generalise? (CPU, after the first masks from track 1)
+
+| Test | Passes if |
+|---|---|
+| Leave one model out | it still works on masks from a model it was not tuned on |
+| Leave one milling sequence or volume out | same, for images |
+| **Leave one dataset out** | settings from the others work on the one left out |
+| Change the image: noise, blur, contrast, brightness, resolution, 8 and 16 bit | the score barely moves for the same mask |
+| 1, 2, 3 and more masks | it degrades slowly, and one-mask techniques take over below three |
+| Most masks are wrong, or share a mistake | we know when agreement misleads |
+| A good-looking mask in the wrong place: shifted, or taken from another image | image fit catches what physics cannot |
+
+A technique that wins on one dataset and fails here is marked as belonging to that dataset only.
+
+### Track 5. From pillars to one score (CPU, after tracks 2 and 4)
+
+- **How to put techniques on one scale:** rank within the case, distance from a known physical range, or distance from
+  what is normal across unlabelled images. Only the last two work with one mask.
+- **How to combine pillars:** plain average, weakest pillar decides, or a small trained formula. Choose by the
+  leave-one-dataset-out result, not by the best score at home.
+- **Drop one pillar at a time,** with one mask and with several. Fred has the smallest set for finding the corrected mask
+  (`workspaces/fred/smallest-set/`). Spotting bad masks continues in `workspaces/yoel/pillar-combos/`.
+- **Is the number honest?** When we say 0.9, is it 0.9? Check on images left out, and find the point below which the tool
+  should say "not sure, review". Use WL006, WL007 and WL016 as real examples of bad placenta masks.
+
+### Track 6. Error maps and the review queue (CPU)
+
+Combine the maps, flag regions, replace the flagged regions with the true answer, and measure how much the mask improves
+at 5, 10 and 20% of the area reviewed. Compare with reviewing at random near borders. Include breaks between slices,
+which the team asked for on the call.
+
+### Track 7. The physics sheet (reading, no compute)
+
+For lamella, vesicles and placenta: each fact, its normal range, where the number comes from, and whether our labelled
+data obeys it. A physics rule is four things: a property to measure, its normal range for that kind of object, how far
+outside is serious, and where in the image it broke. Rules belong to the object (lamella, vesicle, villous tree), not to
+2D or 3D. Check every rule against the true masks first. "One connected piece" sounded right and the true WL011
+mask has 525 pieces. Needs someone with domain knowledge to read it over.
+
+### Track 8. Gallery and one page per technique (CPU, last)
+
+For each technique on the shortlist: what it does in one sentence, scores with one mask and with several, the mistakes it
+catches, where it fails, three hits, three misses, three false alarms, and a suggestion to keep or drop it.
+
+### Extra: one heavy yardstick (GPU, only if idle)
+
+One neural quality judge trained on the track 1 masks. Not to ship. It shows how much we lose by staying simple.
 
 ## Running it
 
-- Push each technique with its numbers as soon as it finishes, so a half-done night still leaves a usable table.
-- Heavy jobs go under `workspaces/will/tools/safe-run`. Cache results per case.
-- Put a summary table at the top of this note by 08:30.
+- **Order:** tracks 1, 2 and 7 start together. 3 and 6 follow 2. 4 starts when track 1 has its first masks. 5 and 8 are
+  last.
+- Push each result as it finishes. Heavy jobs go under `workspaces/will/tools/safe-run`. Cache per case. One agent per
+  track, each in its own folder.
+- A summary goes at the top of this note by 08:30, starting with what failed.
 
-## What we decide at 09:00
+## What tonight cannot settle
 
-- **Rules per pillar.** Keep the fewest that work, using the suggested test under "Simple first" in
-  `2026-12-15-deliverable-hld-proposal.md`. Start from the best per dataset, then see which can be shared.
-- **One-mask mode on 3D.** If B and C fail, the tool shows flags for a single 3D mask and no score, and we say so.
-- **Accept, review and reject lines.** They can be fitted on lamella only. The labelled vesicle masks all score
-  between 0.79 and 0.90 Dice, so there are no clearly bad ones to set a line with.
+- Whether a rule makes sense to a microscopist. A person has to say so.
+- How good the score is on 3D data like ours with certainty. We have 7 labelled volumes.
+- What the organisers score on the hidden lamella set. We report all three jobs.
 
 ## Open
 
-- **Will:** OK to run this version? If so, please replace your draft with a link here.
-- **All four:** who runs the Valency literature review behind the rules we keep?
-- **Organisers:** should the lamella ranking find the corrected mask or the most accurate one? We report both.
+- **Will:** OK to run this, and to the interface? If so, please replace your draft with a link here.
+- **All four:** who takes track 7? It fits the Valency literature review, which still has no owner.
+- **Organisers:** are the 3D candidates real model output or damaged copies?

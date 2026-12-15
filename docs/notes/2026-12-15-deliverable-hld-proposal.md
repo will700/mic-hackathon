@@ -106,7 +106,7 @@ _Added 15 Dec (Yoel with Claude)._ An organiser said: "The simpler solution with
 
 **Which rules can be shared, from the results so far:**
 
-- **Agreement: yes.** "Typical overlap with the other masks" works on all three: lamella 0.93 AUROC for bad masks (measured as matching pixels), vesicles 0.89, placenta 0.89 and 0.79 (rank correlation, median Dice). The "3 or more of the others" vote is better on placenta, but that is 2 volumes. Run E in `2026-12-15-overnight-plan.md` tests one shared rule.
+- **Agreement: yes.** "Typical overlap with the other masks" works on all three: lamella 0.93 AUROC for bad masks (measured as matching pixels), vesicles 0.89, placenta 0.89 and 0.79 (rank correlation, median Dice). The "3 or more of the others" vote is better on placenta, but that is 2 volumes. Track 2 in `2026-12-15-overnight-plan.md` tests one shared rule.
 - **Image fit: the question only.** The brightness and contrast match works on lamella. No image-fit rule is reliable on both 3D datasets.
 - **Physics: the form only.** Counting pieces works on lamella and fails on placenta (-0.07 and -0.29). Suggestion: one shared rule form, "measure a property and compare it with what the real object should have", with a different property for each dataset (lamella: one piece; vesicles: even membrane thickness; placenta: none found yet).
 

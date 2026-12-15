@@ -7,6 +7,21 @@ done once._
 We can screen one-mask techniques on the 60 unlabelled 3D volumes by asking whether they agree with the agreement
 ranking, instead of relying only on the 7 labelled ones. It is a filter, not proof.
 
+## Limit: this probably holds only for these masks
+
+_Added 2026-12-15. Source: `workspaces/yoel/overnight-checks/shared_errors.py`._ The 3D candidates look like copies of the
+answer, each damaged in its own way (`2026-12-15-vesicle-first-numbers.md`). Their mistakes are scattered, so voting
+cancels them. Masks from real models share mistakes, and voting cancels far fewer.
+
+| | Wrong voxels or pixels left after a majority vote, as a share of a typical mask's |
+|---|---|
+| Vesicles, 5 tomograms, 8 masks | 3 to 8% |
+| Placenta, 2 volumes, 10 masks | 41 and 45% (the damage mostly removes tissue, so it overlaps) |
+| Lamella, 132 images, 3 real models | 60%, and the best single model beats the vote |
+
+The number of masks differs, so the rows are not a clean comparison. Even so, do not assume that agreement will be this
+strong on real 3D model output, or that a technique which tracks agreement here tracks quality there.
+
 ## Does agreement judge techniques the way the truth does?
 
 Each technique that looks at one mask (23 for vesicles, 19 for placenta) was scored by its within-volume Spearman, once

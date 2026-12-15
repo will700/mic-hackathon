@@ -339,10 +339,9 @@ Keep this short. Replace stale lines; don't add to them.
   - **Giorgia:** analysing Will's sweep results, then planning experiments. Offered to do the write-up (not assigned).
   - **Next check-in:** about 09:00 UK on 16 Dec, to decide what goes in the pillars from the overnight results.
 - **Open questions:**
-  - **Deploy request (Will, 2026-12-15):** code: Results tab gains "What is a technique?" with a worked lamella example.
-  - **Will (from Yoel, 15 Dec), before the overnight run:** OK to run the revised plan,
-    `docs/notes/2026-12-15-overnight-plan.md`? It takes the proofread label out of the lamella candidates, puts most of
-    the night into judging one 3D mask, and limits new 3D techniques to three per dataset.
+  - **Will (from Yoel, 15 Dec), before the overnight run:** OK to run `docs/notes/2026-12-15-overnight-plan.md`? It is
+    now much bigger. Track 1 makes masks with real model mistakes, because the 3D candidates look like damaged copies of
+    the answer, and the proposed technique interface is in "One interface".
   - **All four:** what goes inside each pillar? The best signal differs by dataset (lamella: image fit; 3D: agreement),
     and the best lamella signal does not work on a single mask yet. Evidence and a suggestion:
     `docs/notes/2026-12-15-team-call-outcomes.md`.
