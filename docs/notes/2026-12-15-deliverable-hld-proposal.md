@@ -69,7 +69,7 @@ The numbers without "top-1" are rank correlations with the true order (1 is perf
 
 **Example on one real image** (`img_0096`, picked because it is clear, so it is not proof that the techniques work): `workspaces/yoel/technique-example/techniques_img0096.png`. Model 2 paints lamella over a bright area above the slab. Image fit and the piece count both rate it worst. Agreement does too, but it puts the human-corrected mask third of four, because the three good masks are almost the same.
 
-**From techniques to one score:** put each technique on the same scale (how far is this mask above or below the average mask for this case), then add them. Lamella image fit plus border smoothness, added this way, gives 61% top-1 with no training. This ranks the masks of one case. Accept and Reject need a score that means the same thing across cases, which we do not have yet (E1 in `workspaces/will/overnight-plan.md`).
+**From techniques to one score:** put each technique on the same scale (how far is this mask above or below the average mask for this case), then add them. Lamella image fit plus border smoothness, added this way, gives 61% top-1 with no training. This ranks the masks of one case. Accept and Reject need a score that means the same thing across cases, which we have for lamella only so far (`workspaces/yoel/pillar-combos/README.md`; the 3D gap is in `2026-12-15-overnight-plan.md`).
 
 **From techniques to the error map:** some techniques can also give a number for each pixel or object. The places with bad numbers are the regions that the expert sees first.
 

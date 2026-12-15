@@ -67,6 +67,8 @@ human-corrected lamella mask.
 
 ## Experiments worth queueing
 
+_The current plan, with the answers found since, is `2026-12-15-overnight-plan.md`. This is the list as it stood after the calls._
+
 Suggested order. Will runs heavy jobs: push a script or a written prompt to your workspace and tell him.
 
 1. **Image fit for one mask, all three datasets.** Learn each class from the mask's own interior, score the band
