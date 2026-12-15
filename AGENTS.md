@@ -371,10 +371,12 @@ Keep this short. Replace stale lines; don't add to them.
   - **All four (from Will, 15 Dec): chain techniques across pillars?** Proposal: pillars are what the tool shows,
     chains do the work, designed not searched, plus one chain that picks which pillar to trust per case. Evidence and
     chains to test: `docs/notes/2026-12-15-pillars-and-chains.md`. Agree it, then record it in `docs/decisions.md`.
+    **Yoel asks (15 Dec) whether three pillars are the right structure at all.** Suggestion in the same note: keep them as headings on screen, but
+    calculate by situation and job. Test A1 in the overnight plan compares the two. Decide at 09:00.
   - **All four (from Yoel, 15 Dec): a judge router?** Idea: the image decides which technique to trust. On lamella, image
     features gave no reliable gain, but the technique that did best on one checked frame looks better for the rest of that
     milling sequence. Will's "suggest another segmentation method" can be tested on tonight's own models, whose recipes we know.
-    Eight experiments on both are in track 5b of the overnight plan (added 22:10). Background: `docs/notes/2026-12-15-judge-router.md`.
+    Experiments on both are in track 5b of the overnight plan. R7 there gives a ship or do-not-ship answer for 09:00. Background: `docs/notes/2026-12-15-judge-router.md`.
   - **Yoel (from Will, 15 Dec): CSF3 for the extras.** Do you have a CSF3 account? If so, send one tiny processor job and
     one tiny GPU job tonight to measure the queue wait (step 5 of `docs/notes/2026-12-15-csf3-for-the-team.md`). Then put
     stretch goals there, such as extra track 1 models or outside data, never work the submission depends on.

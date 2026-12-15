@@ -67,7 +67,8 @@ uses the review step we already have and needs no trained router.
 
 ## What tonight has to show
 
-Eight experiments, R1 to R6 for routing and M1 and M2 for suggesting a method, are in track 5b of `2026-12-15-overnight-plan.md`. An image-feature router goes in the product only if it beats the best
+The experiments are in track 5b of `2026-12-15-overnight-plan.md`: R1 to R6 test parts of routing, **R7 is the go / no-go test of the whole feature**, and M1 and M2
+test suggesting a method. An image-feature router goes in the product only if it beats the best
 fixed technique on sequences or volumes it never saw, with an interval clear of zero, and its rule can be read by a person.
 Otherwise ship the trust switch, plus the one-checked-frame calibration if that holds on real-model 3D masks.
 

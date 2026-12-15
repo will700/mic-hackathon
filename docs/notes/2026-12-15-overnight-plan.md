@@ -102,7 +102,8 @@ over. Push at least every 30 minutes.
 
 **By 08:30,** put a one-page report at the top of this file and push it: what failed first, then the recommended
 judgement layer (what is in each pillar, how they combine, when it accepts, reviews or rejects), then an answer to each of
-the 11 questions with its numbers: baseline against final on the held-back data, what carries over and what does not.
+the 13 questions with its numbers: baseline against final on the held-back data, what carries over and what does not.
+Give the **router verdict (R7)** and the **structure verdict (A1)** a heading each: ship, do not ship, or could not tell, with the numbers.
 End with the decisions we need to make, each with a suggestion.
 
 ## Why the plan grew
@@ -130,8 +131,11 @@ By 09:00 each row has an answer with numbers, or a clear "we could not settle th
 | 9 | Is the reason we give the true one? | When we say "membrane too thick", is it? Checked against the real mistake | 3, 6 |
 | 10 | What does a new dataset need? | The layer run on a dataset it knows nothing about, with and without physical ranges for the object | 4, 7 |
 | 11 | Do we believe it ourselves? | Pictures of hits, misses and false alarms, one page per technique | 8 |
+| 12 | Is the judge router worth shipping? | Test R7: the complete judge with and without it, on cases it never saw | 5b |
+| 13 | Are three pillars the right structure? | Test A1: the same techniques, arranged four ways | 5b |
 
-**If the night runs short: 1, 3, 5 and 7,** plus pictures of the failures. A smaller set of techniques tested on real mistakes beats a large one tested
+**If the night runs short: 1, 3, 5 and 7,** plus pictures of the failures, and a first version of R7 and A1 (questions 12 and 13). Those two
+reuse the same table, and the team wants both answers at 09:00. A smaller set of techniques tested on real mistakes beats a large one tested
 only on damaged copies.
 
 ## Scoring rules
@@ -322,7 +326,7 @@ Build complete layers and compare them on the same cases. Start with the first t
 ### Track 5b. Routing: does the best technique, or the best method, depend on the image? (CPU, after the first track 1 masks)
 
 _Added 2026-12-15, 22:10 UK, Yoel with Claude. Background and the lamella test already done: `2026-12-15-judge-router.md`. Helps settle
-question 3. It trains no extra models beyond track 1's, and gives way to questions 1, 3, 5 and 7 if time is short._
+questions 3, 12 and 13. It trains no extra models beyond track 1's. If time is short, R7 and A1 still run, in a first version; the rest give way._
 
 **What the data allows (checked 15 Dec):** the 3D files carry no voxel size and no session, so neither can be a feature. Vesicle
 tomograms look much alike (noise 0.030 to 0.051 after stretching each middle slice to the same range), so a router has little to work
@@ -350,7 +354,44 @@ fails on them. That is why R3 makes its own bad images.
 | **M1** | Can we recommend a better method? | On training volumes, learn which method avoids each kind of mistake. On unseen volumes, find the mask's main mistake **without the truth**, swap to the suggested method and measure the real gain | Beats always suggesting the method that is best overall |
 | **M2** | Can a mask show what kind of method made it? | Predict 2D by slice or 3D from the mask alone (roughness between slices, loose pieces, border smoothness). Test on model families left out, including the ready-made ones | Right on families it never saw. With so few models it is a lead, not proof. Do not use it to name the given candidates' methods |
 
-- **Order:** R1, R5, R6, R3, M1, then R2, R4, M2. R5 and R6 come early because they fit the product as it is designed now.
+**R7. The go / no-go test: is the judge router worth shipping?** R1 to R6 test parts. This one compares complete judges, on the same cases,
+none of which were used to build them:
+
+| Judge | What it does |
+|---|---|
+| Fixed | The best fixed layer from track 5. **The one to beat** |
+| Trust switch | Chooses by number of masks and whether they share mistakes |
+| Image router | The trust switch, plus what the image looks like. Include it even if R1 says no, so the answer is on record |
+| Calibrated router | The trust switch, plus one case checked by an expert |
+| Shuffled router (control) | The image router with features swapped between cases |
+| Perfect pick (ceiling) | The best technique for each case, using the truth. For scale only: part of its lead is luck |
+
+- **Main measure, fixed now:** quality lost, meaning the true quality of the best mask minus that of the mask the judge picks. **Worth having** means at
+  least a fifth less lost than Fixed.
+- **Also report:** bad masks accepted when 20% of cases go to review, cases helped and harmed, the worst dataset, and added run time. Do it with
+  several masks and with one. With one mask there is nothing to pick, so use only the bad masks accepted.
+- **Keep it fair:** a checked case costs expert time. Leave it out of every judge's score, and give the others one extra case to review.
+- **Verdict. Ship:** the gain is clear of zero, worth having, beats the shuffled control, and no dataset gets worse. Confirm it in the one look at the held-back
+  part. **Do not ship:** the interval rules out a gain worth having. **Could not tell:** anything else. Say how many more cases would settle it.
+- **Make a first version straight after R1** with the pieces that exist, and refresh it as better ones arrive.
+
+**A1. Are three pillars the right structure?** Background: `2026-12-15-pillars-and-chains.md`, "Are three pillars the right structure?". Use the **same
+shortlist of techniques** every time and change only how they are arranged:
+
+| Arrangement | How |
+|---|---|
+| Pillars | Average inside each pillar, then combine the three |
+| Flat | Average all the techniques, no groups |
+| By job | One small recipe for picking the best mask, one for spotting a bad mask, one for the error map, from any pillar |
+| Situation first | By job, with the recipe chosen by the trust switch, and image problems able to force Review |
+| Random groups (control) | Three random groups of the same sizes, 200 times |
+
+- **Pillars earn their place in the calculation** only if they beat Flat and most random groupings on unseen cases. If not, they stay as labels on
+  the screen and the calculation uses the winner. Score all three jobs, with one mask and with several.
+- **Also repeat on 3D masks** `workspaces/yoel/pillar-combos/pillar_similarity.py`: do techniques in one pillar order the masks more alike
+  than techniques from different pillars?
+
+- **Order:** R1, first R7 and A1, R5, R6, R3, M1, then R2, R4, M2, and the final R7 and A1. R5 and R6 come early because they fit the product as it is designed now.
 - **Stop rules:** two tries per experiment. An interval that includes zero is a no; write it down and move on.
 - **Report:** one line per experiment with the gain, its interval, the number of volumes or sequences, and how many versions were tried.
   Then one answer: ship a fixed layer, the trust switch, calibration from checked cases, or an image router. If nothing beats
@@ -395,7 +436,7 @@ hours 3 to 8, never the first hour or the last.
 | 0 to 1 | Safety check. Build and freeze the scorer. 3D training on our own volumes starts on the GPU, with the quick lamella models beside it | The simplest complete judgement layer, scored |
 | 1 to 3 | All existing techniques on all data. More 3D models. Downloads of outside data (track 1) | First **3D** and lamella masks with real model mistakes, and whether agreement still wins on them |
 | 3 to 6 | New techniques with one 3D mask first, the 3D questions, kinds of mistake, more layers (tracks 2, 3, 5) | All six layers compared at least once |
-| 6 to 8 | Unseen models and datasets, worse images, pillars that disagree, routing, cut-offs, reviewer simulation (tracks 4, 5, 5b, 6) | A first answer to all 11 questions |
+| 6 to 8 | Unseen models and datasets, worse images, pillars that disagree, routing, cut-offs, reviewer simulation (tracks 4, 5, 5b, 6) | A first answer to all 13 questions |
 | 8 to 10 | Attack the best layer: look for cases that fool it, remove parts, repeat with other random seeds | A final layer that survived the held-back data |
 | Last hour | Labelled 3D volumes once, gallery, report | The report, pushed |
 
@@ -407,7 +448,7 @@ hours 3 to 8, never the first hour or the last.
   3. Add another outside dataset, then run the layer on it before changing anything.
   4. Search for failures: the 50 cases where the score is most wrong, sorted by cause.
   5. Try untested ideas from `2026-12-15-label-free-evaluation-techniques.md`.
-- **Do not pad either.** A long job has to answer one of the 11 questions. Running the same thing for longer does not count.
+- **Do not pad either.** A long job has to answer one of the 13 questions. Running the same thing for longer does not count.
 
 ## What tonight cannot settle
 
