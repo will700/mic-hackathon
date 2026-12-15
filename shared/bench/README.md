@@ -14,6 +14,10 @@ _2026-12-15, Yoel. Status: working prototype, tested on a laptop (8 cores, the 1
 > function it would be the number for new ideas to beat. If something breaks or the format gets in your way,
 > change it; a line in this README saying what changed is enough.
 
+**Run on the workstation (15 Dec, Will):** works as is with `-j 40`. Will's best lamella signal is in
+`workspaces/will/sweep-lamella/bench_image_fit.py` (59.1% top-1, 50.1% by cluster) and `bench_image_fit_plain.py`
+(58.3%): the number for new ideas to beat. Scores of all 32 signals: `docs/notes/2026-12-15-lamella-signal-sweep.md`.
+
 Borrowed from Karpathy's autoresearch (https://github.com/karpathy/autoresearch): the scoring code is fixed and
 nobody edits it, each idea is one small file, every idea gets the same single number, and every run is logged.
 

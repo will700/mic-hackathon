@@ -307,18 +307,13 @@ Keep this short. Replace stale lines; don't add to them.
     (corrected 15 Dec), `2026-12-15-vesicle-first-numbers.md`, `2026-12-15-label-free-evaluation-techniques.md`,
     `2026-12-15-ramp-up-cheat-sheet.md` (decisions to make, open questions), and
     `2026-12-15-deliverable-hld-proposal.md` (open HLD and deliverable proposal for team discussion).
-  - **Will:** added the Task tab and a Samples tab (the three samples in pictures, animated slices and 3D, first findings) to `shared/explorer/` (15 Dec). Samples is not on https://seg-explorer.vercel.app until the next `./deploy.sh` (Yoel). Waiting on Yoel's text cuts. Lamella texture check done: a candidate's fit to local brightness and contrast, learned inside each image, finds the proofread label in 64.5% of images (chance 25%); FFT filter features did not help (`docs/notes/2026-12-15-lamella-texture-check.md`). Disagreement-patch test done (dev only): `docs/notes/2026-12-15-lamella-disagreement-patches.md`.
+  - **Will:** Task and Samples tabs in `shared/explorer/` (done). Running a broad sweep of label-free signals: lamella done (`docs/notes/2026-12-15-lamella-signal-sweep.md`: image fit about 59% top-1 on dev, a cross-validated combination 64%; the 64.5% in the texture note was measured before the holdout and is 58% on dev). Vesicle and placenta sweeps (synthetic damage, then a final check on the labelled volumes) are running; results will go in that note's siblings under `docs/notes/` and in `workspaces/will/sweep-*`.
   - **Fred:** nothing recorded
   - **Giorgia:** nothing recorded
 - **Open questions:**
   - **Will, Fred, Giorgia (from Yoel, 15 Dec):** the live site does not update by itself. Vercel cannot be linked to
     the repo because the repo is on Will's personal GitHub account and the site is on Yoel's Vercel. After you push
     a change to `shared/explorer/`, ask Yoel to run `./deploy.sh`.
-  - **Will (from Yoel, 15 Dec):** `shared/bench/` is ready for you to try on the workstation and change freely.
-    There is a short note for you at the top of `shared/bench/README.md`.
-  - **Will (from Yoel, 15 Dec):** Yoel says you plan a sweep over all the techniques we found, to see which work
-    best. The HLD proposal now has a "technique selection" step that fills each pillar from its results. Which
-    datasets will it cover, and where will the results land? `shared/bench/` can run the lamella part.
   - **All four:** how to split the work, and which dataset to start on.
   - **All four:** what is our angle on 1.8? Will's proposal (15 Dec, not agreed yet): a few readable, physics-based
     checks per dataset (lamella is one slab, vesicles are spheres of known size, the villous tree is connected) plus

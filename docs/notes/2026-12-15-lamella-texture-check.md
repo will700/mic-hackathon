@@ -3,6 +3,12 @@
 _2026-12-15, Will with Claude. Source: `workspaces/will/fft-texture/lamella_fft.py` on all 169 lamella images; the
 key was read only to score the guesses. Status: computed once per variant, 6 variants in all, nothing else tuned._
 
+> **Correction (2026-12-15, Will with Claude):** every number in this note was measured on all 169 images. That
+> was before the team locked a holdout (`docs/decisions.md`, "Locked holdout sets"). Measured on the dev images
+> only, the brightness-and-contrast check finds the proofread label in **58.3%** of the 132 dev images (53.0% on the
+> earlier 117), not 64.5%. On the 132 it is 64% for 8-bit images and 26% for 16-bit ones. The ranking of the variants below still holds. Dev-only numbers for this check and about 40
+> others are in `docs/notes/2026-12-15-lamella-signal-sweep.md`.
+
 Will's idea: describe each pixel by Fourier-domain filters (a "kernelled FFT"), learn what each class looks like,
 and score each candidate by how well its labels fit. The filters turned out not to help, but the same check with
 plain local brightness and contrast, learned inside each image, finds the proofread label in **64.5%** of images
