@@ -3,7 +3,8 @@
 _2026-11-30, Yoel. Sources: the hackathon Slack ([our Slack]), the 2026 site
 (kaliningroup.github.io/mic_hackathon_3) and the 2025 and 2024 sites. Status: read on 30 Nov. Submission,
 prizes, compute and timeline updated 15 Dec from Will's re-read of the site, including the Sites, Resources, Beyond Hackathon, About and Code of Conduct pages (merged here from Will's digital twins
-note so event facts have one home)._
+note so event facts have one home). Submission, judging and student prize updated again 15 Dec from the opening session
+(Yoel's recording, machine-transcribed, so spoken numbers could be misheard)._
 
 What the organisers have said about the rules and the judging, and what won in the last two years.
 
@@ -26,7 +27,7 @@ What the organisers have said about the rules and the judging, and what won in t
   rules. The Code of Conduct is generic (true identity at registration, no recording talks without permission) and
   says nothing about AI use, teams or licences.
 - **Challenges:** 62 of them, released on 14 Dec on a Miro board. Our copy of the full text is
-  `docs/reference/2026-12-14-challenge-board.txt`.
+  `docs/reference/2026-12-14-challenge-board.txt`. The opening talk said 64; the board text has 62.
 
 ## Rules
 
@@ -44,6 +45,13 @@ What the organisers have said about the rules and the judging, and what won in t
 - **Submission format (agenda page):** a "~2-minute video about the project", a "1-2-page summary (Google docs
   preferred)" and "Code – GitHub link or shared drive folder". The page also says "Submission procedure will be
   updated soon", so check it again on 17 Dec.
+- **How submitting works (opening session, 15 Dec):** no registration of the team or challenge beforehand. You pick a
+  challenge, then name all team members and contributors in the submission form. The code link must be publicly
+  accessible (a repository or an archive). With our permission the organisers copy it to the hackathon GitHub with
+  credit, so no pull request is needed and we can keep working in our own repo. Several teams may take the same
+  challenge.
+- **Questions about a challenge:** email the contacts on its board card first (replies are not immediate, because of
+  time zones), then the Slack channels, where some challenge authors are active.
 
 ## How it is judged
 
@@ -55,6 +63,15 @@ What the organisers have said about the rules and the judging, and what won in t
   last year, most challenges get a handful of entries at most. So the contest is for the most convincing project
   overall, not for first place on one leaderboard.
 - Some sponsors pick their own winners.
+- **Reviewers (opening session, 15 Dec):** a jury of about 70 (as transcribed) from AI, microscopy and solid-state
+  physics. Each submission is promised at least five independent reviews. So most of our readers may not know cryo or
+  segmentation: the summary and video must make sense without that background.
+- **What the organisers said they value (opening session, 15 Dec; not scoring rules):** Sergei Kalinin called physics
+  the "gold standard" for analysis, with machine learning for where physical models are missing, partial or too slow,
+  and said the goal is to answer scientific questions with the smallest amount of data, not big models. Another UTK
+  speaker said last year was mostly computer vision and image analysis, and hoped this year would lean towards
+  automating instruments. Ours is an image-analysis entry, so showing the decision it drives (what to accept, review
+  or re-acquire) matters more.
 
 ## Prizes this year, as listed on 15 Dec
 
@@ -67,7 +84,7 @@ What the organisers have said about the rules and the judging, and what won in t
 | DECTRIS | $1,000 | Detector maker |
 | JEOL | $1,000 | Electron microscope maker |
 | Theia Scientific | $1,000 | "Outstanding application of AI to microscopy" |
-| MSA Student Council | $500 plus conference registration | Best student team |
+| MSA Student Council | $500 plus conference registration | Best student team. The winners are also invited to send someone to speak at the student pre-meeting congress of the Microscopy & Microanalysis conference, Pittsburgh, summer 2027 (opening session) |
 
 Also a popular-vote poster prize (to be announced). Blue Scientific's £500 is for the best solution at the University
 of Sheffield, so it isn't open to us at Manchester. The rest are for AFM (Oxford Instruments $4,000, Nanosurf, Park)

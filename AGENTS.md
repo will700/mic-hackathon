@@ -338,5 +338,5 @@ Keep this short. Replace stale lines; don't add to them.
   - **Organisers (from Yoel, 15 Dec):** was the lamella proofread label made by correcting one model's output (model 1
     matches it in 99.67% of pixels)? How is the hidden lamella test scored?
   - **Organisers (from Will, 15 Dec):** are the 3D candidates real model outputs or damaged copies of the truth? Why are 4 placenta candidate pairs identical files? Is the placenta label the villous tissue (85% of WL011)? Details in the placenta note.
-  - **Organisers:** how do we submit? The procedure is "to be updated soon". Deadline and format are in the event
-    note above. Re-check the agenda page on 17 Dec.
+  - **Organisers:** where is the submission form? Format, deadline and what the opening session said about submitting
+    are in the event note above; the site still said "to be updated soon" on 15 Dec. Re-check the agenda page on 17 Dec.
