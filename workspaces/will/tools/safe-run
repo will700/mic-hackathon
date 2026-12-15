@@ -1,0 +1,22 @@
+#!/bin/sh
+# Run a heavy job so that running out of memory kills only that job, never the agent session or the machine.
+#   safe-run [-m 48G] -- uv run my_script.py ...
+# - The job runs in its own systemd user scope with a hard memory cap (MemoryMax, default 48G, no swap).
+#   Over the cap, the kernel kills this job only.
+# - The job's OOM score is 1000, so if the whole machine runs short the kernel kills jobs before anything else.
+# - oom-watchdog (next to this file) kills the largest such job early when free memory gets low.
+# Needs systemd user sessions (checked on the workstation, 15 Dec). Elsewhere it falls back to just choom.
+set -eu
+MEM=48G
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -m) MEM="$2"; shift 2 ;;
+    --) shift; break ;;
+    *) break ;;
+  esac
+done
+[ $# -gt 0 ] || { echo "usage: safe-run [-m 48G] -- command ..." >&2; exit 2; }
+if command -v systemd-run >/dev/null 2>&1 && systemctl --user is-system-running >/dev/null 2>&1; then
+  exec systemd-run --user --scope -q -p MemoryMax="$MEM" -p MemorySwapMax=0 choom -n 1000 -- "$@"
+fi
+exec choom -n 1000 -- "$@"

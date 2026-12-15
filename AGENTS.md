@@ -298,7 +298,9 @@ Keep this short. Replace stale lines; don't add to them.
 - **Compute:** in addition to laptops, the team has access to a remote workstation with an **RTX PRO 6000 (96 GB
   VRAM)** (Yoel, 15 Dec), so GPU-based methods (SAM, DINO/foundation embeddings, neural quality judges, fast 3D runs)
   are feasible. The team also has **Google Colab with Google AI Ultra** and **Anthropic API credits** (Yoel, 15 Dec),
-  so an LLM or vision-model step is affordable if we want one.
+  so an LLM or vision-model step is affordable if we want one. On the workstation, start heavy jobs with
+  `workspaces/will/tools/safe-run` (memory cap per job; a watchdog stops the largest job before memory runs out):
+  `docs/notes/2026-12-15-workstation-memory-safety.md`.
 - **In progress** (one line per person):
   - **Yoel:** the team's ramp-up site and data explorer is finished for now: https://seg-explorer.vercel.app (source
     in `shared/explorer/`, see `shared/README.md`). Tabs: Learn (a 26-minute question-first path that assumes no

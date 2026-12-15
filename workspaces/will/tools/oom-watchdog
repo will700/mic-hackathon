@@ -1,0 +1,30 @@
+#!/bin/sh
+# Kill the biggest heavy job (OOM score 1000, i.e. started with safe-run or marked by mark-jobs) before the machine
+# runs out of memory. Checks every 5 s. Below LOW GiB available it sends SIGTERM to the largest such process, then
+# SIGKILL after 10 s if it is still there. Each cycle it also runs mark-jobs, so every `uv run` job is covered. Logs to data/_work/oom-watchdog.log.
+# Start once:  systemd-run --user --unit=oom-watchdog workspaces/will/tools/oom-watchdog
+# Stop:        systemctl --user stop oom-watchdog
+LOW=${LOW:-24}
+LOG=${LOG:-$(cd "$(dirname "$0")/../../.." && pwd)/data/_work/oom-watchdog.log}
+mkdir -p "$(dirname "$LOG")"
+echo "$(date -Is) watchdog started, threshold ${LOW} GiB available" >> "$LOG"
+HERE=$(cd "$(dirname "$0")" && pwd)
+while true; do
+  "$HERE/mark-jobs" >/dev/null 2>&1   # every new `uv run` job gets OOM score 1000, even without safe-run
+  avail=$(awk '/MemAvailable/ {print int($2/1048576)}' /proc/meminfo)
+  if [ "$avail" -lt "$LOW" ]; then
+    victim=""; best=0
+    for p in /proc/[0-9]*; do
+      [ "$(cat "$p/oom_score_adj" 2>/dev/null)" = "1000" ] || continue
+      [ -O "$p" ] || continue
+      rss=$(awk '/VmRSS/ {print $2}' "$p/status" 2>/dev/null); rss=${rss:-0}
+      if [ "$rss" -gt "$best" ]; then best=$rss; victim=${p#/proc/}; fi
+    done
+    if [ -n "$victim" ]; then
+      echo "$(date -Is) only ${avail} GiB available: stopping pid $victim ($((best/1048576)) GiB): $(tr '\0' ' ' < /proc/$victim/cmdline | cut -c1-200)" >> "$LOG"
+      [ -n "${DRY:-}" ] && { sleep 5; continue; }   # DRY=1: log the choice, kill nothing (for testing)
+      kill -TERM "$victim" 2>/dev/null; sleep 10; kill -KILL "$victim" 2>/dev/null
+    fi
+  fi
+  sleep 5
+done
