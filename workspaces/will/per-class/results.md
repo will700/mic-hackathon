@@ -120,3 +120,49 @@ Always blame the model usually worst (chosen on the other folds): 72% (53–90)
 | dimlam | 35% (21–52) | 49% (21–77) |
 | fit_none | 35% (25–48) | 59% (40–80) |
 | **dimlam, CV best** | 32% (18–52) | |
+
+## Large failures (a model's Dice < 0.9; Pt, lamella, vacuum)
+
+edges_w1_none flags the worst mask in 31 of 39 large failures.
+
+| Image | Sequence | Material | Dice m1 / m2 / m3 | Worst | edges_w1 flags | edges_w3 flags |
+|---|---|---|---|---|---|---|
+| img_0003 | c02 | Pt | 0.73 / 0.94 / 0.63 | model_3 | model_3 | model_3 |
+| img_0010 | c09 | Pt | 0.84 / 0.93 / 0.70 | model_3 | model_3 | model_3 |
+| img_0016 | c14 | Pt | 0.99 / 0.98 / 0.89 | model_3 | model_2 | model_2 |
+| img_0019 | c17 | Pt | 0.99 / 0.98 / 0.89 | model_3 | model_2 | model_3 |
+| img_0022 | c02 | Pt | 0.72 / 0.96 / 0.61 | model_3 | model_3 | model_3 |
+| img_0023 | c18 | Pt | 0.76 / 0.89 / 0.61 | model_3 | model_3 | model_3 |
+| img_0023 | c18 | lamella | 0.95 / 0.99 / 0.85 | model_3 | model_2 | model_2 |
+| img_0023 | c18 | vacuum | 0.99 / 0.99 / 0.82 | model_3 | model_3 | model_3 |
+| img_0034 | c18 | Pt | 0.79 / 0.97 / 0.58 | model_3 | model_3 | model_3 |
+| img_0034 | c18 | lamella | 0.95 / 0.99 / 0.84 | model_3 | model_3 | model_3 |
+| img_0034 | c18 | vacuum | 0.99 / 1.00 / 0.80 | model_3 | model_3 | model_3 |
+| img_0039 | c02 | Pt | 0.82 / 0.94 / 0.62 | model_3 | model_3 | model_3 |
+| img_0049 | c09 | Pt | 0.86 / 0.95 / 0.70 | model_3 | model_3 | model_3 |
+| img_0052 | c30 | vacuum | 1.00 / 0.99 / 0.89 | model_3 | model_3 | model_3 |
+| img_0053 | c31 | vacuum | 0.99 / 0.98 / 0.87 | model_3 | model_3 | model_3 |
+| img_0056 | c31 | vacuum | 0.99 / 0.98 / 0.87 | model_3 | model_3 | model_3 |
+| img_0059 | c32 | Pt | 0.96 / 0.89 / 0.96 | model_2 | model_3 | model_3 |
+| img_0061 | c02 | Pt | 0.90 / 0.94 / 0.53 | model_3 | model_3 | model_3 |
+| img_0066 | c36 | Pt | 0.92 / 0.90 / 0.95 | model_2 | model_1 | model_1 |
+| img_0067 | c37 | Pt | 0.91 / 0.84 / 0.90 | model_2 | model_2 | model_2 |
+| img_0068 | c38 | Pt | 0.86 / 0.95 / 0.48 | model_3 | model_3 | model_3 |
+| img_0084 | c31 | vacuum | 0.98 / 0.97 / 0.86 | model_3 | model_3 | model_3 |
+| img_0090 | c18 | Pt | 0.83 / 0.94 / 0.64 | model_3 | model_3 | model_3 |
+| img_0090 | c18 | lamella | 0.95 / 0.99 / 0.85 | model_3 | model_2 | model_2 |
+| img_0090 | c18 | vacuum | 0.99 / 1.00 / 0.80 | model_3 | model_3 | model_3 |
+| img_0094 | c02 | Pt | 0.85 / 0.95 / 0.64 | model_3 | model_3 | model_3 |
+| img_0101 | c18 | Pt | 0.76 / 0.93 / 0.63 | model_3 | model_3 | model_3 |
+| img_0101 | c18 | lamella | 0.96 / 0.99 / 0.84 | model_3 | model_3 | model_3 |
+| img_0101 | c18 | vacuum | 0.99 / 1.00 / 0.80 | model_3 | model_3 | model_3 |
+| img_0103 | c38 | Pt | 0.89 / 0.95 / 0.56 | model_3 | model_3 | model_3 |
+| img_0109 | c02 | Pt | 0.89 / 0.93 / 0.63 | model_3 | model_3 | model_3 |
+| img_0121 | c02 | Pt | 0.87 / 0.94 / 0.66 | model_3 | model_3 | model_3 |
+| img_0126 | c14 | Pt | 0.98 / 0.97 / 0.88 | model_3 | model_1 | model_1 |
+| img_0146 | c09 | Pt | 0.85 / 0.95 / 0.68 | model_3 | model_3 | model_3 |
+| img_0155 | c18 | Pt | 0.79 / 0.85 / 0.64 | model_3 | model_3 | model_3 |
+| img_0155 | c18 | lamella | 0.96 / 0.98 / 0.83 | model_3 | model_3 | model_3 |
+| img_0155 | c18 | vacuum | 0.99 / 0.99 / 0.80 | model_3 | model_3 | model_3 |
+| img_0162 | c31 | vacuum | 0.99 / 0.98 / 0.87 | model_3 | model_3 | model_3 |
+| img_0169 | c56 | Pt | 0.93 / 0.84 / 0.94 | model_2 | model_1 | model_1 |

@@ -128,3 +128,36 @@ for c, cname in P.MAT.items():
 
 Path(__file__).with_name("results.md").write_text("\n".join(lines))
 print("\n".join(lines))
+
+
+# ---------- per-image table, for going through cases by hand ----------
+KEEP = ["edges_w1_none", "edges_w3_none", "edges_w3_flat", "fit_none", "phys", "dimlam"]
+rows = []
+for i in sorted(G):
+    for c, cname in P.MAT.items():
+        p = slot(i, "proofread")
+        d = [dice(i, p, slot(i, m), c) for m in MODELS]
+        r = dict(image=i, sequence=P.SEQ[i], fold=P.FOLD[i], material=cname,
+                 **{f"dice_{m}": "" if np.isnan(v) else round(v, 4) for m, v in zip(MODELS, d)})
+        dd = [1.0 if np.isnan(v) else v for v in d]
+        r["worst"] = MODELS[int(np.argmin(dd))] if max(dd) - min(dd) > 1e-3 else ""
+        for n in KEEP:
+            s = [G[i]["grades"][slot(i, m)].get(f"{n}|{c}", np.nan) for m in MODELS]
+            for m, v in zip(MODELS, s): r[f"{n}_{m}"] = "" if np.isnan(v) else round(v, 5)
+            ss = [-np.inf if np.isnan(v) else v for v in s]
+            r[f"{n}_flags"] = "" if all(np.isnan(s)) else MODELS[int(np.argmin(ss))]
+        rows.append(r)
+with open(Path(__file__).with_name("per_image.csv"), "w", newline="") as f:
+    w = csv.DictWriter(f, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
+
+# ---------- large failures: does edges_w1_none flag a model mask with Dice < 0.9? ----------
+big = [r for r in rows if r["material"] != "cracks" and any(r[f"dice_{m}"] != "" and r[f"dice_{m}"] < 0.9 for m in MODELS)]
+lines2 = ["", "## Large failures (a model's Dice < 0.9; Pt, lamella, vacuum)", "",
+          "| Image | Sequence | Material | Dice m1 / m2 / m3 | Worst | edges_w1 flags | edges_w3 flags |", "|---|---|---|---|---|---|---|"]
+for r in big:
+    lines2.append(f"| {r['image']} | {r['sequence']} | {r['material']} | " + " / ".join(f"{r['dice_'+m]:.2f}" for m in MODELS)
+                  + f" | {r['worst']} | {r['edges_w1_none_flags']} | {r['edges_w3_none_flags']} |")
+hit = sum(r["edges_w1_none_flags"] == r["worst"] for r in big)
+lines2.insert(3, f"edges_w1_none flags the worst mask in {hit} of {len(big)} large failures.\n")
+with open(Path(__file__).with_name("results.md"), "a") as f: f.write("\n".join(lines2) + "\n")
+print("\n".join(lines2))
