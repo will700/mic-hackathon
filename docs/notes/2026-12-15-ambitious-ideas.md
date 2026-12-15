@@ -93,3 +93,18 @@ sent. Personal contact details stay out of the repo._
 - **Only with a free person-day:** the agent loop for the agent prize (#6).
 
 #2, #4 and #6 change direction or mean contacting people outside the team, so they need the team's OK.
+
+## What a domain expert would add (15 Dec, late; Will with Claude)
+
+_Not agreed. Checked by `git grep` that none of these is already in the notes or the overnight plan._
+
+| # | Idea | Why an expert would do it | Cost |
+|---|---|---|---|
+| E1 | **Fitness for purpose.** Score each candidate by the error in the number the mask is used for: lamella width and top-edge position in nm (when to stop milling); vesicle count, diameter and distance to the membrane; placenta villous volume fraction and surface area | Experts judge a mask by whether it changes the answer, not by Dice. Gives the physics pillar real units and a headline judges understand | Hours, CPU; truth exists for scoring |
+| E2 | **Tolerance set by human uncertainty.** Surface Dice at a tolerance τ ([Nikolov et al. 2021](https://arxiv.org/abs/1809.04430)), τ = how far two careful people disagree (a few px on lamella, one bilayer on vesicles). Measure how much lamella candidate disagreement sits inside τ | The lamella masks are 99% identical; if most differences are within label noise, "find the corrected mask" is partly unwinnable and we should say so. Re-annotating 5 lamella images by hand gives the floor | 1 to 2 hours |
+| E3 | **Consistency along the milling sequence.** Frames of one sequence change slowly and in one direction (the lamella thins, the cap stays). Register neighbouring frames and score a mask by how much it jumps | Works with one mask, uses the time series microscopists see; different from the judge router, which reuses one checked frame | Half a day |
+| E4 | **Average before judging (cryo-ET).** Take the intensity profile normal to each vesicle's mask surface and average over the surface or over all vesicles. A right mask gives a sharp bilayer double dip at the edge; too thick, thin or shifted blurs or moves it | Raw tomograms are too noisy for per-voxel image fit (0.34); averaging is how the field beats noise. Aims at exactly how the vesicle candidates differ (membrane thickness), which the CNN misses | Hours, CPU |
+| E5 | **Respect the missing wedge.** Denoise first (pretrained Topaz-denoise 3D or similar) and judge xy and z separately: masks are expected to be unsure at vesicle tops and bottoms, so do not reward or punish there | A tomography expert would distrust any z-direction score that ignores the wedge | Hours, GPU for denoising |
+| E6 | **Shortcut audit.** The lamella truth is a model mask that a person edited. Check that image fit is not winning by spotting edit traces (straight brush strokes, polygon corners, smoother borders) rather than quality | If it is, the 59% is a benchmark artefact; judges with annotation experience will ask | 1 hour |
+
+**Suggested first:** E4 and E1 (cheap, aimed at our weakest results), then E6 before quoting the lamella number again.
