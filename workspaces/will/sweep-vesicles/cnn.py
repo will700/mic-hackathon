@@ -172,9 +172,14 @@ def train_eval():
     if os.environ.get("HOLDOUT_TYPES"):
         TB = [t for t in DAMAGES if t not in TYPES_A]
         variants += [("cnn_typeheldout_A", TYPES_A), ("cnn_typeheldout_B", TB)]  # train on these types only
+    if os.environ.get("ONLY_VARIANT"):  # run one variant / one fold per process, so folds can run side by side
+        variants = [v for v in variants if v[0] == os.environ["ONLY_VARIANT"]]
+    only_fold = os.environ.get("ONLY_FOLD")
     rows = {}
     for vname, train_types in variants:
         for fi, f in enumerate(folds):
+            if only_fold is not None and fi != int(only_fold):
+                continue
             t0 = time.time()
             tr = [c for c in cs if c not in f]
             X, Yfp, Yfn = [], [], []
@@ -199,7 +204,8 @@ def train_eval():
                     rows[key][vname] = score(m, In, near, M)
             print(vname, "fold", fi, f"{time.time() - t0:.0f}s", flush=True)
     out = pd.DataFrame(list(rows.values()))
-    out.to_csv(os.path.join(HERE, "results", f"cnn_{PTK}.csv"), index=False)
+    part = f"_{os.environ['ONLY_VARIANT']}_f{only_fold}" if os.environ.get("ONLY_VARIANT") else ""
+    out.to_csv(os.path.join(HERE, "results", f"cnn_{PTK}{part}.csv"), index=False)
     print(out.shape)
 
 
