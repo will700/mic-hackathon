@@ -125,6 +125,28 @@ Added on a second read of the transcripts (15 Dec, evening), including the short
 - **Not settled on the calls:** what the expert does at a flag (confirm, dismiss, or something else), what happens to
   that answer, and what decides a flag's importance.
 
+### The three outcomes are the routes of a closed loop
+
+Both calls said this and Yoel confirmed it as the frame for the UI (15 Dec, evening). In an automated lab, an image is
+taken, segmented, judged, and the judgement decides what happens next. Our tool is the judging step, which today is a
+slow manual check.
+
+| Outcome | Where the case goes | Who acts |
+|---|---|---|
+| Accept | The best mask is used. The loop closes | Nobody |
+| Reject | Back to the start: take the image again (said on the calls), or segment it again | The microscope or the model |
+| Review | To an expert, because the tool is not sure | A person |
+
+What follows for the mock-up (Claude's reading, not agreed):
+
+- **Review is a waiting place, not an end.** The expert's answer turns the case into Accept or Reject, and it carries on.
+- **Show all three routes, with counts,** so a viewer sees how much work never reached a person.
+- **The command-line tool gives the same decision as a file,** so a lab's own software can act on it.
+- **A wrong Accept is the costly mistake,** because nobody looks at it. Set that cut-off strictly, and consider sending a few
+  accepted cases to the expert as a check.
+- **We build the judging step only.** Nothing is connected to a microscope, so the page must show the next step as a
+  suggestion and the video must not imply more.
+
 ## Ideas raised and parked
 
 - **Combine the best region of each candidate into one mask** (Fred, Will). Not what the brief asks, so an extra at
@@ -134,8 +156,9 @@ Added on a second read of the transcripts (15 Dec, evening), including the short
 - **One answer settles similar flags** (Fred). The 2025 entry DeepScan did this with its "teacher mode" and won a side
   prize, so it is a good second step for the UI.
 - **Choose a different candidate per slice.** Rejected: a candidate is judged as a whole volume.
-- **Closing the loop** (re-segment or re-acquire after Reject, or use our score to train better models). Not built,
-  but mention it in the summary and video.
+- **Building the rest of the loop** (re-segment or re-acquire after Reject, or use our score to train better models).
+  Not built, but mention it in the summary and video. How the loop shapes the UI is in "The three outcomes are the
+  routes of a closed loop" above.
 - **A fourth pillar: Claude with Valency MCP reading papers.** Not taken up. Valency is for our literature review.
 
 ## Prizes
