@@ -338,15 +338,14 @@ Keep this short. Replace stale lines; don't add to them.
   - **Fred:** smallest-set search and one-mask grading on lamella, first pass done (`docs/notes/2026-12-15-fred-smallest-set-and-standalone.md`):
     nothing beats `energy_l1` alone (60.6%) except first dropping masks whose lamella is not in one piece (67.4%, promising, few independent cases).
     Also planning the experiments with Will and Giorgia, and doing a literature review of quality checks to find what
-    we have not tested yet (Will, 15 Dec).
+    we have not tested yet (Will, 15 Dec). Physics ranges, related work, data overlap and tolerance are now done
+    (`docs/notes/2026-12-15-targeted-literature.md`, Will, 15 Dec); build on it rather than repeat it.
   - **Giorgia:** analysing Will's sweep results, then planning experiments. Offered to do the write-up (not assigned).
   - **Next check-in:** about 09:00 UK on 16 Dec, to decide what goes in the pillars from the overnight results.
 - **Open questions:**
   - **All four (from Will's audit, 15 Dec 22:00): is the lamella holdout still a fair final test?** The texture check's all-169 run
     implies image fit scores about 86% on the current holdout, and cluster c03 (15 of 15 for image fit) moved to dev after that run.
     Options: keep it for techniques other than image fit, or report dev numbers counted per milling sequence. `docs/notes/2026-12-15-findings-audit.md`.
-  - **Whoever runs track 1 (from Will's audit, 15 Dec):** check that the SynapseNet and MemBrain-seg data and weights do not include the
-    Glynn et al. 2025 tomograms that our vesicle data comes from, before believing any outside-model result.
   - **Fred (from Will's Claude, 15 Dec): your per-material lamella request is done.** It ran at full resolution on all
     132 dev images in 80 s on the workstation (32 workers), with levelling and three border widths. Short version: thin-border
     edges graded on one mask alone find the worst mask for lamella in 78% and vacuum in 90% of images (CV-chosen), beating
