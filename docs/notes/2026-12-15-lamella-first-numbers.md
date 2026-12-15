@@ -24,6 +24,10 @@ Chance is 25%. With 169 images, about 32% is two standard errors above chance.
 | Labels the smallest area as vacuum. Chosen after looking at the key | 46.7% |
 | Always answer slot A. Read off the key, do not use | 34.9% |
 
+_Added 2026-12-15 (Yoel):_ on the 132 dev images, "agrees most (share of matching pixels)" scores 33.3%, but
+24.3% when each milling-sequence cluster counts once, which is chance. Its small lead comes from a few large groups
+of near-identical frames (`workspaces/yoel/bench/`).
+
 Mean IoU ("intersection over union") is the overlap of two label maps for one class, area in both divided by area in
 either, averaged over the classes present.
 

@@ -303,7 +303,8 @@ Keep this short. Replace stale lines; don't add to them.
     background, ending in a decision drill on our open choices), Task and Samples (Will's), Lamella, Vesicles,
     Placenta, Techniques. Text cut to one-liners after Will's feedback. Notes: `docs/notes/2026-12-15-lamella-first-numbers.md`
     (corrected 15 Dec), `2026-12-15-vesicle-first-numbers.md`, `2026-12-15-label-free-evaluation-techniques.md`,
-    `2026-12-15-ramp-up-cheat-sheet.md` (decisions to make, open questions).
+    `2026-12-15-ramp-up-cheat-sheet.md` (decisions to make, open questions). New: `workspaces/yoel/bench/`, a
+    runner that scores many lamella experiments in parallel on the dev images (prototype, tested on a laptop only).
   - **Will:** added the Task tab and a Samples tab (the three samples in pictures, animated slices and 3D, first findings) to `shared/explorer/` (15 Dec). Samples is not on https://seg-explorer.vercel.app until the next `./deploy.sh` (Yoel). Waiting on Yoel's text cuts. Lamella texture check done: a candidate's fit to local brightness and contrast, learned inside each image, finds the proofread label in 64.5% of images (chance 25%); FFT filter features did not help (`docs/notes/2026-12-15-lamella-texture-check.md`). Disagreement-patch test done (dev only): `docs/notes/2026-12-15-lamella-disagreement-patches.md`.
   - **Fred:** nothing recorded
   - **Giorgia:** nothing recorded

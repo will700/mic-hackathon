@@ -1,0 +1,57 @@
+# Lamella experiment bench: run many ideas in parallel, one comparable number each
+
+_2026-12-15, Yoel. Status: working prototype, tested on a laptop (8 cores, the 132 dev images, 3 experiments in
+5 seconds). Not yet run on the GPU workstation. Not a team interface yet: it lives here until the team wants it._
+
+Borrowed from Karpathy's autoresearch (https://github.com/karpathy/autoresearch): the scoring code is fixed and
+nobody edits it, each idea is one small file, every idea gets the same single number, and every run is logged.
+
+## Run it
+
+```bash
+uv run workspaces/yoel/bench/run.py workspaces/yoel/bench/experiments/*.py
+```
+
+Needs `uv` (https://docs.astral.sh/uv/) and the lamella data in `data/fibsem/` (download commands in the root
+`README.md`). Options: `-j N` worker processes (default: all cores; use `-j 1` for a model that sits on one GPU),
+`--limit N` for a quick look at the first N images. An experiment that needs extra packages:
+`uv run --with torch workspaces/yoel/bench/run.py my_exp.py -j 1`.
+
+## Write an experiment
+
+One `.py` file anywhere in the repo (your own workspace) with one function:
+
+```python
+def score(image, labels):
+    # image:  (H, W) array as stored on disk (uint8 or uint16)
+    # labels: (4, H, W) class ids, the 4 candidates in a shuffled order
+    return [s0, s1, s2, s3]   # higher = more likely the proofread label
+```
+
+The runner uses only the dev images (`shared/splits/`), shuffles the candidates the same way for every experiment,
+and never shows the experiment a slot letter, filename or the key. Pass as many files as you like in one command;
+they share the worker pool. A crash in one experiment is reported in its row and does not stop the others.
+
+## Read the output
+
+| Column | Meaning |
+|---|---|
+| top-1 | how often the top-scored candidate is the proofread one. Chance is 25%. |
+| ± se | one standard error of top-1, treating images as independent (they are not, so it is optimistic) |
+| by cluster | top-1 with each milling sequence counted once. If this is far below top-1, the idea is riding on a few big groups of near-identical frames. |
+| rank | mean rank of the proofread label, 1 to 4. Chance is 2.50. |
+| s/img | seconds per image inside `score` |
+
+Runs are appended to `data/_work/bench/results.tsv` (local, not in git). Record results worth keeping in
+`docs/notes/`.
+
+`experiments/chance.py` checks the runner: it must print exactly 25.0% and 2.50. `experiments/agreement.py`
+reproduces the baseline in `docs/notes/2026-12-15-lamella-first-numbers.md`.
+
+## Fan out with agents
+
+Ask your agent something like: "Take techniques 1 to 6 from `docs/notes/2026-12-15-label-free-evaluation-techniques.md`.
+Start one subagent per technique. Each writes one experiment file in my workspace, runs it with the bench and
+reports its row. Do not edit `run.py`." One file per idea means agents cannot overwrite each other.
+
+Lamella only for now. Vesicles and placenta need their own loader and score.
