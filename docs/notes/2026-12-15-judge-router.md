@@ -26,6 +26,9 @@ counts once (42). Brackets are 95% intervals from redrawing sequences.
   fold. Adding mask features does not change this.
 - **One hint:** the forest on the ranking job beats the same forest given shuffled features (0.71 against 0.51 to 0.68). It is
   the best of several tries, so not a result.
+- **The same answer from a second test (added 15 Dec, 22:05):** Will tried routing between *models*, region by region, on brightness,
+  contrast and border distance. Brightness cut wrong pixels by about 7.5%, but gave no reliable gain on disputed pixels
+  (`2026-12-15-error-conditions.md`). So image conditions say **where mistakes are likely** more clearly than **which technique to trust**.
 - **"A perfect pick per image scores 0.88" is not evidence for routing.** Eight techniques failing at random would give 1.00.
 
 ## The pattern that is there: one checked frame
@@ -47,6 +50,12 @@ uses the review step we already have and needs no trained router.
 
 - **On the given data we cannot name a method.** We do not know what any model is. Lamella does have stable labels (`model_1` to
   `model_3` are the same model in every image, in `key.csv`); the vesicle and placenta candidates do not even have that.
+- **We can say what a source is bad at, without its name (added 15 Dec, 22:05).** Will's `workspaces/will/conditions/model_report.py`
+  lists each source's weak spots by material and image condition, without the truth: "dark lamella called vacuum, correct these
+  cases first". On lamella it finds 2 of the 3 true top weaknesses in its top 3. This needs masks grouped by source and at least
+  three sources to compare, or an expert's corrections.
+- **The user can tell us the method.** In real use they know which tool made each mask, so an optional "made with" label per source
+  would let the tool build that evidence over time. The hackathon data has no such label.
 - **We can compare the user's own sources.** The product's input has one folder per mask source, so "source B does better
   than A on this session" needs no method name.
 - **Small gain on lamella:** choosing the Pt source from one checked frame gives Dice 0.975 against 0.955 for the best fixed source
