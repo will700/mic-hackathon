@@ -36,6 +36,52 @@ copies, that the lamella masks are 99% identical, and that the best signal diffe
 - **#7:** checks in nanometres work on lamella. The vesicle and placenta files carry no voxel size.
 - **#4, #5 and #6** are for the 09:00 check-in.
 
+## Test on other kinds of segmentation, not only microscopy like ours
+
+_Added 15 Dec (Will with Claude). Not agreed._ Track 1 of the overnight plan already lists outside data that looks like ours
+(vesicles, a branching tree, mitochondria). This goes further: run the same tool on segmentation problems we never designed
+for. If it still ranks masks and spots bad ones there, the claim changes from "a QC tool for these three datasets" to "a QC
+tool for segmentation". That fits "generality" and "robustness" in the judging (event note).
+
+**What makes a test set useful:** several masks per image *and* a true answer. Either the set already has several human
+annotations, or it has one true answer and we make the candidates by running public models on it.
+
+| Kind | Example sets (not checked: licence, size, download) | Candidates from | What it tests |
+|---|---|---|---|
+| Several human annotators | LIDC-IDRI (lung CT nodules, up to 4 radiologists each); QUBIQ (MICCAI challenge, several tasks with several raters) | The annotators | Does agreement behave the same when the candidates are people, not models? |
+| Light-microscopy nuclei | Data Science Bowl 2018 nuclei; the Cellpose datasets | Cellpose, StarDist, micro-sam, Otsu thresholding | A different microscope and many small objects per image |
+| Electron microscopy organelles | EPFL (Lucchi) mitochondria; MitoEM 2.0 (already in track 1) | Small U-Nets, micro-sam | The closest outside case to ours |
+| Histology | GlaS (gland segmentation) | Public models, thresholding | Colour images, tissue, like placenta |
+| Cryo-ET with several sources | CZ cryoET Data Portal: some tomograms have annotations from more than one source | The portal's own annotations | Real disagreement between tools on cryo-ET |
+
+- **What carries over without change:** agreement, and the image-fit *question*. **What needs new numbers:** physics (normal
+  ranges per object). Showing that a new object needs only a new set of ranges is itself the "pluggable physics" result.
+- **Headline if it works:** "unchanged on N kinds of segmentation, from lung CT to nuclei". If it fails somewhere, say where
+  and why: that is domain knowledge too.
+- **Compute:** a stretch goal, so per Will's rule it goes to CSF3 or a teammate's laptop, not the workstation
+  (`2026-12-15-csf3-for-the-team.md`). The 2D sets are small enough for a laptop.
+- **Rules:** never Zenodo 21804785; check each licence; first make sure none of the images are ours.
+
+## People to contact (real-world moves)
+
+_Added 15 Dec (Will with Claude). Not agreed. Every contact is outward-facing, so the team agrees each one before it is
+sent. Personal contact details stay out of the repo._
+
+| # | Who | Ask | Why it could win | When |
+|---|---|---|---|---|
+| A | **The challenge setters (Rosalind Franklin Institute)** | Run our one-command tool on their **169 hidden lamella images** and tell us the score before the deadline. In the same email: a 20-minute call, "find the human-corrected mask or the best one?", a one-line quote for the video, any real failed segmentations they have | The only truly held-out number anyone will have; the setter's own words in the video | Email tonight, lands in the UK morning |
+| B | **volume-segmantics maintainers** (the setters' own tool, probably what made the 3D candidates) | Which settings made the candidates? Offer our checker as a quality step after segmentation, as a draft pull request | "Runs inside the setters' own tool": an adoption story | With A |
+| C | **Experts in Manchester:** the Maternal and Fetal Health Research Centre at St Mary's (placenta), cryo-EM and synapse people on campus, Will's microscopy colleagues, and the hackathon room itself | 5 to 15 minutes each: triage cases with and without the tool, timed (idea #4); for placenta, "is the label the villous tissue?" | Human evidence nobody else has; settles an open question | 16 Dec, with Yoel's mock-up |
+| D | **The organisers' lab (UTK)**, whose "Beyond Hackathon" page offers projects on Python-controlled microscopes | Our checker as the judging step in their automated loop, from January | Turns "imagine it in a lab" into a planned follow-on; matches their hope for instrument automation | After the 09:00 check-in |
+| E | **Other hackathon teams** doing segmentation | "Send us your masks and we will score them" (hackathon Slack) | Generality on outside work, plus goodwill for the popular-vote poster | 16 Dec |
+| F | **Authors of MemBrain-seg and CryoVesNet** | Their models' known failure modes; tell them we use their outputs as realistic mistakes | Experts' failure lists are domain knowledge | With track 1 |
+| G | **A short benchmark paper with the setters** ("label-free segmentation QC on three modalities") | Propose it | Shows the work goes on; the organisers say 2027 is for paper writing | In the email for A, or after |
+| H | **Valency** | Tell them we use their tool for the literature review | They judge their own prize | Any time |
+| I | **NanORange author** (2025 winner, cryo-TEM vesicles with human review) | Compare with or reuse their pipeline | A link to a past winner | Any time |
+| J | **A public post with a "try it" link** once the demo is live | Count how many microscopists try it | "Tried by 30 microscopists" beats an internal number | 17 Dec |
+
+**Suggested first three:** A and B together tonight, C on 16 Dec with the mock-up, D after the check-in.
+
 ## Suggested order (Will's Claude, not agreed)
 
 - **Tonight:** off-the-shelf 3D models into Track 1 (#1), and conformal Accept on lamella (#3). Both are cheap, low risk, and fix
