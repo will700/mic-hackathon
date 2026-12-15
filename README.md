@@ -2,7 +2,7 @@
 MIC hackathon project
 
 MIC hackathon, challenge 1.8: **segmentation quality assessment without ground truth**.
-Team: Will, Fred, Yoel, Giorgia. Claude rules: `CLAUDE.md`. Decisions: `docs/decisions.md`.
+Team: Will, Fred, Yoel, Giorgia. Agent rules: `AGENTS.md` (also loaded by `CLAUDE.md` and `GEMINI.md`). Decisions: `docs/decisions.md`.
 
 ## Layout
 

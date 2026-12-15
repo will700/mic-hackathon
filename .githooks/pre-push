@@ -19,7 +19,7 @@ while read -r _ new _ old; do
   if [ -n "$copies" ]; then
     echo "Push blocked: these files are exact copies of each other:" >&2
     echo "$copies" >&2
-    echo "Keep one and link to it (CLAUDE.md, 'One home for each fact')." >&2
+    echo "Keep one and link to it (AGENTS.md, 'One home for each fact')." >&2
     exit 1
   fi
 done

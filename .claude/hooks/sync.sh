@@ -6,7 +6,7 @@
 cd "${CLAUDE_PROJECT_DIR:-.}" 2>/dev/null || exit 0
 git rev-parse --git-dir >/dev/null 2>&1 || exit 0
 
-# The decisions-ledger pre-push check (see CLAUDE.md) needs this once per clone.
+# The decisions-ledger pre-push check (see AGENTS.md) needs this once per clone.
 [ "$(git config core.hooksPath)" = ".githooks" ] || git config core.hooksPath .githooks
 
 before=$(git rev-parse HEAD)
@@ -28,5 +28,5 @@ echo "[team sync] Pulled teammates' new work from main. Commits:"
 git log --no-merges --format='  %h %an: %s' "$before..$after" | head -20
 echo "Files changed:"
 git diff --stat "$before" "$after" | tail -15
-echo "Read what touches the current task (CLAUDE.md, docs/decisions.md, docs/notes/, workspaces/*/README.md) and tell your user in a line or two what changed that matters."
+echo "Read what touches the current task (AGENTS.md, docs/decisions.md, docs/notes/, workspaces/*/README.md) and tell your user in a line or two what changed that matters."
 exit 0
