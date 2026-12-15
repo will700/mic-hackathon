@@ -81,6 +81,32 @@ The no-training sum was picked after seeing the 117-image table, so treat it as 
 - **Dead ends:** DINOv2 features (below chance alone, and they drag brightness and contrast down from 58% to 28-39%; its 14 px patches are too coarse for the thin disputed bands), edge strength on the boundaries, the class-layout transition model, near-dispute and per-patch class
   models, and the FFT filter bank (`2026-12-15-lamella-texture-check.md`).
 
+## Checks before the overnight run
+
+_Added 2026-12-15, Yoel with Claude. Source: `workspaces/yoel/overnight-checks/`, 132 dev images, half resolution. Quick
+checks, not cluster-corrected unless stated._
+
+- **Image fit finds the proofread label but does not measure accuracy.** Among the three model outputs only, the
+  58.3% signal (`fit_intensity3`) has Spearman -0.05 with pixel accuracy pooled across images and +0.08 within an
+  image. It should not set accept and reject lines on its own.
+- **A first single-mask image fit is at chance.** Fitting each class on the mask's own interior and scoring the band at
+  its edge gave 18.9 to 28.0% top-1 over five erosion and band widths (34.8% at best when scored as the share of
+  band pixels whose best-fitting class is their label). Pooled Spearman with accuracy was negative at every setting
+  (-0.26 to -0.54). This used the same three brightness and contrast features; other features are untested.
+- **For spotting a bad mask from one mask, use the physics checks** (pieces, border smoothness, layout):
+  `workspaces/yoel/pillar-combos/README.md`.
+- **The proofread label is one of the 4 candidates, which flatters agreement.** Pooled Spearman for pixel agreement is
+  +0.80 with it among the voters and +0.65 without it (AUROC 0.95 and 0.93). Within an image it falls from +0.87 to
+  +0.65, and it then picks the best model in 52% of images, less than always answering model 1 (66%).
+- **A disagreement map scored with all 4 candidates cannot miss an error,** because every error is by definition a
+  pixel where a model differs from the proofread label. With the three models only, 27%, 19% and 13% of the error
+  pixels of models 1, 2 and 3 lie where all three agree, so no disagreement map can show them.
+- **Searching all sets of 1 to 3 signals does not beat one signal.** Over 9,177 sets of the 38 saved signals, chosen on
+  4 folds and scored on the fifth: 47.7% when chosen by image, 60.6% when chosen by milling sequence. The single signal
+  `energy_l1` gives 60.6%. The best set without holding a fold out reads 66.7%, so about 6 to 19 points of that is luck.
+- **Model accuracies are bunched together:** median 99.74% of pixels, 5th percentile 98.4%. A cut-off on pixel accuracy
+  is hard to read; IoU of the lamella class (median 0.986, 5th percentile 0.911) spreads more.
+
 ## Run it
 
 ```

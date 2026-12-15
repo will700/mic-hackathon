@@ -315,6 +315,9 @@ Keep this short. Replace stale lines; don't add to them.
   - **Giorgia:** analysing Will's sweep results, then planning experiments. Offered to do the write-up (not assigned).
   - **Next check-in:** about 09:00 UK on 16 Dec, to decide what goes in the pillars from the overnight results.
 - **Open questions:**
+  - **Will (from Yoel, 15 Dec), before the overnight run:** on lamella, can the scorecard drop the proofread label from
+    the candidates for everything except top-1? It inflates agreement and makes the disagreement map unable to miss an
+    error. Proposed changes to your plan, with the evidence: `workspaces/yoel/overnight-plan-proposal.md`.
   - **Will, Fred, Giorgia (from Yoel, 15 Dec):** the live site does not update by itself. Vercel cannot be linked to
     the repo because the repo is on Will's personal GitHub account and the site is on Yoel's Vercel. After you push
     a change to `shared/explorer/`, ask Yoel to run `./deploy.sh`.
