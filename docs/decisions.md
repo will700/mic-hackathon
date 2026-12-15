@@ -56,3 +56,8 @@ Append-only. Newest at the bottom. See CLAUDE.md for the format and rules.
 - **Why:** The ledger is the one record every Claude trusts, so it must not be possible for one to rewrite what the team agreed. Rejected: a server-side check, because we push straight to `main` and it could only complain after the fact.
 - **Affects:** everyone; `CLAUDE.md`, `.githooks/pre-push`
 - **Supersedes:** the part of "2026-12-15: Repo is the team's shared memory" rules that marked a replaced entry's title `(superseded by: ...)`. Titles are no longer edited.
+## 2026-12-15: Data explorer lives in workspaces/yoel/explorer, its cache in data/_web
+- **Who:** Yoel
+- **Decision:** The local web viewer for the three 1.8 datasets is in `workspaces/yoel/explorer/`. One prep script per dataset (`uv run prep/<dataset>.py`) reads `data/<dataset>/` and writes small browser files to `data/_web/<dataset>/`, each with an `index.json` holding per-candidate numbers, the agreement between every pair of candidates and, where the answer exists, each candidate's score against it. `python3 serve.py` serves it on port 8018 on every network interface, so a phone on the same network can open it. `CONTRACT.md` in that folder describes how the parts fit.
+- **Why:** We need to see what good and bad candidates look like before choosing a method, and the `index.json` files double as a ready table of cheap signals for anyone's experiments. The cache sits under `data/` because that is already git-ignored and can be deleted and rebuilt. Rejected: napari or the organisers' AM-seg viewer, which do not show all candidates side by side with the numbers, and do not work on a phone.
+- **Affects:** `workspaces/yoel/explorer/`, `data/_web/`; anyone who wants the precomputed per-candidate numbers

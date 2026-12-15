@@ -169,8 +169,9 @@ Keep this short. Replace stale lines; don't add to them.
   Institute). Decided by the team on 15 Dec. Brief and data: `docs/notes/2026-12-15-challenge-1.8-brief-and-data.md`.
 - **Working:** nothing in `shared/` yet.
 - **In progress** (one line per person):
-  - **Yoel:** exploring the 1.8 data: a local web viewer for the three datasets and a survey of ways to judge
-    quality with no ground truth. Being built outside this repo; moves to `workspaces/yoel/` once it runs.
+  - **Yoel:** building the data explorer in `workspaces/yoel/explorer/` (a local web viewer for the three
+    datasets: every image beside all its candidates, 3D views, per-candidate numbers) and a survey of ways to judge
+    quality with no ground truth (`docs/notes/2026-12-15-label-free-evaluation-techniques.md`, being written).
   - **Will:** downloading the three datasets into `data/`
   - **Fred:** nothing recorded
   - **Giorgia:** nothing recorded

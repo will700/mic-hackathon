@@ -4,14 +4,22 @@ Only Yoel and Yoel's Claude write here. Everyone can read it. Rules: `CLAUDE.md`
 
 ## What's here
 
-Nothing yet.
+### `explorer/`: a web viewer for the three 1.8 datasets
 
-## Coming (built outside this repo on 15 Dec, to be moved here once it runs)
+A local web app to look at every image beside all of its candidate segmentations, with the numbers that might tell
+good candidates from bad ones without the answer. Works on a phone.
 
-- **A local web viewer for the three 1.8 datasets.** For each case it shows the image next to all its candidate
-  segmentations, in sync, with the answer hidden until asked for. It also precomputes, per candidate, how much it
-  agrees with the other candidates and, where the answer exists, its true score, to see whether agreement predicts
-  quality. Lamella first, then vesicles and placenta.
-- **A survey of how other fields judge quality with no ground truth,** and how each method would apply to our
-  three datasets: medical image quality control, combining imperfect raters (STAPLE, Dawid-Skene), triple
-  collocation, ensemble disagreement, shape and topology checks, Fourier shell correlation and others.
+**State (15 Dec):** the frame is done. The tabs are being built: Lamella, Vesicles, Placenta, Techniques, Overview.
+
+**Run it** (needs the datasets in `data/`, see the top-level `README.md`, and [uv](https://docs.astral.sh/uv/)):
+```
+cd workspaces/yoel/explorer
+uv run prep/fibsem.py      # once per dataset: builds the small browser files in data/_web/
+uv run prep/cryoet.py
+uv run prep/placenta.py
+python3 serve.py           # then open http://localhost:8018 (it also prints the address for a phone)
+```
+
+**Worth a teammate's look:** each `data/_web/<dataset>/index.json` is a ready table of per-candidate numbers,
+agreement between every pair of candidates and, where the answer exists, each candidate's true score. Load it with
+`json.load` for your own experiments instead of recomputing. How the parts fit: `explorer/CONTRACT.md`.
