@@ -1,0 +1,10 @@
+#!/bin/sh
+# Links data/ in a worktree to the main checkout's data/, so the datasets exist once on disk.
+# Git runs this on `git worktree add`; .claude/hooks/sync.sh also runs it for older worktrees.
+top=$(git rev-parse --show-toplevel) || exit 0
+main=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
+[ "$top" = "$main" ] && exit 0
+[ -d "$main/data" ] || exit 0
+# Never touch a data/ that is already there.
+[ -e "$top/data" ] || [ -L "$top/data" ] || ln -s "$main/data" "$top/data"
+exit 0

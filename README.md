@@ -15,6 +15,10 @@ Team: Will, Fred, Yoel, Giorgia. Agent rules: `AGENTS.md` (also loaded by `CLAUD
 
 ## Data (git-ignored, download yourself)
 
+Download once, into the main checkout. Every git worktree gets a `data` symlink to it automatically
+(`.githooks/post-checkout`, needs `git config core.hooksPath .githooks` once per clone). It is the same folder, not a
+copy: anything written or deleted under `data/` in one worktree changes it for all of them.
+
 What each dataset contains, its size and checksums: `docs/notes/2026-12-15-challenge-1.8-brief-and-data.md`.
 
 | Folder | Dataset | Zenodo |

@@ -9,6 +9,9 @@ git rev-parse --git-dir >/dev/null 2>&1 || exit 0
 # The decisions-ledger pre-push check (see AGENTS.md) needs this once per clone.
 [ "$(git config core.hooksPath)" = ".githooks" ] || git config core.hooksPath .githooks
 
+# In a worktree, link data/ to the main checkout's datasets.
+[ -f .githooks/post-checkout ] && sh .githooks/post-checkout
+
 before=$(git rev-parse HEAD)
 
 if ! out=$(timeout 20 git pull --rebase --autostash -q origin main 2>&1); then
