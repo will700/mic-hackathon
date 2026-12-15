@@ -2,6 +2,15 @@
 
 Only Will and Will's agents write here. Everyone can read it. Rules: `AGENTS.md`, "Workspaces".
 
+## `overnight-plan.md`: draft plan for the night of 15 to 16 Dec
+
+Features to build for each pillar and dataset, plus one scorecard to judge them by. A draft for Will to settle, not
+agreed with the team yet.
+
+## Label-free signal sweeps
+
+`sweep-lamella/`, `sweep-vesicles/` and `sweep-placenta/`. Results: `docs/notes/2026-12-15-{lamella,vesicle,placenta}-signal-sweep.md`.
+
 ## Task tab: moved to `shared/explorer/`
 
 The "Task" tab (the challenge in pictures) now lives in the team explorer: `shared/explorer/web/views/task.js`, data
