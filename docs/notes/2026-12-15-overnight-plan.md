@@ -198,9 +198,9 @@ Wrap the techniques we already have in the interface, merge near-duplicates, and
 
 | Pillar | New techniques |
 |---|---|
-| **Image fit** | Membrane profile: do the mask's edges sit on the dark band's edges? (W2). Texture inside against outside (the best placenta lead so far). Self-fit of the border, simple features first (W1). Border sits on a real edge, at several widths. Rebuild the picture from the mask and compare |
+| **Image fit** | Membrane profile: do the mask's edges sit on the dark band's edges? (W2). Texture inside against outside (the best placenta lead so far). Self-fit of the border, simple features first (W1). Border sits on a real edge, at several widths. Rebuild the picture from the mask and compare. **Reverse classification accuracy** ([Valindria et al. 2017](https://arxiv.org/abs/1702.03407)), lamella only: train the simple per-image class model on the candidate as if it were true, apply it to the most similar dev images *in other folds*, and score against their proofread labels. One mask, absolute score, the standard published method, so worth having even if it loses |
 | **Physics** | Per-object size, thickness and roundness against an expected range (W5). Vesicles the mask leaves out (W12). Rougher between slices than within them (W11). Slab rules for lamella (W4). Loose pieces, holes, broken branches |
-| **Disagreement** | Median overlap. Vote at one third of the others (W7). Both with near-copies merged. Disagreement weighted by image fit (W8). Spread between masks as a sign of a hard case (W14) |
+| **Disagreement** | Median overlap. Vote at one third of the others (W7). Both with near-copies merged. Disagreement weighted by image fit (W8). Spread between masks as a sign of a hard case (W14). **Dawid–Skene** ([1979](https://doi.org/10.2307/2346806)): estimate each candidate's per-class reliability from the agreement table alone, and weight its vote by that instead of counting all equally. Gives a readable reason ("model C over-calls cracks") |
 
 Try several settings of each on the wide-search data and keep the setting that is stable, not the one with the top score.
 
@@ -253,6 +253,7 @@ Build complete layers and compare them on the same cases. Start with the first t
 | E. Designed chains | One technique feeds another, for a reason |
 | F. Small trained formula | Only if it wins on every fold |
 
+- **Layer D is the leading candidate (Will, 15 Dec):** the sweeps split on how many masks there are and whether they share mistakes, not on pillar. Report "does D beat the best fixed pillar in each situation?" first, and test D with reverse classification accuracy and Dawid–Skene (track 2) in place of their pillar's current best.
 - **Compare them in every situation in question 3,** with the settings made without the dataset being scored. Choose the
   layer that holds up best in its worst situation, not the one with the highest average.
 - **One scale:** try rank within the case, distance from a known physical range, and distance from what is normal across

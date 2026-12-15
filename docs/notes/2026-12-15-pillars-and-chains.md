@@ -49,6 +49,10 @@ Free mixes of many techniques overfit on the few labelled cases we have:
 - A vesicle the mask leaves out, confirmed by the dark-sheet membrane detector (physics + image fit).
 - The trust switch in point 3, measured as "does choosing the pillar per case beat any fixed pillar?".
 
+## Addition, 15 Dec evening (Will with Claude)
+
+The sweeps split on the situation, not the pillar: several masks with scattered mistakes (3D) means agreement wins; shared mistakes or one mask (lamella, a user's single mask) means image fit and physics. So the trust switch in point 3 should be the tool's **first** step (count masks, merge near-copies, estimate whether they share mistakes), with the three pillars kept as the labels each score is shown under. Two standard methods fill the routes and were missing from the adopted plan: reverse classification accuracy for one mask (lamella) and Dawid–Skene for several. Both are now in tracks 2 and 5 of `2026-12-15-overnight-plan.md`. Caveat: the 3D result rests on 7 labelled volumes whose candidates may be damaged copies of the truth, which is one more reason to measure "do they share mistakes?" rather than assume it.
+
 ## Open
 
 - **All four:** agree this as the design? If so, record it in `docs/decisions.md`.
