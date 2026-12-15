@@ -1,0 +1,13 @@
+page,image,model,material,dice,sequence,model_only_px,proofread_only_px
+1,img_0068,model_3,Pt,0.4785,c38,1176,10701
+1,img_0061,model_3,Pt,0.5343,c02,5267,18727
+1,img_0034,model_3,Pt,0.5824,c18,8834,13977
+2,img_0101,model_3,lamella,0.8425,c18,1788,69293
+2,img_0169,model_2,lamella,0.9135,c56,29331,2066
+2,img_0019,model_3,lamella,0.9303,c17,956,18283
+3,img_0084,model_2,cracks,0.0000,c31,1886,1
+3,img_0127,model_2,cracks,0.0000,c06,0,3962
+3,img_0067,model_1,cracks,0.2929,c37,21,370
+4,img_0155,model_3,vacuum,0.8032,c18,56538,1605
+4,img_0162,model_3,vacuum,0.8711,c31,15617,0
+4,img_0097,model_3,vacuum,0.9382,c24,19055,0

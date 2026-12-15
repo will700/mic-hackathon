@@ -335,9 +335,8 @@ Keep this short. Replace stale lines; don't add to them.
     ramp-up site https://seg-explorer.vercel.app is finished for now (source in `shared/explorer/`, see
     `shared/README.md`).
   - **Will:** Task, Samples and Results tabs in `shared/explorer/` (done; Results sums up every technique test so far with numbers copied from the sweep notes, so update both together). Label-free signal sweeps done for all three datasets. Lamella (`docs/notes/2026-12-15-lamella-signal-sweep.md`): image fit about 59% top-1 on dev, 50% counting each milling sequence once (95% range about 41 to 75%); no combination beats it. Vesicles (`2026-12-15-vesicle-signal-sweep.md`): on the 5 labelled tomograms agreement wins (Spearman 0.89), but the candidates are 4 damage types × 2 nested levels, so it mostly tells mild from severe; one-mask membrane thickness 0.44; the CNN and image fit 0.34 or less. Placenta (`2026-12-15-placenta-signal-sweep.md`): the "3 or more of the others" vote picks the best in WL011 and WL019 (0.99, 0.96), but the threshold was chosen with the truth in view and 6 of 10 candidates are strict subsets of it; the CNN is unstable across seeds; STAPLE 0.35 to 0.55. **Audit of all findings (15 Dec 22:00): `docs/notes/2026-12-15-findings-audit.md`. Read it before quoting any number.** The vesicle CNN catches most damage types it never saw but is blind to membrane thickness, which is how the real candidates differ. Also (15 Dec, after Fred's shadow finding): image conditions that make masks wrong, all three datasets: faint or dark structure is dropped everywhere, plus model-specific glow and curtaining errors on lamella (`docs/notes/2026-12-15-error-conditions.md`). Next: overnight experiments; plan in `docs/notes/2026-12-15-overnight-plan.md` (Yoel's revision of Will's draft, waiting for Will's OK). Also from the calls: and email the challenge contacts for sample-preparation slides and a feedback call once we have something to show.
-  - **Fred:** smallest-set search on lamella ("Smallest set for lamella" in `workspaces/will/overnight-plan.md`), in
-    `workspaces/fred/smallest-set/`, using `workspaces/will/sweep-lamella/scores.json`. Starts from Yoel's first pass
-    (`docs/notes/2026-12-15-lamella-signal-sweep.md`, "Checks before the overnight run") rather than repeating it.
+  - **Fred:** smallest-set search and one-mask grading on lamella, first pass done (`docs/notes/2026-12-15-fred-smallest-set-and-standalone.md`):
+    nothing beats `energy_l1` alone (60.6%) except first dropping masks whose lamella is not in one piece (67.4%, promising, few independent cases).
     Also planning the experiments with Will and Giorgia, and doing a literature review of quality checks to find what
     we have not tested yet (Will, 15 Dec).
   - **Giorgia:** analysing Will's sweep results, then planning experiments. Offered to do the write-up (not assigned).
@@ -353,9 +352,8 @@ Keep this short. Replace stale lines; don't add to them.
     edges graded on one mask alone find the worst mask for lamella in 78% and vacuum in 90% of images (CV-chosen), beating
     "always blame the usually-worst model" (66%, 72%); Pt ties it; cracks are weak; self-learned image fit and the dim-lamella
     check are at luck. Findings: `docs/notes/2026-12-15-lamella-per-material.md`; code and full tables: `workspaces/will/per-class/`.
-    Next step if useful: does it catch model_3's large failures? **One ask:** please push your scripts to your workspace on
-    GitHub as you go (`workspaces/fred/standalone/` is still only on your laptop). Then they can be reused and compared, and
-    a run like this can start from your code straight away. To run something on the workstation yourself: `shared/compute/README.md`.
+    Next step if useful: does it catch model_3's large failures? Fred's scripts are now in
+    `workspaces/fred/standalone/`. To run something on the workstation yourself: `shared/compute/README.md`.
   - **Will (from Fred, 15 Dec):** per class analysis requested by Fred, see `workspaces/fred/request-for-will-per-class.md`.
     After the overnight run, not instead of it.
   - **Everyone (from Yoel, 15 Dec): the app demo is ready to look at.** Pull, then open `workspaces/yoel/mockup/app/index.html`. No setup.

@@ -1,6 +1,7 @@
 # Request for Will: check the lamella masks one material at a time
 
-2026-12-15, Fred. Source: Fred's idea. Status: request for Will; a light version of both parts has already run on Fred's laptop (last section).
+2026-12-15, Fred. Source: Fred's idea. Status: done by Will the same evening, results in
+`docs/notes/2026-12-15-lamella-per-material.md`. A light version also ran on Fred's laptop (last section).
 
 Find out which materials each lamella model gets wrong, and whether a grade that sees only one mask can spot it.
 
@@ -40,14 +41,15 @@ Split by milling sequence wherever anything is fitted or chosen.
 
 ## What the laptop version found
 
-Scripts and CSVs are on Fred's laptop in `workspaces/fred/standalone/` and not pushed yet, so ask Fred if you want them.
+Scripts and CSVs are in `workspaces/fred/standalone/`.
 Part 1 is at full resolution. Part 2 is at half resolution, with one setting per grade and no levelling. Levelling was tried on 20 images only,
 with whole-mask grades. Brackets are 95% intervals by milling sequence.
 
 - **Two kinds of failure.** `model_2` is most often the worst, by a little (vacuum: worst in 78% of images, mean Dice 0.995).
   `model_3` is usually fine but has rare large failures: its vacuum Dice is below 0.9 in 10 images, from 3 sequences.
   In the three we looked at closely with lamella lost (`img_0155`, `img_0097`, `img_0034`), it calls dim lamella vacuum.
-- **Weakest materials:** cracks, then Pt. Only 20 images, from 12 sequences, have cracks in the proofread mask.
+- **Weakest materials:** cracks, then Pt. Only 18 images have real cracks in the proofread mask.
+  (Corrected 2026-12-15: this said 20, but in `img_0084` and `img_0162` the crack label is a single pixel.)
 - **Edges are the best one-mask grade.** They find the worst mask in about 60% of images for Pt, lamella and vacuum (luck 33%).
   But always blaming `model_2` scores 59%, 66% and 78%, so compare against that. Edges also rank `model_1` against `model_3`
   correctly in 66% (51 to 78) of images for lamella and 63% (53 to 74) for vacuum, where luck is 50%.
