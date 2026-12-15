@@ -2,11 +2,11 @@
 # requires-python = ">=3.11"
 # dependencies = ["numpy", "tifffile", "imagecodecs", "pillow", "scipy", "scikit-image"]
 # ///
-"""Checks the parts that can break: uv run shared/app/test_app.py   (under a minute, makes its own small images, needs no dataset)"""
-import csv, gzip, http.client, json, pathlib, shutil, signal, subprocess, sys, tempfile, threading, time
+"""Checks the parts that can break: uv run shared/app/test_app.py   (about a minute, makes its own small images, needs no dataset. The last check needs uv, and a network the first time)"""
+import csv, gzip, http.client, json, os, pathlib, re, shutil, signal, subprocess, sys, tempfile, threading, time, tomllib, urllib.request, zipfile
 import numpy as np
 import tifffile
-from mask_inbox import Problem, judging, readers
+from mask_inbox import NAME, Problem, judging, readers
 from mask_inbox.results import Runner, Store
 from mask_inbox.server import App, serve
 
@@ -349,6 +349,101 @@ def test_server():
     server.shutdown(); server.server_close()
     again = App(); again.show(f / "results")  # the tool is started again
     assert next(x for x in again.state(0, None)["cases"] if x["id"] == c["id"])["said"]["outcome"] == "accept"
+
+
+SAMPLE = HERE / "mask_inbox/sample"
+
+
+def test_sample():
+    split = json.loads((HERE.parent / "splits/lamella_split.json").read_text())
+    files = [f for f in SAMPLE.rglob("*") if f.is_file()]
+    found = readers.scan(SAMPLE)
+    ids = {c["id"] for c in found["cases"]}
+    assert len(ids) == 6 and ids <= set(split["dev"]) and not ids & set(split["holdout"]), ids
+    assert found["sources"] == ["model_1", "model_2", "model_3"] and all(len(c["masks"]) == 3 for c in found["cases"]) and not found["notes"], found
+    assert len(files) == 25 and sum(f.stat().st_size for f in files) < 3e6, "something else came along with the sample"
+    assert all(b"proofread" not in f.read_bytes() and not any(i.encode() in f.read_bytes() for i in split["holdout"]) for f in files)
+    for word in ("CC BY 4.0", "24786597", "Berger", "half as wide"):
+        assert word in (SAMPLE / "CREDITS.txt").read_text(), word
+    cases = go(SAMPLE, TMP / "r-sample").cases.values()
+    went = [c["verdict"]["balanced"] for c in cases]
+    assert went.count("accept") and went.count("review") and all(c["placeholder_scores"] for c in cases)
+    # the case the tour takes: two places or more, and it needs the person
+    first = max((c for c in cases if c["verdict"]["balanced"] == "review"), key=lambda c: sum(f["size"] for f in c["masks"][c["order"][0]]["flags"]))
+    assert first["id"] == "img_0022" and len(first["masks"][first["order"][0]]["flags"]) == 3
+
+
+def test_tour_leaves_yours_alone():
+    f = folder("yours", 6)
+    app = App(judge_file("slowly", "import time\ndef judge(*a): time.sleep(.5); return good(*a)\n"), workers=1); server = serve(app, 0); port = server.server_address[1]
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+
+    def ask(path, body=None):
+        r = urllib.request.Request(f"http://127.0.0.1:{port}{path}", json.dumps(body).encode() if body is not None else None, {"Content-Type": "application/json"})
+        with urllib.request.urlopen(r) as a:
+            return json.loads(a.read())
+
+    def sample_done():
+        while ask("/sample/api/state")["run"]["status"] == "running":
+            time.sleep(.1)
+        return ask("/sample/api/state")
+
+    seen = lambda: {str(p.relative_to(f)): (p.read_bytes(), p.stat().st_mtime_ns) for p in f.rglob("*") if p.is_file()}
+    assert ask("/sample/api/state")["open"] is False and ask("/api/state")["open"] is False
+    app.open(f, "lamella"); run = app.runner
+    ask("/api/sample", {})                                                  # while their own run is going
+    assert app.runner is run and run.alive() and ask("/api/state")["run"]["folder"] == str(f.resolve()), "the tour stopped their run"
+    run.thread.join(); assert app.store.run["status"] == "finished" and len(app.store.judged()) == 6
+    c = app.store.cases["c0"]; ask("/api/say", {"lines": [{"kind": "decision", "case": "c0", "files": c["files"], "judge": c["judge"], "outcome": "accept", "mask": 1}]})
+    before, s = seen(), sample_done()
+    c = next(c for c in s["cases"] if c["id"] == "img_0022"); about = {"case": c["id"], "files": c["files"], "judge": c["judge"]}
+    ask("/sample/api/say", {"lines": [{"kind": "mode", "mode": "lenient"}, {"kind": "answer", **about, "mask": c["order"][0] + 1, "place": 1, "says": "others"}, {"kind": "decision", **about, "outcome": "accept", "mask": 1}]})
+    assert ask("/api/state")["mode"] == "balanced" and ask("/sample/api/state")["mode"] == "lenient" and len(ask("/api/state")["cases"]) == 6
+    temporary = pathlib.Path(app.sample.temporary.name); assert (temporary / "results/answers.jsonl").exists()
+    ask("/api/sample", {}); s = sample_done()                                # every tour starts fresh
+    assert s["mode"] == "balanced" and all(c["said"] == {} for c in s["cases"]) and not temporary.exists()
+    assert seen() == before, "the tour changed their folder"
+    assert not [p for p in SAMPLE.iterdir() if p.name not in ("images", "masks", "CREDITS.txt")], "the tour wrote into the sample itself"
+    fails(lambda: serve(App(), port), str(port), "Leave out --port"); fails(lambda: serve(App(), 99999), "Leave out --port")
+    temporary = pathlib.Path(app.sample.temporary.name); server.shutdown(); server.server_close(); app.close(); assert not temporary.exists()
+
+
+def test_package():
+    """What gets installed is complete, has nothing in it that should stay here, and works far from the repository."""
+    about = tomllib.loads((HERE / "pyproject.toml").read_text())["project"]
+    assert about["name"] == NAME and list(about["scripts"]) == [NAME], "the working name is not the same everywhere"
+    for script in ("run.py", "test_app.py"):
+        assert json.loads(re.search(r"# dependencies = (.*)", (HERE / script).read_text())[1]) == about["dependencies"], script
+    if not shutil.which("uv"):
+        return print("    skipped the rest: uv is not here")
+    uv = lambda *a: subprocess.run(["uv", *map(str, a)], check=True, capture_output=True, text=True)
+    uv("build", HERE, "--out-dir", TMP / "dist")  # the archive first, and the wheel from that
+    wheel, = (TMP / "dist").glob("*.whl")
+    with zipfile.ZipFile(wheel) as z:
+        names = [n for n in z.namelist() if ".dist-info/" not in n]
+        assert all(n.startswith("mask_inbox/") for n in names), names
+        assert z.read("mask_inbox/judgement.py") == (HERE.parent / "interface/judgement.py").read_bytes()
+        for f in (HERE / "mask_inbox").rglob("*"):
+            assert f.is_dir() or "__pycache__" in f.parts or f.name == ".DS_Store" or str(f.relative_to(HERE)) in names, f"{f} is not in the package"
+        assert not [n for n in names if "split" in n or "key" in n]
+    assert not (HERE / "mask_inbox/judgement.py").exists(), "a second copy of the checker"
+    (TMP / "far").mkdir(); uv("venv", "--python", sys.executable, TMP / "venv"); uv("pip", "install", "--python", TMP / "venv", wheel)
+    tool = TMP / "venv" / ("Scripts" if os.name == "nt" else "bin") / NAME
+    out = subprocess.run([tool, "run", folder("far away", 2), "--object", "lamella"], cwd=TMP / "far", capture_output=True, text=True); assert out.returncode == 0, out
+    (TMP / "raw").mkdir(); (TMP / "raw/data.csv").touch(); (TMP / "raw/key.csv").touch()
+    out = subprocess.run([tool, "run", TMP / "raw", "--object", "lamella"], cwd=TMP / "far", capture_output=True, text=True); assert out.returncode == 1 and "only be opened inside our repository" in out.stderr, out
+    p = subprocess.Popen([tool, "demo", "--no-browser", "--port", "0"], cwd=TMP / "far", stdout=subprocess.PIPE, text=True)
+    try:
+        address = p.stdout.readline().split()[-1]; assert address.endswith("/sample/"), address
+        assert b"app.js" in urllib.request.urlopen(address).read()
+        state = lambda: json.loads(urllib.request.urlopen(address + "api/state").read())["run"]
+        until = time.time() + 60
+        while state()["status"] == "running" and time.time() < until:
+            time.sleep(.2)
+        assert (state()["status"], state()["done"]) == ("finished", 6), state()
+    finally:
+        p.terminate(); p.wait(20)
+    assert not list((TMP / "far").iterdir()), "it left something in the folder it was started from"
 
 
 if __name__ == "__main__":

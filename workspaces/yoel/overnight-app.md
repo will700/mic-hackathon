@@ -44,3 +44,5 @@ docs page show whatever reasons it is given, in a list: any number, any names. W
   read could never be settled, and changed files dropped a decision in silence. All fixed and covered by the checks, except these, left on purpose: no time limit for a judge that
   hangs (it is reported after a minute), and "New run" is hidden on a phone. New rule: if files change after a person decided, the case goes back to that person.
 - 15 Dec, 23:40: started step 2.
+- 15 Dec, 23:57: step 2 is built: one command installs and starts the app, sample images come with it, and the tour runs on those and never on the person's own folder. Its checks pass.
+  Next: a separate agent tests it. The code moved from `shared/app/engine` to `shared/app/mask_inbox`.

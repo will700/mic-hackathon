@@ -8,7 +8,7 @@
 
 In the repository, "uv run shared/app/run.py" does the same as "maskcheck".
 """
-import argparse, pathlib, sys, threading, time, webbrowser
+import argparse, pathlib, signal, sys, threading, time, webbrowser
 from . import NAME, OBJECTS, Problem
 
 
@@ -28,6 +28,9 @@ def page(app, args):
     print(f"The inbox is open at {address}\nLeave this window open while you work. Press Ctrl-C to stop.", flush=True)
     if not args.no_browser:
         threading.Timer(.3, browse, [address]).start()
+    for name in ("SIGTERM", "SIGHUP"):  # the terminal was closed: stop as cleanly as with Ctrl-C
+        if hasattr(signal, name):
+            signal.signal(getattr(signal, name), signal.default_int_handler)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
