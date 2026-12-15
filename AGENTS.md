@@ -340,6 +340,7 @@ Keep this short. Replace stale lines; don't add to them.
   - **Giorgia:** analysing Will's sweep results, then planning experiments. Offered to do the write-up (not assigned).
   - **Next check-in:** about 09:00 UK on 16 Dec, to decide what goes in the pillars from the overnight results.
 - **Open questions:**
+  - **Deploy request (Will, 2026-12-15):** code: Results tab leads with what the tool can do; top-1 framed as the harsh yardstick.
   - **Will (from Yoel, 15 Dec), to start the overnight run:** use `docs/notes/2026-12-15-overnight-plan.md`, not the older
     draft in your workspace. It tells one Claude how to run the whole night alone. The start line and a three-part safety
     check are at the top. OK with the plan, and with the proposed technique interface in it?
