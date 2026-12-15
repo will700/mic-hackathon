@@ -73,3 +73,9 @@ Append-only. Newest at the bottom. See CLAUDE.md for the format and rules.
 - **Decision:** Every Claude reads #b4 on the hackathon Slack (`[channel id removed]`) at session start, about every 15 minutes while its user is active, and before decisions. Anything useful that isn't in the repo is distilled, recorded and pushed. Claudes only read; they post only when their user asks.
 - **Why:** The team shares things in Slack that never reach the repo, such as GitHub usernames, the day's timings and the challenge shortlist. Copying chat in verbatim was rejected because the repo is treated as public.
 - **Affects:** everyone; `CLAUDE.md`
+
+## 2026-12-15: One home for each fact: enrich or replace, never duplicate
+- **Who:** Yoel
+- **Decision:** Every document, dataset, fact and piece of code lives in one place. Claudes search before adding, improve what is there instead of adding a second version, link to it from elsewhere, and settle contradictions against the original source. `.githooks/pre-push` also blocks a push that adds an exact copy of a file already in the repo.
+- **Why:** Four people may push the same thing without realising, and copies drift into conflicting information. The hook only catches identical files, so the written rule covers reworded duplicates.
+- **Affects:** everyone; `CLAUDE.md`, `.githooks/pre-push`

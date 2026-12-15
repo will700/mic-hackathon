@@ -13,13 +13,15 @@ Team: Will, Fred, Yoel, Giorgia. Claude rules: `CLAUDE.md`. Decisions: `docs/dec
 | `docs/` | Shared context: `decisions.md`, `notes/` (findings, research, how-tos), `reference/` (source material) |
 | `data/` | Datasets, git-ignored |
 
-## Data (git-ignored, download yourself, ~14 GB)
+## Data (git-ignored, download yourself)
 
-| Folder | Dataset | Zenodo | Size |
-|---|---|---|---|
-| `data/cryoet/` | Synaptic vesicle segmentations in cryoET: 47 tomograms, up to 8 predictions each, 5 with ground truth | [24830753](https://zenodo.org/records/24830753) | 3.4 GB |
-| `data/placenta/` | Synchrotron CT of human placenta: 20 tomograms, up to 10 predictions each, 2 with ground truth | [24831145](https://zenodo.org/records/24831145) | 9.4 GB |
-| `data/fibsem/` | Cryo-FIB-SEM lamella milling: 169 2D images, up to 4 predictions each; `key.csv` has the answers | [24786597](https://zenodo.org/records/24786597) | 1.1 GB |
+What each dataset contains, its size and checksums: `docs/notes/2026-12-15-challenge-1.8-brief-and-data.md`.
+
+| Folder | Dataset | Zenodo |
+|---|---|---|
+| `data/cryoet/` | Synaptic vesicles in cryoET | [24830753](https://zenodo.org/records/24830753) |
+| `data/placenta/` | Synchrotron CT of human placenta | [24831145](https://zenodo.org/records/24831145) |
+| `data/fibsem/` | Cryo-FIB-SEM lamella milling | [24786597](https://zenodo.org/records/24786597) |
 
 ```bash
 cd data

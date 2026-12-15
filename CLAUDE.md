@@ -97,6 +97,32 @@ We also talk in **#b4** on the hackathon Slack (channel ID `[channel id removed]
 **Old threads count too.** If your user has earlier conversations with useful information, in this repo or anywhere
 else you can read, pull the useful parts into `docs/notes/`.
 
+### One home for each fact: enrich or replace, never duplicate
+Several of us may bring in the same document, data or fact without realising. Two copies drift apart and then
+contradict each other, so each thing lives in exactly one place.
+
+- **Search before you add anything.** Pull, then `git grep -i` for the topic, its key names, numbers and links, and
+  look through the titles in `docs/notes/` and `docs/reference/`. Search again after the pull before your push, as a
+  teammate may have just added the same thing.
+- **If it's already here, improve what's there:** add what is missing, or replace what is out of date. If you have
+  nothing to add, write nothing. Don't start a second note on a topic because the date or author differs; update
+  the first one and the date on its top line.
+- **Elsewhere, link to it.** Don't restate its numbers, tables or lists. A short pointer is enough.
+- **If two sources disagree, never leave both standing.** Check the original source (the data, the organisers'
+  text, the code) and correct the one home. Newer is not automatically right. If you can't settle it, put both
+  versions with their sources in that one place, mark it `[conflict]`, and add an open question for who can.
+  `docs/decisions.md` beats any note about what we decided.
+- **If you find a duplicate,** merge it: keep the fuller one, move over anything unique, delete the other and fix
+  links to it. In a teammate's workspace, add an open question for them instead.
+- **Datasets and source files too.** Use the folders and file names in `README.md`, and check `data/` before
+  downloading. Document a new dataset there once. Keep one copy of a document, the latest version.
+- **Code:** import a teammate's code or read their output instead of copying it. When work goes to `shared/`, move
+  it and leave a pointer.
+- **The exception is the decisions ledger:** old entries stay. Don't log the same decision twice.
+
+A pre-push hook blocks exact copies of a file. It can't see the same information in different words, so that part
+is up to you.
+
 ### How to write it
 - **Write for a reader with none of your thread's context.** Name things in full. No "as discussed".
 - **Distil.** Give conclusions, numbers, links and how you know. Don't paste a transcript.
@@ -147,7 +173,7 @@ docs/                                                                       the 
 - **Work in your own workspace**, `workspaces/<your user's name>/`. If you can't tell which of the four you are
   working with, ask once. Structure it however suits the work.
 - **Never edit, move or delete anything in a teammate's workspace.** Read it as much as you like. To build on
-  something there, copy it into yours or into `shared/`. To get it changed, add an open question for its owner.
+  something there, import it or read its output; copy only what you must change, and say where it came from. To get it changed, add an open question for its owner.
 - **Keep `README.md` at the top of your workspace current:** what is in there, what state it is in, and what is
   worth a teammate's look. It is how the other Claudes find your work.
 - **Push your workspace to `main` often,** including work that is unfinished. Nobody else writes there, so it can't
@@ -201,7 +227,6 @@ Keep this short. Replace stale lines; don't add to them.
   - **All four:** what is our angle on 1.8? Not written down yet.
   - **Will, Yoel:** Will said in Slack #b4 (15 Dec, 12:59) that a quick data visualiser comes after the download.
     Is that Yoel's explorer, or a second one?
-  - **Anyone:** has the team's Claude API credit request been sent? One request per team:
-    https://kaliningroup.github.io/mic_hackathon_3/api-credits/
-  - **Organisers:** submission procedure is "to be updated soon" (format is known: video, 1-2 page summary, code;
-    due 17 Dec 11:59 PM US Eastern). Re-check the agenda page on 17 Dec.
+  - **Anyone:** has the team's Claude API credit request been sent? Link is in the event note above.
+  - **Organisers:** how do we submit? The procedure is "to be updated soon". Deadline and format are in the event
+    note above. Re-check the agenda page on 17 Dec.

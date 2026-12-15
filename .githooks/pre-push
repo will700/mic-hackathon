@@ -1,5 +1,6 @@
 #!/bin/sh
 # The decisions ledger is immutable: a push may add lines to docs/decisions.md, never change or remove them.
+# It also may not add an exact copy of a file that is already in the repo (empty files and licences excepted).
 # Turn on once per clone: git config core.hooksPath .githooks
 while read -r _ new _ old; do
   git cat-file -e "$new^{commit}" 2>/dev/null && git cat-file -e "$old^{commit}" 2>/dev/null || continue
@@ -7,6 +8,18 @@ while read -r _ new _ old; do
   if [ "${removed:-0}" != 0 ]; then
     echo "Push blocked: it changes or removes $removed existing line(s) of docs/decisions.md." >&2
     echo "The ledger is immutable. Restore the old lines and add a new entry that supersedes them." >&2
+    exit 1
+  fi
+  copies=$(git -c core.quotePath=false diff --no-renames --diff-filter=AM --name-only "$old" "$new" | while IFS= read -r f; do
+    case "${f##*/}" in (LICENSE*|LICENCE*) continue ;; esac
+    blob=$(git rev-parse "$new:$f")
+    [ "$(git cat-file -s "$blob")" = 0 ] && continue
+    git -c core.quotePath=false ls-tree -r "$new" | awk -F'\t' -v b="$blob" -v f="$f" '{split($1,a," ")} a[3]==b && $2!=f {print "  " f " = " $2}'
+  done)
+  if [ -n "$copies" ]; then
+    echo "Push blocked: these files are exact copies of each other:" >&2
+    echo "$copies" >&2
+    echo "Keep one and link to it (CLAUDE.md, 'One home for each fact')." >&2
     exit 1
   fi
 done

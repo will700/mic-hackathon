@@ -154,7 +154,7 @@ _Added 2026-12-15 by Yoel's Claude, from the team's huddle notes in Slack #b4. T
 (`shortlist_challenge_comparison.pdf`) was not read._
 
 - **"Could do":** 1.8 (chosen), 1.11 basement membrane segmentation, 1.18 can we trust the atoms, 1.28 Kikuchi
-  lines, 2.7 AFM digital twin, 2.8 atomic structure from STEM (worry: others may have better insight).
+  lines (not in our 14 Dec copy of the board, which stops at 1.26), 2.7 AFM digital twin, 2.8 atomic structure from STEM (worry: others may have better insight).
 - **"Maybe":** 1.21 phase segmentation in steels (wishy-washy?), 1.25 defects from sparse STEM (too much to take
   on?), 2.5 fast TEM simulation, 3.13 AI skill factory, 3.14 novelty against quality control, 3.22 TEM automation in
   a browser (too hard?).
