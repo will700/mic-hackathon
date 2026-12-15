@@ -17,6 +17,7 @@ and bad candidates look like and what signals might separate them.
 shared/explorer/     (run every command from this folder)
   common.py        paths: DATA (the repo's data/ folder), RAW[dataset] for fibsem, cryoet, placenta, WEB (data/_web, the derived cache), out_dir(), write_index()
   serve.py         python3 serve.py  ->  http://localhost:8018 ; /data/ maps to common.WEB
+  live.py          python3 live.py   ->  http://localhost:8019 ; same, but open pages reload on every edit
   prep/<dataset>.py   one script per dataset: raw files -> small browser files in WEB/<dataset>/
   web/index.html, app.js, styles.css, lib.js     the frame. Do not edit these.
   web/views/<view>.js    one ES module per tab: task (the landing page), fibsem ("Lamella"), cryoet ("Vesicles"), placenta, techniques, learn

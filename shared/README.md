@@ -25,6 +25,7 @@ uv run prep/cryoet.py
 uv run prep/placenta.py
 uv run prep/task.py        # pictures for the Task tab (after prep/fibsem.py)
 python3 serve.py           # then open http://localhost:8018 (it also prints the address for a phone)
+python3 live.py            # or this while editing: http://localhost:8019, the page reloads on every save
 ./deploy.sh                # republish to https://seg-explorer.vercel.app (needs the Vercel CLI, logged in as the owner)
 ```
 
