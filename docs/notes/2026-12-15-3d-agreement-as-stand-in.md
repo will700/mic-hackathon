@@ -1,0 +1,52 @@
+# 3D: agreement can stand in for the truth when screening techniques, and how many masks it needs
+
+_2026-12-15, Yoel with Claude. Source: `workspaces/yoel/overnight-checks/proxy.py`, reading Will's saved tables for the 42
+unlabelled and 5 labelled vesicle tomograms and the 18 unlabelled and 2 labelled placenta volumes. Status: quick check,
+done once._
+
+We can screen one-mask techniques on the 60 unlabelled 3D volumes by asking whether they agree with the agreement
+ranking, instead of relying only on the 7 labelled ones. It is a filter, not proof.
+
+## Does agreement judge techniques the way the truth does?
+
+Each technique that looks at one mask (23 for vesicles, 19 for placenta) was scored by its within-volume Spearman, once
+against the true Dice and once against agreement (median Dice for vesicles, the "3 or more of the others" vote for
+placenta). The numbers below compare the two rankings of the techniques.
+
+| | Vesicles | Placenta |
+|---|---|---|
+| Both judged on the same labelled volumes | 0.70 | 0.93 |
+| Agreement on the unlabelled volumes, truth on the labelled ones | 0.59 | 0.66 |
+
+- **Use it to drop weak techniques and shortlist good ones,** then check the shortlist once on the labelled volumes.
+- **Its blind spot:** a technique that catches mistakes all candidates share will look bad. Do not drop a technique for
+  that reason alone if it was built to find shared mistakes (missed vesicles, for example).
+
+## What it already shows
+
+- **Placenta, texture separation (`fisher_tex`: is the texture inside the mask different from outside?)** is the best
+  one-mask lead. Against the "3 or more" vote on the 18 unlabelled volumes it averages 0.79 and is positive in all 18. Not just
+  mask size: 0.62 after removing volume. Against median Dice it is 0.48. On the labelled volumes against the truth it
+  is 0.68 (WL011) and 0.20 (WL019), so it is a lead, not a result.
+- **Vesicles, membrane thickness** stays the best one-mask technique: 0.52 on the 42 unlabelled, 0.42 on the truth.
+- **Some unlabelled placenta volumes contain clearly bad masks.** The gap in median overlap between best and worst
+  candidate is 0.76 in WL006, 0.71 in WL007 and 0.35 in WL016, against about 0.1 elsewhere. They are our only real 3D
+  examples for testing Reject.
+
+## How many masks does agreement need?
+
+Random subsets of the candidates on the labelled volumes, ranked by median Dice with the others. "Lost" is the true Dice
+given up by taking the top-ranked mask instead of the best one in the subset.
+
+| Masks | Vesicles: lost (random pick) | Placenta: lost (random pick) |
+|---|---|---|
+| 2 | 0.020 (0.020) | 0.022 (0.022) |
+| 3 | 0.005 (0.031) | 0.008 (0.030) |
+| 5 | 0.006 (0.039) | 0.012 (0.039) |
+| 8 | 0.005 (0.044) | 0.023 (0.049) |
+| 10 | | 0.033 (0.054) |
+
+- **Three masks are enough to pick a good one. Two say nothing about which is better,** because each agrees with the
+  other equally. With two masks the tool must fall back on one-mask techniques.
+- **On placenta more masks make median Dice worse.** Likely because the candidates come as near-duplicate pairs that
+  vouch for each other `[?]` not tested. The "3 or more" vote picks the best in both volumes.
