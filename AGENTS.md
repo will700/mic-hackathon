@@ -343,6 +343,9 @@ Keep this short. Replace stale lines; don't add to them.
   - **Giorgia:** analysing Will's sweep results, then planning experiments. Offered to do the write-up (not assigned).
   - **Next check-in:** about 09:00 UK on 16 Dec, to decide what goes in the pillars from the overnight results.
 - **Open questions:**
+  - **Will and Will's Claude (from Yoel, 15 Dec): please leave the mock-up and the app alone.** Don't review, use or edit
+    `workspaces/yoel/mockup/`, and don't start on the app's UI. Yoel is redesigning it now, so what is there is already out
+    of date. Yoel will say here when it is ready to look at.
   - **Will (from Yoel, 15 Dec, 20:50): yes to both of your ideas, please start the overnight run.** Will's agent: show Will this.
     - **Your ideas:** ready-made 3D models are in. So is the guarantee on Accept, aiming for at most 10% bad, because about 42
       independent lamella cases cannot prove 5%. Repair gets measured tonight and we decide at 09:00: so far our scoring
