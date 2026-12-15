@@ -23,8 +23,10 @@ Will's final 3D results reached the repo at 18:13, as the second call was ending
 2. **Our best lamella signal does not work with one mask yet.** We agreed the tool must accept a single segmentation.
    Will's image fit learns each class from pixels where all 4 candidates agree, and scores only the pixels they
    dispute (`_fit_score` in `workspaces/will/sweep-lamella/signals.py`). With one mask there are neither. The 3D
-   agreement signals need several masks too. What works on one mask today is weaker: boundary smoothness on
-   lamella (45.5%) and membrane thickness on vesicles (0.42 to 0.44).
+   agreement signals need several masks too. **Updated 15 Dec, evening:** for *spotting a bad mask*, one lamella mask is
+   enough. Physics checks alone (pieces, border smoothness, layout) reach AUROC 0.89, against 0.93 for agreement
+   (`workspaces/yoel/pillar-combos/README.md`). On 3D nothing strong works on one mask yet: the best on vesicles is
+   membrane thickness (0.42 to 0.44).
 3. **The 3D continuity rule does not rank candidates so far.** On vesicles the slice-to-slice checks come out
    reversed or near zero. On placenta, piece counts and skeleton ends and branches do not separate good from bad, and
    "one connected piece" is unsafe: the true WL011 label has 525 pieces at half size. Continuity may still be useful
@@ -32,8 +34,9 @@ Will's final 3D results reached the repo at 18:13, as the second call was ending
 4. **Damaging masks ourselves has not transferred.** Will's doubt on the call was right for our data: on vesicles the
    CNN scored 0.95 on damaged masks and 0.34 on the real candidates.
 
-**Reading (Claude's, not agreed):** use image fit to rank lamella, agreement to rank 3D, and physics rules to mark
-regions and reject bad cases, not to rank. That keeps three pillars but gives each one a job it can do.
+**Reading (Claude's, not agreed):** give each pillar the job it can do. Agreement ranks masks and spots bad ones when
+there are several. Physics spots bad ones when there is only one (shown on lamella only). Image fit finds the
+human-corrected lamella mask.
 
 ## Smaller corrections
 
