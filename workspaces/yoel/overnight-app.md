@@ -18,6 +18,9 @@ screen and file says so, and nobody tunes it, measures it or quotes it. It exist
 | 3 | **The lab webhook:** send a case by web call, get the decision at the lab's own address | Tested with a receiver that is down, slow, and then back |
 | 4 | **The docs:** markdown in the repository, shown as a docs section in the app. List of pages on the left, examples with a copy button, next and previous. Quick start, your folder, reading the results, sending a case, receiving decisions, writing your own judge, what the tool cannot do | A fresh agent connects to the tool, and plugs in a judge of its own, using only these pages |
 
+**Do not build around three pillars** (Yoel, 15 Dec, 22:15). They may be replaced in the morning. Keep the judge's format as it is tonight, but let every screen, file and
+docs page show whatever reasons it is given, in a list: any number, any names. Why: `docs/notes/2026-12-15-judge-design-decision.md`.
+
 ## Held until the pillars exist
 
 - The real judge, and anything that shows or measures real results.

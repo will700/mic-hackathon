@@ -1,8 +1,14 @@
-# Overnight experiments, 15 to 16 Dec: everything we need to build the pillars
+# Overnight experiments, 15 to 16 Dec: everything we need to design and build the judge
 
 _2026-12-15 evening, Yoel with Claude, building on Will's draft (`workspaces/will/overnight-plan.md`). Status: **proposed,
 waiting for Will's OK. Nothing has been run.** Written so that one Claude can run it alone overnight. (W2) and similar are item numbers in Will's draft, which describes those
 techniques in more detail._
+
+## The pillars are an open question (read first)
+
+_Added 2026-12-15, 22:15 UK, Yoel with Claude._ **The main thing the night must deliver is the data for one design decision: how the judge should work, and whether it has
+pillars at all.** The decisions, the designs to compare, the tables to save and the sheet to fill in are in `2026-12-15-judge-design-decision.md`. Read it
+before building the scorer, because the scorer has to write those tables from the start. Wherever this plan says "pillar", read "kind of evidence".
 
 ## Corrections from the audit (read first)
 
@@ -112,9 +118,10 @@ score, time taken, kept or not), and `STATE.md`, with what is done, running and 
 over. Push at least every 30 minutes.
 
 **By 08:30,** put a one-page report at the top of this file and push it: what failed first, then the recommended
-judgement layer (what is in each pillar, how they combine, when it accepts, reviews or rejects), then an answer to each of
+judge (its design, with or without pillars, which techniques are in it, when it accepts, reviews or rejects), then an answer to each of
 the 13 questions with its numbers: baseline against final on the held-back data, what carries over and what does not.
-Give the **router verdict (R7)** and the **structure verdict (A1)** a heading each: ship, do not ship, or could not tell, with the numbers.
+Give the **router verdict (R7)** a heading: ship, do not ship, or could not tell, with the numbers. Fill in the answers in
+`2026-12-15-judge-design-decision.md` and link it at the top of the report. The design data is complete only when `shared/overnight/check_design_data.py` says so.
 End with the decisions we need to make, each with a suggestion.
 
 ## Why the plan grew
@@ -143,7 +150,7 @@ By 09:00 each row has an answer with numbers, or a clear "we could not settle th
 | 10 | What does a new dataset need? | The layer run on a dataset it knows nothing about, with and without physical ranges for the object | 4, 7 |
 | 11 | Do we believe it ourselves? | Pictures of hits, misses and false alarms, one page per technique | 8 |
 | 12 | Is the judge router worth shipping? | Test R7: the complete judge with and without it, on cases it never saw | 5b |
-| 13 | Are three pillars the right structure? | Test A1: the same techniques, arranged four ways | 5b |
+| 13 | **What is the right design for the judge? Pillars or something else?** | Test A1: the same techniques in ten designs. Sheet: `2026-12-15-judge-design-decision.md` | 5b |
 
 **If the night runs short: 1, 3, 5 and 7,** plus pictures of the failures, and a first version of R7 and A1 (questions 12 and 13). Those two
 reuse the same table, and the team wants both answers at 09:00. A smaller set of techniques tested on real mistakes beats a large one tested
@@ -161,7 +168,7 @@ only on damaged copies.
   blind share: mistakes that all candidates make in the same place.
 - **Search widely only where there is plenty of data:** lamella dev (nested folds), outside data, and new model
   masks on the unlabelled 3D volumes, scored against the vote (track 1). The 5 and 2 labelled volumes are checked once, with a shortlist of at
-  most three techniques per pillar. The lamella holdout stays shut until the team agrees to open it.
+  most nine techniques in all, whatever pillar they belong to. The lamella holdout stays shut until the team agrees to open it.
 - **Simple first:** a technique or formula stays only if it beats the simpler one by more than the noise
   ("Simple first" in `2026-12-15-deliverable-hld-proposal.md`).
 
@@ -301,7 +308,8 @@ A technique that wins on one dataset and fails here is marked as belonging to th
 
 ### Track 5. The judgement layer itself (CPU, from the start, all night)
 
-Build complete layers and compare them on the same cases. Start with the first two, and add the rest as techniques arrive.
+Build complete layers and compare them on the same cases. Start with the first two, and add the rest as techniques arrive. In the decision sheet, A is
+`one_check`, B and C are `pillars`, D is `situation` and F is close to `learned`. E is a way to build a technique, so it fits in any design.
 
 | Layer | How it decides |
 |---|---|
@@ -386,21 +394,9 @@ none of which were used to build them:
   part. **Do not ship:** the interval rules out a gain worth having. **Could not tell:** anything else. Say how many more cases would settle it.
 - **Make a first version straight after R1** with the pieces that exist, and refresh it as better ones arrive.
 
-**A1. Are three pillars the right structure?** Background: `2026-12-15-pillars-and-chains.md`, "Are three pillars the right structure?". Use the **same
-shortlist of techniques** every time and change only how they are arranged:
-
-| Arrangement | How |
-|---|---|
-| Pillars | Average inside each pillar, then combine the three |
-| Flat | Average all the techniques, no groups |
-| By job | One small recipe for picking the best mask, one for spotting a bad mask, one for the error map, from any pillar |
-| Situation first | By job, with the recipe chosen by the trust switch, and image problems able to force Review |
-| Random groups (control) | Three random groups of the same sizes, 200 times |
-
-- **Pillars earn their place in the calculation** only if they beat Flat and most random groupings on unseen cases. If not, they stay as labels on
-  the screen and the calculation uses the winner. Score all three jobs, with one mask and with several.
-- **Also repeat on 3D masks** `workspaces/yoel/pillar-combos/pillar_similarity.py`: do techniques in one pillar order the masks more alike
-  than techniques from different pillars?
+**A1. Which design for the judge, with or without pillars?** The ten designs, the controls, the choosing rule, the tables to save and the answer sheet to fill in:
+`2026-12-15-judge-design-decision.md`. Also repeat `workspaces/yoel/pillar-combos/pillar_similarity.py` on the 3D masks: are techniques in one
+pillar more alike than techniques from different pillars?
 
 - **Order:** R1, first R7 and A1, R5, R6, R3, M1, then R2, R4, M2, and the final R7 and A1. R5 and R6 come early because they fit the product as it is designed now.
 - **Stop rules:** two tries per experiment. An interval that includes zero is a no; write it down and move on.
@@ -444,12 +440,12 @@ hours 3 to 8, never the first hour or the last.
 
 | Hours | Work | Must exist at the end |
 |---|---|---|
-| 0 to 1 | Safety check. Build and freeze the scorer. 3D training on our own volumes starts on the GPU, with the quick lamella models beside it | The simplest complete judgement layer, scored |
+| 0 to 1 | Safety check. Build and freeze the scorer. 3D training on our own volumes starts on the GPU, with the quick lamella models beside it | The simplest complete judgement layer, scored. The scorer writes the design tables |
 | 1 to 3 | All existing techniques on all data. More 3D models. Downloads of outside data (track 1) | First **3D** and lamella masks with real model mistakes, and whether agreement still wins on them |
 | 3 to 6 | New techniques with one 3D mask first, the 3D questions, kinds of mistake, more layers (tracks 2, 3, 5) | All six layers compared at least once |
-| 6 to 8 | Unseen models and datasets, worse images, pillars that disagree, routing, cut-offs, reviewer simulation (tracks 4, 5, 5b, 6) | A first answer to all 13 questions |
+| 6 to 8 | Unseen models and datasets, worse images, pillars that disagree, routing, cut-offs, reviewer simulation (tracks 4, 5, 5b, 6) | A first answer to all 13 questions, and D1 to D9 on the decision sheet |
 | 8 to 10 | Attack the best layer: look for cases that fool it, remove parts, repeat with other random seeds | A final layer that survived the held-back data |
-| Last hour | Labelled 3D volumes once, gallery, report | The report, pushed |
+| Last hour | Labelled 3D volumes once, gallery, report | The report and the filled-in decision sheet, pushed. `check_design_data.py --final` passes |
 
 - **Keep the GPU and the CPU both busy,** within what `launch` allows. While training runs, score and analyse.
 - **Do not finish early.** If the timetable is done or the score stops rising, the time goes to being more certain, not to

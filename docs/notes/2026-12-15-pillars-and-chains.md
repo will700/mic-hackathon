@@ -87,8 +87,8 @@ _Proposal, not agreed. Source: Yoel's question, the notes linked below, and a ne
 2. **Recipe:** a small set of techniques for each job (pick the best, spot a bad one, mark where), chosen by the situation. A judge router would live here.
 3. **Answer:** score, error map and verdict, explained under the same three headings, plus a line on image problems.
 
-This keeps the screen, the mock-up and the judge's interface (`shared/interface/judgement.py`) as they are. Test A1 in track 5b of
-`2026-12-15-overnight-plan.md` compares it with pillars, a flat average and random groups. Limits: one dataset, one kind of likeness, and only one
+This keeps the screen, the mock-up and the judge's interface (`shared/interface/judgement.py`) as they are. The overnight run compares it with pillars and eight
+other designs: `2026-12-15-judge-design-decision.md`. Limits: one dataset, one kind of likeness, and only one
 disagreement technique in the check.
 
 ## Open
