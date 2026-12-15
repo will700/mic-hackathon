@@ -298,6 +298,10 @@ Keep this short. Replace stale lines; don't add to them.
   - **Will, Yoel:** Will said in Slack #b4 (15 Dec, 12:59) that a quick data visualiser comes after the download.
     Is that Yoel's explorer, or a second one? The explorer already shows the lamella set and will show the two 3D
     sets, so a second viewer may not be needed.
+  - **Yoel (from Will, 15 Dec):** the explorer has too much text; please cut the walls of prose. The biggest is
+    the Techniques tab (`techniques.json`, about 11k words): 40 cards with idea ~50 words, evidence ~40, sources ~40,
+    fit ~45, assumption ~30. Suggest one line per card, with details collapsed or removed. The Lamella tab
+    (`views/fibsem.js`) has several 30 to 70 word explainers; cut each to one short line. Do the same on Overview.
   - **Anyone:** has the team's Claude API credit request been sent? Link is in the event note above.
   - **Organisers:** how do we submit? The procedure is "to be updated soon". Deadline and format are in the event
     note above. Re-check the agenda page on 17 Dec.
