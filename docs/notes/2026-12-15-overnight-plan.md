@@ -1,11 +1,60 @@
 # Overnight experiments, 15 to 16 Dec: everything we need to build the pillars
 
 _2026-12-15 evening, Yoel with Claude, building on Will's draft (`workspaces/will/overnight-plan.md`). Status: **proposed,
-waiting for Will's OK. Nothing has been run.** (W2) and similar are item numbers in Will's draft, which describes those
+waiting for Will's OK. Nothing has been run.** Written so that one Claude can run it alone overnight. (W2) and similar are item numbers in Will's draft, which describes those
 techniques in more detail._
 
 By 09:00 we want proof of which techniques work on masks and images they have never seen, not just a table of which ones
 win on our own candidates.
+
+## For the Claude running this
+
+**To start (Will):** open Claude in a fresh worktree on the workstation, in a permission mode that will not stop to ask,
+and say: *"Read `docs/notes/2026-12-15-overnight-plan.md` and run it until 08:30. Work on your own; nobody is awake."*
+Stay until the safety check below has passed. To stop it: `touch data/_work/overnight/STOP`.
+
+You run this night by yourself: plan the order, write the code, run experiments, judge the results and choose the next
+experiment from what you learned. The tracks below are the starting point, not a fixed list. Add, drop or reorder as
+results come in, and do not stop because the list is done or something failed. Never wait for an answer; choose and write
+down why.
+
+**Aim:** the best possible scoring of masks and images the rules have **never seen**, with few, fast rules that a
+microscopist can follow.
+
+**Work in a closed loop:**
+
+1. Build one scorer first. Check that random scores give chance, true quality gives a perfect score, and it reproduces
+   known results (agreement among the three lamella models, AUROC 0.93; vesicle median overlap, Spearman 0.89). Have a
+   subagent look for leaks. Then freeze it. Never change it to make a result look better.
+2. Score what we already have. That is the baseline.
+3. Change one thing, score it, and **keep it only if** it improves on unseen data by more than the noise, or does as well
+   with fewer rules or in less time. Otherwise undo it. Regularly try *removing* rules.
+4. Put the effort where the table of pillar, dataset and one or several masks is weakest. Follow up on what works: other
+   datasets, worse images, what it misses. Look at real failures before fixing a technique, and drop it after two tries.
+5. Hold back part of every dataset that the loop never sees, and check the best version on it a few times in the night. If
+   the gain disappears there, go back to the simpler version.
+
+**Do not break the machine.** It ran out of memory twice on 15 Dec (`2026-12-15-workstation-memory-safety.md`).
+
+- Start anything heavy (GPU, over 4 GB of memory, or over 2 minutes) with `shared/overnight/launch`. It caps memory and
+  time, and refuses a job that would leave the machine short. If it refuses, make the job smaller. Do not work around it.
+- **Safety check, before anything else:** `launch --status` looks right, `launch -n too-big -m 500 -t 1 -- true` is refused,
+  and a job capped at 2 GB that tries to use 4 GB is killed while your session survives. If not, run nothing heavy.
+- Measure one worker's memory before starting many. Cache per case, so a killed job resumes.
+- While you only have jobs to wait for, run `launch --wait` as a background command. It returns when a job ends, or after
+  25 minutes, so your session never sits idle for good.
+- Check free disk before downloads, and delete only files you made tonight.
+
+**Lines not to cross:** no lamella holdout, no Zenodo 21804785, no paid APIs, no Slack or email, no `sudo`, no force push,
+and do not stop processes you did not start. Score the labelled 3D volumes once, at the end, with the final shortlist.
+
+**Keep a trail** in `workspaces/will/overnight/`: `results.tsv`, one row per experiment including failures (what, why,
+score, time taken, kept or not), and `STATE.md`, with what is done, running and next, good enough for a new session to take
+over. Push at least every 30 minutes.
+
+**By 08:30,** put a one-page report at the top of this file and push it: what failed first, then the best rules per dataset
+with one mask and with several, baseline against final on the held-back data, what carries over and what does not, and
+the decisions we need to make, each with a suggestion.
 
 ## Why the plan grew
 
@@ -151,13 +200,10 @@ catches, where it fails, three hits, three misses, three false alarms, and a sug
 
 One neural quality judge trained on the track 1 masks. Not to ship. It shows how much we lose by staying simple.
 
-## Running it
+## Order
 
-- **Order:** tracks 1, 2 and 7 start together. 3 and 6 follow 2. 4 starts when track 1 has its first masks. 5 and 8 are
-  last.
-- Push each result as it finishes. Heavy jobs go under `workspaces/will/tools/safe-run`. Cache per case. One agent per
-  track, each in its own folder.
-- A summary goes at the top of this note by 08:30, starting with what failed.
+Tracks 1, 2 and 7 start together: the GPU makes masks while the CPU scores techniques. 3 and 6 follow 2. 4 starts when
+track 1 has its first masks. 5 and 8 come last. Have a first result for every track by about 05:00, then improve.
 
 ## What tonight cannot settle
 

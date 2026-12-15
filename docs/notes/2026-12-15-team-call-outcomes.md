@@ -65,6 +65,15 @@ human-corrected lamella mask.
   that fail for different reasons) and Will's idea of physics checks plus agreement. They were not derived from
   results.
 
+## Evening call, 15 Dec
+
+_Source: a partial machine transcript; who spoke is uncertain._
+
+- **The product** is a project in the repo that any of us can run: load data, view results, work through a live review
+  queue. It probably moves into the submission at the end.
+- **The overnight run** is done by Will's Claude alone, choosing each experiment from the last results, without running
+  out of memory.
+
 ## Experiments worth queueing
 
 _The current plan, with the answers found since, is `2026-12-15-overnight-plan.md`. This is the list as it stood after the calls._

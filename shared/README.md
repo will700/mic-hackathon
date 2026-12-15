@@ -45,3 +45,6 @@ python3 live.py            # or this while editing: http://localhost:8019, the p
 **Worth a look for your own experiments:** each `data/_web/<dataset>/index.json` is a ready table of per-candidate
 numbers, agreement between every pair of candidates and, where the answer exists, each candidate's true score. Load
 it with `json.load` instead of recomputing. How the parts fit: `explorer/CONTRACT.md`.
+
+`overnight/`: `launch` starts a heavy job on the workstation with a memory cap and a time limit, and refuses it if the
+machine would run short. Used by `docs/notes/2026-12-15-overnight-plan.md`. `test.sh` checks it in Docker.

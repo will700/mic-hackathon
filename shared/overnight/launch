@@ -1,0 +1,55 @@
+#!/bin/bash
+# Start one overnight job, or refuse. The only way the overnight agent may start anything heavy.
+#   launch -n NAME -m GB -t HOURS [-g GPU_GB] -- uv run script.py ...     start it and return at once
+#   launch --status                                                       free memory, disk, GPU, and every job so far
+#   launch --wait                                                         return when a job ends, or after 25 minutes
+# It refuses (exit 3) if the job could leave the machine short of memory, disk or GPU memory, or if a safeguard is off.
+# The job runs detached under workspaces/will/tools/safe-run (hard memory cap), so it outlives the agent session.
+# Files, not in git: data/_work/overnight/NAME.log, and NAME.exit (exit code) once it has ended.
+set -euo pipefail
+ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+SAFE=${SAFE:-$ROOT/workspaces/will/tools/safe-run}; MEMINFO=${MEMINFO:-/proc/meminfo}
+W=$ROOT/data/_work/overnight; mkdir -p "$W"
+KEEP_MEM=${KEEP_MEM:-48}; KEEP_DISK=${KEEP_DISK:-40}; KEEP_GPU=${KEEP_GPU:-8}; MAX_JOBS=${MAX_JOBS:-4}   # GB, GB, GB, jobs
+no() { echo "REFUSED: $*" >&2; exit 3; }
+avail() { awk '/MemAvailable/ {print int($2/1048576)}' "$MEMINFO"; }
+disk() { df -Pk "$W/" | awk 'NR==2 {print int($4/1048576)}'; }
+gpu() { nvidia-smi --query-gpu=memory.free --format=csv,noheader,nounits 2>/dev/null | sort -n | tail -1 | awk '{print int($1/1024)}'; }
+scopes() { systemctl --user list-units --type=scope --state=running --plain --no-legend 'on-*' | awk '{print $1}'; }
+promised() {   # memory that running jobs may still claim: their caps minus what they use now
+  t=0; for u in $(scopes); do
+    c=$(systemctl --user show "$u" -p MemoryMax --value); n=$(systemctl --user show "$u" -p MemoryCurrent --value)
+    case "$c$n" in *[!0-9]*|'') no "cannot read the memory cap of $u" ;; esac
+    [ "$c" -gt "$n" ] && t=$((t + (c - n) / 1073741824 + 1)); done; echo "$t"; }
+if [ "${1:-}" = --status ]; then
+  echo "free: memory $(avail) GB (running jobs may still take $(promised)), disk $(disk) GB, GPU $(gpu || true) GB"
+  for j in "$W"/*.log; do [ -e "$j" ] || continue; n=$(basename "$j" .log)
+    if [ -e "$W/$n.exit" ]; then s="ended, exit $(cat "$W/$n.exit")"; elif scopes | grep -qx "on-$n.scope"; then s=running; else s="STOPPED without an exit code (killed?)"; fi
+    echo "  $n: $s"; done; exit 0; fi
+if [ "${1:-}" = --wait ]; then
+  seen=$(ls -l "$W"/*.exit 2>/dev/null || true); n=$(scopes | wc -l)
+  for _ in $(seq $((${WAIT:-1500} / 5))); do sleep 5; [ -e "$W/STOP" ] && break
+    if [ "$(ls -l "$W"/*.exit 2>/dev/null || true)" != "$seen" ] || [ "$(scopes | wc -l)" -lt "$n" ]; then sleep 2; break; fi; done
+  exec "$0" --status; fi
+NAME= MEM= HOURS= GPU=0
+while [ $# -gt 0 ]; do case "$1" in -n) NAME=$2; shift 2;; -m) MEM=$2; shift 2;; -t) HOURS=$2; shift 2;; -g) GPU=$2; shift 2;; --) shift; break;; *) no "unknown option $1";; esac; done
+[[ $NAME =~ ^[a-z0-9-]+$ && $MEM =~ ^[1-9][0-9]*$ && $HOURS =~ ^[1-9][0-9]*$ && $GPU =~ ^[0-9]+$ && $# -gt 0 ]] || no "usage: launch -n name -m GB -t hours [-g GPU_GB] -- command (names: a-z 0-9 -, whole numbers)"
+exec 9>"$W/.lock"; flock 9                                  # two launches cannot both claim the same free memory
+[ -e "$W/STOP" ] && no "STOP file present ($W/STOP)"
+[ "$HOURS" -le 4 ] || no "limit is 4 hours per job; split it and cache per case"
+case "$(systemctl --user is-system-running || true)" in running|degraded) ;; *) no "no systemd user session, so safe-run could not cap memory";; esac
+[ "$(systemctl --user is-active oom-watchdog || true)" = active ] || no "oom-watchdog is not running (docs/notes/2026-12-15-workstation-memory-safety.md)"
+scopes | grep -qx "on-$NAME.scope" && no "$NAME is already running"
+[ "$(scopes | wc -l)" -lt "$MAX_JOBS" ] || no "$MAX_JOBS jobs already running"
+P=$(promised); A=$(avail)
+[ $((A - P - MEM)) -ge "$KEEP_MEM" ] || no "memory: $A GB free, $P promised to running jobs, $MEM asked; $KEEP_MEM must stay free"
+[ "$(disk)" -ge "$KEEP_DISK" ] || no "disk: $(disk) GB free, $KEEP_DISK must stay free"
+if [ "$GPU" -gt 0 ]; then G=$(gpu || true); [ "${G:-0}" -ge $((GPU + KEEP_GPU)) ] || no "GPU: ${G:-0} GB free, $GPU asked; $KEEP_GPU must stay free"; fi
+systemctl --user reset-failed "on-$NAME.scope" 2>/dev/null || true      # a killed job leaves its name taken
+rm -f "$W/$NAME.exit"; if [ -e "$W/$NAME.log" ]; then mv "$W/$NAME.log" "$W/$NAME.previous"; fi
+cd "$ROOT"
+export OMP_NUM_THREADS=${OMP_NUM_THREADS:-4}
+setsid nohup bash -c 'x=$1; shift; "$@"; echo $? > "$x"' _ "$W/$NAME.exit" \
+  nice -n 10 "$SAFE" -m "${MEM}G" -n "on-$NAME" -- timeout -k 60 "${HOURS}h" "$@" > "$W/$NAME.log" 2>&1 < /dev/null 9>&- &
+for _ in $(seq 20); do { scopes | grep -qx "on-$NAME.scope" || [ -e "$W/$NAME.exit" ]; } && break; sleep .5; done   # so the next launch sees its cap
+echo "started $NAME (cap ${MEM} GB, ${HOURS} h): $W/$NAME.log"
