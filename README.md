@@ -4,6 +4,15 @@ MIC hackathon project
 MIC hackathon, challenge 1.8: **segmentation quality assessment without ground truth**.
 Team: Will, Fred, Yoel, Giorgia. Claude rules: `CLAUDE.md`. Decisions: `docs/decisions.md`.
 
+## Layout
+
+| Folder | What it holds |
+|---|---|
+| `workspaces/<name>/` | Each person's own working space. Only its owner writes there; everyone can read it |
+| `shared/` | The team's combined work, and what we submit |
+| `docs/` | Shared context: `decisions.md`, `notes/` (findings, research, how-tos), `reference/` (source material) |
+| `data/` | Datasets, git-ignored |
+
 ## Data (git-ignored, download yourself, ~14 GB)
 
 | Folder | Dataset | Zenodo | Size |
