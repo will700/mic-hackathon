@@ -104,7 +104,7 @@ rules above:
 
 - **Headline numbers are per sequence or per volume,** with an error bar from resampling sequences, not images.
 - **Every choice is made inside the folds:** which technique, which setting, which chain, which combiner. The score we
-  report is the one on the fold that did the choosing, never the best of many on the same data.
+  report is the one on the fold that was left out of the choosing, never the best of many on the same data.
 - **Count the tries.** Report how many techniques or settings were compared before the winner, so a reader can judge
   how lucky the winner may be.
 - **Fixed rules over trained weights,** unless the trained one wins on every fold.
@@ -147,6 +147,15 @@ It never sees a filename, slot letter, dataset name or the answer.
 
 3. **Our own 3D data, for the final check only:** train on four labelled tomograms and predict the fifth, and the same
    between the two labelled placenta volumes.
+
+4. **Damaged copies, made to look like real mistakes.** Once steps 1 and 2 show what models really get wrong (how often, how
+   big, where, shared or not), damage true masks the same way. Use them for what real mistakes cannot give us: plenty of
+   very bad masks, one kind of mistake at a time, and small steps from good to bad. They answer "does the score fall when
+   the mask gets worse?" and fill gaps in track 3.
+   - **They do not pick winners.** The first damage we made did not look like real mistakes, and on vesicles it rated the
+     CNN 0.95 and image fit 0.86, against 0.34 and 0.30 on the labelled volumes. Trust a damaged set only if it ranks
+     techniques in about the same order as real model masks do, and report that check.
+   - More copies of the same 7 volumes are not more evidence about new volumes.
 
 - **First result to report:** how many mistakes the models share, and whether agreement still wins. If it does not, the
   3D plan for several masks changes.
@@ -212,7 +221,8 @@ For lamella, vesicles and placenta: each fact, its normal range, where the numbe
 data obeys it. A physics rule is four things: a property to measure, its normal range for that kind of object, how far
 outside is serious, and where in the image it broke. Rules belong to the object (lamella, vesicle, villous tree), not to
 2D or 3D. Check every rule against the true masks first. "One connected piece" sounded right and the true WL011
-mask has 525 pieces. Needs someone with domain knowledge to read it over.
+mask has 525 pieces. Nobody has to approve it before the
+run.
 
 ### Track 8. Gallery and one page per technique (CPU, last)
 
@@ -230,8 +240,10 @@ track 1 has its first masks. 5 and 8 come last. Have a first result for every tr
 
 ## What tonight cannot settle
 
-- Whether a rule makes sense to a microscopist. A person has to say so.
-- How good the score is on 3D data like ours with certainty. We have 7 labelled volumes.
+- How good the score is on new 3D volumes like ours, with certainty. Damaged copies and outside data add many test masks,
+  but only 7 volumes of our own have a true answer.
+- Why a rule works. Results decide which rules stay. A quick look by someone who knows the images, in the morning, is there
+  to catch a rule that works by accident, not to approve each one.
 - What the organisers score on the hidden lamella set. We report all three jobs.
 
 ## Open
