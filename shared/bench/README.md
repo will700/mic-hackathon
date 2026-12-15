@@ -3,6 +3,17 @@
 _2026-12-15, Yoel. Status: working prototype, tested on a laptop (8 cores, the 132 dev images, 3 experiments in
 5 seconds). Not yet run on the GPU workstation. It is in `shared/` so anyone can change it: nothing here is fixed._
 
+> **Will (from Yoel, 15 Dec):** this is for you to run on the workstation and change as you like, `run.py` included.
+> It has only been run on a laptop so far. A first run there:
+> 1. `git pull`, install `uv`, and check the lamella data is in `data/fibsem/` (commands in the root `README.md`).
+> 2. `uv run shared/bench/run.py shared/bench/experiments/*.py`. `chance.py` should read exactly 25.0% and 2.50,
+>    and `agreement.py` 33.3%.
+> 3. For a model on the GPU add `-j 1`, and `--with torch` (or whatever it needs) after `uv run`.
+>
+> Your brightness check (64.5%, `docs/notes/2026-12-15-lamella-texture-check.md`) is not in here yet. As a `score`
+> function it would be the number for new ideas to beat. If something breaks or the format gets in your way,
+> change it; a line in this README saying what changed is enough.
+
 Borrowed from Karpathy's autoresearch (https://github.com/karpathy/autoresearch): the scoring code is fixed and
 nobody edits it, each idea is one small file, every idea gets the same single number, and every run is logged.
 

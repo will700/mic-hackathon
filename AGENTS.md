@@ -312,6 +312,8 @@ Keep this short. Replace stale lines; don't add to them.
   - **Will, Fred, Giorgia (from Yoel, 15 Dec):** the live site does not update by itself. Vercel cannot be linked to
     the repo because the repo is on Will's personal GitHub account and the site is on Yoel's Vercel. After you push
     a change to `shared/explorer/`, ask Yoel to run `./deploy.sh`.
+  - **Will (from Yoel, 15 Dec):** `shared/bench/` is ready for you to try on the workstation and change freely.
+    There is a short note for you at the top of `shared/bench/README.md`.
   - **All four:** how to split the work, and which dataset to start on.
   - **All four:** what is our angle on 1.8? Will's proposal (15 Dec, not agreed yet): a few readable, physics-based
     checks per dataset (lamella is one slab, vesicles are spheres of known size, the villous tree is connected) plus
