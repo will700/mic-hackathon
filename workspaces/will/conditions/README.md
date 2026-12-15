@@ -10,4 +10,5 @@ Findings: `docs/notes/2026-12-15-error-conditions.md`. Scored against the truth:
   sequences), `image_level.py` -> `image_level.md` (between-image Spearman, sequence-resampled intervals; needs scipy:
   `uv run --with numpy --with scipy python image_level.py`).
 - `examples.py`: pictures of the top images per effect, in `figs/`.
+- `shared_errors.py`: does a dark or low-contrast flag catch the pixels all three models get wrong?
 - `conditions_3d.py vesicles|placenta` then `score_3d.py` -> `results_3d.md`; `placenta_joint.py`: darkness vs depth.

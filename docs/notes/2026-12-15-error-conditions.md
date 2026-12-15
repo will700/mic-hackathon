@@ -61,6 +61,21 @@ wrong pixels). "Pervasive" means the effect holds in most images and milling seq
 - A band of extra misses mid-stack in WL011 has no matching change in grey and is absent from WL019: damage placed there,
   not a condition.
 
+## Can a condition map catch the errors no vote can fix? (lamella, added 15 Dec, 22:30)
+
+Source: `workspaces/will/conditions/shared_errors.py`, 132 dev images, counted per milling sequence (38 sequences) so
+near-identical frames count once. 0.091% of pixels are wrong in all three models. **94% of those are unanimous** (all
+three give the same wrong label), so a disagreement map cannot see them (see `2026-12-15-findings-audit.md`, item 4).
+
+| Flag (worst 20% of each material in each image) | Catches all-three-wrong pixels | Luck |
+|---|---|---|
+| Darkest 20% | **36%** [30, 42] | 20% |
+| Lowest contrast 20% | 9% [7, 12] | 20% |
+
+- **Darkness is a real but modest second channel** (1.8× luck). It finds some unanimous errors that disagreement misses.
+- **Low contrast is worse than luck on lamella.** The shared errors sit on borders, where contrast is high, so "faint"
+  does not carry over from 3D to the lamella's shared errors. Only darkness does.
+
 ## What it means for the tool
 
 - **A condition map is a label-free warning light.** Darkness, low contrast or softness, glow at edges, cracks and
