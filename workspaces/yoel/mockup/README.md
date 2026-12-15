@@ -13,21 +13,22 @@ masks are left out, as a real user would not have them.
 ## How it works for a person
 
 1. **Open a folder** and watch the inbox fill. Each case is accepted, sent back, or kept for you.
-2. **Answer "what is inside the outline?"** for each place where the masks disagree. The area is left uncoloured, and the tool does
+2. **Read the result of a case:** which mask is best, every mask's score, the error map, and what the tool decided.
+3. **If it needs you, answer "what is inside the outline?"** for each place where the masks disagree. The area is left uncoloured, and the tool does
    not say which mask claims what until you have answered.
-3. **Decide.** Your answers are applied to every mask, so the page can say "mask 1 agrees with 6 of your 6 answers".
-4. **Export** the decisions, and your answers if you want them.
+4. **Decide.** Your answers re-rank the masks: "mask 3 fits what you saw, the tool had ranked mask 1 first".
+5. **Export** the decisions, the scores and ranking, or your answers.
 
 | Try | Address |
 |---|---|
 | The start, then "Watch it run" | `#/start` |
-| A lamella case | `#/case/img_0034` |
+| The result of a lamella case, then its questions | `#/case/img_0146` |
 | A 3D case: scroll through the slices | `#/case/vesicle_044` |
 | One mask only | `#/case/img_0096` |
 | A case the tool accepted. Disagree with it | `#/case/img_0094` |
 | A file that cannot be read | `#/case/img_broken` |
 
-Keys: the number of the material, `E` something else, `U` not sure, then `A` accept, `I` retake the image, `M` redo the masks. Arrows
+Keys: the number of the material, `E` something else, `U` not sure, `C` check the places, then `A` accept, `I` retake the image, `M` redo the masks. Arrows
 move through slices, `+` and `-` zoom.
 
 ## What changed from the first version, and why

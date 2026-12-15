@@ -39,6 +39,20 @@ leave with a decision for every image.**
 
 **Test for every idea:** does it help someone decide whether to trust a mask, faster? If not, it is not in.
 
+## Where each of the brief's four outputs shows
+
+The brief asks for four things. Someone who judges us must find each one without being told where it is.
+
+| Output | In the inbox | In a case | In the files |
+|---|---|---|---|
+| Quality score per mask | Best score | Score of every mask, with the limits of the current mode on one line and three reasons | `scores.csv` |
+| Ranking per image or volume | Ranking of masks | Masks, best first | `scores.csv` |
+| Error map | Outlined on the picture | Its own view: areas the tool trusts go dark | One map per mask |
+| Review queue | The three routes. Most to check first | Accept, retake the image or redo the masks | `decisions.csv` |
+
+**So a case opens on its result, and checking is something you do from there.** Checking then changes the result: the person's answers
+re-rank the masks. "Start checking" in the inbox skips straight to the questions, for someone working through the queue.
+
 ## The inbox is the home screen
 
 Agreed with Yoel on 15 Dec. A run is the inbox filling up, not a screen of its own.
@@ -125,6 +139,10 @@ then scores all the masks, so a person's answers can show that a different mask 
 `answers.jsonl` gets one line per answer or decision, and lines are never changed. `decisions.csv` is made from both:
 
 `case, outcome, decided_by, mask, next_step, tool_said, mode, placeholder_scores`
+
+`scores.csv` has one row per mask, best first in each case, so anyone can score our ranking without opening the app:
+
+`case, rank, mask, source, score, comparable_between_cases, image_fit, physics, disagreement, places_to_check, placeholder_scores`
 
 ### 4. The commands (the name `segcheck` is a placeholder, and it is taken on PyPI, so it will change)
 
