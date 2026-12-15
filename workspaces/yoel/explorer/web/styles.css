@@ -51,6 +51,8 @@ button.btn, a.btn, select { padding: 5px 12px; border: 1px solid var(--line); bo
 a.btn { text-decoration: none; display: inline-flex; align-items: center; }
 button.btn:hover, a.btn:hover { border-color: var(--muted); }
 button.btn[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.icon { flex: none; vertical-align: -3px; }
+button.btn, a.btn { display: inline-flex; align-items: center; gap: 6px; }
 .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: baseline; }
 .tag { display: inline-block; padding: 1px 7px; border-radius: 3px; font-size: 13px; background: var(--bg); }
 .tag.truth { background: var(--truth); color: #fff; }

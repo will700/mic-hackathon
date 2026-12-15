@@ -1,0 +1,11 @@
+#!/bin/sh
+# Publish the explorer as a static site on Vercel: the app (web/) plus the prepared cache (data/_web) as /data.
+# Needs the Vercel CLI, logged in. The free plan caps an upload at 100 MB, so the whole cache must stay under that.
+set -eu
+cd "$(dirname "$0")"
+SITE=../../../data/_site            # under data/, so git ignores it
+rm -rf "$SITE" && mkdir -p "$SITE/data"
+cp -R web/. "$SITE/"
+for d in fibsem cryoet placenta; do [ -d "../../../data/_web/$d" ] && cp -R "../../../data/_web/$d" "$SITE/data/"; done
+du -sh "$SITE"
+vercel deploy "$SITE" --prod --yes "$@"

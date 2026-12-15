@@ -57,7 +57,9 @@ workspaces/yoel/explorer/     (run every command from this folder)
   label). Images and 3D sit in a `.well`. Sentence case, no all-caps labels, no decorative cards, no gradients, no
   emojis, no em dashes. Minimal: every control must earn its place.
 - **Shared helpers in `lib.js`:** `h`, `data`, `raw`, `notBuilt`, `pct`, `fix`, `CANDIDATE`, `TRUTH`,
-  `LAMELLA_CLASSES`, `isPhone()` and `panZoom(canvas, view, { W, H, onChange, onTap })`. Use `panZoom` for every 2D
+  `LAMELLA_CLASSES`, `isPhone()`, `icon(name)` (a small set of outline icons from Rune Icons: prev, next, down, eye,
+  eyeOff, layers, cube, grid, chart, reset, external, check, x, info, play, pause, filter, pointer; use sparingly,
+  always beside a word or with an `aria-label`) and `panZoom(canvas, view, { W, H, onChange, onTap })`. Use `panZoom` for every 2D
   canvas in a line-up instead of writing wheel, drag or pinch handling yourself: pass the same `view` object
   (`{ k: 1, x: 0, y: 0 }`, corner in image pixels) to every canvas so they move together. Draw with
   `ctx.setTransform(k, 0, 0, k, -x * k, -y * k)`.
