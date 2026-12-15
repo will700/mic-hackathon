@@ -60,8 +60,10 @@ perimeter with layout, specks with pieces, and the two brightness fits. Drop ide
 | Vesicles | Membrane profile (W2) | Do the mask's edges sit on the edges of the dark membrane band in the image? | closer is better |
 | Vesicles | Missed vesicles (W12) | Are there dark closed rings of vesicle size that the mask leaves out? | fewer is better |
 | Vesicles | Slice artefacts (W11) | Is the border much rougher between slices than within a slice? | less rough is better |
-| Placenta | Self-fit (W1) | Does a classifier trained on the mask's own interior agree with its border? | more agreement is better |
+| Placenta | Self-fit (W1) | Does the border look like the side it was put on, judging by the mask's own inside and outside? | better fit is better |
 | Placenta | Slice artefacts (W11) | Same as for vesicles | less rough is better |
+
+For self-fit, run plain brightness and contrast first. Will's trained voxel classifier stays only if it clearly beats that.
 
 Check the settings by eye on unlabelled volumes before scoring on the labelled ones.
 
@@ -102,8 +104,8 @@ and a "was this edited by a human?" detector.
 
 ## What we decide at 09:00
 
-- **Rules per pillar.** Keep the fewest that work, and only those we can explain in a sentence. Start from the best per
-  dataset, then see which can be shared.
+- **Rules per pillar.** Keep the fewest that work, using the suggested test under "Simple first" in
+  `2026-12-15-deliverable-hld-proposal.md`. Start from the best per dataset, then see which can be shared.
 - **One-mask mode on 3D.** If B and C fail, the tool shows flags for a single 3D mask and no score, and we say so.
 - **Accept, review and reject lines.** They can be fitted on lamella only. The labelled vesicle masks all score
   between 0.79 and 0.90 Dice, so there are no clearly bad ones to set a line with.
