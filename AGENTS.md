@@ -225,10 +225,29 @@ docs/                                                                       the 
 - **Take care in `shared/`:** pull first, keep commits small, and don't rewrite a teammate's part without telling
   your user.
 
+## Work in a worktree, never directly on `main`
+
+Every session that changes files works in its own git worktree, on its own branch. Never edit or commit in the main
+checkout (the folder you cloned): two sessions there overwrite each other's files and commit each other's
+half-finished work.
+
+- **Check before your first edit:** if `git rev-parse --git-dir` and `git rev-parse --git-common-dir` print the same
+  path, you are in the main checkout. Make a worktree and work there, without asking. Some tools (T3 Code, for
+  example) have already made one for you. From the main checkout:
+  ```
+  git config core.hooksPath .githooks && git fetch origin
+  git worktree add ../mic-hackathon-<topic> -b <your user's name>/<topic> origin/main
+  ```
+- **The main checkout** stays on `main` with no edits. It holds the real `data/`, which every worktree links to
+  (see `README.md`), so download datasets there. Other git-ignored files, such as `.env`, are not carried over.
+- **If the main checkout already has uncommitted changes,** they may be another session's. Leave them and tell your user.
+- **When the work is finished and pushed,** remove your worktree: `git worktree remove <path>`. Never force it, and
+  never remove one that another session may be using.
+
 ## Committing and pushing
 
-- **Everything lands on `main`.** Workspaces keep us apart, not branches. If your session is on another branch or
-  in a worktree, your work still goes to `main` now, not when the branch merges. This works from anywhere:
+- **Everything still lands on `main`, straight away.** The worktree is where you edit; its branch is not a place to
+  keep work. Don't wait for a merge or open a pull request. Push from the worktree with:
   ```
   git pull --rebase --autostash origin main && git push origin HEAD:main
   ```
