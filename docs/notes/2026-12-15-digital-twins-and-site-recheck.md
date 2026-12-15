@@ -7,8 +7,8 @@ Sites, Resources, Beyond Hackathon and About pages, the Tally credit form, EDMOR
 Virtual SEM page (its 600k characters were truncated)._
 
 **Summary:** none of the four digital twins makes cryoET, FIB-SEM, CT or segmentation data, so they do nothing
-directly for 1.8. The useful news is elsewhere: this year's submission format is now published, and Anthropic has
-three awards, one of them for agent-driven instrument projects.
+directly for 1.8. The event facts from the same
+re-read (submission, prizes, compute, timeline) are in `2026-11-30-event-rules-judging-past-winners.md`.
 
 ## What matters for winning 1.8
 
@@ -16,27 +16,13 @@ three awards, one of them for agent-driven instrument projects.
   They all simulate TEM, STEM, SEM or SPM, so don't spend time on them for 1.8.
 - **There is no digital-twin prize or rule.** The only twin-related text is in the organiser Q&A, where computational
   models like digital twins are "welcome" as datasets.
-- **Submission (agenda page):** final submissions are due **17 Dec, 11:59 PM US Eastern (05:00 UK on 18 Dec)**.
-  Each entry needs a "~2-minute video about the project", a "1-2-page summary (Google docs preferred)" and "Code –
-  GitHub link or shared drive folder". The page also says "Submission procedure will be updated soon", so check it
-  again on 17 Dec.
-- **Judging (organiser Q&A, verbatim):** "Submissions are judged by a multi-person panel using a non-disclosed rubric
-  focused on domain understanding, physical significance, and solution robustness." For us that means explaining *why*
+- **What the judging rubric means for us** (the rubric is in the event note): explaining *why*
   a quality score tracks real segmentation errors in these samples (membranes, vesicles, villi), not just reporting a
   correlation.
-- **Anthropic awards:** "Overall Winner, Overall Runner-up, and The best agent-driven instrument project", paid in
-  Claude API credits. A 1.8 entry could aim at the first two. The agent prize would need an agent that acts, for
+- **Anthropic awards:** a 1.8 entry could aim at overall winner or runner-up. The agent prize would need an agent that acts, for
   example one that flags bad segmentations and picks which to redo.
-- **Sponsor prizes that 1.8 could plausibly get** (awards page): Quantum Design Overall Winner $7,000, Covalent $5,000,
-  NTT DATA $5,000 (category TBA), Theia "Outstanding application of AI to microscopy" $1,000, DECTRIS $1,000, JEOL
-  $1,000, MSA best student team $500 plus conference registration, popular-vote poster (TBA), and Blue Scientific
-  £500 for the best solution at the University of Sheffield, which only counts if we are registered at that site
-  [?] Will. The rest are AFM/SPM-specific (Oxford Instruments $4,000, Nanosurf, Park), for the Valency MCP, or for
-  other regions.
-- **Compute:** none is provided. The organisers expect Google Colab and are "exploring" cloud sponsorship (not
-  confirmed). Claude credits: one request per team via https://tally.so/r/J12BPr; the page gives no amount or
-  deadline.
-- **Timeline:** judging runs 18 Dec to January 2027. Prizes are announced about 2 to 3 weeks after the deadline.
+- **Sponsor prizes 1.8 could plausibly get:** Quantum Design, Covalent, NTT DATA, Theia, DECTRIS, JEOL, MSA best
+  student team and the popular-vote poster.
 
 ## The four twins, for reference
 

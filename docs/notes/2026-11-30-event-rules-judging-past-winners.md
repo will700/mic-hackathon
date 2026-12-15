@@ -1,8 +1,9 @@
 # The event: dates, rules, how it is judged, prizes and past winners
 
 _2026-11-30, Yoel. Sources: the hackathon Slack ([our Slack]), the 2026 site
-(kaliningroup.github.io/mic_hackathon_3) and the 2025 and 2024 sites. Status: read on 30 Nov and not re-checked
-since. Prize amounts and the submission format may have been updated._
+(kaliningroup.github.io/mic_hackathon_3) and the 2025 and 2024 sites. Status: read on 30 Nov. Submission,
+prizes, compute and timeline updated 15 Dec from Will's re-read of the site (merged here from Will's digital twins
+note so event facts have one home)._
 
 What the organisers have said about the rules and the judging, and what won in the last two years.
 
@@ -12,8 +13,9 @@ What the organisers have said about the rules and the judging, and what won in t
 - **Dates:** 15 to 17 December 2026. It started on 15 Dec at 9am US Eastern (2pm UK).
 - **Day 1 timings (UK):** talks 14:00 to 15:00, hacking starts 15:00. Organisers are on Slack and Zoom 14:00 to
   22:00. (Added 15 Dec from the schedule Fred posted in Slack #b4, converted from US Eastern.)
-- **End:** final presentations and submissions are on 17 Dec. Judging runs into January 2027 and awards are
-  announced in January.
+- **Deadline:** final submissions are due 17 Dec, 11:59 PM US Eastern (05:00 UK on 18 Dec). Final presentations are
+  also on 17 Dec.
+- **After:** judging runs 18 Dec to January 2027. Prizes are announced about 2 to 3 weeks after the deadline.
 - **Size:** about 79 local sites plus online. 2025 had more than 250 people and 68 submissions.
 - **Where we are:** the Manchester site.
 - **Challenges:** 62 of them, released on 14 Dec on a Miro board. Our copy of the full text is
@@ -27,13 +29,14 @@ What the organisers have said about the rules and the judging, and what won in t
   - 11 Nov: "it's preferred to work on the proposed problems", to avoid projects "in work prior to the hackathon"
     being submitted. Bringing your own datasets is "absolutely welcome".
 - **No team size limit.**
-- **No GPU or cloud credits are provided.** The organisers say they prefer "original, scientific solutions over
+- **No GPU or cloud credits are provided.** The organisers expect Google Colab and are "exploring" cloud
+  sponsorship (not confirmed). The organisers say they prefer "original, scientific solutions over
   brute force computing".
-- **Claude API credits are available,** one request per team:
-  https://kaliningroup.github.io/mic_hackathon_3/api-credits/
-- **Submission format:** not stated for 2026 as of 30 Nov. In 2025 each entry had code, a video and a document.
-  _Updated 15 Dec (Will): now published. Due 17 Dec, 11:59 PM US Eastern; a ~2-minute video, a 1 to 2 page summary
-  (Google Docs preferred) and code. Details in `docs/notes/2026-12-15-digital-twins-and-site-recheck.md`._
+- **Claude API credits are available,** one request per team, through https://tally.so/r/J12BPr. No amount or
+  deadline is given. Page: https://kaliningroup.github.io/mic_hackathon_3/api-credits/
+- **Submission format (agenda page):** a "~2-minute video about the project", a "1-2-page summary (Google docs
+  preferred)" and "Code – GitHub link or shared drive folder". The page also says "Submission procedure will be
+  updated soon", so check it again on 17 Dec.
 
 ## How it is judged
 
@@ -46,19 +49,22 @@ What the organisers have said about the rules and the judging, and what won in t
   overall, not for first place on one leaderboard.
 - Some sponsors pick their own winners.
 
-## Prizes this year, as listed on 30 Nov
+## Prizes this year, as listed on 15 Dec
 
 | Prize | Amount | Notes |
 |---|---|---|
+| Quantum Design | $7,000 | Overall winner |
 | Covalent Metrology | $5,000 | General |
 | NTT DATA | $5,000 | Category not announced |
-| Anthropic | Claude API credits | Updated 15 Dec: three awards, "Overall Winner, Overall Runner-up, and The best agent-driven instrument project" |
+| Anthropic | Claude API credits | Three awards: "Overall Winner, Overall Runner-up, and The best agent-driven instrument project" |
 | DECTRIS | $1,000 | Detector maker |
 | JEOL | $1,000 | Electron microscope maker |
 | Theia Scientific | $1,000 | "Outstanding application of AI to microscopy" |
 | MSA Student Council | $500 plus conference registration | Best student team |
 
-Other prizes are for AFM or are regional. Thermo Fisher sponsors but has no named prize.
+Also a popular-vote poster prize (to be announced), and Blue Scientific £500 for the best solution at the University
+of Sheffield, which only counts if we are registered at that site `[?]` (Will). The rest are for AFM (Oxford
+Instruments $4,000, Nanosurf, Park), for the Valency MCP, or for other regions. Thermo Fisher sponsors but has no named prize.
 
 ## Past winners
 
