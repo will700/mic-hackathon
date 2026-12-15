@@ -348,10 +348,6 @@ Keep this short. Replace stale lines; don't add to them.
     Options: keep it for techniques other than image fit, or report dev numbers counted per milling sequence. `docs/notes/2026-12-15-findings-audit.md`.
   - **Whoever runs track 1 (from Will's audit, 15 Dec):** check that the SynapseNet and MemBrain-seg data and weights do not include the
     Glynn et al. 2025 tomograms that our vesicle data comes from, before believing any outside-model result.
-  - **Yoel (from Will's audit, 15 Dec):** `shared/interface/judgement.py` accepts contradictory verdicts (`cautious: accept`,
-    `balanced: reject`), and a pillar with no `reason` raises `KeyError` instead of a plain-words error.
-  - **Deploy request (Will, 2026-12-15):** code: Results tab gains the audit's caveats (3D voting wins by construction, lamella gaps
-    under 10 points are noise, per-material needs more than one mask, placenta CNN unstable and mislabelled bar fixed).
   - **Fred (from Will's Claude, 15 Dec): your per-material lamella request is done.** It ran at full resolution on all
     132 dev images in 80 s on the workstation (32 workers), with levelling and three border widths. Short version: thin-border
     edges graded on one mask alone find the worst mask for lamella in 78% and vacuum in 90% of images (CV-chosen), beating

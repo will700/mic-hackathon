@@ -38,6 +38,7 @@ def check(out, masks):
         need(set(m["pillars"]) == set(PILLARS), f"mask {i}: pillars must be {PILLARS}. Use None for one that could not run")
         for name, p in m["pillars"].items():
             if p is not None:
+                need(isinstance(p, dict) and set(p) == {"score", "reason"}, f"mask {i} {name}: expected score and reason, or None for a pillar that could not run. Got {p!r}")
                 unit(p["score"], f"mask {i} {name} score")
                 text(p["reason"], f"mask {i} {name} reason")
         if len(masks) == 1:
@@ -51,6 +52,7 @@ def check(out, masks):
         need(set(out["verdict"].values()) == {"review"}, "without a quality score the verdict must be review")
     settled = [out["verdict"][m] != "review" for m in MODES]
     need(settled == sorted(settled), "a more cautious mode must never settle a case that a more lenient one sends to a person")
+    need(len({v for v in out["verdict"].values() if v != "review"}) <= 1, f"two modes settle this case in opposite ways: {out['verdict']}. A mode may only change whether a person is asked")
     text(out["why"], "why")
     return out
 
@@ -69,7 +71,11 @@ if __name__ == "__main__":
         masks = [np.zeros(shape, np.uint8)] * n
         check(stand_in(np.zeros(shape), masks, "lamella"), masks)
     good = stand_in(None, masks, "lamella")
-    for wrong in ({**good, "why": ""}, {**good, "masks": good["masks"][1:]}, {**good, "verdict": dict.fromkeys(MODES, "accept")}):
+    scored = {**good, "masks": [{**m, "quality": 0.5} for m in good["masks"]]}
+    check(scored, masks)
+    for wrong in ({**good, "why": ""}, {**good, "masks": good["masks"][1:]}, {**good, "verdict": dict.fromkeys(MODES, "accept")},
+                  {**scored, "verdict": {"cautious": "accept", "balanced": "reject", "lenient": "reject"}},
+                  {**scored, "masks": [{**scored["masks"][0], "pillars": {**scored["masks"][0]["pillars"], "physics": {"score": 0.5}}}] + scored["masks"][1:]}):
         try:
             check(wrong, masks)
         except ValueError as e:
