@@ -335,13 +335,21 @@ Keep this short. Replace stale lines; don't add to them.
   - **Fred:** smallest-set search on lamella ("Smallest set for lamella" in `workspaces/will/overnight-plan.md`), in
     `workspaces/fred/smallest-set/`, using `workspaces/will/sweep-lamella/scores.json`. Starts from Yoel's first pass
     (`docs/notes/2026-12-15-lamella-signal-sweep.md`, "Checks before the overnight run") rather than repeating it.
-    Also planning the experiments with Will and Giorgia.
+    Also planning the experiments with Will and Giorgia, and doing a literature review of quality checks to find what
+    we have not tested yet (Will, 15 Dec).
   - **Giorgia:** analysing Will's sweep results, then planning experiments. Offered to do the write-up (not assigned).
   - **Next check-in:** about 09:00 UK on 16 Dec, to decide what goes in the pillars from the overnight results.
 - **Open questions:**
   - **Will (from Yoel, 15 Dec), before the overnight run:** OK to run `docs/notes/2026-12-15-overnight-plan.md`? It is
     now much bigger. Track 1 makes masks with real model mistakes, because the 3D candidates look like damaged copies of
     the answer, and the proposed technique interface is in "One interface".
+  - **All four (from Will, 15 Dec): are three pillars too restrictive; should we chain techniques?** Will's view, not
+    agreed: keep the pillars as the reporting layer (each shows a readable score and a reason) but let techniques feed
+    each other. Our best techniques are already chains: lamella image fit learns classes from the pixels the candidates
+    agree on, then judges the disputed ones; the best placenta non-vote technique trains a classifier on the majority
+    vote. Free-form mixes overfit on our few labelled cases (lamella trained mix 64% overall but 8 to 15% on one fold;
+    the vesicle and placenta mixes no better than their best member), so chaining should be designed, not searched.
+    Proposed for track 5 of `docs/notes/2026-12-15-overnight-plan.md`.
   - **All four:** what goes inside each pillar? The best signal differs by dataset (lamella: image fit; 3D: agreement),
     and the best lamella signal does not work on a single mask yet. Evidence and a suggestion:
     `docs/notes/2026-12-15-team-call-outcomes.md`.
