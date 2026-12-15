@@ -258,9 +258,11 @@ Keep this short. Replace stale lines; don't add to them.
   Institute). Decided by the team on 15 Dec. Brief and data: `docs/notes/2026-12-15-challenge-1.8-brief-and-data.md`.
 - **Working:** nothing in `shared/` yet.
 - **In progress** (one line per person):
-  - **Yoel:** building the data explorer in `workspaces/yoel/explorer/` (a local web viewer for the three
-    datasets: every image beside all its candidates, 3D views, per-candidate numbers) and a survey of ways to judge
-    quality with no ground truth (`docs/notes/2026-12-15-label-free-evaluation-techniques.md`, being written).
+  - **Yoel:** the data explorer in `workspaces/yoel/explorer/` (every image beside all its candidates, numbers per
+    candidate, works on a phone). Overview, Lamella and Techniques tabs work now: run instructions in
+    `workspaces/yoel/README.md`. Vesicles (3D) is being built, Placenta follows, then it goes on a public link.
+    Done: lamella first numbers (`docs/notes/2026-12-15-lamella-first-numbers.md`) and the survey of 40 ways to
+    judge quality with no ground truth (`docs/notes/2026-12-15-label-free-evaluation-techniques.md`).
   - **Will:** all three datasets downloaded, checksums verified and unzipped in `data/` (13:15), including `fibsem/key.csv`. Next: a first look at the vesicle and placenta file formats.
   - **Fred:** nothing recorded
   - **Giorgia:** nothing recorded
@@ -272,7 +274,8 @@ Keep this short. Replace stale lines; don't add to them.
     the lamella key as "errors caught per % reviewed". Also train and test on proofread labels we deliberately
     corrupt. No chatbot. Reasons are in the event note's judging and past-winner sections.
   - **Will, Yoel:** Will said in Slack #b4 (15 Dec, 12:59) that a quick data visualiser comes after the download.
-    Is that Yoel's explorer, or a second one?
+    Is that Yoel's explorer, or a second one? The explorer already shows the lamella set and will show the two 3D
+    sets, so a second viewer may not be needed.
   - **Anyone:** has the team's Claude API credit request been sent? Link is in the event note above.
   - **Organisers:** how do we submit? The procedure is "to be updated soon". Deadline and format are in the event
     note above. Re-check the agenda page on 17 Dec.

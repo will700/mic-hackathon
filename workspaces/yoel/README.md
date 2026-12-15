@@ -9,7 +9,8 @@ Only Yoel and Yoel's agents write here. Everyone can read it. Rules: `AGENTS.md`
 A local web app to look at every image beside all of its candidate segmentations, with the numbers that might tell
 good candidates from bad ones without the answer. Works on a phone.
 
-**State (15 Dec):** the frame is done. The tabs are being built: Lamella, Vesicles, Placenta, Techniques, Overview.
+**State (15 Dec):** Overview, Lamella and Techniques work and are checked on desktop and at phone size. Vesicles is
+being built, Placenta follows.
 
 **Run it** (needs the datasets in `data/`, see the top-level `README.md`, and [uv](https://docs.astral.sh/uv/)):
 ```
