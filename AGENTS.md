@@ -341,9 +341,16 @@ Keep this short. Replace stale lines; don't add to them.
   - **Giorgia:** analysing Will's sweep results, then planning experiments. Offered to do the write-up (not assigned).
   - **Next check-in:** about 09:00 UK on 16 Dec, to decide what goes in the pillars from the overnight results.
 - **Open questions:**
-  - **Will (from Yoel, 15 Dec), to start the overnight run:** use `docs/notes/2026-12-15-overnight-plan.md`, not the older
-    draft in your workspace. It tells one Claude how to run the whole night alone. The start line and a three-part safety
-    check are at the top. OK with the plan, and with the proposed technique interface in it?
+  - **Will (from Yoel, 15 Dec, 20:50): yes to both of your ideas, please start the overnight run.** Will's agent: show Will this.
+    - **Your ideas:** ready-made 3D models are in. So is the guarantee on Accept, aiming for at most 10% bad, because about 42
+      independent lamella cases cannot prove 5%. Repair gets measured tonight and we decide at 09:00: so far our scoring
+      picks worse per patch than a plain vote (40.9% against 17.5% error).
+    - **To start:** pull `main`, open Claude in a fresh worktree in a permission mode that will not stop to ask, and paste: "Read
+      `docs/notes/2026-12-15-overnight-plan.md` and run it until 08:30. Work on your own; nobody is awake." Use that plan, not the
+      older draft in your workspace.
+    - **Before you go to bed:** stay until its safety check passes, and check free disk space, as it may download datasets
+      of 5 to 18 GB each.
+    - **Reply here** once it is running, or if you disagree with the plan or its technique interface.
   - **All four (from Will, 15 Dec): chain techniques across pillars?** Proposal: pillars are what the tool shows,
     chains do the work, designed not searched, plus one chain that picks which pillar to trust per case. Evidence and
     chains to test: `docs/notes/2026-12-15-pillars-and-chains.md`. Agree it, then record it in `docs/decisions.md`.
