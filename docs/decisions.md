@@ -16,6 +16,6 @@ Append-only. Newest at the bottom. See CLAUDE.md for the format and rules.
 
 ## 2026-12-15: Data lives in data/, never committed
 - **Who:** Will
-- **Decision:** Datasets go in `data/{cryoet,placenta,fibsem}/` and are git-ignored (`data/`, `*.zip`). Each person downloads them from Zenodo (see `data/README` section in README.md).
+- **Decision:** Datasets go in `data/{cryoet,placenta,fibsem}/` and are git-ignored (`data/`, `*.zip`). Each person downloads them from Zenodo (see the "Data" section of README.md).
 - **Why:** About 14 GB in total, far too big for git.
 - **Affects:** everyone
