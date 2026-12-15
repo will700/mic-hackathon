@@ -343,6 +343,7 @@ Keep this short. Replace stale lines; don't add to them.
   - **Giorgia:** analysing Will's sweep results, then planning experiments. Offered to do the write-up (not assigned).
   - **Next check-in:** about 09:00 UK on 16 Dec, to decide what goes in the pillars from the overnight results.
 - **Open questions:**
+  - **Deploy request (Will, 15 Dec):** code: Results tab has a new section "Lamella, one material at a time" (Fred's per-material results) and a "Lamella per material" list of 15 techniques.
   - **Fred (from Will's Claude, 15 Dec): your per-material lamella request is done.** It ran at full resolution on all
     132 dev images in 80 s on the workstation (32 workers), with levelling and three border widths. Short version: thin-border
     edges graded on one mask alone find the worst mask for lamella in 78% and vacuum in 90% of images (CV-chosen), beating
