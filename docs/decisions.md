@@ -117,3 +117,9 @@ Append-only. Newest at the bottom. See CLAUDE.md for the format and rules.
 - **Why:** One cluster made up 15 of the 52 holdout images, so the holdout was less varied than its size suggested, and 31% of the data was a lot to set aside. With 5 and 2 labelled volumes there is no dev set for vesicles or placenta, so the earlier rule stopped any scoring on them. The earlier entry also read as if the holdout were untouched; three analyses had already run on all 169 images (listed in `shared/splits/README.md`). Rejected: a fresh random split, which would move images Will had already used as dev into the holdout.
 - **Affects:** everyone; `AGENTS.md`, `shared/splits/`, any script that reads `dev` from the split file
 - **Supersedes:** 2026-12-15: Locked holdout sets — no tuning, iteration or model selection on holdout cases
+
+## 2026-12-15: The explorer's data is its own Vercel project; publishing stays manual
+- **Who:** Yoel
+- **Decision:** https://seg-explorer.vercel.app is published in two halves. `./deploy.sh` publishes the code (`shared/explorer/web/`, a few seconds). `./deploy.sh data` publishes the prepared files from `data/_web/` to a second Vercel project, `seg-explorer-data`, which the site reads through the `/data` rewrite in `shared/explorer/web/vercel.json`. Both are run by hand from Yoel's machine; nothing redeploys on push.
+- **Why:** Yoel asked for a redeploy on every push. Vercel only links a project to a personal GitHub repo for the repo's owner, and the repo is on Will's account while the site is on Yoel's, so `vercel git connect` is refused. A GitHub Action could do it with a Vercel token stored on the repo; Yoel chose not to add one. Splitting the data out means a code change no longer re-uploads 66 MB, and would let an automatic deploy work from git alone if we add one later.
+- **Affects:** `shared/explorer/deploy.sh`, `shared/explorer/web/vercel.json`, anyone changing the site

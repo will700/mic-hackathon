@@ -309,8 +309,9 @@ Keep this short. Replace stale lines; don't add to them.
   - **Fred:** nothing recorded
   - **Giorgia:** nothing recorded
 - **Open questions:**
-  - **Will (from Yoel, 15 Dec):** your Task tab is now the explorer's landing page, replacing the wordier Overview.
-    Publishing the site needs `./deploy.sh` on Yoel's machine for now, so ask Yoel after you push a change.
+  - **Will, Fred, Giorgia (from Yoel, 15 Dec):** the live site does not update by itself. Vercel cannot be linked to
+    the repo because the repo is on Will's personal GitHub account and the site is on Yoel's Vercel. After you push
+    a change to `shared/explorer/`, ask Yoel to run `./deploy.sh`.
   - **All four:** how to split the work, and which dataset to start on.
   - **All four:** what is our angle on 1.8? Will's proposal (15 Dec, not agreed yet): a few readable, physics-based
     checks per dataset (lamella is one slab, vesicles are spheres of known size, the villous tree is connected) plus

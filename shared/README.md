@@ -31,9 +31,10 @@ uv run prep/placenta.py
 uv run prep/task.py        # pictures for the Task tab (after prep/fibsem.py)
 uv run prep/learn.py       # pictures for the Learn tab
 uv run prep/samples.py     # pictures for the Samples tab (about 10 s)
+./deploy.sh                # republish the site's code to https://seg-explorer.vercel.app (a few seconds; Vercel CLI, logged in as Yoel)
+./deploy.sh data           # republish the prepared data, after a prep script has changed data/_web
 python3 serve.py           # then open http://localhost:8018 (it also prints the address for a phone)
 python3 live.py            # or this while editing: http://localhost:8019, the page reloads on every save
-./deploy.sh                # republish to https://seg-explorer.vercel.app (needs the Vercel CLI, logged in as the owner)
 ```
 
 **Worth a look for your own experiments:** each `data/_web/<dataset>/index.json` is a ready table of per-candidate
