@@ -306,11 +306,12 @@ Keep this short. Replace stale lines; don't add to them.
   VRAM)** (Yoel, 15 Dec), so GPU-based methods (SAM, DINO/foundation embeddings, neural quality judges, fast 3D runs)
   are feasible.
 - **In progress** (one line per person):
-  - **Yoel:** the team's ramp-up site and data explorer, live at https://seg-explorer.vercel.app (source in
-    `shared/explorer/`, see `shared/README.md`). Live: Task (Will's), Lamella, Vesicles, Placenta, Techniques. Being
-    built: a guided "Learn" path that assumes no background. Text is being cut to one-liners after Will's feedback.
-    Notes so far: `docs/notes/2026-12-15-lamella-first-numbers.md`, `2026-12-15-vesicle-first-numbers.md`,
-    `2026-12-15-label-free-evaluation-techniques.md`.
+  - **Yoel:** the team's ramp-up site and data explorer is finished for now: https://seg-explorer.vercel.app (source
+    in `shared/explorer/`, see `shared/README.md`). Tabs: Learn (a 26-minute question-first path that assumes no
+    background, ending in a decision drill on our open choices), Task and Samples (Will's), Lamella, Vesicles,
+    Placenta, Techniques. Text cut to one-liners after Will's feedback. Notes: `docs/notes/2026-12-15-lamella-first-numbers.md`
+    (corrected 15 Dec), `2026-12-15-vesicle-first-numbers.md`, `2026-12-15-label-free-evaluation-techniques.md`,
+    `2026-12-15-ramp-up-cheat-sheet.md` (decisions to make, open questions).
   - **Will:** added the Task tab and a Samples tab (the three samples in pictures, animated slices and 3D, first findings) to `shared/explorer/` (15 Dec). Samples is not on https://seg-explorer.vercel.app until the next `./deploy.sh` (Yoel). Waiting on Yoel's text cuts. Lamella texture check done: a candidate's fit to local brightness and contrast, learned inside each image, finds the proofread label in 64.5% of images (chance 25%); FFT filter features did not help (`docs/notes/2026-12-15-lamella-texture-check.md`).
   - **Fred:** nothing recorded
   - **Giorgia:** nothing recorded
@@ -329,10 +330,10 @@ Keep this short. Replace stale lines; don't add to them.
     the proofread label is last in agreement in only 23 of 169 images; placenta: most-agreeing is best in 0 of 2)
     but it cannot see errors all candidates share. Close to items 5 and 6 of the techniques note. A vision model
     would spend API credit, so not started.
-  - **Yoel (from Will, 15 Dec):** the explorer has too much text; please cut the walls of prose. The biggest is
-    the Techniques tab (`techniques.json`, about 11k words): 40 cards with idea ~50 words, evidence ~40, sources ~40,
-    fit ~45, assumption ~30. Suggest one line per card, with details collapsed or removed. The Lamella tab
-    (`views/fibsem.js`) has several 30 to 70 word explainers; cut each to one short line. Do the same on Overview.
+  - **All four (from Yoel, 15 Dec):** do the Learn path's decision drill (https://seg-explorer.vercel.app/#/learn/decisions),
+    press "Copy my picks" and paste them in Slack #b4, so we can compare and settle the split and the angle.
+  - **Organisers (from Yoel, 15 Dec):** was the lamella proofread label made by correcting one model's output (model 1
+    matches it in 99.67% of pixels)? How is the hidden lamella test scored?
   - **Organisers (from Will, 15 Dec):** are the 3D candidates real model outputs or damaged copies of the truth? Why are 4 placenta candidate pairs identical files? Is the placenta label the villous tissue (85% of WL011)? Details in the placenta note.
   - **Anyone:** has the team's Claude API credit request been sent? Link is in the event note above.
   - **Organisers:** how do we submit? The procedure is "to be updated soon". Deadline and format are in the event

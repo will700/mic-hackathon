@@ -5,7 +5,8 @@ _2026-12-15, Yoel with Claude. Source: `shared/explorer/prep/fibsem.py` run on `
 simple first tries, not tuned._
 
 Voting between the four candidates barely beats chance at finding the person-corrected ("proofread") label, because
-the three models agree with each other more than with the person; signals read from the picture and from the
+the models are each almost as close to the proofread label as to each other, so its small lead in agreement is lost
+picture by picture; signals read from the picture and from the
 tidiness of the label do better.
 
 ## How often simple rules find the proofread label without the key
@@ -60,6 +61,25 @@ either, averaged over the classes present.
   clusters of sizes `[9, 9, 6, 1, 1, 1, 1]`). Random image-level splits therefore leak near-identical frames across
   train/val/test. Always use the group-stratified dev/holdout split in `shared/splits/lamella_split.json` (117 dev /
   52 locked holdout, 5 group CV folds).
+
+## Correction, 15 Dec (Yoel with Claude)
+
+An earlier version of this note said the three models "agree with each other more than with the person". The pair
+numbers in `data/_web/fibsem/index.json` say the opposite on average, so the sentence above was changed.
+
+| Pair, mean IoU over 169 images | |
+|---|---|
+| Model 1 and proofread | 0.940 |
+| Model 2 and proofread | 0.957 |
+| Model 3 and proofread | 0.923 |
+| Model 1 and model 2 | 0.933 |
+| Model 1 and model 3 | 0.928 |
+| Model 2 and model 3 | 0.911 |
+
+Model pairs agree slightly less (0.924 on average) than a model and the proofread label (0.940). The models are
+closer to each other than to the proofread label in only 50 of 169 images. Voting still fails, because the
+proofread label's lead is small and is lost image by image. The models' mistakes do overlap more than unrelated
+mistakes would.
 
 ## Where to look
 

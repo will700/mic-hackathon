@@ -439,7 +439,7 @@ export async function mount(root, params = []) {
       h('tbody', {}, modelRows.map(([label, f]) => h('tr', {}, h('th', {}, label), Object.values(ix.models).map((m) => h('td', { class: 'num' }, f(m)))))))),
 
     h('h2', {}, 'Does agreeing with the others mean being right?'),
-    h('p', {}, `Each dot is a candidate. Among models, agreement tracks true score (correlation ${fix(ix.consensus.r, 2)}); the most agreeing model is best in ${ix.consensus.best_model_hits} of ${n} images.`),
+    h('p', {}, `Each dot is a candidate. Among models, agreement and true score rise together (${fix(ix.consensus.r, 2)}, where 1 is perfect); the most agreeing model is best in ${ix.consensus.best_model_hits} of ${n} images.`),
     h('p', { class: 'muted small' }, `Partly built in: "the others" include the proofread label. Proofread labels (blue) rank 1st, 2nd, 3rd, 4th by agreement in ${ranks.join(', ')} images.`),
     h('p', { class: 'small key' }, Object.keys(WHO).map((who) => h('span', {}, dot(who), WHO[who]))),
     plotBox,

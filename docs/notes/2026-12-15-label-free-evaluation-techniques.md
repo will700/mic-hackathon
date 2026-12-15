@@ -18,8 +18,10 @@ to which structure). We must rank them and mark where each is probably wrong, wi
 
 Our first measurement on the lamella set: the three models overlap the human-corrected ("proofread") label by
 about 0.92 to 0.96, and the rule "pick the candidate that agrees most with the other three" finds the proofread
-one only 29 to 34% of the time, against 25% by chance. The models agree with each other more than with the person.
-So their mistakes are shared, not independent. Most classic "no truth" methods assume independent mistakes.
+one only 29 to 34% of the time, against 25% by chance. Each model is almost as close to the proofread label as to the
+other models (corrected 15 Dec, see `2026-12-15-lamella-first-numbers.md`), so the proofread label's small lead is
+lost picture by picture. The models' mistakes overlap more than unrelated mistakes would, so they are shared, not
+independent. Most classic "no truth" methods assume independent mistakes.
 
 ## Try these first
 

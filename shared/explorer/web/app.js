@@ -1,7 +1,7 @@
 // Hash router: #/<view>/<rest...>. Each view is views/<view>.js exporting
 //   async function mount(root, params) -> { route?(params), unmount?() } | undefined
 // The view is mounted once; later hash changes inside the same view call route(params).
-const VIEWS = { task: 'Task', samples: 'Samples', fibsem: 'Lamella', cryoet: 'Vesicles', placenta: 'Placenta', techniques: 'Techniques' };
+const VIEWS = { learn: 'Learn', task: 'Task', samples: 'Samples', fibsem: 'Lamella', cryoet: 'Vesicles', placenta: 'Placenta', techniques: 'Techniques' };
 
 const HOME = Object.keys(VIEWS)[0]; // the first tab is where a new reader lands
 
@@ -19,6 +19,7 @@ async function go() {
   const [name = HOME, ...params] = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
   const view = VIEWS[name] ? name : HOME;
   for (const a of nav.children) a.toggleAttribute('aria-current', false), a.dataset.view === view && a.setAttribute('aria-current', 'page');
+  nav.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' }); // phone: the tab bar scrolls sideways
   if (current.name === view) { current.handle?.route?.(params); return; }
   current.handle?.unmount?.();
   root.replaceChildren();

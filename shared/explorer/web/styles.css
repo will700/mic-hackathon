@@ -75,7 +75,9 @@ td.num, th.num { text-align: right; }
    panes you swipe through one at a time, so each pane stays big enough to read. */
 @media (max-width: 760px) {
   .bar { height: auto; flex-wrap: wrap; gap: 0 16px; padding: 8px 16px 0; }
-  #nav { width: calc(100% + 16px); margin: 0 -8px; justify-content: space-between; }
+  #nav { width: calc(100% + 16px); margin: 0 -8px; scrollbar-width: none; -webkit-mask-image: linear-gradient(to right, #000 88%, transparent); mask-image: linear-gradient(to right, #000 88%, transparent); }
+  #nav::-webkit-scrollbar { display: none; }
+  #nav a:last-child { margin-right: 28px; }
   #nav a { padding: 11px 7px; font-size: 14px; }
   .page { padding: 20px 16px 48px; }
   .split { display: flex; flex-direction: column; height: auto; }

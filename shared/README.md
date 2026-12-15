@@ -18,11 +18,11 @@ Defines the anti-overfitting holdout splits that all experiments must obey (`AGE
 **Open it: https://seg-explorer.vercel.app** (no setup, works on a phone).
 
 A web app that shows every image beside all of its candidate segmentations, with the numbers that might tell good
-candidates from bad ones without the answer, plus a list of techniques borrowed from other fields. A guided "Learn"
-path that assumes no background is being added as the first tab.
+candidates from bad ones without the answer, plus a list of techniques borrowed from other fields.
 
-**State (15 Dec):** live tabs: Task (the challenge in pictures, by Will), Samples (what the three samples are, with animated slices and 3D views, by Will), Lamella, Vesicles, Placenta, Techniques. A
-guided "Learn" path is being built. Anyone can edit: one file per tab in `explorer/web/views/`.
+**State (15 Dec):** tabs: Learn (start here: a 26-minute question-first path that assumes no background), Task and
+Samples (the challenge and the three samples in pictures, by Will), Lamella, Vesicles, Placenta, Techniques. Anyone
+can edit: one file per tab in `explorer/web/views/`; the Learn lessons are data in `explorer/web/learn.json`.
 
 **Run it locally** (only needed to change it; needs the datasets in `data/`, see the top-level `README.md`, and
 [uv](https://docs.astral.sh/uv/)):
@@ -32,6 +32,7 @@ uv run prep/fibsem.py      # once per dataset: builds the small browser files in
 uv run prep/cryoet.py
 uv run prep/placenta.py
 uv run prep/task.py        # pictures for the Task tab (after prep/fibsem.py)
+uv run prep/learn.py       # pictures for the Learn tab
 uv run prep/samples.py     # pictures for the Samples tab (about 10 s)
 python3 serve.py           # then open http://localhost:8018 (it also prints the address for a phone)
 python3 live.py            # or this while editing: http://localhost:8019, the page reloads on every save

@@ -1,0 +1,680 @@
+{
+  "_how_to_edit": "Words for the Learn tab. Each lesson: open (a first question), parts (shown in order), matters, sources (ids from the list at the bottom). In text, **bold** and [label](link) work. Keep sentences under 20 words. Mark anything unconfirmed with [?] and a name.",
+  "lessons": [
+    {
+      "id": "segmentation",
+      "title": "What a segmentation is",
+      "minutes": 2,
+      "open": {
+        "id": "segmentation.open", "skip": true,
+        "q": "A picture is 1536 × 1024 pixels. How is a segmentation of it stored?",
+        "options": [
+          { "t": "One class number for every pixel", "ok": true, "why": "1536 × 1024 numbers, one per pixel. You know this one." },
+          { "t": "One label for the whole picture", "why": "That is classification. A segmentation labels every pixel." },
+          { "t": "A box around each object", "why": "That is detection. A segmentation follows the exact outline, pixel by pixel." },
+          { "t": "A list of outline curves", "why": "Close, but our files hold a number per pixel. Outlines can be drawn from those." }
+        ]
+      },
+      "parts": [
+        { "imgs": [
+          { "img": "lamella.webp", "alt": "Grey electron microscope picture of a lamella", "cap": "The picture." },
+          { "img": "lamella-labels.webp", "alt": "The same picture with each region coloured by class", "key": ["lamella", "platinum", "cracks", "vacuum"], "cap": "Its segmentation." }
+        ] },
+        "A **segmentation** gives every pixel one class number. Here 2 means lamella and 3 means crack or hole.",
+        "With only two classes (object or not) it is called a **mask**. In 3D the unit is a **voxel**: a pixel with depth.",
+        { "rule": "A segmentation is an array shaped like the image, with one class number per pixel or voxel." },
+        { "like": "a tile map in a game: position in, label out.", "breaks": "real borders are fuzzy, so two careful people draw them a few pixels apart." },
+        {
+          "id": "segmentation.q1", "level": "apply",
+          "q": "A 3D volume has shape (100, 512, 512). A mask marks \"vesicle\" or \"not\". What does the mask file hold?",
+          "options": [
+            { "t": "26,214,400 numbers, each 0 or 1", "ok": true, "why": "100 × 512 × 512 voxels, two classes." },
+            { "t": "262,144 numbers, each 0 or 1", "why": "That is one slice (512 × 512). The mask covers all 100 slices." },
+            { "t": "100 numbers, one per slice", "why": "That would label whole slices. A mask labels every voxel." },
+            { "t": "26,214,400 numbers, each 0 to 255", "why": "Right count, wrong values. Grey levels belong to the image; a mask holds classes." }
+          ]
+        }
+      ],
+      "matters": "Every method we build reads these arrays. A mistake is always: some pixels hold the wrong number.",
+      "sources": ["brief", "zenodo-lamella"]
+    },
+    {
+      "id": "overlap",
+      "title": "Scoring with the answer: overlap",
+      "minutes": 3,
+      "open": {
+        "id": "overlap.open", "skip": true,
+        "q": "Mask A covers 8 squares, mask B covers 8, and they share 6. What is their IoU?",
+        "options": [
+          { "t": "0.60", "ok": true, "why": "6 shared out of 10 covered by either. You know this one." },
+          { "t": "0.75", "why": "That is 6 of 8: how much of one mask lies inside the other. IoU divides by the area either covers." },
+          { "t": "0.375", "why": "That divides by 16, so the 6 shared squares were counted twice." },
+          { "t": "I have not met IoU", "neutral": true, "why": "Fine. It takes two minutes." }
+        ]
+      },
+      "parts": [
+        { "grid": { "rows": ["cbbba.", "cbbba.", "ccbb.."] } },
+        { "table": { "rows": [
+          ["In both", "8"],
+          ["Candidate only", "4"],
+          ["Answer only", "2"],
+          ["**IoU** = both ÷ (both + candidate only + answer only)", "8 ÷ 14 = 0.57"],
+          ["**Dice** = 2 × both ÷ (candidate + answer)", "16 ÷ 22 = 0.73"]
+        ] } },
+        { "rule": "IoU (intersection over union) is the shared area divided by the area either covers. Dice counts the shared part twice, so it reads higher." },
+        { "like": "IoU is the Jaccard similarity of two sets. Dice is the F1 score, per pixel.", "breaks": "one number cannot say where the errors are." },
+        {
+          "id": "overlap.q1", "level": "apply",
+          "q": "A candidate marks 10 squares. The answer has 6. They share 5. What is the IoU?",
+          "options": [
+            { "t": "0.45", "ok": true, "why": "5 ÷ (10 + 6 − 5) = 5 ÷ 11." },
+            { "t": "0.63", "why": "That is Dice: 10 ÷ 16." },
+            { "t": "0.50", "why": "That is 5 of 10: the share of the candidate that is right (precision)." },
+            { "t": "0.83", "why": "That is 5 of 6: the share of the answer that was found (recall)." }
+          ]
+        },
+        { "h": "Why one number can mislead" },
+        { "table": { "head": ["Lamella, average of 169 pictures", "Model 1", "Model 2"], "rows": [
+          ["Pixels that match the answer", "99.67%", "99.56%"],
+          ["IoU on cracks and holes", "0.40", "0.60"],
+          ["Mean IoU over the classes", "0.940", "0.957"]
+        ] } },
+        "Cracks cover 0.02% of an average picture. A per-pixel score cannot see them.",
+        { "rule": "A per-pixel score ignores small classes. A per-class average lets one tiny class swing it." },
+        {
+          "id": "overlap.q2", "level": "evaluate",
+          "q": "A crack is 2 pixels wide and 100 long. A candidate draws it 2 pixels to the side. What happens to the scores?",
+          "options": [
+            { "t": "Crack IoU drops to 0. Pixels that match stays above 99.9%.", "ok": true, "why": "No pixel is shared, so IoU is 0. Only 400 of 1.5 million pixels are wrong." },
+            { "t": "Both barely change", "why": "True for pixels that match. But the two cracks share no pixel, so that class scores 0." },
+            { "t": "Both drop a lot", "why": "Pixels that match is ruled by the big classes. 400 wrong pixels move it by 0.03%." },
+            { "t": "Crack IoU stays high, because the shape is right", "why": "Overlap counts positions, not shapes. A perfect shape in the wrong place scores 0." }
+          ]
+        }
+      ],
+      "matters": "Our candidates all score 0.92 to 0.96. The errors to find are thin and local, and the choice of score decides which model looks best.",
+      "sources": ["taha2015", "maierhein2024", "lamella-numbers"]
+    },
+    {
+      "id": "task",
+      "title": "No answer: what we are asked",
+      "minutes": 2,
+      "open": {
+        "id": "task.open", "skip": false,
+        "q": "A lab makes 1,000 segmentations a week. Why not score each one with IoU?",
+        "options": [
+          { "t": "IoU needs the right answer, and an expert must make each one by hand", "ok": true, "why": "The answer is the bottleneck. That is the whole challenge." },
+          { "t": "IoU is too slow on 3D data", "why": "It is a count of voxels, done in seconds. The missing piece is the answer to compare with." },
+          { "t": "IoU only works in 2D", "why": "It works on any two arrays of the same shape." },
+          { "t": "Models do not output class numbers", "why": "They do. What is missing is the right answer to compare with." }
+        ]
+      },
+      "parts": [
+        "**Ground truth** is the right answer, drawn or corrected by an expert. We must judge segmentations without it.",
+        "We hand in four things: a score, a ranking, a map of likely errors and a plan for expert review.",
+        { "link": "#/task", "label": "See the task in pictures" },
+        { "table": { "head": ["Dataset", "Cases", "Candidates each", "Cases with the answer"], "rows": [
+          ["Lamella (2D)", "169", "4", "169"],
+          ["Vesicles (3D)", "47", "8", "5"],
+          ["Placenta (3D)", "20", "10", "2"]
+        ] } },
+        "A **candidate** is one attempt at segmenting a case. Lamella also has a hidden test: 169 more pictures we never see.",
+        { "rule": "One rule from the organisers. The lamella pictures come from a public archive (Zenodo record 21804785). Using it to find the hand-corrected labels is not allowed." },
+        { "like": "reviewing code with no tests: you read it, compare versions and check rules it must obey.", "breaks": "code can be run to see it fail. A segmentation cannot." },
+        {
+          "id": "task.q1", "level": "analyse",
+          "q": "Which of these would not meet the brief, even if it worked perfectly?",
+          "options": [
+            { "t": "A model that draws a better segmentation of every image", "ok": true, "why": "The brief asks us to judge segmentations, not to make them." },
+            { "t": "A score per candidate, with a map of doubtful pixels", "why": "That is two of the four outputs." },
+            { "t": "A list of the 20 volumes an expert should check first", "why": "That is the review plan, the fourth output." },
+            { "t": "The candidates of each volume sorted best to worst", "why": "That is the ranking, the second output." }
+          ]
+        },
+        {
+          "id": "task.q2", "level": "evaluate",
+          "q": "A teammate tunes five thresholds on the 5 vesicle volumes with answers and ranks all 5 perfectly. How far do you trust it?",
+          "options": [
+            { "t": "Not far: five knobs can fit five cases by luck. Test on cases it never saw.", "ok": true, "why": "With 5 answers there is nothing left to test on. Lamella, with 169, allows a held-out test." },
+            { "t": "Fully: the answers are real expert labels", "why": "The labels are fine. The problem is fitting five knobs to five cases." },
+            { "t": "Fully, if the same thresholds are used on all 47", "why": "Using them everywhere does not show they are right anywhere else." },
+            { "t": "Not at all: 3D answers cannot be trusted", "why": "Nothing says the answers are bad. They are just too few to tune on." }
+          ]
+        }
+      ],
+      "matters": "Lamella is the only set where every guess can be checked. That drives decision 1.",
+      "sources": ["brief", "zenodo-lamella", "event"]
+    },
+    {
+      "id": "lamella",
+      "title": "The lamella set",
+      "minutes": 2,
+      "open": {
+        "id": "lamella.open", "skip": true,
+        "q": "Why must a frozen cell be thinned to about 200 nm before electron tomography?",
+        "options": [
+          { "t": "Electrons scatter too often in thicker material to give a clean picture", "ok": true, "why": "Above about 400 nm, electrons scatter more than once. You know this one." },
+          { "t": "Thin samples freeze faster", "why": "The cell is frozen before it is cut. Thinness is for the electrons." },
+          { "t": "The ion beam can only cut thin slices", "why": "The beam removes whatever is in its path. Thinness is the goal, not a limit." },
+          { "t": "Thin samples are easier to label", "why": "Labelling comes later. The limit is how far electrons travel through ice." }
+        ]
+      },
+      "parts": [
+        { "imgs": [ { "img": "lamella-labels.webp", "alt": "Lamella picture with its five classes coloured in", "key": ["lamella", "platinum", "cracks", "vacuum"], "cap": "Uncoloured is background." } ] },
+        "A **focused ion beam (FIB)** cuts a frozen cell down to a slab 100 to 200 nm thick: the **lamella**.",
+        "A **scanning electron microscope (SEM)** photographs it between cuts. A model labels the photo, and software decides: thin further, or stop.",
+        { "table": { "head": ["Label", "What it is"], "rows": [
+          ["Lamella", "The slab being thinned. The part worth keeping."],
+          ["Platinum layer", "A coat that shields the front edge from the ion beam."],
+          ["Cracks and holes", "Damage in the slab."],
+          ["Vacuum", "Empty space where material has been cut away. [?] Will"]
+        ] } },
+        "**Proofread** means a person checked and corrected the label. On this set it is our right answer.",
+        "Each picture has four labels: three from models, one proofread. Say which is proofread, or better, score all four.",
+        { "rule": "On lamella, \"find the proofread label\" is how we measure \"find the best segmentation\"." },
+        { "like": "a control loop. The segmentation is the sensor, the ion beam the actuator.", "breaks": "we judge the labels afterwards, not inside the loop." },
+        { "more": "How the picture forms, and why platinum", "blocks": [
+          "An SEM scans a fine electron beam across the surface. Brightness is how many electrons come back from each point. That depends mostly on the surface shape.",
+          "A **gas injection system (GIS)** sprays a platinum compound that sticks to the cold sample. Without it the front edge mills unevenly."
+        ] },
+        {
+          "id": "lamella.q1", "level": "analyse",
+          "q": "Callback to lesson 2. During milling, the model labels a real crack as lamella. What is the risk?",
+          "options": [
+            { "t": "The software sees a healthy slab and keeps thinning one that is about to break", "ok": true, "why": "The software reads the labels to judge whether the slab will hold. Tiny in pixels, large in consequence." },
+            { "t": "None: cracks are 0.02% of pixels, so the score barely moves", "why": "The score barely moves, and that is the danger. The machine acts on the crack, not the score." },
+            { "t": "The picture gets darker", "why": "A label does not change the picture. It changes what the software does next." },
+            { "t": "The proofread label becomes wrong too", "why": "The proofread label is made later by a person. The model's slip does not touch it." }
+          ]
+        },
+        {
+          "id": "lamella.q2", "level": "apply",
+          "q": "A teammate wants to train on the public dataset the lamella pictures came from, to spot proofread labels. What do you say?",
+          "options": [
+            { "t": "No. The organisers forbid using that dataset to identify the proofread labels.", "ok": true, "why": "Do not download it, match against it or train on it." },
+            { "t": "Fine, the data is public", "why": "Public, but the organisers rule it out for this purpose." },
+            { "t": "Fine, if we only check our answers with it", "why": "Checking answers with it is using it to identify the proofread labels." },
+            { "t": "Fine, as long as we do not match files one to one", "why": "Training on it still uses it to identify proofread labels." }
+          ]
+        }
+      ],
+      "matters": "Lamella has 169 answers and a hidden test of 169 more. It is where we can prove a method works.",
+      "sources": ["zenodo-lamella", "glen2026", "lam2021", "sem-wiki", "brief"]
+    },
+    {
+      "id": "agreement",
+      "title": "If most agree, are they right?",
+      "minutes": 3,
+      "open": {
+        "id": "agreement.open", "skip": false,
+        "q": "Each picture has three model labels and one proofread label. Rule: pick the label that agrees most with the others. Luck gives 25%. How often does the rule find the proofread one?",
+        "options": [
+          { "t": "About 30%", "ok": true, "why": "29 to 34%, depending on how agreement is measured. Barely above luck." },
+          { "t": "About 50%", "why": "Most people expect this or more. We measured 29 to 34%." },
+          { "t": "About 70%", "why": "Most people expect this. We measured 29 to 34%, barely above luck." },
+          { "t": "About 90%", "why": "It feels like it should. We measured 29 to 34%, barely above luck." }
+        ]
+      },
+      "parts": [
+        { "table": { "head": ["Rule, using no answer", "Finds the proofread label"], "rows": [
+          ["Blind guess", "25%"],
+          ["Agrees most with the other three", "29 to 34%"],
+          ["Agrees least with the other three", "14%"],
+          ["Grey level most even inside each class", "43%"]
+        ] } },
+        { "imgs": [
+          { "img": "shared-picture.webp", "alt": "Close-up of a lamella edge with a dark hole", "cap": "The picture." },
+          { "img": "shared-proofread.webp", "alt": "The same close-up; a person has marked the hole red", "key": ["cracks", "vacuum", "lamella"], "cap": "The person marked a hole." },
+          { "img": "shared-models.webp", "alt": "The same close-up; the models mark most of the hole as vacuum", "cap": "All three models call most of it vacuum." }
+        ] },
+        "The models share mistakes. A shared mistake looks like agreement.",
+        "So the proofread label is no more \"central\" than a good model. By agreement it ranks 1st in 49 of 169 pictures, 2nd in 49, 3rd in 48, last in 23.",
+        { "rule": "Agreement shows how alike the candidates are. It shows quality only when their mistakes are unrelated." },
+        { "like": "three services built on one library. They fail together, so two agreeing proves little.", "breaks": "agreement is not useless. The odd one out is rarely the proofread label." },
+        { "more": "The shared mistakes, in numbers", "blocks": [
+          { "table": { "head": ["Pair, average of 169 pictures", "Pixels that differ"], "rows": [
+            ["Model 1 and the proofread label", "0.33%"],
+            ["Model 2 and the proofread label", "0.44%"],
+            ["Model 1 and model 2, if their mistakes were unrelated", "about 0.77%"],
+            ["Model 1 and model 2, measured", "0.50%"]
+          ] } },
+          "The gap between 0.77% and 0.50% is the mistakes they share.",
+          "On average the proofread label still agrees most (0.940 against 0.934 for the best model). The lead is too small to survive picture by picture."
+        ] },
+        {
+          "id": "agreement.q1", "level": "analyse",
+          "q": "New picture, no answer. Three labels put the lamella's front edge in the same place. The fourth puts it 5 pixels lower. What do you conclude?",
+          "options": [
+            { "t": "Only that the fourth differs. Look at the picture to see which edge is real.", "ok": true, "why": "Three alike models can share one mistake. The picture is the independent witness." },
+            { "t": "The fourth is wrong: three against one", "why": "That is the vote this lesson tested. It finds the right label 29 to 34% of the time." },
+            { "t": "The fourth is the proofread one, because it stands out", "why": "Over-correction. The odd one out is the proofread label in only 14% of pictures." },
+            { "t": "Average the four edges", "why": "If three share a mistake, the average inherits three quarters of it." }
+          ]
+        },
+        {
+          "id": "agreement.q2", "level": "evaluate",
+          "q": "When would \"pick the one that agrees most\" be a good rule? Type your answer.",
+          "model": "When the candidates' mistakes are unrelated: different methods, different training data, or different people. Then errors cancel in the vote and the truth sits in the middle."
+        },
+        { "link": "#/fibsem", "label": "Test your own eye: Lamella tab, Guess" }
+      ],
+      "matters": "Any method that votes between candidates inherits this. It undermines 9 of the 40 methods we surveyed.",
+      "sources": ["lamella-numbers", "techniques-note"]
+    },
+    {
+      "id": "vesicles",
+      "title": "The vesicle set",
+      "minutes": 3,
+      "open": {
+        "id": "vesicles.open", "skip": true,
+        "q": "What is a tomogram?",
+        "options": [
+          { "t": "A 3D picture computed from many 2D views taken at different tilt angles", "ok": true, "why": "Like a hospital CT scan, with electrons. You know this one." },
+          { "t": "One very sharp 2D photo", "why": "It is 3D: a stack of slices computed from many tilted photos." },
+          { "t": "A 3D model drawn by hand", "why": "It is computed from measurements. The hand-drawn part is the answer mask." },
+          { "t": "A video of the sample over time", "why": "The sample is frozen still. The many pictures differ in angle, not in time." }
+        ]
+      },
+      "parts": [
+        { "imgs": [
+          { "img": "vesicle.webp", "alt": "Grainy grey slice of a tomogram with faint rings", "cap": "Part of one slice." },
+          { "img": "vesicle-truth.webp", "alt": "The same slice with seven rings marked in blue", "key": ["truth"], "cap": "Each ring is one vesicle, cut through." },
+          { "img": "vesicle-candidate.webp", "alt": "The same slice with broken orange rings and one ring missing", "key": ["candidate"], "cap": "It leaves parts out." }
+        ] },
+        "**Cryo-electron tomography (cryo-ET)** tilts a frozen sample, photographs it at each angle and computes a 3D volume: the **tomogram**.",
+        "A **synaptic vesicle** is a membrane bubble in a nerve ending. In this tissue they are spheres about 45 nm across.",
+        "The masks mark the **membrane** only: a thin ring in a slice, a hollow shell in 3D.",
+        "47 tomograms, 8 candidates each, answers for 5. Each candidate looks like the answer with one kind of damage: parts left out, parts added, or specks.",
+        { "rule": "A good vesicle mask is closed, round shells of similar size, sitting on dark membrane lines." },
+        { "like": "a hospital CT scan, with electrons.", "breaks": "the sample only tilts to about ±60°, so a third of the views are missing." },
+        { "more": "Why tomograms are grainy and smeared", "blocks": [
+          { "table": { "head": ["Limit", "Cause", "What you see"], "rows": [
+            ["Noise", "Electrons damage the sample, so the dose is kept low and spread over about 40 tilted photos", "Grainy grey. Membranes are faint dark lines."],
+            ["Missing wedge", "The sample cannot tilt past about ±60°, so some views are never taken", "The volume is smeared in one direction. Spheres look stretched or open-ended. [?] Will: which direction in our files"]
+          ] } },
+          "Our files carry no voxel size. A vesicle spans about 26 pixels in a slice but only about 13 slices. [?] Will: slice spacing, or the missing wedge?"
+        ] },
+        {
+          "id": "vesicles.q1", "level": "apply",
+          "q": "A candidate marks a closed ring, 26 pixels across, in slice 40 only. Slices 39 and 41 are empty there. Is it a vesicle?",
+          "options": [
+            { "t": "Unlikely. A sphere shows up in neighbouring slices too, as rings that grow and shrink.", "ok": true, "why": "A shell this size should span about 13 slices in our files. One slice is a disc of noise." },
+            { "t": "Yes: it is round and the right size", "why": "Right in 2D. But a vesicle is a sphere, so the slices above and below must show it too." },
+            { "t": "Yes: any closed ring is a vesicle", "why": "Closed rings help, but even the true answer has only 60 to 74% closed. Check the third dimension." },
+            { "t": "Cannot tell without the answer", "why": "This is the point of physical rules: they need no answer. A sphere cannot live in one slice." }
+          ]
+        },
+        {
+          "id": "vesicles.q2", "level": "analyse",
+          "q": "Callback to lesson 5. On vesicles, agreement sorts the candidates almost as the true score does. On lamella it failed. Which explanation fits both?",
+          "options": [
+            { "t": "Agreement works when candidates err in unrelated ways. Here some only remove and some only add, so the truth sits between them.", "ok": true, "why": "It depends on how the candidates were made, not on the dataset being 3D." },
+            { "t": "Agreement is reliable in 3D", "why": "Nothing about 3D fixes shared mistakes. The difference is how these candidates err." },
+            { "t": "Eight candidates always beat four", "why": "Eight copies of one mistake still agree on the mistake." },
+            { "t": "The lamella result was a fluke", "why": "It held over 169 pictures and two ways of measuring agreement." }
+          ]
+        },
+        { "link": "#/cryoet", "label": "Scrub through a tomogram: Vesicles tab" }
+      ],
+      "matters": "These candidates may be damaged copies of the answer, not real model outputs. A method tuned to that pattern may fail on real ones. Ask the organisers.",
+      "sources": ["vesicle-numbers", "glynn2025", "pyle2021", "takamori2006", "zenodo-vesicles"]
+    },
+    {
+      "id": "placenta",
+      "title": "The placenta set",
+      "minutes": 2,
+      "open": {
+        "id": "placenta.open", "skip": false,
+        "q": "You cut one flat slice through a tree. What do its branches look like in the slice?",
+        "options": [
+          { "t": "Separate islands", "ok": true, "why": "Each branch is cut across. They only join up in 3D." },
+          { "t": "One connected shape", "why": "Only in 3D. A flat cut crosses each branch once, so they look apart." },
+          { "t": "A single line", "why": "A cut through a branch gives a blob, and a tree has many branches." },
+          { "t": "Nothing: a slice is too thin", "why": "Every branch the slice crosses leaves a cross-section." }
+        ]
+      },
+      "parts": [
+        { "imgs": [
+          { "img": "placenta.webp", "alt": "Grey slice of placenta: round blobs with dark gaps between them", "cap": "One slice of one volume." },
+          { "img": "placenta-truth.webp", "alt": "The same slice with the blobs marked in blue", "key": ["truth"], "cap": "Islands here, one tree in 3D." }
+        ] },
+        "**Micro-CT** takes X-ray pictures from many angles and computes a 3D volume. A **synchrotron** is the particle accelerator that supplies the X-rays.",
+        "The **villous tree** is the branching part of the placenta that holds the baby's blood vessels. The mother's blood flows around it.",
+        "20 volumes of 512 × 512 × 512 voxels, 10 candidates each, answers for 2. The mask marks the tree: about 85% of the volume.",
+        { "table": { "head": ["Volume WL019", "Pieces", "Share in the largest piece", "Dice with the answer"], "rows": [
+          ["The answer", "3", "100%", "1"],
+          ["Candidate 020 (best)", "405", "99.9%", "0.936"],
+          ["Candidate 056", "11", "100%", "0.888"],
+          ["Candidate 017", "317,942", "99.6%", "0.883"],
+          ["Candidate 125 (worst)", "10", "100%", "0.819"]
+        ] } },
+        { "rule": "The true tree is one connected piece. But clean and connected is not the same as complete." },
+        { "like": "a network graph with one giant component.", "breaks": "a mask can stay in one piece while a quarter of the tree is missing." },
+        { "more": "Odd things in the files", "blocks": [
+          "Every candidate leaves tree out, and 4 pairs of candidate files are byte-for-byte copies. Copies inflate each other's agreement.",
+          "The other answer (WL011) has 6,646 pieces, nearly all specks. So count the share in the largest piece, not the pieces."
+        ] },
+        {
+          "id": "placenta.q1", "level": "evaluate",
+          "q": "A teammate proposes: fewest pieces wins. Using the table, when does that fail?",
+          "options": [
+            { "t": "When a mask drops whole regions cleanly. Candidate 125 has the fewest pieces and the worst score.", "ok": true, "why": "Tidy is not complete. Pair the rule with a check of how much the mask covers in the picture." },
+            { "t": "Never: the answer has only 3 pieces", "why": "The rule would crown candidate 125, the worst one." },
+            { "t": "Only because of specks. Remove them and it works.", "why": "Candidates 056 and 125 are both clean, yet differ by 0.07 in Dice." },
+            { "t": "It fails because Dice is the wrong score", "why": "Dice has limits, but 125 marks 60% of the volume against the answer's 86%. It is worse by any score." }
+          ]
+        },
+        { "link": "#/placenta", "label": "See all ten candidates: Placenta tab" }
+      ],
+      "matters": "With 2 answers, physical rules and the picture itself must do the work here.",
+      "sources": ["placenta-look", "learn-prep", "zenodo-placenta", "tun2021", "jensen2019", "biad", "microct-wiki"]
+    },
+    {
+      "id": "evidence",
+      "title": "Evidence without the answer",
+      "minutes": 2,
+      "open": {
+        "id": "evidence.open", "skip": false,
+        "q": "Which check needs no answer and no other candidate?",
+        "options": [
+          { "t": "Do the mask's borders sit where the picture changes brightness?", "ok": true, "why": "It needs only the mask and its own picture." },
+          { "t": "A vote between the candidates", "why": "A vote needs the other candidates, and inherits their shared mistakes." },
+          { "t": "IoU with the proofread label", "why": "That is the answer. We have it for all of lamella and almost none of the rest." },
+          { "t": "A predictor trained on scored examples", "why": "Training needs cases with answers." }
+        ]
+      },
+      "parts": [
+        { "list": [
+          { "t": "1. Agreement between candidates", "lines": [
+            "Our data: fails to find the proofread label on lamella (29 to 34%). Tracks the score on vesicles.",
+            "Weak spot: shared mistakes look like agreement." ] },
+          { "t": "2. Fit to the picture", "lines": [
+            "Our data: \"grey level most even inside each class\" finds the proofread label 43% of the time.",
+            "Weak spot: our first tries are simple, and still miss more than half." ] },
+          { "t": "3. Rules the object must obey", "lines": [
+            "One slab. Closed round shells of one size. One connected tree.",
+            "Our data: proofread lamella labels average 1.3 lamella pieces, the models 1.7 to 2.6.",
+            "Weak spot: near-perfect candidates all pass." ] },
+          { "t": "4. Learn from the cases with answers", "lines": [
+            "Our data: 169 answered lamella pictures to train a score predictor on.",
+            "Weak spot: 5 and 2 answers on the 3D sets." ] }
+        ] },
+        { "rule": "Combine kinds of evidence that fail for different reasons. Where they disagree, send it to an expert." },
+        { "like": "measuring one quantity with instruments that have different systematic errors.", "breaks": "we have not yet shown that our kinds of evidence fail independently." },
+        {
+          "id": "evidence.q1", "level": "apply",
+          "q": "A check: \"every vesicle's diameter is within 20% of the median in its tomogram\". Which kind of evidence is it?",
+          "options": [
+            { "t": "3: a rule the object must obey", "ok": true, "why": "It uses only the mask and what vesicles are." },
+            { "t": "1: agreement between candidates", "why": "It compares vesicles inside one mask, not one candidate with another." },
+            { "t": "2: fit to the picture", "why": "It never looks at the grey levels." },
+            { "t": "4: learned from answers", "why": "No answer is used. Tuning the 20% on answered cases would add kind 4." }
+          ]
+        },
+        {
+          "id": "evidence.q2", "level": "evaluate",
+          "q": "A candidate passes every shape rule and fits the picture, but disagrees with all the other candidates. What should our tool do?",
+          "options": [
+            { "t": "Flag it for an expert: the kinds of evidence conflict", "ok": true, "why": "A conflict is where a few expert minutes tell the most. This is the review plan the brief asks for." },
+            { "t": "Reject it: the majority rules", "why": "Lesson 5: the majority can share one mistake." },
+            { "t": "Accept it: rules beat votes", "why": "Often, but a plausible shape in the wrong place passes shape rules." },
+            { "t": "Average it with the others", "why": "Averaging a possibly right mask with possibly wrong ones blurs the one thing worth checking." }
+          ]
+        },
+        {
+          "id": "evidence.q3", "level": "understand",
+          "q": "Callback to lesson 4. What does \"proofread\" mean?",
+          "options": [
+            { "t": "A person checked and corrected the label", "ok": true, "why": "It is the right answer on lamella." },
+            { "t": "A second model reviewed it", "why": "A person did. That is why it counts as the answer." },
+            { "t": "It passed an automatic rule check", "why": "No rules involved: a person corrected it by hand." },
+            { "t": "It is the average of the three models", "why": "It is a separate, hand-corrected label." }
+          ]
+        },
+        { "link": "#/techniques", "label": "The long list: 40 techniques" }
+      ],
+      "matters": "This is the menu for decision 2, our angle. The lamella result weakens kind 1.",
+      "sources": ["techniques-note", "lamella-numbers", "vesicle-numbers"]
+    },
+    {
+      "id": "decisions",
+      "title": "Decision drill",
+      "minutes": 5,
+      "intro": "Four choices the team has not made yet. Pick and give a reason before you see any view. There is no right answer.",
+      "parts": [
+        {
+          "id": "decisions.dataset", "level": "evaluate",
+          "decision": "Which dataset first",
+          "choice": "Three days, three datasets. Where does the first day go?",
+          "constraints": [
+            "Answers: lamella 169 of 169, vesicles 5 of 47, placenta 2 of 20.",
+            "Only lamella has a hidden test set.",
+            "Deadline: 17 Dec, 23:59 US Eastern (about 05:00 UK on 18 Dec)."
+          ],
+          "options": ["Lamella", "Vesicles", "Placenta", "All three at once"],
+          "tradeoffs": [
+            ["Every guess can be checked. It has the hidden test. 2D is fast.", "Candidates differ in under 1% of pixels. Agreement fails. A 2D method may not carry to 3D."],
+            ["Clear physics: round shells of one size. Agreement tracks the score.", "5 answers. The candidates may be damaged copies, not model outputs."],
+            ["One simple rule: a connected tree.", "2 answers. 512 MB per volume. Duplicate candidate files."],
+            ["The brief says each set is hard in a different way. We are four.", "Three half-built parts and no checked result."]
+          ],
+          "settled": "No. The ledger records the challenge, not the order. Open question for all four.",
+          "fails": [
+            "If the lamella method is thresholds tuned to 2D grey levels, nothing carries over and two datasets share one day.",
+            "If the organisers say the candidates are synthetic damage, a method tuned to them proves little.",
+            "If two answers cannot tell a good method from a lucky one.",
+            "If by day 3 nothing is finished enough to put a number in the summary."
+          ]
+        },
+        {
+          "id": "decisions.angle", "level": "evaluate",
+          "decision": "Our angle",
+          "choice": "What kind of method do we build, and what is the story?",
+          "constraints": [
+            "Judges look for domain understanding, physical significance and robustness. \"The simpler solution with strong domain knowledge would generally be valued higher.\"",
+            "No GPU credits. Agreement alone barely beats luck on lamella.",
+            "The brief wants four outputs, ending in a review plan."
+          ],
+          "options": ["Physical checks per dataset, plus agreement", "One trained score predictor", "Smarter agreement models", "An outside judge model"],
+          "tradeoffs": [
+            ["Readable. Fits the judging. Ends in accept, review or reject, like past winners.", "Rules catch gross errors. Near-perfect candidates all pass."],
+            ["Uses the 169 lamella answers. Tells us which cheap scores carry signal.", "Needs answers, so lamella only. A black box unless its inputs are physical."],
+            ["Agreement does track the score on vesicles.", "On lamella it undermines 9 of the 40 surveyed methods."],
+            ["A cheap spot check: Segment Anything or a vision language model.", "Chat-style entries were crowded in 2025. Too slow for 3D volumes."]
+          ],
+          "settled": "No. Option 1 is Will's proposal of 15 Dec. The team has not agreed it.",
+          "note": "These combine. The survey suggests physical and picture-based scores as inputs to a predictor trained on lamella.",
+          "fails": [
+            "When all four candidates pass every rule. That is the usual lamella case.",
+            "When the hidden test differs from our 169 (28 of ours are 16-bit), and on 3D sets with nothing to train on.",
+            "When the candidates share mistakes we cannot detect, as on lamella.",
+            "When the judge can spot \"clearly broken\" but cannot tell 0.93 from 0.96."
+          ]
+        },
+        {
+          "id": "decisions.scoring", "level": "evaluate",
+          "decision": "How we score ourselves",
+          "choice": "Which number in the summary shows that our method works?",
+          "constraints": [
+            "With 169 pictures, a hit rate must clear about 32% to beat luck (25%).",
+            "Rules picked after seeing the answers flatter themselves. \"Least vacuum\" scores 47% that way.",
+            "The organisers test on hidden pictures and suggest scoring \"likely accuracy\"."
+          ],
+          "options": ["Hit rate at finding the proofread label", "How well our score tracks true IoU", "Errors caught per % reviewed", "Ranking on the 7 answered 3D cases"],
+          "tradeoffs": [
+            ["Exactly the organisers' lamella task.", "A pick among four is coarse. Says nothing about error maps."],
+            ["Matches \"scores segmentations on likely accuracy\".", "The models' true scores are close, so there is little spread to track."],
+            ["Measures the review plan the brief asks for. From Will's proposal.", "We must first define an error and a review budget."],
+            ["The only check we have in 3D.", "7 cases: a spot check, useless for tuning."]
+          ],
+          "settled": "No.",
+          "note": "Whichever we pick: fix the method before looking, hold out whole pictures, and report luck beside our number.",
+          "fails": [
+            "When a trick wins it. \"Always slot A\" scores 35% on our key and means nothing on the hidden test.",
+            "When one outlier drives it. Model 3 scores 0.48 on one picture.",
+            "When \"error\" means \"differs from proofread\" and the proofread label is itself imperfect.",
+            "When seven cases line up by luck."
+          ]
+        },
+        {
+          "id": "decisions.split", "level": "evaluate",
+          "decision": "Who does what",
+          "choice": "Four people, three datasets, one submission: code, a 2-minute video and a 1 to 2 page summary.",
+          "constraints": [
+            "Will is the physics authority. Yoel is software. Nothing is recorded yet for Fred and Giorgia.",
+            "Each person works in their own folder. Work meets in shared/.",
+            "The video and summary are due with the code."
+          ],
+          "options": ["One person per dataset, one on scoring and submission", "By kind of evidence, across all datasets", "Everyone on lamella first, then split", "Two pairs: lamella, and the 3D sets"],
+          "tradeoffs": [
+            ["Clear ownership. Nobody is blocked.", "Three methods that share nothing. Physics knowledge sits with one set."],
+            ["One method on three datasets: a stronger story.", "Needs a shared data format agreed on day 1."],
+            ["A checked result early.", "3D work starts late."],
+            ["Pairs catch each other's mistakes.", "Nobody owns the write-up."]
+          ],
+          "settled": "No. Open question for all four.",
+          "fails": [
+            "When the three methods cannot be told as one story in two minutes.",
+            "When the shared format is not agreed by tonight.",
+            "When lamella takes two days.",
+            "When the video is started at 4am."
+          ]
+        }
+      ],
+      "sources": ["agents", "decisions", "event", "techniques-note", "lamella-numbers"]
+    },
+    {
+      "id": "explain",
+      "title": "Explain it back",
+      "minutes": 2,
+      "parts": [
+        {
+          "id": "explain.q1", "level": "create",
+          "q": "Explain the project to a teammate in under a minute: the problem, the parts, what you would do first and why.",
+          "checklist": [
+            "We judge segmentations without the right answer, because experts cannot make one for everything.",
+            "Four outputs: a score, a ranking, an error map, a review plan.",
+            "The three datasets differ in how checkable they are: 169, 5 and 2 answers.",
+            "Agreement between candidates fails on lamella, because the models share mistakes.",
+            "So we lean on the picture and on physical rules, and learn weights where we have answers.",
+            "What I would do first, with a reason tied to how we check ourselves or how we are judged.",
+            "One thing we do not know yet, and who can answer it."
+          ]
+        },
+        { "h": "Your score, by level" },
+        { "extra": "score" },
+        { "h": "Compare picks with the team" },
+        "Your four decisions as plain text. Paste them into Slack.",
+        { "extra": "picks" }
+      ]
+    },
+    {
+      "id": "cheat-sheet",
+      "title": "Cheat sheet",
+      "reference": true,
+      "parts": [
+        { "h": "Open questions" },
+        { "extra": "open" },
+        { "h": "Glossary" },
+        { "extra": "glossary" },
+        { "h": "Sources" },
+        "Papers were read on 15 Dec 2026, in full unless noted. Team notes hold our own measurements.",
+        { "extra": "sources" }
+      ]
+    }
+  ],
+  "open_questions": [
+    ["All four", "Which dataset first? What is our angle? How do we score ourselves? Who does what? (the drill)"],
+    ["Organisers", "Are the vesicle and placenta candidates real model outputs, or copies of the answer with damage applied?"],
+    ["Organisers", "Was the proofread lamella label made by correcting one of the three models' outputs?"],
+    ["Organisers", "How is the hidden lamella test scored: picking the proofread label, or a score per label?"],
+    ["Organisers", "In placenta, is the label the villous tissue and the rest the mother's blood space?"],
+    ["Organisers", "How do we submit? The procedure is \"to be updated soon\". Re-check on 17 Dec."],
+    ["Will", "What is \"vacuum\" in a lamella picture? Are the layout rules right: one slab, vacuum above and below, platinum on the front edge?"],
+    ["Will", "Do the 28 lamella pictures stored in 16-bit come from another detector or session?"],
+    ["Will", "Voxel size of the tomograms. Why does a vesicle span 26 pixels but only 13 slices: slice spacing or missing wedge?"],
+    ["Will or Giorgia", "Expected vesicle size range. The source paper gives 45.4 ± 2.2 nm, measured with the membrane."],
+    ["Fred, Giorgia", "What are you working on? Nothing is recorded yet."],
+    ["Anyone", "Has the team's Claude API credit request been sent?"]
+  ],
+  "glossary": [
+    ["Segmentation", "An array shaped like the image, with one class number per pixel or voxel."],
+    ["Mask", "A segmentation with two classes: object, or not."],
+    ["Label", "Used two ways: one class (the \"vacuum\" label), or a whole segmentation (the \"proofread label\")."],
+    ["Class", "One kind of thing a pixel can be, stored as a number."],
+    ["Pixel, voxel", "One cell of a 2D picture. One cell of a 3D volume."],
+    ["Case", "One image or volume, with all its candidates."],
+    ["Candidate", "One attempt at segmenting a case. Also called a prediction."],
+    ["Slot", "Lamella only: the position A, B, C or D of a candidate. Shuffled per picture."],
+    ["Ground truth, truth, the answer", "The right segmentation, drawn or corrected by an expert."],
+    ["Proofread", "A label that a person checked and corrected. The right answer on lamella."],
+    ["Key", "The file that says which lamella slot is proofread (key.csv)."],
+    ["Hidden test set", "169 more lamella pictures the organisers keep to test our method."],
+    ["IoU", "Intersection over union: shared area ÷ area either mask covers. 1 is identical."],
+    ["Mean IoU", "IoU per class, averaged over the classes present."],
+    ["Dice", "2 × shared area ÷ (area of one + area of the other). Reads higher than IoU, ranks the same."],
+    ["Pixels that match", "Share of pixels given the same class in two segmentations."],
+    ["Precision", "Share of what a candidate marks that is right."],
+    ["Recall", "Share of the answer that a candidate found."],
+    ["Agreement", "How much one candidate overlaps the other candidates of its case."],
+    ["Hit rate", "How often a rule picks the proofread label. Blind guessing gets 25%."],
+    ["Rank correlation", "Do two numbers sort the candidates the same way? +1 same order, 0 unrelated."],
+    ["Held out", "Cases kept aside while building a method, then used once to test it."],
+    ["Error map", "A picture marking where a candidate is probably wrong."],
+    ["Review queue", "The cases or regions an expert should check, most doubtful first."],
+    ["Speck", "A tiny marked region standing alone. Usually noise."],
+    ["Piece (connected component)", "A group of marked pixels or voxels that all touch."],
+    ["Lamella", "A slab of frozen cell, 100 to 200 nm thick, thin enough for electrons to pass."],
+    ["FIB", "Focused ion beam: a fine jet of ions that cuts material away. This is \"milling\"."],
+    ["SEM", "Scanning electron microscope: scans an electron beam over a surface and records what comes back."],
+    ["FIB-SEM", "One machine with both beams: cut, then photograph."],
+    ["Cryo", "Kept frozen, so the cell stays as it was in life."],
+    ["GIS, platinum layer", "Gas injection system: the nozzle that coats the sample with platinum to shield the front edge."],
+    ["Vacuum (class)", "Empty space in a lamella picture where material was cut away. [?] Will"],
+    ["8-bit, 16-bit", "How many grey levels a picture stores: 256 or 65,536."],
+    ["Cryo-ET", "Cryo-electron tomography: tilt a frozen sample, photograph each angle, compute a 3D volume."],
+    ["Tomogram", "The 3D volume that tomography produces. Viewed slice by slice."],
+    ["Missing wedge", "The views that cannot be taken because the sample only tilts to about ±60°. It smears the volume."],
+    ["Synaptic vesicle", "A membrane bubble in a nerve ending, about 45 nm across, that carries signalling chemicals."],
+    ["Membrane", "The thin skin of a vesicle or cell. A dark line in a tomogram."],
+    ["Micro-CT", "X-ray pictures from many angles, computed into a 3D volume with voxels near a micrometre."],
+    ["Synchrotron", "A ring-shaped particle accelerator used as an X-ray source."],
+    ["Villous tree", "The branching part of the placenta that holds the baby's blood vessels."],
+    ["Intervillous space", "The gaps around the tree, where the mother's blood flows."],
+    ["Edge signal, grey evenness", "Lamella tab numbers: do borders sit on picture edges, and is each class one shade of grey?"],
+    ["Closed rings, roundness", "Vesicles tab numbers: share of rings that close, and how circular they are."],
+    ["Consensus, majority vote", "Trusting what most candidates say."],
+    ["STAPLE, Dawid-Skene", "Classic methods that estimate a hidden truth from several raters. They assume independent mistakes."],
+    ["Conformal range", "An error bar with a guarantee, calibrated on cases with answers."],
+    ["Topology", "Shape properties that survive stretching: number of pieces, holes and loops."],
+    ["Segment Anything", "A general-purpose segmentation model from Meta, usable as an outside judge."],
+    ["Zenodo", "The public archive that hosts the three datasets."]
+  ],
+  "sources": {
+    "brief": { "cite": "Team note: the organisers' brief and the three datasets", "url": "https://github.com/will700/mic-hackathon/blob/main/docs/notes/2026-12-15-challenge-1.8-brief-and-data.md" },
+    "lamella-numbers": { "cite": "Team note: lamella, first numbers", "url": "https://github.com/will700/mic-hackathon/blob/main/docs/notes/2026-12-15-lamella-first-numbers.md", "note": "Pair-by-pair figures in lesson 5 were computed from the same index." },
+    "vesicle-numbers": { "cite": "Team note: vesicles, what the files are and first numbers", "url": "https://github.com/will700/mic-hackathon/blob/main/docs/notes/2026-12-15-vesicle-first-numbers.md" },
+    "placenta-look": { "cite": "Team note: placenta, first look", "url": "https://github.com/will700/mic-hackathon/blob/main/docs/notes/2026-12-15-placenta-first-look.md" },
+    "learn-prep": { "cite": "Placenta piece counts for WL019 and WL011: prep/learn.py", "url": "https://github.com/will700/mic-hackathon/blob/main/shared/explorer/prep/learn.py", "note": "Measured on the files, 15 Dec." },
+    "techniques-note": { "cite": "Team note: 40 ways to judge quality with no answer", "url": "https://github.com/will700/mic-hackathon/blob/main/docs/notes/2026-12-15-label-free-evaluation-techniques.md" },
+    "event": { "cite": "Team note: event rules, judging and past winners", "url": "https://github.com/will700/mic-hackathon/blob/main/docs/notes/2026-11-30-event-rules-judging-past-winners.md" },
+    "decisions": { "cite": "The team's decisions ledger", "url": "https://github.com/will700/mic-hackathon/blob/main/docs/decisions.md" },
+    "agents": { "cite": "Current state and open questions (AGENTS.md)", "url": "https://github.com/will700/mic-hackathon/blob/main/AGENTS.md" },
+    "zenodo-lamella": { "cite": "Berger and Darrow. Lamella dataset record, with the task, the classes and the rule", "url": "https://zenodo.org/records/24786597" },
+    "zenodo-vesicles": { "cite": "Glynn et al. Vesicle dataset record", "url": "https://zenodo.org/records/24830753" },
+    "zenodo-placenta": { "cite": "Adebo et al. Placenta dataset record", "url": "https://zenodo.org/records/24831145" },
+    "glen2026": { "cite": "Glen et al. 2026. Adaptive Milling. bioRxiv", "url": "https://doi.org/10.64898/2026.09.20.752565", "note": "Abstract only." },
+    "lam2021": { "cite": "Lam and Villa 2021. Practical approaches for cryo-FIB milling. Methods in Molecular Biology", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8836527/" },
+    "sem-wiki": { "cite": "Wikipedia: Scanning electron microscope", "url": "https://en.wikipedia.org/wiki/Scanning_electron_microscope", "note": "Introduction only; a general reference. [?] Will" },
+    "pyle2021": { "cite": "Pyle and Zanetti 2021. Current data processing strategies for cryo-electron tomography. Biochemical Journal", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8133831/" },
+    "glynn2025": { "cite": "Glynn et al. 2025. Cryo-electron tomography of mouse brain tissue, the source of the vesicle data. Cell Reports Methods", "url": "https://doi.org/10.1016/j.crmeth.2025.101080" },
+    "takamori2006": { "cite": "Takamori et al. 2006. Molecular anatomy of a trafficking organelle. Cell", "url": "https://pubmed.ncbi.nlm.nih.gov/17110340/", "note": "Abstract only." },
+    "cryovesnet": { "cite": "Khosrozadeh et al. 2025. CryoVesNet. Journal of Cell Biology", "url": "https://doi.org/10.1083/jcb.202402169" },
+    "tun2021": { "cite": "Tun et al. 2021. Synchrotron micro-CT of the human placenta. Journal of the Royal Society Interface", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8169212/" },
+    "jensen2019": { "cite": "Jensen and Chernyavsky 2019. Blood flow and transport in the human placenta. Annual Review of Fluid Mechanics", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7615669/" },
+    "biad": { "cite": "BioImage Archive S-BIAD4303: the placenta scans our crops come from", "url": "https://doi.org/10.6019/S-BIAD4303", "note": "Record description only." },
+    "microct-wiki": { "cite": "Wikipedia: X-ray microtomography; Synchrotron light source", "url": "https://en.wikipedia.org/wiki/X-ray_microtomography", "note": "Introductions only; general references." },
+    "taha2015": { "cite": "Taha and Hanbury 2015. Metrics for evaluating 3D medical image segmentation. BMC Medical Imaging", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4533825/" },
+    "maierhein2024": { "cite": "Maier-Hein et al. 2024. Metrics reloaded. Nature Methods", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11182665/" }
+  }
+}
