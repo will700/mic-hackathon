@@ -2,14 +2,16 @@
 
 _2026-12-15, Will with Claude. Source: `workspaces/will/sweep-vesicles/` (`bench.py`, `features.py`, `cnn.py`,
 `evaluate.py`), run on the 42 unlabelled tomograms. The 5 labelled tomograms were never opened by these steps.
-Status: benchmark results in; the check on the 5 labelled tomograms and two robustness runs are still running (see
-the end)._
+Status: benchmark, final check on the 5 labelled tomograms and one robustness run done; the CNN type-held-out run is
+still going._
 
-On damaged copies of a stand-in truth, the "do the other candidates agree?" signals rank masks almost perfectly
-(Spearman 0.99). The best signal that does not use agreement is a small 3D CNN (0.95), then "does the mask sit on the
-dark membrane lines" (0.86). Shape signals (closed shells, round, right size) are weak, 0.3 or less, against our
-expectation. **Agreement's lead is partly circular**, because the stand-in truth is built from the same candidates.
-Only the labelled check can settle the order.
+**On the 5 labelled tomograms, agreement wins and nothing else comes close.** The median Dice with the other
+candidates ranks the 8 real candidates with mean Spearman 0.89 (worst tomogram 0.77). The ridge combination of all
+signals reaches 0.88. Every signal that does not use agreement scores 0.44 or less: membrane-thickness consistency
+0.42 to 0.44, the CNN 0.34, image fit 0.30 or less. Closed-shell and slice-to-slice checks are reversed. On the
+damaged copies, the CNN (0.95) and image fit (0.86) had looked strong, so **for vesicles, the synthetic benchmark
+overrates the non-agreement signals.** Our damage does not look like the real candidates' errors. The benchmark's
+ranking of the signals does not depend on how the stand-in truth was built (see "Robustness").
 
 ## What was tested
 
@@ -57,10 +59,44 @@ The full table, broken down per damage type, is in `workspaces/will/sweep-vesicl
 - **The CNN holds up best among the signals that do not use agreement**, but it was trained on these same damage types.
   The type-held-out run below tests whether it generalises.
 
-## Still running (results will be added here)
+## Final check on the 5 labelled tomograms
 
-1. **Final check on the 5 labelled tomograms** (`gt_check.py`, after `cnn.py gt`). It reports, for every signal, the
-   Spearman with the true Dice and how often its top pick is the true best. This is the test that is not circular.
-2. **CNN on damage types it never saw** (`HOLDOUT_TYPES=1 cnn.py train`).
-3. **The same benchmark with a plain majority-vote stand-in truth** (`PT=maj5`), to see whether the ranking of the
-   signals depends on how the stand-in truth was built.
+`gt_check.py`, run once after everything was fixed. Every signal was computed on the 8 real candidates as for the
+unlabelled tomograms, with leave-one-out agreement. Combinations were trained on the synthetic masks of the 42
+unlabelled tomograms only, and the CNN was trained on all 42. Each signal is scored by its within-tomogram Spearman
+with the true Dice, and by top-1, which counts how many of the 5 tomograms it picks the truly best candidate in.
+
+| Signal | Mean Spearman | Worst tomogram | Top-1 (of 5) |
+|---|---|---|---|
+| Dice to the stand-in truth (reference, not label-free in spirit) | 0.92 | 0.79 | 3 |
+| `agree_median_dice` | 0.89 | 0.77 | 2 |
+| `combo_all` | 0.88 | 0.74 | 3 |
+| `agree_soft_dice_vote` | 0.85 | 0.62 | 3 |
+| `agree_mean_dice` | 0.82 | 0.62 | 2 |
+| `agree_bounds` | 0.62 | 0.48 | 2 |
+| `shape_thickness_cv`, `shape_thickness_dev` | 0.42 to 0.44 | 0.19 | 2 |
+| `combo_image_only`, `combo_no_agree` | 0.34 to 0.35 | 0.14 to 0.21 | 0 to 2 |
+| CNN (`cnn_dice_hat`) | 0.34 | 0.07 | 0 |
+| `img_sheet_dice` | 0.30 | 0.14 | 2 |
+| other image signals | −0.05 to 0.20 | | 0 |
+| `shape_euler_shell`, `z_end_taper`, `z_area_smooth` | −0.12 to −0.28 | | 0 |
+
+Full table: `workspaces/will/sweep-vesicles/results/gt_eval_bounds.csv`. With 5 tomograms and 8 candidates each, one
+standard error on a mean Spearman is roughly 0.1.
+
+- **What to use for vesicles:** agreement (median Dice with the others, or the soft vote) for the ranking. Membrane
+  thickness is the only non-agreement signal with a consistent positive sign, so it is the one physics check worth
+  showing.
+- **Why the CNN did not transfer:** it learned to find our synthetic damage. The real candidates differ from each other
+  mainly by thin or thick membranes and speckle, which is the same family as the thickness signal.
+
+## Robustness: does the stand-in truth matter?
+
+The whole benchmark was rerun with a plain majority vote (5 or more of 8) as the stand-in truth (`PT=maj5`). The
+signals' scores barely move: the Spearman between the two rankings of all 36 signals is 0.996, and no signal moves by
+more than 0.05 (`results/eval_maj5_synthetic.csv` against `results/eval_bounds_synthetic.csv`).
+
+## Still running
+
+- **CNN on damage types it never saw** (`HOLDOUT_TYPES=1 cnn.py train`, expected about 19:30 on 15 Dec). After the final
+  check this matters less: the CNN already fails on the real candidates.

@@ -54,4 +54,6 @@ systemd-run --user --unit=oom-watchdog "$PWD/workspaces/will/tools/oom-watchdog"
 - **Size the worker pool by memory, not by cores.** Measure one worker's peak memory first.
 - **Make long runs resumable.** Cache results per case on disk, so a killed run restarts where it stopped.
 - **If a job dies with SIGTERM or SIGKILL,** look in `data/_work/oom-watchdog.log` first.
+- **Don't commit a running job's log.** A later `git pull --rebase` replaces the file, and the job keeps writing to
+  the deleted copy. Read it with `cat /proc/<pid>/fd/1`, or commit logs only after the job ends.
 - **Watch the disk:** `df -h /`. The disk is shared with other work and close to full.

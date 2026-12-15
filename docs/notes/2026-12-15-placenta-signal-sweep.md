@@ -2,12 +2,15 @@
 
 _2026-12-15, Will with Claude. Source: `workspaces/will/sweep-placenta/` (`make_sets.py`, `signals.py`, `cnn.py`,
 `evaluate.py`), run on the 18 unlabelled volumes at 256³. WL011 and WL019, the two labelled volumes, are excluded in
-`common.py`. Status: benchmark results in; the final check on WL011 and WL019 is running._
+`common.py`. Status: done, including the final check on WL011 and WL019._
 
 On damaged copies of a stand-in truth, STAPLE and majority-vote agreement rank masks almost perfectly (Spearman
 0.97 to 0.98). Learned image models come next (0.89 to 0.90), then plain image fit (0.75 to 0.80). Geometry signals
-are weak or useless (0.55 at best, and many near 0). As with vesicles (`2026-12-15-vesicle-signal-sweep.md`), the
-agreement lead is partly circular, because the stand-in truth is built from the candidates.
+are weak or useless (0.55 at best, and many near 0). **On the two labelled volumes the picture changes.** The best
+signal is Dice with the "3 or more of the other 9 candidates" map (`dice_loo_vote3`): Spearman 0.99 and 0.96, and it
+picks the truly best candidate in both. The per-volume CNN comes next (0.89 and 0.80). STAPLE, the benchmark winner,
+drops to 0.55 and 0.35, and plain image fit is inconsistent. Two volumes is very little evidence, so treat this as a
+direction, not a result.
 
 ## What was tested
 
@@ -51,7 +54,26 @@ The full table and the per-damage-type matrix are in `workspaces/will/sweep-plac
 - WL006 and WL007, the two volumes whose candidates collapse in coverage (`2026-12-15-placenta-first-look.md`), barely
   change the results: compare `rho_paired` with `rho_paired_no_odd` in the log.
 
-## Still running (results will be added here)
+## Final check on WL011 and WL019
 
-- **Final check on WL011 and WL019** (`gt_check.py`). It scores the fixed signals and composite against the real
-  labels, once.
+`gt_check.py`, run once. True Dice is computed at full 512³ resolution, and the signals at 256³ as for the other
+volumes. Each volume has 10 candidates, with true Dice 0.73 to 0.91 (WL011) and 0.82 to 0.94 (WL019).
+
+| Signal | Spearman WL011 | Spearman WL019 | Picks the best? |
+|---|---|---|---|
+| `dice_loo_vote3` (Dice with "3 or more of the other 9") | 0.99 | 0.96 | yes, yes |
+| `cnn_softdice` | 0.89 | 0.80 | no (rank 3), yes |
+| `clf_maj_softdice` | 0.91 | 0.60 | yes, yes |
+| `mean_dice`, `median_dice` | 0.89 to 0.93 | 0.59 to 0.79 | no, no |
+| composite chosen on the benchmark | 0.78 | 0.48 | no, no |
+| `dice_loo_staple` | 0.55 | 0.35 | no, no |
+| image fit (`fisher_int`, `otsu_int`, `edge_step`) | −0.16 to −0.02 | 0.35 to 0.45 | no, yes |
+| geometry | −0.48 to 0.55 | −0.29 to 0.34 | no |
+
+Full table: `workspaces/will/sweep-placenta/pla-gt.log`.
+
+- **The "3 or more" vote matches how the stand-in truth was built** (3 or more of 10), so its benchmark score was not
+  independent. It is still label-free, and it wins on both real volumes. That suggests the real label is close to a
+  low-threshold vote: the candidates mostly *miss* tissue rather than add it.
+- **The benchmark composite does worse than its best member** on the real volumes, because STAPLE and majority dominate
+  it and both prefer conservative masks.
