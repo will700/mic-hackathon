@@ -2,7 +2,7 @@
 // Files per tomogram (see prep/cryoet.py): img.webp (all slices as tiles of one sheet), mask.u8.gz (one byte per
 // voxel, bit i = candidate i), truth.u8.gz (fetched only on "Show answer"). The 3D surfaces are built here from
 // the mask volume, so nothing else is downloaded for them.
-import { h, data, raw, notBuilt, pct, fix, panZoom, isPhone, CANDIDATE, TRUTH } from '../lib.js';
+import { h, data, raw, notBuilt, pct, fix, panZoom, isPhone, icon, CANDIDATE, TRUTH } from '../lib.js';
 
 const DS = 'cryoet';
 const Z_STRETCH = 2; // [?] slices are drawn 2 pixels apart: vesicles span about half as many slices as pixels
@@ -11,16 +11,24 @@ const HEAT = ['#5c1010', '#8f1d14', '#bd3215', '#e05214', '#f47a12', '#fba420', 
 const CSS = `
 .ves [hidden] { display: none !important; }
 .ves figure { margin: 0; min-width: 0; }
-.ves figcaption { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; padding: 6px 2px 4px; font-size: 13px; min-height: 32px; }
+.ves figcaption { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; padding: 0 2px 4px; font-size: 13px; min-height: 32px; }  /* above the picture, where the eye starts */
 .ves figcaption b { font-weight: 600; font-size: 14px; }
 .ves .well canvas { cursor: grab; }
 .ves input[type="range"] { accent-color: var(--ink); }
 .ves .head { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; margin: 12px 0 4px; }
 .ves .head h2 { margin: 0; }
+.ves.wide { grid-template-columns: minmax(0, 1fr); }
+.ves .seg { display: none; }
+.ves .seg .truth { box-shadow: inset 0 -3px 0 var(--truth); }
+.ves .seg .btn:has(+ [hidden]) { border-radius: 0 var(--radius) var(--radius) 0; }
+.ves .btn:disabled { opacity: 0.45; cursor: default; }
+.ves .tools label:first-child input { width: 220px; }
 .ves .grow { flex: 1; }
 .ves .group { display: inline-flex; flex-wrap: wrap; gap: 4px; }
 .ves .small { font-size: 13px; }
 .ves p.small { max-width: 84ch; }
+.ves p.about, .ves p.key { max-width: none; }
+.ves .lineup { align-items: end; }
 .ves .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--truth); flex: none; }
 .ves .rail button > span { display: inline-flex; align-items: center; gap: 6px; }
 .ves .key { min-height: 20px; margin: -4px 0 8px; }
@@ -36,7 +44,6 @@ const CSS = `
 .ves .grid th, .ves .grid td { text-align: center; padding: 6px 8px; }
 .ves details { margin: 8px 0; font-size: 13px; max-width: 84ch; }
 .ves summary { cursor: pointer; padding: 6px 0; }
-.ves details p { margin: 0 0 4px; }
 .ves .tools .num { color: var(--ink); min-width: 9ch; }
 .ves select { min-width: 0; max-width: 100%; }
 .ves dl { margin: 4px 0 0; }
@@ -51,7 +58,17 @@ const CSS = `
 .ves tr.pick { cursor: pointer; }
 @media (max-width: 760px) {
   .ves .head .grow { display: none; }
-  .ves .head .group { margin-left: auto; }
+  .ves .head h2 { flex: 1; }
+  /* the picture comes before the controls, one big pane flipped in place by the row of buttons above it */
+  .ves .case { display: flex; flex-direction: column; }
+  .ves .case > .head { order: -3; }
+  .ves .case > .seg { order: -2; display: flex; margin: 8px 0; }
+  .ves .case > .lineup { order: -1; }
+  .ves .case > .about { order: 1; }
+  .ves .case > section, .ves .case > .numbers { order: 2; }
+  .ves .seg .btn { flex: 1 1 auto; padding: 8px 0; }
+  .ves .lineup > figure { flex-basis: 100%; }
+  .ves .lineup > figure:not(.on) { display: none; }
   .ves .head .meta { order: 3; flex-basis: 100%; }
   .ves .tools { margin: 8px 0; }
   .ves .tools label { width: 100%; }
@@ -149,14 +166,14 @@ export async function mount(root, params = []) {
   const cleanup = [];
   let dead = false;
 
-  const st = { index: -1, z: 0, opacity: 0.6, diff: false, shown: false, all: false, on3d: new Set([0]) };
+  const st = { index: -1, z: 0, opacity: 0.6, diff: false, shown: false, all: false, on3d: new Set([0]), one: 1 }; // one: the pane a phone shows
   const view = { k: 1, x: 0, y: 0 };
   let cur = null;      // { c, img, vol, truth } of the tomogram on screen
   let loadToken = 0;
   const open = (id) => { location.hash = `#/${DS}/${id}`; };
 
   // ---------- rail ----------
-  const railButtons = cases.map((c) => h('button', { onclick: () => open(c.id), title: c.has_truth ? 'The answer is known for this one' : null },
+  const railButtons = cases.map((c) => h('button', { onclick: () => open(c.id), title: c.has_truth ? 'Answer known' : null },
     h('img', { src: `data/${DS}/${c.thumb}`, alt: '', loading: 'lazy' }),
     h('span', {}, c.id, c.has_truth && h('span', { class: 'dot' }))));
   const rail = h('nav', { class: 'rail', 'aria-label': 'Tomograms' }, railButtons);
@@ -166,13 +183,15 @@ export async function mount(root, params = []) {
   const panes = kinds.map((p) => {
     const canvas = h('canvas', { width: CANVAS, height: CANVAS });
     const cap = h('figcaption');
-    const fig = h('figure', {}, h('div', { class: 'well' }, canvas), cap);
+    const fig = h('figure', {}, cap, h('div', { class: 'well' }, canvas));
     cleanup.push(panZoom(canvas, view, { W: T, H: T, onChange: draw }));
     return { ...p, canvas, ctx: canvas.getContext('2d'), cap, fig, over: Object.assign(document.createElement('canvas'), { width: T, height: T }) };
   });
   const lineup = h('div', { class: 'lineup' }, panes.map((p) => p.fig));
 
   function draw() {
+    resetBtn.hidden = view.k <= 1.01;
+    resetBtn.lastChild.data = `Reset zoom (${fix(view.k, 1)}x)`;
     for (const p of panes) {
       if (p.fig.hidden) continue;
       const g = p.ctx;
@@ -223,13 +242,21 @@ export async function mount(root, params = []) {
   // ---------- controls ----------
   const slider = h('input', { type: 'range', min: 0, max: 0, step: 1, value: 0, oninput: (e) => setSlice(+e.target.value) });
   const sliceNote = h('span', { class: 'num' });
-  const opacity = h('input', { type: 'range', min: 0, max: 1, step: 0.05, value: st.opacity, oninput: (e) => { st.opacity = +e.target.value; draw(); } });
+  const opacity = h('input', { type: 'range', min: 0, max: 1, step: 0.05, value: st.opacity, 'aria-label': 'Label opacity', oninput: (e) => { st.opacity = +e.target.value; draw(); } });
   const diffBtn = h('button', { class: 'btn', onclick: () => { st.diff = !st.diff; syncAnswer(); paint(); } }, 'Differences');
-  const zoomBtn = h('button', { class: 'btn', onclick: zoomToMarks }, 'Zoom in');
+  const resetBtn = h('button', { class: 'btn num', hidden: true, onclick: () => view.reset() }, icon('reset'), 'Reset zoom');
   const showBtn = h('button', { class: 'btn', onclick: toggleAnswer }, 'Show answer');
-  const prevBtn = h('button', { class: 'btn', onclick: () => open(cases[clamp(st.index - 1, 0, cases.length - 1)].id) }, 'Previous');
-  const nextBtn = h('button', { class: 'btn', onclick: () => open(cases[clamp(st.index + 1, 0, cases.length - 1)].id) }, 'Next');
+  const prevBtn = h('button', { class: 'btn', onclick: () => open(cases[clamp(st.index - 1, 0, cases.length - 1)].id) }, icon('prev'), 'Previous');
+  const nextBtn = h('button', { class: 'btn', onclick: () => open(cases[clamp(st.index + 1, 0, cases.length - 1)].id) }, 'Next', icon('next'));
   const key = h('p', { class: 'muted small key' });
+  // Phone: one big pane, and this row of buttons flips it in place, since small differences only show that way.
+  const SEG = { img: 'Picture', votes: 'All', truth: 'Truth' };
+  const segBtns = panes.map((p, i) => h('button', { class: `btn ${p.kind}`, onclick: () => flip(i) }, SEG[p.kind] || `${p.i + 1}`));
+  const seg = h('div', { class: 'seg choice' }, segBtns);
+  function flip(i) {
+    st.one = panes[i].fig.hidden ? 1 : i;
+    panes.forEach((p, j) => { p.fig.classList.toggle('on', j === st.one); press(segBtns[j], j === st.one); segBtns[j].hidden = p.fig.hidden; });
+  }
   const title = h('h2');
   const meta = h('span', { class: 'muted small meta' });
 
@@ -243,25 +270,16 @@ export async function mount(root, params = []) {
     updatePlane();
   }
 
-  // panZoom has no call for a view set from code. A wheel event with no movement makes it clamp the view, switch
-  // one-finger dragging between panning and page scrolling, and redraw.
-  function applyView() {
-    const p = panes.find((q) => q.canvas.offsetWidth);
-    if (!p) { draw(); return; }
-    const r = p.canvas.getBoundingClientRect();
-    p.canvas.dispatchEvent(new WheelEvent('wheel', { deltaY: 0, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, cancelable: true }));
-  }
-  // Three times closer, centred on the middle of what at least half of the candidates mark in this slice.
+  // Three times closer, centred on what at least half of the candidates mark in this slice.
+  // ponytail: sets the view directly, so panZoom has not switched one-finger dragging to panning; only used with a mouse.
   function zoomToMarks() {
-    if (!cur) return;
     const n = cur.c.preds.length, m = cur.vol.subarray(st.z * TT, (st.z + 1) * TT);
     const xs = [], ys = [];
     for (let i = 0; i < TT; i++) if (POP[m[i]] * 2 >= n) { xs.push(i % T); ys.push((i - (i % T)) / T); }
-    const middle = (a) => a.sort((p, q) => p - q)[a.length >> 1];
-    view.k = xs.length ? 3 : 1;
-    view.x = xs.length ? middle(xs) - T / 6 : 0;
-    view.y = xs.length ? middle(ys) - T / 6 : 0;
-    applyView();
+    if (!xs.length) return;
+    const corner = (a) => clamp(a.sort((p, q) => p - q)[a.length >> 1] - T / 6, 0, T - T / 3);
+    view.k = 3; view.x = corner(xs); view.y = corner(ys);
+    draw();
   }
 
   async function toggleAnswer() {
@@ -287,14 +305,14 @@ export async function mount(root, params = []) {
     showBtn.hidden = !c.has_truth;
     showBtn.textContent = shown ? 'Hide answer' : 'Show answer';
     key.textContent = shown
-      ? `Blue: the truth marks it, the candidate does not.${st.diff ? ' Colour: the candidate marks it, the truth does not. Right marks are hidden.' : ''}`
-      : st.diff ? 'Only where the candidates disagree. Colour: this candidate marks it, not all others do. White: at least half of the candidates mark it, this one does not.' : '';
+      ? `Dice: overlap with the truth, 1 is identical. Blue: the candidate missed it.${st.diff ? ' Colour: marked, not in the truth. Right marks hidden.' : ''}`
+      : st.diff ? 'Only disagreements. Colour: marked here, not by all. White: marked by most, not here.' : '';
     for (const p of panes) {
       p.fig.hidden = (p.kind === 'cand' && p.i >= n) || (p.kind === 'truth' && !shown);
       if (p.kind === 'img') p.cap.replaceChildren(h('b', {}, 'Picture'), h('span', { class: 'muted' }, 'dark rings are vesicles'));
-      if (p.kind === 'truth') p.cap.replaceChildren(swatch(TRUTH), h('b', {}, 'Truth'), h('span', { class: 'muted' }, 'marked by a person'));
+      if (p.kind === 'truth') p.cap.replaceChildren(swatch(TRUTH), h('b', {}, 'Truth'), h('span', { class: 'muted' }, 'a person\'s answer'));
       if (p.kind === 'votes') {
-        p.cap.replaceChildren(h('b', {}, 'How many mark it'), h('span', { class: 'heat muted' }, '1 ',
+        p.cap.replaceChildren(h('b', {}, 'All'), h('span', { class: 'heat muted' }, 'marked by 1 ',
           Array.from({ length: n }, (_, v) => h('i', { style: { background: HEAT[heatIndex(v + 1, n)] } })), ` ${n}`));
       }
       if (p.kind === 'cand' && p.i < n) {
@@ -303,25 +321,26 @@ export async function mount(root, params = []) {
       }
     }
     truthNote.hidden = !shown;
+    flip(st.one);
     renderNumbers();
   }
 
   // ---------- numbers under the line-up ----------
   const COLUMNS = [
-    ['Agreement', (k) => fix(k.agree, 3), 'Average overlap (Dice) with the other candidates. Dice runs from 0, nothing shared, to 1, identical: twice the shared volume divided by the two volumes added up.'],
-    ['Volume', (k) => `${fix(k.frac, 2)}%`, 'Share of the whole tomogram the candidate marks.'],
-    ['Specks', (k) => k.specks, `Loose bits smaller than ${ix.thresholds.speck} voxels (a voxel is a 3D pixel).`],
-    ['Vesicles', (k) => k.ves, 'Separate blobs left once every closed ring is filled in. Vesicles that touch count as one.'],
-    ['Diameter', (k) => (k.dia == null ? 'n/a' : `${fix(k.dia, 0)} px`), 'Width of the typical vesicle at its widest slice, in pixels. The files do not say how big a pixel is. If a vesicle is about 40 nm across, a pixel is about 1.5 nm. [?]'],
-    ['Closed rings', (k) => pct(k.closed), 'In a slice a vesicle should be a full ring. This is the share of ring pieces that close into a loop; the rest are open arcs.'],
-    ['Roundness', (k) => fix(k.round, 2), 'How close the closed rings are to a circle: 1 is a perfect circle.'],
+    ['Agreement', (k) => fix(k.agree, 3), 'Average Dice (overlap, 1 is identical) with the other candidates.'],
+    ['Volume', (k) => `${fix(k.frac, 2)}%`, 'Share of the tomogram it marks.'],
+    ['Specks', (k) => k.specks, `Loose bits under ${ix.thresholds.speck} voxels (3D pixels).`],
+    ['Vesicles', (k) => k.ves, 'Separate blobs once rings are filled in. Touching vesicles count as one.'],
+    ['Diameter', (k) => (k.dia == null ? 'n/a' : `${fix(k.dia, 0)} px`), 'Typical vesicle width in pixels, about 1.5 nm each. [?]'],
+    ['Closed rings', (k) => pct(k.closed), 'Share of ring pieces that close into a loop, as a vesicle should.'],
+    ['Roundness', (k) => fix(k.round, 2), 'How circular the closed rings are. 1 is a perfect circle.'],
   ];
   const TRUE_COLUMNS = [
-    ['True Dice', (t) => fix(t.dice, 3), 'Overlap with the truth, the score we want to predict.'],
-    ['Right', (t) => pct(t.prec), 'Share of the candidate\'s marks that the truth also marks.'],
-    ['Found', (t) => pct(t.rec), 'Share of the truth that the candidate marks.'],
+    ['True Dice', (t) => fix(t.dice, 3), 'Overlap with the truth: the score we want to predict.'],
+    ['Right', (t) => pct(t.prec), 'Share of its marks that the truth also has.'],
+    ['Found', (t) => pct(t.rec), 'Share of the truth it marks.'],
   ];
-  const numbers = h('div');
+  const numbers = h('div', { class: 'numbers' });
   function renderNumbers() {
     const c = cur.c, n = c.preds.length, shown = st.shown && !!cur.truth;
     const name = (i) => h('th', {}, swatch(CANDIDATE[i]), `${i + 1}`);
@@ -347,7 +366,7 @@ export async function mount(root, params = []) {
       h('details', {}, h('summary', {}, 'What the columns mean'),
         h('dl', {}, [...COLUMNS, ...(shown ? TRUE_COLUMNS : [])].flatMap(([label, , text]) => [h('dt', {}, label), h('dd', {}, text)]))),
       h('h3', {}, 'How much each pair of candidates overlaps'),
-      h('p', { class: 'muted small' }, 'Dice between every two candidates. Darker means more alike.'),
+      h('p', { class: 'muted small' }, 'Dice (overlap of two masks, 1 is identical) for each pair. Darker: more alike.'),
       h('div', { class: 'scroll-x' }, grid));
   }
 
@@ -362,7 +381,7 @@ export async function mount(root, params = []) {
   const tools3d = h('div', { class: 'tools', hidden: true }, h('span', { class: 'group' }, toggles), truthNote, h('label', {}, 'Slice', slider3));
   const section3d = h('section', {},
     h('h3', {}, 'In 3D'),
-    h('p', { class: 'muted small' }, 'Each candidate as a surface, with the current slice as a grey sheet. Drag to turn, scroll or pinch to zoom. Surfaces hide one another, so switch them on one or two at a time. They are built on a coarser grid, so thin shells look thicker than they are. Slices are drawn 2 pixels apart, which makes the vesicles come out round. [?]'),
+    h('p', { class: 'muted small' }, 'Drag to turn, scroll or pinch to zoom. The grey sheet is the current slice.'),
     show3dBtn, tools3d, well3d);
   well3d.hidden = true;
 
@@ -485,14 +504,15 @@ export async function mount(root, params = []) {
   }
 
   // ---------- one tomogram ----------
-  const caseView = h('div', {},
+  const caseView = h('div', { class: 'case' }, // a phone reorders these with flex order, see CSS
     h('div', { class: 'head' }, title, meta, h('span', { class: 'grow' }), h('span', { class: 'group' }, prevBtn, nextBtn)),
-    h('details', { open: !isPhone() }, h('summary', {}, 'What am I looking at?'),
-      h('p', { class: 'muted' }, 'A tomogram is a 3D picture of a frozen nerve ending, shown one slice at a time. The dark rings are synaptic vesicles, small bubbles that all have about the same size. Each candidate marks what it takes for the skin of a vesicle, so good marks are thin closed rings sitting on the dark circles. Look for gaps in rings, rings that are too thick, vesicles left out and loose specks.')),
-    h('div', { class: 'tools' }, h('label', {}, 'Slice', slider, sliceNote)),
-    h('div', { class: 'tools' }, h('label', {}, 'Marks', opacity), diffBtn, zoomBtn, showBtn),
-    key, lineup,
-    h('p', { class: 'muted small' }, 'Scroll or pinch to zoom, drag to move, double click or double tap for the whole slice. All panes move together.'),
+    h('p', { class: 'muted small about' }, h('a', { href: '#/learn' }, 'New here? Start with Learn'),
+      '. A tomogram is a 3D picture seen in slices; a candidate is one attempt to mark its vesicles, the answer a person\'s marking.'),
+    h('div', { class: 'tools' }, h('label', {}, 'Slice', slider, sliceNote), h('label', {}, 'Label opacity', opacity), diffBtn, resetBtn, showBtn),
+    key, seg, lineup,
+    h('p', { class: 'muted small', style: { marginTop: '8px' } }, isPhone()
+      ? 'Pinch or double tap to zoom. Once zoomed in, one finger pans.'
+      : 'Double click to zoom, drag to pan. Arrow keys change slice.'),
     section3d, numbers);
 
   async function load(c) {
@@ -500,18 +520,18 @@ export async function mount(root, params = []) {
     cur = null;
     st.shown = false;
     title.textContent = `Tomogram ${c.id}`;
-    meta.textContent = `${c.raw_slices} slices of 512 x 512 pixels, shown at half size`
-      + (c.stride > 1 ? ` and ${c.stride} slices at a time` : '') + (c.has_truth ? '. The answer is known for this one.' : '.');
+    meta.textContent = `${c.raw_slices} slices${c.has_truth ? ', answer known' : ''}`;
     prevBtn.disabled = st.index === 0; nextBtn.disabled = st.index === cases.length - 1;
     draw();
     const [img, vol] = await Promise.all([loadImage(`${c.id}/img.webp`), gunzip(`${c.id}/mask.u8.gz`, c.slices * TT)]);
     if (token !== loadToken || dead) return;
     cur = { c, img, vol, truth: null };
     slider.max = slider3.max = c.slices - 1;
-    view.k = 1; view.x = view.y = 0;
+    view.reset();
     syncAnswer();
     setSlice(c.z0);
-    if (isPhone()) applyView(); else zoomToMarks(); // on a phone a zoomed pane would catch the finger that scrolls the page
+    // Open zoomed in: on a full slice the rings are too small to judge. Not on touch, where a zoomed pane catches the scrolling finger.
+    if (!isPhone() && matchMedia('(hover: hover)').matches) zoomToMarks();
     newCase3d();
     if (!g3 && !isPhone()) open3d();
   }
@@ -545,7 +565,7 @@ export async function mount(root, params = []) {
     function plot() {
       const s = signals.find((q) => q.key === select.value);
       const pts = points.filter((p) => p.k[s.key] != null);
-      const W = isPhone() ? 358 : 640, H = isPhone() ? 320 : 380, L = 44, R = 12, Tp = 14, B = 44; // drawn at the size it is shown, so the labels stay readable
+      const W = isPhone() ? 358 : 640, H = isPhone() ? 320 : 380, L = 54, R = 12, Tp = 14, B = 44; // drawn at the size it is shown, so the labels stay readable
       const xs = pts.map((p) => p.k[s.key]), ys = pts.map((p) => p.k.t.dice);
       const pad = (lo, hi) => { const d = (hi - lo || 1) * 0.08; return [lo - d, hi + d]; };
       const [x0, x1] = pad(Math.min(...xs), Math.max(...xs)), [y0, y1] = pad(Math.min(...ys), Math.max(...ys));
@@ -568,7 +588,7 @@ export async function mount(root, params = []) {
         g.append(mark, svg('text', { x: x + 9, y: Tp + 14 }, c.id));
       });
       plotBox.replaceChildren(g);
-      verdict.textContent = `Rank correlation with the true Dice (1 = same order, 0 = no link, -1 = reverse order): ${fix(s.rho_pooled, 2)} over all ${pts.length} candidates, and ${fix(s.rho_within, 2)} on average inside one tomogram, which is what ranking candidates needs (per tomogram: ${s.rho_each.map((v) => fix(v, 2)).join(', ')}). Taking the candidate this number likes best finds the truly best one in ${s.top1} of ${s.of} tomograms.`;
+      verdict.textContent = `Rank correlation with true Dice (1 same order, 0 none, -1 reversed): ${fix(s.rho_within, 2)} inside a tomogram, ${fix(s.rho_pooled, 2)} overall. Its top pick is truly the best in ${s.top1} of ${s.of}.`;
     }
 
     const ranked = [...signals].sort((a, b) => Math.abs(b.rho_within) - Math.abs(a.rho_within));
@@ -582,9 +602,8 @@ export async function mount(root, params = []) {
     const same = (j) => { const v = [...new Set(kindsOf.map((q) => q[j]))]; return v.length === 1 ? `${v[0]}` : kindsOf.map((q) => q[j]).join(', '); };
     const dices = points.map((p) => p.k.t.dice);
     const finding = h('p', { class: 'note small' },
-      `In the ${withTruth.length} tomograms with an answer the true Dice only runs from ${fix(Math.min(...dices), 2)} to ${fix(Math.max(...dices), 2)}, so the candidates are close and ranking them is fine work. `
-      + `Per tomogram, ${same(0)} candidates mark nothing wrong and only leave parts out, and ${same(1)} contain the whole truth and only add to it. The rest have specks sprinkled in. `
-      + 'They look like the truth with one kind of damage each, not like eight independent models.');
+      `True Dice only runs from ${fix(Math.min(...dices), 2)} to ${fix(Math.max(...dices), 2)}: the candidates are close. `
+      + `Per tomogram ${same(0)} only miss parts and ${same(1)} only add extra, so they look like the truth damaged one way each.`);
 
     // 2. the cheap numbers for every candidate of every tomogram
     const STRIPS = [['ves', 'Vesicles counted'], ['dia', 'Median vesicle diameter, pixels'], ['round', 'Roundness of the closed rings']];
@@ -610,14 +629,16 @@ export async function mount(root, params = []) {
 
     allView.append(
       h('h2', { style: { marginTop: '12px' } }, 'Across all tomograms'),
-      h('p', { class: 'muted small' }, `Can a number that needs no answer tell a good candidate from a bad one? The ${withTruth.length} tomograms with an answer let us check. Each point is one candidate; its colour is the one it has in its own tomogram and its shape says which tomogram. Dice is an overlap score from 0 to 1.`),
-      h('div', { class: 'tools' }, h('label', {}, 'Across', select)),
+      h('p', {}, `Can a number that needs no answer predict the true score? Checked on the ${withTruth.length} tomograms (3D pictures) with an answer, a person's marking. `,
+        h('a', { href: '#/learn' }, 'New here? Start with Learn')),
+      h('p', { class: 'muted small' }, 'Each point is a candidate, one attempt at marking. Shape: which tomogram. True Dice: overlap with the answer, 1 is identical.'),
+      h('div', { class: 'tools' }, h('label', {}, 'Number', select)),
       plotBox, picked, verdict, finding,
       h('h3', {}, 'Which numbers follow the true score'),
-      h('p', { class: 'muted small' }, 'Rank correlation of each number with the true Dice. Tap a row to plot it.'),
+      h('p', { class: 'muted small' }, 'Tap a row to plot it.'),
       h('div', { class: 'scroll-x' }, signalTable),
       h('h2', { style: { marginTop: '32px' } }, `The same numbers for all ${cases.length} tomograms`),
-      h('p', { class: 'muted small' }, 'One column per tomogram, one dot per candidate. A dot far from the others in its column is a candidate worth a look. A blue line is the truth, where we have it. Tap a column to read the values and open that tomogram.'),
+      h('p', { class: 'muted small' }, 'One column per tomogram, one dot per candidate. Blue line: the truth. Tap a column for values.'),
       ...strips.flat());
     plot();
   }
@@ -625,8 +646,9 @@ export async function mount(root, params = []) {
   // ---------- frame ----------
   const oneBtn = h('button', { class: 'btn', onclick: () => open(cases[Math.max(st.index, 0)].id) }, 'One tomogram');
   const allBtn = h('button', { class: 'btn', onclick: () => open('all') }, 'Across all tomograms');
-  const stage = h('div', { class: 'stage' }, h('div', { class: 'group' }, oneBtn, allBtn), caseView, allView);
-  root.append(h('style', {}, CSS), h('div', { class: 'split ves' }, rail, stage));
+  const stage = h('div', { class: 'stage' }, h('div', { class: 'tools', style: { marginTop: '0' } }, h('span', { class: 'choice' }, oneBtn, allBtn)), caseView, allView);
+  const split = h('div', { class: 'split ves' }, rail, stage);
+  root.append(h('style', {}, CSS), split);
 
   const onKey = (e) => { // a bonus next to the slider: arrow keys step through the slices
     if (st.all || !cur || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
@@ -638,7 +660,8 @@ export async function mount(root, params = []) {
   function route([id] = []) {
     st.all = id === 'all';
     press(oneBtn, !st.all); press(allBtn, st.all);
-    caseView.hidden = st.all; allView.hidden = !st.all;
+    caseView.hidden = rail.hidden = st.all; allView.hidden = !st.all;
+    split.classList.toggle('wide', st.all); // no rail here, so the page gets the full width
     if (st.all) { buildAll(); railButtons.forEach((b) => b.removeAttribute('aria-current')); stage.scrollTop = root.scrollTop = 0; return; }
     const index = byId.has(id) ? byId.get(id) : st.index >= 0 ? st.index : Math.max(0, cases.findIndex((c) => c.has_truth));
     railButtons.forEach((b, i) => (i === index ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));

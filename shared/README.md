@@ -13,7 +13,8 @@ A web app that shows every image beside all of its candidate segmentations, with
 candidates from bad ones without the answer, plus a list of techniques borrowed from other fields. A guided "Learn"
 path that assumes no background is being added as the first tab.
 
-**State (15 Dec):** Overview, Task (Will: the challenge in pictures), Lamella, Vesicles and Techniques are live. Placenta and Learn are being built.
+**State (15 Dec):** live tabs: Task (the challenge in pictures, by Will), Lamella, Vesicles, Placenta, Techniques. A
+guided "Learn" path is being built. Anyone can edit: one file per tab in `explorer/web/views/`.
 
 **Run it locally** (only needed to change it; needs the datasets in `data/`, see the top-level `README.md`, and
 [uv](https://docs.astral.sh/uv/)):

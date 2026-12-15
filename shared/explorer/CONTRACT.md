@@ -19,7 +19,7 @@ shared/explorer/     (run every command from this folder)
   serve.py         python3 serve.py  ->  http://localhost:8018 ; /data/ maps to common.WEB
   prep/<dataset>.py   one script per dataset: raw files -> small browser files in WEB/<dataset>/
   web/index.html, app.js, styles.css, lib.js     the frame. Do not edit these.
-  web/views/<view>.js    one ES module per tab: overview, fibsem, cryoet (shown as "Vesicles"), placenta, techniques
+  web/views/<view>.js    one ES module per tab: task (the landing page), fibsem ("Lamella"), cryoet ("Vesicles"), placenta, techniques, learn
   web/vendor/      three.js r160 (import 'three' and 'three/addons/controls/OrbitControls.js' work offline)
 ```
 

@@ -1,7 +1,9 @@
 // Hash router: #/<view>/<rest...>. Each view is views/<view>.js exporting
 //   async function mount(root, params) -> { route?(params), unmount?() } | undefined
 // The view is mounted once; later hash changes inside the same view call route(params).
-const VIEWS = { overview: 'Overview', task: 'Task', fibsem: 'Lamella', cryoet: 'Vesicles', placenta: 'Placenta', techniques: 'Techniques' };
+const VIEWS = { task: 'Task', fibsem: 'Lamella', cryoet: 'Vesicles', placenta: 'Placenta', techniques: 'Techniques' };
+
+const HOME = Object.keys(VIEWS)[0]; // the first tab is where a new reader lands
 
 const nav = document.getElementById('nav');
 const root = document.getElementById('view');
@@ -14,8 +16,8 @@ for (const [id, label] of Object.entries(VIEWS)) {
 let current = { name: null, handle: null };
 
 async function go() {
-  const [name = 'overview', ...params] = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
-  const view = VIEWS[name] ? name : 'overview';
+  const [name = HOME, ...params] = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
+  const view = VIEWS[name] ? name : HOME;
   for (const a of nav.children) a.toggleAttribute('aria-current', false), a.dataset.view === view && a.setAttribute('aria-current', 'page');
   if (current.name === view) { current.handle?.route?.(params); return; }
   current.handle?.unmount?.();

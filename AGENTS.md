@@ -267,7 +267,7 @@ half-finished work.
   nudge them.
 
 ## Current state
-_Last updated: 2026-12-15 (Will)_
+_Last updated: 2026-12-15 (Yoel)_
 
 Keep this short. Replace stale lines; don't add to them.
 
@@ -278,23 +278,22 @@ Keep this short. Replace stale lines; don't add to them.
 - **Working:** `shared/explorer/`: the ramp-up site and data explorer, live at https://seg-explorer.vercel.app.
 - **In progress** (one line per person):
   - **Yoel:** the team's ramp-up site and data explorer, live at https://seg-explorer.vercel.app (source in
-    `shared/explorer/`, see `shared/README.md`). Live: Overview, Lamella, Vesicles, Techniques. Being built: Placenta
-    and a guided "Learn" path that assumes no background. Being cut down after Will's "too much text" feedback.
+    `shared/explorer/`, see `shared/README.md`). Live: Task (Will's), Lamella, Vesicles, Placenta, Techniques. Being
+    built: a guided "Learn" path that assumes no background. Text is being cut to one-liners after Will's feedback.
     Notes so far: `docs/notes/2026-12-15-lamella-first-numbers.md`, `2026-12-15-vesicle-first-numbers.md`,
     `2026-12-15-label-free-evaluation-techniques.md`.
   - **Will:** added the Task tab (the challenge in pictures) to `shared/explorer/` (15 Dec). Waiting on Yoel's text cuts.
   - **Fred:** nothing recorded
   - **Giorgia:** nothing recorded
 - **Open questions:**
+  - **Will (from Yoel, 15 Dec):** your Task tab is now the explorer's landing page, replacing the wordier Overview.
+    Publishing the site needs `./deploy.sh` on Yoel's machine for now, so ask Yoel after you push a change.
   - **All four:** how to split the work, and which dataset to start on.
   - **All four:** what is our angle on 1.8? Will's proposal (15 Dec, not agreed yet): a few readable, physics-based
     checks per dataset (lamella is one slab, vesicles are spheres of known size, the villous tree is connected) plus
     agreement between candidates. These feed a ranking, an error map and an accept/review/reject queue, scored on
     the lamella key as "errors caught per % reviewed". Also train and test on proofread labels we deliberately
     corrupt. No chatbot. Reasons are in the event note's judging and past-winner sections.
-  - **Will, Yoel:** Will said in Slack #b4 (15 Dec, 12:59) that a quick data visualiser comes after the download.
-    Is that Yoel's explorer, or a second one? The explorer already shows the lamella set and will show the two 3D
-    sets, so a second viewer may not be needed.
   - **Yoel (from Will, 15 Dec):** the explorer has too much text; please cut the walls of prose. The biggest is
     the Techniques tab (`techniques.json`, about 11k words): 40 cards with idea ~50 words, evidence ~40, sources ~40,
     fit ~45, assumption ~30. Suggest one line per card, with details collapsed or removed. The Lamella tab
