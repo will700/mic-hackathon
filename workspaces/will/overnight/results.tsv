@@ -13,3 +13,5 @@ time	experiment	why	result	seconds	kept
 23:25	visual round 1 + slab rule	Fred loop, lamella vs background	slab edge AUROC 0.69, outside 0.60 vs shape_frag 0.955 on folds 3-4; adding hurts (0.915). Dropped	120	no
 23:35	visual round 2 + Pt cover rule	Fred loop, Pt borders	pt_cover AUROC 0.88 (worst quarter) and 0.88 (Pt errors) vs frag 0.955 / 0.81 on folds 3-4; kept as shape_layer	120	yes
 23:45	R7 first pass lamella (4 masks)	question 12	no judge beats Fixed (all CIs include 0); calibrated -0.0002 (-0.0006 to 0) with 2 others. Rerun with all masks and 3D	10	yes
+23:26	3D tables, 12 workers	first 3D answer	tab-ves OOM-killed inside its cap (peak 42 GB, 12 workers, ~300 s per case); relaunched with 6 workers; placenta 5 workers ~330 s per case	400	no
+23:30	3D track 1 mask quality (first cases)	what real 3D model mistakes look like	vesicle Dice vs vote: 2D 0.82-0.87, 3D 0.75-0.82, 2D-three-directions 0.18 (broken: side views only 25 px tall; kept as a real failed model); placenta 0.88-0.93	0	yes

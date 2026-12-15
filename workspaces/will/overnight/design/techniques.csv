@@ -9,6 +9,7 @@ shape_rough,physics,mask,0,0,1,thick,"Border length for the mask's size, compare
 shape_area,physics,mask,0,0,1,missing,"Share of the image the object covers, compared with what is normal."
 shape_thick,physics,mask,0,0,1,thick,"Typical thickness of the object, compared with what is normal."
 shape_zjump,physics,mask,0,0,0,split,"3D only: how much the mask jumps between slices, compared with within a slice (slice-by-slice models jump)."
+shape_layer,physics,mask,0,0,0,missing,Object rule: a protective layer (lamella: Pt) should run across the full width of the object it caps. Share of the width it covers.
 agree_median,disagreement,others,0,1,0,extra,Median overlap with the other masks.
 agree_vote,disagreement,others,0,1,0,extra,"Overlap with the vote of the other masks (a third or more for 3D, the commonest label for lamella)."
 agree_fitw,disagreement,others,1,1,0,extra,Overlap with a vote of the other masks in which each counts by how well it fits the image.
