@@ -16,7 +16,7 @@ cases to a person, and that is the honest result.
 |---|---|---|
 | 1 | **Open a folder.** Readers for the plain folder and our three datasets, flags, the results folder, resume after a stop | All 132 lamella dev images and 2 volumes of each 3D set run from the raw files. Stopping half-way and starting again gives the same result |
 | 2 | **A first real judge** to replace the invented scores: a few simple rules that really measure each mask (matches the others, loose pieces, borders on real edges) | It passes `shared/interface/judgement.py`. It is measured on lamella dev against the true answers, counting each milling sequence once, and reported good or bad. Where we have no evidence for a score, it says so and asks a person |
-| 3 | **The app on real results,** live while it runs, with answers saved to disk | The whole mock-up flow works on step 1's output, and survives a restart |
+| 3 | **The app on real results,** live while it runs, with answers saved to disk. The first start offers the tour, on a sample that comes with the tool and never on the person's own data. The working bar also says when a run has stalled or failed | The whole mock-up flow works on step 1's output, and survives a restart |
 | 4 | **One-command install and a small sample** | Works from a clean folder on this laptop with no other setup |
 | 5 | **Plug into a lab:** send a case by web call, get the decision at the lab's own address | Tested with a receiver that is down, slow, and then back |
 | 6 | **The docs,** written as markdown in the repository and shown as a docs section in the app: list of pages on the left, examples with a copy button, next and previous. Pages: quick start, your folder, reading the results, sending a case, receiving decisions (with a 20-line example), writing your own judge, what the tool cannot do | One source, two places to read it. A fresh agent connects to the tool using only these pages |
@@ -24,7 +24,8 @@ cases to a person, and that is the honest result.
 
 ## If there is time, in this order
 
-8. **For the person who builds the models:** where does each model go wrong, by material. Uses Fred and Will's per-material result.
+8. **For the person who builds the models:** where each model goes wrong and which cases to correct first. Will has the script
+   (`workspaces/will/conditions/model_report.py`) and asked on 15 Dec whether to show it. Yoel decides if it goes on a screen.
 9. **Flick between two masks** with one key, in the same spot.
 10. **The public demo,** built and tested but **not published.**
 11. **A first cut of the two-minute video's screen recording.**

@@ -56,12 +56,13 @@ function queue() {
   const list = inRoute(tab);
   $('#app').innerHTML = `${notice()}
   <header class="top"><a class="brand" href="#/">Segmentation check</a><span class="grow">${noteHtml()}</span>
-    <a class="btn quiet hide-small" href="#/start">New run</a>
+    <button class="btn quiet" id="tour-again">${icon('info')}<span class="hide-small">Take the tour</span></button>
+    <a class="btn quiet hide-small" id="new-run" href="#/start">New run</a>
     <details class="menu modes"><summary class="btn quiet">${MODES[store.mode][0]} mode${icon('down')}</summary>
       <div class="sheet"><h2 id="mode-h">How often should it ask you?</h2>
         <div role="radiogroup" aria-labelledby="mode-h">${Object.entries(MODES).map(([k, [n, what]]) => `<button role="radio" data-mode="${k}" aria-checked="${k === store.mode}"><span><b>${n}</b>${what}</span><span class="num"></span></button>`).join('')}</div>
         <p class="small subtle">Your own decisions never change.</p></div></details>
-    <details class="menu" id="export"><summary class="btn" aria-label="Export">${icon('export')}<span class="hide-small">Export</span></summary><div class="sheet">${exportList()}</div></details></header>
+    <details class="menu" id="export"><summary class="btn quiet" aria-label="Export">${icon('export')}<span class="hide-small">Export</span></summary><div class="sheet">${exportList()}</div></details></header>
   <main class="queue">
     <div class="queue-head" id="head"></div>
     <div id="live"></div>
@@ -73,6 +74,7 @@ function queue() {
   document.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => { tab = b.dataset.tab; queue(); $(`[data-tab="${tab}"]`).focus(); }));
   document.querySelectorAll('[data-mode]').forEach((b) => (b.onclick = () => { store.mode = b.dataset.mode; save(); queue(); $('.menu.modes').open = true; $(`[data-mode="${store.mode}"]`).focus(); }));
   document.querySelectorAll('[data-export]').forEach((b) => (b.onclick = () => { const n = EXPORTS[b.dataset.export].save(); note = { text: `Saved ${b.dataset.export}.csv, ${plural(n, 'row')}.`, label: '', act: () => {} }; queue(); }));
+  $('#tour-again').onclick = () => tourStart();
   counts(); strip(); wireNote();
 }
 function counts() {
@@ -82,7 +84,7 @@ function counts() {
   const begun = mine || need.some((c) => Object.keys(said(c).flags || {}).length);
   $('#head').innerHTML = `<div><h1>${need.length ? `${plural(need.length, 'case')} need${need.length === 1 ? 's' : ''} you` : running() ? 'Nothing needs you yet' : 'Nothing needs you'}</h1>
       <p>${running() ? `${store.n} of ${ALL.length} cases judged.` : `The tool judged ${plural(ALL.length, 'case')} and settled ${ALL.length - mine - need.length} on its own.`}${mine ? ` You settled ${mine}.` : ''}</p></div>
-    ${need.length ? `<a class="btn main big" href="#/case/${encodeURIComponent(need[0].id)}/check">${begun ? 'Continue' : 'Start checking'}${icon('next')}</a>` : ''}`;
+    ${need.length ? `<a class="btn main big" href="#/case/${encodeURIComponent((tour.on && need.find((c) => c.id === TOUR_CASE) || need[0]).id)}/check">${begun ? 'Continue' : 'Start checking'}${icon('next')}</a>` : ''}`;
   // One line for the person who builds the models: whose mask came out best most often
   const won = {}, named = judged().filter((c) => c.masks.length > 1 && best(c).source);
   named.forEach((c) => { won[best(c).source] = (won[best(c).source] || 0) + 1; });
@@ -92,26 +94,28 @@ function counts() {
 
 /* The run. This is a replay: the results were made beforehand and are shown again at about the speed they were made. */
 const run = { on: false, step: 0, timer: 0 };
-const STEPS = Object.keys(PILLARS);
+const STEPS = 3, PER_CASE = STEPS + 3;
 function strip() {
   const el = $('#live'); if (!el) return;
   if (!running()) { el.innerHTML = ''; return; }
-  const c = ALL[store.n], m = c.masks.length && best(c), shown = (k) => STEPS.indexOf(k) < run.step, out = run.step > STEPS.length;
-  el.innerHTML = `<section class="live on-stage" aria-label="Run">
-    <span class="thumb">${c.error ? icon('alert', 24) : `<img src="results/${esc(c.id)}${c.slices > 1 ? '_thumb' : ''}.webp" alt=""><svg viewBox="${c.slices > 1 ? '0 43 256 170' : `0 0 ${c.size[0]} ${c.size[1]}`}" preserveAspectRatio="none">${run.step >= STEPS.length && m ? m.flags.filter((f) => f.z === m.flags[0].z).map((f) => `<path class="wrong-area" d="${f.path}"/>`).join('') : ''}</svg>`}</span>
-    <div class="now"><p><b>${esc(c.id)}</b> <span>${OBJECT[c.object]}${m ? `, ${plural(c.masks.length, 'mask')}` : ''}</span></p>
-      ${c.error ? `<p>${esc(c.why)}</p>` : `<dl>${STEPS.map((k) => `<div class="${shown(k) ? '' : 'wait'}"><dt>${PILLARS[k]}</dt><dd>${!shown(k) ? '' : m.pillars[k] ? Math.round(m.pillars[k].score * 100) : 'only one mask'}</dd></div>`).join('')}</dl>`}
-      <p class="out">${out || (c.error && run.step) ? `${icon(ROUTES[route(c)].icon)}${ROUTES[route(c)].name}` : run.on ? 'Judging' : 'Paused'}</p></div>
-    <div class="ctl"><button class="btn" id="pause">${run.on ? 'Pause' : 'Continue'}</button><button class="btn" id="skip">Skip to the end</button><span>Replay of a run</span></div>
-    <progress max="${ALL.length}" value="${store.n}" aria-label="Cases judged"></progress></section>`;
-  $('#pause').onclick = () => { run.on ? halt() : go(); strip(); $('#pause').focus(); };
-  $('#skip').onclick = () => { halt(); store.n = ALL.length; arrival = false; save(); queue(); $('.big')?.focus(); };
+  const c = ALL[store.n], left = Math.max(1, Math.round((ALL.length - store.n - run.step / PER_CASE) * PER_CASE * .32));
+  const done = (store.n + run.step / PER_CASE) / ALL.length;
+  if (!$('.working')) {
+    el.innerHTML = `<section class="working" aria-label="Run"><i class="spin" aria-hidden="true"></i><div><b></b><p class="small"></p></div>
+      <button class="btn quiet" id="pause"></button><button class="btn quiet" id="skip">Skip to the end</button><progress max="1" aria-label="Cases judged"></progress></section>`;
+    $('#pause').onclick = () => { run.on ? halt() : go(); strip(); };
+    $('#skip').onclick = () => { halt(); store.n = ALL.length; arrival = false; save(); queue(); };
+  }
+  $('.working').classList.toggle('paused', !run.on);
+  $('.working b').textContent = run.on ? `Checking image ${store.n + 1} of ${ALL.length}` : `Paused at image ${store.n + 1} of ${ALL.length}`;
+  $('.working p').textContent = `${c.id}${run.on ? `. About ${plural(left, 'second')} left` : ''}. This is a replay.`;
+  $('#pause').textContent = run.on ? 'Pause' : 'Continue'; $('.working progress').value = done;
 }
 const halt = () => { run.on = false; clearInterval(run.timer); };
 function go() { halt(); run.on = true; run.timer = setInterval(tick, 320); }
 function tick() {
   if (!running()) return halt();
-  if (++run.step <= STEPS.length + 2) return strip();
+  if (++run.step < PER_CASE) return strip();
   const c = ALL[store.n]; run.step = 0; store.n += 1; save();
   if ($('#live')) {
     if (route(c) === tab) { const ol = $('#list ol'); ol ? ol.insertAdjacentHTML('beforeend', row(c)) : ($('#list').innerHTML = `${columns()}<ol class="list">${row(c)}</ol>`); }
@@ -199,8 +203,8 @@ function caseView(c, checking) {
   <header class="top"><a class="btn quiet" href="#/">${icon('back')}All cases</a>
     <span class="strong">${esc(c.id)}</span><span class="subtle small hide-small">${OBJECT[c.object]}</span>${r === 'review' ? '' : routeChip(r)}<span class="grow">${noteHtml()}</span>
     ${at >= 0 ? `<span class="subtle small num hide-small">${plural(queueNow.length, 'case')} left</span>
-    <a class="btn icon-only" aria-label="Previous case" ${go(at - 1) ? `href="${go(at - 1)}"` : 'aria-disabled="true" style="opacity:.4"'}>${icon('prev')}</a>
-    <a class="btn icon-only" aria-label="Next case" ${go(at + 1) ? `href="${go(at + 1)}"` : 'aria-disabled="true" style="opacity:.4"'}>${icon('next')}</a>` : ''}</header>
+    <a class="btn quiet icon-only" aria-label="Previous case" ${go(at - 1) ? `href="${go(at - 1)}"` : 'aria-disabled="true" style="opacity:.4"'}>${icon('prev')}</a>
+    <a class="btn quiet icon-only" aria-label="Next case" ${go(at + 1) ? `href="${go(at + 1)}"` : 'aria-disabled="true" style="opacity:.4"'}>${icon('next')}</a>` : ''}</header>
   <main class="case"><section class="stage on-stage" aria-label="Image"><div class="view"></div><div class="under"></div></section><aside class="panel"></aside></main>`;
 
   /* Decide: three ways out, each says what happens next */
@@ -212,6 +216,7 @@ function caseView(c, checking) {
       store.cases[c.id] = JSON.parse(before); save();
       const back = `#/case/${encodeURIComponent(c.id)}`; location.hash === back ? render() : (location.hash = back);
     } };
+    if (tour.on) { location.hash = '#/'; return; }
     const next = queueNow[at + 1] || queueNow.find((x) => x !== c);
     location.hash = at >= 0 && next ? link(next) : '#/';
   }
@@ -391,7 +396,7 @@ function caseView(c, checking) {
         <div class="answers">${two(f).map(([name, v]) => `<button class="answer" data-say="${v}" aria-pressed="${got(st.flag) === v}">${swatch(name)}<span><b>${name}</b>${CLASS_NOTE[name] || ''}</span><kbd>${keyOf(name, v)}</kbd></button>`).join('')}</div>
         <div class="others">${extra(f).map(([name, v]) => `<button class="btn quiet" data-say="${v}" aria-pressed="${got(st.flag) === v}">${name} <kbd>${keyOf(name, v)}</kbd></button>`).join('')}</div>
         ${lastLine()}</div>`;
-      foot = `<button class="btn" id="now">See the result</button>`;
+      foot = `<button class="btn quiet" id="now">Stop and see the result</button>`;
     } else {
       const [head, text] = conclusion(), t = asked(), on = sel(), w = tally(c, on), more = unseen(on), left = t ? more.length : c.masks[on].flags.length;
       const held = !doubted(c) && r === 'accept' && on === (said(c).mask ?? c.order[0]), open_ = r === 'review';
@@ -399,7 +404,7 @@ function caseView(c, checking) {
       const accept = held ? '' : `<button class="btn tall ${open_ && t && !w.wrong && !left ? 'main' : ''}" data-do="accept">${icon('accept')}Accept mask ${on + 1}${w.wrong ? ' anyway' : ''}<kbd>A</kbd></button>`;
       const check = left ? `<button class="btn tall ${open_ && !w.wrong ? 'main' : ''}" id="again">${icon('flag')}Check ${t ? `its ${more.length === 1 ? 'other place' : `${more.length} other places`}` : plural(left, 'place')}<kbd>C</kbd></button>` : '';
       main = `<div class="part"><h2 class="head" tabindex="-1">${head}</h2><p>${esc(text)}</p>${st.last ? '<button class="link" id="undo">Undo last answer</button>' : ''}</div><div class="part">${ranking()}</div>`;
-      foot = `${check}${accept}${back}`;
+      foot = `${check}${accept}<p class="small subtle or">Or send it back</p>${back}`;
     }
     $('.panel').innerHTML = `<div class="scroll">${main}</div><div class="foot">${foot}</div>`;
     document.querySelectorAll('[data-pick]').forEach((b) => (b.onclick = () => pick(+b.dataset.pick)));
@@ -414,6 +419,7 @@ function caseView(c, checking) {
     if (had) $('.panel h2').focus({ preventScroll: true });  // a keyboard user carries on where they were
   }
   keys = (e) => {
+    if (tour.on && tour.info) return;  // a tip is open and covers the screen
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key.toUpperCase(), say = st.step === 'check' && [...two(flags()[st.flag]), ...extra(flags()[st.flag])].find(([n, v]) => String(keyOf(n, v)) === k)?.[1];
     const way = st.step === 'result' && { A: '[data-do="accept"]', C: '#again', I: '[data-do="image again"]', M: '[data-do="segment again"]' }[k];
@@ -446,14 +452,72 @@ function start() {
   <header class="top"><a class="brand" href="#/">Segmentation check</a></header>
   <main class="start">
     <div><h1>Find the bad masks without the right answer</h1><p class="lead">Open a folder of microscope images and the masks a model drew on them. The tool accepts the good ones, sends back the bad ones and asks you about the rest.</p></div>
-    <section><h2>See it work</h2><p>${plural(ALL.length, 'case')} from three public datasets. It takes about ${Math.round(ALL.length * .32 * (STEPS.length + 3) / 10) * 10} seconds, and you can start answering straight away.</p>${Object.keys(store.cases).length ? `<p class="warn">${icon('alert')}<span>This clears the decisions and answers from your last run. <a href="#/">Go back to it</a></span></p>` : ''}
-      <div class="pair"><button class="btn main big" id="watch">Watch it run${icon('next')}</button><button class="btn quiet big" id="jump">Skip to the results</button></div></section>
+    <section><h2>See it work</h2><p>${plural(ALL.length, 'image')} from three public datasets. The run takes about ${Math.round(ALL.length * .32 * PER_CASE / 10) * 10} seconds.</p>${Object.keys(store.cases).length ? `<p class="warn">${icon('alert')}<span>This clears the decisions and answers from your last run. <a href="#/">Go back to it</a></span></p>` : ''}
+      <div class="pair">${store.toured ? `<button class="btn main big" id="watch">Watch it run${icon('next')}</button><button class="btn quiet big" id="guide">Take the tour</button>` : `<button class="btn main big" id="guide">Take the tour${icon('next')}</button><button class="btn quiet big" id="watch">Watch without the tour</button>`}<button class="btn quiet big" id="jump">Go to the results</button></div></section>
     <section><h2>Use your own images</h2><p>You will install it on your machine and open a folder. Your images never leave it.</p>
       <p class="small subtle">Not built yet.</p></section>
     <p class="small subtle">Images: Rosalind Franklin Institute. Lamella set <a href="https://zenodo.org/records/24786597">Zenodo 24786597</a>, CC BY 4.0, shown smaller with masks drawn on. Vesicle and placenta sets are CC0. Icons: <a href="https://runeicons.com">Rune Icons</a>, Apache 2.0.</p>
   </main>`;
-  const begin = (n) => { halt(); store = { cases: {}, mode: store.mode, n }; arrival = n < ALL.length; tab = 'review'; run.step = 0; save(); if (n < ALL.length) go(); location.hash === '#/' || !location.hash ? render() : (location.hash = '#/'); };
-  $('#watch').onclick = () => begin(0); $('#jump').onclick = () => begin(ALL.length);
+  const begin = (n) => { halt(); store = { cases: {}, mode: store.mode, n, toured: store.toured }; arrival = n < ALL.length; tab = 'review'; run.step = 0; save(); if (n < ALL.length) go(); location.hash === '#/' || !location.hash ? render() : (location.hash = '#/'); };
+  $('#watch').onclick = () => { store.toured = true; begin(0); }; $('#jump').onclick = () => { store.toured = true; begin(ALL.length); };
+  $('#guide').onclick = () => { begin(0); tourStart(); };
+}
+
+/* Tour: the person finishes one real case while tips point at what matters. A tip either explains (Next) or waits for the
+   person to do it. Steps that wait leave the lit part clickable and block the rest. */
+const TOUR_CASE = 'img_0146', tour = { on: false, i: 0, info: false };
+const answered = () => told(CASES[TOUR_CASE]).length, settled = () => !!said(CASES[TOUR_CASE]).outcome;
+const TOUR = [  // one short line each. If a tip needs more words, fix the screen instead
+  { on: '#live', text: ['The tool is checking your images', 'This bar moves while it works.'], skip: () => !running() },
+  { on: '.routes', text: ['Every image goes into one of these lists', '<b>Needs you</b> is your to-do list.'] },
+  { on: `.row[href*="${TOUR_CASE}"]`, text: ['One row is one image', 'Red marks likely mistakes.'] },
+  { on: '#head .main', text: ['Blue is your next step', 'Click it.'], until: () => /\/check$/.test(location.hash) },
+  { on: '.answers', lit: '.case', text: ['What is in the lit area?', 'Click your answer.'], until: () => answered() > 0 },
+  { on: '.answers', lit: '.case', text: ['And this one?', 'Answer again.'], until: () => answered() > 1 },
+  { on: '.rank', text: ['Your answers re-ranked the masks', 'The best match is now first.'] },
+  { on: '.foot', text: ['Keep following blue', 'You finish by accepting a mask.'], until: () => settled() || /Place/.test($('.panel h3')?.textContent || '') },
+  { quiet: true, until: settled },
+  { on: '.routes', text: ['Done. That image is off your list', 'You can open it again any time.'] },
+  { on: '.modes', text: ['Too many questions, or too few?', 'Change how often it asks you.'] },
+  { on: '#export', text: ['Save your results', 'Decisions, scores and answers.'] },
+  { on: '#new-run', text: ['Ready for more images?', 'Start a new run here.'], skip: () => !$('#new-run')?.offsetWidth },
+];
+function tourStart() {
+  delete store.cases[TOUR_CASE]; tab = 'review'; note = null; Object.assign(tour, { on: true, i: 0 }); store.toured = true; save();
+  if (location.hash && location.hash !== '#/') location.hash = '#/'; else render();
+  if (!$('#tour')) document.body.insertAdjacentHTML('beforeend', '<div id="tour"><i></i><i></i><i></i><i></i><i class="cover"></i><div class="ring"></div><div class="tip" role="dialog" aria-live="polite"></div></div>');
+  tour.shown = -1; requestAnimationFrame(tourFrame);
+}
+function tourEnd() { tour.on = tour.info = false; $('#tour')?.remove(); if (!location.hash || location.hash === '#/') queue(); }
+function tourFrame() {  // follows the lit part on every frame, so scrolling, resizing and new rows cannot leave it behind
+  if (!tour.on) return;
+  const step = TOUR[tour.i], box = $('#tour');
+  if (!step) return tourEnd();
+  const next = () => { tour.i += 1; };
+  if (step.until?.() || step.skip?.()) { next(); return requestAnimationFrame(tourFrame); }
+  const el = step.on && $(step.on), b = el?.getBoundingClientRect();
+  box.hidden = !b || !b.width; tour.info = !box.hidden && !step.until;
+  if (!box.hidden) {
+    const tip = $('.tip', box), W = innerWidth, H = innerHeight, p = 6;
+    if (tour.shown !== tour.i) {
+      tour.shown = tour.i; el.scrollIntoView({ block: 'center' });
+      const real = TOUR.filter((x) => !x.quiet), at = real.indexOf(step) + 1, last = tour.i === TOUR.length - 1;
+      tip.innerHTML = `<p class="small subtle">${at} of ${real.length}</p><h2>${step.text[0]}</h2><p>${step.text[1]}</p><div><button class="link" id="tour-x">${last ? '' : 'Skip the tour'}</button>${step.until ? '' : `<button class="btn main" id="tour-n">${last ? 'Finish' : 'Next'}</button>`}</div>`;
+      $('#tour-x').onclick = tourEnd; if ($('#tour-n')) { $('#tour-n').onclick = next; $('#tour-n').focus({ preventScroll: true }); }
+      $('.cover', box).hidden = !!step.until;
+    }
+    const x0 = Math.max(0, b.left - p), y0 = Math.max(0, b.top - p), x1 = Math.min(W, b.right + p), y1 = Math.min(H, b.bottom + p);
+    const put = (n, x, y, w, h) => Object.assign(n.style, { left: `${x}px`, top: `${y}px`, width: `${Math.max(0, w)}px`, height: `${Math.max(0, h)}px` });
+    // Some steps need more than the thing they point at: to answer a question you must see the image
+    const l = step.lit ? $(step.lit).getBoundingClientRect() : { left: x0, top: y0, right: x1, bottom: y1 };
+    const [a, c, d, e] = box.children; put(a, 0, 0, W, l.top); put(c, 0, l.bottom, W, H - l.bottom); put(d, 0, l.top, l.left, l.bottom - l.top); put(e, l.right, l.top, W - l.right, l.bottom - l.top);
+    put($('.cover', box), x0, y0, x1 - x0, y1 - y0); put($('.ring', box), x0, y0, x1 - x0, y1 - y0);
+    // The tip goes where there is room: below, above, left, right, or over the corner of something very large
+    const w = tip.offsetWidth, h = tip.offsetHeight, g = 14, mid = Math.min(W - w - 12, Math.max(12, (x0 + x1) / 2 - w / 2)), side = Math.min(H - h - 12, Math.max(12, y0));
+    const [x, y] = y1 + g + h < H ? [mid, y1 + g] : y0 - g - h > 0 ? [mid, y0 - g - h] : x0 - g - w > 0 ? [x0 - g - w, side] : x1 + g + w < W ? [x1 + g, side] : [x0 + 20, y0 + 20];
+    tip.style.transform = `translate(${x}px, ${y}px)`;
+  }
+  requestAnimationFrame(tourFrame);
 }
 
 function render() {
@@ -468,6 +532,6 @@ function render() {
 addEventListener('pointerdown', () => { document.documentElement.dataset.pointer = ''; }, true);
 addEventListener('keydown', () => { delete document.documentElement.dataset.pointer; }, true);
 addEventListener('hashchange', render);
-addEventListener('keydown', (e) => { const m = $('.menu[open]'); if (e.key === 'Escape' && m) { m.open = false; $('summary', m).focus(); } else keys?.(e); });
+addEventListener('keydown', (e) => { const m = $('.menu[open]'); if (e.key === 'Escape' && tour.on) tourEnd(); else if (e.key === 'Escape' && m) { m.open = false; $('summary', m).focus(); } else keys?.(e); });
 addEventListener('click', (e) => { if (e.target.isConnected) document.querySelectorAll('.menu[open]').forEach((m) => { if (!m.contains(e.target)) m.open = false; }); });
 render();

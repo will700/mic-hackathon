@@ -21,7 +21,7 @@ masks are left out, as a real user would not have them.
 
 | Try | Address |
 |---|---|
-| The start, then "Watch it run" | `#/start` |
+| The start, then "Take the tour" | `#/start` |
 | The result of a lamella case, then its questions | `#/case/img_0146` |
 | A 3D case: scroll through the slices | `#/case/vesicle_044` |
 | One mask only | `#/case/img_0096` |
@@ -34,7 +34,8 @@ move through slices, `+` and `-` zoom.
 ## What changed from the first version, and why
 
 Checked against Yoel's UX course book, Nielsen's heuristics and Microsoft's human-AI guidelines, then tried cold by an AI agent
-playing a biologist and a hackathon judge. **No real person has tested it yet.** The agent found these, all fixed: answers were missing from
+playing a biologist and a hackathon judge. **First real user, Will, 15 Dec: did not know where to click.** Since then one blue thing per
+screen is the next step, and **Take the tour** walks a new person through one real image. The agent found these, all fixed: answers were missing from
 the export, disagreeing with an accepted case did nothing, answers did not help choose between masks, the number keys changed
 meaning from place to place, and the undo message covered the slice slider.
 

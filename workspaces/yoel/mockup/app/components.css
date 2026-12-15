@@ -22,8 +22,8 @@ a { color: inherit; }
 /* Button */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--tap); padding: 0 12px; border: 1px solid var(--line); border-radius: var(--r-2); background: var(--paper); color: var(--ink); font-weight: var(--medium); font-size: var(--t-13); text-decoration: none; white-space: nowrap; }
 .btn:hover { background: var(--fill); }
-.btn.main { background: var(--ink); border-color: var(--ink); color: var(--paper); }
-.btn.main:hover { background: #3a3a3a; }
+.btn.main { background: var(--go); border-color: var(--go); color: #fff; }
+.btn.main:hover { background: var(--go-dark); }
 .btn.quiet { border-color: transparent; background: none; }
 .btn.quiet:hover { background: var(--fill); }
 .btn.icon-only { width: var(--tap); padding: 0; }

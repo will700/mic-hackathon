@@ -10,6 +10,10 @@
   --paper: #ffffff;
   --page: #fafafa;
 
+  /* Blue means "click here next". One per screen, and nothing else is blue. */
+  --go: #1d5fe0;           /* 5.6:1 with white */
+  --go-dark: #174bb3;
+
   /* The image sits on near-black, so the eye judges its greys and not ours. */
   --stage: #0b0b0c;
   --stage-text: #f2f2f2;
