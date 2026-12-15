@@ -7,7 +7,10 @@
 What the raw data is: 20 volumes WLNNN.tif, each float32 (512, 512, 512) with grey values scaled to 0..1 and no
 voxel size in the file; 10 candidate masks per volume and a truth mask for 2 of them (WL011, WL019), all uint8 0/1
 on the same grid, deflate-compressed. Prediction numbers 001..200 are each used once, so they carry no meaning
-across volumes. The marked class fills most of the block (about 85% in the two truths).
+across volumes. The marked class is the tissue: about 85% of the block in the two truths, but from 1% to 89% across
+candidates elsewhere (in WL006 and WL007 eight candidates mark under 5% and two mark most of the block). The
+candidates look like one mask with one kind of damage each (cubes and balls cut out, blobs added, smoothing): some
+pairs are identical and many lie exactly inside another.
 
 The whole cache has to stay under 30 MB (static hosting, phones on mobile data). Per volume, in
 data/_web/placenta/<id>/:

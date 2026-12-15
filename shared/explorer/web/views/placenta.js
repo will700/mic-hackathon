@@ -45,7 +45,7 @@ const CSS = `
 .plc dd { margin: 0; color: var(--muted); }
 .plc .plot { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); max-width: 900px; }
 .plc .plot svg { display: block; width: 100%; height: auto; }
-.plc .plot.wide svg { min-width: 520px; }
+.plc .plot.wide svg { min-width: 860px; }
 .plc svg text { font: 11px var(--font); fill: var(--muted); }
 .plc svg .hit { fill: transparent; cursor: pointer; }
 .plc .picked { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; min-height: 44px; margin: 4px 0; }
@@ -57,6 +57,7 @@ const CSS = `
   .plc dl { grid-template-columns: 1fr; gap: 0; }
   .plc dd { margin-bottom: 6px; }
   .plc .look .lineup { order: -2; }
+  .plc .look .key { order: -1; margin: 4px 0 0; min-height: 0; }
   .plc .look .hint { order: -1; margin: 4px 0 0; }
   .plc .tools { margin: 8px 0; }
   .plc .tools label { width: 100%; }
@@ -192,7 +193,7 @@ export async function mount(root, params = []) {
       g.drawImage(cur.img, (st.z % COLS) * W, Math.floor(st.z / COLS) * H, W, H, 0, 0, W, H);
       if (p.kind === 'img') continue;
       g.imageSmoothingEnabled = false; // marks stay crisp
-      g.globalAlpha = st.opacity;
+      g.globalAlpha = st.outline && !st.diff ? Math.min(1, st.opacity + 0.4) : st.opacity; // a thin line needs more ink
       g.drawImage(p.over, 0, 0);
       g.globalAlpha = 1;
     }
@@ -537,9 +538,9 @@ export async function mount(root, params = []) {
       h('p', {}, h('a', { href: '#/learn' }, 'New here? Start with Learn'))),
     h('div', { class: 'look' },
       h('div', { class: 'tools' }, h('label', {}, 'Slice', slider, sliceNote)),
-      h('div', { class: 'tools' }, h('label', {}, 'Marks', opacity), h('span', { class: 'choice' }, fillBtn, lineBtn), diffBtn, showBtn),
+      h('div', { class: 'tools' }, h('label', {}, 'Label opacity', opacity), h('span', { class: 'choice' }, fillBtn, lineBtn), diffBtn, showBtn),
       key, lineup,
-      h('p', { class: 'muted small hint' }, 'Pinch or double tap to zoom, drag to move. All panes move together.')),
+      h('p', { class: 'muted small hint' }, isPhone() ? 'Pinch or double tap to zoom. Once zoomed in, one finger pans.' : 'Double click to zoom, drag to pan. Arrow keys change slice.')),
     section3d, numbers);
 
   async function load(c) {
@@ -628,7 +629,7 @@ export async function mount(root, params = []) {
     const twins = cases.reduce((sum, c) => sum + c.inside.reduce((s2, row, i) => s2 + row.filter((v, j) => j > i && v === 1 && c.inside[j][i] === 1).length, 0), 0);
     const dices = points.map((p) => p.k.t.dice);
     const finding = h('p', { class: 'note small' },
-      `True Dice runs from ${fix(Math.min(...dices), 2)} to ${fix(Math.max(...dices), 2)}. ${onlyCut.join(' and ')} of 10 candidates mark nothing wrong and only leave parts out. `
+      `True Dice runs from ${fix(Math.min(...dices), 2)} to ${fix(Math.max(...dices), 2)}. ${[...new Set(onlyCut)].join(' or ')} of 10 candidates per volume mark nothing wrong and only leave parts out. `
       + `${twins} pairs of candidates across the ${cases.length} volumes are identical.`);
 
     // 2. the cheap tree numbers for every candidate of every volume
@@ -638,7 +639,7 @@ export async function mount(root, params = []) {
       ['sv', 'Surface divided by volume', 'A dot above its column is a ragged candidate.', false],
     ];
     const strips = STRIPS.map(([keyName, label, how, log]) => {
-      const colW = 26, L = 48, Tp = 10, B = 44, PH = 180, PW = L + cases.length * colW + 8;
+      const colW = 40, L = 48, Tp = 10, B = 44, PH = 180, PW = L + cases.length * colW + 8;
       const f = log ? (v) => Math.log10(Math.max(v, 1)) : (v) => v;
       const vals = cases.flatMap((c) => [...c.cand.map((k) => k[keyName]), c.truth && c.truth[keyName]]).filter((v) => v != null).map(f);
       const lo = Math.min(...vals), hi = Math.max(...vals), d = (hi - lo || 1) * 0.06;
@@ -649,8 +650,8 @@ export async function mount(root, params = []) {
       for (const v of marks) g.append(svg('line', { x1: L, x2: PW - 8, y1: Y(v), y2: Y(v), stroke: '#eceeeb' }), svg('text', { x: L - 6, y: Y(v) + 4, 'text-anchor': 'end' }, whole(v)));
       cases.forEach((c, j) => {
         const x = L + j * colW + colW / 2;
-        c.cand.forEach((k, i) => { if (k[keyName] != null) g.append(svg('circle', { cx: x + (i - (c.cand.length - 1) / 2) * 1.6, cy: Y(k[keyName]), r: 3.2, fill: CANDIDATE[i], 'fill-opacity': 0.85 })); });
-        if (c.truth && c.truth[keyName] != null) g.append(svg('line', { x1: x - 10, x2: x + 10, y1: Y(c.truth[keyName]), y2: Y(c.truth[keyName]), stroke: TRUTH, 'stroke-width': 2.5 }));
+        c.cand.forEach((k, i) => { if (k[keyName] != null) g.append(svg('circle', { cx: x + (i - (c.cand.length - 1) / 2) * 2.6, cy: Y(k[keyName]), r: 3.2, fill: CANDIDATE[i], 'fill-opacity': 0.85 })); });
+        if (c.truth && c.truth[keyName] != null) g.append(svg('line', { x1: x - 16, x2: x + 16, y1: Y(c.truth[keyName]), y2: Y(c.truth[keyName]), stroke: TRUTH, 'stroke-width': 2.5 }));
         const text = svg('text', { x, y: PH - B + 8, 'text-anchor': 'end', transform: `rotate(-90 ${x} ${PH - B + 8})`, dy: 4 }, c.id);
         if (c.has_truth) text.setAttribute('style', `fill: ${TRUTH}; font-weight: 600`);
         const list = c.cand.map((k, i) => `${i + 1}: ${k[keyName] == null ? 'n/a' : keyName === 'cc' ? whole(k[keyName]) : fix(k[keyName], 3)}`).join(', ');
