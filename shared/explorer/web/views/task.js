@@ -3,6 +3,29 @@
 import { h, data, CANDIDATE, TRUTH, LAMELLA_CLASSES } from '../lib.js';
 
 const CSS = `
+.tk .prog { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 4px 0 10px; }
+.tk .prog a { display: block; text-decoration: none; padding: 10px 12px 12px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--line); }
+.tk .prog a.done { border-top-color: var(--good); }
+.tk .prog a.now { border-top-color: #c9a227; }
+.tk .prog .st { font-size: 11px; font-weight: 600; letter-spacing: .02em; color: var(--muted); }
+.tk .prog .done .st { color: var(--good); }
+.tk .prog .now .st { color: #9a7a10; }
+.tk .prog b { display: block; font-size: 15px; margin: 2px 0 4px; }
+.tk .prog span.d { display: block; font-size: 12px; line-height: 1.35; color: var(--muted); }
+.tk .badge { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 99px; align-self: center; }
+.tk .badge.done { background: color-mix(in srgb, var(--good) 14%, transparent); color: var(--good); }
+.tk .badge.now { background: color-mix(in srgb, #c9a227 18%, transparent); color: #9a7a10; }
+.tk .badge.todo { background: var(--bg); color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
+.tk .did { font-size: 14px; margin: -6px 0 18px; color: var(--muted); max-width: 80ch; }
+.tk .did b { color: var(--ink); }
+@media (max-width: 760px) {
+  .tk .prog { grid-template-columns: 1fr; }
+  .tk .prog a { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 0 10px; border-top-width: 1px; border-left: 4px solid var(--line); }
+  .tk .prog a.done { border-left-color: var(--good); border-top-color: var(--line); }
+  .tk .prog a.now { border-left-color: #c9a227; border-top-color: var(--line); }
+  .tk .prog .st { grid-row: 1 / 3; align-self: center; }
+  .tk .prog b { margin: 0; }
+}
 .tk { max-width: 1080px; }
 .tk section { padding: 40px 0; border-top: 1px solid var(--line); }
 .tk section:first-of-type { border-top: 0; padding-top: 8px; }
@@ -175,9 +198,31 @@ export async function mount(root) {
   const slotLabels = ['A', 'B', 'C', 'D'].map((s, i) => ({ name: `Candidate ${s}`, color: CANDIDATE[i] }));
   const dots = (n, truth, cls = '') => h('div', { class: 'dots' }, Array.from({ length: n }, (_, i) => h('i', { class: cls || (i < truth ? 't' : null) })));
 
+  // Progress: what the team has actually done on each step. Update as work lands.
+  const STATUS = [
+    ['done', 'Done', 'The question', 'Challenge 1.8 chosen (15 Dec).',
+      'Picked by all four on 15 Dec.'],
+    ['done', 'Done', 'What we are given', 'All 3 datasets downloaded, checked and explored.',
+      ['All 236 cases downloaded and checked complete. Each dataset has its own explorer tab. Lamella split into 132 dev and 37 locked holdout images.']],
+    ['now', 'In progress', 'What we build', 'Three pillars agreed. About 70 checks tested.',
+      ['Design agreed on 15 Dec: image fit, physics and disagreement. About 70 checks tested on all three datasets (', h('a', { href: '#/results' }, 'see Results'), '). Overnight experiments next; the team picks what goes in each pillar at 09:00 on 16 Dec.']],
+    ['now', 'Starting', 'What comes out', 'Yoel: mock-up of the review page next.',
+      'Nothing built yet. Yoel is making a mock-up of the review page with made-up scores, then the real page and a command-line tool.'],
+    ['todo', 'To do', 'What we hand in', 'Due 17 Dec.',
+      'Video, summary and code not started.'],
+  ];
+  const badge = (i) => h('span', { class: `badge ${STATUS[i][0]}` }, STATUS[i][1]);
+  const did = (i) => h('p', { class: 'did' }, h('b', {}, 'So far: '), STATUS[i][4]);
+  const s0 = h('section', {},
+    h('div', { class: 'step' }, h('h2', {}, 'Where we are')),
+    h('nav', { class: 'prog', 'aria-label': 'Progress' }, STATUS.map(([cls, st, name, line], i) =>
+      h('a', { class: cls, href: '#/task', onclick: (e) => { e.preventDefault(); root.querySelectorAll('.tk > section')[i + 1].scrollIntoView({ block: 'start' }); } },
+        h('span', { class: 'st' }, `${i + 1} · ${st}`), h('b', {}, name), h('span', { class: 'd' }, line)))));
+
   // 1. Asked
   const s1 = h('section', {},
-    h('div', { class: 'step' }, h('b', {}, '1'), h('h2', {}, 'The question')),
+    h('div', { class: 'step' }, h('b', {}, '1'), h('h2', {}, 'The question'), badge(0)),
+    did(0),
     h('div', { class: 'hero' },
       lam ? cycler(lam, slotLabels, { showQ: true, ms: 900 }) : h('div', { class: 'note' }, 'Lamella not prepared yet.'),
       h('div', {},
@@ -192,7 +237,8 @@ export async function mount(root) {
     { id: 'placenta', name: 'Placenta', kind: '3D X-ray CT, human placenta', cases: 20, cands: 10, truth: 2 },
   ];
   const s2 = h('section', {},
-    h('div', { class: 'step' }, h('b', {}, '2'), h('h2', {}, 'What we are given')),
+    h('div', { class: 'step' }, h('b', {}, '2'), h('h2', {}, 'What we are given'), badge(1)),
+    did(1),
     h('div', { class: 'sets' }, SETS.map((s) => {
       const src = s.id === 'fibsem' ? lam : slices[s.id];
       const labels = s.id === 'fibsem' ? slotLabels : (src?.m.preds || []).map((_, i, a) => ({ name: `Candidate ${i + 1} of ${a.length}`, color: CANDIDATE[i % CANDIDATE.length] }));
@@ -219,11 +265,11 @@ export async function mount(root) {
     fan.append(f.c);
   });
   const checks = [
-    ['Is the shape physically possible?', 'one slab, round vesicles, a connected tree'],
-    ['Do the edges sit on real edges?', 'compare the outline with the image'],
-    ['Where do the candidates disagree?', 'a hint, not proof: models share mistakes'],
+    ['Image fit', 'does the mask match the picture? Best on lamella'],
+    ['Physics', 'does it look like the real object? Works from one mask'],
+    ['Disagreement', 'do the other masks say the same? Best on 3D'],
   ].map(([a, b]) => h('li', {}, h('div', {}, a, h('br'), h('span', {}, b))));
-  const box = h('div', { class: 'box' }, h('h3', {}, 'Our checks'), h('ul', {}, checks));
+  const box = h('div', { class: 'box' }, h('h3', {}, 'Three pillars'), h('ul', {}, checks));
   const scores = lam ? fib.slots.map((s, i) => ({ s, i, v: lam.c.slots[s].agree })) : [];
   const barRows = scores.map(({ s, i }) => h('div', { class: 'sbar' }, h('b', {}, s), h('u', { style: { background: CANDIDATE[i] } }), h('span', {})));
   const bars = h('div', { class: 'bars' }, barRows);
@@ -241,7 +287,8 @@ export async function mount(root) {
   });
   if (still()) checks.forEach((c) => c.classList.add('on'));
   const s3 = h('section', {},
-    h('div', { class: 'step' }, h('b', {}, '3'), h('h2', {}, 'What we build')),
+    h('div', { class: 'step' }, h('b', {}, '3'), h('h2', {}, 'What we build'), badge(2)),
+    did(2),
     h('div', { class: 'flow' },
       h('div', {}, fan, h('p', { class: 'muted', style: { textAlign: 'center', margin: '8px 0 0' } }, 'Image and its candidates')),
       h('div', { class: 'arrow' }, h('i')),
@@ -280,7 +327,8 @@ export async function mount(root) {
   every(600, () => { const n = qi % (qRows.length + 4); qRows.forEach((r, j) => r.classList.toggle('on', still() || j < n)); qi++; });
 
   const s4 = h('section', {},
-    h('div', { class: 'step' }, h('b', {}, '4'), h('h2', {}, 'What comes out')),
+    h('div', { class: 'step' }, h('b', {}, '4'), h('h2', {}, 'What comes out'), badge(3)),
+    did(3),
     h('div', { class: 'outs' },
       h('article', {}, h('div', { class: 'tile' }, rankBox), h('h3', {}, 'Score and rank'), h('p', {}, 'Every candidate scored, best first.')),
       h('article', {}, h('div', { class: 'tile well' }, em ? em.c : null), h('h3', {}, 'Map of likely errors'), h('p', {}, 'Where in the image it is probably wrong.')),
@@ -296,7 +344,8 @@ export async function mount(root) {
   };
   tick(); timers.push(setInterval(tick, 30000));
   const s5 = h('section', {},
-    h('div', { class: 'step' }, h('b', {}, '5'), h('h2', {}, 'What we hand in')),
+    h('div', { class: 'step' }, h('b', {}, '5'), h('h2', {}, 'What we hand in'), badge(4)),
+    did(4),
     h('div', { class: 'hand' },
       h('div', {}, h('b', {}, '2 min'), h('span', {}, 'video')),
       h('div', {}, h('b', {}, '1 to 2 pages'), h('span', {}, 'summary')),
@@ -304,6 +353,6 @@ export async function mount(root) {
       h('div', {}, clock, h('span', {}, 'left. Due Thu 17 Dec, 11:59 PM US Eastern (04:59 UK)'))),
     h('p', { class: 'rule' }, h('b', {}, 'Not allowed: '), 'looking up the lamella answers in the public dataset they came from.'));
 
-  root.append(h('style', {}, CSS), h('div', { class: 'page tk' }, s1, s2, s3, s4, s5));
+  root.append(h('style', {}, CSS), h('div', { class: 'page tk' }, s0, s1, s2, s3, s4, s5));
   return { unmount() { timers.forEach(clearInterval); } };
 }
