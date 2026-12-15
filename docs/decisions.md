@@ -141,3 +141,9 @@ Append-only. Newest at the bottom. See CLAUDE.md for the format and rules.
 - **Decision:** Yoel builds the UI mock-up and later the UI and command-line tool. Will, Fred and Giorgia plan the experiments that decide what goes in the pillars; heavy jobs run through Will's workstation, and Giorgia analyses the results. Everyone contributes to every part. The write-up and video are assigned later.
 - **Why:** A mock-up shows whether we all picture the same product, and the experiments can run overnight meanwhile. Rejected: one person per dataset.
 - **Affects:** everyone
+
+## 2026-12-15: Agents on Yoel's machine deploy the site when a teammate asks in the repo
+- **Who:** Yoel
+- **Decision:** A teammate asks for a deploy with a "Deploy request" line in `AGENTS.md`. The next agent turn on Yoel's machine sees it and runs `shared/explorer/deploy.sh` in the background, without asking Yoel. Steps: "Deploying the site" in `AGENTS.md`. Still no deploy on push; the two-project split from "The explorer's data is its own Vercel project" is unchanged.
+- **Why:** Yoel asked for it, so teammates don't have to wait for Yoel to run the script by hand. It needs no Vercel token on the repo.
+- **Affects:** `AGENTS.md`, `.claude/hooks/sync.sh`, `shared/explorer/deploy.sh`, anyone changing the site

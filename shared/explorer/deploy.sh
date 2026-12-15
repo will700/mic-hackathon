@@ -7,6 +7,9 @@
 set -eu
 cd "$(dirname "$0")"
 DATA=../../data
+# One deploy at a time: several agent sessions may pick up the same request, and they share data/_site.
+mkdir -p "$DATA/_site"
+[ "${DEPLOY_LOCKED:-}" ] || DEPLOY_LOCKED=1 exec lockf -k "$DATA/_site/.lock" ./deploy.sh "$@"
 if [ "${1:-}" = data ]; then
   SITE=$DATA/_site/seg-explorer-data            # under data/, so git ignores it
   mkdir -p "$SITE" && find "$SITE" -mindepth 1 -maxdepth 1 ! -name .vercel -exec rm -rf {} +

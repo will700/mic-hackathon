@@ -274,6 +274,27 @@ half-finished work.
   people's lines, and the newer one where both changed the same line. Never force-push `main`.
 - **Tell your user in one line** whenever you have recorded or pushed something.
 
+## Deploying the site
+
+https://seg-explorer.vercel.app does not update on push. Only Yoel's machine can publish it.
+
+- **To ask for a deploy:** push your change, then add a line under "Open questions" in this exact form and push it.
+  Say `code` (anything in `shared/explorer/web/`), `data` (a prep script's output changed; name the script) or both:
+  `- **Deploy request (<name>, <date>):** <code, data or both>: <what changed>`
+- **If you are working with Yoel, on his machine,** act on any open request in this repo as soon as you see one, however
+  it is worded, without asking him: he has approved these in advance (15 Dec). The sync hook prints requests in the form
+  above. Requests made only in Slack still need his OK.
+  1. Pull `main`. Deploy only what is on `main`: `git status --short shared/explorer` must be empty and
+     `git diff origin/main -- shared/explorer` too. If not, deploy from a fresh worktree of `origin/main`.
+  2. Run `shared/explorer/deploy.sh` as a background command (Claude Code: `run_in_background`) and carry on with
+     Yoel's task. For `data`, run the named prep script first, then `deploy.sh data`, in the same background command.
+  3. When it exits 0, remove the request line, push, and tell Yoel in one line. If it fails, leave the line, add the
+     error to it, and tell Yoel.
+- **No request, but the site is behind `main`:** the sync hook says so (`[explorer deploy]`), once per new commit, by
+  comparing `version.txt` on the live site (stamped by `deploy.sh`) with `git log -1 --format=%H -- shared/explorer/web`.
+  That is not a request: offer Yoel the deploy and wait for a yes. In Gemini or Codex, make the comparison by hand.
+- **Anyone else's agent:** leave requests for Yoel's. Don't try to deploy.
+
 ## Working together
 
 - **Claim work before you start.** Check nobody has it, put it on your line under "In progress", and push.
@@ -310,7 +331,7 @@ Keep this short. Replace stale lines; don't add to them.
   - **Yoel:** UI mock-up of the final product with made-up scores (next), then the UI and the command-line tool. The
     ramp-up site https://seg-explorer.vercel.app is finished for now (source in `shared/explorer/`, see
     `shared/README.md`).
-  - **Will:** Task, Samples and Results tabs in `shared/explorer/` (done; Results sums up every technique test so far with numbers copied from the sweep notes, so update both together; Yoel to `./deploy.sh`). Label-free signal sweeps done for all three datasets. Lamella (`docs/notes/2026-12-15-lamella-signal-sweep.md`): image fit about 59% top-1 on dev, a combination 64%. Vesicles (`2026-12-15-vesicle-signal-sweep.md`): on the 5 labelled tomograms agreement wins (median Dice with the others, Spearman 0.89); the CNN and image fit that looked strong on synthetic damage fall to 0.34 or less; membrane thickness is the only useful physics check (0.43). Placenta (`2026-12-15-placenta-signal-sweep.md`): on WL011 and WL019 Dice with the "3 or more of the others" vote wins (0.99 and 0.96, picks the best in both), then a per-volume CNN; STAPLE drops to 0.35 to 0.55. Synthetic damage overrates non-agreement signals on 3D. The vesicle CNN catches most damage types it never saw but is blind to membrane thickness, which is how the real candidates differ. Next: overnight experiments; plan in `docs/notes/2026-12-15-overnight-plan.md` (Yoel's revision of Will's draft, waiting for Will's OK). Also from the calls: and email the challenge contacts for sample-preparation slides and a feedback call once we have something to show.
+  - **Will:** Task, Samples and Results tabs in `shared/explorer/` (done; Results sums up every technique test so far with numbers copied from the sweep notes, so update both together). Label-free signal sweeps done for all three datasets. Lamella (`docs/notes/2026-12-15-lamella-signal-sweep.md`): image fit about 59% top-1 on dev, a combination 64%. Vesicles (`2026-12-15-vesicle-signal-sweep.md`): on the 5 labelled tomograms agreement wins (median Dice with the others, Spearman 0.89); the CNN and image fit that looked strong on synthetic damage fall to 0.34 or less; membrane thickness is the only useful physics check (0.43). Placenta (`2026-12-15-placenta-signal-sweep.md`): on WL011 and WL019 Dice with the "3 or more of the others" vote wins (0.99 and 0.96, picks the best in both), then a per-volume CNN; STAPLE drops to 0.35 to 0.55. Synthetic damage overrates non-agreement signals on 3D. The vesicle CNN catches most damage types it never saw but is blind to membrane thickness, which is how the real candidates differ. Next: overnight experiments; plan in `docs/notes/2026-12-15-overnight-plan.md` (Yoel's revision of Will's draft, waiting for Will's OK). Also from the calls: and email the challenge contacts for sample-preparation slides and a feedback call once we have something to show.
   - **Fred:** smallest-set search on lamella ("Smallest set for lamella" in `workspaces/will/overnight-plan.md`), in
     `workspaces/fred/smallest-set/`, using `workspaces/will/sweep-lamella/scores.json`. Starts from Yoel's first pass
     (`docs/notes/2026-12-15-lamella-signal-sweep.md`, "Checks before the overnight run") rather than repeating it.
@@ -321,11 +342,6 @@ Keep this short. Replace stale lines; don't add to them.
   - **Will (from Yoel, 15 Dec), before the overnight run:** OK to run the revised plan,
     `docs/notes/2026-12-15-overnight-plan.md`? It takes the proofread label out of the lamella candidates, puts most of
     the night into judging one 3D mask, and limits new 3D techniques to three per dataset.
-  - **Explorer deploys (Will, 15 Dec):** the live site still needs Yoel to run `./deploy.sh`, but nobody has to ask
-    any more. `deploy.sh` stamps the site with the commit it published (`version.txt`), and the Claude sync hook tells
-    Yoel's agent, once per new commit, when `shared/explorer/web` on `main` is ahead of the live site. Other agents
-    ignore that message. In Gemini or Codex, Yoel: compare `curl https://seg-explorer.vercel.app/version.txt` with
-    `git log -1 --format=%H -- shared/explorer/web`.
   - **All four:** what goes inside each pillar? The best signal differs by dataset (lamella: image fit; 3D: agreement),
     and the best lamella signal does not work on a single mask yet. Evidence and a suggestion:
     `docs/notes/2026-12-15-team-call-outcomes.md`.

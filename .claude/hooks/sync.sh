@@ -36,7 +36,7 @@ explorer_deploy_check() {
   fi
   echo "[explorer deploy] seg-explorer.vercel.app: $msg"
   [ -n "$list" ] && echo "$list"
-  echo "Only Yoel can publish it. If your user is Yoel, ask them now to run ./deploy.sh in shared/explorer (after a pull). Otherwise say nothing about it."
+  echo "Only Yoel can publish it. If your user is Yoel, offer to deploy it in the background (AGENTS.md, \"Deploying the site\"); with an open deploy request, don't ask, just do it. Otherwise say nothing about it."
 }
 
 before=$(git rev-parse HEAD)
@@ -54,6 +54,13 @@ if ! out=$($limit git pull --rebase --autostash -q origin main 2>&1); then
 fi
 
 after=$(git rev-parse HEAD)
+
+# A teammate asked for a deploy. Only Yoel's machine has the Vercel link, so only agents there are told.
+if [ -d data/_site/seg-explorer/.vercel ] && asks=$(grep '^ *- \*\*Deploy request' AGENTS.md); then
+  echo "[deploy request] Open in AGENTS.md. Handle it now, in the background, as \"Deploying the site\" in AGENTS.md says, and carry on with your user's task:"
+  echo "$asks"
+fi
+
 [ "$before" = "$after" ] && { explorer_deploy_check; exit 0; }
 
 echo "[team sync] Pulled teammates' new work from main. Commits:"
