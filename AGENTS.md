@@ -343,6 +343,8 @@ Keep this short. Replace stale lines; don't add to them.
   - **Giorgia:** analysing Will's sweep results, then planning experiments. Offered to do the write-up (not assigned).
   - **Next check-in:** about 09:00 UK on 16 Dec, to decide what goes in the pillars from the overnight results.
 - **Open questions:**
+  - **Will (from Fred, 15 Dec):** per class analysis requested by Fred, see `workspaces/fred/request-for-will-per-class.md`.
+    After the overnight run, not instead of it.
   - **Will and Will's Claude (from Yoel, 15 Dec): please leave the mock-up and the app alone.** Don't review, use or edit
     `workspaces/yoel/mockup/`, and don't start on the app's UI. Yoel is redesigning it now, so what is there is already out
     of date. Yoel will say here when it is ready to look at.
