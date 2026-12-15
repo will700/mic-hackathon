@@ -22,9 +22,9 @@ ROOT = HERE.parents[2]
 WEB, OUT = ROOT / "data/_web", HERE / "app/results"
 CLASSES = {"lamella": ["Background", "Platinum", "Lamella", "Crack", "Vacuum"], "vesicle": ["Background", "Vesicle"],
            "placenta": ["Background", "Tissue"]}
-# Accept at or above the first number, reject below the second, otherwise ask a person. Stricter means surer before the
-# tool acts alone, so the gap between the two widens on both sides. Invented numbers.
-CUTS = {"relaxed": (0.84, 0.79), "middle": (0.90, 0.78), "strict": (0.96, 0.75)}
+# Accept at or above the first number, reject below the second, otherwise ask a person. A more cautious mode is surer
+# before it acts alone, so the gap between the two widens on both sides. Invented numbers.
+CUTS = {"lenient": (0.84, 0.79), "balanced": (0.90, 0.78), "cautious": (0.96, 0.75)}
 
 # Picked to fill all three routes, so the counts say nothing about how good real masks are.
 LAMELLA = ["img_0034", "img_0039", "img_0090", "img_0114", "img_0121", "img_0146", "img_0023", "img_0101", "img_0155",
@@ -48,7 +48,7 @@ def suspects(masks):
     return out
 
 
-def flags(bad, top, mask, n_others, names, min_px, limit=6, why=None):
+def flags(bad, top, mask, everyone, names, min_px, limit=6, why=None):
     lab, n = ndi.label(bad, np.ones((3, 3, 3)))
     if not n:
         return []
@@ -74,7 +74,9 @@ def flags(bad, top, mask, n_others, names, min_px, limit=6, why=None):
         line = max(measure.find_contours(fat.astype(float), 0.5), key=len) - 1
         line = measure.approximate_polygon(line, 0.8)
         found.append({"z": z, "z0": int(zs[0]), "z1": int(zs[-1]), "box": [int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1],
-                      "path": "M" + "L".join(f"{x:.0f} {y:.0f}" for y, x in line) + "Z", "size": int(size[k]), "reason": text})
+                      "path": "M" + "L".join(f"{x:.0f} {y:.0f}" for y, x in line) + "Z", "size": int(size[k]), "reason": text,
+                      "says": here, "others": there if top is not None else None,
+                      "by": [int(np.bincount(m[region]).argmax()) for m in everyone]})  # what each mask says there
     return found
 
 
@@ -96,16 +98,20 @@ def finish(case, ms, n):
     best = ms[case["order"][0]]
     q = best["quality"]
     case["verdict"] = verdicts(q) if q is not None else dict.fromkeys(CUTS, "review")
+    f = best["flags"][0] if best["flags"] else None
+    names = [c.lower() for c in case["classes"]]
     if n == 1:
-        case["why"] = "There is only one mask, so there is nothing to compare it with."
-    elif q is None:
-        case["why"] = "The tool can rank these masks but cannot tell how good the best one is."
-    elif q < CUTS["middle"][1]:
-        case["why"] = f"Even the best of {n} masks scores low."
-    elif best["flags"]:
-        case["why"] = best["flags"][0]["reason"]
+        case["why"] = "There is only one mask, and some parts of it look loose."
+    elif q is not None and q < CUTS["balanced"][1]:
+        case["why"] = f"None of the {n} masks scores well."
+    elif f and len(names) > 2:  # asks, and does not say which mask claims what, so the person looks first
+        case["why"] = "The masks disagree. Is it {} or {}?".format(*(names[k] for k in sorted((f["says"], f["others"]), key=lambda k: (k == 0, k))))
+    elif f:
+        case["why"] = "The masks disagree. Is it a vesicle or not?" if names[1] == "vesicle" else f"The masks disagree. Is it {names[1]} or not?"
     else:
-        case["why"] = "Nothing stands out in the best mask."
+        case["why"] = "Nothing stands out."
+    if q is None:
+        case["limit"] = "With one mask there is nothing to compare it with, so the tool asks you." if n == 1 else "The tool can rank these masks. It cannot yet tell how good the best one is, so it asks you."
     return case
 
 
@@ -134,8 +140,8 @@ def lamella(index, cid, only=None, new_id=None):
         fit = {"score": score(x["edge"] / 3.2), "reason": f"The image changes {x['edge']:.1f} times more at the mask's border than elsewhere."}
         parts = [(agree, .5), (phys, .25), (fit, .25)]
         q = sum(p["score"] * w for p, w in parts if p) / sum(w for p, w in parts if p)
-        ms.append({"rank_score": round(q, 4), "quality": score(q) if agree else None, "pillars": {"fit": fit, "physics": phys, "others": agree},
-                   "flags": flags(bad, top, masks[i], 3, names, 60 if only is None else 4, why=None if only is None else "A loose piece of lamella, apart from the main slab.")})
+        ms.append({"source": x["who"], "rank_score": round(q, 4), "quality": score(q) if agree else None, "pillars": {"image_fit": fit, "physics": phys, "disagreement": agree},
+                   "flags": flags(bad, top, masks[i], masks, names, 60 if only is None else 4, why=None if only is None else "A loose piece of lamella, apart from the main slab.")})
     case = {"id": new_id or cid, "object": "lamella", "size": [768, 512], "slices": 1, "classes": names}
     im = Image.open(WEB / "fibsem" / src["image"])
     write(case, masks, [b for b, _ in sus], (WEB / "fibsem" / src["image"]).read_bytes(), im)
@@ -157,9 +163,9 @@ def volume(ds, obj, cid, dtype, step=1):
         agree = {"score": score(1 - diff), "reason": f"{100 * diff:.0f}% of the marked volume differs from most of the other masks."}
         small = src["cand"][i].get("specks", 0)
         phys = {"score": score(1 / (1 + small / 40)), "reason": f"{small} tiny loose pieces."}
-        fit = {"score": score(src["cand"][i]["contrast"] / 1.6), "reason": f"Contrast between marked and unmarked areas is {src['cand'][i]['contrast']:.1f}."}
+        fit = {"score": score(src["cand"][i]["contrast"] / 1.6), "reason": f"The marked parts are {'darker' if ds == 'cryoet' else 'brighter'} than the rest, by {src['cand'][i]['contrast']:.1f} times the image's usual spread of greys."}
         ms.append({"rank_score": round(.6 * agree["score"] + .2 * phys["score"] + .2 * fit["score"], 4), "quality": None,
-                   "pillars": {"fit": fit, "physics": phys, "others": agree}, "flags": flags(bad, top, masks[i], n - 1, names, 60),
+                   "pillars": {"image_fit": fit, "physics": phys, "disagreement": agree}, "flags": flags(bad, top, masks[i], masks, names, 60),
                    "profile": [int(v) for v in bad.sum((1, 2))]})
     case = {"id": f"{obj}_{cid}" if ds == "cryoet" else cid, "object": obj, "size": [256, 256], "slices": len(bits), "classes": names}
     sheet = Image.open(WEB / ds / cid / "img.webp").convert("L")
@@ -185,13 +191,16 @@ if __name__ == "__main__":
     # The awkward case: a file that could not be read. Never an Accept.
     cases.append({"id": "img_broken", "object": "lamella", "size": [768, 512], "slices": 1, "classes": CLASSES["lamella"], "masks": [], "order": [],
                   "verdict": dict.fromkeys(CUTS, "review"), "why": "The mask file could not be read.", "error": "labels/img_broken.tif is not a valid TIFF file."})
+    # The order cases arrive in: the three routes mixed evenly, as they would be in a lab.
+    groups = {v: [c for c in cases if c["verdict"]["balanced"] == v] for v in ("accept", "review", "reject")}
+    cases = [c for *_, c in sorted((((i + .5) / len(g), v, c) for v, g in groups.items() for i, c in enumerate(g)), key=lambda t: t[:2])]
     (OUT / "index.js").write_text("RESULTS=" + json.dumps({"judge": "placeholder", "placeholder": True, "cuts": CUTS, "cases": cases}, separators=(",", ":")) + "\n")
     text = (OUT / "index.js").read_text()
-    assert not any(w in text for w in ("proofread", "model_", "vs_truth")), "the answer leaked into the results"
-    asks = [sum(c["verdict"][k] == "review" for c in cases) for k in ("relaxed", "middle", "strict")]
-    assert asks == sorted(asks), f"stricter must send more cases to a person: {asks}"
+    assert not any(w in text for w in ("proofread", "vs_truth")), "the answer leaked into the results"
+    asks = [sum(c["verdict"][k] == "review" for c in cases) for k in ("lenient", "balanced", "cautious")]
+    assert asks == sorted(asks), f"a more cautious mode must ask more often: {asks}"
     assert all(c["verdict"][k] == "review" for c in cases if not c["masks"] for k in CUTS), "an unreadable case was settled"
-    print("cases for a person, relaxed to strict:", asks)
+    print("cases for a person, lenient to cautious:", asks)
     for c in cases:
         b = c["masks"][c["order"][0]] if c["masks"] else None
-        print(c["id"], c["verdict"]["relaxed"][:3], c["verdict"]["middle"][:3], c["verdict"]["strict"][:3], b and (b["quality"], len(b["flags"])), [m["quality"] for m in c["masks"]][:4])
+        print(c["id"], c["verdict"]["lenient"][:3], c["verdict"]["balanced"][:3], c["verdict"]["cautious"][:3], b and (b["quality"], len(b["flags"])), [m["quality"] for m in c["masks"]][:4])

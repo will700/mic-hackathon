@@ -1,52 +1,50 @@
 # Mock-up of the product, and its design system
 
-_2026-12-15, Yoel with Claude. Status: clickable mock-up, not agreed by the team. The design behind it is
-`docs/notes/2026-12-15-product-system-design.md`._
+_2026-12-15, Yoel with Claude. Status: second version, clickable, not a finished product. The design behind it and the settled
+interface: `docs/notes/2026-12-15-product-system-design.md`. The design system, with a source for each rule:
+`app/design-system.html`._
 
-**Open it:** pull, then double-click `app/index.html`. It needs no server and no data download. The design system is
-`app/design-system.html`. Screenshots are in `shots/`.
+**Open it:** pull, then double-click `app/index.html`. No server, no data download.
 
-**What is real:** the images, the masks, the places marked (where one mask differs from most of the others) and the counts
-in the reasons. **What is not:** every score, every cut-off, and how many cases land in each route. The cases were picked to
-fill all three. Do not quote these numbers.
+**What is real:** the images, the masks, the places marked and the counts in the reasons. **What is not:** every score, every
+cut-off, and how many cases land in each route. The run is a replay. Do not quote these numbers. The human-corrected lamella
+masks are left out, as a real user would not have them.
 
-## Screens
+## How it works for a person
 
-| Screen | Address | What to look at |
-|---|---|---|
-| Queue | `#/` | Three routes with counts. The strictness switch moves cases between them |
-| Case, 2D | `#/case/img_0034` | Places to check, grouped by question. One answer can settle the whole group (Fred's idea) |
-| Case, 3D | `#/case/vesicle_044` | The bars above the slider show which slices have most to check |
-| Case, one mask | `#/case/img_0096` | No ranking. The third check says why it was not used |
-| Unreadable file | `#/case/img_broken` | Goes to a person. It cannot be accepted |
-| Start | `#/start` | The front page of a public demo |
+1. **Open a folder** and watch the inbox fill. Each case is accepted, sent back, or kept for you.
+2. **Answer "what is inside the pink line?"** for each place where the masks disagree. The area is left uncoloured, and the tool does
+   not say which mask claims what until you have answered.
+3. **Decide.** Your answers are applied to every mask, so the page can say "mask 1 agrees with 6 of your 6 answers".
+4. **Export** the decisions, and your answers if you want them.
 
-Keys on a case: `R` real problem, `F` looks fine, left and right arrows for slices.
+| Try | Address |
+|---|---|
+| The start, then "Watch it run" | `#/start` |
+| A lamella case | `#/case/img_0034` |
+| A 3D case: scroll through the slices | `#/case/vesicle_044` |
+| One mask only | `#/case/img_0096` |
+| A case the tool accepted. Disagree with it | `#/case/img_0094` |
+| A file that cannot be read | `#/case/img_broken` |
 
-## Choices worth arguing about
+Keys: the number of the material, `E` something else, `U` not sure, then `A` accept, `I` retake the image, `M` redo the masks. Arrows
+move through slices, `+` and `-` zoom.
 
-- **Accepted and Sent back have no green or red.** Those colours already mean lamella and crack on the image. Pink is the
-  one signal, and it means "check here".
-- **Accept is a plain button until every place is checked.** A wrong Accept is the costly mistake.
-- **A stricter tool asks a person more often.** It does not reject more.
-- **A person's decision survives a change of strictness.** cryoSPARC users have
-  [complained](https://discuss.cryosparc.com/t/how-to-accept-specific-micrographs-in-manually-curate-exposures-job/13560)
-  about the opposite.
+## What changed from the first version, and why
 
-## Borrowed from
-
-- [cryoSPARC, Manually Curate Exposures](https://guide.cryosparc.com/processing-data/all-job-types-in-cryosparc/exposure-curation/interactive-job-manually-curate-exposures):
-  cut-offs for the bulk, then Accept or Reject one at a time. Many cryo-EM users know this screen.
-- [MRIQC](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11526949/): reports that open in a browser, ratings saved as local files.
-- [CVAT review](https://docs.cvat.ai/v1.5.0/docs/manual/advanced/review): Accept finishes a job, Reject sends it back a step.
-- Read from their documentation, not by using them. Inspicado was down on 15 Dec, so no app screens were studied.
+Checked against Yoel's UX course book, Nielsen's heuristics and Microsoft's human-AI guidelines, then tried cold by an AI agent
+playing a biologist and a hackathon judge. **No real person has tested it yet.** The agent found these, all fixed: answers were missing from
+the export, disagreeing with an accepted case did nothing, answers did not help choose between masks, the number keys changed
+meaning from place to place, and the undo message covered the slice slider.
 
 ## Not in it yet
 
-Free zoom and pan (`panZoom` in `shared/explorer/web/lib.js` does this), 3D surfaces, comparing two masks side by side,
-and saving answers to a file next to the data. Answers stay in the browser, and Export downloads a CSV.
+Opening a real folder, pinch zoom on a phone, saving answers next to the data.
 
-## Change it
+Borrowed ideas: [cryoSPARC, Manually Curate Exposures](https://guide.cryosparc.com/processing-data/all-job-types-in-cryosparc/exposure-curation/interactive-job-manually-curate-exposures)
+(a rule for the bulk, then one at a time), [MRIQC](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11526949/) (ratings stay in local
+files), [CVAT](https://docs.cvat.ai/v1.5.0/docs/manual/advanced/review) (Accept finishes a job, Reject sends it back a step). Read
+from their documentation. Inspicado was down on 15 Dec.
 
-`make_results.py` is the fake judge. `uv run workspaces/yoel/mockup/make_results.py` rebuilds `app/results/` from
-`data/_web/` in about 10 seconds. It uses lamella `dev` images only and stops if an answer leaks into the results.
+`make_results.py` is the fake judge. `uv run workspaces/yoel/mockup/make_results.py` rebuilds `app/results/` from `data/_web/` in about
+10 seconds. It uses lamella `dev` images only and stops if an answer leaks into the results.

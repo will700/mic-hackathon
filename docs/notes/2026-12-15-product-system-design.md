@@ -119,7 +119,8 @@ the page show a run while it happens, and lets a stopped run continue.
 
 Flag makes each place from the error map. A place has a slice, an outline, its size, the class **this mask says** and the class
 **most other masks say** (or none). The page needs both classes, because it asks the person "what is inside the line?" and
-offers the two as answers, without saying which mask claims what.
+offers the two as answers, without saying which mask claims what. A place also lists the class **every** mask gives there. One answer
+then scores all the masks, so a person's answers can show that a different mask is the better one.
 
 `answers.jsonl` gets one line per answer or decision, and lines are never changed. `decisions.csv` is made from both:
 

@@ -30,7 +30,7 @@
   <section><h2>Colour</h2>
     <div class="swatches" id="greys"></div>
     <h3>One signal</h3>
-    <p>Pink means "check here" and nothing else. No mask class uses it, and it shows up on grey, green and yellow. A checked place turns grey.</p>
+    <p>Pink means "check here" and nothing else. No mask class uses it, and it shows up on grey, green and yellow. A checked place turns black or white.</p>
     <div class="swatches" id="signal"></div>
     <h3>Mask classes</h3>
     <p>These stay on the image and in its key. They match the organisers' viewer, so red, green and yellow already have a meaning. That is why Accepted and Sent back are not green and red.</p>
@@ -45,14 +45,15 @@
   <section><h2>Components</h2>
     <h3>Where a case goes</h3><div class="panel" id="routes"></div>
     <p>An icon and a word, so nobody needs to see colour to read it. Only "Needs you" is filled, because only that one wants something from the reader.</p>
-    <h3>Buttons</h3><div class="panel"><button class="btn main" id="b1"></button><button class="btn" id="b2"></button><button class="btn">Looks fine</button><button class="btn" aria-pressed="true">Real problem</button><button class="btn quiet">Run it yourself</button><button class="btn" disabled>Whole image</button></div>
+    <h3>Buttons</h3><div class="panel"><button class="btn main" id="b1"></button><button class="btn" id="b2"></button><button class="btn quiet">Not sure <kbd>U</kbd></button><button class="link">Undo answer</button><button class="btn" disabled>Whole image</button></div>
     <p>Accept becomes the filled button only after every place is checked and none is a real problem. Before that, nothing on the screen pushes the reader towards it. A wrong Accept is the costly mistake.</p>
     <div class="panel on-stage" id="stagebtns"></div>
-    <h3>Choice</h3><div class="panel"><div class="choice" role="radiogroup" aria-label="Example"><button role="radio" aria-checked="false">Relaxed</button><button role="radio" aria-checked="true">Middle</button><button role="radio" aria-checked="false">Strict</button></div></div>
-    <h3>Places to check</h3><div class="panel"><span class="pin">1</span><span class="pin">2</span><span class="pin done">3</span><span class="places" id="places"></span></div>
-    <p>A number means the same place on the image, on the small map and in the list.</p>
-    <h3>Score</h3><div class="panel"><div class="stack" style="width:320px"><span class="score"><i style="--v:82"></i><b>82</b></span><span class="score"><i style="--v:26"></i><b>26</b></span><span class="subtle small">Not used</span></div></div>
-    <p>A score always has a reason in words under it. When we cannot work one out, we say so. We never show 0 for "unknown".</p></section>
+    <h3>Choice</h3><div class="panel"><div class="choice" role="radiogroup" aria-label="Example"><button role="radio" aria-checked="false">Cautious</button><button role="radio" aria-checked="true">Balanced</button><button role="radio" aria-checked="false">Lenient</button></div></div>
+    <p>The only setting. Each mode shows how many cases it would ask about before you pick it.</p>
+    <h3>Places to check</h3><div class="panel"><span class="pin">1</span><span class="pin">2</span><span class="pin right" id="p1"></span><span class="pin wrong" id="p2"></span><span class="pin unsure">?</span><span class="places" id="places"></span></div>
+    <p>A number means the same place on the image and in the list. After an answer it shows what the person found: mask right, mask wrong, not sure.</p>
+    <h3>Score</h3><div class="panel"><div class="stack" style="width:320px"><span class="score"><i class="marked" style="--v:82;--m:90"></i><b>82</b></span><span class="score"><i style="--v:26"></i><b>26</b></span><span class="subtle small">Not used</span></div></div>
+    <p>A score always has a reason in words under it. The mark shows where the current mode accepts. When we cannot work one out, we say so. We never show 0 for "unknown".</p></section>
 
   <section><h2>Words</h2>
     <p>Our reviewers include people who have never seen a lamella. These rules come from <a href="https://www.skills.sh/cursor/plugins/unslop">unslop</a>, plus one word per thing.</p>
@@ -62,11 +63,21 @@
       <tr><td>Fits the image</td><td>Image fit score</td><td>It reads as a claim that can be true or false</td></tr>
       <tr><td>Right shape</td><td>Domain physics</td><td>The same</td></tr>
       <tr><td>Matches others</td><td>De-duplicated disagreement</td><td>High is good, like the other two</td></tr>
-      <tr><td>Marked lamella where most other masks say platinum.</td><td>Low inter-candidate agreement detected.</td><td>The reader can check it in the image</td></tr>
-      <tr><td>Image again, Segment again</td><td>Reject</td><td>It names the next step</td></tr></table></section>
+      <tr><td>What is inside the pink line?</td><td>Is this a real error?</td><td>An expert can answer it by looking</td></tr>
+      <tr><td>Retake the image, Redo the masks</td><td>Reject</td><td>It names the next step</td></tr></table></section>
 
-  <section><h2>Rules for a new screen</h2>
-    <ol class="rules"><li>Give the image the most room. Put it on near-black.</li><li>One question at a time. Answering moves to the next place.</li><li>A person can always decide early, change a mind or undo.</li><li>Show what the tool does not know, in words.</li><li>Everything works with a keyboard, at phone width, and without colour.</li><li>Placeholder scores carry the black notice at the top until real ones replace them.</li></ol></section>
+  <section><h2>Rules for a new screen, and where they come from</h2>
+    <table><tr><th>Rule</th><th>How we do it</th><th>Source</th></tr>
+      <tr><td>Ask what the person sees, not what they think of the tool</td><td>"What is inside the pink line?" with the two materials as answers</td><td>Familiarity (Harper); match with the real world (Nielsen)</td></tr>
+      <tr><td>The person looks first. The tool's view comes after</td><td>The disputed area has no colour until it is answered. The question does not say which mask claims what</td><td>In a study of 199 people, designs that made them think first cut over-reliance on an AI's suggestion. Adding an explanation did not appear to (<a href="https://arxiv.org/abs/2102.09692">Buçinca 2021</a>)</td></tr>
+      <tr><td>One question at a time</td><td>Check, then decide. Scores stay closed, one level deep</td><td><a href="https://www.nngroup.com/articles/progressive-disclosure/">Progressive disclosure</a></td></tr>
+      <tr><td>Say what will happen before the click</td><td>Every way out has a line under it. Every mode shows its count</td><td>Interaction stability (Harper); convey consequences (Microsoft 16)</td></tr>
+      <tr><td>Everything can be undone, with no timer</td><td>Undo answer, undo decision, change a settled case</td><td>User control (Nielsen); efficient correction (Microsoft 9)</td></tr>
+      <tr><td>The person's work always counts</td><td>Answers are applied to every mask, and can reopen a case that the tool accepted</td><td>Real control, not a rubber stamp (Harper, ch. 15)</td></tr>
+      <tr><td>The same key always does the same thing</td><td>1 platinum, 2 lamella, 3 crack, 4 vacuum, 0 background</td><td>Consistency. An AI test user tripped on keys that changed</td></tr>
+      <tr><td>Nothing moves under the pointer</td><td>New cases join the end of the list while a run is going</td><td>Interaction stability (Harper)</td></tr>
+      <tr><td>Say what the tool does not know</td><td>"It cannot yet tell how good the best one is, so it asks you"</td><td>Make clear how well it works (Microsoft 2)</td></tr></table>
+    <p class="small subtle">Harper is <i>UX from 30,000ft</i>, the COMP33511 course book. Microsoft is the <a href="https://www.microsoft.com/en-us/research/blog/guidelines-for-human-ai-interaction-design/">18 guidelines for human-AI interaction</a>. Nielsen is the <a href="https://www.nngroup.com/articles/ten-usability-heuristics/">ten usability heuristics</a>.</p></section>
 </main>
 <script src="icons.js"></script>
 <script>
@@ -79,7 +90,7 @@
   put('type', [[24, 'Page title', 500], [16, 'Section title', 500], [14, 'Body text', 400], [13, 'Reasons, buttons', 400], [12, 'Chips, pins, captions', 400]].map(([s, t, w]) => `<span class="subtle num small">${s}</span><span style="font-size:${s}px;font-weight:${w}">${t}</span>`).join(''));
   put('icons', Object.keys(ICONS).map((n) => `<span>${ic(n, 18)}${n}</span>`).join(''));
   put('routes', [['review', 'Needs you'], ['accept', 'Accepted'], ['reject', 'Sent back']].map(([k, n]) => `<span class="route ${k}">${ic(k, 14)}${n}</span>`).join(''));
-  put('b1', ic('accept') + 'Accept mask 3'); put('b2', ic('camera') + 'Image again'); put('places', ic('flag') + '6 places');
-  put('stagebtns', `<button class="btn" aria-pressed="true">${ic('layers')}Mask</button><button class="btn">${ic('flag')}Flags</button>`);
+  put('p1', ic('accept', 14)); put('p2', ic('x', 14)); put('b1', ic('accept') + 'Accept mask 3'); put('b2', ic('camera') + 'Retake the image'); put('places', ic('flag') + '6 places');
+  put('stagebtns', `<button class="btn" aria-pressed="true">${ic('layers')}Mask colours</button><button class="btn">Whole image</button>`);
 </script>
 </html>

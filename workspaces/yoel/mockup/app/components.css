@@ -1,5 +1,6 @@
 /* Components. Screens combine these and add layout only. */
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--page); color: var(--text); font: var(--regular) var(--t-14)/1.5 var(--font); -webkit-font-smoothing: antialiased; }
 h1, h2, h3, p { margin: 0; }
@@ -31,6 +32,11 @@ a { color: inherit; }
 .on-stage .btn:hover { background: #2a2a2d; }
 .on-stage .btn[aria-pressed="true"] { background: var(--stage-text); color: var(--stage); border-color: var(--stage-text); }
 
+.btn.big { min-height: 44px; padding: 0 20px; font-size: var(--t-14); }
+.link { border: 0; padding: 4px 0; min-height: 28px; background: none; text-decoration: underline; text-underline-offset: 3px; font-weight: var(--medium); color: var(--ink); }
+kbd { font: var(--regular) var(--t-12)/1 var(--font); color: var(--subtle); border: 1px solid var(--line); border-radius: var(--r-1); padding: 3px 6px; background: var(--paper); }
+@media (pointer: coarse) { kbd { display: none; } }
+
 /* Choice: pick one of a few */
 .choice { display: inline-flex; padding: 2px; gap: 2px; background: var(--fill); border-radius: var(--r-2); }
 .choice button { min-height: calc(var(--tap) - 4px); padding: 0 12px; border: 0; border-radius: 6px; background: none; font-size: var(--t-13); color: var(--text); }
@@ -41,9 +47,11 @@ a { color: inherit; }
 .route { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 8px 0 6px; border-radius: 12px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font-size: var(--t-12); font-weight: var(--medium); white-space: nowrap; }
 .route.review { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 
-/* Pin: the number of a flag, the same on the image and in the list */
-.pin { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--suspect); color: #fff; font-size: var(--t-12); font-weight: var(--medium); font-variant-numeric: tabular-nums; flex: none; }
-.pin.done { background: var(--fill); color: var(--subtle); box-shadow: inset 0 0 0 1px var(--line); }
+/* Pin: a place to check. Its number, or what the person found there. The shape inside says it, not the colour. */
+.pin { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 5px; border: 0; border-radius: 12px; background: var(--suspect); color: #fff; font-size: var(--t-12); font-weight: var(--medium); font-variant-numeric: tabular-nums; flex: none; }
+.pin.right, .pin.unsure { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1px var(--subtle); }
+.pin.wrong { background: var(--ink); color: var(--paper); }
+.pin[aria-current="true"] { outline: 2px solid var(--ink); outline-offset: 2px; }
 .places { display: inline-flex; align-items: center; gap: 5px; color: var(--suspect); font-weight: var(--medium); font-size: var(--t-13); white-space: nowrap; }
 
 /* Score: a number and a bar. A missing score says why and shows no bar. */
@@ -52,6 +60,9 @@ a { color: inherit; }
 .score i::after { content: ""; display: block; height: 100%; width: calc(var(--v) * 1%); background: var(--ink); border-radius: 2px; }
 .score b { font-weight: var(--medium); color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
 
+.score i.marked { position: relative; overflow: visible; }
+.score i.marked::before { content: ""; position: absolute; left: calc(var(--m) * 1%); top: -4px; width: 2px; height: 12px; background: var(--ink); box-shadow: 0 0 0 1px var(--paper); z-index: 1; }
+
 /* Notice */
 .notice { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 6px 16px; background: var(--ink); color: var(--paper); font-size: var(--t-13); text-align: center; }
 
@@ -59,12 +70,15 @@ a { color: inherit; }
 .thumb { position: relative; display: block; width: 108px; aspect-ratio: 3 / 2; border-radius: var(--r-1); overflow: hidden; background: var(--stage); flex: none; }
 .thumb > .icon { position: absolute; inset: 0; margin: auto; color: var(--stage-subtle); }
 .thumb img, .thumb svg:not(.icon) { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.outline { fill: none; stroke: var(--suspect-on-image); vector-effect: non-scaling-stroke; stroke-width: calc(1.5px / var(--k, 1)); }
+.halo { fill: none; stroke: rgb(0 0 0 / .45); stroke-width: calc(5px / var(--k, 1)); vector-effect: non-scaling-stroke; }
+.outline.dim { opacity: .55; }
+.outline.away { stroke-dasharray: 4 4; opacity: .8; }
+.outline { fill: none; stroke: var(--suspect-on-image); vector-effect: non-scaling-stroke; stroke-width: calc(2.5px / var(--k, 1)); }
 
-/* Toast */
-.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px; background: var(--ink); color: var(--paper); border-radius: var(--r-2); font-size: var(--t-13); z-index: 10; }
-.toast .btn { background: none; border-color: #555; color: var(--paper); min-height: 28px; }
-.toast .btn:hover { background: #3a3a3a; }
+/* Note: the last thing that happened, and its undo. Lives in the header */
+.note { display: inline-flex; align-items: center; gap: var(--s-3); max-width: 100%; padding-left: var(--s-3); background: var(--fill); border-radius: var(--r-2); font-size: var(--t-13); color: var(--ink); }
+.note .link { white-space: nowrap; }
+.note .link:empty { display: none; }
 .code { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: var(--r-2); background: var(--fill); font: var(--t-13)/1.5 var(--mono); color: var(--ink); overflow-x: auto; white-space: pre; }
 .key { display: inline-flex; align-items: center; gap: 6px; font-size: var(--t-12); }
 .key::before { content: ""; width: 10px; height: 10px; border-radius: 2px; background: var(--c); }
