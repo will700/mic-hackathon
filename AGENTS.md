@@ -386,6 +386,7 @@ no replies stacked inside a bullet.
     - Should the app say what is wrong with each placenta mask (`judge_with_kinds`: 84 s instead of 16 s for 10 masks, and a map the
       interface has no place for)? `docs/notes/2026-12-16-placenta-damage-kinds.md`.
     - Retrain advice for the model builder in the app (`workspaces/will/conditions/model_report.py`)? `docs/notes/2026-12-15-error-conditions.md`.
+    - **Judge v6, vesicles with exactly 6 masks (day run, E54, 23:00):** STAPLE is still weak there on given masks (average of ranks +0.13, +0.08 to +0.18); from 7 masks level. Real labels and our own models' masks show no loss from the average at 5 to 7. Suggest the switch to STAPLE at 7, not 6 (`_several_deep`, one number). The 8-mask CSV is unaffected. `workspaces/will/dayrun/e54/report_e54.md`.
   - **Fred:** are you taking the vesicles as well as the lamella failures? And for each lamella fix, say whether it fits other objects.
   - **Giorgia:** where did you read that good 3D masks have no geometric shapes and no fuzzy areas? (Checked on 16 Dec: not on the Miro board or any of the three Zenodo records via DataCite.) If the organisers said it elsewhere, we should quote it. And mark each physics check as "any object" or "needs a number for this object".
   - **All four:**
