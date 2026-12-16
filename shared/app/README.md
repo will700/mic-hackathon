@@ -83,8 +83,11 @@ Do not break these. Each has a check in `test_app.py`.
   a person decides.
 - **Stopping loses nothing.** A case counts once its own file is written. A run continues where it stopped, and tries failed cases again.
 - **The person wins.** Their lines in `answers.jsonl` are only added to. A decision holds while the content of the image and masks is the same (for files over 64 MB: size and
-  date). An answer about a place also needs the same judge, as another judge marks other places.
+  date). An answer stays with its place in the image: it holds when the list gets another order, and with another judge that marks the same place. It never moves to another place.
 - **A changed file never undoes a decision in silence.** The case goes back to the person and says why. The exception is a change they asked for.
+- **One place, one answer.** A place ends where this mask or another one changes its answer (flat images, up to four masks). The question offers every answer any mask gives there, in a fixed order, and never says whose it is.
+- **"Not sure" and "A mix" count as open.** Accept is the blue button only after the person's own answers, and not while a clear place is open.
+- **A press counts only on a screen that has been there for 400 ms.** So a double click or a held key settles nothing that nobody has seen (`meant()` in `app.js`).
 - **The tool never touches a file it did not make.** It refuses a results folder that holds someone else's `scores.csv`. Only an upload to `serve` moves files, to `replaced/`.
 - **The judge never sees** the names of the mask sources. The human-corrected lamella mask, the true masks and the 37 holdout images are never opened.
 - **Only this computer** can reach the page, and other websites in the same browser are refused. `--listen` opens a second address for cases, and never the page.

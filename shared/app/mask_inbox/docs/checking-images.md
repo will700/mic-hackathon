@@ -16,7 +16,7 @@ Every image is in one of three lists.
 | **Accepted** | The best mask is used | `accept` |
 | **Sent back** | The image or its masks must be made again | `reject` |
 
-You can start while the tool is still checking other images. The blue button opens the image with the biggest doubts.
+You can start while the tool is still checking other images. The blue button opens the image with the largest clear places.
 
 ## The error map
 

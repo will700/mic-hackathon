@@ -81,3 +81,6 @@ the web calls are described in OpenAPI, the server is a normal container with on
   4. No `--version`. "lamela" gets no "did you mean". `--object` should not be needed again for a folder that has results.
   5. A pipeline cannot see from the exit code that images wait for a person, and there is no output for programs (agent I looks at this for its examples: one answer for both).
   6. **Strangers cannot install it:** the repository is private and the name is not on PyPI. With a public repository it is one command. Waits for the team's decisions on name, licence and repository.
+- 15:06 (B): the screen for one image is on `main`. One place, one answer; clear places first, then it stops; the error map keeps the materials and says what is wrong in words; questions name no mask; a double click settles nothing unseen.
+  Someone who always answers truthfully ends on a good mask in 36 of 40 Review images (26 with nobody asked), and never on the worst one (8 with nobody asked): `workspaces/yoel/one-answer/README.md`.
+  For C: `style.css` ends with my block "The result of one image". For all: the pixel file has two bytes a pixel now (`judge_arrays()` in `judging.py`), `FORMAT` is 4, and replays of the monkey need a port of their own (`--port`).

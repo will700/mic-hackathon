@@ -255,7 +255,7 @@ const row = (c) => {
     <span class="cell big-n"><small>Score</small>${q != null ? Math.round(q * 100) : m ? '<i>not yet</i>' : ''}</span>
     ${icon('next', 18)}</a></li>`;
 };
-const columns = () => `<div class="row heads" aria-hidden="true"><span>Error map</span><span>${arrival ? 'Image' : tab === 'review' ? 'Image, biggest doubts first' : 'Image'}</span><span>Places to check</span><span>Ranking of masks</span><span>Best score</span><span></span></div>`;
+const columns = () => `<div class="row heads" aria-hidden="true"><span>Error map</span><span>${arrival ? 'Image' : tab === 'review' ? 'Image, biggest doubts first' : 'Image'}</span><span>Places to check</span><span>Ranking of masks</span><span>Score</span><span></span></div>`;
 const empty = () => {
   const early = RUN.done < RUN.total || !RUN.total, done = tab === 'review' && !early;
   return `<div class="list empty"><h2>${early ? 'Nothing here yet' : done ? 'You are done' : 'No images here'}</h2>
