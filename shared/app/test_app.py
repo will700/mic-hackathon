@@ -573,8 +573,8 @@ def test_decisions_go_out():
     app.store.say([{**about("c0"), "outcome": "reject", "next_step": "image again"}]); told(4, case="c0", version=2, outcome="reject", next_step="image again", decided_by="person")
     post(port, upload(7), "c0"); told(5, version=3, outcome="accept", decided_by="tool", mask="model_1")
     app.store.say([{**about("c0"), "outcome": "reject", "next_step": "segment again"}]); told(6, version=4)
-    post(port, upload(7, image=False), "c0"); time.sleep(3); assert len(r.got) == 6, "the same files again are no news"
-    post(port, [("model_4", "", upload()[1][2])], "c0"); told(7, version=5, event="needs_person")  # the best is still one they turned down
+    assert post(port, upload(7, image=False), "c0")[1]["unchanged"] is True; time.sleep(3); assert len(r.got) == 6, "the same files again are no news"
+    assert post(port, [("model_4", "", upload()[1][2])], "c0")[1]["unchanged"] is False; told(7, version=5, event="needs_person")  # the best is still one they turned down
     app.store.say([{**about("c0"), "outcome": "accept", "mask": 2}]); told(8, mask="model_2", decided_by="person")
     post(port, [("model_5", "", upload()[1][2])], "c0"); told(9, event="needs_person", version=7)       # nobody asked for this
     Store(results).say([{**about("c0"), "outcome": "accept", "mask": 3}]); told(10, mask="model_3")   # in another window
@@ -1999,7 +1999,7 @@ def test_command_line():
     f, spec, s, say, way = approved_setup("typed"); judge = ("--judge", spec); never = folder("never judged", 1)
     assert command("--version").stdout.strip() == f"{NAME} {tomllib.loads((HERE / 'pyproject.toml').read_text())['project']['version']}"
     text = command("--help").stdout; assert 0 < text.index(f"{NAME} my-images") < text.index("commands:") < text.index("--object {") < text.index("--workers") < text.index("--judge") and "\n    open" not in text
-    for args, want in ((("run", f, "--object", "lamela"), "Did you mean lamella?"), (("rnu", f), f"Did you mean {NAME} run?"), (("run", f, "--wacth"), "Did you mean --watch?"), (("--objet", "lamella"), "Did you mean --object?"), (("spoon",), "no folder called spoon"),
+    for args, want in ((("run", f, "--object", "lamela"), "Did you mean lamella?"), (("rnu", f), f"Did you mean {NAME} run?"), (("run", f, "--wacth"), "Did you mean --watch?"), (("--objet", "lamella"), "Did you mean --object?"), ((f, "--wait", "--timeout", "0"), f"All options: {NAME} --help"), (("spoon",), "no folder called spoon"),
                        (("run", never), "--object lamella"), ((never, "--wait"), "--object lamella --wait"), ((f, "--timeout", "5m"), "need --wait"), ((f, "--wait", "--timeout", "soon"), "90s, 30m or 2h")):
         out = command(*args); assert out.returncode == 2 and want in out.stderr and not out.stdout, (args, out)
     assert not (never / "results").exists() and command("run", never / "nothing", "--object", "lamella").returncode == 1
@@ -2007,7 +2007,7 @@ def test_command_line():
     out = command("run", f, *judge); assert out.returncode == 0 and str(way.resolve()) in out.stdout and f"To open the 1 image that needs you: {NAME} " in out.stdout, out
     for given in (f, f / "results"):
         out = command("run", given, "--json", "--exit-code", *judge); x = json.loads(out.stdout); assert out.returncode == 3 and "needs a person" not in out.stdout and "1 need a person" in out.stderr, out
-        assert (x["status"], x["images"], x["accept"], x["review"], x["reject"], x["unjudged"], x["failed"], x["waiting"], x["sent_back"], x["accepted"], x["problems"]) == ("finished", 4, 2, 1, 1, 0, 0, ["c2"], [{"case": "c3", "next_step": None}], ["c0.tif", "c1.tif"], [])
+        assert (x["status"], x["images"], x["accept"], x["review"], x["reject"], x["unjudged"], x["failed"], x["waiting"], x["sent_back"], x["accepted"], x["problems"]) == ("finished", 4, 2, 1, 1, 0, 0, ["c2"], [{"case": "c3", "next_step": None, "unchanged": True}], ["c0.tif", "c1.tif"], [])
         assert pathlib.Path(x["approved"]) == way.resolve() and x["open"].startswith(f"{NAME} ") and str(f.resolve()) in x["open"] and not (f / "results/results").exists()
     loud = judge_file("loud", "def judge(*a): print('the judge talks'); return good(*a)\n"); out = command("run", f, "--results", TMP / "loud", "--json", "--object", "lamella", "--judge", loud); assert json.loads(out.stdout)["accept"] == 4 and "the judge talks" in out.stderr
     save(f / "images/bad.tif", picture()[0]); out = command("run", f, "--json", *judge); x = json.loads(out.stdout); assert out.returncode == 3 and [p["case"] for p in x["problems"]] == ["bad"] and "no mask" in x["problems"][0]["why"]; (f / "images/bad.tif").unlink()
@@ -2086,6 +2086,74 @@ def test_pipelines():
     for x in ("snakemake/Snakefile", "nextflow/main.nf"):
         text = (HERE / "examples" / x).read_text(); used = set(re.findall(r"""row(?:\.|\[['"])(\w+)""", text)); assert used == {"case", "file"} <= set(columns), (x, used)
         assert "-eq 3 ]" in text and "results/approved/approved.csv" in text
+
+
+def test_a_copy_of_the_folder():
+    """Somebody opens a copy of a folder with decisions, for example a backup. They must not be led to start again without those."""
+    f, spec, s, say, way = approved_setup("first"); say("c2", outcome="accept", mask=2); s.approved.settle(); copy = TMP / "backup"; shutil.copytree(f, copy); judge = ("--judge", spec)
+    for given in (copy, copy / "results"):
+        out = command("run", given, *judge); assert out.returncode == 1 and "may be a copy" in out.stderr and f"Rename or move {f.resolve()}" in out.stderr and "--results" not in out.stderr and "another place" not in out.stderr, out
+    out = command("run", copy, "--results", f / "results", *judge); assert "another folder" in out.stderr and "Add --results" in out.stderr, "this is no copy"
+    f.rename(TMP / "first, renamed"); out = command("run", copy, "--json", *judge); x = json.loads(out.stdout); assert out.returncode == 0 and x["accepted"] == ["c0.tif", "c1.tif", "c2.tif"] and "4 of 4 cases were already judged" in out.stderr, out
+
+
+def test_the_terminal_says_when_the_lab_is_away():
+    """Nobody may look at the page of a server. One line when decisions stop going out, one when they go out again, and none for each try."""
+    said = []; real = print
+    import builtins
+    builtins.print = lambda *a, **k: said.append(" ".join(map(str, a))) if k.get("file") is sys.stderr else real(*a, **k)
+    try:
+        r = Receiver(); app, port, f = lab_app("terminal", r.url, judge_file("yes5", "def judge(*a): return good(*a)\n"))  # down from the start
+        post(port, upload(1)); post(port, upload(2)); until(lambda: app.outbox.down[1] >= 4 or len(said) > 1); assert len(said) == 1 and f"http://127.0.0.1:{r.port}: it " in said[0] and "HIDDEN" not in said[0], said
+        r.up(); until(lambda: len(said) == 2); assert said[1].endswith("takes decisions again."), said
+        r.code = 401; post(port, upload(3)); post(port, upload(4)); until(lambda: len(app.outbox.later) == 2 and all(x[1] >= 4 for x in app.outbox.later.values())); assert len(said) == 3 and "answers with error 401" in said[2], said
+        r.code = 200; until(lambda: not app.outbox.waiting); until(lambda: len(said) > 3); time.sleep(1); assert len(said) == 4 and "again" in said[3], said
+        app.close(); r.server.shutdown(); r.server.server_close()
+    finally:
+        builtins.print = real
+
+
+def test_counts_are_the_files():
+    """What is said to be approved is never more than what is in the folder. What is held back is said apart, with the reason."""
+    f, spec, s, say, way = approved_setup("counts"); from mask_inbox import cli
+    import argparse
+    def told(store, **args):
+        out = io.StringIO(); cli.tell(out, store, "finished", argparse.Namespace(**{"judge": "built-in", "before": {}, "exit_code": False, **args})); return json.loads(out.getvalue())
+    say("c2", outcome="accept", mask=2); s.approved.settle(); x = told(s); assert (x["accept"], x["held_back"], x["problems"], x["mode"], x["open"]) == (3, 0, [], "balanced", None) and x["accept"] == len(x["accepted"]) == len(tifs(way))
+    save(f / "masks/model_2/c2.tif", np.roll(picture()[1], 6, 1)); save(way / "mine.tif", picture()[1])  # they changed the mask after they accepted it, and put one of their own there
+    app = App(); app.show(f / "results"); app.store.approved.settle(); run = app.state(0, None)["run"]["approved"]; assert (run["ready"], run["left"]) == (2, 1) and "changed" in run["why"]
+    x = told(app.store); assert (x["accept"], x["held_back"], x["accepted"]) == (2, 1, ["c0.tif", "c1.tif"]) and [p.get("case") or p["file"] for p in x["problems"]] == ["c2", "mine.tif"] and x["accept"] + x["held_back"] + x["review"] + x["reject"] + x["unjudged"] == x["images"] and x["open"]
+    assert cli.ends(argparse.Namespace(exit_code=False), app.store, "finished") == 3
+    # somebody overwrites a file while the page is open: the page finds it by itself
+    (way / "c0.tif").write_bytes(b"x"); app.store.approved.looked = 0; app.state(0, None); app.store.approved.settle(); assert tifs(way)["c0.tif"] == (f / "masks/model_1/c0.tif").read_bytes()
+    # sent back, and the same files again: that was no new try
+    out = command("run", f, "--json", "--judge", spec); x = json.loads(out.stdout); assert x["sent_back"] == [{"case": "c3", "next_step": None, "unchanged": True}] and out.returncode == 0 and x["waiting"] == ["c2"]
+    save(f / "masks/model_1/c3.tif", np.roll(picture()[1], 6, 1)); assert json.loads(command("run", f, "--json", "--judge", spec).stdout)["sent_back"] == [{"case": "c3", "next_step": None}]
+    app.close()
+
+
+def test_flat_images_and_volumes():
+    """Our judge knows vesicles and placenta as volumes, and lamellae as flat images. For the others it has no limits, so it must not accept them, and no error from inside it reaches a person."""
+    from mask_inbox import look
+    im, m = picture(shape=(64, 64)); m = np.zeros((64, 64), np.uint8); m[10:50, 10:50] = 1
+    for name, (a, b) in {"flat": (im, m), "deep": (np.stack([im] * 12), np.stack([m * 0] * 3 + [m] * 9))}.items():
+        save(TMP / name / "images/a.tif", a); [save(TMP / name / f"masks/m{k}/a.tif", b) for k in range(3)]
+    for name, object, words in (("flat", "vesicle", "needs volumes, and these images are flat"), ("flat", "placenta", "needs volumes, and these images are flat"), ("deep", "lamella", "needs flat images, and these images are volumes")):
+        s = go(TMP / name, TMP / f"r-{name}-{object}", object); c = s.cases["a"]; assert words in s.run["notes"][0] and c["status"] == "failed" and set(c["verdict"].values()) == {"review"} and "right object?" in c["why"] and "Error" not in json.dumps(c), c
+        said = []; assert not look.check(TMP / name, object, say=said.append) and any(words in x for x in said) and "can read them all" not in said[-1], said
+    for name, object in (("flat", "lamella"), ("deep", "vesicle"), ("flat", "other:Thing"), ("deep", "other:Thing")):
+        s = go(TMP / name, TMP / f"r-{name}-ok-{object[:5]}", object); assert s.cases["a"]["status"] == "done" and not any("right object" in n for n in s.run["notes"]), s.cases["a"]
+        said = []; assert look.check(TMP / name, object, say=said.append) and any("Add --picture" in x for x in said)
+    both = judge_file("both", "def judge(*a): return good(*a)\n"); assert go(TMP / "flat", TMP / "r-own", "vesicle", spec=both).cases["a"]["status"] == "done", "a judge of their own may take both"
+
+
+def test_scripts_fit_together():
+    """The page loads several scripts that share their names. The same name twice, and the page stays empty."""
+    if not shutil.which("node"):
+        return print("    skipped: needs node")
+    web = HERE / "mask_inbox/web"; names = re.findall(r'<script src="(.+?)">', (web / "index.html").read_text(encoding="utf-8")); assert len(names) > 1
+    (TMP / "all.js").write_text("\n".join((web / n).read_text(encoding="utf-8") for n in names), encoding="utf-8")
+    out = subprocess.run(["node", "--check", str(TMP / "all.js")], capture_output=True, text=True); assert out.returncode == 0, out.stderr[:400]
 
 
 if __name__ == "__main__":

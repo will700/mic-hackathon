@@ -6,7 +6,7 @@
     ~/.config/maskcheck/     the lab's address, if it was set on the page, the secret that signs messages,
                              and the key for other computers as a hash. Only this user can read it
 """
-import base64, collections, email, email.utils, hashlib, hmac, http.client, json, math, os, pathlib, random, re, secrets, shutil, socket, ssl, tempfile, threading, time, unicodedata, urllib.parse
+import base64, collections, email, email.utils, hashlib, hmac, http.client, json, math, os, pathlib, random, re, secrets, shutil, socket, ssl, sys, tempfile, threading, time, unicodedata, urllib.parse
 from . import NAME, PASSWORD, SECRET, Problem, readers
 from .judging import insist
 from .results import Lock, add_lines, now, read_lines
@@ -140,6 +140,7 @@ class Door:
                     insist(os.rename, part / str(k), to)
                 insist(os.rename, part, part.with_suffix(""))  # from here on it counts, also if the tool is killed
                 self.posted.add(case)
+                was = self.run and self.run.store.cases.get(case, {}).get("files")
                 try:
                     self.finish()
                     files = self.run and self.run.came(case)
@@ -147,7 +148,7 @@ class Door:
                     files = None
                     if self.run:
                         self.run.unsure(case)
-            return {"case": case, "files": files and tag(files)}
+            return {"case": case, "files": files and tag(files), "unchanged": bool(files) and files == was}
         finally:
             shutil.rmtree(part, ignore_errors=True)
 
@@ -507,6 +508,7 @@ class Outbox:
         confirmed does not. With None, all of it waits."""
         self.signs = signs
         self.url, self.to = where(address) if address else (None, None)
+        self.failing = False  # what the terminal was told about this address
         self.down, self.later = (0, 1, None), {}  # (not before, then wait this long, what is wrong): for the whole address, and for a case it refuses
 
     @property
@@ -527,7 +529,17 @@ class Outbox:
         trouble, code, _ = self.send(TEST, url, f"msg_{secrets.token_hex(16)}")
         if not trouble and url is self.url:  # it is back, so what waits need not wait longer
             self.down, self.later = (0, 1, None), {}
+            self.report(arrived=True)
         return {"to": to, "trouble": trouble, "status": code, "seconds": round(time.monotonic() - began, 1)}
+
+    def report(self, arrived=False):
+        """One line in the terminal when the address starts to fail, and one when it works again, as nobody may look at the page of a server."""
+        wrong = self.trouble
+        if wrong and not self.failing:
+            print(f"Decisions do not reach {self.to}: it {wrong}. They wait here. {'The tool has stopped sending, see the page Connect your lab' if self.stopped else 'The tool keeps trying'}.", file=sys.stderr, flush=True)
+        elif self.failing and arrived and not wrong:
+            print(f"{self.to} takes decisions again.", file=sys.stderr, flush=True)
+        self.failing = bool(wrong) or self.failing and not arrived
 
     def go(self):
         """Send each case's newest message. If nobody answers, all wait. If the lab's software refuses one, only that case waits."""
@@ -563,6 +575,7 @@ class Outbox:
                         self.down = time.monotonic() + self.pause(self.down[1], rest), min(2 * self.down[1], 60), trouble
                         if self.waiting.get(case) is line:  # another one is tried next, in case it is only this one
                             self.waiting[case] = self.waiting.pop(case)
+                    self.report(arrived=not trouble)
             except OSError:
                 pass  # the disk is full or gone, which the run reports. Nothing is lost, as it is all worked out again
 

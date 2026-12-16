@@ -1,6 +1,6 @@
 """The commands. maskcheck --help lists them, and the words for it are in main()."""
 import argparse, difflib, getpass, json, os, pathlib, re, shutil, signal, sys, threading, time, webbrowser
-from . import HERE, NAME, OBJECTS, PASSWORD, Problem, docs, kinds, say_utf8, version
+from . import FORMAT, HERE, NAME, OBJECTS, PASSWORD, Problem, docs, kinds, say_utf8, version
 from .approved import quote, to_open
 
 ABOUT = f"""Checks the masks that models drew on microscope images. It accepts the good ones, sends back the bad ones, and asks you about the rest.
@@ -108,8 +108,13 @@ def where(args):
     except (OSError, ValueError, KeyError, TypeError):
         was = {}  # never judged, or damaged: then it is made again from the cases
     folder = given
-    if inside:  # the whole folder may have moved since
-        folder = pathlib.Path(was["folder"]) if was and pathlib.Path(was["folder"]).is_dir() else given.parent
+    if inside:  # the whole folder may have moved since, or is a copy
+        from . import readers
+        try:
+            readers.scan(given.parent, empty=True)
+            folder = given.parent
+        except Problem:
+            folder = pathlib.Path(was["folder"]) if was else given.parent
     return folder, results, was
 
 
@@ -137,29 +142,42 @@ def tell(out, store, status, args):
         said, mode, n, approved = store.said(), store.mode(), store.count(), store.approved
         went = [(c, *store.decision(c, said.get(c["id"], {}), mode)) for c in store.judged()]
         waiting = [c for c, outcome, *_ in went if outcome == "review"]
-        x = {"status": status, "error": store.run.get("error") if status == "failed" else None, "images": len(store.cases), "accept": n["accept"], "review": n["review"], "reject": n["reject"],
+        there, held = approved.sorted_out([c["id"] for c, outcome, *_ in went if outcome == "accept"])
+        x = {"status": status, "error": store.run.get("error") if status == "failed" else None, "mode": mode, "images": len(store.cases), "accept": len(there), "held_back": len(held), "review": n["review"], "reject": n["reject"],
              "unjudged": len(store.cases) - len(went), "failed": n["broken"],
-             "sent_back": [{"case": c["id"], "next_step": step or None} for c, outcome, _, _, step, _ in went if outcome == "reject"], "waiting": [c["id"] for c in waiting],
-             "problems": [{"case": c["id"], "why": " ".join(filter(None, [c["why"], c.get("error"), c.get("fix")]))} for c in waiting if c["status"] == "failed" or "problem" in c] + [{"case": id, "why": why} for id, why in approved.left.items()],
-             "open": command(store, args) if waiting else None, "results": str(store.path), "approved": str(approved.folder), "accepted": sorted(x["file"] for x in approved.have.values())}
+             "sent_back": [{"case": c["id"], "next_step": step or None, **({"unchanged": True} if args.before.get(c["id"]) == c["files"] else {})} for c, outcome, _, _, step, _ in went if outcome == "reject"], "waiting": [c["id"] for c in waiting],
+             "problems": [{"case": c["id"], "why": " ".join(filter(None, [c["why"], c.get("error"), c.get("fix")]))} for c in waiting if c["status"] == "failed" or "problem" in c] + [{"case": id, "why": why} for id, why in held.items()]
+             + [{"file": name, "why": "This mask in the folder approved did not come from this tool, and nobody approved it here. Do not use it."} for name in approved.strange],
+             "open": command(store, args) if waiting or held else None, "results": str(store.path), "approved": str(approved.folder), "accepted": sorted(there)}
     rows = lambda v: json.dumps(v) if not isinstance(v, list) or not v else "[\n" + ",\n".join(f"    {json.dumps(y)}" for y in v) + "\n  ]"
     print("{\n" + ",\n".join(f"  {json.dumps(k)}: {rows(v)}" for k, v in x.items()) + "\n}", file=out, flush=True)
+
+
+def sent_back(results):
+    """{case: its files} for what was sent back before this command. The same files again are no new try."""
+    from .results import Store
+    if not (results / "run.json").is_file() or (store := Store(results)).run.get("format") != FORMAT:
+        return {}
+    said, mode = store.said(), store.mode()
+    return {c["id"]: c["files"] for c in store.judged() if store.decision(c, said.get(c["id"], {}), mode)[0] == "reject"}
 
 
 def command(store, args):
     return to_open(store) + (f" --judge {quote(args.judge)}" if args.judge != "built-in" else "")
 
 
-def ends(args, n, status):
+def ends(args, store, status):
     """The exit code. 0 means that the tool did its work, also when images wait: a pipeline that wants to stop then asks for it. 3 means that it
     is done and a person is needed, also without asking when a file could not be judged. One damaged file is no tool that did not work."""
-    return 1 if status == "failed" else 3 if n["broken"] or args.exit_code and n["review"] else 0
+    n = store.count()
+    return 1 if status == "failed" else 3 if n["broken"] or store.approved.left or args.exit_code and n["review"] else 0
 
 
 def open_folder(app, args):
     """maskcheck FOLDER: the page, with what is new judged meanwhile."""
     from .results import Busy
     folder, results, was = where(args)
+    args.before = sent_back(results) if args.wait else {}
     if not folder.is_dir() and was:
         print(f"The folder with the images, {folder}, is not there any more. These are its results.")
         app.show(results)
@@ -221,7 +239,7 @@ def wait(app, args, out):
         server.shutdown()
         server.server_close()
     app.close()
-    return ends(args, store.count(), status) if code is None else code
+    return ends(args, store, status) if code is None else code
 
 
 def serve_lab(app, args):
@@ -299,6 +317,7 @@ def run(args):
     folder, results, was = where(args)
     readers.scan(folder, empty=args.watch)  # before anything is written
     args.object, out = what(args, was), only_json() if args.json else None
+    args.before = sent_back(results) if out else {}
     store = Store(results, create=True)
     if args.mode and args.mode != store.mode():
         store.say([{"kind": "mode", "mode": args.mode}])
@@ -328,7 +347,10 @@ def run(args):
     store.approved.settle(look=True)
     n, status = store.count(), store.run["status"]
     broken = f" ({n['broken']} of them could not be read or judged in full)" if n["broken"] else ""
-    print(f"{n['accept']} accepted, {n['review']} need a person{broken}, {n['reject']} sent back.")
+    left = store.approved.left
+    print(f"{n['accept'] - len(left)} accepted, {n['review']} need a person{broken}, {n['reject']} sent back.{f' {len(left)} more held back.' if left else ''}")
+    for id, why in list(left.items())[:10]:
+        print(f"{id} is held back: it was accepted, but its mask is not in the folder of approved masks. {why}")
     if n["accept"] and store.run.get("other_models"):
         print("The limits for accepting were set on other models' masks. Look through some of the accepted images first.")
     print(f"The approved masks are in {store.approved.folder}")
@@ -345,7 +367,7 @@ def run(args):
     if status == "paused":
         print("Stopped. Run the same command to continue.")
         return 130
-    return ends(args, n, status)
+    return ends(args, store, status)
 
 
 def with_env(ap, sub):
@@ -428,6 +450,8 @@ def duration(text):
     m = re.fullmatch(r"(\d+(?:\.\d+)?)([smhd]?)", text)
     if not m:
         raise argparse.ArgumentTypeError(f"write it like 90s, 30m or 2h, not {text!r}")
+    if not float(m[1]):
+        raise argparse.ArgumentTypeError("0 would be no time at all. Leave it out to wait as long as it takes")
     return float(m[1]) * {"s": 1, "m": 60, "h": 3600, "d": 86400}[m[2] or "s"]
 
 
@@ -454,7 +478,7 @@ def main():
     ap.add_argument("--version", action="version", version=f"{NAME} {version()}")
     sub = ap.add_subparsers(dest="do", title="commands", metavar="COMMAND", parser_class=Parser)
     one = lambda name, help, *parents: sub.add_parser(name, help=help, description=f"{help[0].upper()}{help[1:].rstrip('?')}{'?' if help.endswith('?') else '.'}", parents=parents)
-    sub.add_parser("open", parents=[work, web, waits, code, last]).add_argument("folder", nargs="?")  # what it does without a command. Not listed
+    sub.add_parser("open", prog=NAME, parents=[work, web, waits, code, last]).add_argument("folder", nargs="?")  # what it does without a command. Not listed
     one("demo", "open the inbox on sample images that come with the tool", web)
     r = one("run", "judge a folder without opening a page", work, code, last)
     r.add_argument("folder", help="the folder with your images and masks")

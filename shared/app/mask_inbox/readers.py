@@ -396,18 +396,24 @@ def size(shape):
 
 def voxels(path):
     """Number of pixels and bytes for each, without reading them. (0, 0) if the file cannot be opened: reading it says why."""
+    shape, width = form(path)
+    return int(np.prod(shape)) if shape else 0, width
+
+
+def form(path):
+    """(shape, bytes for each pixel) as the file says it. ((), 0) if it cannot be opened."""
     try:
         path = pathlib.Path(path)
         if path.suffix.lower() in MRC:
             kind, shape, *_ = _mrc_header(path)
-            return int(np.prod(shape)), kind.itemsize
+            return tuple(shape), kind.itemsize
         if path.suffix.lower() in PNG:
             shape, mode, _ = _png_header(path)
-            return int(np.prod(shape)), 4 if mode == "I" else 2 if mode.startswith("I;") else 1
+            return tuple(shape), 4 if mode == "I" else 2 if mode.startswith("I;") else 1
         with tifffile.TiffFile(path) as t:
-            return int(np.prod(t.series[0].shape)), t.series[0].dtype.itemsize
+            return tuple(t.series[0].shape), t.series[0].dtype.itemsize
     except Exception:
-        return 0, 0
+        return (), 0
 
 
 def memory():

@@ -327,6 +327,8 @@ def judge_arrays(case, kind, judge, cuts, entry, seen):
     if have and need > .8 * have:
         raise Problem("This volume is too big for this computer.", f"It needs about {need / 1e9:.0f} GB of memory and there are {have / 1e9:.0f} GB.", "Run the tool on a bigger computer, or cut the volume into parts.")
     image, spacing = readers.image(case["image"], seen)
+    if kind.get("deep") is not None and (image.ndim == 3) != kind["deep"]:  # the judge would crash, or accept by limits that were never measured on such images
+        raise Problem(kinds.misfit(kind["name"], kind["deep"]), "", "Open the folder again and choose another object, or use --object.")
     if not case["masks"]:
         raise Problem("There is no mask for this image.", "No folder in masks has a file with the same name.")
     masks, sources, trouble = [], [], []

@@ -44,10 +44,10 @@ curl http://127.0.0.1:8321/cases \
 The answer comes at once, with status 202. The decision comes later, as a person may have to look first.
 
 ```json answer
-{"case": "grid3", "files": "00832dcffe75", "judging": true}
+{"case": "grid3", "files": "00832dcffe75", "unchanged": false, "judging": true}
 ```
 
-`files` stands for exactly these files. Each [message](receiving-decisions.md) about the case holds it too, so you know which upload a decision is about. `judging` is `false` if the tool keeps the case but is not at work, for example because somebody paused it.
+`files` stands for exactly these files. Each [message](receiving-decisions.md) about the case holds it too, so you know which upload a decision is about. `unchanged` is `true` if the case had exactly these files already. `judging` is `false` if the tool keeps the case but is not at work, for example because somebody paused it.
 
 | Field | Holds |
 |---|---|
@@ -78,7 +78,7 @@ curl http://127.0.0.1:8321/cases \
   -F model_3=@my-images/masks/model_3/img_0096.tif
 ```
 
-Send masks that are really new. If `files` in the answer is the same word as before, they were not: nothing is judged, and no message comes. The tool never accepts a mask that a person turned down: if it still finds an old one the best, a person decides again.
+Send masks that are really new. If the answer says `"unchanged": true`, they were not: nothing is judged again, and no new message comes. Do not wait for one. The tool never accepts a mask that a person turned down: if it still finds an old one the best, a person decides again.
 
 The case is then judged again, and you get a new message about it. Nothing you sent is deleted: old files move to `cases/replaced`.
 

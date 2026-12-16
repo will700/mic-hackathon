@@ -277,15 +277,21 @@ const columns = () => `<div class="row heads" aria-hidden="true"><span>Error map
 const empty = () => {
   const early = RUN.done < RUN.total || !RUN.total, done = tab === 'review' && !early;
   return `<div class="list empty"><h2>${early ? 'Nothing here yet' : done ? 'You are done' : 'No images here'}</h2>
-  <p>${early ? 'Images appear here as the tool judges them.' : done ? `All ${ALL.length} images have an outcome, and ${plural(inRoute('accept').length, 'mask')} ${inRoute('accept').length === 1 ? 'is' : 'are'} approved. Decisions, scores and your answers are under Export.` : 'Images appear here once you or the tool decide on them.'}</p>
+  <p>${early ? 'Images appear here as the tool judges them.' : done ? `All ${ALL.length} images have an outcome. <span id="ready">${howMany()}</span> Decisions, scores and your answers are under Export.` : 'Images appear here once you or the tool decide on them.'}</p>
   ${!done || RUN.wait ? '' : RUN.approved && inRoute('accept').length ? `<button class="btn main big" data-approved>${RUN.approved.open ? `Open the approved masks${icon('next')}` : `${icon('export')}Download the approved masks`}</button>` : `<button class="btn main big" data-export="decisions">${icon('export')}Export decisions</button>`}</div>`;
 };
 
 // The way out: the folder with one mask for each accepted image, which the tool keeps up to date. A zip file where no window can open. Not in the demo
+// How many files are really there. An accepted mask is held back when its files changed, so that count can be lower than the number under Accepted
+const howMany = () => {
+  const a = RUN.approved, all = inRoute('accept').length, n = a ? Math.min(a.ready, all) : all, more = all - n;
+  return `${plural(n, 'mask')} ${n === 1 ? 'is' : 'are'} approved.${more ? ` ${more} more ${more === 1 ? 'is' : 'are'} ${a.left ? `held back. ${esc(a.why)}` : 'on the way.'}` : ''}`;
+};
 function approved() {
+  if ($('#ready') && $('#ready').dataset.now !== howMany()) $('#ready').innerHTML = $('#ready').dataset.now = howMany();
   const el = $('#approved'), a = RUN.approved, all = inRoute('accept').length, need = inRoute('review').length; if (!el || !a) return;
   const html = `<button data-approved ${a.ready ? '' : 'disabled'}><span><b>${a.ready ? `${plural(a.ready, 'approved mask')}, ready to use` : 'No approved masks yet'}</b>${
-    a.ready < all ? `${plural(all - a.ready, 'more')} ${a.left ? 'could not be copied yet' : 'on the way'}. ` : ''}${need ? `${plural(need, 'image')} still need${need === 1 ? 's' : ''} you. ` : ''}${a.ready ? (a.open ? 'Opens the folder.' : 'Saves one zip file.') : ''}</span>${icon(a.open ? 'next' : 'export')}</button>`;
+    a.ready < all ? `${plural(all - a.ready, 'more')} ${a.left ? `held back. ${esc(a.why)}` : 'on the way.'} ` : ''}${need ? `${plural(need, 'image')} still need${need === 1 ? 's' : ''} you. ` : ''}${a.ready ? (a.open ? 'Opens the folder.' : 'Saves one zip file.') : ''}</span>${icon(a.open ? 'next' : 'export')}</button>`;
   if (el.dataset.now !== html) el.innerHTML = el.dataset.now = html;
   document.querySelectorAll('[data-approved]').forEach((b) => (b.onclick = async () => {
     if (!a.open) { const l = document.createElement('a'); l.href = 'results/approved.zip'; l.download = 'approved.zip'; l.click(); }

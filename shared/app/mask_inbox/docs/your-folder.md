@@ -29,7 +29,7 @@ The file name without its ending is the name of the image. The result files call
 | | Image | Mask |
 |---|---|---|
 | File type | TIFF, MRC or PNG | TIFF, MRC or PNG |
-| Size | One flat image, or one volume | The same as its image |
+| Size | One flat image for lamellae, one volume for vesicles and placenta. Either for another object | The same as its image |
 | Content | One grey value for each pixel. Whole or decimal numbers | One class number for each pixel |
 
 ## File types

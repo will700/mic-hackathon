@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["numpy", "tifffile", "imagecodecs", "pillow", "scipy", "scikit-image"]
+# dependencies = ["numpy", "tifffile", "imagecodecs", "mrcfile>=1.5", "pillow", "scipy", "scikit-image"]
 # ///
 """The whole loop on one canvas, for showing what the tool is for: uv run shared/app/loop/run.py
 

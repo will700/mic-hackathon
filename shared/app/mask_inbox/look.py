@@ -37,7 +37,8 @@ def check(folder, object, picture=None, numbers=None, say=print):
         if row:
             rows.append(draw(case["id"], image, row, colours))
     say(f"{len(cases)} images, and masks from {len(sources)} models: {', '.join(sources) or 'none'}.")
-    for line in [*found["notes"], *lacks, *wrong]:
+    odd = kinds.unfit(kind["name"], OBJECTS[kind["object"]].get("deep"), cases, len(cases))
+    for line in [*([odd] if odd else []), *found["notes"], *lacks, *wrong]:
         say(f"- {line}")
     if n:
         say("How much of the images each class covers, on average:")
@@ -46,8 +47,10 @@ def check(folder, object, picture=None, numbers=None, say=print):
     if picture and rows:
         save(picture, rows, classes, colours)
         say(f"The picture is in {picture}. Look at it: does each colour lie on the right thing? The tool cannot know that.")
-    say("Every image has a mask from every model, and the tool can read them all." if not (lacks or wrong) else f"Images that lack a mask: {len(lacks)}. Files that cannot be used: {len(wrong)}. The tool sends such images to a person.")
-    return not (lacks or wrong)
+    elif n:
+        say("Nobody has looked yet whether the numbers mean the right things. Add --picture check.png, and look at it.")
+    say(("Every image has a mask from every model, and the tool can read them all." if not odd else "The files are fine, but not for this object.") if not (lacks or wrong) else f"Images that lack a mask: {len(lacks)}. Files that cannot be used: {len(wrong)}. The tool sends such images to a person.")
+    return not (lacks or wrong or odd)
 
 
 def draw(name, image, masks, colours):

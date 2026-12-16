@@ -503,11 +503,14 @@ class Runner:
     def __init__(self, store, folder, object, spec="built-in", workers=None, watch=False, on_case=None, door=None, change=False, numbers=None):
         self.kind = kinds.kind(object, numbers, store.run)  # with the name and numbers of an earlier run, if they are not given
         object = self.kind["object"]
+        self.kind["deep"] = OBJECTS[object].get("deep") if spec in ("built-in", "sample") else None  # a judge of their own may take both
         self.store, self.object, self.spec, self.watch, self.on_case = store, object, spec, watch or bool(door), on_case or (lambda c: None)
         self.folder, self.door = pathlib.Path(folder).expanduser().resolve(), door
         self.workers = min(60, workers or max(1, min(4, (os.cpu_count() or 2) - 1)))  # Windows cannot wait for more at once
         before = store.run.get("folder")
         if before and before != str(self.folder) and pathlib.Path(before).is_dir():
+            if store.path.parent == self.folder:  # they came along with the folder
+                raise Problem(f"The results in this folder were made for {before}, which is still there. So this may be a copy. Rename or move {before}, and this folder opens with all decisions.")
             raise Problem(f"{store.path} holds the results of another folder, {before}. Choose another place for these.")
         name = store.run.get("judge", {}).get("name")
         if spec == "built-in" and store.run.get("placeholder_scores") is False and name != "built_in_judge":
@@ -576,7 +579,8 @@ class Runner:
                     gone.remove(id); del self.store.cases[id], self.store.revs[id]
         # The limits of our judge were set on the masks we had. People must know that when the tool accepts masks from models of their own
         self.store.run["other_models"] = self.spec == "built-in" and not OBJECTS[self.object].get("holds") and not OBJECTS[self.object].get("free") and not found.get("ours")
-        self.store.run["notes"] = found["notes"] + self.person_note() + self.alone_note(found) + ([f"{len(gone)} image{'s are' if len(gone) > 1 else ' is'} no longer in the folder. The results are kept."] if gone else [])
+        odd = kinds.unfit(self.kind["name"], self.kind["deep"], found["cases"])
+        self.store.run["notes"] = ([odd] if odd else []) + found["notes"] + self.person_note() + self.alone_note(found) + ([f"{len(gone)} image{'s are' if len(gone) > 1 else ' is'} no longer in the folder. The results are kept."] if gone else [])
         queued, came = {case["id"] for case in self.todo} if not self.first else (), []
         if self.first:
             every = [f for case in found["cases"] for f in readers.files_of(case)]

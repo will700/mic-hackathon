@@ -768,6 +768,10 @@
       ],
       "description": "Stands for exactly these files. Null if they are saved but not read yet"
      },
+     "unchanged": {
+      "type": "boolean",
+      "description": "true: the case had exactly these files already, so nothing is judged again and no new message comes"
+     },
      "judging": {
       "type": "boolean"
      }
@@ -775,6 +779,7 @@
     "required": [
      "case",
      "files",
+     "unchanged",
      "judging"
     ]
    },

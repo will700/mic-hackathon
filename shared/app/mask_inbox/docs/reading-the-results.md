@@ -44,7 +44,7 @@ img_0159.tif,img_0159,model_1,tool,False
 | `accepted_by` | `tool` or `person` |
 | `corrected` | `True` if a person corrected it |
 
-The files are copies, so your own masks stay as they are, whatever a program does here. If a file in this folder was changed, the tool moves the changed one to `results/not-approved` and puts the accepted mask back.
+The files are copies, so your own masks stay as they are, whatever a program does here. If a file in this folder was changed, the tool moves the changed one to `results/not-approved` and puts the accepted mask back. It looks when it starts, when you open or save the folder, and about every half minute while the page is open.
 
 If you changed your own files since the last run, run the tool again first. It then checks which decisions still hold.
 
@@ -108,11 +108,11 @@ In the inbox, **Export** and then **Your answers** saves a table with one row fo
 
 ## For programs
 
-- **What happened, as JSON:** `maskcheck run my-images --json` prints one JSON object at the end, and everything else on stderr. Read `status` first: `finished`, `stopped` or `failed`. `accepted` lists the files in the folder `approved`. `sent_back` gives each image with its `next_step`: `image again`, `segment again`, or `null` if the tool sent it back by itself. `waiting` lists the images that need a person, `open` is the command that opens them, and `problems` says what is wrong with files that could not be judged.
+- **What happened, as JSON:** `maskcheck run my-images --json` prints one JSON object at the end, and everything else on stderr. Read `status` first: `finished`, `stopped` or `failed`. `accept` is the number of files that are really in the folder `approved`, and `accepted` lists them. `held_back` counts images that were accepted, but whose mask is not there, for example as its file changed afterwards. `sent_back` gives each image with its `next_step`: `image again`, `segment again`, or `null` if the tool sent it back by itself. It says `"unchanged": true` if the image had been sent back before and its files are still the same. `waiting` lists the images that need a person, and `open` is the command that opens them. `problems` says why for each file that could not be judged, each mask that is held back, and each `file` in `approved` that did not come from this tool. `mode` is how often the tool asks: it stays as you last set it.
 - **Wait for the person:** `maskcheck my-images --object lamella --wait` judges the folder, opens the page if an image needs a person, and ends by itself ten seconds after the last decision. It then prints the same object. With `--timeout 2h` it waits two hours at most, and `status` is `timeout`. Closing the browser tab does not end it. The person can end it early with "Hand back now": then `status` is `stopped`.
 - **Then do the next round:** make new masks or images for what was sent back, under the same names, and run the same command again. It asks only about what is new.
 - **Is everything there?** The folder `approved` is complete when `NOT-COMPLETE.txt` is not in it.
-- **Exit codes:** 0 if every image was judged, also when some wait for a person. 3 if it is done, but a file could not be read or judged. With `--exit-code` also if any other image waits for a person. 1 if the run could not start or failed. 2 if the command is wrong. 130 if you stopped it.
+- **Exit codes:** 0 if every image was judged, also when some wait for a person. 3 if it is done, but a file could not be read or judged, or an accepted mask is held back. With `--exit-code` also if any other image waits for a person. 1 if the run could not start or failed. 2 if the command is wrong. 130 if you stopped it.
 - The tables are written again and again during a run. A program that reads them sees the old table or the new one, never half of one.
 - A name that starts with `=`, `+`, `-` or `@` gets a `'` in front in the tables. Otherwise a spreadsheet would run it as a formula.
 - On Windows, close the tables in Excel while the tool runs. It cannot update a file that Excel holds open, and the page says so.

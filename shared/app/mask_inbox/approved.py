@@ -35,6 +35,7 @@ class Approved:
         self.have, self.read = {}, None  # have: {case: what we put there for it}, as in .approved.json. read: which version of that file this is
         self.lock, self.thread, self.due, self.look, self.at, self.stopping = threading.Lock(), None, False, True, None, False
         self.paths, self.live, self.tried = {}, False, 0
+        self.strange, self.looked, self.took = [], time.time(), 0  # strange: names of masks here that did not come from us. looked: when every file was last looked at. took: how long that was
         self.trouble, self.left, self.ready = None, {}, 0  # for the page. left: {case: why its accepted mask is not here}
 
     # When to work
@@ -47,9 +48,10 @@ class Approved:
                 self.thread.start()
 
     def again(self):
-        """For the page, which asks all the time: what went wrong may be over."""
-        if self.trouble and time.time() - self.tried > 5:
-            self.kick()
+        """For the page, which asks all the time: what went wrong may be over, and somebody may have changed a file."""
+        look = time.time() - self.looked > max(30, 20 * self.took)
+        if look or self.trouble and time.time() - self.tried > 5:
+            self.kick(look)
 
     def settle(self, look=False):
         """Come back when the folder is up to date."""
@@ -236,7 +238,7 @@ class Approved:
             now = s.rev, len(s.lines)
             if now == self.at and not self.look:
                 return
-        self.tried = time.time()
+        self.tried = began_ = time.time()
         with self.hold(".approving.lock", 1e9):  # one window copies at a time. What another one leaves behind when it is killed is of no use
             if self.stopping:
                 return
@@ -285,6 +287,8 @@ class Approved:
                     batch, began = {}, time.monotonic()
             self.commit(batch)
             self.finish(now)
+            if look:
+                self.looked, self.took = time.time(), time.time() - began_
 
     def still(self, w, case, gone=False):
         """Do the person's own files still hold what was judged?"""
@@ -355,8 +359,14 @@ class Approved:
                 insist(lambda: (self.folder / OPEN).unlink(missing_ok=True))
             known = {x["file"] for x in self.have.values()}
             strange = sorted(f.name for f in os.scandir(self.folder) if f.name not in known and f.name.lower().endswith(readers.TYPES) and not f.name.startswith("."))
+            self.strange = strange
             self.trouble = f"The folder approved also holds {some(strange, 3)}, which did not come from this tool." if strange else None
             self.at = now  # what came in meanwhile has another number, so it is not missed
+
+    def sorted_out(self, accepted):
+        """Of these accepted cases: the files that are here, and {case: why its mask is held back}. Together they are always all of them."""
+        there = {id: self.have[id]["file"] for id in accepted if id in self.have and id not in self.left}
+        return list(there.values()), {id: self.left.get(id) or self.trouble or "It is not copied yet." for id in accepted if id not in there}
 
     def zip(self, out):
         """All of it as one file, written to something that can only be written to."""

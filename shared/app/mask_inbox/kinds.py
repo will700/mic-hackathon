@@ -77,6 +77,20 @@ def kind(object, numbers=None, before=None):
             "tag": [object, classes, {str(n): c for n, c in meaning.items()}] if meaning or free else object}
 
 
+def unfit(name, deep, cases, some=20):
+    """One sentence if our judge cannot take these images: flat ones of something it knows as volumes, or the other way round. Looks at the first ones."""
+    if deep is None:
+        return None
+    forms = [sum(n > 1 for n in readers.form(c["image"])[0]) for c in cases[:some]]
+    wrong = [n for n in forms if n == (2 if deep else 3)]
+    return misfit(name, deep, "these images are" if len(wrong) == len(forms) else "some of these images are") if wrong else None
+
+
+def misfit(name, deep, these="this image is"):
+    many = not these.startswith("this")
+    return f"The object {name.lower()} needs {'volumes' if deep else 'flat images'}, and {these} {'flat' if deep else 'volumes' if many else 'a volume'}. Is it the right object?"
+
+
 def said(run):
     """The object and the numbers of a run, as they were said: ("other:Nucleus", {...})."""
     return f"{run['object']}:{run['called']}" if OBJECTS[run["object"]].get("free") else run["object"], run.get("numbers") or {}

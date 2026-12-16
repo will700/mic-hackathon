@@ -187,7 +187,7 @@ A decision is not always the last word. A person can change it, and new files ar
 
 ## When your receiver is down
 
-Nothing is lost. The tool sends the same message again after 1 second, then 2, then 4, up to about once a minute, until it arrives. The page shows that your address does not answer. This also holds when the tool is stopped and started again in between.
+Nothing is lost. The tool sends the same message again after 1 second, then 2, then 4, up to about once a minute, until it arrives. The page shows that your address does not answer. The terminal says it once when it starts, and once when your address takes decisions again. This also holds when the tool is stopped and started again in between.
 
 - **Answer within 20 seconds, with any status from 200 to 299.** If your work takes longer, save the message, answer, and do the work after that.
 - **Answer 2xx also to a message you cannot use.** Otherwise it comes again for ever, and the page names it. The other cases do not wait for it.
