@@ -31,9 +31,12 @@ if sys.argv[1] == "answers":
 else:
     cut = json.loads((R / "workspaces/will/overnight/judge/params_lamella.json").read_text())["bad_below_accuracy"]
     print(f"| Image | Answers | What they did | Right before | Right after | The three masks | Fine from {100 * cut:.1f}% |\n|---|---|---|---|---|---|---|")
+    ends = []
     for id, c in s.cases.items():
         said = s.said(id).get(id, {}); t = mask(id, "proofread"); acc = lambda a: 100 * (a == t).mean(); each = [acc(mask(id, m["source"])) for m in c["masks"]]; top = c["order"][0]
         if said.get("outcome") != "accept":
             print(f"| {id} | {len(said.get('flags', {}))} | nothing yet | {each[top]:.2f}% | | {', '.join(f'{x:.2f}%' for x in each)} | |"); continue
         m = said["mask"]; file = said.get("corrected", {}).get("file"); now = acc(tifffile.imread(s.path / file)) if file else each[m]
+        ends.append((each[top] >= 100 * cut, now >= 100 * cut, m == int(np.argmin(each)), top == int(np.argmin(each)), len(said["flags"])))
         print(f"| {id} | {len(said['flags'])} | accepted mask {m + 1}{', corrected' if file else ''} | {each[m]:.2f}% | {now:.2f}% | {', '.join(f'{x:.2f}%' for x in each)} | {'yes' if now >= 100 * cut else 'no'} |")
+    a = np.array(ends); print(f"\n{len(a)} images accepted with {a[:, 4].sum()} answers. Fine: {a[:, 1].sum()}; {a[:, 0].sum()} with the tool's first mask and nobody asked. The worst of the masks: {a[:, 2].sum()}; {a[:, 3].sum()} with nobody asked.")

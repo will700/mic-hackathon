@@ -22,4 +22,21 @@ answer, bridges thinner than 7 pixels on the page are cut, and crumbs are droppe
 - **Vesicles (5 volumes):** the same, 48% before and 49% now, all sure places answered. **Placenta (2):** nothing there repairs much either way (1%). Volumes are only cut by what this mask says, and keep the old smallest size of 60.
 - **Not tested:** the simulated experts of `../review-order` answered the old places, so how often a real person is right on the new ones is not known. The smallest size was chosen on these same 49 images.
 
+## What does a person accept in the end?
+
+`walk.js` clicks through the app like someone who knows the truth: the main material, or "A mix" where none covers 70%. Then it follows the blue button, and accepts what is on screen where there is none. `walk.py` scores the files.
+132 dev images, our team's judge of 14:33 on 16 Dec: 83 accepted by the tool, 9 sent back, 40 for a person.
+
+| The 40 images for a person | Fine masks (right in 99.56% of pixels or more) | The worst of the three masks |
+|---|---|---|
+| The tool's first mask, nobody asked | 26 | 8 |
+| After 99 truthful answers | **36** | **0** |
+
+- A critic had reached the worst mask of `img_0003` with honest answers in the version before. Now: the best one, 99.74%. `img_0094` ends on the best (99.69%), `img_0010` on the best with corrections (99.52% to 99.68%).
+- **Not fine in the end:** `img_0059` (99.11%), `img_0066` (99.48%, the best of its three), `img_0131` (99.53%, no sure place, so nothing was asked) and `img_0169` (99.42%).
+- `img_0023` and `img_0052` are now sent back by the tool. With the judge of an hour before they were for a person: 99.42% (not fine) and 99.86%.
+- **This is the ceiling, not a forecast.** Nobody answers like this. In 22 of the 40 there was no blue button at the end, and this person accepted anyway.
+
 Run from the repo root: `uv run workspaces/yoel/one-answer/gains.py`
+Then, with results of the app in RESULTS: `uv run workspaces/yoel/one-answer/walk.py answers RESULTS > answers.json`, open `#/case/ID/check` of each image, run `window.TRUTH = (answers.json)` and `walk.js` in it, and
+`uv run workspaces/yoel/one-answer/walk.py score RESULTS`.

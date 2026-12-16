@@ -415,7 +415,7 @@ function caseView(c, checking) {
   const mark = (x) => { const v = st.step === 'check' ? '' : verdict(x); return SIGN[v] ? icon(SIGN[v], 14) : v ? '?' : count_(x); };
   const count_ = (x) => places().findIndex((y) => y.m === x.m && y.i === x.i) + 1;
   const fixed = () => (st.step === 'check' ? [] : fixes(c, sel()));
-  const look_ = () => (st.step === 'check' ? 'none' : st.view === 'before' && !fixed().length ? null : st.view) ?? (st.step === 'draw' || st.step === 'name' ? 'mask' : null) ?? (asked() || !(st.doubts || r === 'review' && first(c, c.masks[sel()])) ? 'mask' : 'error');
+  const look_ = () => (st.step === 'check' ? 'none' : st.view === 'before' && !fixed().length ? null : st.view) ?? (st.step === 'draw' || st.step === 'name' ? 'mask' : null) ?? (asked() || !(st.doubts || r !== 'accept' && first(c, c.masks[sel()])) ? 'mask' : 'error');
 
   function place() {  // where the picture sits; cheap, so it can run on every drag step
     st.x = Math.min(1 - 1 / st.k, Math.max(0, st.x)); st.y = Math.min(1 - 1 / st.k, Math.max(0, st.y));
@@ -445,7 +445,7 @@ function caseView(c, checking) {
       const put = (i, [r, g, b], a) => { px.data[i * 4] = r; px.data[i * 4 + 1] = g; px.data[i * 4 + 2] = b; px.data[i * 4 + 3] = a; };
       for (let i = 0; i < W * H; i++) {
         const k = v[o + i] & 15, doubt = error && !checked[(v[o + i] >> 4 & 63) - 1] ? v[o + i] >> 10 : 0;
-        if (doubt) { put(i, RED, doubt > 31 ? 225 : (i % W + Math.floor(i / W)) % 8 < 3 ? 190 : 60); continue; }  // filled where the judge's map is over 0.75, striped below. So nobody needs to see red, or takes it for a crack
+        if (doubt) { put(i, RED, doubt > 31 ? 200 : (i % W + Math.floor(i / W)) % 8 < 3 ? 190 : 60); continue; }  // filled where the judge's map is over 0.75, striped below. So nobody needs to see red, or takes it for a crack
         if (!k) continue;
         const edge = (i % W < W - 1 && (v[o + i + 1] & 15) !== k) || (i + W < W * H && (v[o + i + W] & 15) !== k);
         put(i, many ? CLASS_RGB[k] : SINGLE, edge ? (error ? 170 : 255) : error ? 64 : fix?.changed[i] ? st.glow : 96);
@@ -591,8 +591,8 @@ function caseView(c, checking) {
     if (told(c).length) return `<div class="part"><h3>Your answers</h3>${told(c).map((x) => { const v = verdict(x), here_ = c.classes[x.f.by[j]]; return spotRow(x.m, x.i, `<span class="pin ${v}">${mark(x)}</span>`, v === 'fixed' ? `Was ${norm(here_)}, now ${word(x.f, x.v)}.` : `You said ${word(x.f, x.v)}.${v === 'unsure' ? ' Nothing changed.' : ` Mask ${j + 1} says ${v === 'right' ? 'the same' : norm(here_)}.`}`, v === 'fixed' ? `<button class="link" data-back="${x.m}:${x.i}" aria-label="Put place ${count_(x)} back as it was">Put back</button>` : ''); }).join('')}</div>`;
     if (!n) return '';
     const many = (k, w) => (n < MOST ? plural(k, w) : `${k} or more ${w}s`), rows = doubts(j).map(({ f, i }, k) => spotRow(j, i, `<span class="pin">${k + 1}</span>`, against(f, j))).join(''), left = n - doubts(j).length;
-    if (r === 'review' && first(c, c.masks[j])) return `<div class="part"><h3>Where ${c.masks.length > 1 ? `mask ${j + 1}` : 'it'} ${compared(c) ? 'is likely' : 'may be'} wrong</h3>${rows}${left ? `<p class="small subtle">And ${many(left, 'smaller doubt')}.</p>` : ''}</div>`;
-    return `<div class="part"><details id="doubts" ${st.doubts ? 'open' : ''}><summary>${r === 'review' ? many(n, 'small doubt') : `${many(n, 'doubt')} that did not change this`}${icon('down')}</summary>${rows}</details></div>`;
+    if (r !== 'accept' && first(c, c.masks[j])) return `<div class="part"><h3>Where ${c.masks.length > 1 ? `mask ${j + 1}` : 'it'} ${compared(c) ? 'is likely' : 'may be'} wrong</h3>${rows}${left ? `<p class="small subtle">And ${many(left, 'smaller doubt')}.</p>` : ''}</div>`;
+    return `<div class="part"><details id="doubts" ${st.doubts ? 'open' : ''}><summary>${r !== 'accept' ? many(n, 'small doubt') : `${many(n, 'doubt')} that did not change this`}${icon('down')}</summary>${rows}</details></div>`;
   }
   function panel() {
     const had = document.activeElement?.closest('.panel'), n = flags().length;
