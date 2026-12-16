@@ -1693,6 +1693,17 @@
 "result": "Yes. Order identical to the draft submission CSV in 67 of 67 volumes (Spearman 1.000 everywhere). Vesicles: 47 of 47 accepted in every mode; labelled first masks real Dice 0.869-0.900 (best in each 0.878-0.900, so at most 0.014 below the best). Placenta: 17 accepted, 3 to Review (WL006, WL007 - the disputed pair - and WL009); labelled WL011 accepted at 0.888 (best 0.912), WL019 0.936 (the best). 5 s a vesicle volume, 22 s a placenta volume. Caveat: E22 shows the vesicle accept does not carry to real model masks. e26/report_e26.md",
 "status": "info",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "14:34",
+"who": "Will (day run)",
+"ds": "placenta",
+"name": "E28 (test queue placenta-duplicate-pairs): agreement with near-duplicate given placenta masks (pairwise Dice >= 0.95 / 0.98 / 0.995) counted once",
+"why": "do duplicate pairs vouch for each other and unsteady the placenta order?",
+"result": "No gain. Only 6 of 18 volumes have near-duplicates (at 0.98). Order against the vote (16 volumes): plain median agreement 0.655, deduplicated 0.634 / 0.683 / 0.665 (the +0.03 is two volumes); real labels (WL011, WL019, once): plain 0.57, deduplicated 0.32 to 0.40, worse. Keep agreement as it is. e28/report_e28.md",
+"status": "dropped",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }
