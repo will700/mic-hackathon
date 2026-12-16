@@ -1,7 +1,7 @@
 """The page's server. It listens on this computer only, and hands out three things: the page, the results folder that is open, and the
-list of what is inside a folder the person chose."""
-import http.server, json, mimetypes, os, pathlib, re, secrets, subprocess, sys, tempfile, threading, time, urllib.parse
-from . import HERE, NAME, OBJECTS, Problem, judging, readers
+list of what is inside a folder the person chose. For a lab it also takes in cases, here and, with a password, at a second address."""
+import hmac, http.server, json, mimetypes, os, pathlib, re, secrets, socket, subprocess, sys, tempfile, threading, time, urllib.parse
+from . import HERE, NAME, OBJECTS, Problem, judging, lab, readers
 from .results import Lock, Runner, Store
 
 WEB = {"/": "index.html", "/app.js": "app.js", "/style.css": "style.css"}
@@ -16,6 +16,7 @@ class App:
         self.sample, self.temporary = App(sample=False) if sample else None, None  # always the placeholder: the tour needs a case it asks about
         self.spec, self.workers, self.results = spec, workers, results
         self.store, self.runner, self.boot, self.lock, self.choosing = None, None, "", threading.RLock(), threading.Lock()
+        self.door, self.outbox = None, None  # only for a lab
 
     def try_sample(self):
         """The images that come with the tool, fresh each time, with results in a temporary folder."""
@@ -29,7 +30,24 @@ class App:
             if old:
                 old.cleanup()
 
+    def serve(self, folder, object, mode=None, notify=None):
+        """For a lab: watch a folder, take in cases by web call, and tell the lab's address what was decided."""
+        folder = lab.ready(folder)
+        self.store = Store(self.results or folder / "results", create=True)
+        self.outbox = lab.Outbox(self.store, notify) if notify else None
+        self.door = lab.Door(folder)
+        if mode and mode != self.store.mode():
+            self.store.say([{"kind": "mode", "mode": mode}])
+        self.runner, self.boot = Runner(self.store, folder, object, self.spec, self.workers, door=self.door).start(), secrets.token_hex(4)
+        if self.outbox:
+            self.outbox.start()  # not before the run has looked at the folder: it knows which results are out of date
+
     def close(self):
+        if self.outbox:
+            self.outbox.stopping.set()
+            self.outbox.held.close()
+        if self.door:
+            self.door.held.close()
         for app in (self, self.sample):
             if app and app.runner:
                 app.runner.stop()
@@ -42,6 +60,8 @@ class App:
 
     def open(self, folder, object, results=None):
         with self.lock:
+            if self.door:
+                raise Problem(f"This window works for your lab, on {self.door.folder}. To check another folder, start {NAME} once more.")
             folder = pathlib.Path(folder).expanduser().resolve()
             readers.scan(folder)  # before anything is written
             if self.runner:
@@ -60,7 +80,7 @@ class App:
             run = self.store.run
             if judging.load_judge(self.spec)[1]["version"] != run["judge"]["version"]:
                 raise Problem(f"This run was made with another judge, {run['judge']['name']}. Continue it with the command that started it.")
-            self.runner = Runner(self.store, run["folder"], run["object"], self.spec, self.workers).start()
+            self.runner = Runner(self.store, run["folder"], run["object"], self.spec, self.workers, door=self.door).start()
 
     def look(self, folder):
         folder = pathlib.Path(folder.strip().strip("'\"")).expanduser()  # people paste paths with quotes around them
@@ -77,8 +97,7 @@ class App:
         if not store:
             return {**base, "open": False}
         mine = bool(runner and runner.alive())
-        if not mine:
-            store.refresh()
+        store.listen() if mine else store.refresh()
         with store.lock:
             since = since if boot == self.boot else 0
             run, said, all_ = store.run, store.said(), list(store.cases.values())
@@ -97,7 +116,7 @@ class App:
             return {**base, "open": True, "boot": self.boot, "rev": store.rev, "mode": store.mode(),
                     "run": {"status": status, "mine": mine, "error": run.get("error"), "folder": run.get("folder"), "results": str(store.path), "object": run.get("object"),
                             "judge": run.get("judge", {}).get("name"), "placeholder": run.get("placeholder_scores", True) or any(c["placeholder_scores"] for c in judged), "cuts": run.get("cuts"), "notes": run.get("notes", []),
-                            "warning": store.warning, "total": len(all_), "done": len(judged), "current": [c["id"] for c in all_ if c["status"] == "running"],
+                            "warning": store.warning, "serves": bool(self.door), "lab": self.outbox and {"to": self.outbox.to, "trouble": self.outbox.trouble, "waiting": len(self.outbox.waiting)}, "total": len(all_), "done": len(judged), "current": [c["id"] for c in all_ if c["status"] == "running"],
                             "quiet": round(quiet) if status == "running" and quiet > max(QUIET, 5 * slowest) else 0, "seconds_left": round(pace * left) if pace else None},
                     "cases": [{**c, "said": said.get(id, {}), "doubted": store.doubted(c, said.get(id, {}))} for id, c in store.cases.items() if store.revs[id] > since]}
 
@@ -123,7 +142,7 @@ class App:
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
-    protocol_version = "HTTP/1.1"
+    protocol_version, server_version, sys_version = "HTTP/1.1", NAME, ""
     app = None
 
     def log_message(self, *a):
@@ -163,7 +182,44 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.answer(self.get)
 
     def do_POST(self):
+        if self.cases():
+            return self.take() if self.ours() else self.refuse("This address does not take cases from other websites.", 403)
         self.answer(self.post)
+
+    def cases(self):
+        return self.path.partition("?")[0].rstrip("/") == "/cases"
+
+    def take(self):
+        """One case from the lab's software."""
+        size, boundary = self.headers.get("Content-Length") or "", self.headers.get_boundary()
+        self.connection.settimeout(30)  # a sender that has gone quiet
+        try:
+            if not self.app.door:
+                return self.refuse(f"This window does not take cases. Start the tool with {NAME} serve.", 404)
+            if self.headers.get_content_type() != "multipart/form-data" or not boundary:
+                return self.refuse("Send the files as multipart/form-data, as curl -F does.")
+            if "Transfer-Encoding" in self.headers or not size.isdecimal():
+                return self.refuse("Say how long the upload is, in Content-Length.", 411)
+            if int(size) > lab.LIMIT:
+                return self.refuse(f"The upload is larger than {lab.LIMIT / 1e9:g} GB. Save big volumes in the watched folder instead.", 413)
+            return self.send({"case": self.app.door.take(self.rfile, int(size), boundary)}, code=202)
+        except Problem as e:
+            return self.refuse(str(e))
+        except ConnectionError:
+            return None  # the sender has gone
+        except OSError as e:
+            return self.refuse(f"The case could not be saved. {e.strerror or e}.", 500)
+
+    def refuse(self, error, code=400, **headers):
+        """Say no to an upload. The rest of it is read and thrown away, or the sender sees a broken connection and not the reason."""
+        try:
+            self.send({"error": error}, code=code, Connection="close", **headers)
+            self.connection.shutdown(socket.SHUT_WR)
+            until = time.monotonic() + 30
+            while time.monotonic() < until and self.rfile.read1(1 << 16):
+                pass
+        except OSError:
+            pass
 
     def where(self):
         """Who is asked, for what, and with which options. Everything under /sample/ is about the sample."""
@@ -231,14 +287,43 @@ class Handler(http.server.BaseHTTPRequestHandler):
         return self.send({"error": "There is nothing here."}, code=404)
 
 
+class Outside(Handler):
+    """The second address, for the lab's other computers. It takes in cases, with the password, and does nothing else."""
+    timeout, password = 30, b""
+
+    def do_POST(self):
+        kind, _, given = self.headers.get("Authorization", "").partition(" ")
+        if kind.lower() != "bearer" or not hmac.compare_digest(given.strip().encode("latin-1", "replace"), self.password):
+            return self.refuse("The password is missing or wrong. Send it as Authorization: Bearer and the password.", 401, WWW_Authenticate="Bearer")
+        if not self.cases() or self.command != "POST":
+            return self.refuse("This address only takes cases, at POST /cases.", 404)
+        self.take()
+
+    do_GET = do_POST
+
+
+class Server(http.server.ThreadingHTTPServer):
+    daemon_threads, allow_reuse_address, request_queue_size = True, os.name != "nt", 128  # the usual 5 is few when a lab sends many cases at once
+
+
+def listen(app, where, password):
+    """The second address. Not open yet to anyone: the caller starts it."""
+    host, _, port = where.rpartition(":")
+    if not host or not port.isdecimal():
+        raise Problem("Write --listen as HOST:PORT, for example 0.0.0.0:8400.")
+    try:
+        kind = type("Second", (Server,), {"address_family": socket.AF_INET6 if ":" in host else socket.AF_INET})
+        return kind((host.strip("[]"), int(port)), type("Bound", (Outside,), {"app": app, "password": password.encode()}))
+    except (OSError, OverflowError) as e:
+        raise Problem(f"The tool cannot listen on {where}: {str(getattr(e, 'strerror', None) or e).rstrip('.')}.")
+
+
 def serve(app, port=None):
     """A server that is ready to run. Without a port it takes the usual one, or any free one if that is taken."""
     handler = type("Bound", (Handler,), {"app": app})
-    http.server.ThreadingHTTPServer.daemon_threads = True
-    http.server.ThreadingHTTPServer.allow_reuse_address = os.name != "nt"
     for p in (8321, 0) if port is None else (port,):
         try:
-            return http.server.ThreadingHTTPServer(("127.0.0.1", p), handler)
+            return Server(("127.0.0.1", p), handler)
         except (OSError, OverflowError):
             pass
     if port is None:

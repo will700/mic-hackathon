@@ -6,8 +6,9 @@
       answers.jsonl    what the person said. Lines are only ever added
       scores.csv       one row per mask
       decisions.csv    one row per case: the tool's verdict and the person's, who wins
+      messages.jsonl   with --notify: what the lab was told (lab.py)
 """
-import collections, csv, datetime, io, json, multiprocessing, os, pathlib, threading, time
+import collections, contextlib, csv, datetime, io, json, multiprocessing, os, pathlib, threading, time
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
 from concurrent.futures.process import BrokenProcessPool
 from . import FORMAT, NAME, OBJECTS, Problem, judging, readers
@@ -15,16 +16,42 @@ from .judging import MODES, swap_in
 
 NEXT = ("image again", "segment again")
 SAYS = ("mask", "others", "else", "unsure")
-OURS = ("run.json", "answers.jsonl", "scores.csv", "decisions.csv")
+OURS = ("run.json", "answers.jsonl", "messages.jsonl", "scores.csv", "decisions.csv")
 
 
 def now():
     return datetime.datetime.now().astimezone().isoformat(timespec="seconds")
 
 
+def add_lines(f, lines):
+    """Add to a file of lines. Returns only once they are on disk."""
+    text = "".join(json.dumps(x, ensure_ascii=False) + "\n" for x in lines).encode()
+    with open(f, "ab+") as out:
+        if out.tell():
+            out.seek(-1, os.SEEK_END)
+            if out.read(1) != b"\n":
+                text = b"\n" + text
+        out.write(text)
+        out.flush()
+        os.fsync(out.fileno())
+
+
+def read_lines(f):
+    out = []
+    for raw in (f.read_bytes() if f.exists() else b"").decode("utf-8", "replace").split("\n"):
+        try:
+            line = json.loads(raw)
+            line["kind"]
+            out.append(line)
+        except (ValueError, KeyError, TypeError):
+            pass  # the end of a line that was being written when the power went
+    return out
+
+
 class Lock:
     """One run per results folder. The system lets go of it when the process ends, however it ends."""
     def __init__(self, path):
+        self.path = path
         try:
             self.f = open(path, "a")
         except OSError as e:
@@ -45,7 +72,7 @@ class Lock:
 
     def busy(self):
         self.f.close()
-        raise Problem("Another run is working on this results folder.")
+        raise Problem(f"Another run is working in {self.path.parent}.")
 
     def close(self):
         self.f.close()
@@ -116,17 +143,10 @@ class Store:
     # What the person said
     def listen(self):
         f = self.path / "answers.jsonl"
-        if not f.exists() or f.stat().st_size == self.heard:
+        size = f.stat().st_size if f.exists() else self.heard
+        if size == self.heard:
             return
-        data = f.read_bytes()
-        self.heard, self.lines = len(data), []
-        for raw in data.decode("utf-8", "replace").split("\n"):
-            try:
-                line = json.loads(raw)
-                line["kind"]
-                self.lines.append(line)
-            except (ValueError, KeyError, TypeError):
-                pass  # the end of a line that was being written when the power went
+        self.heard, self.lines = size, read_lines(f)
         for id in {line.get("case") for line in self.lines} & set(self.cases):
             self.rev += 1
             self.revs[id] = self.rev
@@ -138,7 +158,7 @@ class Store:
         """For each case: what the person said that still holds. An answer is about one place of one judge, so it holds while the files
         and the judge are the same. A decision is about the files, so it also holds when the judge changes. When the files changed
         after a decision, it becomes "earlier" and the case goes back to the person, unless the change is what they asked for."""
-        out = {}
+        out, before = {}, {}
         for line in self.lines:
             c = self.cases.get(line.get("case"))
             if not c or line["kind"] == "mode" or not c.get("files"):
@@ -146,25 +166,22 @@ class Store:
             s, same = out.setdefault(c["id"], {"flags": {}}), line.get("files") == c["files"]
             m = self.which(c, line)
             if line["kind"] == "decision":
-                s.pop("earlier", None)
                 holds = same and (line.get("outcome") != "accept" or m is not None)
+                what = {"outcome": line["outcome"], "next": line.get("next_step") or "", **({"mask": m if holds else line["mask"] - 1} if line.get("mask") else {})} if line.get("outcome") else {}
                 if holds:
                     for k in ("outcome", "mask", "next"):
                         s.pop(k, None)
-                if line.get("outcome"):
-                    what = {"outcome": line["outcome"], "next": line.get("next_step") or "", **({"mask": m if holds else line["mask"] - 1} if line.get("mask") else {})}
-                    if holds:
-                        s.update(what)
-                    elif not self.as_asked(line, c):
-                        s["earlier"] = what
+                    s.update(what)
+                else:
+                    before[c["id"]] = {} if self.as_asked(line, c) else what
+                s.pop("earlier", None)
+                if not s.get("outcome") and before.get(c["id"]):  # also after an undo: the case then waits for them again, and is not the tool's
+                    s["earlier"] = before[c["id"]]
             elif same and m is not None and line.get("judge") == c.get("judge"):
                 key = f"{m}:{line['place'] - 1}"
                 s["flags"].pop(key, None)
                 if line.get("says"):
                     s["flags"][key] = line["says"]
-        for s in out.values():
-            if s.get("outcome"):
-                s.pop("earlier", None)
         return out
 
     @staticmethod
@@ -219,16 +236,7 @@ class Store:
                 else:
                     raise Problem("That is neither an answer nor a decision.")
                 done.append({**new, "files": c["files"], "judge": c["judge"], "placeholder_scores": c["placeholder_scores"]})
-            f = self.path / "answers.jsonl"
-            text = "".join(json.dumps(x, ensure_ascii=False) + "\n" for x in done).encode()
-            with open(f, "ab+") as out:
-                if out.tell():
-                    out.seek(-1, os.SEEK_END)
-                    if out.read(1) != b"\n":
-                        text = b"\n" + text
-                out.write(text)
-                out.flush()
-                os.fsync(out.fileno())
+            add_lines(self.path / "answers.jsonl", done)
             self.listen()
             self.tables(scores=False)
 
@@ -308,12 +316,12 @@ class Store:
 
 
 class Runner:
-    """Judges what is not judged yet, a few cases at a time, in processes of their own."""
-    def __init__(self, store, folder, object, spec="placeholder", workers=None, watch=False, on_case=None):
+    """Judges what is not judged yet, a few cases at a time, in processes of their own. With a door (lab.py), cases also come in by web call."""
+    def __init__(self, store, folder, object, spec="placeholder", workers=None, watch=False, on_case=None, door=None):
         if object not in OBJECTS:
             raise Problem(f"There is no kind of object called {object}. Choose one of {', '.join(OBJECTS)}.")
-        self.store, self.object, self.spec, self.watch, self.on_case = store, object, spec, watch, on_case or (lambda c: None)
-        self.folder = pathlib.Path(folder).expanduser().resolve()
+        self.store, self.object, self.spec, self.watch, self.on_case = store, object, spec, watch or bool(door), on_case or (lambda c: None)
+        self.folder, self.door = pathlib.Path(folder).expanduser().resolve(), door
         self.workers = workers or max(1, min(4, (os.cpu_count() or 2) - 1))
         before = store.run.get("folder")
         if before and before != str(self.folder) and pathlib.Path(before).is_dir():
@@ -322,12 +330,12 @@ class Runner:
         if was != object and any(s.get("outcome") for s in store.said().values()):
             raise Problem(f"{store.path} holds your decisions about {OBJECTS[was]['name'].lower()}. Choose that kind, or another place for these results.")
         self.judge = judging.load_judge(spec)[1]
-        found = readers.scan(self.folder, empty=watch)  # says at once if the folder is no good
+        readers.scan(self.folder, empty=self.watch)  # says at once if the folder is no good
         self.held, self.stopping, self.tried, self.alone, self.settling = Lock(store.path / ".lock"), threading.Event(), set(), set(), {}
         self.pool, self.began, self.finished, self.first = None, time.time(), 0, True
         store.run.update(format=FORMAT, tool=NAME, folder=str(self.folder), object=object, judge={k: self.judge[k] for k in ("name", "version")},
                          placeholder_scores=self.judge["placeholder"], cuts=self.judge["cuts"], started=now())
-        self.todo = collections.deque(self.plan(found))
+        self.todo = collections.deque(self.look())
         self.status("running")
         self.thread = threading.Thread(target=self.go, daemon=True)
 
@@ -344,22 +352,32 @@ class Runner:
             self.store.moved = time.time()
             self.store.write()
 
-    def plan(self, found):
+    def look(self, busy=()):
+        with self.door.lock if self.door else contextlib.nullcontext():  # no upload is moved in while we look
+            if self.door:
+                self.door.finish()
+            return self.plan(readers.scan(self.folder, empty=self.watch), busy)
+
+    def plan(self, found, busy):
         """The cases still to judge. A case is done when the same files were judged by the same judge. One that failed gets another
         chance in a new run, as the disk or the judge may have recovered."""
         here, todo = {case["id"] for case in found["cases"]}, []
         gone = [id for id in self.store.cases if id not in here]
-        if self.first:
-            for id in [id for id in gone if self.store.cases[id]["status"] not in ("done", "failed")]:
-                gone.remove(id); del self.store.cases[id], self.store.revs[id]
+        for id in [id for id in gone if self.store.cases[id]["status"] not in ("done", "failed") and id not in busy]:
+            gone.remove(id); del self.store.cases[id], self.store.revs[id]
         self.store.run["notes"] = found["notes"] + ([f"{len(gone)} image{'s are' if len(gone) > 1 else ' is'} no longer in the folder. The results are kept."] if gone else [])
         for case in found["cases"]:
+            if case["id"] in busy:
+                continue
+            posted = bool(self.door) and case["id"] in self.door.posted
+            if posted:
+                self.door.posted.remove(case["id"])
             case["files"] = readers.fingerprint(case, self.object)
             old = self.store.cases.get(case["id"], {})
             same = old.get("files") == case["files"] and old.get("judge") == self.judge["version"]
             if same and (old["status"] == "done" and "problem" not in old or old["status"] in ("done", "failed") and (case["id"], case["files"]) in self.tried):
                 continue
-            if self.watch and not self.first and not self.arrived(case, found["sources"]):
+            if self.watch and not self.first and not posted and not self.arrived(case, found["sources"]):
                 continue
             self.tried.add((case["id"], case["files"]))
             if not (same and old["status"] in ("done", "failed")):  # one that had a problem stays on the list while it is tried again
@@ -393,7 +411,7 @@ class Runner:
                         self.status("watching")
                     self.stopping.wait(2)
                 if self.watch and not self.todo:
-                    self.todo.extend(c for c in self.plan(readers.scan(self.folder, empty=True)) if c["id"] not in {b["id"] for b in busy.values()})
+                    self.todo.extend(self.look({b["id"] for b in busy.values()}))
                     if self.todo and self.store.run["status"] != "running":
                         self.began, self.finished = time.time(), 0
                         self.status("running")
@@ -451,6 +469,8 @@ class Runner:
                 self.todo.extendleft(reversed(lost))
                 return
             entry = self.crashed(case)
+        if self.watch and readers.fingerprint(case, self.object) != case["files"]:  # replaced meanwhile, so this may be about half of each. Judge it again
+            return self.store.put({"id": case["id"], "status": "waiting", "object": self.object, "files": case["files"]})
         with self.store.lock:
             self.store.put(entry)
             self.finished += 1

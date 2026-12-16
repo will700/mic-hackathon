@@ -3,12 +3,12 @@
 # dependencies = ["numpy", "tifffile", "imagecodecs", "pillow", "scipy", "scikit-image"]
 # ///
 """Checks the parts that can break: uv run shared/app/test_app.py   (about a minute, makes its own small images, needs no dataset. The last check needs uv, and a network the first time)"""
-import csv, gzip, http.client, json, os, pathlib, re, shutil, signal, subprocess, sys, tempfile, threading, time, tomllib, urllib.request, zipfile
+import csv, gzip, http.client, http.server, io, json, os, pathlib, re, shutil, signal, socket, subprocess, sys, tempfile, threading, time, tomllib, urllib.request, zipfile
 import numpy as np
 import tifffile
-from mask_inbox import NAME, Problem, judging, readers
-from mask_inbox.results import Runner, Store
-from mask_inbox.server import App, serve
+from mask_inbox import NAME, PASSWORD, Problem, judging, lab, readers
+from mask_inbox.results import Runner, Store, read_lines
+from mask_inbox.server import App, listen, serve
 
 HERE = pathlib.Path(__file__).resolve().parent
 TMP = pathlib.Path(tempfile.mkdtemp(prefix="app-test-"))
@@ -315,6 +315,182 @@ def test_watch():
     p = subprocess.Popen([sys.executable, str(HERE / "run.py"), "run", str(TMP / "hot"), "--object", "lamella", "--watch"], stdout=subprocess.PIPE, text=True)
     assert until(lambda: (TMP / "hot/results/run.json").exists() and json.loads((TMP / "hot/results/run.json").read_text())["status"] == "watching")
     p.send_signal(signal.SIGINT); out = p.communicate(timeout=20)[0]; assert p.returncode == 130 and "Stopped." in out, (p.returncode, out)
+
+
+class Receiver:
+    """A lab's own address. It can be down, slow or broken, and do something at the moment a message lands."""
+    def __init__(self):
+        with socket.socket() as s:
+            s.bind(("127.0.0.1", 0)); self.port = s.getsockname()[1]
+        self.got, self.code, self.slow, self.then, self.url = [], 200, 0, None, f"http://127.0.0.1:{self.port}/decisions?key=HIDDEN"
+
+    def up(self):
+        me = self
+
+        class Answer(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *a): pass
+
+            def do_POST(self):
+                assert self.path == "/decisions?key=HIDDEN"
+                me.got.append(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
+                if me.then: me.then()
+                time.sleep(me.slow)
+                try: self.send_response(me.code); self.send_header("Content-Length", "0"); self.end_headers()
+                except OSError: pass
+
+        self.server = http.server.ThreadingHTTPServer(("127.0.0.1", self.port), Answer); self.server.daemon_threads = True
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        return self
+
+
+def until(ok, secs=20):
+    end = time.time() + secs
+    while not ok():
+        assert time.time() < end, "waited too long"
+        time.sleep(.05)
+
+
+def upload(seed=0, masks=3, image=True):
+    """The fields of one upload: (name, file name, content)."""
+    def tiff(a): b = io.BytesIO(); tifffile.imwrite(b, a); return b.getvalue()
+    im, m = picture(seed)
+    return [("image", f"c{seed}.tif", tiff(im))] * image + [(f"model_{k + 1}", "m.tif", tiff(np.roll(m, k, 1))) for k in range(masks)]
+
+
+def post(port, fields, case=None, path="/cases", **headers):
+    body = b"" if case is None else b'--edge\r\nContent-Disposition: form-data; name="case"\r\n\r\n' + case.encode() + b"\r\n"
+    for name, file, data in fields:
+        body += f'--edge\r\nContent-Disposition: form-data; name="{name}"; filename="{file}"\r\n\r\n'.encode() + data + b"\r\n"
+    h = http.client.HTTPConnection("127.0.0.1", port, timeout=40)
+    h.request("POST", path, body + b"--edge--\r\n", {"Content-Type": "multipart/form-data; boundary=edge", **headers})
+    r = h.getresponse()
+    return r.status, json.loads(r.read())
+
+
+def agree(store, got=None):
+    """The last message about each case says the same as decisions.csv."""
+    made = [x["message"] for x in read_lines(store / "messages.jsonl") if x["kind"] == "message"]
+    last = {m["case"]: m for m in sorted(made if got is None else got, key=lambda m: m["version"])}
+    rows = {r["case"]: r for r in csv.DictReader(open(store / "decisions.csv"))}
+    sources = {c["id"]: [m["source"] for m in c["masks"]] for c in Store(store).judged()}
+    assert set(rows) == set(last), (set(rows), set(last))
+    for id, r in rows.items():
+        m = last[id]
+        assert (r["outcome"], r["decided_by"] or None, r["next_step"] or None, sources[id][int(r["mask"]) - 1] if r["mask"] else None) == (m["outcome"], m["decided_by"], m["next_step"], m["mask"]), (r, m)
+        assert (m["event"] == "needs_person") == (m["outcome"] == "review") and m["placeholder_scores"] is (r["placeholder_scores"] == "True")
+
+
+def lab_app(name, notify=None, spec="placeholder"):
+    app = App(spec); app.serve(TMP / name, "lamella", notify=notify); server = serve(app, 0)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return app, server.server_address[1], TMP / name
+
+
+def test_cases_come_in():
+    app, port, f = lab_app("post")
+    fields = upload()
+    assert post(port, fields) == (202, {"case": "c0"}) and post(port, fields, "Cell 1") == (202, {"case": "Cell 1"})
+    for case in ("../x", "a/b", "a\\b", ".a", "a\nb", "", "x" * 101, "a.tif", "con", "a.", "a:b", "CELL 1", "a\u202eb"):
+        assert post(port, fields, case)[0] == 400, case
+    for bad, case in ((fields[:1], "new"), (fields[1:], "new"), (fields[1:], None), ([("image", "a.tif", b"not a tiff"), *fields[1:]], None), ([*fields, fields[1]], "new"), ([fields[0], ("MODEL_1", "", fields[1][2])], "new"), ([fields[0], ("../m", "", fields[1][2])], "new")):
+        code, said = post(port, bad, case); assert code == 400 and said["error"].endswith("."), (case, said)
+    for h in ({"Origin": "http://evil.example"}, {"Origin": "null"}, {"Host": "evil.example"}):
+        assert post(port, fields, "evil", **h)[0] == 403
+    assert post(port, [], None, **{"Content-Length": str(10 ** 12)})[0] == 413
+    assert sorted(p.name for p in (f / "images").iterdir()) == ["Cell 1.tif", "c0.tif"] and [p.name for p in f.parent.glob("x*")] == []
+    # many at once, and the same case several times at once: one of them wins whole
+    out = []; many = [threading.Thread(target=lambda i=i: out.append(post(port, upload(i % 10, masks=2), f"n{i}" if i < 40 else "same")[0])) for i in range(50)]
+    [t.start() for t in many]; [t.join() for t in many]; assert out == [202] * 50
+    won, = [s for s in range(10) if upload(s)[0][2] == (f / "images/same.tif").read_bytes()]
+    assert all((f / f"masks/model_{k}/same.tif").read_bytes() == upload(won)[k][2] for k in (1, 2)) and len(list((f / "replaced").rglob("images/same.tif"))) == 9
+    until(lambda: len(app.store.judged()) == 43 == len(app.store.cases) and app.store.run["status"] == "watching")
+    assert all(c["status"] == "done" and c["files"] == readers.fingerprint(x, "lamella") for x in readers.scan(f)["cases"] for c in [app.store.cases[x["id"]]]), "a result is not about the files that are there"
+    fails(lambda: app.open(SAMPLE, "lamella"), "works for your lab")
+    # the second address: only POST /cases, and only with the password
+    second = listen(app, "127.0.0.1:0", "open sesame"); threading.Thread(target=second.serve_forever, daemon=True).start(); q = second.server_address[1]
+    good = {"Authorization": "Bearer open sesame", "Host": "lab.example"}
+    assert post(q, fields, "far", **good)[0] == 202 and post(q, fields, "far")[0] == post(q, fields, "far", Authorization="Bearer open")[0] == 401
+    for path in ("/", "/api/state", "/api/say", "/results/decisions.csv"):
+        assert post(q, fields, "far", path)[0] == 401 and post(q, fields, "far", path, **good)[0] == 404, path
+    app.close()
+    out = subprocess.run([sys.executable, str(HERE / "run.py"), "serve", str(TMP / "never"), "--object", "lamella", "--listen", "127.0.0.1:0"], capture_output=True, text=True, env={k: v for k, v in os.environ.items() if k != PASSWORD})
+    assert out.returncode == 1 and PASSWORD in out.stderr and not (TMP / "never").exists()
+    (TMP / "full/data").mkdir(parents=True); fails(lambda: lab.ready(TMP / "full"), "other things"); assert not (TMP / "full/images").exists()
+
+
+def test_killed_while_moving():
+    """Stopped at any point of putting a new image in place of an old one: the next start ends up with all of the new and none of the old."""
+    rename, body = os.rename, lambda fields: b"".join(f'\r\n--e\r\nContent-Disposition: form-data; name="{n}"; filename="{f}"\r\n\r\n'.encode() + d for n, f, d in fields) + b"\r\n--e--"
+    take = lambda door, fields: door.take(io.BufferedReader(io.BytesIO(body(fields))), len(body(fields)), "e")
+    old, new = upload(0, masks=3), [("image", "c0.tif", upload(5)[0][2]), *upload(5, masks=2)[1:]]
+    for stop in range(12):
+        f = lab.ready(TMP / f"moving{stop}"); door = lab.Door(f); take(door, old); left = [stop]
+
+        def dies(a, b):
+            if left[0] == 0: raise OSError("killed")
+            left[0] -= 1; rename(a, b)
+        os.rename = dies
+        try: take(door, new); whole = True
+        except OSError: whole = False
+        finally: os.rename = rename
+        came = whole or any(d.is_dir() for d in (f / ".incoming").iterdir())
+        door.held.close(); lab.Door(f).finish()
+        here = {str(p.relative_to(f)): p.read_bytes() for d in ("images", "masks") for p in (f / d).rglob("*.tif")}
+        want = new if came else old
+        assert here == {("images" if n == "image" else f"masks/{n}") + "/c0.tif": d for n, _, d in want}, (stop, sorted(here))
+        assert sorted(p.read_bytes() for p in (f / "replaced").rglob("*.tif")) == (sorted(d for *_, d in old) if came else []), "a file of the lab was lost"
+    assert whole, "this must run until nothing is left to interrupt"
+
+
+def test_decisions_go_out():
+    by_mode = judge_file("modes", "def judge(*a):\n    r = good(*a); r['verdict']['cautious'] = 'review'; return r\n")
+    r = Receiver()                                                          # down from the start
+    app, port, f = lab_app("notify", r.url, by_mode); results = f / "results"
+    for i in range(3):
+        post(port, upload(i))
+    state = lambda: app.state(0, None)["run"]["lab"]
+    until(lambda: state()["waiting"] == 3 and state()["trouble"]); assert r.url not in json.dumps(app.state(0, None)) and state()["to"] == f"http://127.0.0.1:{r.port}"
+    r.up(); until(lambda: not state()["trouble"] and not state()["waiting"]); assert [m["version"] for m in r.got] == [1, 1, 1]; agree(results, r.got)
+    about = lambda id: {"kind": "decision", "case": id, "files": app.store.cases[id]["files"], "judge": app.store.cases[id]["judge"]}
+
+    def told(n, **want):
+        until(lambda: len(r.got) >= n and not state()["waiting"]); assert len(r.got) == n, r.got; agree(results, r.got)
+        assert all(r.got[-1][k] == v for k, v in want.items()), (r.got[-1], want)
+    # the loop: the person wants a new image, it comes, and the tool judges it as new. The same for masks
+    app.store.say([{**about("c0"), "outcome": "reject", "next_step": "image again"}]); told(4, case="c0", version=2, outcome="reject", next_step="image again", decided_by="person")
+    post(port, upload(7), "c0"); told(5, version=3, outcome="accept", decided_by="tool", mask="model_1")
+    app.store.say([{**about("c0"), "outcome": "reject", "next_step": "segment again"}]); told(6, version=4)
+    post(port, upload(7, image=False), "c0"); time.sleep(3); assert len(r.got) == 6, "the same files again are no news"
+    post(port, [("model_4", "", upload()[1][2])], "c0"); told(7, version=5, outcome="accept", decided_by="tool")
+    app.store.say([{**about("c0"), "outcome": "accept", "mask": 2}]); told(8, mask="model_2", decided_by="person")
+    post(port, [("model_5", "", upload()[1][2])], "c0"); told(9, event="needs_person", version=7)       # nobody asked for this
+    Store(results).say([{**about("c0"), "outcome": "accept", "mask": 3}]); told(10, mask="model_3")   # in another window
+    app.store.say([{**about("c0"), "outcome": None}]); told(11, event="needs_person", mask=None)      # undo: theirs again, not the tool's
+    app.store.say([{"kind": "mode", "mode": "cautious"}]); told(13, event="needs_person", mode="cautious")  # c1 and c2
+    app.store.say([{"kind": "mode", "mode": "balanced"}]); told(15, event="decided")
+    for code in (500, 302):                                                  # neither is a yes
+        r.code, n = code, len(r.got); app.store.say([{**about("c1"), "outcome": "accept", "mask": 1 + (code == 302)}]); until(lambda: len(r.got) > n + (code == 500) and state()["trouble"] == f"answers with error {code}")
+        assert code != 500 or r.got[-1] == r.got[-2]; r.code = 200; until(lambda: not state()["waiting"])
+    agree(results, r.got); app.close(); r.server.shutdown(); r.server.server_close()
+    assert "HIDDEN" not in "".join(p.read_text(errors="replace") for p in results.rglob("*") if p.is_file())
+    fails(lambda: lab.Outbox(app.store, "http://lab example/HIDDEN"), "--notify")
+
+
+def test_killed_while_telling():
+    f, r = folder("telling", 3), Receiver()
+
+    def start():
+        p = subprocess.Popen([sys.executable, str(HERE / "run.py"), "serve", str(f), "--object", "lamella", "--no-browser", "--port", "0", "--notify", r.url], stdout=subprocess.PIPE, text=True)
+        p.stdout.readline(); return p
+    lines = lambda kind: [x for x in read_lines(f / "results/messages.jsonl") if x["kind"] == kind]
+    p = start(); until(lambda: len(lines("message")) == 3); p.kill(); p.wait(); assert not lines("delivered")   # made, not sent
+    r.then = lambda: p.kill() if len(r.got) == 2 else None                  # the second is sent, and not written down
+    r.up(); p = start(); p.wait(20); assert len(r.got) == 2 and len(lines("delivered")) == 1
+    s = Store(f / "results"); c = s.cases["c0"]; s.say([{"kind": "decision", "case": "c0", "files": c["files"], "judge": c["judge"], "outcome": "reject", "next_step": "image again"}])  # while the tool is off
+    save(f / "masks/model_2/c1.tif", picture(1)[1])
+    p = start(); until(lambda: len(lines("delivered")) == 5); time.sleep(.5); p.send_signal(signal.SIGINT); out = p.communicate(timeout=20)[0]
+    assert len(r.got) == 6 and r.got[1] == r.got[2] and {(m["case"], m["version"]) for m in r.got} == {("c0", 1), ("c1", 1), ("c2", 1), ("c0", 2), ("c1", 2)}, r.got
+    assert "HIDDEN" not in out; agree(f / "results", r.got); r.server.shutdown(); r.server.server_close()
 
 
 def test_server():

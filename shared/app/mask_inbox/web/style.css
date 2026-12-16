@@ -377,7 +377,9 @@ details[open] > summary .icon { transform: rotate(180deg); }
 .notice { flex: none; }
 .notice.sample { background: var(--fill); color: var(--ink); border-bottom: 1px solid var(--line); flex-wrap: wrap; gap: 2px var(--s-3); }
 .notice.sample a { font-weight: var(--medium); text-underline-offset: 3px; }
-.notice.off { background: var(--paper); color: var(--ink); border-bottom: 1px solid var(--line); font-weight: var(--medium); }
+.notice.off, .notice.lab { background: var(--paper); color: var(--ink); border-bottom: 1px solid var(--line); font-weight: var(--medium); }
+.notice svg { flex: none; }
+.notice span { min-width: 0; overflow-wrap: anywhere; }
 #notes { display: grid; gap: var(--s-1); margin-bottom: var(--s-4); }
 #notes:empty { display: none; }
 #live:empty + #notes { margin-top: calc(-1 * var(--s-2)); }

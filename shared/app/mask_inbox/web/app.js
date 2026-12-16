@@ -52,6 +52,8 @@ function connection(up) {
   if ($('#live')) strip();
 }
 const offline = () => (down ? `<div class="notice off" role="alert">${icon('alert')} The tool has stopped. Nothing you do now is saved. Start it again and this page carries on.</div>` : '');
+// The lab's own address, which hears each decision. Only there while something is wrong with it
+const labLine = () => { const l = RUN?.lab; return l?.trouble ? `<div class="notice lab">${icon('alert')} <span>Your lab's address, ${esc(l.to)}, ${esc(l.trouble)}. ${l.waiting === 1 ? '1 message waits' : `${l.waiting} messages wait`}. The tool keeps trying.</span></div>` : ''; };
 async function poll() {
   clearTimeout(sync.timer);
   const s = await ask(`state?since=${sync.rev}&boot=${sync.boot}`);
@@ -75,6 +77,7 @@ function take(s) {
     changed.push(now); if (redone || elsewhere) again.push(now);
   }
   Object.assign(sync, { boot: s.boot, rev: s.rev, ready: true }); RUN = s.run;
+  if ($('#lab') && $('#lab').dataset.says !== labLine()) $('#lab').innerHTML = $('#lab').dataset.says = labLine();
   if (RUN.status === 'running') sync.watched = true;
   if (SAMPLE && memory('toured') !== s.boot) { memory('toured', s.boot); sync.watched = true; mode = s.mode; return tourStart(); }  // each sample opens with its tour, once
   const other = mode !== s.mode; mode = s.mode;
@@ -122,7 +125,7 @@ let arrival = false;
 const inRoute = (r) => { const l = judged().filter((c) => route(c) === r); return arrival ? l : l.sort((a, b) => toCheck(b) - toCheck(a)); };
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
-const notice = () => ((RUN ? RUN.placeholder : true) ? `<div class="notice">${icon('info')} Placeholder scores. There is no real judge yet, so do not use them.</div>` : '<div class="notice" hidden></div>') + offline()
+const notice = () => ((RUN ? RUN.placeholder : true) ? `<div class="notice">${icon('info')} Placeholder scores. There is no real judge yet, so do not use them.</div>` : '<div class="notice" hidden></div>') + offline() + `<div id="lab" role="status">${labLine()}</div>`
   + (SAMPLE ? `<div class="notice sample"><span>These are sample images. Nothing you do here is kept.</span><a href="${home()}">${memory('own') ? 'Back to your images' : 'Open your own folder'}</a></div>` : '');
 const routeChip = (r) => `<span class="route ${r}">${icon(ROUTES[r].icon, 14)}${ROUTES[r].name}</span>`;
 const picture = (c, ending) => `results/cases/${encodeURIComponent(c.file)}.${ending}?v=${c.files}-${c.judge}`;  // a new result is a new address
@@ -141,7 +144,7 @@ function queue() {
   $('#app').innerHTML = `${notice()}
   <header class="top"><a class="brand" href="#/">Segmentation check</a><span class="grow">${noteHtml()}</span>
     <button class="btn quiet" id="tour-again" aria-label="Take the tour">${icon('info')}<span class="hide-small">Take the tour</span></button>
-    <a class="btn quiet hide-small" id="new-run" href="/#/start">New run</a>
+    ${RUN.serves ? '' : '<a class="btn quiet hide-small" id="new-run" href="/#/start">New run</a>'}
     <details class="menu modes"><summary class="btn quiet"><span>${MODES[mode][0]}<span class="hide-small"> mode</span></span>${icon('down')}</summary>
       <div class="sheet"><h2 id="mode-h">How often should it ask you?</h2>
         <div role="radiogroup" aria-labelledby="mode-h">${Object.entries(MODES).map(([k, [n, what]]) => `<button role="radio" data-mode="${k}" aria-checked="${k === mode}"><span><b>${n}</b>${what}</span><span class="num"></span></button>`).join('')}</div>
@@ -168,8 +171,8 @@ function counts() {
   document.querySelectorAll('[data-tab]').forEach((b) => { $('b', b).textContent = n(b.dataset.tab); });
   document.querySelectorAll('[data-mode]').forEach((b) => { $('.num', b).textContent = `${plural(asks(b.dataset.mode), 'case')}${running() ? ' so far' : ''}`; });
   const begun = mine || need.some((c) => Object.keys(said(c).flags || {}).length);
-  $('#head').innerHTML = `<div><h1>${need.length ? `${plural(need.length, 'case')} need${need.length === 1 ? 's' : ''} you` : RUN.done < RUN.total ? 'Nothing needs you yet' : 'Nothing needs you'}</h1>
-      <p>${RUN.done < RUN.total ? `${RUN.done} of ${plural(RUN.total, 'case')} judged.` : `The tool judged ${plural(ALL.length, 'case')} and settled ${ALL.length - mine - need.length} on its own.`}${mine ? ` You settled ${mine}.` : ''}</p></div>
+  $('#head').innerHTML = `<div><h1>${need.length ? `${plural(need.length, 'case')} need${need.length === 1 ? 's' : ''} you` : RUN.done < RUN.total || !RUN.total ? 'Nothing needs you yet' : 'Nothing needs you'}</h1>
+      <p>${RUN.done < RUN.total ? `${RUN.done} of ${plural(RUN.total, 'case')} judged.` : !RUN.total ? 'No images have come in so far.' : `The tool judged ${plural(ALL.length, 'case')} and settled ${ALL.length - mine - need.length} on its own.`}${mine ? ` You settled ${mine}.` : ''}</p></div>
     ${need.length ? `<a class="btn main big" href="#/case/${encodeURIComponent((tour.on && need.find((c) => c.id === tour.id) || need[0]).id)}/check">${begun ? 'Continue' : 'Start checking'}${icon('next')}</a>` : ''}`;
   // One line for the person who builds the models: whose mask came out best most often
   const won = {}, named = judged().filter((c) => c.masks.length > 1 && best(c).source);
@@ -225,9 +228,9 @@ const row = (c) => {
 };
 const columns = () => `<div class="row heads" aria-hidden="true"><span>Error map</span><span>${arrival ? 'Case' : tab === 'review' ? 'Case, most to check first' : 'Case'}</span><span>Places to check</span><span>Ranking of masks</span><span>Best score</span><span></span></div>`;
 const empty = () => {
-  const done = tab === 'review' && RUN.done === RUN.total;
-  return `<div class="list empty"><h2>${RUN.done < RUN.total ? 'Nothing here yet' : done ? 'You are done' : 'No cases here'}</h2>
-  <p>${RUN.done < RUN.total ? 'Cases appear here as the tool judges them.' : done ? `All ${ALL.length} cases have an outcome. Scores, ranking and your answers are under Export.` : 'Cases appear here once you or the tool decide them.'}</p>
+  const early = RUN.done < RUN.total || !RUN.total, done = tab === 'review' && !early;
+  return `<div class="list empty"><h2>${early ? 'Nothing here yet' : done ? 'You are done' : 'No cases here'}</h2>
+  <p>${early ? 'Cases appear here as the tool judges them.' : done ? `All ${ALL.length} cases have an outcome. Scores, ranking and your answers are under Export.` : 'Cases appear here once you or the tool decide them.'}</p>
   ${done ? `<button class="btn main big" data-export="decisions">${icon('export')}Export decisions</button>` : ''}</div>`;
 };
 
@@ -277,10 +280,10 @@ function caseView(c, checking) {
 
   /* Decide: three ways out, each says what happens next */
   async function settle(what) {
-    const before = { ...said(c) }, list = inRoute('review'), at = list.indexOf(c), m = what === 'accept' ? sel() : 0;
+    const before = { ...said(c) }, { files } = c, list = inRoute('review'), at = list.indexOf(c), m = what === 'accept' ? sel() : 0;
     if (!await tell([decisionLine(c, what === 'accept' ? { outcome: 'accept', mask: m } : { outcome: 'reject', next: what })])) return;
     note = { text: what === 'accept' ? `${c.id}: mask ${m + 1} accepted.` : `${c.id}: sent back. Next step: ${what}.`, label: 'Undo decision', act: async () => {
-      if (!await tell([decisionLine(c, before)])) return;
+      if (!await tell([{ ...decisionLine(c, before), files }])) return;  // refused if a lab has sent new files since
       const back = `#/case/${encodeURIComponent(c.id)}`; location.hash === back ? render() : (location.hash = back);
     } };
     if (tour.on) { location.hash = '#/'; return; }

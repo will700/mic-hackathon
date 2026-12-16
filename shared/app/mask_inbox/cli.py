@@ -5,11 +5,12 @@
     maskcheck run FOLDER --object lamella         judges a folder without a page
     maskcheck run FOLDER --object lamella --watch keeps judging new images as they land
     maskcheck view RESULTS                        opens the inbox on a run you already have
+    maskcheck serve FOLDER --object lamella       for a lab: the inbox, a watched folder, and cases by web call
 
 In the repository, "uv run shared/app/run.py" does the same as "maskcheck".
 """
-import argparse, pathlib, signal, sys, threading, time, webbrowser
-from . import NAME, OBJECTS, Problem
+import argparse, os, pathlib, signal, sys, threading, time, webbrowser
+from . import NAME, OBJECTS, PASSWORD, Problem
 
 
 def browse(address):
@@ -23,9 +24,17 @@ def browse(address):
 
 def page(app, args):
     from .server import serve
-    server = serve(app, args.port)
+    try:
+        server = serve(app, args.port)
+    except Problem:
+        app.close()
+        raise
     address = f"http://127.0.0.1:{server.server_address[1]}/{'sample/' if args.do == 'demo' else ''}"
     print(f"The inbox is open at {address}\nLeave this window open while you work. Press Ctrl-C to stop.", flush=True)
+    if app.door:
+        print(f"Cases come in at {address}cases, and in the folder {app.door.folder}.", flush=True)
+    if app.outbox:
+        print(f"Decisions go to {app.outbox.to}.", flush=True)
     if not args.no_browser:
         threading.Timer(.3, browse, [address]).start()
     for name in ("SIGTERM", "SIGHUP"):  # the terminal was closed: stop as cleanly as with Ctrl-C
@@ -37,6 +46,26 @@ def page(app, args):
         pass
     app.close()
     print("\nStopped. Everything you decided is saved.")
+
+
+def placeholder_note(judge):
+    if judge["placeholder"]:
+        print("PLACEHOLDER SCORES. They are invented, so do not use them. When a judge is real, its file says: " + f"{judge['name']}.placeholder = False", flush=True)
+
+
+def serve_lab(app, args):
+    from .server import listen
+    password, second = os.environ.pop(PASSWORD, "").strip(), None  # popped, so a judge does not see it
+    if args.listen:
+        if not password:
+            raise Problem(f"--listen needs a password. Put one in the environment variable {PASSWORD}.")
+        second = listen(app, args.listen, password)
+    app.serve(args.folder, args.object, args.mode, args.notify)
+    placeholder_note(app.runner.judge)
+    if second:
+        threading.Thread(target=second.serve_forever, daemon=True).start()
+        print(f"Other computers send cases to port {second.server_address[1]} of this one, at /cases, with the password.", flush=True)
+    return page(app, args)
 
 
 def run(args):
@@ -53,8 +82,7 @@ def run(args):
         print(f"[{len(store.judged())}/{len(store.cases)}] {c['id']}: {where}. {c['why']} ({c['seconds']} s)", flush=True)
 
     runner = Runner(store, folder, args.object, args.judge, args.workers, args.watch, line)
-    if runner.judge["placeholder"]:
-        print("PLACEHOLDER SCORES. They are invented, so do not use them. When a judge is real, its file says: " + f"{runner.judge['name']}.placeholder = False")
+    placeholder_note(runner.judge)
     for note in store.run["notes"]:
         print(note)
     before = len(store.judged())
@@ -93,12 +121,16 @@ def main():
     ap = argparse.ArgumentParser(prog=NAME, description=__doc__.split("\n\n")[0], parents=[both, web])
     ap.add_argument("--results", default=argparse.SUPPRESS, help="where results go (default: a folder called results inside the folder you open)")
     sub = ap.add_subparsers(dest="do")
-    r = sub.add_parser("run", parents=[both], help="judge a folder without opening a page")
-    r.add_argument("folder")
-    r.add_argument("--object", required=True, choices=list(OBJECTS), help="what is in the images")
-    r.add_argument("--results", default=argparse.SUPPRESS, help="where results go (default: FOLDER/results)")
-    r.add_argument("--mode", choices=["cautious", "balanced", "lenient"], help="how often it asks a person")
+    work = argparse.ArgumentParser(add_help=False)
+    work.add_argument("folder")
+    work.add_argument("--object", required=True, choices=list(OBJECTS), help="what is in the images")
+    work.add_argument("--results", default=argparse.SUPPRESS, help="where results go (default: FOLDER/results)")
+    work.add_argument("--mode", choices=["cautious", "balanced", "lenient"], help="how often it asks a person")
+    r = sub.add_parser("run", parents=[both, work], help="judge a folder without opening a page")
     r.add_argument("--watch", action="store_true", help="keep going and judge new images as they land")
+    s = sub.add_parser("serve", parents=[both, web, work], help="for a lab: the inbox, a watched folder, and cases by web call")
+    s.add_argument("--notify", metavar="URL", help="your own address, which is told each decision")
+    s.add_argument("--listen", metavar="HOST:PORT", help=f"a second address that takes cases from other computers. Needs a password in {PASSWORD}")
     sub.add_parser("demo", parents=[web], help="open the inbox on sample images that come with the tool, with a short tour")
     v = sub.add_parser("view", parents=[both, web], help="open the inbox on results you already have")
     v.add_argument("folder", metavar="RESULTS")
@@ -113,12 +145,14 @@ def main():
         from .judging import load_judge
         load_judge(args.judge)  # says at once if it is no good
         app = App(args.judge, args.workers, args.results)
+        if args.do == "serve":
+            return serve_lab(app, args)
         if args.do == "view":
             app.show(args.folder)
         if args.do == "demo":
             app.try_sample()
         return page(app, args)
     except Problem as e:
-        print(e, *["Add --results and a folder you may write in."] if args.do == "run" and "another place" in str(e) else [], file=sys.stderr)
+        print(e, *["Add --results and a folder you may write in."] if args.do in ("run", "serve") and "another place" in str(e) else [], file=sys.stderr)
         return 1
 

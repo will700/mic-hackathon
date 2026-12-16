@@ -2,6 +2,7 @@
 import pathlib
 
 NAME = "maskcheck"  # a working name. The real one is not chosen. It is written here and in pyproject.toml
+PASSWORD = f"{NAME.upper()}_PASSWORD"  # the environment variable that opens --listen
 FORMAT = 1          # raise it when the files in a results folder change shape. Every case is then judged again
 HERE = pathlib.Path(__file__).resolve().parent
 SHARED = HERE.parents[1]  # shared/, where the interface checker and the lamella split live. Not there once the app is installed
