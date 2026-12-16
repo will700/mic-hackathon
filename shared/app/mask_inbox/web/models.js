@@ -6,7 +6,7 @@ function modelsLink() {
   return on ? '<a class="link" href="#/models">Where your models go wrong</a>' : '';
 }
 async function modelsPage() {
-  const top = `${notice()}<header class="top"><a class="btn quiet" href="#/">${icon('back')}All images</a><span class="grow"></span><span class="hide-small">${docsLink('#your-models')}</span></header>`;
+  const top = `${notice()}<header class="top">${brand()}<a class="btn quiet" href="#/">${icon('back')}All images</a><span class="grow"></span><span class="hide-small">${docsLink('#your-models')}</span></header>`;
   $('#app').innerHTML = `${top}<main class="queue models"><h1>Where your models go wrong</h1><p>Comparing the masks of all images.</p></main>`;
   const r = await ask('models');
   if (location.hash !== '#/models') return;  // they went on before it was ready

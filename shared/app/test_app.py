@@ -1418,13 +1418,23 @@ console.log(JSON.stringify({ out, locked, calls: DEMO.calls, models: await ask('
     assert {"state", "say", "open"} <= asked <= set(got["calls"]), f"the page makes calls that demo/demo.js does not know: {asked - set(got['calls'])}"
 
 
-def test_first_page_numbers():
-    """What the first page says about how good the tool is, is what the docs say."""
-    page, = re.findall(r"const HOW_GOOD = `(.*?)`;", (HERE / "mask_inbox/web/app.js").read_text(encoding="utf-8")); doc = (HERE / "mask_inbox/docs/what-it-cannot-do.md").read_text(encoding="utf-8")
+def test_first_page():
+    """It is short, and what it says about how good the tool is, is what the docs say."""
+    code = (HERE / "mask_inbox/web/start.js").read_text(encoding="utf-8"); page, = re.findall(r"const HOW_GOOD = `(.*?)`;", code); doc = (HERE / "mask_inbox/docs/what-it-cannot-do.md").read_text(encoding="utf-8")
     row = lambda name: re.search(rf"^\| \*\*{name}.*?\| (.*?) \|", doc, re.M)[1]
-    told = re.search(r"on (\d+) .* for (\d+) in 100 .* about (\d+) in 100", page).groups()
-    assert told == tuple(re.search(r"\d+", row(x))[0] for x in ("Tested on", "Accepted without a person", "Bad masks among those")), told
-    assert "## How good it is" in doc
+    told = re.search(r"on (\d+) lamella images.* (\d+) in 100 of the masks it accepted", page).groups()
+    assert told == tuple(re.search(r"\d+", row(x))[0] for x in ("Tested on", "Bad masks among those")) and "Worse with other models" in page, told
+    assert "## How good it is" in doc and len(re.search(r"ONE_LINE = '(.+)'", code)[1].split()) < 16, "one short sentence"
+
+
+def test_find_a_folder():
+    """While somebody types a path, the folders that are there. And a wrong path says which part of it is wrong."""
+    at = TMP / "find"; [(at / d).mkdir(parents=True) for d in ("My-images/images", "my-notes", "other", ".hidden")]; (at / "my-file").write_text("x"); app = App(sample=False)
+    names = lambda p: app.folders(str(p))["names"]
+    assert (names(f"{at}{os.sep}"), names(at / "MY"), names(at / "my-i"), names(at / ".h"), names(at / "nothing/x"), names("relative")) == (["My-images", "my-notes", "other"], ["My-images", "my-notes"], ["My-images"], [".hidden"], [], [])
+    assert app.folders("")["at"] == str(pathlib.Path.home()) and app.folders(f"'{at}{os.sep}'")["at"] == str(at)
+    fails(lambda: app.look(str(at / "my-imags/images")), f"There is no folder called my-imags in {at}.", "Did you mean My-images?"); fails(lambda: app.look(str(at / "zzz")), "no folder called zzz"); fails(lambda: app.look(str(at / "my-file/images")), "my-file is a file")
+    app.close()
 
 
 def fails_with(act, word):
@@ -2114,7 +2124,7 @@ def test_wait_for_the_person():
 def test_the_look_comes_along():
     """The font and the pictures of the first page come from the tool itself, so the page looks the same without a network. The browser may keep them."""
     web = HERE / "mask_inbox/web"; style = (web / "style.css").read_text(encoding="utf-8"); app = App(); server = serve(app, 0); threading.Thread(target=server.serve_forever, daemon=True).start()
-    files = re.findall(r'(?:src|href)="([\w-]+\.\w+)"', (web / "index.html").read_text(encoding="utf-8")) + re.findall(r"url\((.+?)\)", style) + re.findall(r'src="([\w-]+\.webp)"', (web / "app.js").read_text(encoding="utf-8"))
+    files = re.findall(r'(?:src|href)="([\w-]+\.\w+)"', (web / "index.html").read_text(encoding="utf-8")) + re.findall(r"url\((.+?)\)", style) + re.findall(r'src="([\w-]+\.webp)"', (web / "start.js").read_text(encoding="utf-8"))
     assert {"inter.woff2", "start-image.webp", "start-mask.webp"} <= set(files) and "SIL OPEN FONT LICENSE" in (web / "inter-LICENSE.txt").read_text(encoding="utf-8")
     for f in set(files):
         for at in ("", "sample/"):

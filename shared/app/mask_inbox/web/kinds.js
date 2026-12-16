@@ -55,7 +55,7 @@ function kindAsk(el, { guess, before, most, read, say }) {
   let grey = null;
   function paint() {
     el.querySelectorAll('.swatch').forEach((x) => { const c = colour(+x.dataset.n); x.style.background = c ? rgb(c) : ''; });
-    say(answer());
+    say(answer(), !!st.kind && !st.seen);
     const canvas = $('canvas', el), p = st.seen; if (!canvas || !grey) return;
     const g = canvas.getContext('2d'), [W, H] = p.size, at = Uint8Array.from(atob(p.at), (x) => x.charCodeAt(0)), px = new ImageData(W, H), by = p.numbers.map((n) => colour(n) || (n === st.at && n > 0 && !same(is(n), 'Background') ? [255, 255, 255] : null));  // no name yet: white, to see where it is
     for (let i = 0; i < W * H; i++) { const c = by[at[i]]; if (c) px.data.set([...c, (i % W < W - 1 && at[i + 1] !== at[i]) || (i + W < W * H && at[i + W] !== at[i]) ? 255 : 110], i * 4); }

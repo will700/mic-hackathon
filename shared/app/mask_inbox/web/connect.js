@@ -7,7 +7,7 @@ async function connect() {
   if (SAMPLE) return location.replace(DEMO ? '#/start' : '/#/connect');  // the sample has nothing to connect. In the demo, the first page says what to do instead
   Object.assign(lab, { says: null, moving: false, changing: false, tested: null, secret: '', key: '' });
   $('#app').innerHTML = `${notice()}
-  <header class="top"><a class="btn quiet" href="#/">${icon('back')}${RUN ? 'All images' : 'Back'}</a><span class="grow"></span>${docsLink('#sending-images')}</header>
+  <header class="top">${brand()}${RUN ? `<a class="btn quiet" href="#/">${icon('back')}All images</a>` : ''}<span class="grow"></span>${docsLink('#sending-images')}</header>
   <main class="connect"><div><h1>Connect your lab</h1><p class="lead">Your lab's software sends each image here by itself, and gets the decision back.</p></div><div id="ends"></div></main>`;
   await labNews();
 }

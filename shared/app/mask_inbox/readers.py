@@ -3,7 +3,7 @@
 A case is {"id", "image": path, "masks": [(source, path), ...]}. The source is the folder name the mask came from. It is shown
 to the person and never reaches the judge.
 """
-import csv, functools, hashlib, json, logging, os, pathlib, re, threading, zlib
+import csv, difflib, functools, hashlib, json, logging, os, pathlib, re, threading, zlib
 from concurrent.futures import ThreadPoolExecutor
 import mrcfile
 import numpy as np
@@ -21,7 +21,7 @@ def scan(folder, empty=False):
     empty: a folder without images is fine, as they are still to come."""
     folder = pathlib.Path(folder).expanduser()
     if not folder.is_dir():
-        raise Problem(f"There is no folder at {folder}.")
+        raise Problem(missing(folder.absolute()))
     if not is_text(str(folder)):
         raise Problem("The path of this folder has letters in it that are not UTF-8 text. Rename it.")
     try:
@@ -42,6 +42,19 @@ def scan(folder, empty=False):
     if around:
         raise Problem(f"This is only a part of a set of images. Open the folder around it: {around}.")
     raise Problem("This folder needs two folders inside it: images, and masks with one folder for each model.")
+
+
+def missing(folder):
+    """Which part of a path is wrong, so that nobody has to compare it letter by letter."""
+    there = next((d for d in folder.parents if d.exists()), None)
+    if folder.exists() or not there or not there.is_dir():
+        return f"{folder if folder.exists() else there} is a file. Open the folder it is in."
+    name = folder.parts[len(there.parts)]
+    try:
+        near = difflib.get_close_matches(name, [d.name for d in there.iterdir() if is_text(d.name) and d.is_dir()], 1, .7)
+    except OSError:
+        near = []
+    return f"There is no folder called {name} in {there}.{f' Did you mean {near[0]}?' if near else ''}"
 
 
 def natural(name):

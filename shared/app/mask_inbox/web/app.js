@@ -17,7 +17,7 @@ const ICONS = {
   down: "<g fill=\"none\"><path d=\"M6 9L12 15L18 9\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>",
 };
 
-// The page: #/ (inbox), #/case/<id>, #/start and #/models (models.js). It shows what is in the results folder and works out no score.
+// The page: #/ (inbox), #/case/<id>, #/start and #/open (start.js), #/models (models.js). It shows what is in the results folder and works out no score.
 // The same page under /sample/ is about the sample images: its own run and its own answers, apart from what the person has open.
 // It began as a copy of workspaces/yoel/mockup/app. No framework and no build step.
 const $ = (s, el = document) => el.querySelector(s);
@@ -104,10 +104,10 @@ function take(s) {
   if (tour.asked) { tour.asked = false; mode = s.mode; return tourStart(); }  // only when they asked for it, with the button at the top
   const other = mode !== s.mode; mode = s.mode;
   const [, page, id] = location.hash.split('/');
-  if (fresh || (page === 'case' && (!shown || again.includes(shown)))) { if (page !== 'start' || !$('#app').firstChild) render(); return; }
+  if (fresh || (page === 'case' && (!shown || again.includes(shown)))) { if (!/^(start|open)$/.test(page) || !$('#app').firstChild) render(); return; }
   if (page === 'case') { if ($('#left')) $('#left').textContent = `${plural(inRoute('review').length, 'image')} left`; return; }
   if (page === 'series' && !sync.sending && moved()) return render();
-  if (page === 'start' || !$('#list')) return;
+  if (!$('#list')) return;
   if (other) return queue();
   changed.forEach(patch);
   if (changed.length || was !== RUN.status) { if (!$('#list li')) $('#list').innerHTML = empty(); counts(); }
@@ -179,6 +179,8 @@ const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
 const notice = () => (RUN?.placeholder ? `<div class="notice">${icon('info')} Placeholder scores. This judge is not marked as real, so do not use them.</div>` : '<div class="notice" hidden></div>') + offline() + `<div id="wait" role="status">${waitLine()}</div>` + `<div id="lab" role="status">${labLine()}</div>`
   + (DEMO ? DEMO.bar() : SAMPLE ? `<div class="notice sample"><span>These are sample images. Nothing you do here is kept.</span><a href="${home()}">${memory('own') ? 'Back to your images' : 'Open your own folder'}</a></div>` : '');
+// The name leads to the first page, from everywhere. What is open stays open, and "Go on" there leads back to it
+const brand = () => `<a class="brand" href="${SAMPLE && !DEMO ? '/' : ''}#/start" title="To the first page">Segmentation check</a>`;
 // In a tab of its own, so whatever they have open here stays as it is
 const docsLink = (page = '') => `<a class="btn quiet" href="docs/${page}" target="_blank" title="Opens in a new tab">Docs</a>`;
 const routeChip = (r) => `<span class="route ${r}">${icon(ROUTES[r].icon, 14)}${ROUTES[r].name}</span>`;
@@ -195,10 +197,10 @@ const asks = (m) => judged().filter((c) => !said(c).outcome && ruling(c, m) === 
 function queue() {
   left.clear(); opened = {}; arrival = running(); if (!arrival) sync.watched = false;  // "Finished" has been read once they go on. It does not go by itself, as that would move the list
   $('#app').innerHTML = `${notice()}
-  <header class="top"><a class="brand" href="#/">Segmentation check</a><span class="grow">${noteHtml()}</span><div class="acts">
+  <header class="top">${brand()}<span class="grow">${noteHtml()}</span><div class="acts">
     <button class="btn ${judged().some((c) => said(c).outcome) ? 'quiet' : ''}" id="tour-again" aria-label="Take the tour">${icon('info')}<span class="hide-small">Take the tour</span><span class="only-small">Tour</span></button>
     ${docsLink()}
-    ${RUN.serves || RUN.wait || SAMPLE ? '' : '<a class="btn quiet hide-small" href="/#/start">Open another folder</a>'}
+    ${RUN.serves || RUN.wait || SAMPLE ? '' : '<a class="btn quiet hide-small" href="/#/open">Open another folder</a>'}
     <details class="menu modes"><summary class="btn quiet"><span>${MODES[mode][0]}<span class="hide-small"> mode</span></span>${icon('down')}</summary>
       <div class="sheet"><h2 id="mode-h">How often should it ask you?</h2>
         <div role="radiogroup" aria-labelledby="mode-h">${Object.entries(MODES).map(([k, [n, what]]) => `<button role="radio" data-mode="${k}" aria-checked="${k === mode}"><span><b>${n}</b>${what}</span><span class="num"></span></button>`).join('')}</div>
@@ -389,8 +391,8 @@ function caseView(c, checking) {
   const open = () => due(st.mask)[0] ?? -1;
 
   $('#app').innerHTML = `${notice()}
-  <header class="top"><a class="btn quiet" href="#/">${icon('back')}All images</a>
-    <h1 class="strong">${named(c.id)}</h1><span class="subtle small hide-small">${OBJECT[c.object]}</span>${routeChip(r)}<span class="grow">${noteHtml()}</span><span class="hide-small">${docsLink('#checking-images')}</span>
+  <header class="top">${brand()}<a class="btn quiet" href="#/">${icon('back')}All images</a>
+    <h1 class="strong">${named(c.id)}</h1><span class="subtle small hide-small">${OBJECT[c.object]}</span>${routeChip(r)}<span class="grow">${noteHtml()}</span><span class="hide-small late">${docsLink('#checking-images')}</span>
     ${at >= 0 ? `${r === 'review' && opened.why ? `<span class="small hide-small" id="why">${opened.why}</span>` : ''}<span class="subtle small num hide-small" ${r === 'review' ? 'id="left"' : ''}>${r === 'review' ? `${plural(queueNow.length, 'image')} left` : `${at + 1} of ${queueNow.length}`}</span>
     <a class="btn quiet icon-only" aria-label="Previous image" ${go(at - 1) ? `href="${go(at - 1)}"` : 'aria-disabled="true" style="opacity:.4"'}>${icon('prev')}</a>
     <a class="btn quiet icon-only" aria-label="Next image" ${go(at + 1) ? `href="${go(at + 1)}"` : 'aria-disabled="true" style="opacity:.4"'}>${icon('next')}</a>` : ''}</header>
@@ -890,78 +892,6 @@ function wireNote() {
 }
 function showNote() { const el = $('.top .grow'); if (el) { el.innerHTML = noteHtml(); wireNote(); } }
 
-/* Start: choose a folder, say what is in it, go */
-let asked = '';  // maskcheck FOLDER: the folder that came with the command. Only what is in the images is still to say
-// What the tool is for, in two pictures. The demo begins with the same
-const WHAT = `<div><h1>Find the bad masks without the right answer</h1><p class="lead">A model looks at a microscope image and draws a mask: what is where. Some masks are wrong. This tool accepts the masks that look good, sends back the bad ones and asks you about the rest. It compares the masks with each other and with the image.</p></div>
-    <figure class="shown"><div><img src="start-image.webp" width="520" height="390" alt="A microscope image of a thin slab. There is a small dark hole in it."><span>The image</span></div>
-      <div><img src="start-mask.webp" width="520" height="390" alt="The same image with the mask on it. The slab is green. The hole, and a piece below the slab, are red."><span>The mask a model drew</span></div>
-      <figcaption><p><em style="--c:var(--class-2)">Green</em>: where the model saw the slab, also over the hole.</p><p><em style="--c:var(--error)">Red</em>: likely wrong, says the tool.</p><p><em style="--c:var(--class-4)">Yellow</em>: empty space. <em style="--c:var(--class-1)">Orange</em>: a protective layer.</p></figcaption></figure>`;
-// The numbers are those of docs/what-it-cannot-do.md, and a check compares them
-const HOW_GOOD = `<p class="small">Tested on 132 lamella images with a known answer: it accepted a mask for 63 in 100 of them, and about 4 in 100 of those were bad. With masks from other models it does worse. <a href="docs/#what-it-cannot-do/how-good-it-is" target="_blank" title="Opens in a new tab">How good it is</a></p>`;
-function start() {
-  if (DEMO) return DEMO.start();
-  const fresh = !RUN && !remembered(), more = (to, text) => `<a href="${to}" target="_blank" rel="noopener">${text}</a>`;  // somebody new sees the sample first. Who has used the tool opens a folder
-  $('#app').innerHTML = `${notice()}
-  <header class="top"><a class="brand" href="#/">Segmentation check</a><span class="grow"></span><div class="acts">${docsLink()}${RUN ? `<a class="btn quiet" href="#/">${icon('back')}Back to your images</a>` : ''}</div></header>
-  <main class="start">
-    ${WHAT}
-    <button class="btn big ${fresh ? 'main' : ''}" id="try">Try it on sample images${icon('next')}</button>
-    ${HOW_GOOD}
-    <section><h2>Open your own folder</h2><p>It needs a folder called images, and a folder called masks with one folder for each model. A mask has the same file name as its image. Your images stay on this computer. <a href="docs/#your-folder" target="_blank" title="Opens in a new tab">More about the folder</a></p>
-      <button class="btn big" id="choose">Choose a folder</button>
-      <details class="where" id="paste"><summary>Or paste where it is${icon('down')}</summary><form class="path"><div><input class="field" id="folder" aria-label="Where the folder is" autocomplete="off" spellcheck="false" value="${esc(remembered())}"><button class="btn big" id="look">Open</button></div></form></details>
-      <p class="warn" role="alert" id="oops" hidden></p></section>
-    <section id="found" hidden></section>
-    <div class="small"><p>Do the images come from your lab's own software? <a href="#/connect">Connect your lab</a></p>
-      <p class="subtle">The image and the mask above: Casper Berger and Michele Darrow, ${more('https://doi.org/10.5281/zenodo.24786597', 'Zenodo 24786597')}, ${more('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0')}. We cut them smaller and added the red.</p></div>
-  </main>`;
-  const oops = (text) => { $('#oops').hidden = !text; $('#oops').innerHTML = text ? `${icon('alert')}<span>${esc(text)}</span>` : ''; };
-  const blue = (el) => { document.querySelectorAll('.start .main').forEach((b) => b.classList.remove('main')); el?.classList.add('main'); };
-  blue($(fresh ? '#try' : '#choose'));
-  async function look(folder) {
-    oops(''); $('#found').hidden = true; blue($('#choose'));
-    if (!folder.trim()) return oops('Choose a folder, or paste where it is.');
-    const f = await ask('look', { folder });
-    if (!$('#found')) return;
-    if (f.error) return oops(f.error);
-    $('#folder').value = f.folder;
-    const last = f.sources.length - 1, from = f.sources.length > f.most ? '' : f.sources.length > 4 ? `${f.sources.length} models` : f.sources.map((s, i) => `${i ? (i === last ? ' and ' : ', ') : ''}${s}`).join('');
-    $('#found').innerHTML = `<h2 tabindex="-1">${plural(f.images, 'image')}${!f.sources.length ? ', and no masks' : from ? `, with masks from ${esc(from)}` : `, with up to ${plural(f.most, 'mask')} each`}</h2>
-      ${f.bare ? `<p>${f.bare} ${f.bare === 1 ? 'image has' : 'images have'} no mask. The tool will ask you about ${f.bare === 1 ? 'it' : 'them'}.</p>` : ''}${f.notes.map((n) => `<p>${esc(n)}</p>`).join('')}
-      <div id="kind"></div>
-      <details class="where" id="place"><summary>Results are saved in ${['/', '\\'].some((s) => f.results.startsWith(f.folder + s)) ? 'the folder itself' : esc(f.results)}${icon('down')}</summary><label class="small" for="results">Save them here</label><input class="field" id="results" autocomplete="off" spellcheck="false" value="${esc(f.results)}"></details>
-      ${RUN && RUN.status === 'running' && RUN.mine ? `<p class="warn">${icon('alert')}<span>The images that are being judged now will wait. Open their folder again to carry on.</span></p>` : ''}
-      <button class="btn big" id="begin" disabled>Judge ${plural(f.images, 'image')}${icon('next')}</button>`;
-    $('#found').hidden = false;
-    let what = null;
-    kindAsk($('#kind'), { ...f, read: () => ask('numbers', { folder: f.folder }), say: (x) => { what = x; $('#begin').disabled = !x; blue(x && $('#begin')); } });
-    $('#found h2').focus({ preventScroll: true }); $('#found').scrollIntoView({ block: 'nearest' });
-    $('#begin').onclick = async (e) => {
-      const b = e.currentTarget, was = b.innerHTML; b.disabled = true; b.textContent = 'Reading the files'; oops('');  // half a minute for 10 GB
-      const x = await ask('open', { folder: f.folder, ...what, results: $('#results').value });
-      if (x.error) {
-        b.disabled = false; b.innerHTML = was; oops(x.error); $('#oops').scrollIntoView({ block: 'nearest' });
-        if (/another place/.test(x.error)) { $('#place').open = true; $('#results').focus(); }
-        return;
-      }
-      try { localStorage.setItem('folder', f.folder); } catch { /* then it is not filled in next time */ }
-      tab = 'review'; note = null; sync.watched = true; location.hash = '#/'; await poll();
-    };
-  }
-  $('#try').onclick = async (e) => { e.currentTarget.disabled = true; oops(''); const x = await trySample(true); if (x && $('#try')) { $('#try').disabled = false; oops(x); } };
-  if (asked) { document.documentElement.dataset.pointer = ''; look(asked); asked = ''; }
-  $('.path').onsubmit = (e) => { e.preventDefault(); look($('#folder').value); };
-  $('#choose').onclick = async (e) => {
-    const b = e.currentTarget; b.disabled = true; b.textContent = 'Waiting for the folder window';
-    const r = await ask('choose', {});
-    if (!b.isConnected) return;
-    b.disabled = false; b.textContent = 'Choose a folder';
-    if (r.folder) look(r.folder); else if (r.none) { oops('This computer has no folder window for the tool to open. Paste where the folder is instead.'); $('#paste').open = true; $('#folder').focus(); } else if (r.error) oops(r.error);
-  };
-}
-const remembered = () => { try { return localStorage.getItem('folder') || ''; } catch { return ''; } };
-
 /* Sample: a page of its own, so leaving it brings back what the person had open. This tab remembers where that was */
 function memory(k, v) { try { if (v === undefined) return JSON.parse(sessionStorage.getItem(k)); sessionStorage.setItem(k, JSON.stringify(v)); } catch { return null; } }
 const home = () => `/${memory('was')?.hash || ''}`;
@@ -1057,7 +987,7 @@ function render() {
   let name = ''; try { name = decodeURIComponent(id || ''); } catch { /* a broken link opens the inbox */ }
   const c = page === 'case' && CASES[name];
   if (from && c && from !== c && route(from) === 'review') left.add(from.id);
-  c && isJudged(c) ? caseView(c, step === 'check') : page === 'series' && RUN ? seriesView(CASES[name]) : page === 'connect' ? connect() : page === 'start' || !RUN ? start() : page === 'models' ? modelsPage() : queue();
+  c && isJudged(c) ? caseView(c, step === 'check') : page === 'series' && RUN ? seriesView(CASES[name]) : page === 'connect' ? connect() : page === 'open' || asked ? opening() : page === 'start' || !RUN ? start() : page === 'models' ? modelsPage() : queue();
   document.title = `${page === 'case' && shown ? `${name}, ` : page === 'connect' ? 'Connect your lab, ' : ''}Segmentation check`;
   const list = $('#list'); scrollTo(0, sync.y || (list ? place : 0)); if (sync.ready) sync.y = 0;
   const row_ = list && from && [...document.querySelectorAll('#list li')].find((x) => x.dataset.id === from.id);  // back from an image: the list is where it was, and so is the keyboard

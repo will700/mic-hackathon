@@ -24,7 +24,7 @@ function seriesView(lead) {
   const tile = (c, i) => `<li data-n="${i}"><button class="enlarge" aria-label="Enlarge ${esc(c.id)}"><canvas width="${c.size[0]}" height="${c.size[1]}" style="aspect-ratio:${c.size[0]} / ${c.size[1]}"></canvas></button>
     ${i < 0 ? `<p><b>${named(c.id)}</b><span>You accepted this one</span></p>` : `<label><input type="checkbox" ${all[i].on ? 'checked' : ''} disabled><b>${named(c.id)}</b><span></span></label>`}</li>`;
   $('#app').innerHTML = `${notice()}
-  <header class="top"><a class="btn quiet" href="#/">${icon('back')}All images</a><span class="grow">${noteHtml()}</span><span class="hide-small">${docsLink('#images-that-look-the-same')}</span></header>
+  <header class="top">${brand()}<a class="btn quiet" href="#/">${icon('back')}All images</a><span class="grow">${noteHtml()}</span><span class="hide-small">${docsLink('#images-that-look-the-same')}</span></header>
   <main class="series" style="--cols:${cols};--rows:${Math.ceil(tiles / cols)};--ar:${lead.size[0] / lead.size[1]}">
     <div class="queue-head"><div><h1>${same(s.like.length)}</h1><p>${s.like.length === 1 ? 'Look at its mask, and untick it if it looks wrong. You check it by itself later.' : 'Look at each mask and untick the ones that look wrong. You check those one by one later.'}${s.like.length > all.length ? ` These are the first ${all.length}.` : ''}</p></div></div>
     <ol>${[lead, ...all.map((x) => x.c)].map((c, i) => tile(c, i - 1)).join('')}</ol>

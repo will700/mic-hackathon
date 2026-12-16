@@ -5,6 +5,10 @@
 .notice.demo nav a:hover { color: var(--ink); }
 .notice.demo nav a[aria-current] { background: var(--paper); color: var(--ink); box-shadow: 0 0 0 1px var(--line); }
 .notice.demo .link { font: inherit; font-weight: var(--medium); margin-right: var(--s-2); }
+/* Its first page. The name, the sentence and the picture are those of the app (start.js) */
+.start { max-width: 1200px; margin: 0 auto; padding: var(--s-6) 60px var(--s-7); display: grid; gap: var(--s-5); }
+.start section { display: grid; gap: var(--s-3); justify-items: start; }
+.start .pair { display: flex; flex-wrap: wrap; gap: var(--s-3); }
 .demo-kinds { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; border: 1px solid var(--line); border-radius: var(--r-2); background: var(--paper); overflow: hidden; }
 .demo-kinds li + li { border-top: 1px solid var(--line); }
 .demo-kinds a { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3); color: var(--text); text-decoration: none; }

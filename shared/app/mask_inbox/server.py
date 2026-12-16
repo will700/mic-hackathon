@@ -8,7 +8,7 @@ from . import models
 WEB = {"/": "index.html", **{f"/{x}": x for x in ("app.js", "connect.js", "kinds.js", "colours.js", "style.css", "inter.woff2", "start-image.webp", "start-mask.webp")}}
 KEPT = {"woff2": "font/woff2", "webp": "image/webp"}  # the browser keeps these for a day, so the letters are there at once
 DOCS = {"html": "text/html", "js": "text/javascript", "css": "text/css", "md": "text/plain", "json": "application/json", "webp": "image/webp"}  # the docs folder is also a website of its own. Not from mimetypes: on Windows any program can change what that says, and then the page stays empty
-WEB |= {f"/{name}": name for name in ("models.js", "models.css", "series.js")}
+WEB |= {f"/{name}": name for name in ("models.js", "models.css", "series.js", "start.js")}
 PICTURE = re.compile(r"/results/cases/([A-Za-z0-9_-]+\.(?:webp|thumb\.webp|masks\.gz))")
 FROM = {"network": "0.0.0.0", "else": "127.0.0.1"}  # who reaches the second address: the network, or only what runs here and passes calls on, such as Tailscale or a web server
 BOXED = bool(os.environ.get(f"{NAME.upper()}_HOST"))  # in a container. It does not know the address others use, and what opens a port is in its settings
@@ -402,6 +402,18 @@ class App:
         return {"folder": str(folder.resolve()), "images": len(found["cases"]), "most": max(len(c["masks"]) for c in found["cases"]), "sources": found["sources"], "guess": found["guess"], "notes": found["notes"],
                 "results": str(pathlib.Path(self.results or folder.resolve() / "results")), "before": self.before(folder), "bare": sum(not c["masks"] for c in found["cases"])}
 
+    def folders(self, typed):
+        """The folders that begin with what somebody typed, for the list under the field. Only names, and only what this user can see anyway."""
+        path, whole = pasted(typed) if typed.strip() else pathlib.Path.home(), not typed.strip() or typed.strip().strip("'\"").endswith(("/", "\\", "~"))
+        at, first = (path, "") if whole else (path.parent, path.name)
+        if not path.is_absolute():
+            return {"at": "", "sep": os.sep, "names": []}
+        try:
+            names = sorted((d.name for d in at.iterdir() if d.name.lower().startswith(first.lower()) and d.name.startswith(".") == first.startswith(".") and readers.is_text(d.name) and d.is_dir()), key=readers.natural)
+        except OSError:
+            names = []  # not there, or not for this user
+        return {"at": str(at), "sep": os.sep, "names": names[:200], "more": len(names) > 200}
+
     @staticmethod
     def spoken(run):
         """What was said about the images, for the question on the page."""
@@ -677,6 +689,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self.send({"ok": True})
         if path == "/api/choose":
             return self.send(app.choose())
+        if path == "/api/folders":
+            return self.send(app.folders(ask.get("folder") or ""))
         if path == "/api/look":
             return self.send(app.look(ask.get("folder") or ""))
         if path == "/api/numbers":
