@@ -93,7 +93,7 @@ img_0127,3,3,model_3,25.0,96.5,2,False,25.0,100.0,99.7
 | `mask`, `source` | The mask's number on the page, and its folder name |
 | `rank_score` | 0 to 100. It only puts the masks of **one** image in order |
 | `quality` | 0 to 100. It means the same for every image. Empty if the tool cannot tell. The page calls it the score |
-| `places_to_check` | How many places in this mask the tool doubts, at most 6 |
+| `places_to_check` | How many places in this mask the tool doubts, at most 24. It asks about the clear ones |
 | `placeholder_scores` | As in `decisions.csv` |
 | All columns after that | One for each reason, 0 to 100, higher is better. Empty if it could not be worked out |
 

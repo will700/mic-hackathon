@@ -117,7 +117,7 @@ def test_readers_and_failures():
     assert not any(x["placeholder_scores"] for x in c.values())
     # a mask file is read back as it was drawn (size 160 x 120 is shown at full size)
     e = c["c0"]
-    shown = np.frombuffer(gzip.decompress((f / f"results/cases/{e['file']}.masks.gz").read_bytes()), np.uint8).reshape(3, 120, 160) & 15
+    shown = np.frombuffer(gzip.decompress((f / f"results/cases/{e['file']}.masks.gz").read_bytes()), "<u2").reshape(3, 120, 160) & 15
     assert (shown[0] == tifffile.imread(f / "masks/model_1/c0.tif")).all()
     (TMP / "nothing").mkdir(); fails(lambda: readers.scan(TMP / "nothing"), "images, and masks")
     (TMP / "outer").mkdir(); shutil.move(folder("inner", 1), TMP / "outer/inner"); go(TMP / "outer"); assert len(readers.scan(TMP / "outer")["cases"]) == 1, "its own results folder got in the way"
@@ -1255,6 +1255,47 @@ def fails_with(act, word):
     raise AssertionError(f"nothing stopped {word}")
 
 
+
+
+def test_one_place_one_answer():
+    """What the page asks about: each place has one answer, the sure ones come first, and the page can tell more than seven apart."""
+    base = np.zeros((300, 400), np.uint8); base[:, 200:] = 2; a, b, c = base.copy(), base.copy(), base.copy()
+    b[20:80, 20:120] = 2; c[20:80, 20:120] = 2          # both others say lamella: sure
+    b[80:140, 20:120] = 4; c[80:140, 20:120] = 4        # touches the one above, but it is about something else: sure
+    b[200:280, 20:160] = 2                              # bigger, but only one of two says so
+    b[150:190, 220:260] = 0; b[150:190, 300:340] = 0; b[169:171, 260:300] = 0  # two parts that hang together by a thread
+    b[5:9, 5:9] = 4; c[5:9, 5:9] = 4                    # a crumb
+    masks, least = np.stack([a, b, c])[:, None], judging.LEAST
+    share = np.mean([m != masks[0] for m in masks[1:]], 0); bad = share >= .5
+    found, number = judging.places(bad, masks, 0, least, share * bad, bad.astype(int))
+    assert [(p["by"], p["sure"], p["strength"]) for p in found[:3]] == [([0, 2, 2], True, 1), ([0, 4, 4], True, 1), ([0, 2, 0], False, .5)], found
+    assert [p["size"] for p in found[:3]] == [6000, 6000, 11200] and len(found) == 5 and {tuple(p["by"]) for p in found[3:]} == {(2, 0, 2)}, found
+    for k, p in enumerate(found, 1):
+        for m in masks:
+            assert len(np.unique(m[number == k])) == 1, "a place with two answers"
+    two = judging.places(bad, masks[:2], 0, least, share * bad, bad.astype(int))[0]; assert not any(p["sure"] for p in two), "one other mask cannot make a place sure"
+    assert judging.places(bad & False, masks, 0, least, share * 0, bad * 0)[0] == []
+    many = np.zeros((1, 400, 800), np.uint8); [many.__setitem__((0, slice(y, y + 20), slice(x, x + 20)), 2) for y in range(0, 400, 50) for x in range(0, 800, 50)]
+    found, number = judging.places(many > 0, np.stack([many, many * 0, many * 0]), 0, least, many / 2., many // 2); assert len(found) == number.max() == judging.MOST < 64
+    # in the file: the class, the number and the strength of each pixel, and no doubt without a mark
+    f = TMP / "bits"; im = picture(shape=(300, 400))[0]; save(f / "images/a.tif", im); [save(f / f"masks/m{k}/a.tif", m) for k, m in enumerate((a, b, c))]
+    s = go(f, spec=judge_file("share", "def judge(image, masks, *a):\n    r = good(image, masks, None, v='review')\n    for x, m in zip(r['masks'], masks): x['map'] = sum((m != o).astype(float) for o in masks) / 2\n    return r\n"))
+    v = correct.small(s, s.cases["a"])[0]; assert (v & 15 == a).all() and set(np.unique(v[20:140, 20:120] >> 10)) == {63} and set(np.unique(v[210:270, 30:150] >> 10)) == {1} and v[0, 0] >> 10 == 0
+    assert set(np.unique(v[20:80, 20:120] >> 4 & 63)) == {1} and [p["sure"] for p in s.cases["a"]["masks"][0]["flags"]] == [True, True, False, False, False]
+
+
+def test_answers_stay_with_their_place():
+    """Another order of the places, or another judge that marks the same spot: an answer stays where it was given, and never moves to another place."""
+    f = folder("places", 1); spec = judge_file("marks-1", "def judge(image, masks, *a):\n    r = good(image, masks, None, v='review')\n    for x in r['masks']: x['map'] = np.zeros(image.shape); x['map'][95:115, 5:30] = 1; x['map'][5:25, 120:150] = 1\n    return r\n")
+    s = go(f, spec=spec); c = s.cases["c0"]; assert [p["size"] for p in c["masks"][0]["flags"]] == [600, 500]
+    say = lambda n, says: s.say([{"kind": "answer", "case": "c0", "files": s.cases["c0"]["files"], "judge": s.cases["c0"]["judge"], "mask": 1, "place": n, "says": says}])
+    say(1, 3); say(2, 0); assert s.said("c0")["c0"]["flags"] == {"0:0": 3, "0:1": 0}, "0 is an answer too"
+    body = pathlib.Path(spec.rsplit(":", 1)[0]).read_text().split("\ndef judge")[1]
+    s = go(f, spec=judge_file("marks-2", "def judge" + body.replace("[5:25, 120:150]", "[5:15, 120:150]")))  # the first place is smaller now, so another outline, and comes second
+    assert [p["size"] for p in s.cases["c0"]["masks"][0]["flags"]] == [500, 300] and s.said("c0")["c0"]["flags"] == {"0:0": 0}, s.said("c0")
+    say(1, None); assert s.said("c0")["c0"]["flags"] == {}
+    s = go(f, spec=spec); assert s.said("c0")["c0"]["flags"] == {"0:0": 3}, "what they took back stays taken back, and the rest is still there"
+    s.run["format"] = 2; s.write(); fails(lambda: App().show(f / "results"), "another version", "are kept")  # no page of wrong pictures
 
 
 if __name__ == "__main__":

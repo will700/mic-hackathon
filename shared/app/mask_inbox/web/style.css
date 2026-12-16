@@ -447,3 +447,5 @@ body:has(.connect) #lab { display: none; }  /* this page says it itself */
 .spot .swatch { display: inline-block; width: 10px; height: 10px; margin-right: 4px; border-radius: 2px; }
 .key.striped::before { background: repeating-linear-gradient(135deg, var(--error) 0 2px, transparent 2px 4px); }
 .under .keys { flex: 1 0 100%; min-height: 18px; margin: 0; }  /* a row of its own, so the image never moves when the key gets longer */
+.wrong-area.less { opacity: .4; }
+.reasons { padding-inline: 0; }

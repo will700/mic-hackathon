@@ -154,7 +154,7 @@ const picture = (c, ending) => `results/cases/${encodeURIComponent(c.file)}.${en
 const thumb = (c) => {
   const f = c.masks.length ? best(c).flags : [];
   const z = f[0]?.z;
-  return `<span class="thumb">${c.status === 'failed' ? icon('alert', 24) : `<img src="${picture(c, 'thumb.webp')}" alt="" loading="lazy"><svg viewBox="${c.thumb.join(' ')}" preserveAspectRatio="none">${f.filter((x) => x.z === z).map((x) => `<path class="wrong-area" d="${x.path}"/>`).join('')}</svg>`}</span>`;
+  return `<span class="thumb">${c.status === 'failed' ? icon('alert', 24) : `<img src="${picture(c, 'thumb.webp')}" alt="" loading="lazy"><svg viewBox="${c.thumb.join(' ')}" preserveAspectRatio="none">${f.filter((x) => x.z === z).map((x) => `<path class="wrong-area ${compared(c) && !x.sure ? 'less' : ''}" d="${x.path}"/>`).join('')}</svg>`}</span>`;
 };
 
 /* Inbox: the home screen. A run is the inbox filling up. */
@@ -542,7 +542,7 @@ function caseView(c, checking) {
     const t = asked(), top = t ? sel() : ranked()[0], w = tally(c, top), n = w.right + w.wrong, one = c.masks.length === 1, name = `Mask ${top + 1}`, lead = ranked()[0];
     // What is still open is said, as "done" would read as "safe to accept"
     const now = due(top).length, later = unseen(top).length - now, vague = told(c).filter((x) => x.v === 'unsure' || x.v === 'else').length, sure_ = unseen(top).slice(now).some((i) => c.masks[top].flags[i].sure);
-    const yet = `${vague ? ` You were not sure about ${vague}.` : ''}${now ? ` ${plural(now, 'place')} ${now === 1 ? 'is' : 'are'} not checked yet.` : later ? ` ${plural(later, compared(c) && !sure_ ? 'less clear place' : 'smaller place')} ${later === 1 ? 'is' : 'are'} left.` : ''}`;
+    const yet = `${vague ? ` ${plural(vague, 'place')} ${vague === 1 ? 'is' : 'are'} still open.` : ''}${now ? ` ${plural(now, 'place')} ${now === 1 ? 'is' : 'are'} not checked yet.` : later ? ` ${plural(later, compared(c) && !sure_ ? 'less clear place' : 'smaller place')} ${later === 1 ? 'is' : 'are'} left.` : ''}`;
     const ready = top !== lead && !tally(c, lead).wrong ? ` Mask ${lead + 1} fits without changes.` : '';
     const was = top === lead && top !== c.order[0] ? ` The tool had ranked mask ${c.order[0] + 1} first.` : '';
     const fx = fixes(c, top), all_fixed = fx.length && fx.length === w.wrong;
@@ -550,13 +550,13 @@ function caseView(c, checking) {
     if (said(c).outcome) return ['You sent this back', `Next step: ${STEP[said(c).next]}. You can still change this.`];
     if (t && all_fixed) return [`${name}, with your corrections`, `${fx.length === 1 ? 'One place' : `${fx.length} places`} changed, shown brighter in the image.${one ? '' : was}${ready}${yet}`];
     if (t && !w.right) return [one || top !== lead ? 'This mask does not fit what you saw' : 'No mask fits what you saw', one ? `It is wrong in ${n === 1 ? 'the place' : `all ${n} places`} you checked.${yet}` : top === lead ? `Every mask is wrong in the places you checked.${yet}` : `It is wrong in the places you checked.${ready}${yet}`];
-    if (t && !w.wrong) return [`${name} fits what you saw`, `It fits ${n === 1 ? 'your answer' : `all ${n} of your answers`}.${was}${yet}`];
+    if (t && !w.wrong) return [`${name} fits what you saw`, `It fits ${n === 1 ? 'your answer' : `your ${n} answers`}.${was}${yet}`];
     if (t) return [top === lead ? `${name} comes closest to what you saw` : `${name} fits part of what you saw`, `It fits ${w.right} of your ${n} answers.${was}${ready}${yet}`];
     if (vague) return ['You were not sure', `${vague === 1 ? 'One place is' : `${vague} places are`} still open.${now ? ` ${plural(now, 'place')} ${now === 1 ? 'is' : 'are'} not checked yet.` : ''} Look at the whole image and decide.`];
     if (held(c)) return [said(c).held === 'changed' ? 'This image or its masks changed' : 'The tool leaves this one to you', held(c)];
     if (r === 'accept') return [`The tool accepted mask ${top + 1}`, 'This mask is used, unless you decide otherwise.'];
     if (r === 'reject') return ['The tool sent this back', 'No mask is good enough. It needs a new image or new masks, unless you accept one.'];
-    const places_ = first(c, best(c)), more = c.limit ? ` ${c.limit}` : '';
+    const places_ = first(c, best(c)), more = c.limit && (c.problem || !places_ && !compared(c)) ? ` ${c.limit}` : '';  // else it stands with the checks
     if (compared(c) && !places_) return ['Nothing stands out, so look for yourself', `Nowhere do most of the other masks disagree with mask ${top + 1}. They can all share a mistake.${more}`];
     return ['The tool is not sure, so you decide', `${one ? 'This mask' : `${name} looks best, but it`} ${compared(c) ? 'is likely' : 'may be'} wrong in ${plural(places_, 'place')}, shown in red.${more}`.replace(/^This mask may be wrong in 0 places, shown in red\. /, '')];
   }
@@ -568,7 +568,7 @@ function caseView(c, checking) {
       <div class="line"><i style="left:${no}%"></i><i style="left:${yes}%"></i><u class="on" style="left:${q}%"></u></div></div>`;
   };
   const ranking = () => {
-    const t = asked(), on = sel(), why = checks(c.masks[on]);
+    const t = asked(), on = sel(), why = `${on === c.order[0] && c.limit && !c.problem ? `<p class="small">${esc(c.limit)}</p>` : ''}${checks(c.masks[on])}`;
     return `<p class="one-score"><b class="num">${best(c).quality == null ? 'No score' : pc(best(c).quality)}</b> <span>${best(c).quality == null ? 'The tool cannot tell how good a mask of this image is.' : `of 100. How sure the tool is that mask ${c.order[0] + 1} is good.`}</span></p>${best(c).quality == null ? '' : scale()}
       ${c.masks.length > 1 ? `<h3 id="rank-h">Masks, ${t ? 'closest to your answers' : 'best'} first</h3><div class="rank" role="radiogroup" aria-labelledby="rank-h">
       ${ranked().map((j) => { const x = c.masks[j], w = tally(c, j); return `<button role="radio" aria-checked="${j === on}" data-mask="${j}"><b>Mask ${j + 1}</b>${x.source ? `<small>${esc(x.source)}</small>` : ''}${t ? `<small>fits ${w.right} of ${w.right + w.wrong}</small>` : ''}</button>`; }).join('')}</div>` : ''}

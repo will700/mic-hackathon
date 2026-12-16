@@ -213,6 +213,8 @@ def question(flags, names, one):
     """The case in one line for the list. It asks, and does not say which mask claims what, so the person looks first."""
     if one:
         return flags and "There is only one mask, and some parts of it look wrong."
+    if flags and len(flags[0]["by"]) > 2 and not flags[0]["sure"]:
+        return "Nothing stands out, so look for yourself."
     for f in flags:
         if len(said := sorted(set(f["by"]), key=lambda k: (k == 0, k))) > 1:
             *most, last = (names[k].lower() for k in said)
@@ -321,11 +323,16 @@ def judge_arrays(case, object, judge, cuts, entry, seen):
         check(said, masks)
     except Exception as e:
         raise Problem("The judge gave an answer the tool cannot use.", str(e)[:400], crash)
-    marks = [np.zeros(image.shape, bool) if (map := m.pop("map")) is None else np.asarray(map) >= SUSPECT for m in said["masks"]]  # pop: ten maps of a big volume fill a laptop
+    marks, warm = [], []
+    for m in said["masks"]:
+        map = m.pop("map")  # pop: ten maps of a big volume fill a laptop
+        map = np.zeros(image.shape, np.float16) if map is None else np.asarray(map)
+        marks.append(map >= SUSPECT)
+        warm.append(heat(cube(map), fz, f))
+        del map
     bad = np.stack([shrink(cube(m), fz, f, how).astype(bool) for m in marks])
 
     one = len(masks) == 1
-    warm = [heat(cube(np.zeros(image.shape, bool) if m["map"] is None else np.asarray(m["map"])), fz, f) for m in said["masks"]]
     found, numbers = zip(*(places(bad[i], small, i, LEAST_ALONE if one else LEAST_DEEP if deep else LEAST, *warm[i]) for i in range(len(masks))))
     level = np.where(bad, np.clip(np.round([126 * (t / np.maximum(n, 1) - SUSPECT) for t, n in warm]), 1, 63), 0).astype(np.uint16)  # 1 to 63: from 0.5 to 1 in the judge's map
     for i, (m, source) in enumerate(zip(said["masks"], sources)):

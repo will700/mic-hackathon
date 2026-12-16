@@ -18,31 +18,46 @@ Every image is in one of three lists.
 
 You can start while the tool is still checking other images. The blue button opens the image with the biggest doubts.
 
+## The error map
+
+![The result of one image: the error map, and what is wrong in words](result.webp)
+
+**Error map** under the image shows where the best mask is likely wrong. The materials of the mask stay visible under it.
+
+| You see | Means |
+|---|---|
+| Filled red with a white outline and a number | Likely wrong: most of the other masks say something else there |
+| Red stripes | A small doubt: only some of the others disagree |
+
+The list beside the image says what is wrong: "It says Lamella, both others Background." Point at a line to light up its place, or click it to go there. With one or two masks there is too little to compare with, so the tool shows the largest doubts.
+
 ## Answering a question
 
 ![One question about an outlined place in the image](question.webp)
 
-The tool outlines a place where a mask may be wrong, and asks what is inside the outline. The place itself has no colour, so you see the image and not the mask's answer. The page never tells you which mask says what before you answer.
+The tool outlines a place and asks what is inside. You see the plain image. The buttons are all the materials that any mask has there, and the page does not say which mask says what.
 
-- **Something else** shows the other materials.
-- If you cannot tell, choose **Not sure**. That is a good answer.
+- **Something else** shows the other materials, and **A mix** for a place that holds more than one.
+- If you cannot tell, choose **Not sure**. That is a good answer. The place then stays open.
 - You can undo each answer, and stop at any time with **Stop and see the result**.
+
+**It asks about the clear places only,** the ones where most of the other masks disagree. The small doubts wait behind the button **Check small doubts**. If no place is clear, it asks nothing and you look for yourself. That does not mean the mask is right, as all masks can share a mistake.
 
 **One answer counts for every mask.** The tool knows what each mask has at that place. So after your answers the masks are put in a new order: the one that agrees with you most often comes first.
 
 ## The corrected mask
 
-Where a mask does not match your answer, the tool fills that place with the material you named. You see the result at once, with the changed places brighter. **Before** under the image shows the mask without the changes.
+Where a mask does not match your answer, the tool fills that place with the material you named. You see the result at once, with the changed places brighter and marked with a pencil. **Put back** undoes one change. **Before** under the image shows the mask without the changes.
 
-**Accept corrected mask** saves a copy with your corrections. The original file is never changed.
+**Accept with my corrections** saves a copy with your corrections. The original file is never changed.
 
-- **The whole place gets one material.** If a place holds two, part of it can come out wrong. Look at the result before you accept it.
-- **Not sure** changes nothing.
+- **The whole place gets one material.** If it holds two, choose **A mix**. That changes nothing.
+- **Not sure** changes nothing either.
 - This works on flat images, and not on volumes yet.
 
 ## A mistake the tool missed
 
-1. Choose **Mark a mistake it missed** beside the result.
+1. Choose **Mark a mistake it missed** beside the result, after the questions.
 2. Draw around the mistake: press, hold and follow its edge. Zoom in first if it is small.
 3. Say what is inside.
 
@@ -50,18 +65,18 @@ Everything inside your line gets that material. To change or remove it, click it
 
 ## Deciding
 
-![The result, with the masks in order and the ways out](result.webp)
-
 | Button | Use it when | Next step in the result files |
 |---|---|---|
-| **Accept corrected mask** | It is right with your corrections | |
-| **Accept mask,** or **Accept it as it came in** | The mask is good enough without changes | |
+| **Accept with my corrections** | It is right with your corrections | |
+| **Accept mask,** or **Accept without my corrections** | The mask is good enough without changes | |
 | **Retake the image** | The image is bad | `image again` |
 | **Redo the masks** | The image is fine, the masks are bad | `segment again` |
 
 Your decision always counts more than the tool's. You can also open an image that the tool accepted or sent back, and decide otherwise. If you find a mistake in a mask that the tool accepted, the image moves to **Needs you**.
 
-A decision can be changed at any time. Everything is saved at once.
+**Undo my decision** stays on every image you decided. Everything is saved at once.
+
+The lists **Accepted** and **Sent back** start with the images the tool was least sure about, and the arrows at the top take you through them.
 
 ## How often it asks
 
@@ -82,7 +97,7 @@ A change of mode never changes your own decisions. It can move images that only 
 | Where | Key | Does |
 |---|---|---|
 | Question | `0` to `4` | The class with that number. The number stands beside each answer |
-| Question | `E`, `U` | Something else, not sure |
+| Question | `E`, `X`, `U` | Something else, a mix, not sure |
 | Result | `C` | Check the places |
 | Result | `A` | Accept the mask, corrected if you changed something |
 | Result | `D` | Draw around a mistake. `Esc` stops |
