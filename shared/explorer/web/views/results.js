@@ -506,6 +506,18 @@ export async function mount(root) {
         ], { min: -0.2, max: 1, fmt: (v) => v.toFixed(2) }),
         h('p', { class: 'metric', style: { marginTop: '8px' } }, 'Code and weights: workspaces/will/dayrun/reference/. Brief and every number: docs/notes/2026-12-16-day-run-ml-checks.md.'))),
 
+    // ---- day run, 16 Dec: does the Accept promise hold on real model output? (workspaces/will/dayrun/e22, e23, e26)
+    h('h2', {}, 'Day run: does Accept keep its promise on real model masks?'),
+    h('p', { class: 'what' }, h('b', {}, 'Tested: '), 'the judge the app ships, unchanged, on the masks we were given and on masks from our own trained models (real mistakes, not planted damage). Coverage = share accepted; risk = share bad among the accepted. Dots: the balanced setting.'),
+    h('div', { class: 'ds' },
+      h('div', { class: 'figs', style: { gridTemplateColumns: '1fr' } },
+        fig('day_risk', [h('b', {}, 'Blue: masks we were given. Orange: masks from our own models.'), ' Lamella with 3 masks (the first one); vesicles and placenta with one mask']),
+      ),
+      h('div', {},
+        h('p', { class: 'verdict' }, 'Placenta and lamella keep it; vesicles do not.'),
+        h('p', {}, 'On the given masks every setting stays under its promise (balanced: 4% bad lamella, 7% vesicles, 3% placenta). On our own models\' placenta masks it accepts 85% with none bad. Lamella turns cautious with worse masks (11% accepted) and never accepts one below 99% of pixels right. Vesicle masks from real models agree with the reference far more than the given ones do, so the same limit accepts 81% with 42% bad; a limit that fixes this accepts none of the given masks. Proposal: vesicles always go to a person.'),
+        h('p', { class: 'metric', style: { marginTop: '8px' } }, 'Counted per mask; 14 vesicle and 5 placenta held-back volumes. workspaces/will/dayrun/e22/, e23/, e26/report_risk.md.'))),
+
     // ---- product meaning
     h('h2', {}, 'What this means for the tool'),
     h('div', { class: 'jobs' },
