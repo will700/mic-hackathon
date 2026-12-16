@@ -186,3 +186,11 @@ def last(d, A, draws=1000, seeds=20):
             rng = np.random.default_rng(0); ix = [rng.integers(len(seqs), size=len(seqs)) for _ in range(draws)]
             for k in ks: z = res["one question per dispute"][k] - res["decided"][k]; q = np.quantile([z[i].sum(0) for i in ix], [.025, .975], axis=0); print(f"       difference after {k if k < 9999 else 'all'}: masks {z[:, 0].sum():+.1f} ({q[0, 0]:+.1f} to {q[1, 0]:+.1f}), pixels {100 * z[:, 1].sum():+.0f} ({100 * q[0, 1]:+.0f} to {100 * q[1, 1]:+.0f})")
 if __name__ == "__main__": last(d, A)
+
+# ---- Does a person still add anything? Today's queue, places filled with what the other masks say, nobody asked ----
+def nobody(A):
+    W = A[A.best & (A.verdict == "review")]; one = W.groupby("case").first(); g = W[[f"g{i}" for i in range(5)]].values[np.arange(len(W)), W.others.clip(lower=0)]; bad = (1 - one.wrong / one.pixels) < CUT
+    say = lambda n, f: print(f"  {n:44s} {((fine := (1 - (one.wrong - f.reindex(one.index).fillna(0)) / one.pixels) >= CUT) & bad).sum()} of {bad.sum()} made fine, {(~fine & ~bad).sum()} of {(~bad).sum()} spoiled, {f.sum() / one.wrong.sum():.0%} of wrong pixels")
+    s = (W.sure > .75) & (W.others >= 0); print(f"\nToday's queue, {len(one)} images, {(W.sure > .75).sum()} sure places ({W.real[W.sure > .75].mean():.0%} real), {(W.sure <= .75).sum()} others ({W.real[W.sure <= .75].mean():.0%} real)")
+    say("nobody, sure places copied from the others", pd.Series(np.where(s, g, 0), W.case).groupby(level=0).sum()); say("perfect person, sure places", pd.Series(np.where(W.sure > .75, np.where(W.true == W.says, 0, W[[f"g{i}" for i in range(5)]].values[np.arange(len(W)), W.true]), 0), W.case).groupby(level=0).sum())
+if __name__ == "__main__": nobody(A)
