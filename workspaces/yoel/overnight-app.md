@@ -52,3 +52,5 @@ docs page show whatever reasons it is given, in a list: any number, any names. W
 - 16 Dec, 00:50: step 2 tested as a first-time user. The main fixes: a button could save an answer for a place the person never saw (now only places on screen), the tour threw people
   out at its end, and on a phone the next step was off the screen. Also: "image" instead of "case" everywhere on the page, the tour card no longer covers what it asks about. Left on
   purpose: noise in the terminal when Ctrl-C comes in the first half second, and two windows taking the tour at once.
+- 16 Dec, 00:35: step 3 is built: `maskcheck serve`. Checked with real `curl` and a receiver that was down, slow, broken and then back, and with ten rounds of `kill -9` under load.
+  Also fixed: undo of a second decision, after files had changed, gave the case to the tool instead of back to the person. Next: a separate agent tests it.

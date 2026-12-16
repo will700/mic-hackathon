@@ -45,7 +45,7 @@ def plain(folder):
     stems = [f.stem for f in images]
     sources = {d.name: {f.name: f for f in tiffs(d)} for d in sorted((folder / "masks").iterdir(), key=lambda d: natural(d.name)) if d.is_dir() and not d.name.startswith(".")}
     notes, used = [], set()
-    if not sources:
+    if not sources and images:
         notes.append("There are no folders inside masks. Put each model's masks in a folder of its own." if tiffs(folder / "masks") else "The masks folder is empty.")
     cases = []
     for f in images:

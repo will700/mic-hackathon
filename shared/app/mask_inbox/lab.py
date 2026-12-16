@@ -192,7 +192,7 @@ class Door:
     def finish(self):
         """Move complete uploads into the folder. Also the one that was on its way when the tool was killed: everything old goes before
         the new image comes, and the image comes before the masks, so it can be done again from any point."""
-        for new in sorted(d for d in self.incoming.iterdir() if d.is_dir() and d.suffix != ".part"):
+        for new in sorted(d for d in self.incoming.glob("*") if d.is_dir() and d.suffix != ".part"):
             for f in [*new.glob("images/*"), *new.glob("masks/*/*")]:
                 to = self.folder / f.relative_to(new)
                 places = [to.parent, *self.models()] if to.parent.name == "images" and to.parent.parent == self.folder else [to.parent]

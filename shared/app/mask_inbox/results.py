@@ -363,8 +363,9 @@ class Runner:
         chance in a new run, as the disk or the judge may have recovered."""
         here, todo = {case["id"] for case in found["cases"]}, []
         gone = [id for id in self.store.cases if id not in here]
-        for id in [id for id in gone if self.store.cases[id]["status"] not in ("done", "failed") and id not in busy]:
-            gone.remove(id); del self.store.cases[id], self.store.revs[id]
+        with self.store.lock:
+            for id in [id for id in gone if self.store.cases[id]["status"] not in ("done", "failed") and id not in busy]:
+                gone.remove(id); del self.store.cases[id], self.store.revs[id]
         self.store.run["notes"] = found["notes"] + ([f"{len(gone)} image{'s are' if len(gone) > 1 else ' is'} no longer in the folder. The results are kept."] if gone else [])
         for case in found["cases"]:
             if case["id"] in busy:

@@ -147,15 +147,16 @@ then scores all the masks, so a person's answers can show that a different mask 
 **As built (15 Dec, night, `shared/app/`):** reasons are a list, so in `scores.csv` their columns come last, one for each name the judge gives. Pictures, packed
 masks and one file per case are in `cases/`. Details: `shared/app/README.md`.
 
-### 4. The commands (the name `segcheck` is a placeholder, and it is taken on PyPI, so it will change)
+### 4. The commands (`maskcheck` is a working name)
 
 | Command | Does |
 |---|---|
-| `segcheck` | Opens the inbox, where you choose a folder and the kind of object, and watch it fill |
-| `segcheck run my-images/ --object lamella` | The same without a page. Judges every case, writes `results/` and `decisions.csv`. Run it again and it continues where it stopped |
-| `segcheck run my-images/ --object lamella --watch` | Keeps going: judges each new image as it lands in the folder. This is the lab set-up |
-| `segcheck view results/` | Opens the inbox on an existing run. Answers are saved into `results/` and `decisions.csv` is updated |
-| `segcheck demo` | The same on a few small images that come with the tool |
+| `maskcheck` | Opens the inbox, where you choose a folder and the kind of object, and watch it fill |
+| `maskcheck run my-images/ --object lamella` | The same without a page. Judges every case, writes `results/` and `decisions.csv`. Run it again and it continues where it stopped |
+| `maskcheck run my-images/ --object lamella --watch` | Keeps going: judges each new image as it lands in the folder |
+| `maskcheck serve my-images/ --object lamella --notify <address>` | For a lab: the inbox, the watched folder and `POST /cases` in one program. Each decision goes to the lab's address |
+| `maskcheck view results/` | Opens the inbox on an existing run. Answers are saved into `results/` and `decisions.csv` is updated |
+| `maskcheck demo` | The same on a few small images that come with the tool |
 
 A run ends with a one-line count: accepted, needs a person, sent back, could not be read. It returns an error code only if it could not
 run at all, or if a case could not be read.
@@ -170,8 +171,8 @@ run at all, or if a case could not be read.
 
 ## Plugging into an automated lab
 
-_Added 15 Dec (Yoel's idea, worked out with Claude). Proposed. It adds to the interface above and changes nothing in it, so the judge is not
-affected._
+_Added 15 Dec (Yoel's idea, worked out with Claude). **Built on 16 Dec** as `maskcheck serve` (`shared/app/`), with the placeholder judge. It adds
+to the interface above and changes nothing in it. How to use it, with examples: `shared/app/README.md`, "Plug it into a lab"._
 
 The lab runs our tool on its own server. It is one program: the inbox page, the judge and a small web address that other software can
 call. We never control a microscope. The lab's own software does that, and we tell it what we decided.
@@ -186,23 +187,25 @@ call. We never control a microscope. The lab's own software does that, and we te
 
 | Way | For |
 |---|---|
-| A watched folder (`--watch`), in the layout of format 1 | Big volumes, and software that can only save files |
-| `POST /cases` with the image, its masks and the kind of object | Software that can make a web call. The answer is a case number, at once |
+| The watched folder, in the layout of format 1 | Big volumes, and software that can only save files |
+| `POST /cases` with the image and its masks | Software that can make a web call. The answer is the case's name, at once. The files are saved into the watched folder, so there is one way in. The kind of object is set once, when the tool starts |
 
 **Decisions go out, one way.** The lab gives us one web address (`--notify <address>`), and we call it each time something is settled:
 
 ```json
 {"event": "decided", "case": "grid3_lamella7", "version": 1, "outcome": "accept", "mask": "model_2",
- "decided_by": "tool", "next_step": null, "mode": "balanced", "why": "Nothing stands out."}
+ "decided_by": "tool", "next_step": null, "mode": "balanced", "why": "Nothing stands out.", "placeholder_scores": true}
 ```
 
 - **`event`** is `needs_person` when a case joins the inbox, so the lab can send a chat message, and `decided` when it is settled.
 - **Why a call and not a reply:** most cases settle in seconds, but some wait hours for a person. The lab's software must not sit and wait.
-- **`version` goes up** when a person changes a decision later. The highest version counts.
-- **If the lab's address does not answer,** we keep trying, and `decisions.csv` always has everything.
+- **`version` goes up** when the outcome changes, or when new files of the case are judged. The highest version counts.
+- **What to send is worked out from the results folder,** so undo, another window and a restart all come out right. Each message is kept in `messages.jsonl`.
+- **If the lab's address does not answer,** we keep trying, and the page says so. A message can arrive twice, never not at all.
+- **The answer to "image again" or "segment again"** is the same case name with new files. What they replace is kept in `replaced/`.
 
-**Safe by default:** it only listens on the machine itself. To open it to a network, the lab must set a password for `POST /cases`, and
-should put the page behind its own sign-in, because anyone who can open the page can decide.
+**Safe by default:** it only listens on the machine itself. `--listen` opens a second address for `POST /cases` only, with a password and behind the
+lab's own HTTPS. The page never leaves the machine, because anyone who can open the page can decide.
 
 **It must be trustworthy on day one** (Yoel, 15 Dec). We do not ask a lab to test it for weeks first. So we ship the evidence: how often an
 Accept is wrong, measured on images the tool never saw, for each kind of object. Where we cannot show that yet, the tool asks a person.

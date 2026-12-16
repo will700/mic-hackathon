@@ -468,9 +468,9 @@ def test_decisions_go_out():
     app.store.say([{**about("c0"), "outcome": None}]); told(11, event="needs_person", mask=None)      # undo: theirs again, not the tool's
     app.store.say([{"kind": "mode", "mode": "cautious"}]); told(13, event="needs_person", mode="cautious")  # c1 and c2
     app.store.say([{"kind": "mode", "mode": "balanced"}]); told(15, event="decided")
-    for code in (500, 302):                                                  # neither is a yes
-        r.code, n = code, len(r.got); app.store.say([{**about("c1"), "outcome": "accept", "mask": 1 + (code == 302)}]); until(lambda: len(r.got) > n + (code == 500) and state()["trouble"] == f"answers with error {code}")
-        assert code != 500 or r.got[-1] == r.got[-2]; r.code = 200; until(lambda: not state()["waiting"])
+    r.code = 302; assert app.outbox.send({}) == "answers with error 302"; r.got.pop()   # followed, it could end on a page that says 200
+    r.code = 500; app.store.say([{**about("c1"), "outcome": "accept", "mask": 2}]); until(lambda: len(r.got) >= 17 and state()["trouble"] == "answers with error 500")
+    assert r.got[-1] == r.got[-2]; r.code = 200; until(lambda: not state()["waiting"])
     agree(results, r.got); app.close(); r.server.shutdown(); r.server.server_close()
     assert "HIDDEN" not in "".join(p.read_text(errors="replace") for p in results.rglob("*") if p.is_file())
     fails(lambda: lab.Outbox(app.store, "http://lab example/HIDDEN"), "--notify")
