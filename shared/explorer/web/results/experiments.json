@@ -1715,6 +1715,17 @@
 "result": "Only as a before/after on the same mask, not as a grade. A fuzzy copy is always rougher (100% of 496 masks) but by 0.1 to 1.8% (median), far below the spread between masks. Alone on the given masks: placenta spot 0.69 (0.62-0.77), order 0.39; vesicles 0.46 (0.41-0.51), order -0.35 (rougher given vesicle masks are better). Do not claim roughness finds fuzzy areas; the reference map or the disagreement map shows where. e29/report_e29.md",
 "status": "dropped",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "14:41",
+"who": "Will (day run)",
+"ds": "all",
+"name": "E30 (test queue nuclei): the general judge (judge_general, unchanged) on nuclei in light microscopy: BBBC038 / Data Science Bowl 2018 (CC0), 120 images, 10 candidates each (7 thresholds + opening, Cellpose 3 nuclei and cyto), truth = labelled nuclei",
+"why": "does the general judge work on images nothing like ours?",
+"result": "Yes. Spot (worst quarter, Dice < 0.65): one mask 0.86 (0.82-0.90), all 10 masks 0.88 (0.81-0.95); order inside an image 0.56 (0.51-0.61) and 0.74 (0.68-0.79); picks a mask within 0.02 Dice of the best in 65% (one-mask score) / 48% (agreement: near-identical thresholds vouch for each other). Caveat: candidates are mostly thresholds, not trained models; Cellpose nuclei trained on data including this set. Data in data/outside/bbbc038/. e30/report_e30.md",
+"status": "kept",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }

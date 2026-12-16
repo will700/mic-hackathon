@@ -7,3 +7,4 @@
 - **Needs:** the general judge (the item above)
 - **Owner:** Will (day run), since 2026-12-16
 - **Source:** docs/notes/2026-12-15-ambitious-ideas.md, the section on other kinds of segmentation
+- **Result:** 2026-12-16. Works: BBBC038 / DSB 2018 (CC0), 120 images, 10 candidates (thresholds + Cellpose): spot 0.86 from one mask, 0.88 from all; order 0.56 / 0.74. Mostly threshold candidates, so a first check, not proof. Details: `workspaces/will/dayrun/e30/report_e30.md`
