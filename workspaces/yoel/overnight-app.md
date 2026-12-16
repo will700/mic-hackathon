@@ -49,7 +49,7 @@ docs page show whatever reasons it is given, in a list: any number, any names. W
 - 16 Dec, 00:15: step 2 installed by the overseer from scratch in an empty folder: works. The first start was slow (about 20 s to the judged sample, now 10 s: one function loaded
   half of SciPy). A separate agent tests step 2 while step 3 is built. Design of step 3: one command, `serve`, with the inbox, the watched folder and `POST /cases` together. A
   posted case is saved into the watched folder, so there is one way in. Messages are worked out from the results folder, so none is lost when the tool stops.
-- 16 Dec, 00:50: step 2 tested as a first-time user. The main fixes: a button could save an answer for a place the person never saw (now only places on screen), the tour threw people
+- 16 Dec, 00:35: step 2 tested as a first-time user. The main fixes: a button could save an answer for a place the person never saw (now only places on screen), the tour threw people
   out at its end, and on a phone the next step was off the screen. Also: "image" instead of "case" everywhere on the page, the tour card no longer covers what it asks about. Left on
   purpose: noise in the terminal when Ctrl-C comes in the first half second, and two windows taking the tour at once.
 - 16 Dec, 00:35: step 3 is built: `maskcheck serve`. Checked with real `curl` and a receiver that was down, slow, broken and then back, and with ten rounds of `kill -9` under load.
@@ -58,11 +58,11 @@ docs page show whatever reasons it is given, in a list: any number, any names. W
   and runs its code blocks as printed, so the docs fail the checks when the tool changes. Writing them showed gaps in the tool, now closed: `check-judge` (nobody could check a judge without
   the repository), `sample` (the examples had no images to run on), the folder name of the accepted mask in `decisions.csv` (it gave only a number), and a judge's error and its `print` now
   reach the terminal. Next: a fresh agent connects its own software and a judge of its own, with nothing but these pages.
-- 16 Dec, 01:20: step 3 checked by the overseer with its own receiver, works. Step 4 (docs) is built. Two separate agents now test: the lab connection, and whether the docs are enough
+- 16 Dec, 01:05: step 3 checked by the overseer with its own receiver, works. Step 4 (docs) is built. Two separate agents now test: the lab connection, and whether the docs are enough
   on their own. Will's overnight Claude wrote a candidate judge in our format; it plugs in without changes (fit and speed only, see "Open questions" in `AGENTS.md`). It is **not** in the app.
-- 16 Dec, 02:30: the tester of step 3 said no, do not let a microscope act on this yet: six ways to send a wrong or outdated Accept. Killing it never lost anything. Fixed with three
+- 16 Dec, 01:25: the tester of step 3 said no, do not let a microscope act on this yet: six ways to send a wrong or outdated Accept. Killing it never lost anything. Fixed with three
   rules: the tool never accepts a mask a person turned down or found a mistake in; a new image with the masks of the old one goes to a person; the lab only hears the newest decision.
   Also new: a refused message holds up only its own image, a failed run starts again by itself, each message says which files it is about, and the lab can ask for a decision
   (`GET /cases/<name>`). All are permanent checks now (`test_never_a_wrong_accept`).
-- 16 Dec, 02:30: the docs test passed: a microscopist, a lab's engineer and a researcher, played by an agent with only the pages, all got there. Their 13 findings are fixed, apart from
+- 16 Dec, 01:25: the docs test passed: a microscopist, a lab's engineer and a researcher, played by an agent with only the pages, all got there. Their 13 findings are fixed, apart from
   two wordings in the judge's checker (`shared/interface/judgement.py`, not ours to change tonight).
