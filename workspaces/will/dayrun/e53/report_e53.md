@@ -2,6 +2,8 @@
 
 _16 Dec 2026, 21:49 UK, Will's day run (headless Claude). Status: done. Code `validate.py`; function `../reference/judge_v6_fixes.py`; cache `data/_work/dayrun/e53/`._
 
+**Superseded (21:55):** Yoel folded both changes into judge v6 itself at 21:24 (commit 113ece8: content dedup; average of ranks for 3 to 5 distinct vesicle **and** placenta masks), so the app gets them from v6; `judge_v6_fixes` stays only as the tested record. On placenta with 3 to 4 masks the evidence is mixed: here (5 sealed volumes, shipped reference) the reference alone is better at 3 masks, but on 16 volumes (E41 draws, fixed leave-one-out truth, cross-half reference) the average beats the reference alone at 3, 4 and 5 masks (0.63 / 0.74 / 0.71 against 0.58 / 0.64 / 0.61). The larger set supports Yoel's choice.
+
 **Answer: take it for vesicles with 3 to 5 masks and placenta with 5; judging identical masks once is exact.** E41's own draws of given masks on the volumes the shipped @loop references never saw (14 sealed vesicle + 5 labelled; 5 sealed placenta + 2 labelled), judge v6 and the wrapper both run in full:
 
 - **Vesicles, 5 masks: order 0.30 to 0.72 (+0.42, +0.31 to +0.51); real labels 0.44 to 0.72 (+0.28, +0.14 to +0.39); accepted 37% to 54%** (E46: no bad accepts with either order on given masks).

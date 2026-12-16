@@ -1,4 +1,6 @@
-"""judge_v6 with the two changes the day run measured on 16 Dec 2026 (evening), as a drop-in function for the judge's owner (Yoel) to take or leave.
+"""SUPERSEDED 16 Dec 21:24: Yoel folded both changes into judge_v6 itself (commit 113ece8); kept as the tested record of E53.
+
+judge_v6 with the two changes the day run measured on 16 Dec 2026 (evening), as a drop-in function for the judge's owner (Yoel) to take or leave.
 judge_v6 itself (workspaces/yoel/judge-audit/judge_v6.py) is imported unchanged.
 
 1. Identical masks are judged once (E47, E40). Identity is tested on the content, not the file: binarised for vesicle and placenta, the class values
