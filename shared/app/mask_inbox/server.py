@@ -4,7 +4,8 @@ import hashlib, hmac, http.server, ipaddress, json, os, pathlib, re, secrets, sh
 from . import FORMAT, HERE, NAME, OBJECTS, PASSWORD, SECRET, Problem, docs, judging, lab, readers
 from .results import Lock, Runner, Store, now
 
-WEB = {"/": "index.html", "/app.js": "app.js", "/connect.js": "connect.js", "/style.css": "style.css"}
+WEB = {"/": "index.html", **{f"/{x}": x for x in ("app.js", "connect.js", "style.css", "inter.woff2", "start-image.webp", "start-mask.webp")}}
+KEPT = {"woff2": "font/woff2", "webp": "image/webp"}  # the browser keeps these for a day, so the letters are there at once
 DOCS = {"html": "text/html", "js": "text/javascript", "css": "text/css", "md": "text/plain", "json": "application/json", "webp": "image/webp"}  # the docs folder is also a website of its own. Not from mimetypes: on Windows any program can change what that says, and then the page stays empty
 PICTURE = re.compile(r"/results/cases/([A-Za-z0-9_-]+\.(?:webp|thumb\.webp|masks\.gz))")
 FROM = {"network": "0.0.0.0", "else": "127.0.0.1"}  # who reaches the second address: the network, or only what runs here and passes calls on, such as Tailscale or a web server
@@ -563,6 +564,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         store = app.store
         if path in WEB:
             name = WEB[path]
+            if kind := KEPT.get(name.rpartition(".")[2]):
+                return self.send((HERE / "web" / name).read_bytes(), kind, Cache_Control="private, max-age=86400")
             return self.send((HERE / "web" / name).read_bytes(), f"{DOCS[name.rpartition('.')[2]]}; charset=utf-8")
         if path == "/llms.txt":
             return self.send(docs(f"http://{self.headers['Host']}/docs/").encode(), "text/plain; charset=utf-8")

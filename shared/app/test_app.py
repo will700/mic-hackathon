@@ -1795,6 +1795,20 @@ def test_wait_for_the_person():
     if os.name != "nt": a = Agent().page(); a.p.send_signal(signal.SIGINT); code, x = a.end(); assert code == 130 and (x["status"], x["waiting"]) == ("stopped", ["c2"])
 
 
+def test_the_look_comes_along():
+    """The font and the pictures of the first page come from the tool itself, so the page looks the same without a network. The browser may keep them."""
+    web = HERE / "mask_inbox/web"; style = (web / "style.css").read_text(encoding="utf-8"); app = App(); server = serve(app, 0); threading.Thread(target=server.serve_forever, daemon=True).start()
+    files = re.findall(r'(?:src|href)="([\w-]+\.\w+)"', (web / "index.html").read_text(encoding="utf-8")) + re.findall(r"url\((.+?)\)", style) + re.findall(r'src="([\w-]+\.webp)"', (web / "app.js").read_text(encoding="utf-8"))
+    assert {"inter.woff2", "start-image.webp", "start-mask.webp"} <= set(files) and "SIL OPEN FONT LICENSE" in (web / "inter-LICENSE.txt").read_text(encoding="utf-8")
+    for f in set(files):
+        for at in ("", "sample/"):
+            with urllib.request.urlopen(f"http://127.0.0.1:{server.server_address[1]}/{at}{f}") as r:
+                assert r.read() == (web / f).read_bytes(), f
+                assert ("max-age" in r.headers["Cache-Control"], r.headers["Content-Type"]) == (True, {"woff2": "font/woff2", "webp": "image/webp"}[f.split(".")[-1]]) if f.endswith(("woff2", "webp")) else "no-store" in r.headers["Cache-Control"], f
+    assert (web / "inter.woff2").stat().st_size < 60_000, "the font grew"
+    server.shutdown(); server.server_close(); app.close()
+
+
 if __name__ == "__main__":
     if os.name == "nt" and not sys.flags.utf8_mode:  # for the files that these checks read themselves
         sys.exit(subprocess.run([sys.executable, "-X", "utf8", *sys.argv]).returncode)

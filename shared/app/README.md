@@ -77,7 +77,8 @@ uvx --from path/to/mic-hackathon/shared/app maskcheck      installed from a copy
 - **Half the size is not what the judge was measured on.** Against the full size, 9 of the 132 images go to another list, and in 99 another mask comes first, as the fit to the image is measured in
   pixels. So do not quote numbers from the sample.
 - **Credit and licence:** `mask_inbox/sample/CREDITS.txt`. We made them half as wide and half as high. `uv run shared/app/make_sample.py` makes them again from `data/fibsem`.
-- **The tour starts only when someone clicks "Take the tour"** at the top of the inbox. Opening the sample does not start it.
+- **The tour starts only when someone asks:** with "Take the tour" at the top of the inbox, or "Try it on sample images" on the first page. `maskcheck demo` does not start it. It has six steps, and each must be true
+  whatever the person answered (`TOUR` in `app.js`).
 - **The tour never touches your own data.** The sample is a page of its own, `/sample/`, with its own run in a temporary folder. Your run carries on, and you come back to where you were.
 - The sample always uses our own judge without the model files, also with `--judge`, so it looks the same on every computer.
 
@@ -138,7 +139,7 @@ Do not break these. Each has a check in `test_app.py`.
 | `mask_inbox/judge/` | The judge that comes with the tool |
 | `judge_numbers.py` | Brings in a new version of it |
 | `mask_inbox/__init__.py` | The working name (one constant) and the kinds of object |
-| `mask_inbox/web/` | The page. It started as a copy of `workspaces/yoel/mockup/app`. Its rules: `design-system.html` there |
+| `mask_inbox/web/` | The page. It started as a copy of `workspaces/yoel/mockup/app`. Its rules: `design-system.html` there. The font Inter 4.1 is in it as `inter.woff2`: weights 400 to 600 and the Latin, Greek and arrow characters, made with `fonttools`. Licence beside it |
 | `mask_inbox/docs/` | The docs, and the page that shows them. Also as plain text: `maskcheck docs`, and `/llms.txt` for coding agents, both made from the list of pages. `coding-agent.md` is also the source of the skill that `maskcheck skill` writes |
 | `mask_inbox/look.py` | `maskcheck check-folder`: did every image find its masks, and a picture of what the class numbers mean |
 | `server/` | The container, its compose file, the service for a computer without Docker, and `try.sh`, which follows the docs page on a throw-away Linux computer |

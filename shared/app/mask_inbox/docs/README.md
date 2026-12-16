@@ -20,3 +20,9 @@ The tool checks masks that a model drew on microscope images, without knowing th
 ## For developers
 
 - [Writing a judge](writing-a-judge.md): replace the part that gives the scores
+
+## Credits
+
+- Sample images and their masks: Casper Berger and Michele Darrow, [Zenodo 24786597](https://doi.org/10.5281/zenodo.24786597), CC BY 4.0. We made them smaller.
+- Icons: [Rune Icons](https://runeicons.com), Apache 2.0.
+- Letters: [Inter](https://rsms.me/inter/) by Rasmus Andersson and others, SIL Open Font License. They come with the tool, so the page needs no network.

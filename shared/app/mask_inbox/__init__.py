@@ -23,7 +23,7 @@ def docs(base):
     """The list of our docs as https://llmstxt.org wants it, for coding agents. Made from the list of pages. base: what goes before a page's file name."""
     import re
     head, text, rest = (HERE / "docs/README.md").read_text(encoding="utf-8").split("\n\n", 2)
-    return f"# {NAME}\n\n> {text}\n\n" + re.sub(r"\]\((?=[\w-]+\.md)", lambda m: f"]({base}", rest)  # a function, as the \\U in C:\\Users would mean something
+    return f"# {NAME}\n\n> {text}\n\n" + re.sub(r"\]\((?=[\w-]+\.md)", lambda m: f"]({base}", rest.partition("\n## Credits")[0])  # a function, as the \\U in C:\\Users would mean something
 
 
 def version():
