@@ -563,7 +563,7 @@ class Store:
                                  "" if m.get("blind") or m.get("rough") else len(m["flags"]), c["placeholder_scores"], *(pc({r["key"]: r["score"] for r in m["reasons"]}.get(k)) for k in keys)])
         else:
             rows = [["case", "mask", "place", "slice", "box_x0_y0_x1_y1", "mask_says", "others_say", "person_says", "placeholder_scores"]]
-            for id, s in said.items():
+            for id, s in said.items() if cases is None else [(c["id"], said.get(c["id"], {"flags": {}})) for c in cases]:
                 for key, says in s["flags"].items():
                     (m, p), c = map(int, key.split(":")), self.cases[id]
                     w = self.in_words(c, m, p, says)

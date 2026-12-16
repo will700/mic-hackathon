@@ -19,7 +19,7 @@ const partWords = (a) => listWords(a.map((k) => PARTS[k][0].toLowerCase().replac
 const exportAsk = () => ({ what: ex.what.join(), since: ex.since === 'days' ? ex.from : ex.since || 'last', until: ex.since === 'days' ? ex.until : '', checked: ex.checked && ex.what.includes('images') ? '1' : '' });
 
 async function exportPage() {
-  if (DEMO) return location.replace('#/');
+  if (DEMO && !DEMO.own) return location.replace('#/');
   Object.assign(ex, { what: ex.what || [...USES.software[1]], x: null, rev: -1, busy: false, since: '' });
   $('#app').innerHTML = `${notice()}<header class="top">${brand()}<a class="btn quiet" href="#/">${icon('back')}All images</a><span class="grow">${noteHtml()}</span><span class="hide-small">${docsLink('#reading-the-results')}</span></header>
     <main class="queue exports"><div class="queue-head"><div><h1>Export</h1><p id="ex-live"></p></div></div><div class="cols" id="ex-now"></div><div id="ex-past"></div></main>`;
@@ -41,7 +41,7 @@ async function exportNews() {
 function exportDraw() {
   const x = ex.x, held = document.activeElement?.dataset?.ex, open = RUN.approved?.open;
   const pick = (k, name, says, n) => `<label><input type="radio" name="window" data-ex="since:${k}" ${ex.since === k ? 'checked' : ''}><span><b>${name}</b>${says ? `<span>${says}</span>` : ''}</span><span class="num">${n == null ? '' : n.toLocaleString('en')}</span></label>`;
-  const since = x.last ? `Since ${onDay(x.last.time)}, the last export with ${partWords(ex.what)}${x.newer ? `. ${x.newer} of them changed` : ''}` : `You have not exported ${partWords(ex.what)} together yet, so this is all`;
+  const since = x.last ? `Since ${onDay(x.last.time)}${x.last.latest ? '' : `, the last export with ${partWords(ex.what)}`}${x.newer ? `. ${x.newer} changed` : ''}` : `You have not exported ${partWords(ex.what)} together yet, so this is all`;
   const day = (k, name) => `<span>${name} <input type="date" class="field" data-ex="${k}" aria-label="${name} this day" value="${ex[k]}"></span>`;
   $('#ex-live').innerHTML = `Always up to date: <button class="link" data-approved>results/approved</button>`;
   $('#ex-now').innerHTML = `<div>
@@ -49,7 +49,7 @@ function exportDraw() {
       ${x.earlier.length || x.last ? pick('last', 'New since the last export', ex.what.length ? since : '', x.new) : ''}
       ${pick('all', 'All', '', x.all)}
       ${pick('days', 'From a day to a day', ex.since === 'days' ? `<span class="days">${day('from', 'From')}${day('until', 'to')}</span>` : '', ex.since === 'days' && (ex.from || ex.until) ? x.images : null)}</div></section>
-    <section><h2>What</h2><div class="chips">${Object.entries(USES).map(([k, [name, what]]) => `<button class="btn" data-use="${k}" data-ex="use:${k}" aria-pressed="${what.join() === Object.keys(PARTS).filter((p) => ex.what.includes(p)).join()}">${name}</button>`).join('')}</div>
+    <section><h2>What</h2>${picks('ex', Object.entries(USES).map(([k, [name]]) => [`use:${k}`, name]), `use:${Object.keys(USES).find((k) => USES[k][1].join() === ex.what.join())}`, 'Start with')}
       <div class="card opts">${Object.entries(PARTS).map(([k, [name, says, unit]]) => `<label><input type="checkbox" data-ex="part:${k}" ${ex.what.includes(k) ? 'checked' : ''}><span><b>${name}</b><span>${says}</span></span><span class="num">${x.files?.[k] ? many(x.files[k], unit) : ''}</span></label>
         ${k === 'images' && ex.what.includes('images') ? `<label class="more"><input type="checkbox" data-ex="checked" ${ex.checked ? 'checked' : ''}><span><b>Only those a person checked</b></span><span></span></label>` : ''}`).join('')}</div></section></div>
     <aside class="card">${exportSum(x)}</aside>`;
@@ -59,7 +59,7 @@ function exportDraw() {
   if (held) $(`[data-ex="${held}"]`)?.focus();
   document.querySelectorAll('[data-ex]').forEach((i) => (i[i.type === 'date' || i.tagName === 'INPUT' ? 'onchange' : 'onclick'] = () => {
     const [k, v] = i.dataset.ex.split(':');
-    if (k === 'since') { ex.since = v; if (v === 'days' && !ex.from && !ex.until) { ex.from = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10); } }
+    if (k === 'since') { ex.since = v; if (v === 'days' && !ex.from && !ex.until && ex.x.span) [ex.from, ex.until] = ex.x.span; }
     else if (k === 'use') ex.what = [...USES[v][1]];
     else if (k === 'part') ex.what = Object.keys(PARTS).filter((p) => (p === v ? i.checked : ex.what.includes(p)));
     else if (k === 'checked') ex.checked = i.checked;
@@ -71,12 +71,12 @@ function exportDraw() {
   approved();
 }
 const exportSum = (x) => {
-  const n = x.why ? 0 : x.images, rows = n ? [['Accepted', x.accept], ['Sent back', x.reject], ...(x.taken_back ? [['Taken back since', x.taken_back]] : []), ['Size', `about ${bytes(x.size)}`]] : [];
-  const left = [x.waiting && `${many(x.waiting, 'image')} still need${x.waiting === 1 ? 's' : ''} you`, x.early && `${many(x.early, 'image')} ${x.early === 1 ? 'is' : 'are'} not judged yet`].filter(Boolean), one = x.waiting + x.early === 1;
+  const n = x.why ? 0 : x.images, back = ex.since === 'last' ? x.taken_back : 0;  // counted once, so that the lines add up
+  const rows = n ? [['Accepted', x.accept], ['Sent back', n - x.accept - back], ...(back ? [['Taken back since', back]] : []), ['Size', `about ${bytes(x.size)}`]] : [];
+  const left = `${x.waiting ? `${many(x.waiting, 'image')} still need${x.waiting === 1 ? 's' : ''} you${x.undecided ? `. Only the ranking holds ${x.waiting === 1 ? 'it' : 'them'}.` : ` and ${x.waiting === 1 ? 'is' : 'are'} left out.`}` : ''}${x.early ? ` ${many(x.early, 'image')} ${x.early === 1 ? 'is' : 'are'} not judged yet.` : ''}`;
   return `<div class="big">${many(n, 'image')}</div>${rows.length ? `<dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd class="num">${v.toLocaleString('en')}</dd>`).join('')}</dl>` : ''}
     ${x.choose || x.why ? `<p>${x.choose || (ex.since === 'days' ? 'Nothing was decided in these days.' : !x.all ? 'Nothing is decided yet.' : ex.since === 'last' && x.last ? 'Nothing changed since the last export.' : 'No mask here was checked by a person.')}</p>` : ''}
-    ${left.length && !x.choose ? `<p>${left.length > 1 ? `${left.join(', and ')}. All of these are left out.` : `${left[0]}, and ${one ? 'is' : 'are'} left out.`}</p>` : ''}
-    ${x.undecided ? `<p>The ranking holds all ${many(x.ranked, 'image')}, also ${x.undecided} that still need${x.undecided === 1 ? 's' : ''} you.</p>` : ''}
+    ${left && !x.choose ? `<p>${left}</p>` : ''}
     <button class="btn main big" id="ex-go" ${x.why || ex.busy ? 'disabled' : ''}>${ex.busy ? 'Exporting' : 'Export'}</button>`;
 };
 async function exportShow(id) {

@@ -141,6 +141,8 @@ Do not break these. Each has a check in `test_app.py`.
   a name we need is moved to `not-approved/`, never overwritten.
 - **`approved/` never holds a mask that is not accepted.** It is a plain copy, compared with what was judged before it gets its name. What will not be accepted any more is taken away first, and only then is the decision written down. If it
   cannot be taken away (Windows, open in another program), the decision is not saved and the person is told why. Checked by stopping it at every single step, and with two windows at once.
+- **An export is whole or not there, and the next one knows what it held.** Each image has one state in it, all of the same moment. `exports.jsonl` notes what each export gave for each image, and "new" is what differs from that, so no clock
+  decides. Checked with images and decisions arriving all the time, killed at any moment, and with a full disk at every step.
 - **`--wait` ends with what is saved, and nothing else.** From the moment it decides to end, the page refuses decisions and says why. Until ten seconds after the last one, every decision can be undone, and each new one starts the ten seconds again.
 - **With `--json` or `--wait`, stdout is one JSON object.** What a judge prints goes to stderr.
 - **`approved/` never looks complete when it is not.** `NOT-COMPLETE.txt` is there before anything changes, and goes last.
@@ -175,7 +177,8 @@ Do not break these. Each has a check in `test_app.py`.
 | `mask_inbox/judging.py` | One case: read, judge, check, find the places, write |
 | `mask_inbox/results.py` | The results folder, what the person said, and the run |
 | `mask_inbox/upnext.py` | Which image comes next and why, which ones show the same scene, and whether the last ones look worse than before. The page only shows what it says. The screen for a series is `web/series.js` |
-| `mask_inbox/errormaps.py`, `pictures.py` | The other two exports: error maps for software, and pictures to look at. Made from what the page shows, when somebody asks |
+| `mask_inbox/exports.py`, `web/exports.js` | An export: a copy that never changes, of a window that is written on it. Its first lines say how the window is cut. The page is `#/export` |
+| `mask_inbox/errormaps.py`, `pictures.py` | Two parts of an export, also made by a run: error maps for software, and pictures to look at. Made from what the page shows |
 | `mask_inbox/approved.py` | The way out: `results/approved`, with one mask for each accepted image. Its first lines say why copies and no links |
 | `mask_inbox/models.py`, `web/models.js` | Where each model goes wrong, from what is in the results folder. Method from Will. Checked against the truth: `workspaces/yoel/model-page/` |
 | `mask_inbox/server.py` | The page's server, and the web address for cases |

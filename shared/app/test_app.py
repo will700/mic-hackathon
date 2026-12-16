@@ -1524,7 +1524,8 @@ for name, where in (("mine", {str(f)!r}), ("theirs", {str(theirs)!r})):
     while inside.step(): seen.append(ask("/api/state?since=0")["run"])
     out.append([look["sources"], seen, ask("/api/state?since=0")])
 c = out[1][2]["cases"][0]; ask("/api/say", {{"lines": [{{"kind": "decision", "case": c["id"], "files": c["files"], "judge": c["judge"], "outcome": "accept", "mask": 1, "next_step": "", "saw": None}}]}})
-import io, zipfile; print(json.dumps([out, zipfile.ZipFile(io.BytesIO(ask("/results/approved.zip"))).namelist()])); assert b"To go on: the page in your browser." in (inside.OUT / "mine/approved/NOT-COMPLETE.txt").read_bytes()"""
+import io, zipfile; print(json.dumps([out, zipfile.ZipFile(io.BytesIO(ask("/results/approved.zip"))).namelist()])); assert b"To go on: the page in your browser." in (inside.OUT / "mine/approved/NOT-COMPLETE.txt").read_bytes()
+x = ask("/api/export", {{"what": "masks,decisions", "since": "all"}}); names = zipfile.ZipFile(io.BytesIO(ask(f"/results/exports/{{x['id']}}.zip"))).namelist(); assert any(n.endswith("masks/approved/i.tif") for n in names) and ask("/api/export?what=masks,decisions")["last"], names"""
     got = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, encoding="utf-8"); assert got.returncode == 0, got.stderr[-3000:]
     ((sources, seen, mine), (slots, _, other)), names = json.loads(got.stdout.splitlines()[-1])
     strip = lambda c: {k: v for k, v in c.items() if k not in ("seconds", "said", "at")}
@@ -2410,8 +2411,16 @@ def test_error_maps_as_files():
     deep = np.asarray(Image.open(errormaps.write(s2, what="pictures")[0] / "v.png")); assert deep.shape[0] > 3 * 600 and near(look.palette()["one"], deep) > 300, (deep.shape, near(look.palette()["one"], deep))
     # from the page and from the command line
     app = App(); app.show(g / "results"); server = serve(app, 0); port = server.server_address[1]; threading.Thread(target=server.serve_forever, daemon=True).start(); opened, real = [], web.show_folder
-    with urllib.request.urlopen(f"http://127.0.0.1:{port}/results/error-maps.zip") as a, zipfile.ZipFile(io.BytesIO(a.read())) as z: assert z.testzip() is None and z.namelist() == ["error-maps/error-maps.csv", "error-maps/places.csv", "error-maps/v.tif", "error-maps/v.csv.gz"]
-    try: web.show_folder = opened.append; assert json.loads(urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{port}/api/maps", b"{}", {"Content-Type": "application/json"})).read()) == {"ok": True, "maps": 1} and opened == [out2]
+    post = lambda path, **d: json.loads(urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{port}/api/{path}", json.dumps(d).encode(), {"Content-Type": "application/json"})).read())
+    got = json.loads(urllib.request.urlopen(f"http://127.0.0.1:{port}/api/export?what=error-maps&since=all").read()); assert got["images"] == 1 and got["files"]["error-maps"] == 1 and got["size"] > 0 and got["last"] is None and not got["why"], got
+    try:
+        web.show_folder = opened.append; x = post("export", what="error-maps", since="all"); post("show", id=x["id"]); from mask_inbox import exports; assert opened == [exports.find(app.store, x["id"])] and opened[0].parent == (g / "results/exports").resolve()
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/results/exports/{x['id']}.zip") as a, zipfile.ZipFile(io.BytesIO(a.read())) as z: assert z.testzip() is None and {n.partition("/")[2] for n in z.namelist()} == {"README.txt", "export.json", "error-maps/error-maps.csv", "error-maps/places.csv", "error-maps/v.tif", "error-maps/v.csv.gz"}
+        for bad in ({"what": "../masks"}, {"what": "masks", "since": "x"}, {"what": ""}):
+            try: post("export", **bad); raise AssertionError(bad)
+            except urllib.error.HTTPError as e: assert e.code == 400 and json.loads(e.read())["error"]
+        try: post("show", id="0" * 16); raise AssertionError("shown")
+        except urllib.error.HTTPError as e: assert "not there" in json.loads(e.read())["error"]
     finally: web.show_folder = real
     server.shutdown(); server.server_close(); app.close()
     shutil.rmtree(out2); got = command("run", g, "--error-maps", "all", "--json", "--judge", TMP / "judges/maps2/j.py:judge"); x = json.loads(got.stdout); assert x["error_maps"] == str(out2) and x["pictures"] is None and len(list(out2.rglob("*.tif"))) == 4, got

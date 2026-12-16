@@ -6,6 +6,7 @@
         masks/approved/    the accepted masks, in the lab's file type and with its class numbers. Named like the image, so this tool opens the export
         images/            the lab's own images of those masks
         decisions.csv      one row for each image. "change": new, changed, taken back
+        answers.csv        one row for each place where a person said what is there, if they did
         ranking.csv        one column, the files of the masks, best first for each image. scores.csv: the numbers behind it
         error-maps/        as in errormaps.py
         pictures/
@@ -69,6 +70,7 @@ class Cut:
             self.all, self.waiting, self.early, self.rows, self.states = 0, 0, 0, [], {}  # waiting: for the person. early: not judged yet
             self.judged = [c for c in store.cases.values() if c["status"] in ("done", "failed")]
             times = self.times(said)
+            self.span = [datetime.datetime.fromtimestamp(f(times.values())).strftime("%Y-%m-%d") for f in (min, max)] if times else None  # the first and the last day with a decision
             for c in store.cases.values():
                 id, mine = c["id"], said.get(c["id"], {})
                 judged = c["status"] in ("done", "failed")
@@ -78,7 +80,7 @@ class Cut:
                 self.waiting += judged and state == NONE
                 self.early += not judged
                 change = "" if state == was or state == NONE and was is None else "new" if was is None else "taken back" if was.startswith("accept") and not state.startswith("accept") else "changed"
-                if since == "last" and not until and not change or state == NONE and (not change or self.days) or checked and state != NONE and d[1] != "person" or id in without:
+                if since == "last" and not until and not change or state == NONE and (not change or self.days or since == "all") or checked and state != NONE and d[1] != "person" or id in without:
                     continue
                 if self.days and not (first or 0) <= times[id] < (last or 1e12):
                     continue
@@ -164,7 +166,7 @@ def show(store, what, since="last", until=None, checked=False):
     new = cut if since == "last" and not until else Cut(store, what, "last", None, checked)
     n = cut.files()
     return {"images": len(cut.rows), **{k.replace(" ", "_"): cut.count(k) for k in ("accept", "reject", "changed", "taken back")}, "waiting": cut.waiting, "early": cut.early, "why": cut.nothing(), "all": cut.all, "new": len(new.rows), "newer": new.count("changed") + new.count("taken back"),
-            "last": new.last and {"time": new.last["time"], "parts": new.last["parts"]}, "ranked": len(cut.ranked()) if "ranking" in cut.parts else 0, "undecided": cut.undecided(), "files": {k: v[0] for k, v in n.items()}, "size": sum(n[p][1] for p in cut.parts), "earlier": listed(store, cut)}
+            "last": new.last and {"time": new.last["time"], "latest": new.last["id"] == cut.earlier[-1]["id"]}, "span": cut.span, "ranked": len(cut.ranked()) if "ranking" in cut.parts else 0, "undecided": cut.undecided(), "files": {k: v[0] for k, v in n.items()}, "size": sum(n[p][1] for p in cut.parts), "earlier": listed(store, cut)}
 
 
 def find(store, id):
@@ -290,6 +292,8 @@ def fill(cut, folder):
             errormaps.write(store, what=what, folder=folder / what, cases=[(r["case"], r["said"], r["decision"]) for r in cut.rows])
     if "decisions" in cut.parts:
         swap_in(folder / "decisions.csv", decisions(cut).encode())
+        if (answers := store.table("answers", [r["case"] for r in cut.rows])).count("\n") > 1:
+            swap_in(folder / "answers.csv", answers.encode())
     if "ranking" in cut.parts:
         ranking(cut, folder)
     with store.lock:

@@ -474,7 +474,7 @@ def show_docs(args):
 def skill():
     """SKILL.md, as https://agentskills.io wants it. Its jobs are the prompts of the page coding-agent.md, so there is one text to keep up to date."""
     text = (HERE / "docs/coding-agent.md").read_text(encoding="utf-8")
-    jobs = re.findall(r"^## ([^\n]+)\n\n([^\n]+)\n\n```prompt\n(.*?)```$", text, re.M | re.S)
+    jobs = re.findall(r"^## ([^\n]+)\n\n([^\n]+)\n\n(?:[^\n`][^\n]*\n\n)*```prompt\n(.*?)```$", text, re.M | re.S)
     return f"""---
 name: {NAME}
 description: Segments microscope images and checks the masks with {NAME}, the tool that says which masks cannot be trusted, without the right answer. Only the images that need a person go to the person. Use it when somebody wants masks of lamellae, vesicles or placenta tissue, wants to check, rank or review masks, to arrange images and masks in the folders, file names, file types and class numbers that {NAME} needs, to connect a segmentation pipeline to it, or to run it on a lab computer.

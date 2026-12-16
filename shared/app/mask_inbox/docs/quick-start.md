@@ -72,7 +72,7 @@ Results are saved all the time, in `my-images/results`. Open the same folder aga
 
 ## 4. Use the masks
 
-They are in `my-images/results/approved`, one for each accepted image. On the page: **Export**, then **approved masks**.
+They are in `my-images/results/approved`, one for each accepted image. To hand them on, use **Export** on the page.
 
 As long as the folder holds `NOT-COMPLETE.txt`, some images need you or are not judged yet. [More about the results](reading-the-results.md)
 

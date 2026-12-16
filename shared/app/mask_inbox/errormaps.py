@@ -12,7 +12,7 @@
 Each is about the accepted mask, or the one ranked first if none is accepted. With "all", each mask has its own in a folder for its model.
 All of it is made from cases/*.masks.gz, so it is the same as on the page: the blocks of the page's small copy can be seen in it.
 Of a mask whose map says nothing (blind, see judging.py) there is no error map: a file full of zeros would say that all is well."""
-import csv, gzip, io, unicodedata, zipfile
+import csv, gzip, io, unicodedata
 import numpy as np
 import tifffile
 from . import Problem, correct, readers
@@ -157,14 +157,3 @@ def write(store, which="best", what="error-maps", folder=None, cases=None):
     if not done and cases:
         raise Problem("There is no error map to save. With one or two masks for each image, the tool cannot say where they are wrong." if maps else "There is nothing to draw yet.")
     return folder, len(done)
-
-
-def pack(store, out, what="error-maps"):
-    """The same as one zip file, written to something that can only be written to."""
-    folder, _ = write(store, what=what)
-    with zipfile.ZipFile(out, "w") as z:
-        for name in (f"{what}.csv", *([PLACES] if what == "error-maps" else [])):
-            z.write(folder / name, f"{what}/{name}")
-        for row in listed(folder, f"{what}.csv"):
-            for name in row[:2 if what == "error-maps" else 1]:
-                z.write(folder / name, f"{what}/{name}")

@@ -107,11 +107,11 @@ if (location.search === '?own') window.DEMO = (() => {
   };
   // Files to save. The page makes a link to them, and here no server stands behind it
   async function save(path) {
-    const r = await tool('GET', path), a = document.createElement('a'), name = path.split('/').pop();
+    const r = await tool('GET', path), a = document.createElement('a'), name = path.startsWith('results/exports/') ? 'export.zip' : path.split('/').pop();
     a.href = URL.createObjectURL(new Blob([r.out], { type: r.type })); a.download = name; click.call(a); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-    if (name === 'approved.zip' || FILE[name]) taken = true;
+    if (name === 'approved.zip' || name === 'export.zip' || FILE[name]) taken = true;
   }
-  const click = HTMLAnchorElement.prototype.click, ours = (a) => /^results\/[\w-]+\.(zip|csv)$/.test(a?.getAttribute('href') || '') && a.getAttribute('href');
+  const click = HTMLAnchorElement.prototype.click, ours = (a) => /^results\/(exports\/)?[\w-]+\.(zip|csv)$/.test(a?.getAttribute('href') || '') && a.getAttribute('href');
   HTMLAnchorElement.prototype.click = function () { const to = ours(this); to ? save(to) : click.call(this); };
   addEventListener('click', (e) => { const to = ours(e.target.closest?.('a')); if (to) { e.preventDefault(); save(to); } }, true);
   addEventListener('beforeunload', (e) => { if (!taken) e.preventDefault(); });  // what they decided is only in this page

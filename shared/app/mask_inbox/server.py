@@ -1,7 +1,7 @@
 """The page's server. It listens on this computer only, and hands out three things: the page, the results folder that is open, and the
 list of what is inside a folder the person chose. For a lab it also takes in cases, here and, with a key, at a second address."""
 import hashlib, hmac, http.client, http.server, ipaddress, json, os, pathlib, re, secrets, shlex, shutil, socket, subprocess, sys, tempfile, threading, time, unicodedata, urllib.parse
-from . import FORMAT, HERE, NAME, OBJECTS, PASSWORD, SECRET, Problem, docs, errormaps, exports, judging, kinds, lab, readers, upnext
+from . import FORMAT, HERE, NAME, OBJECTS, PASSWORD, SECRET, Problem, docs, exports, judging, kinds, lab, readers, upnext
 from .results import Busy, Lock, Runner, Store, now, place, same, use, used
 from . import models
 
@@ -825,9 +825,6 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if store and (m := re.fullmatch(r"/results/exports/([0-9a-f]{16})\.zip", path)):
             folder = exports.find(store, m[1])
             return self.pack(folder.name, lambda out: exports.pack(folder, out))
-        if store and path in ("/results/error-maps.zip", "/results/pictures.zip"):
-            what = path[9:-4]
-            return self.pack(what, lambda out: errormaps.pack(store, out, what))
         m = re.fullmatch(r"/results/(decisions|scores|answers)\.csv", path)
         if store and m:
             with store.lock:
@@ -904,16 +901,6 @@ class Handler(http.server.BaseHTTPRequestHandler):
             except (OSError, subprocess.SubprocessError):
                 raise Problem(f"The folder could not be opened. It is here: {folder}")
             return self.send({"ok": True})
-        if path == "/api/maps":
-            what = ask.get("what") or "error-maps"
-            if what not in ("error-maps", "pictures"):
-                raise Problem("There is no such export.")
-            folder, n = errormaps.write(app.store, what=what)
-            try:
-                show_folder(folder)
-            except (OSError, subprocess.SubprocessError):
-                raise Problem(f"The folder could not be opened. It is here: {folder}")
-            return self.send({"ok": True, "maps": n})
         if path == "/api/handback":
             if not app.wait:
                 raise Problem("Nobody waits for this page.")

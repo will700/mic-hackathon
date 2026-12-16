@@ -1,12 +1,14 @@
 # Reading the results
 
-**The masks to use are in `results/approved`,** inside the folder you opened. The other files there say how the tool and you got to them.
+There are two ways to take results out:
+
+- **The live folder, for software:** `results`, inside the folder you opened. It follows every decision. The masks to use are in `results/approved`.
+- **[An export](reading-the-results.md#exports), for a person or to hand on:** a copy that never changes, of the images you choose.
 
 | File | Holds |
 |---|---|
 | `approved/` | One mask for each accepted image, [ready to use](reading-the-results.md#the-approved-masks) |
-| `error-maps/` | Where each mask may be wrong. [Only if you ask for them](reading-the-results.md#error-maps) |
-| `pictures/` | Each image with its mask in colour. [Only if you ask for them](reading-the-results.md#pictures-to-look-at) |
+| `exports/` | Your [exports](reading-the-results.md#exports) |
 | `decisions.csv` | One row for each image: what was decided, and which mask to use |
 | `scores.csv` | One row for each mask: rank, score and reasons |
 | `answers.jsonl` | Everything a person answered and decided. Never delete it: it is the only copy |
@@ -14,6 +16,7 @@
 | `seen.jsonl` | Which image each mask came with. Do not delete it: it lets the tool notice old masks on a new image |
 | `corrected/` | Copies of accepted masks [with a person's corrections](checking-images.md#the-corrected-mask) |
 | `cases/` | Files for the page |
+| `exports.jsonl` | What each export held, so that the next one knows what is new. Do not delete it |
 | `messages.jsonl` | Only in a lab: every [message](receiving-decisions.md), and which ones arrived |
 
 A **case** is one image together with its masks. The examples on this page come from the sample:
@@ -48,15 +51,67 @@ The files are copies, so your own masks stay as they are. If a program changes a
 
 If you changed your own files since the last run, run the tool again first. It then checks which decisions still hold.
 
+## Exports
+
+On the page, click **Export**, choose which images and what, and press **Export**. Or type:
+
+```sh
+maskcheck export my-images --to my-export
+```
+
+Without `--to`, it goes to `my-images/results/exports`, in a folder named after the day and time.
+
+**Which images**
+
+| On the page | In a terminal | Holds |
+|---|---|---|
+| **New since the last export** | nothing to add | Every image whose decision is new, changed or taken back |
+| **All** | `--all` | Every image with a decision |
+| **From a day to a day** | `--since 2026-12-16 --until 2026-12-17` | What was decided on these days |
+
+- **If images keep coming,** always export what is new. The exports together then hold every decision once, also if somebody decides while you export.
+- **The last export** is the last one that held the same things. If you took only pictures yesterday, masks count as not exported yet.
+- **The tool cannot know whether you still have an export.** If you lost one, export all.
+- **Images that still need you** are left out. Only a ranking of all images holds them too.
+
+**What**
+
+| On the page | After `--what` | Holds |
+|---|---|---|
+| **Approved masks** | `masks` | `masks/approved`: the accepted masks, in your file type and with your class numbers |
+| **Decisions** | `decisions` | `decisions.csv`, and `answers.csv` if a person answered about places |
+| **Ranking and scores** | `ranking` | `ranking.csv`: one column, `file`, with the best mask first for each image. `scores.csv`: [the numbers](reading-the-results.md#scorescsv) |
+| **Error maps** | `error-maps` | `error-maps`: [where each mask may be wrong](reading-the-results.md#error-maps) |
+| **Pictures** | `pictures` | `pictures`: [each mask in colour](reading-the-results.md#pictures-to-look-at) |
+| **Images** | `images` | `images`: your own images, for the accepted masks |
+
+Without `--what` you get masks and decisions. Put a comma between several: `--what masks,images`.
+
+Each export also has a `README.txt` that says in words what it holds and what not, and `export.json` with the same for programs. An export with masks and images [opens in this tool](your-folder.md) like any folder. To train a model only on masks that a person accepted, choose **Only those a person checked**, or add `--checked`.
+
+### What changed
+
+`decisions.csv` in an export has the columns of [the live one](reading-the-results.md#decisionscsv) without `looks_like`, and three more:
+
+| Column | Meaning |
+|---|---|
+| `change` | `new`, `changed`, or `taken back`: an earlier export held a mask of this image. Do not use it any more. Empty if nothing changed |
+| `decided_at` | When the decision was made |
+| `file` | The mask in this export |
+
+`corrected` is `True` or `False` there. The list of earlier exports on the page says how many of their decisions changed since.
+
+To take over one export after another: go through the rows, copy `file` if there is one, and delete your copy if `change` is `taken back`.
+
 ## Error maps
 
-Save the error map of the page as files: click **Export** and then **Error maps**, or type:
+An export can hold them. To make them in a run, type:
 
 ```sh
 maskcheck run my-images --error-maps best
 ```
 
-In `results/error-maps` you find the same doubt in three forms:
+In `results/error-maps` you find the doubt of the page in three forms:
 
 | Form | Use it to | File |
 |---|---|---|
@@ -105,11 +160,11 @@ print(doubt.shape, f"{(doubt > 0).mean():.1%} of the pixels are in doubt")
 
 - **Which mask?** The accepted one, or else the one ranked first. `--error-maps all` saves one for every mask.
 - **After your answers:** a place you have looked at is not in doubt any more and becomes 0.
-- **Made when you ask.** It does not follow later decisions.
+- **Made when you ask.** They do not follow later decisions.
 
 ## Pictures to look at
 
-The masks in `approved` look black in most programs, as their pixels hold the numbers 1 to 4. To look at them, click **Export** and then **Pictures**, or type:
+The masks in `approved` look black in most programs, as their pixels hold the numbers 1 to 4. To look at them, export **Pictures**, or make them in a run:
 
 ```sh
 maskcheck run my-images --pictures best
@@ -174,7 +229,7 @@ The names of the reasons come from the judge and can change, so let your softwar
 
 ## What a person answered
 
-**Export** and then **Your answers** saves one row for each place: the slice, the box around it in pixels of the original image, what the mask says there and what the person says.
+An export with decisions also holds `answers.csv`, if a person answered about places. It has one row for each place: the slice, the box around it in pixels of the original image, what the mask says there and what the person says.
 
 ## For programs
 
