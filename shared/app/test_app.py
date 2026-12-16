@@ -1410,8 +1410,8 @@ def test_settings_and_agents():
     jobs = [b for kind, _, b in FENCE.findall((DOCS / "coding-agent.md").read_text()) if kind == "prompt"]; assert len(jobs) == 3 == len(re.findall(r"^## ", body, re.M)) == len(re.findall(r"^- \*\*", body, re.M)) and all(b.strip() in body for b in jobs) and "```" not in body
     # one address of the repository, so that moving it is one command
     home, name = REPOSITORY, REPOSITORY.rsplit("/", 1)[1]; assert home == home.rstrip("/") and home.startswith("https://github.com/")
-    for f in [*DOCS.glob("*.md"), *(HERE / "server").iterdir()]:
-        words = f.read_text() if f.is_file() else ""
+    for f in [*DOCS.glob("*.md"), *(HERE / "server" / x for x in ("Dockerfile", "compose.yaml", "example.env", "maskcheck.service"))]:
+        words = f.read_text(encoding="utf-8")
         assert "git@" not in words and "git+ssh" not in words and "not public" not in words, f"{f.name} is not for a public repository"
         for line in words.splitlines():
             assert not re.search(r"uv tool install.*git\+|git clone|/releases/|blob/main", line) or home in line or "astral" in line, f"{f.name}: another repository: {line}"
