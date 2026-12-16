@@ -25,6 +25,7 @@ Background: `shared/app/README.md` (how the app works and what it promises) and 
 | H | Running it on a lab's own computer, for one person, and ready prompts for a developer's coding agent | `shared/app/server/` (new: container, compose file, its docs page), the few lines in `server.py` and `cli.py` it needs |
 | K | The command line and the way out, as a stranger meets them (found by the overseer, list in the log). **Starts when B has landed** | `cli.py`, `quick-start.md`, `reading-the-results.md`, the Export menu |
 | N | "A or B" at a sure place, with every finer option kept (decided by Yoel, last entry of `docs/decisions.md`). **Starts when B has landed** and the monkey's replays pass | the question part of `web/app.js` |
+| L | The person's first answers shorten the list (decided by Yoel, `docs/decisions.md`). Agent A, steps 1 to 3 only, **on a branch until a fresh agent has failed to get a wrong Accept out of it** | `results.py`, a new file for the limit, the list's order |
 | M | The monkey in the porcelain shop: misuses the app all afternoon, by script and as a person, and reports what breaks | `workspaces/yoel/monkey/` (new) |
 | I | Fitting into the tools a lab already has (starts when there is room) | `readers.py`, `your-folder.md`, an examples folder |
 
@@ -128,3 +129,4 @@ the web calls are described in OpenAPI, the server is a normal container with on
   New: `maskcheck check-folder FOLDER --object lamella --picture check.png` (did every image find its masks, and the classes drawn in colour for a person to confirm) and `maskcheck skill ~/.claude/skills` (one skill in the agentskills.io format, made from the page
   `coding-agent.md`). The docs are written for a public repository; its address is `REPOSITORY` in `mask_inbox/__init__.py`, README "Moving to another repository". The loop segment, check, ask, again is written and waits for K's command names.
   **For I:** `check-folder` (`mask_inbox/look.py`) reads with `readers.image` and `readers.mask` and takes its classes from `OBJECTS`. When yours lands, please give it `--numbers` and other objects as well: it is how a person sees that the numbers are right.
+- 16:11: new job L, given to agent A. The part about series of near-identical images stays out: it was never tested together with the rest. If L is not solid tonight, it is not in the submission.
