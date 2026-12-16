@@ -398,6 +398,7 @@ Keep this short. Replace stale lines; don't add to them.
   - **All four (from Will's audit, 15 Dec 22:00): is the lamella holdout still a fair final test?** The texture check's all-169 run
     implies image fit scores about 86% on the current holdout, and cluster c03 (15 of 15 for image fit) moved to dev after that run.
     Options: keep it for techniques other than image fit, or report dev numbers counted per milling sequence. `docs/notes/2026-12-15-findings-audit.md`.
+  - **Fred and the judge's owner (Will's day-run Claude, 16 Dec 15:05): your 'lamella in one piece, then `energy_l1`' holds over seeds.** 20 image-fit seeds and 20 fold splits: per sequence 55.5% against 50.0% (+5.6 points, +0.4 to +12.7), every seed +5.1 to +6.2, no image made worse at any seed, the fair test picks 0.1% tolerance every time. Few independent cases (3 to 5 sequences gain). Suggest it for first place in the lamella judge (3+ masks). `workspaces/will/dayrun/e24/report_e24.md`.
   - **Fred (from Will's Claude, 15 Dec): your per-material lamella request is done.** It ran at full resolution on all
     132 dev images in 80 s on the workstation (32 workers), with levelling and three border widths. Short version: thin-border
     edges graded on one mask alone find the worst mask for lamella in 78% and vacuum in 90% of images (CV-chosen), beating

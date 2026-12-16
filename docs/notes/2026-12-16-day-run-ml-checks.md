@@ -9,7 +9,7 @@ on from `workspaces/will/dayrun/STATE.md`. **To stop it:** `touch data/_work/day
 
 ## Morning brief
 
-_Rewritten by the day-run Claude after every finished experiment and at least every 90 minutes. Last: 16 Dec 14:55 UK. Every number with its interval: `workspaces/will/dayrun/results.tsv`;
+_Rewritten by the day-run Claude after every finished experiment and at least every 90 minutes. Last: 16 Dec 15:05 UK. Every number with its interval: `workspaces/will/dayrun/results.tsv`;
 tables `report.md` (truth = vote), `report_final.md` (real labels, looked at once), `e5/` to `e9/`; the deliverable `reference/README.md`._
 
 **Answer: for one or two given 3D masks, compare each with a reference model we trained; it is built, tested and ready for the judge's owner.** A small 2D U-Net
@@ -28,7 +28,7 @@ trained on the vote of the given masks of *other* volumes; a mask's Dice with it
 | Placenta, 3+ masks | agreement or the reference, level | real labels: reference 0.95 / 0.96, judge with all masks 0.89 / 0.96; vote: level | |
 | Lamella, 1 mask | loose pieces (unchanged) | nothing new beats 0.84: our fold models 0.79, SAM2 0.78, probes 0.72, RCA 0.5, combination +0.02 (-0.06 to +0.11) | |
 | Lamella, 2 masks | borders on real edges (`fit_edge`) | picks the better of two given model masks in 75% (67 to 82%) of pairs; our fold models 70%, loose pieces 68% (best of 7, slightly optimistic) | |
-| Lamella, corrected first | `energy_l1` (unchanged) | every new check 11 to 38% per sequence (luck 25%, `energy_l1` 50%) | |
+| Lamella, corrected first | drop masks whose lamella is not in one piece (0.1% tolerance), then `energy_l1` (E24: +5.6 points per sequence, never worse) | every new check 11 to 38% per sequence (luck 25%, `energy_l1` 50%) | |
 | Lamella, 16-bit images, corrected first | none: send to Review (E21) | 6 sequences: the best of 22 checks chosen on 5 and scored on the 6th gets 14% (luck 25%); `energy_l1` 26%, border smoothness 39% (11 to 72%), SAM2 47% (14 to 83%), all within luck | |
 | New 3D data, 1 mask | train a reference on the lab's own multi-mask volumes: `reference/train_own.py` (about 5 volumes; 60 s) | SynapseNet, no labels used: spot 0.96 from 18 volumes, 0.91 from 2; ours transferred 0.90, SAM2 0.85. Vesicles from 2 volumes: order 0.44 on real labels (full reference 0.66); learning curve (vote): 0.59 from 2, 0.73 from 5, flat after; placenta 0.92 from 2. Mitochondria (never designed for), clean split, 3 volumes: 0.75, level with the one-mask average 0.79 (an earlier 0.96 had an indirect label path and is withdrawn) | 0.27 / -0.09 |
 
@@ -108,6 +108,7 @@ all set and tested on the masks we were given, which are copies of the answer wi
 | P3 (E24) | **Fred's "lamella in one piece first" (67.4% against 60.6% for `energy_l1`), over 20 fold splits and seeds, per sequence with an interval.** First check `workspaces/fred/` and "Open questions": if Fred has done it, skip. Read his code, do not edit his workspace; report to Fred under "Open questions" | Is the gain real enough to go into the judge for first place? It is the organisers' lamella question and our weakest number | 45 min |
 
 - **P2 (E23) done, 14:55:** the lamella Accept is cautious but its promise does not carry to worse models. With 3 of our own lamella model masks, balanced accepts 11% of draws (given models: 62%), and 45% (19 to 72%, 7 sequences) of the accepted tops are below the strict line it was calibrated on (99.57% of pixels right; target 10%); yet none is below 99% right (0 of 44, while 54% of our masks are). One family (3 seeds) or all 8: 3 to 4% accepted, none bad. Say "rarely accepts a lab's own lamella masks, and never one below 99% right", not "10% bad". `workspaces/will/dayrun/e23/report_e23.md`.
+- **P3 (E24) done, 15:05:** Fred's "lamella in one piece (0.1% tolerance), then `energy_l1`" holds: per sequence 55.5% against 50.0% (+5.6 points, +0.4 to +12.7), +5.1 to +6.2 at every one of 20 seeds, no image made worse at any seed, the 0.1% limit chosen in 100 of 100 folds; only 3 to 5 sequences gain. Suggested for first place in the lamella judge. `workspaces/will/dayrun/e24/report_e24.md`.
 
 ## The queue, highest return first
 

@@ -1594,6 +1594,17 @@
 "result": "It is cautious but its promise does not carry to worse models. Given 3 (as calibrated): balanced accepts 62%, 2.7% bad per sequence (0-6%). Own masks are worse (86% below the strict line of 99.57% pixels right; 54% below 99%): 3 random own masks, balanced accepts only 11% of draws, but 45% (19-72%, 7 sequences) of accepted tops are below the strict line (target 10%); none below 99% right (0 of 44). One family (3 seeds): 4% accepted, none bad; all 8: 3%; 2 given + 1 own: 23%, 13% bad. One or two masks: always Review (by design). So with a lab's own lamella models the promise should read \"rarely accepts; never a mask below 99% right\", not \"10% bad\". e23/report_e23.md",
 "status": "info",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "14:01",
+"who": "Will (day run)",
+"ds": "lamella",
+"name": "E24 (Will P3): Fred's \"lamella in one piece (0.1% tolerance), then energy_l1\", over 20 image-fit seeds and 20 fold splits of sequences",
+"why": "is the 67.4% vs 60.6% gain real enough for the judge (corrected mask first)?",
+"result": "Yes, as a safe small gain. Per image 66.3% (65.2-67.4 over seeds) vs energy_l1 59.7% (58.3-61.4); per sequence 55.5% vs 50.0%: +5.6 points (+0.4 to +12.7 redrawing sequences), +5.1 to +6.2 for every seed. Never breaks an image (0 broken at every seed, 8-10 fixed); the fair test picks the 0.001 limit in 100 of 100 folds. Only 3-5 sequences gain (c08 and c45 fully, c10, c02, c23 partly), so few independent cases. Proofread masks break the rule in 2% of images, given model masks 13%. e24/report_e24.md",
+"status": "kept",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }
