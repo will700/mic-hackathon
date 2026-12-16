@@ -1,11 +1,5 @@
 # E46: judge v6's Accept with 3 to 5 given 3D masks, with v6's order and with Fred's average of ranks
 
-_16 Dec 2026, 19:44 UK, Will's day run (headless Claude). Follow-up to E41. Status: done. Code `accept_small.py` (replays E41's cache; no new judge runs)._
-
-**Answer: the Accept promise holds on given masks with 3 to 5 masks under every order (0 to 1.3% bad among accepted; bad line = 25% quantile of the leave-one-out Dice), and switching to Fred's average of ranks keeps it while accepting more.** At 5 vesicle masks v6's STAPLE puts a bad mask first in 38% of draws (real labels 22%); the Accept floor catches every one (0% bad among accepted), at the price of accepting only 40% of draws. With the average of ranks the top mask is never bad and 58% are accepted (real labels 55% vs 35%). Elsewhere the rules accept about the same. The reference alone accepts least.
-
-Not covered: our own models' masks, where E22 found the vesicle Accept breaks (that test for v6 is Yoel's pending request `yoel-v6-own-models.req`, waiting for Will). Placenta v6 = the version before 19:02. An earlier draft of this analysis used the E41 draw-wise truth and showed about 50% bad at 4 and 5 vesicle masks; that was an artefact (a strict majority of an even number of left-out masks shrinks the truth), replaced by each mask's fixed leave-one-out Dice.
-
 Bad line (25% quantile): given vesicle 0.796, placenta 0.837; labelled (real Dice) vesicle 0.810, placenta 0.846.
 Accepted = share of draws where the top mask is accepted; bad among accepted with a 95% interval from redrawing volumes. Placenta v6 = the version before 19:02 (image-coupled vote at every size).
 
