@@ -1088,6 +1088,61 @@
 "result": "Reference map nearly as good as disagreement with all the other given masks. Share of wrong voxels found at 5 / 10 / 20% of the volume: vesicles 51 / 75 / 94% (all-masks disagreement 57 / 80 / 97%, random near borders 17 / 33 / 62%), placenta 10 / 20 / 37% (15 / 26 / 44%; random 5 / 11 / 22%). 42 + 16 volumes, truth = vote. e6/report_e6.md",
 "status": "kept",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "10:06",
+"who": "Will (day run)",
+"ds": "vesicles",
+"name": "Reference worst case (CryoET042, order 0.33) looked at",
+"why": "why the reference misorders some vesicle volumes",
+"result": "Not a failure of kind: the 8 given vesicle masks come in two quality tiers (true Dice about 0.86-0.90 and 0.79-0.83 in every labelled volume). The reference puts the tiers apart (CryoET042: top tier 0.65-0.70, bottom 0.59-0.66, one overlap) but orders masks inside a tier by noise, which drags Spearman down. For the judge: trust it to flag the worse tier, not to order near-equal masks. reference/validate.csv",
+"status": "info",
+"source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "10:08",
+"who": "Will (day run)",
+"ds": "all",
+"name": "E1 second try: micro-sam automatic segments at 0.4 / 0.7 (none were kept at 0.7 / 0.9)",
+"why": "give micro-sam a fair chance",
+"result": "Still no use on given masks: lamella given models 0.40-0.62 (loose pieces 0.84), vesicles given 0.32-0.55, placenta given 0.51-0.69. On our own masks its borders reach 0.85 vesicles, 0.90 SynapseNet (real labels), level with SAM2. Dropped; two tries used. report.md",
+"status": "dropped",
+"source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "10:09",
+"who": "Will (day run)",
+"ds": "all",
+"name": "Reference vs judge v5 by situation, full resolution, labelled volumes (Yoel judge_on_given_3d.csv joined with reference/validate.csv; nothing chosen)",
+"why": "which check for which situation",
+"result": "Order inside a volume, real labels. Placenta WL011 / WL019: reference alone 0.95 / 0.96; judge v5 with all 10 masks 0.89 / 0.96; median agreement 0.89 / 0.39; judge v5 one mask -0.09 / 0.28. Vesicles (5 volumes): agreement 0.77-0.98, judge with all masks 0.64-0.83, reference alone 0.33-0.81 (mean 0.66), judge one mask 0.10-0.50. So: vesicles with 3+ masks use agreement; with 1-2 the reference. Placenta: the reference is at least as good as anything with any number of masks (2 volumes only). Note: report_final.md placenta used 2x-downsampled truth, which lowered every placenta order there (reference 0.82, agreement 0.57); the full-resolution numbers here are the ones to quote.",
+"status": "info",
+"source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "10:19",
+"who": "Will (day run)",
+"ds": "all",
+"name": "E8 the vesicle reference on another microscope (SynapseNet, 55 tomograms, real labels), unchanged",
+"why": "does the reference carry over to new data of a known object?",
+"result": "The reference itself is poor there (Dice with the real label: median 0.30, 0.00 to 0.39), yet it still spots the worst quarter of our 11 SynapseNet model masks at 0.94 (0.89 to 0.97), above SAM2 borders 0.88, below leave-one-out among our SynapseNet models 0.98. Bad masks there include broken models, which anything spots, so read this as: it fails safe, it does not mislead; for real use on new data retrain it on that data. e8/transfer.py",
+"status": "info",
+"source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "10:26",
+"who": "Will (day run)",
+"ds": "all",
+"name": "E7 the reference over training seeds and on damaged images (u2d_s0 retrained per half, seeds 0-2; noise sd 0.15, blur 2 px, contrast x0.3, dark gamma 2)",
+"why": "can we trust one trained reference, and on worse images?",
+"result": "Stable over seeds (order within 0.02 between seeds). Clean / noise / blur / low contrast / dark, order inside a volume, given masks one at a time, truth = vote: vesicles (28 held-out volumes) 0.76 / 0.60 / 0.62 / 0.75 / 0.71; placenta (11) 0.77 / 0.70 / 0.77 / 0.74 / 0.71. Strong noise or blur costs vesicles about 0.15 but stays far above the overnight one-mask checks (0.16 clean). e7/report_e7.md",
+"status": "kept",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }
