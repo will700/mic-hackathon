@@ -11,7 +11,10 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 #canvas { position: fixed; inset: 0; cursor: grab; touch-action: none; background: var(--page) radial-gradient(#dcdcdc 1px, transparent 1px); }
 #canvas.drag { cursor: grabbing; }
 #world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
-#world.fly { transition: transform .8s cubic-bezier(.3, 0, .1, 1); }
+#world.fly { transition: transform var(--fly, .8s) cubic-bezier(.5, 0, .3, 1); }
+/* On the way in, everything but the tool steps back, so it is clear where we are going */
+.node:not(#tool), #lines, .trip { transition: opacity .6s; }
+.inside .node:not(#tool), .inside #lines, .inside .trip { opacity: .15 !important; }
 #lines { position: absolute; overflow: visible; width: 1px; height: 1px; }
 #lines path { fill: none; stroke: #bdbdbd; stroke-width: 2.5; transition: stroke .3s; }
 #lines path.on { stroke: var(--ink); }
@@ -112,21 +115,27 @@ function whole(fly = true) {
   cam = { z, x: (innerWidth - w * z) / 2 - box.left * z, y: 56 + (h - t * z) / 2 - box.top * z };
   show(fly);
 }
+const IN = 2600, OUT = 2000, LOOK = 900;  // ms. LOOK: the tool opens the image on the canvas first, and only then we move
+let going;
+const freeze = (stop) => document.querySelectorAll('.trip').forEach((c) => c.getAnimations().forEach((a) => a.effect.getKeyframes().some((k) => 'offsetDistance' in k) && (stop ? a.pause() : a.play())));
 function enter(id) {
   if (id) frame.contentWindow.location.hash = `#/case/${id}`;
   inside = true;
   document.body.classList.add('inside');
-  const z = innerWidth / W;
-  cam = { z, x: 0, y: 56 };
-  show(true); buttons(); frame.focus();
+  freeze(true);
+  buttons(); frame.focus({ preventScroll: true });
+  world.style.setProperty('--fly', `${IN}ms`);
+  going = setTimeout(() => { cam = { z: innerWidth / W, x: 0, y: 56 }; show(true); }, still ? 0 : id ? LOOK : 300);
 }
 function leave() {
+  clearTimeout(going);
+  world.style.setProperty('--fly', `${OUT}ms`);
   inside = false;
   document.body.classList.remove('inside');
   whole();
   // What the tool did by itself meanwhile is simply there. What the person decided is shown
   const late = missed; missed = [];
-  setTimeout(() => late.forEach((e) => happen(e, e.person)), still ? 0 : 700);
+  setTimeout(() => { if (inside) { missed = [...late, ...missed]; return; } world.style.removeProperty('--fly'); freeze(false); late.forEach((e) => happen(e, e.person)); }, still ? 0 : OUT + 200);
   frame.contentWindow.location.hash = '#/';  // so the canvas shows the list move
   buttons(); $('#enter').focus({ preventScroll: true });
 }
@@ -180,9 +189,8 @@ function says(node, text, src) {
 }
 // Each image's own events in order, different images at the same time
 function happen(e, move) {
-  const run = ID, before = move ? chains.get(e.case) || Promise.resolve() : null;
-  if (!before) return step(e, false);
-  chains.set(e.case, before.then(() => (run === ID ? step(e, true) : null)));
+  const run = ID;
+  chains.set(e.case, (chains.get(e.case) || Promise.resolve()).then(() => (run === ID ? step(e, move) : null)));
 }
 async function step(e, move) {
   const { case: c, try: t } = e, image = pic(c, t, 'image'), masks = pic(c, t, 'masks'), go = (...a) => (move ? travel(...a) : null);
