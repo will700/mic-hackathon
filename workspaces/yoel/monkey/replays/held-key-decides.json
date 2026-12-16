@@ -1,0 +1,21 @@
+{
+"rule": "a held key made a decision",
+"what": "Holding A accepts image after image",
+"on": "folder",
+"seed": 0,
+"size": [
+1280,
+800
+],
+"steps": [
+{
+"do": "address",
+"to": "#/case/img_0169"
+},
+{
+"do": "hold",
+"key": "A",
+"n": 40
+}
+]
+}

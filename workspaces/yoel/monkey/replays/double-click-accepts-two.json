@@ -1,0 +1,26 @@
+{
+"rule": "the second click of a double click made a decision",
+"what": "One double click on Accept accepts this image and the next one, which nobody saw",
+"on": "folder",
+"seed": 0,
+"size": [
+1280,
+800
+],
+"steps": [
+{
+"do": "address",
+"to": "#/case/img_0169"
+},
+{
+"do": "double",
+"on": "button#|{\"do\":\"accept\"}|~0",
+"at": [
+0.5,
+0.5
+],
+"times": 2,
+"gap": 0.2
+}
+]
+}

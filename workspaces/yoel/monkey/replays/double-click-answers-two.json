@@ -1,0 +1,26 @@
+{
+"rule": "the second click of a double click made an answer",
+"what": "One double click on an answer also answers the next place",
+"on": "folder",
+"seed": 0,
+"size": [
+1280,
+800
+],
+"steps": [
+{
+"do": "address",
+"to": "#/case/img_0169/check"
+},
+{
+"do": "double",
+"on": "button#|{\"say\":\"mask\"}|~0",
+"at": [
+0.5,
+0.5
+],
+"times": 2,
+"gap": 0.2
+}
+]
+}
