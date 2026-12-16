@@ -539,7 +539,7 @@ class Store:
                 for rank, i in enumerate(c["order"], 1):
                     m = c["masks"][i]
                     rows.append([c["id"], rank, i + 1, m["source"], pc(m["rank_score"]), pc(m["quality"]),
-                                 "" if m.get("blind") else len(m["flags"]), c["placeholder_scores"], *(pc({r["key"]: r["score"] for r in m["reasons"]}.get(k)) for k in keys)])
+                                 "" if m.get("blind") or m.get("rough") else len(m["flags"]), c["placeholder_scores"], *(pc({r["key"]: r["score"] for r in m["reasons"]}.get(k)) for k in keys)])
         else:
             rows = [["case", "mask", "place", "slice", "box_x0_y0_x1_y1", "mask_says", "others_say", "person_says", "placeholder_scores"]]
             for id, s in said.items():

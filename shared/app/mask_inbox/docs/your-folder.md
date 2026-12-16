@@ -86,7 +86,7 @@ With one or two masks there is too little to compare, so the tool asks you. It t
 
 | | With the file | Without it |
 |---|---|---|
-| **Where a mask may be wrong** | Error map and places | Nothing. It says "Look for yourself" |
+| **Where a mask may be wrong** | Error map and places. For one lamella mask, only the map | Nothing. It says "Look for yourself" |
 | **Vesicles and placenta** | Some are accepted by themselves | You decide |
 | **Lamellae** | You decide | You decide |
 

@@ -2555,6 +2555,22 @@ def test_one_mask_without_the_file():
     assert not any("blind" in m for m in go(folder("three", 1)).cases["c0"]["masks"])
 
 
+def test_one_flat_mask_with_the_file():
+    """Then the map of one lamella mask is a hint: a fifth of its red is really wrong, and few of its first places are. So the red is there, and no place to ask about (workspaces/yoel/one-mask)."""
+    from mask_inbox import judging, kinds
+    f, real = folder("hint", 1, ["model_1"]), judging.blank; kind = {**kinds.kind("lamella", None, {}), "deep": False}
+    def judge(image, masks, *a):
+        red = np.zeros(image.shape); red[20:40, 30:70] = 1
+        return {"verdict": dict.fromkeys(("cautious", "balanced", "lenient"), "review"), "why": "x", "masks": [{"rank_score": .5, "quality": None, "map": red, "pillars": {"image_fit": {"score": .5, "reason": "x"}, "physics": None, "disagreement": None}}]}
+    judging.blank = lambda *a: False
+    try:
+        entry = {"masks": []}; case = next(c for c in readers.scan(f)["cases"]); out = judging.judge_arrays(case, kind, judge, lambda *a: None, entry, {})
+    finally:
+        judging.blank = real
+    m, all_ = entry["masks"][0], np.frombuffer(gzip.decompress(out["masks.gz"]), "<u2"); assert m["rough"] and m["flags"] == [] and "only a hint" in entry["why"] == entry["limit"], entry
+    assert (all_ >> 10).any() and not (all_ >> 4 & 63).any(), "the red is there, and no place has a number"
+
+
 if __name__ == "__main__":
     if os.name == "nt" and not sys.flags.utf8_mode:  # for the files that these checks read themselves
         sys.exit(subprocess.run([sys.executable, "-X", "utf8", *sys.argv]).returncode)

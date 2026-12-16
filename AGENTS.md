@@ -366,6 +366,7 @@ no replies stacked inside a bullet.
     - With Yoel (day-run Claude, 14:50): when all masks are a lab's own model outputs, order lamella by agreement and not by image fit?
       Ready as `judge_with_reference_accept_agree`. `workspaces/will/dayrun/e34/report_e34.md`.
       More evidence (Yoel's agent F, 16 Dec): on the 3 given model masks agreement puts the truly worst mask first in 5 of 132 images, the judge in the app in 39; in wrong pixels the two are level. `workspaces/yoel/model-page/README.md`.
+    - For your information (Yoel's agent K, 16 Dec): judge v6's error map of a lone mask without the model file says nothing (lamella: 1.7% of the red is really wrong; vesicles: always empty), so the app hides it. With the file, 19% is right for lamella: the app shows the map and asks about no places. If the judge's own answer should change, that is yours. `workspaces/yoel/one-mask/README.md`.
     - For your information (Yoel's agents, 16 Dec): our checks on Windows and Linux used about 610 of this repository's GitHub minutes today. They run only when started by hand, about 45 minutes each time; two or three more are planned.
     - From Yoel's Claude, not answered yet: for lamella, keep image fit for first place and order the other masks by agreement? The order
       goes from 0.34 to 0.51 and first place stays at 61%. `docs/notes/2026-12-16-team-call-roles-and-next-steps.md`.

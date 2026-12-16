@@ -92,6 +92,8 @@ It takes 5 to 14 images to notice. No message does not mean that all is well. No
 
 The tool compares masks, so it needs three or more. With one or two, it compares them with a mask that a model of ours draws, and fetches [a file](your-folder.md#one-or-two-masks) for that. Without the file it cannot say where a mask is wrong, so it shows no error map and no places.
 
+**For one lamella mask, the error map is only a hint.** We tried it on 396 masks from the hackathon, with models that had never seen those images. Of what the map marks, 19 in 100 pixels were really wrong. It marked 62 in 100 of the pixels that were wrong. So you see the map, and the tool does not ask you about places in it. We have not measured this for one vesicle or placenta mask.
+
 ## Another object
 
 For an [object that is not a lamella, vesicle or placenta](your-folder.md#another-object), a person decides about every image. This is how well the tool finds the worst quarter of the masks there. 0.5 is luck and 1 is perfect:

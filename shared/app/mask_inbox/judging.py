@@ -386,11 +386,15 @@ def judge_arrays(case, kind, judge, cuts, entry, seen):
         bad[i], marks[i][...] = False, False
 
     one = len(masks) == 1
+    # Of one flat mask the map is a hint and no more: 19 in 100 of the red is really wrong, and 15 in 100 of the first three places. So the red is shown, and nobody is asked about places
+    rough = one and kind.get("deep") is False and not blind[0]
     found, numbers = zip(*(places(bad[i], small, i, LEAST_ALONE if one else LEAST_DEEP if deep else LEAST, warm[i]) for i in range(len(masks))))
+    if rough:
+        found, numbers = ([],), (numbers[0] * 0,)
     level = np.where(bad, np.clip(np.round([126 * (w - SUSPECT) for w in warm]), 1, 63), 0).astype(np.uint16)  # 1 to 63: a doubt from 0.5 to 1
     for i, (m, source) in enumerate(zip(said["masks"], sources)):
         entry["masks"].append({"source": source, "rank_score": number(m["rank_score"]), "quality": number(m["quality"]),
-                               "reasons": reasons(m), "flags": found[i], **({"blind": True} if blind[i] else {}), **({"profile": bad[i].sum((1, 2)).tolist()} if deep else {})})
+                               "reasons": reasons(m), "flags": found[i], **({"blind": True} if blind[i] else {"rough": True} if rough else {}), **({"profile": bad[i].sum((1, 2)).tolist()} if deep else {})})
     order = sorted(range(len(masks)), key=lambda i: -said["masks"][i]["rank_score"])
     best = entry["masks"][order[0]]
     D, H, W = grey.shape
@@ -400,6 +404,8 @@ def judge_arrays(case, kind, judge, cuts, entry, seen):
     entry.update(size=[W, H], slices=D, raw=[X, Y, Z], step=[f, fz], thumb=thumb, order=order, verdict=dict(said["verdict"]), why=said["why"], cuts=best["quality"] is not None and cuts(object, len(masks)) or None)
     if blind[order[0]] and "review" in said["verdict"].values():
         entry["why"] = entry["limit"] = f"With {'one mask' if one else 'two masks'}, the tool cannot say where {'it is' if one else 'they are'} wrong. Look for yourself."
+    elif rough and "review" in said["verdict"].values():
+        entry["why"] = entry["limit"] = "With one mask, the error map is only a hint. Look for yourself."
     elif "review" in said["verdict"].values():
         entry["why"], entry["limit"] = question(best["flags"], names, one) or said["why"], said["why"]  # what to look at, and why it asks at all
     elif "reject" not in said["verdict"].values():
