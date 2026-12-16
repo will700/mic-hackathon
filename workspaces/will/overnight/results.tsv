@@ -26,3 +26,4 @@ time	experiment	why	result	seconds	kept
 00:20	est_err (label-free kinds vs vote of others)	D7: better reasons	added to build_tables; lamella rebuilt; 3D with the 11-mask rebuild	60	yes
 00:23	break test: no broken 2D-3dir model	rung 3/4: does the leader hold	by_job best or level everywhere: spot one mask 0.89 (0.83-0.93), several 0.95 (0.92-0.97); pillars no longer level with several (0.90); vesicles one mask 0.78 vs image_average 0.65. Tables: design_no3dir/ (all u2d_3dir masks removed, incl. placenta's good one)	600	yes
 00:23	D7 vote_kinds (lamella)	better reasons	label-free kinds vs vote of others name the real main mistake in 79% of bad lamella masks (commonest-kind baseline 68%, best design before 53%); 3D pending rebuild	60	yes
+00:46	explanations.html first version	rung 4 item, question 11	11 loop cases (good, bad, unclear, false alarm per dataset), each by evidence kind, by mistake (label-free), by region; 3D mistake estimates after the rebuild	120	yes
