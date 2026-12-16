@@ -4,7 +4,7 @@ _2026-12-16, Yoel with Claude. Status: built and tested on this laptop, **not pu
 
 The app in a browser, with nothing to install. It is a folder of plain files: no server, no login, no database. Two things in one:
 
-- **Samples that our judge has judged beforehand:** 19 lamella images, 6 of one scene with one mask each, 3 vesicle volumes and 2 placenta volumes. They are there at once.
+- **Samples that our judge has judged beforehand:** 23 lamella images (4 of them one scene with one mask each, for the overview), 3 vesicle volumes and 2 placenta volumes. They are there at once.
 - **The visitor's own folder:** the tool's own Python runs inside their browser, with [Pyodide](https://pyodide.org). Nothing is uploaded. It takes the organisers' lamella folder as it comes.
 
 ## Build it and look at it
@@ -59,7 +59,7 @@ With samples:
 - "Where your models go wrong" was worked out beforehand, so answers do not change it. The page says so.
 - **Export** is the tool's own: the worker gets the results of the samples, what the visitor said, and the files it needs, one by one (`samples()` in `inside.py`). It is ready after about 5 s and the 25 MB, and the replay ends then. Earlier exports are kept while the page is open.
 - The images of volumes and the masks of the placenta are too large for a free web host (100 MB for all), so Export has no such parts there and says so.
-- The tour runs on the lamella images from the start. Who has answered something there gets a copy for it, and comes back to their own answers after it.
+- The tour runs on the lamella images from the start. Check it with `uv run shared/app/test_tour.py --url http://127.0.0.1:8344/`. Back to the first page ends it. Who has answered something there gets a copy for it, and comes back to their own answers after it.
 
 With the visitor's own folder:
 
