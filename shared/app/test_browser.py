@@ -58,6 +58,8 @@ try:
             page.goto(f"{address}#/case/{c['id']}"); page.wait_for_function("id => document.querySelector('.top h1')?.textContent === id && document.querySelector('.panel .head')?.textContent && !document.querySelector('.waiting')", arg=c["id"], timeout=15000)
         # the other screens: nothing lies over their buttons (trial: would this click arrive?)
         page.goto(address.replace("sample/", "")); page.locator("#choose").click(trial=True, timeout=5000); page.locator("#try").click(trial=True, timeout=5000); ruler("start"); page.screenshot(path=f"{out}/start.png")
+        page.locator("#paste > summary").click(); page.locator("#folder").fill(str(pathlib.Path(__file__).resolve().parent / "mask_inbox/sample")); page.locator("#look").click(); page.locator("#found h2").wait_for(timeout=15000)
+        folds = page.locator(".where > summary").all_inner_texts(); assert [f.strip() for f in folds] == ["Or paste where it is", "Results are saved in the folder itself"], f"the folds of the first page say something else: {folds}"
         page.goto(address.replace("sample/", "#/connect")); page.locator("[data-place=network]").click(timeout=5000); page.locator("#turn-on .main").click(trial=True, timeout=5000); page.screenshot(path=f"{out}/connect.png"); page.locator("[data-place=else]").click(); ruler("lab page")
         page.goto(address.replace("sample/", "docs/")); page.wait_for_selector("#page h1"); page.screenshot(path=f"{out}/docs.png")
         assert said == ["unsure"] and not odd and not wrong and not other, "\n".join(map(str, (said, odd, f"{other} pixels of the error map are not grey or red", *wrong)))

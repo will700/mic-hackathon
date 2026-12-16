@@ -927,10 +927,9 @@ function start() {
     $('#found').innerHTML = `<h2 tabindex="-1">${plural(f.images, 'image')}${!f.sources.length ? ', and no masks' : from ? `, with masks from ${esc(from)}` : `, with up to ${plural(f.most, 'mask')} each`}</h2>
       ${f.bare ? `<p>${f.bare} ${f.bare === 1 ? 'image has' : 'images have'} no mask. The tool will ask you about ${f.bare === 1 ? 'it' : 'them'}.</p>` : ''}${f.notes.map((n) => `<p>${esc(n)}</p>`).join('')}
       <div id="kind"></div>
-      <details class="where"><summary>Results are saved in the folder itself${icon('down')}</summary><label class="small" for="results">Save them here</label><input class="field" id="results" autocomplete="off" spellcheck="false" value="${esc(f.results)}"></details>
+      <details class="where" id="place"><summary>Results are saved in ${['/', '\\'].some((s) => f.results.startsWith(f.folder + s)) ? 'the folder itself' : esc(f.results)}${icon('down')}</summary><label class="small" for="results">Save them here</label><input class="field" id="results" autocomplete="off" spellcheck="false" value="${esc(f.results)}"></details>
       ${RUN && RUN.status === 'running' && RUN.mine ? `<p class="warn">${icon('alert')}<span>The images that are being judged now will wait. Open their folder again to carry on.</span></p>` : ''}
       <button class="btn big" id="begin" disabled>Judge ${plural(f.images, 'image')}${icon('next')}</button>`;
-    if (!f.results.startsWith(f.folder)) $('.where summary').firstChild.textContent = 'Where results are saved';
     $('#found').hidden = false;
     let what = null;
     kindAsk($('#kind'), { ...f, read: () => ask('numbers', { folder: f.folder }), say: (x) => { what = x; $('#begin').disabled = !x; blue(x && $('#begin')); } });
@@ -940,7 +939,7 @@ function start() {
       const x = await ask('open', { folder: f.folder, ...what, results: $('#results').value });
       if (x.error) {
         b.disabled = false; b.innerHTML = was; oops(x.error); $('#oops').scrollIntoView({ block: 'nearest' });
-        if (/another place/.test(x.error)) { $('.where').open = true; $('#results').focus(); }
+        if (/another place/.test(x.error)) { $('#place').open = true; $('#results').focus(); }
         return;
       }
       try { localStorage.setItem('folder', f.folder); } catch { /* then it is not filled in next time */ }
