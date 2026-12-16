@@ -34,6 +34,20 @@
 | spot: agree+ens minus agree | +0.014 (-0.017 to +0.044) |
 | pick: agree+ens minus agree | +0.004 (+0.003 to +0.006) |
 
+## vesicle, all given mask(s) (42 volumes)
+
+| measure | value (95%) |
+|---|---|
+| spot_ens | 0.717 (0.664 to 0.789) |
+| pick_ens | 0.018 (0.015 to 0.021) |
+| spot_agree | 0.945 (0.926 to 0.964) |
+| pick_agree | 0.001 (0.000 to 0.002) |
+| spot_agree_ens | 0.926 (0.904 to 0.950) |
+| pick_agree_ens | 0.003 (0.001 to 0.005) |
+| pick_random | 0.044 (0.041 to 0.046) |
+| spot: agree+ens minus agree | -0.019 (-0.034 to -0.003) |
+| pick: agree+ens minus agree | +0.002 (+0.000 to +0.004) |
+
 ## placenta, 1 given mask(s) (16 volumes)
 
 | measure | value (95%) |
@@ -67,3 +81,17 @@
 | pick_random | 0.046 (0.039 to 0.052) |
 | spot: agree+ens minus agree | +0.095 (+0.048 to +0.142) |
 | pick: agree+ens minus agree | +0.002 (-0.002 to +0.006) |
+
+## placenta, all given mask(s) (16 volumes)
+
+| measure | value (95%) |
+|---|---|
+| spot_ens | 0.828 (0.700 to 0.924) |
+| pick_ens | 0.012 (0.001 to 0.034) |
+| spot_agree | 0.854 (0.802 to 0.907) |
+| pick_agree | 0.027 (0.010 to 0.042) |
+| spot_agree_ens | 0.867 (0.816 to 0.910) |
+| pick_agree_ens | 0.023 (0.009 to 0.039) |
+| pick_random | 0.082 (0.067 to 0.093) |
+| spot: agree+ens minus agree | +0.013 (-0.002 to +0.027) |
+| pick: agree+ens minus agree | -0.004 (-0.011 to +0.000) |
