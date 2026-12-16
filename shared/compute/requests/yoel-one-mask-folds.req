@@ -5,4 +5,4 @@ memory: 24G
 gpu: 12G
 hours: 1
 outputs: data/_work/one-mask/csv
-status: pending
+status: running (started 20:35 UTC, 16 Dec, by Will's agent on his yes; commit 43dc01cc, cap 24 GB, 12 GB GPU, at most 1 h)
