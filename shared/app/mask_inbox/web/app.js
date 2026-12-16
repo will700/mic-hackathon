@@ -52,20 +52,40 @@ function connection(up) {
   down = !up; $('.off')?.remove();
   if (down) $('.notice')?.insertAdjacentHTML('afterend', offline());
   if ($('#live')) strip();
+  waiting();
 }
-const offline = () => (down ? `<div class="notice off" role="alert">${icon('alert')} The tool has stopped. Nothing you do now is saved, but everything before is. Start the tool and open the same folder again.</div>` : '');
+const offline = () => (down && !handed() ? `<div class="notice off" role="alert">${icon('alert')} The tool has stopped. Nothing you do now is saved, but everything before is. Start the tool and open the same folder again.</div>` : '');
+// maskcheck FOLDER --wait: a coding agent or a script started this page and goes on when the person is done
+const handed = () => { const w = RUN?.wait; return !!w && (w.over || (down && w.left != null)); };
+const waitLine = () => {
+  const w = RUN?.wait; if (!w) return '';
+  const button = (now, name) => `<button class="link" data-back="${now}">${name}</button>`;
+  return `<div class="notice sample">${handed() ? '<span>Done. Your agent carries on from here. You can close this tab.</span>'
+    : w.left != null ? `<span>Done. Your agent carries on in ${plural(w.left, 'second')}.</span>${button('', 'Not yet')}`
+    : `<span>${w.stay ? 'Nothing needs you. Your agent waits until you hand back.' : 'Your agent waits for you, also when you close this tab.'}</span>${button('now', 'Hand back now')}`}</div>`;
+};
+function waiting() {
+  const el = $('#wait'), html = waitLine();
+  if (el && el.dataset.now !== html) el.innerHTML = el.dataset.now = html;
+  if (handed() && note) { note = null; showNote(); }  // it is too late to undo here
+}
+addEventListener('click', async (e) => {
+  const b = e.target.closest?.('[data-back]'); if (!b) return;
+  const x = await ask('handback', { now: !!b.dataset.back }); if (x.error) { note = { text: x.error, label: '', act: () => {}, bad: true }; showNote(); }
+  poll();
+});
 // The lab's own address, which hears each decision. Only there while something is wrong with it
 const labLine = () => { const l = RUN?.lab; return l?.trouble ? `<div class="notice lab">${icon('alert')} <span>Your lab's address, ${esc(l.to)}, ${esc(l.trouble)}. ${l.waiting === 1 ? '1 message waits' : `${l.waiting} messages wait`}. ${l.stopped ? 'The tool has stopped sending' : 'The tool keeps trying'}. <a href="#/connect">See why</a></span></div>` : ''; };
 async function poll() {
   clearTimeout(sync.timer);
   const s = await ask(`state?since=${sync.rev}&boot=${sync.boot}`);
   if (!s.error) take(s);
-  clearTimeout(sync.timer); sync.timer = setTimeout(poll, RUN?.status === 'running' ? 700 : 2000);
+  clearTimeout(sync.timer); sync.timer = setTimeout(poll, RUN?.status === 'running' || RUN?.wait?.left != null ? 700 : 2000);
 }
 function take(s) {
   OBJECT = s.objects;
   if (SAMPLE && !s.open) return location.replace('/');  // the tool was started again, so this sample is gone
-  if (!s.open) { const had = RUN; RUN = null; CASES = {}; ALL = []; sync.boot = ''; sync.rev = 0; if (had || !sync.ready) { sync.ready = true; render(); } return; }
+  if (!s.open) { asked = s.asks; const had = RUN; RUN = null; CASES = {}; ALL = []; sync.boot = ''; sync.rev = 0; if (had || !sync.ready) { sync.ready = true; render(); } return; }
   const fresh = s.boot !== sync.boot || !sync.ready;  // another folder, or the tool was started again
   if (!fresh && s.rev < sync.rev) return;             // an older answer that arrived late
   if (fresh) { CASES = {}; ALL = []; }
@@ -78,7 +98,7 @@ function take(s) {
     if (isJudged(now) && at < 0) ALL.push(now); else if (!isJudged(now) && at >= 0) ALL.splice(at, 1);
     changed.push(now); if (redone || elsewhere) again.push(now);
   }
-  Object.assign(sync, { boot: s.boot, rev: s.rev, ready: true }); RUN = s.run;
+  Object.assign(sync, { boot: s.boot, rev: s.rev, ready: true }); RUN = s.run; waiting();
   if ($('#lab') && $('#lab').dataset.says !== labLine()) $('#lab').innerHTML = $('#lab').dataset.says = labLine();
   if (RUN.status === 'running') sync.watched = true;
   if (tour.asked) { tour.asked = false; sync.watched = true; mode = s.mode; return tourStart(); }  // only when they asked for it, with the button at the top
@@ -146,7 +166,7 @@ let arrival = false;
 const inRoute = (r) => { const l = judged().filter((c) => route(c) === r), q = (c) => (r === 'review' || c.status === 'failed' ? 0 : best(c).quality ?? 0); return arrival ? l : l.sort((a, b) => q(a) - q(b) || toCheck(b) - toCheck(a)); };
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
-const notice = () => (RUN?.placeholder ? `<div class="notice">${icon('info')} Placeholder scores. This judge is not marked as real, so do not use them.</div>` : '<div class="notice" hidden></div>') + offline() + `<div id="lab" role="status">${labLine()}</div>`
+const notice = () => (RUN?.placeholder ? `<div class="notice">${icon('info')} Placeholder scores. This judge is not marked as real, so do not use them.</div>` : '<div class="notice" hidden></div>') + offline() + `<div id="wait" role="status">${waitLine()}</div>` + `<div id="lab" role="status">${labLine()}</div>`
   + (DEMO ? DEMO.bar() : SAMPLE ? `<div class="notice sample"><span>These are sample images. Nothing you do here is kept.</span><a href="${home()}">${memory('own') ? 'Back to your images' : 'Open your own folder'}</a></div>` : '');
 // In a tab of its own, so whatever they have open here stays as it is
 const docsLink = (page = '') => `<a class="btn quiet" href="docs/${page}" target="_blank" title="Opens in a new tab">Docs</a>`;
@@ -168,7 +188,7 @@ function queue() {
   <header class="top"><a class="brand" href="#/">Segmentation check</a><span class="grow">${noteHtml()}</span>
     ${docsLink()}
     <button class="btn" id="tour-again" aria-label="Take the tour">${icon('info')}<span class="hide-small">Take the tour</span><span class="only-small">Tour</span></button>
-    ${RUN.serves ? '' : `<a class="btn quiet hide-small" id="new-run" href="${DEMO ? '' : '/'}#/start">New run</a>`}
+    ${RUN.serves || RUN.wait ? '' : `<a class="btn quiet hide-small" id="new-run" href="${DEMO ? '' : '/'}#/start">New run</a>`}
     <details class="menu modes"><summary class="btn quiet"><span>${MODES[mode][0]}<span class="hide-small"> mode</span></span>${icon('down')}</summary>
       <div class="sheet"><h2 id="mode-h">How often should it ask you?</h2>
         <div role="radiogroup" aria-labelledby="mode-h">${Object.entries(MODES).map(([k, [n, what]]) => `<button role="radio" data-mode="${k}" aria-checked="${k === mode}"><span><b>${n}</b>${what}</span><span class="num"></span></button>`).join('')}</div>
@@ -183,7 +203,7 @@ function queue() {
     <p class="small" id="caution"></p>
     <div id="list">${list.length ? `${columns()}<ol class="list">${list.map(row).join('')}</ol>` : empty()}</div>
     <p class="small subtle" id="models"></p>
-    ${SAMPLE ? '' : `<p class="small"><a href="#/connect">Connect your lab</a>${RUN.open ? ' <span class="subtle">Other computers can send images</span>' : ''}</p>`}
+    ${SAMPLE || RUN.wait ? '' : `<p class="small"><a href="#/connect">Connect your lab</a>${RUN.open ? ' <span class="subtle">Other computers can send images</span>' : ''}</p>`}
     ${DEMO ? DEMO.credit() : SAMPLE ? `<p class="small subtle">Images and masks: Casper Berger and Michele Darrow, <a href="https://doi.org/10.5281/zenodo.24786597" target="_blank" rel="noopener">Zenodo 24786597</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. We made them smaller.</p>` : ''}
   </main>`;
   document.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => { tab = b.dataset.tab; queue(); $(`[data-tab="${tab}"]`).focus(); }));
@@ -217,7 +237,8 @@ function strip() {
   const el = $('#live'), r = RUN; if (!el || !r) return;
   const at = `${r.done} of ${r.total}`, on = r.current.length > 1 ? `${r.current[0]} and ${r.current.length - 1} more` : r.current[0];
   const [look, title, text, act, name] =
-    down ? ['still', 'Not connected', 'The tool has stopped. This page shows the last it heard.']
+    handed() ? []
+    : down ? ['still', 'Not connected', 'The tool has stopped. This page shows the last it heard.']
     : r.status === 'running' && r.quiet ? ['still', `No progress for ${lasting(r.quiet)}`, `Still on ${on || 'the first image'}. Very large images can take this long.`, 'pause', 'Pause']
     : r.status === 'running' ? ['spin', `Checking image ${Math.min(r.done + 1, r.total)} of ${r.total}`, [on, r.seconds_left && `About ${lasting(r.seconds_left)} left`].filter(Boolean).join('. '), 'pause', 'Pause']
     : r.status === 'watching' ? ['still', 'Waiting for new images', `${plural(r.done, 'image')} checked so far.`]
@@ -260,7 +281,7 @@ const empty = () => {
   const early = RUN.done < RUN.total || !RUN.total, done = tab === 'review' && !early;
   return `<div class="list empty"><h2>${early ? 'Nothing here yet' : done ? 'You are done' : 'No images here'}</h2>
   <p>${early ? 'Images appear here as the tool judges them.' : done ? `All ${ALL.length} images have an outcome, and ${plural(inRoute('accept').length, 'mask')} ${inRoute('accept').length === 1 ? 'is' : 'are'} approved. Decisions, scores and your answers are under Export.` : 'Images appear here once you or the tool decide on them.'}</p>
-  ${!done ? '' : RUN.approved && inRoute('accept').length ? `<button class="btn main big" data-approved>${RUN.approved.open ? `Open the approved masks${icon('next')}` : `${icon('export')}Download the approved masks`}</button>` : `<button class="btn main big" data-export="decisions">${icon('export')}Export decisions</button>`}</div>`;
+  ${!done || RUN.wait ? '' : RUN.approved && inRoute('accept').length ? `<button class="btn main big" data-approved>${RUN.approved.open ? `Open the approved masks${icon('next')}` : `${icon('export')}Download the approved masks`}</button>` : `<button class="btn main big" data-export="decisions">${icon('export')}Export decisions</button>`}</div>`;
 };
 
 // The way out: the folder with one mask for each accepted image, which the tool keeps up to date. A zip file where no window can open. Not in the demo
@@ -805,6 +826,7 @@ function wireNote() {
 function showNote() { const el = $('.top .grow'); if (el) { el.innerHTML = noteHtml(); wireNote(); } }
 
 /* Start: choose a folder, say what is in it, go */
+let asked = '';  // maskcheck FOLDER: the folder that came with the command. Only what is in the images is still to say
 function start() {
   if (DEMO) return DEMO.start();
   $('#app').innerHTML = `${notice()}
@@ -854,6 +876,7 @@ function start() {
     };
   }
   $('#try').onclick = async (e) => { e.currentTarget.disabled = true; oops(''); const x = await trySample(true); if (x && $('#try')) { $('#try').disabled = false; oops(x); } };
+  if (asked) { document.documentElement.dataset.pointer = ''; look(asked); asked = ''; }
   $('.path').onsubmit = (e) => { e.preventDefault(); look($('#folder').value); };
   $('#choose').onclick = async (e) => {
     const b = e.currentTarget; b.disabled = true; b.textContent = 'Waiting for the folder window';

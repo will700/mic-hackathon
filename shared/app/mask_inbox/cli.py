@@ -1,21 +1,35 @@
-"""Open a folder of images and masks, judge each one, and answer the few questions the tool has.
+"""The commands. maskcheck --help lists them, and the words for it are in main()."""
+import argparse, difflib, getpass, json, os, pathlib, re, shutil, signal, sys, threading, time, webbrowser
+from . import HERE, NAME, OBJECTS, PASSWORD, Problem, docs, say_utf8, version
+from .approved import quote, to_open
 
-    maskcheck                                     opens the inbox in your browser
-    maskcheck demo                                the same, on sample images
-    maskcheck run FOLDER --object lamella         judges a folder without a page
-    maskcheck run FOLDER --object lamella --watch keeps judging new images as they land
-    maskcheck view RESULTS                        opens the inbox on a run you already have
-    maskcheck serve FOLDER --object lamella       for a lab: the inbox, a watched folder, and cases by web call
-    maskcheck check-judge FILE.py:FUNCTION        tells you whether a judge of your own fits
-    maskcheck check-folder FOLDER --object lamella   tells you whether every image found its masks. --picture shows the classes
-    maskcheck sample FOLDER                       copies the sample images to a new folder, to try things on
-    maskcheck docs [PAGE]                         the docs as plain text, for a terminal or a coding agent
-    maskcheck skill FOLDER                        teaches a coding agent to set this tool up, for example in ~/.claude/skills
+ABOUT = f"""Checks the masks that models drew on microscope images. It accepts the good ones, sends back the bad ones, and asks you about the rest.
 
-In the repository, "uv run shared/app/run.py" does the same as "maskcheck".
-"""
-import argparse, os, pathlib, re, shutil, signal, sys, threading, time, webbrowser
-from . import HERE, NAME, OBJECTS, PASSWORD, Problem, docs, say_utf8
+Examples:
+  {NAME} demo                               try it on sample images
+  {NAME} my-images                          check a folder, in your browser
+  {NAME} run my-images --object lamella     the same in the terminal, without a page
+
+The masks to use are then in my-images/results/approved."""
+
+
+class Usage(Problem):
+    """The command was not complete. It ends with 2, as after a wrong option."""
+
+
+class Parser(argparse.ArgumentParser):
+    """Says what is wrong in one line, with the nearest thing that does exist."""
+    def error(self, message):
+        wrong, _, right = message.partition("(choose from ")
+        if m := re.search(r"invalid choice: '(.*?)'", wrong):
+            near = difflib.get_close_matches(m[1], re.findall(r"[\w-]+", right), 1)
+        elif m := re.search(r"unrecognized arguments: (--[\w-]+)", wrong):
+            near = difflib.get_close_matches(m[1], [o for p in (self, *self.others) for a in p._actions for o in a.option_strings], 1)
+        else:
+            near = []
+        self.exit(2, f"{self.prog}: {message}.{f' Did you mean {near[0]}?' if near else ''}\nAll options: {self.prog} --help\n")
+
+    others = ()
 
 
 def browse(address):
@@ -27,24 +41,36 @@ def browse(address):
         print(f"Your browser did not open. Copy this address into it: {address}", flush=True)
 
 
-def page(app, args):
-    from .server import serve
+def open_page(app, args):
+    from .server import has_screen, serve
     try:
         server = serve(app, args.port)
     except Problem:
         app.close()
         raise
-    address = f"http://127.0.0.1:{server.server_address[1]}/{'sample/' if args.do == 'demo' else ''}"
+    port = server.server_address[1]
+    address = f"http://127.0.0.1:{port}/{'sample/' if args.do == 'demo' else ''}"
     print(f"The inbox is open at {address}\nLeave this window open while you work. Press Ctrl-C to stop.", flush=True)
+    if far := os.environ.get("SSH_CONNECTION", "").split()[2:3]:
+        print(f"To see it on your own computer, type this there, and then open the address: ssh -L {port}:127.0.0.1:{port} {getpass.getuser()}@{far[0]}", flush=True)
     if app.door:
         print(f"Cases come in at {address}cases, and in the folder {app.door.folder}.", flush=True)
     if app.outbox and app.outbox.to:
         print(f"Decisions go to {app.outbox.to}.", flush=True)
-    if not args.no_browser:
+    if not args.no_browser and has_screen():
         threading.Timer(.3, browse, [address]).start()
+    return server
+
+
+def stop_cleanly():
     for name in ("SIGTERM", "SIGHUP", "SIGBREAK"):  # the terminal was closed: stop as cleanly as with Ctrl-C
         if hasattr(signal, name):
             signal.signal(getattr(signal, name), signal.default_int_handler)
+
+
+def page(app, args):
+    server = open_page(app, args)
+    stop_cleanly()
     try:
         server.serve_forever()
     except KeyboardInterrupt:
@@ -68,6 +94,132 @@ def lasts(folder):
     return any(m != pathlib.Path("/") and (m == here or m in here.parents) for m in mounts)
 
 
+def where(args):
+    """(the folder with the images, the folder with the results, what run.json says). People may give either folder."""
+    given = pathlib.Path(args.folder).expanduser().resolve()
+    inside = not args.results and (given / "run.json").is_file() and (given / "cases").is_dir()
+    results = given if inside else pathlib.Path(args.results or given / "results").expanduser().resolve()
+    try:
+        was = json.loads((results / "run.json").read_text(encoding="utf-8"))
+        was = {"folder": str(was["folder"]), "object": was["object"]}
+    except (OSError, ValueError, KeyError, TypeError):
+        was = {}  # never judged, or damaged: then it is made again from the cases
+    folder = given
+    if inside:  # the whole folder may have moved since
+        folder = pathlib.Path(was["folder"]) if was and pathlib.Path(was["folder"]).is_dir() else given.parent
+    return folder, results, was
+
+
+def what(args, was):
+    """What is in the images. Asked once for each folder."""
+    object = args.object or was.get("object")
+    if object not in OBJECTS:
+        raise Usage(f"Say what is in the images with --object {', '.join(list(OBJECTS)[:-1])} or {list(OBJECTS)[-1]}. For example: {NAME} {'' if args.do == 'open' else args.do + ' '}{quote(args.folder)} --object {next(iter(OBJECTS))}{' --wait' if getattr(args, 'wait', False) else ''}")
+    return object
+
+
+def only_json():
+    """From here on stdout is for one JSON object. All the rest goes to stderr, also what a judge prints in a process of its own."""
+    sys.stdout.flush()
+    out = os.fdopen(os.dup(1), "w", encoding="utf-8")
+    os.dup2(2, 1)
+    return out
+
+
+def tell(out, store, status, args):
+    """What a program, or a coding agent, needs to go on. One line for each image, so that it can be read when there are many."""
+    with store.lock:
+        store.refresh()
+        said, mode, n, approved = store.said(), store.mode(), store.count(), store.approved
+        went = [(c, *store.decision(c, said.get(c["id"], {}), mode)) for c in store.judged()]
+        waiting = [c for c, outcome, *_ in went if outcome == "review"]
+        x = {"status": status, "error": store.run.get("error") if status == "failed" else None, "images": len(store.cases), "accept": n["accept"], "review": n["review"], "reject": n["reject"],
+             "unjudged": len(store.cases) - len(went), "failed": n["broken"],
+             "sent_back": [{"case": c["id"], "next_step": step or None} for c, outcome, _, _, step, _ in went if outcome == "reject"], "waiting": [c["id"] for c in waiting],
+             "problems": [{"case": c["id"], "why": " ".join(filter(None, [c["why"], c.get("error"), c.get("fix")]))} for c in waiting if c["status"] == "failed" or "problem" in c] + [{"case": id, "why": why} for id, why in approved.left.items()],
+             "open": command(store, args) if waiting else None, "results": str(store.path), "approved": str(approved.folder), "accepted": sorted(x["file"] for x in approved.have.values())}
+    rows = lambda v: json.dumps(v) if not isinstance(v, list) or not v else "[\n" + ",\n".join(f"    {json.dumps(y)}" for y in v) + "\n  ]"
+    print("{\n" + ",\n".join(f"  {json.dumps(k)}: {rows(v)}" for k, v in x.items()) + "\n}", file=out, flush=True)
+
+
+def command(store, args):
+    return to_open(store) + (f" --judge {quote(args.judge)}" if args.judge != "built-in" else "")
+
+
+def ends(args, n, status):
+    """The exit code. 0 means that the tool did its work, also when images wait: a pipeline that wants to stop then asks for it. 3 means that it
+    is done and a person is needed, also without asking when a file could not be judged. One damaged file is no tool that did not work."""
+    return 1 if status == "failed" else 3 if n["broken"] or args.exit_code and n["review"] else 0
+
+
+def open_folder(app, args):
+    """maskcheck FOLDER: the page, with what is new judged meanwhile."""
+    from .results import Busy
+    folder, results, was = where(args)
+    if not folder.is_dir() and was:
+        print(f"The folder with the images, {folder}, is not there any more. These are its results.")
+        app.show(results)
+    elif args.object or was or args.wait:
+        try:
+            app.open(folder, what(args, was), results)
+        except Busy:
+            if args.wait:
+                raise
+            print("Another window is judging this folder already. This page shows the same results.")
+            app.show(results)
+        if args.mode and args.mode != app.store.mode():
+            app.store.say([{"kind": "mode", "mode": args.mode}])
+    else:
+        app.look(str(folder))  # says at once if the folder is no good
+        app.asks = str(folder)
+
+
+def wait(app, args, out):
+    """maskcheck FOLDER --wait, for a coding agent or a script: come back when no image needs the person any more, as an editor does for git commit."""
+    store, mine, server, status, seen, left, code = app.store, app.wait, None, None, None, 0, None
+    until = time.monotonic() + args.timeout if args.timeout else None
+    stop_cleanly()
+    try:
+        while not status:
+            time.sleep(.1)
+            with store.lock:
+                store.listen()
+                now, run = (store.rev, len(store.lines)), store.run["status"]
+                if now != seen:
+                    if seen and now[1] != seen[1]:  # they said something, so the seconds start again, and "Not yet" was about what came before
+                        mine.since, mine.stay = None, False
+                    seen, left = now, store.count()["review"]
+                done = run == "finished" and not left
+                mine.since = (mine.since or time.monotonic()) if done else None
+                if not done:
+                    mine.stay = False
+                if run == "failed":
+                    status = "failed"
+                elif done and (not server or mine.back or not mine.stay and time.monotonic() - mine.since > mine.GRACE):
+                    status = "finished"
+                elif mine.back:
+                    status = "stopped"
+                elif until and time.monotonic() > until:
+                    status = "finished" if done else "timeout"
+                mine.over = bool(status)  # decisions after this are refused, as nobody would hear of them
+            if left and not server and not status:
+                server = open_page(app, args)
+                threading.Thread(target=server.serve_forever, daemon=True).start()
+    except KeyboardInterrupt:
+        status, code = "stopped", 130
+        mine.over = True
+    if app.runner.alive():
+        app.runner.stop()
+    store.approved.settle(look=True)
+    tell(out, store, status, args)
+    if server:
+        time.sleep(1)  # so that the page hears that it is over
+        server.shutdown()
+        server.server_close()
+    app.close()
+    return ends(args, store.count(), status) if code is None else code
+
+
 def serve_lab(app, args):
     from .server import listen
     if os.environ.get(f"{NAME.upper()}_HOST") and not all(map(lasts, filter(None, (args.folder, args.results)))):  # only a container sets this
@@ -84,6 +236,7 @@ def serve_lab(app, args):
         resource.setrlimit(resource.RLIMIT_NOFILE, (max(soft, 4096 if hard == resource.RLIM_INFINITY else min(hard, 4096)), hard))
     except (ImportError, ValueError, OSError):  # Windows
         pass
+    args.object = what(args, where(args)[2])
     app.serve(args.folder, args.object, args.mode, args.notify)
     placeholder_note(app.runner.judge)
     if second:
@@ -139,9 +292,10 @@ def check_judge(args):
 def run(args):
     from . import readers
     from .results import Runner, Store
-    folder = pathlib.Path(args.folder).expanduser().resolve()
+    folder, results, was = where(args)
     readers.scan(folder, empty=args.watch)  # before anything is written
-    store = Store(args.results or folder / "results", create=True)
+    args.object, out = what(args, was), only_json() if args.json else None
+    store = Store(results, create=True)
     if args.mode and args.mode != store.mode():
         store.say([{"kind": "mode", "mode": args.mode}])
 
@@ -173,29 +327,46 @@ def run(args):
     print(f"{n['accept']} accepted, {n['review']} need a person{broken}, {n['reject']} sent back.")
     if n["accept"] and store.run.get("other_models"):
         print("The limits for accepting were set on other models' masks. Look through some of the accepted images first.")
-    print(f"Approved masks: {store.approved.folder}")
+    print(f"The approved masks are in {store.approved.folder}")
     if store.approved.trouble:
         print(store.approved.trouble)
-    print(f"Results: {store.path}")
+    print(f"The scores and decisions are in {store.path}")
+    if n["review"]:
+        print(f"To open the {n['review']} image{'s' if n['review'] > 1 else ''} that need{'' if n['review'] > 1 else 's'} you: {command(store, args)}")
+    if out:
+        tell(out, store, {"failed": "failed", "paused": "stopped"}.get(status, "finished"), args)
     if status == "failed":
         print(f"The run stopped. {store.run['error']}", file=sys.stderr)
         return 1
     if status == "paused":
         print("Stopped. Run the same command to continue.")
         return 130
-    return 1 if n["broken"] else 0
+    return ends(args, n, status)
 
 
 def with_env(ap, sub):
     """The command line, with each option that is not there taken from the environment: --no-browser is MASKCHECK_NO_BROWSER. The command
-    line wins. Put in as if typed, so a wrong value is refused in the same words."""
-    argv = sys.argv[1:]
-    at = next((i for i, a in enumerate(argv) if a in sub.choices), None)
+    line wins. Put in as if typed, so a wrong value is refused in the same words. Without a command it is "open"."""
+    argv, at, skip = sys.argv[1:], None, False
+    for i, a in enumerate(argv):  # the first word that is no option, and not the value of one
+        option = next((x for x in ap._actions if a in x.option_strings), None)
+        if not skip and not a.startswith("-"):
+            at = i
+            break
+        if not skip and not option and "=" not in a:
+            break  # it does not exist, so nobody knows whether the next word belongs to it. Argparse says so
+        skip = not skip and option is not None and option.nargs != 0
+    if at is None or argv[at] not in sub.choices:
+        if at is not None and not os.path.exists(os.path.expanduser(argv[at])) and not re.search(r"[\\/]", argv[at]):
+            near = difflib.get_close_matches(argv[at], [k for k in sub.choices if k != "open"], 1)
+            ap.exit(2, f"{NAME}: There is no command and no folder called {argv[at]}.{f' Did you mean {NAME} {near[0]}?' if near else ''}\nAll commands: {NAME} --help\n")
+        if not {"-h", "--help", "--version"} & set(argv):
+            argv, at = ["open", *argv], 0
     more = []
     for action in (ap if at is None else sub.choices[argv[at]])._actions:
         option = action.option_strings[-1] if action.option_strings else "--help"
         value = os.environ.get(f"{NAME}_{option[2:]}".upper().replace("-", "_"), "").strip()
-        if option != "--help" and value and not any(a.split("=")[0] == option for a in argv):
+        if option not in ("--help", "--version") and value and not any(a.split("=")[0] == option for a in argv):
             more += [f"{option}={value}"] if action.nargs != 0 else [option] if value.lower() in ("1", "true", "yes") else []
     os.environ.pop(f"{NAME.upper()}_NOTIFY", None)  # it can hold a secret, and a judge sees the environment
     return argv + more if at is None else [*argv[:at + 1], *more, *argv[at + 1:]]
@@ -240,45 +411,58 @@ def write_skill(args):
     return 0
 
 
+def duration(text):
+    m = re.fullmatch(r"(\d+(?:\.\d+)?)([smhd]?)", text)
+    if not m:
+        raise argparse.ArgumentTypeError(f"write it like 90s, 30m or 2h, not {text!r}")
+    return float(m[1]) * {"s": 1, "m": 60, "h": 3600, "d": 86400}[m[2] or "s"]
+
+
 def main():
     say_utf8()
-    both = argparse.ArgumentParser(add_help=False)
-    both.add_argument("--judge", default=argparse.SUPPRESS, metavar="FILE.py:FUNCTION", help="a judge of your own, to use instead of the one that comes with the tool")
-    both.add_argument("--workers", type=int, default=argparse.SUPPRESS, help="cases judged at the same time (default: up to 4). Big volumes always run one by one")
-    web = argparse.ArgumentParser(add_help=False)
-    web.add_argument("--port", type=int, default=argparse.SUPPRESS, help="the number at the end of the page's address")
-    web.add_argument("--no-browser", action="store_true", default=argparse.SUPPRESS, help="do not open the browser")
-    ap = argparse.ArgumentParser(prog=NAME, description=__doc__.split("\n\n")[0], parents=[both, web])
-    ap.add_argument("--results", default=argparse.SUPPRESS, help="where results go (default: a folder called results inside the folder you open)")
-    sub = ap.add_subparsers(dest="do")
-    work = argparse.ArgumentParser(add_help=False)
-    work.add_argument("folder")
-    work.add_argument("--object", required=True, choices=list(OBJECTS), help="what is in the images")
-    work.add_argument("--results", default=argparse.SUPPRESS, help="where results go (default: FOLDER/results)")
-    work.add_argument("--mode", choices=["cautious", "balanced", "lenient"], help="how often it asks a person")
-    r = sub.add_parser("run", parents=[both, work], help="judge a folder without opening a page")
+    # Options that several commands share. SUPPRESS: one given before the command must not be reset by the command's own parser
+    def shared(*some):
+        p = argparse.ArgumentParser(add_help=False)
+        for name, more in some:
+            p.add_argument(name, **{"default": argparse.SUPPRESS, **more})
+        return p
+    work = shared(("--object", {"choices": list(OBJECTS), "help": "what is in the images. Needed once for each folder"}),
+                  ("--mode", {"choices": ["cautious", "balanced", "lenient"], "help": "how often it asks you (balanced, unless you chose another)"}),
+                  ("--results", {"metavar": "FOLDER", "help": "where results go (default: a folder called results inside the one you open)"}))
+    waits = shared(("--wait", {"action": "store_true", "help": "for scripts and coding agents: end when no image needs a person any more, and print what happened as JSON"}),
+                   ("--timeout", {"type": duration, "metavar": "TIME", "help": "with --wait: the longest to wait, such as 30m or 2h"}))
+    code = shared(("--exit-code", {"action": "store_true", "help": "end with 3 if images still need a person, instead of 0"}))
+    web = shared(("--no-browser", {"action": "store_true", "help": "do not open the browser"}), ("--port", {"type": int, "help": "the number at the end of the page's address"}))
+    last = shared(("--workers", {"type": int, "metavar": "N", "help": "images judged at the same time (default: up to 4). Big volumes always run one by one"}),
+                  ("--judge", {"metavar": "FILE.py:FUNCTION", "help": "a judge of your own, in place of the one that comes with the tool"}))
+    ap = Parser(prog=NAME, description=ABOUT, formatter_class=argparse.RawDescriptionHelpFormatter, usage=f"{NAME} [FOLDER] [options]\n       {NAME} COMMAND ...", parents=[work, web, waits, code, last])
+    ap.add_argument("--version", action="version", version=f"{NAME} {version()}")
+    sub = ap.add_subparsers(dest="do", title="commands", metavar="COMMAND", parser_class=Parser)
+    one = lambda name, help, *parents: sub.add_parser(name, help=help, description=f"{help[0].upper()}{help[1:].rstrip('?')}{'?' if help.endswith('?') else '.'}", parents=parents)
+    sub.add_parser("open", parents=[work, web, waits, code, last]).add_argument("folder", nargs="?")  # what it does without a command. Not listed
+    one("demo", "open the inbox on sample images that come with the tool", web)
+    r = one("run", "judge a folder without opening a page", work, code, last)
+    r.add_argument("folder", help="the folder with your images and masks")
+    r.add_argument("--json", action="store_true", help="print what happened as one JSON object, and everything else on stderr")
     r.add_argument("--watch", action="store_true", help="keep going and judge new images as they land")
-    s = sub.add_parser("serve", parents=[both, web, work], help="for a lab: the inbox, a watched folder, and cases by web call")
+    one("view", "open the inbox on results you already have, and judge nothing", web, last).add_argument("folder", help="the folder with your images, or the one with the results")
+    one("sample", "copy the sample images to a new folder, to try things on").add_argument("folder")
+    one("docs", "the docs as plain text. Without a name: the list of pages").add_argument("page", nargs="?")
+    s = one("serve", "for a lab: the inbox, a watched folder, and cases by web call", work, web, last)
+    s.add_argument("folder")
     s.add_argument("--notify", metavar="URL", help="your own address, which is told each decision")
     s.add_argument("--listen", metavar="HOST:PORT", help=f"a second address that takes cases from other computers. Needs a password in {PASSWORD}")
-    sub.add_parser("demo", parents=[web], help="open the inbox on sample images that come with the tool")
-    c = sub.add_parser("check-judge", help="check that a judge of your own returns what the tool needs")
+    c = one("check-judge", "check that a judge of your own returns what the tool needs")
     c.add_argument("judge_file", metavar="FILE.py:FUNCTION")
     c.add_argument("--object", default="lamella", choices=list(OBJECTS), help="what to call it on: the sample image for lamella (the default), or a small made-up volume")
-    f = sub.add_parser("check-folder", help="before a run: did every image find its masks, and what do the class numbers mean?")
+    f = one("check-folder", "before a run: did every image find its masks, and what do the class numbers mean?")
     f.add_argument("folder")
-    f.add_argument("--object", required=True, choices=list(OBJECTS), help="what is in the images")
+    f.add_argument("--object", choices=list(OBJECTS), help="what is in the images")
     f.add_argument("--picture", metavar="FILE.png", help="save a picture of some images with each class in a colour, to look at")
-    sub.add_parser("skill", help="save the skill for coding agents in a folder, for example ~/.claude/skills").add_argument("folder")
-    sub.add_parser("sample", help="copy the sample images to a new folder, to try things on").add_argument("folder")
-    sub.add_parser("docs", help="the docs as plain text. Without a name: the list of pages").add_argument("page", nargs="?")
-    v = sub.add_parser("view", parents=[both, web], help="open the inbox on results you already have")
-    v.add_argument("folder", metavar="RESULTS")
-    if len(sys.argv) == 2 and sys.argv[1] not in sub.choices and pathlib.Path(sys.argv[1]).expanduser().is_dir():  # a natural first try
-        print(f"To judge this folder: {NAME} run '{sys.argv[1]}' --object {'|'.join(OBJECTS)}\nOr start {NAME} on its own, and choose the folder on the page.", file=sys.stderr)
-        return 2
-    # Not set_defaults: the parsers share these options, and one after the command would reset one given before it
-    args = argparse.Namespace(**{"judge": "built-in", "workers": None, "port": None, "no_browser": False, "results": None, **vars(ap.parse_args(with_env(ap, sub)))})
+    one("skill", "save the skill for coding agents in a folder, for example ~/.claude/skills").add_argument("folder")
+    ap.others = list(sub.choices.values())
+    ap._action_groups.append(ap._action_groups.pop(1))  # in the help the commands come first, and then the options
+    args = argparse.Namespace(**{"judge": "built-in", "workers": None, "port": None, "no_browser": False, "results": None, "object": None, "mode": None, "wait": False, "timeout": None, "exit_code": False, **vars(ap.parse_args(with_env(ap, sub)))})
     try:
         if args.workers is not None and args.workers < 1:
             raise Problem("--workers must be 1 or more.")
@@ -288,27 +472,39 @@ def main():
             return copy_sample(args)
         if args.do == "check-folder":
             from .look import check
-            return 0 if check(args.folder, args.object, args.picture) else 1
+            return 0 if check(args.folder, what(args, where(args)[2]), args.picture) else 1
         if args.do == "skill":
             return write_skill(args)
         if args.do == "docs":
             return show_docs(args)
         if args.do == "check-judge":
             return check_judge(args)
-        from .server import App
+        if args.do == "open" and not args.folder and (args.wait or args.object or args.mode):
+            raise Usage(f"Say which folder: {NAME} my-images")
+        if (args.timeout or args.exit_code) and not args.wait:
+            raise Usage("--timeout and --exit-code need --wait here.")
+        from .server import App, Wait
         from .judging import load_judge
+        out = only_json() if args.wait else None
         load_judge(args.judge)  # says at once if it is no good
         app = App(args.judge, args.workers, args.results)
         if args.do == "serve":
             return serve_lab(app, args)
         if args.do == "view":
-            app.show(args.folder)
+            folder, results, was = where(args)
+            if folder.is_dir() and not (results / "run.json").is_file():
+                raise Problem(f"There are no results in {results} yet. To judge this folder: {NAME} {quote(args.folder)}")
+            app.show(results)
         if args.do == "demo":
             app.try_sample()
+        if args.do == "open" and args.folder:
+            open_folder(app, args)
+        if args.wait:
+            app.wait = Wait()
+            return wait(app, args, out)
         return page(app, args)
     except Problem as e:
-        print(e, *["Add --results and a folder you may write in."] if args.do in ("run", "serve") and "another place" in str(e) else [], file=sys.stderr)
-        return 1
+        print(e, *["Add --results and a folder you may write in."] if args.do in ("run", "serve", "open") and "another place" in str(e) else [], file=sys.stderr)
+        return 2 if isinstance(e, Usage) else 1
     except KeyboardInterrupt:  # before there was anything to stop
         return 130
-

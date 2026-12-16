@@ -26,6 +26,14 @@ def docs(base):
     return f"# {NAME}\n\n> {text}\n\n" + re.sub(r"\]\((?=[\w-]+\.md)", lambda m: f"]({base}", rest)  # a function, as the \\U in C:\\Users would mean something
 
 
+def version():
+    import importlib.metadata, tomllib
+    try:
+        return importlib.metadata.version(NAME)
+    except importlib.metadata.PackageNotFoundError:  # started from the repository
+        return tomllib.loads((HERE.parent / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+
+
 class Problem(Exception):
     """Something went wrong and a person can act on it. The message is shown to them as it is."""
 

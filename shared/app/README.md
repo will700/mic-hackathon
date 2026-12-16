@@ -24,6 +24,7 @@ uv run shared/app/test_app.py                              all checks, a bit ove
 uv run shared/app/test_app.py docs                         only the checks with "docs" in their name
 uv run shared/app/test_browser.py chrome shots             opens the sample in your Chrome (or msedge), answers a question, saves pictures in shots
 gh workflow run app.yml --ref BRANCH                       all of this on Windows and Linux, see below
+uv run shared/app/run.py FOLDER --object lamella --wait    what a coding agent runs: it ends when the person is done
 uv run --with torch shared/app/run.py run FOLDER ...       with more packages, for a judge that needs them
 uvx --from path/to/mic-hackathon/shared/app maskcheck      installed from a copy on disk
 ```
@@ -105,6 +106,8 @@ Do not break these. Each has a check in `test_app.py`.
   a name we need is moved to `not-approved/`, never overwritten.
 - **`approved/` never holds a mask that is not accepted.** It is a plain copy, compared with what was judged before it gets its name. What will not be accepted any more is taken away first, and only then is the decision written down. If it
   cannot be taken away (Windows, open in another program), the decision is not saved and the person is told why. Checked by stopping it at every single step, and with two windows at once.
+- **`--wait` ends with what is saved, and nothing else.** From the moment it decides to end, the page refuses decisions and says why. Until ten seconds after the last one, every decision can be undone, and each new one starts the ten seconds again.
+- **With `--json` or `--wait`, stdout is one JSON object.** What a judge prints goes to stderr.
 - **`approved/` never looks complete when it is not.** `NOT-COMPLETE.txt` is there before anything changes, and goes last.
 - **The judge never sees** the names of the mask sources. The human-corrected lamella mask, the true masks and the 37 holdout images are never opened.
 - **Only this computer** can reach the page, and other websites in the same browser are refused. In the container it listens for Docker

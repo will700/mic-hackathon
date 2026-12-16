@@ -58,15 +58,17 @@ my-images/
     model_2/         a.tif   b.tif
 ```
 
-Then start the tool:
+Then open that folder with the tool:
 
 ```sh
-maskcheck
+maskcheck my-images
 ```
 
-1. Click **Choose a folder** and pick `my-images`.
-2. Say what is in the images: lamella, vesicles or placenta.
-3. Click **Start checking**.
+1. Say what is in the images: lamella, vesicles or placenta.
+2. Click **Start checking**.
+3. When the tool needs you, click **Start checking** again and answer its questions.
+
+You can also type only `maskcheck`, and choose the folder on the page.
 
 The results are saved while you work, in a new folder called `results` inside `my-images`. If you stop half-way, open the same folder again and the tool continues.
 
@@ -84,7 +86,13 @@ This judges a folder in the terminal and shows no page:
 maskcheck run my-images --object lamella
 ```
 
-Open the page on the results later with `maskcheck view my-images/results`. All commands and options are listed by `maskcheck --help`, and by `maskcheck run --help` for one command.
+```text output
+12 accepted, 6 need a person, 2 sent back.
+```
+
+At the end it prints the command that opens the images which need you. That is `maskcheck my-images` again. It does not judge anything twice, and `--object` is needed only the first time.
+
+All commands and options are listed by `maskcheck --help`, and by `maskcheck run --help` for one command.
 
 ## A folder to practise on
 

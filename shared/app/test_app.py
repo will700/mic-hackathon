@@ -3,7 +3,7 @@
 # dependencies = ["numpy", "tifffile", "imagecodecs", "pillow", "scipy", "scikit-image"]
 # ///
 """Checks the parts that can break: uv run shared/app/test_app.py   (about a minute, makes its own small images, needs no dataset. The last check needs uv, and a network the first time)"""
-import concurrent.futures, contextlib, csv, gzip, http.client, http.server, io, json, multiprocessing, os, pathlib, re, shutil, signal, socket, struct, subprocess, sys, tempfile, threading, time, tomllib, traceback, urllib.request, zipfile
+import concurrent.futures, contextlib, csv, gzip, http.client, http.server, io, json, multiprocessing, os, pathlib, re, shutil, signal, socket, struct, subprocess, sys, tempfile, threading, time, tomllib, traceback, urllib.error, urllib.request, zipfile
 import numpy as np
 import tifffile
 from PIL import Image
@@ -855,7 +855,7 @@ class Reader:
         if self.page == "on-a-lab-computer":
             return  # server/try.sh follows this page, on a computer with Docker
         body = body.replace("~/", f"{self.here}/home/")  # not into the home of whoever runs the checks
-        stays = next((k for k in ("receiver.py", "serve", "demo") if k in body), "page" if body.strip() == NAME else None)
+        stays = next((k for k in ("receiver.py", "serve", "demo") if k in body), "page" if body.strip() in (NAME, f"{NAME} my-images") else None)
         if not stays:
             p = subprocess.run([*shell, body], cwd=self.here, env=self.env, capture_output=True, text=True, timeout=300); self.out += p.stdout + p.stderr
             assert p.returncode == 0 and '"error"' not in p.stdout, (body, p.stdout, p.stderr)
@@ -1710,6 +1710,77 @@ def test_decisions_since():
     # new files are there, not judged yet: the old decision is not told, and the number waits before it, so it is not missed either if the files turn out to be the same
     old = dict(app.store.cases["c1"]); app.store.put({**old, "status": "moving", "was": "done"}); y = box.since(0); assert {m["case"] for m in y["decisions"]} == {"c0", "c2"} and not y["more"]; app.store.put(old); assert "c1" in {m["case"] for m in box.since(int(y["next"]))["decisions"]}
     n = int(box.since(0)["next"]); want = box.since(1); app.close(); app, port, _ = lab_app("since", None, app.spec); assert app.outbox.since(1) == want and app.outbox.since(n)["decisions"] == [], "the numbers hold after a restart"; app.close()
+
+
+def command(*a, **env):
+    return subprocess.run([sys.executable, str(HERE / "run.py"), *map(str, a)], capture_output=True, text=True, timeout=120, env={**os.environ, **env})
+
+
+def test_command_line():
+    """What a stranger types first, and what a program reads."""
+    f, spec, s, say, way = approved_setup("typed"); judge = ("--judge", spec); never = folder("never judged", 1)
+    assert command("--version").stdout.strip() == f"{NAME} {tomllib.loads((HERE / 'pyproject.toml').read_text())['project']['version']}"
+    text = command("--help").stdout; assert 0 < text.index(f"{NAME} my-images") < text.index("commands:") < text.index("--object {") < text.index("--workers") < text.index("--judge") and "\n    open" not in text
+    for args, want in ((("run", f, "--object", "lamela"), "Did you mean lamella?"), (("rnu", f), f"Did you mean {NAME} run?"), (("run", f, "--wacth"), "Did you mean --watch?"), (("--objet", "lamella"), "Did you mean --object?"), (("spoon",), "no folder called spoon"),
+                       (("run", never), "--object lamella"), ((never, "--wait"), "--object lamella --wait"), ((f, "--timeout", "5m"), "need --wait"), ((f, "--wait", "--timeout", "soon"), "90s, 30m or 2h")):
+        out = command(*args); assert out.returncode == 2 and want in out.stderr and not out.stdout, (args, out)
+    assert not (never / "results").exists() and command("run", never / "nothing", "--object", "lamella").returncode == 1
+    # what to do now, in a command that works as printed. The same folder for all, and --object only once
+    out = command("run", f, *judge); assert out.returncode == 0 and str(way.resolve()) in out.stdout and f"To open the 1 image that needs you: {NAME} " in out.stdout, out
+    for given in (f, f / "results"):
+        out = command("run", given, "--json", "--exit-code", *judge); x = json.loads(out.stdout); assert out.returncode == 3 and "needs a person" not in out.stdout and "1 need a person" in out.stderr, out
+        assert (x["status"], x["images"], x["accept"], x["review"], x["reject"], x["unjudged"], x["failed"], x["waiting"], x["sent_back"], x["accepted"], x["problems"]) == ("finished", 4, 2, 1, 1, 0, 0, ["c2"], [{"case": "c3", "next_step": None}], ["c0.tif", "c1.tif"], [])
+        assert pathlib.Path(x["approved"]) == way.resolve() and x["open"].startswith(f"{NAME} ") and str(f.resolve()) in x["open"] and not (f / "results/results").exists()
+    loud = judge_file("loud", "def judge(*a): print('the judge talks'); return good(*a)\n"); out = command("run", f, "--results", TMP / "loud", "--json", "--object", "lamella", "--judge", loud); assert json.loads(out.stdout)["accept"] == 4 and "the judge talks" in out.stderr
+    save(f / "images/bad.tif", picture()[0]); out = command("run", f, "--json", *judge); x = json.loads(out.stdout); assert out.returncode == 3 and [p["case"] for p in x["problems"]] == ["bad"] and "no mask" in x["problems"][0]["why"]; (f / "images/bad.tif").unlink()
+    # the page opens on the folder: with what is judged, or with the one question. And view takes either folder
+    def first(*args, **env):
+        p = subprocess.Popen([sys.executable, str(HERE / "run.py"), *map(str, args), "--no-browser", "--port", "0"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env={**os.environ, **env})
+        try:
+            line = p.stdout.readline(); assert "http" in line, (line, p.poll() is not None and p.stderr.read()); return json.loads(urllib.request.urlopen(line.split()[-1] + "api/state").read()), p
+        finally: p.terminate(); p.wait(30)
+    x, _ = first(f, *judge); assert x["open"] and x["run"]["folder"] == str(f.resolve()) and x["run"]["wait"] is None
+    x, _ = first(never); assert x["open"] is False and x["asks"] == str(never.resolve()) and not (never / "results").exists()
+    for given in (f, f / "results"): assert first("view", given)[0]["run"]["total"] == 5
+    out = command("view", never); assert out.returncode == 1 and f"{NAME} " in out.stderr
+    x, p = first(f, *judge, SSH_CONNECTION="10.0.0.1 50000 10.0.0.2 22"); assert "ssh -L " in (said := p.stdout.read()) and "@10.0.0.2" in said and x["run"]["approved"]["open"] is False
+
+
+def test_wait_for_the_person():
+    """The circle with a coding agent: judge, the person decides on the page, the command ends by itself, new masks for what was sent back, and the same command again."""
+    f, spec, s, say, way = approved_setup("agent"); shutil.rmtree(f / "results"); (TMP / "short.py").write_text(f"import sys\nsys.path.insert(0, {str(HERE)!r})\nif __name__ == '__main__':\n    from mask_inbox import cli, server\n    server.Wait.GRACE = 3\n    sys.exit(cli.main())\n")
+    class Agent:
+        def __init__(self, *more):
+            self.p = subprocess.Popen([sys.executable, str(TMP / "short.py"), str(f), "--wait", "--no-browser", "--port", "0", "--judge", spec, *more], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True); self.said = []
+            threading.Thread(target=lambda: [self.said.append(line) for line in self.p.stderr], daemon=True).start()
+        def page(self):
+            until(lambda: any("http" in x for x in self.said) or self.p.poll() is not None); self.at = next(x for x in self.said if "http" in x).split()[-1]; until(lambda: self.ask("state")["run"]["status"] != "running"); return self
+        def ask(self, what, body=None):
+            try: return json.loads(urllib.request.urlopen(urllib.request.Request(f"{self.at}api/{what}", body and json.dumps(body).encode(), {"Content-Type": "application/json"})).read())
+            except urllib.error.HTTPError as e: return json.loads(e.read())
+        def decide(self, id, **d):
+            c = next(c for c in self.ask("state")["cases"] if c["id"] == id); return self.ask("say", {"lines": [{"kind": "decision", "case": id, "files": c["files"], "judge": c["judge"], **d}]})
+        def left(self): return self.ask("state")["run"]["wait"]["left"]
+        def end(self): out = self.p.stdout.read(); return self.p.wait(60), json.loads(out)
+    a = Agent("--object", "lamella").page(); assert a.left() is None and "waits for your decisions" in a.ask("open", {"folder": str(f), "object": "lamella"})["error"]
+    assert a.decide("c2", outcome="reject", next_step="segment again") == {"ok": True}; until(lambda: a.left() is not None); assert a.p.poll() is None
+    a.decide("c2", outcome=None); time.sleep(4); assert a.p.poll() is None and a.left() is None, "they took it back, so it must go on waiting"
+    a.decide("c2", outcome="reject", next_step="segment again"); until(lambda: a.left() is not None); a.ask("handback", {"now": False}); time.sleep(4); assert a.p.poll() is None and a.ask("state")["run"]["wait"]["stay"], "they said: not yet"
+    a.decide("c2", outcome=None); a.decide("c2", outcome="reject", next_step="segment again"); code, x = a.end()
+    assert code == 0 and x["status"] == "finished" and x["sent_back"] == [{"case": "c2", "next_step": "segment again"}, {"case": "c3", "next_step": None}] and x["accepted"] == ["c0.tif", "c1.tif"] and x["waiting"] == [] and x["open"] is None
+    # the next round: new masks for both. Only these are judged, and one needs the person. Meanwhile the folder does not look complete
+    for k in (1, 2, 3): save(f / f"masks/model_{k}/c2.tif", np.roll(picture()[1], 4 + k, 1))
+    im = picture(9)[0]; im[0, 0] = 10; save(f / "images/c3.tif", im); [save(f / f"masks/model_{k}/c3.tif", np.roll(picture()[1], 8 + k, 1)) for k in (1, 2, 3)]
+    a = Agent().page(); assert (way / "NOT-COMPLETE.txt").exists() and sorted(c["id"] for c in a.ask("state")["cases"] if c["said"].get("outcome") or c["verdict"]["balanced"] == "accept") == ["c0", "c1", "c3"]
+    a.decide("c2", outcome="accept", mask=2); code, x = a.end(); assert code == 0 and (x["status"], x["accept"], x["sent_back"], x["accepted"]) == ("finished", 4, [], ["c0.tif", "c1.tif", "c2.tif", "c3.tif"]) and not (way / "NOT-COMPLETE.txt").exists()
+    assert tifs(way)["c2.tif"] == (f / "masks/model_2/c2.tif").read_bytes() and tifs(way)["c3.tif"] == (f / "masks/model_1/c3.tif").read_bytes()
+    # nothing waits: it ends at once, without a page
+    a = Agent(); code, x = a.end(); assert code == 0 and x["status"] == "finished" and not any("http" in line for line in a.said)
+    # handed back early, the time is up, and Ctrl-C: each says what still waits
+    save(f / "masks/model_1/c2.tif", np.roll(picture()[1], 9, 1))
+    a = Agent().page(); a.ask("handback", {"now": True}); code, x = a.end(); assert code == 0 and (x["status"], x["waiting"]) == ("stopped", ["c2"]) and x["open"]
+    a = Agent("--timeout", "4s", "--exit-code"); code, x = a.end(); assert code == 3 and (x["status"], x["waiting"]) == ("timeout", ["c2"])
+    if os.name != "nt": a = Agent().page(); a.p.send_signal(signal.SIGINT); code, x = a.end(); assert code == 130 and (x["status"], x["waiting"]) == ("stopped", ["c2"])
 
 
 if __name__ == "__main__":

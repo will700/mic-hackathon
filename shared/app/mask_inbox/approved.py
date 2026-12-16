@@ -344,7 +344,7 @@ class Approved:
                    *([f"{count(early, 'image')} {'is' if early == 1 else 'are'} not judged yet."] if early else []),
                    *(f"{id} is accepted, but its mask is not here. {x}" for id, x in list(self.left.items())[:10])]
             if why:
-                self.mark("\n".join(["This folder is not complete.", "", *why, "", f"To go on: {NAME} {quote(s.run.get('folder', ''))}", "This file goes away by itself when nothing is left to do.", ""]))
+                self.mark("\n".join(["This folder is not complete.", "", *why, "", f"To go on: {to_open(s)}", "This file goes away by itself when nothing is left to do.", ""]))
             if not (f := self.folder / TABLE).is_file() or f.read_bytes() != table:
                 swap_in(f, table, self.work)
             if not why:
@@ -364,6 +364,12 @@ class Approved:
                 z.writestr(f"approved/{n}", data)
             for n in files:
                 z.write(self.folder / n, f"approved/{n}")
+
+
+def to_open(store):
+    """The command that opens the images which wait for a person."""
+    folder = store.run.get("folder", "")
+    return f"{NAME} {quote(folder)}" + ("" if str(store.path.parent) == folder and store.path.name == "results" else f" --results {quote(store.path)}")
 
 
 def quote(path):

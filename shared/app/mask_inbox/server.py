@@ -16,7 +16,7 @@ def has_screen():
     """Can a window of this computer be seen by the person? Not in a container, and not over SSH."""
     if os.environ.get(f"{NAME.upper()}_HOST") or os.environ.get("SSH_CONNECTION"):
         return False
-    return sys.platform == "darwin" or os.name == "nt" or bool((os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")) and shutil.which("xdg-open"))
+    return sys.platform == "darwin" or os.name == "nt" or bool(os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY"))
 
 
 def show_folder(path):
@@ -24,6 +24,18 @@ def show_folder(path):
         os.startfile(path)
     else:
         subprocess.run(["open" if sys.platform == "darwin" else "xdg-open", str(path)], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+class Wait:
+    """Between the page and "maskcheck FOLDER --wait" (cli.py). since: when the last image got its outcome. stay: the person said "Not yet".
+    back: they handed back. over: the command is about to end, so nothing can be decided here any more."""
+    GRACE = 10  # seconds after the last decision in which it can still be undone
+
+    def __init__(self):
+        self.since, self.stay, self.back, self.over = None, False, False, False
+
+    def state(self):
+        return {"left": max(0, round(self.GRACE - (time.monotonic() - self.since))) if self.since and not self.stay else None, "stay": self.stay, "over": self.over}
 
 
 class Chunks:
@@ -48,6 +60,7 @@ class App:
         self.sample, self.temporary = App("sample", sample=False) if sample else None, None  # always our own judge, as the tour needs a case it asks about
         self.spec, self.workers, self.results = spec, workers, results
         self.store, self.runner, self.boot, self.lock, self.choosing = None, None, "", threading.RLock(), threading.Lock()
+        self.wait, self.asks = None, None  # wait: a program waits for the person. asks: a folder that came with the command, and of which nobody said what is in it
         self.door, self.outbox, self.given, self.address = None, None, False, None  # only for a lab. given: the address came with the command
         self.second, self.by_command, self.way_in, self.shut, self.knocks = None, False, None, None, {}  # for other computers: the second address, whether the command opened it, what was saved, why it is not open, and who came
 
@@ -107,6 +120,8 @@ class App:
         with self.lock:
             if not self.sample:
                 raise Problem("The sample cannot be connected to a lab.")
+            if self.wait:
+                raise Problem(f"A program waits for your decisions here. To connect your lab, start {NAME} once more.")
             if self.door:
                 self.may_leave()
             folder = pathlib.Path(folder.strip().strip("'\"")).expanduser()
@@ -339,6 +354,8 @@ class App:
 
     def open(self, folder, object, results=None):
         with self.lock:
+            if self.wait:
+                raise Problem(f"A program waits for your decisions about {self.store.run.get('folder')}. To check another folder, start {NAME} once more.")
             if self.door:
                 raise Problem(f"This window works for your lab, on {self.door.folder}. To check another folder, start {NAME} once more, or disconnect your lab first.")
             folder = pathlib.Path(folder).expanduser().resolve()
@@ -374,7 +391,7 @@ class App:
         with self.lock:
             store, runner = self.store, self.runner
         if not store:
-            return {**base, "open": False}
+            return {**base, "open": False, "asks": self.asks}
         mine = bool(runner and runner.alive())
         store.listen() if mine else store.refresh()
         store.approved.again()
@@ -396,7 +413,7 @@ class App:
             return {**base, "open": True, "boot": self.boot, "rev": store.rev, "mode": store.mode(),
                     "run": {"status": status, "mine": mine, "error": run.get("error"), "folder": run.get("folder"), "results": str(store.path), "object": run.get("object"),
                             "judge": run.get("judge", {}).get("name"), "placeholder": run.get("placeholder_scores", True) or any(c["placeholder_scores"] for c in judged), "notes": run.get("notes", []), "other_models": run.get("other_models", False),
-                            "warning": store.warning or store.approved.trouble, "approved": {"ready": store.approved.ready, "left": len(store.approved.left), "open": has_screen()}, "serves": bool(self.door), "open": bool(self.second), "lab": self.outbox and self.outbox.to and {"to": self.outbox.to, "trouble": self.outbox.trouble, "stopped": self.outbox.stopped, "waiting": len(self.outbox.waiting)}, "total": len(all_), "done": len(judged), "current": [c["id"] for c in all_ if c["status"] == "running"],
+                            "warning": store.warning or store.approved.trouble, "approved": {"ready": store.approved.ready, "left": len(store.approved.left), "open": has_screen() and (sys.platform == "darwin" or os.name == "nt" or bool(shutil.which("xdg-open")))}, "wait": self.wait and self.wait.state(), "serves": bool(self.door), "open": bool(self.second), "lab": self.outbox and self.outbox.to and {"to": self.outbox.to, "trouble": self.outbox.trouble, "stopped": self.outbox.stopped, "waiting": len(self.outbox.waiting)}, "total": len(all_), "done": len(judged), "current": [c["id"] for c in all_ if c["status"] == "running"],
                             "quiet": round(quiet) if status == "running" and quiet > max(QUIET, 5 * slowest) else 0, "seconds_left": round(pace * left) if pace else None},
                     "cases": [{**c, "said": said.get(id, {})} for id, c in store.cases.items() if store.revs[id] > since]}
 
@@ -617,6 +634,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self.send({"ok": True})
         if not app.store:
             raise Problem("No folder is open.")
+        if path == "/api/handback":
+            if not app.wait:
+                raise Problem("Nobody waits for this page.")
+            app.wait.stay, app.wait.back = not ask.get("now"), bool(ask.get("now"))
+            return self.send({"ok": True})
         if path == "/api/folder":
             app.store.approved.kick(look=True)
             try:
@@ -656,7 +678,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if app.door and app.judging():
                 for id in {x.get("case") for x in lines if isinstance(x.get("case"), str)}:
                     app.runner.check(id)
-            app.store.say(lines)
+            with app.store.lock:  # or the program could be told that all is done in the middle of this
+                if app.wait and app.wait.over:
+                    raise Problem("Your agent has carried on already. To change something, open the folder again.")
+                app.store.say(lines)
             return self.send({"ok": True})
         return self.send({"error": "There is nothing here."}, code=404)
 
