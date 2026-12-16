@@ -1,0 +1,8 @@
+who: Yoel (agent I)
+why: does the Accept of judge v6 hold on masks from our own 8 lamella and 11 volume models? Your E22 and E23, the old judge and v6 on the same draws. Fred asked for it, and v6 goes into the app only after it: if v6 accepts more bad masks than the old judge, we stop
+command: uv run workspaces/yoel/judge-v6/own_models.py run lamella 12 && uv run workspaces/yoel/judge-v6/own_models.py run vesicle 8 && uv run workspaces/yoel/judge-v6/own_models.py run placenta 4 && uv run workspaces/yoel/judge-v6/own_models.py report
+memory: 64G
+gpu: 0
+hours: 3
+outputs: workspaces/yoel/judge-v6/out
+status: pending
