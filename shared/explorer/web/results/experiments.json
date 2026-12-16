@@ -1528,6 +1528,28 @@
 "result": "Passes check-judge (vesicle, placenta, lamella). End to end: CryoET030 with its 8 given masks is accepted (\"first one agrees with the others at ..., so accepted\"). Placenta agreement measured at half size as in E19. reference/README.md",
 "status": "kept",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "13:30",
+"who": "Will",
+"ds": "vesicles",
+"name": "Picking the best of the 8 given vesicle masks: 58 saved label-free methods side by side, grouped by what they compare the mask with (other masks, a reference mask, nothing)",
+"why": "Which methods work without a difference from other masks or a reference?",
+"result": "5 labelled tomograms, real labels, nothing tuned. Order inside a volume: vote of the others 0.92, nesting bounds 0.92, median overlap 0.89; our reference U-Net 0.66 (its own mask is no better than the masks it grades: Dice 0.76 to 0.91); with no difference at all the best are brightness explained by the mask (fit_fisher) 0.50 and even membrane thickness 0.44, then a CNN error predictor 0.34 and judge v5 with one mask 0.27. Best of 33 no-difference methods by luck: 0.29 typical, 0.46 at the top 5%. SAM2, micro-sam and DINOv2: no use. workspaces/will/pick-best/README.md",
+"status": "info",
+"source": "workspaces/will/pick-best/compare_methods.csv"
+},
+{
+"date": "2026-12-16",
+"time": "14:00",
+"who": "Will",
+"ds": "vesicles",
+"name": "Do the two no-difference leads (brightness explained by the mask, even membrane thickness) hold on data not looked at before? 42 unlabelled tomograms, given masks and masks from our own models; SynapseNet",
+"why": "They were spotted on the 5 labelled tomograms after the fact",
+"result": "Only on the given masks. Given masks (truth = vote): even thickness orders at 0.49 (0.42 to 0.55) and its pick loses 0.005 Dice (random 0.044); brightness 0.39. Masks from our own trained models, same tomograms: brightness 0.01 (-0.09 to 0.12), thickness 0.24 with a pick far worse than random (0.371 against 0.110). SynapseNet, real labels: brightness reversed (-0.27). They read the planted damage of the given masks, not quality: not for the judge. workspaces/will/pick-best/README.md",
+"status": "dropped",
+"source": "workspaces/will/pick-best/unseen_check.csv"
 }
 ]
 }

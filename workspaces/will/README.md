@@ -14,7 +14,7 @@ scores of the 8 given masks of CryoET008 from `pick-best/`. 10 s, label files on
 ## `pick-best/`: picking the best given vesicle mask, every saved method side by side (16 Dec)
 
 58 label-free methods on the 5 labelled tomograms, grouped by what they compare the mask with: the other masks (order about 0.9), a reference model (0.66), or
-nothing (best 0.44 to 0.50, a little above luck). Table and caveats: `pick-best/README.md`.
+nothing (best 0.44 to 0.50, a little above luck; these two fail on masks from our own models, so not for the judge). Table and caveats: `pick-best/README.md`.
 
 ## `claude-look/`: can Claude rank placenta masks by looking? (16 Dec, done)
 

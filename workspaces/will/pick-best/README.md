@@ -1,9 +1,9 @@
 # Picking the best of the 8 given vesicle masks: every saved method side by side
 
 _2026-12-16, Will with Claude. Source: `pick_best.py` (five existing methods, run unchanged on the 5 labelled tomograms), `compare_methods.py` (reads the saved scores of
-the 15 Dec sweep and the 16 Dec day run; computes nothing but the true Dice), `luck_check.py`. Status: done; a comparison, nothing tuned, nothing chosen from it._
+the 15 Dec sweep and the 16 Dec day run; computes nothing but the true Dice), `luck_check.py`, `unseen_check.py`. Status: done; a comparison, nothing tuned, nothing chosen from it._
 
-Methods that compare the mask with the other masks order the 8 masks at about 0.9; a trained reference model at 0.66; the best methods that compare it with nothing at 0.44 to 0.50, a little above luck.
+Methods that compare the mask with the other masks order the 8 masks at about 0.9; a trained reference model at 0.66; the best methods that compare it with nothing at 0.44 to 0.50, a little above luck, **and those fail on masks from real models** (second section).
 
 **Numbers:** 5 labelled tomograms, 8 given masks each, real labels. Order = rank correlation with true Dice inside a tomogram (1 perfect, 0 luck), averaged over the 5.
 Dice lost = true Dice of the best mask minus that of the method's pick; a random pick loses 0.044. All 58 methods: `compare_methods.csv`.
@@ -39,6 +39,21 @@ Dice lost = true Dice of the best mask minus that of the method's pick; a random
   (`docs/notes/2026-12-15-findings-audit.md`). These 5 volumes have now been scored many times: a check, not a test.
 - **One tomogram at random (CryoET008):** the best mask is `pred_293` (true Dice 0.888). `vote` and `reference` pick it; `agreement` and `bounds` pick `pred_356` (0.881);
   judge version 5 given one mask picks `pred_222` (0.824; average 0.847). Per-mask scores: `pick_best_CryoET008.csv`.
+
+## Do the two no-difference leads hold elsewhere? On given masks yes, on real model masks no (16 Dec, 14:00)
+
+`unseen_check.py`: the two leads (`fit_fisher`, `shape_thickness_cv`) fixed before the run, one run, the 5 labelled tomograms not used. Each volume once, 95% intervals.
+
+| Data | `fit_fisher`: order, Dice lost | `shape_thickness_cv`: order, Dice lost | A random pick loses |
+|---|---|---|---|
+| Vesicles, the 8 given masks of the 42 unlabelled tomograms (truth = vote) | 0.39 (0.30 to 0.47), 0.028 | **0.49** (0.42 to 0.55), **0.005** | 0.044 |
+| Vesicles, masks from the 11 models we trained, same 42 tomograms (truth = vote of the given) | 0.01 (-0.09 to 0.12), 0.129 | 0.24 (0.13 to 0.36), 0.371 | 0.110 |
+| SynapseNet, our model masks, 55 tomograms (real labels) | -0.27 (-0.36 to -0.16), 0.315 | not meaningful (filled vesicles) | 0.121 |
+
+- **They read the planted damage, not quality.** On the given masks both hold (agreement there: 0.93, Dice lost 0.001). On masks with real model mistakes `fit_fisher` is at luck or
+  reversed, and the mask with the most even thickness is far worse than a random one. **Do not put either in the judge.**
+- **No single no-difference check works on both kinds of mask** (`unseen_check.csv`): loose pieces (`shape_frag`) orders our model masks at 0.61 and 0.69 but the given masks at 0.10;
+  border on real edges (`fit_edge`) is the only one positive on all three (0.32, 0.39, 0.63), and its pick on the given masks is worse than random (0.063). Seen after the run, so a lead only.
 
 Run: `uv run workspaces/will/pick-best/pick_best.py [CASE]` (70 s, GPU for the reference), then `uv run workspaces/will/pick-best/compare_methods.py` and `luck_check.py`.
 The day-run scores it reads are in `data/_work/dayrun/` on Will's workstation, not in git.
