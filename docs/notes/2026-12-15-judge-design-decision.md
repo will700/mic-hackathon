@@ -135,7 +135,7 @@ new data; or the recipe failing on the sealed or labelled volumes (see the repor
   (0.93 against 0.955); the image router never beat a fixed recipe; reasons from the vote are right 77 to 83% of the time against
   48 to 70% for naming the commonest mistake. Evidence: docs/notes/2026-12-15-judge-design-decision.md, overnight plan report.
 - **Affects:** shared/interface/judgement.py (pillars become a list of reasons), the app's judge, the write-up.
-- **Supersedes:** the three-pillar design entry of 15 Dec, for the calculation only.
+- **Supersedes:** 2026-12-15: Product direction for 1.8: one QC and triage system with three evidence pillars (for how the score is calculated only).
 ```
 
 ## If the pillars go
