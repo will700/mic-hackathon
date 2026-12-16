@@ -675,3 +675,4 @@ body:has(.connect) #lab { display: none; }  /* this page says it itself */
 @media (max-width: 760px) { .series ol { grid-template-columns: 1fr; } .series-foot { flex-wrap: wrap; } #bare { display: none; } }
 @media (max-width: 1439px) { .top:has(h1) .late { display: none; } }  /* above an image: the name, the buttons and a message need the room more than the docs do */
 #drop .link { margin-left: var(--s-3); }
+@media (max-width: 900px) { .top:has(h1) .brand { display: none; } .hero figure em { display: none; } }  /* the name of the image needs the room. The first page is two clicks away */
