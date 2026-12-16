@@ -4,6 +4,6 @@
 - **Why it matters:** Judge v6 currently falls back to plain median Dice for 3-4 vesicle masks; if Fred's rule beats it on small given-mask draws and own-model draws without hurting large sets or Accept, adopt it in judge_v6 (otherwise keep the current fallback).
 - **How:** In workspaces/yoel/judge-audit/judge_v6.py, test replacing the n=3-4 (and n=3-5) median-Dice fallback with the reference model or average rank of reference + agreement across 3-5 mask draws on the unlabelled 3D volumes (leave-out vote), the labelled volumes, and our 11 own trained models; report Spearman, best-first, Dice lost, and E22 Accept bad-rate.
 - **Time:** 15 min
-- **Needs:** Yoel (judge_v6)
+- **Needs:** workstation or CPU (Will day run or Yoel)
 - **Owner:** nobody yet
 - **Source:** workspaces/fred/fewer-masks/fred_3d_v6_smallsets.py; workspaces/will/dayrun/e36/report_e36.md
