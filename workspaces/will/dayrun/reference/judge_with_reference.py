@@ -71,9 +71,14 @@ def _one_piece_first(masks, out):
         if lam.ndim == 3: lam = lam[..., 0] if lam.shape[-1] in (3, 4) else lam[0]
         sz = np.bincount(ndi.label(lam)[0].ravel())[1:]; share.append(float(1 - sz.max() / sz.sum()) if len(sz) else 1.0)
     br = np.array(share) > PIECE_LIMIT; n = len(masks)
-    for r, b, sh in zip(out["masks"], br, share):
-        r["pillars"]["physics"] = {"score": float(1 - min(sh * 100, 1.0)),
-                                   "reason": (f"The lamella is in pieces: {100 * sh:.1f}% of it lies outside its biggest piece." if b else "The lamella is in one piece.")}
+    # Reason only (order and verdict unchanged): v5's image fit has no crack model when the masks agree on fewer than 20 crack pixels (half size), so any
+    # crack pixel then costs a huge penalty and that mask goes last: a hidden "no stray cracks" rule (Fred, 16 Dec, docs/notes/2026-12-16-fred-lamella-failures.md).
+    hs = [np.asarray(m) for m in masks]; hs = [(m[..., 0] if m.ndim == 3 and m.shape[-1] in (3, 4) else (m[0] if m.ndim == 3 else m))[::2, ::2] for m in hs]
+    agreed_cracks = int(np.logical_and.reduce([m == 3 for m in hs]).sum()); stray = [int((m == 3).sum()) if agreed_cracks < 20 else 0 for m in hs]
+    for r, b, sh, st in zip(out["masks"], br, share, stray):
+        why = f"The lamella is in pieces: {100 * sh:.1f}% of it lies outside its biggest piece." if b else "The lamella is in one piece."
+        if st: why += f" It marks cracks ({st} pixels at half size) where the masks agree on almost none, so image fit puts it behind masks without them."
+        r["pillars"]["physics"] = {"score": float(1 - min(sh * 100, 1.0)), "reason": why}
     moved = br.any() and not br.all()
     if moved:
         for r, b in zip(out["masks"], br):

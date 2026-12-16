@@ -1847,6 +1847,17 @@
 "result": "One real problem: the 3D bad line scored given masks against a vote that includes them (flatters them ~0.02 vs our own masks, which are not in it). Fixed with a leave-one-out line (e22/loo_line.py; evaluate.fair_line): vesicles 0.796 (was 0.815), placenta 0.837 (0.834). Re-run: E22 vesicles, balanced, bad among accepted: one mask 39% (20-59%, was 48%), two 36%, 3 random 23%, one family 21%, all 11 25% (all still above 10%); placenta unchanged (0-7%). Fix: cuts that restore it on model masks still accept no given mask. E32: one model, 5 checked volumes: median 43% accepted, 0% bad, 8% of labs above 10%. Risk figure: vesicle model masks 31% bad (was 42%). fix.py now compares the shipped cut on plain Dice. Also: earlier rows quoting E22 numbers (14:23, 14:26) differed slightly from the report (per-draw vs per-volume); the report is right. E24, E27, E30, E33, E34 checked OK.",
 "status": "info",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "15:35",
+"who": "Will (day run)",
+"ds": "all",
+"name": "Stray-crack reason (Fred found v5 rejects masks with cracks no other mask has, by a side effect of energy_l1)",
+"why": "the judge could not say why",
+"result": "Named in the physics reason of judge_with_reference (so the shipped _accept): when the masks agree on fewer than 20 crack pixels (half size), each mask with crack pixels gets the sentence. Reason text only, order and verdict unchanged. Fires on 16 of 132 dev images with the 3 given model masks (e.g. img_0034: model_1 and model_3). Passes check-judge.",
+"status": "kept",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }
