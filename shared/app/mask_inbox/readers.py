@@ -295,7 +295,7 @@ def _tif(path, what, like):
     try:
         with tifffile.TiffFile(path) as t:
             s = t.series[0]
-            if any(a in s.axes and n > 1 for a, n in zip(s.axes, s.shape) if a in "SC"):
+            if _tiff_colour(s):
                 raise Problem(f"{what} is in colour or has several channels. The tool needs one grey image.")
             if s.is_multifile:  # a change in one of the others would not be noticed
                 raise Problem(f"{what} is spread over several files. Save it as one.")
@@ -343,6 +343,15 @@ def _mrc(path, what, like):
     return a.astype(kind.newbyteorder("="), copy=False), json.dumps({"pixel_size": px}) if px else ""
 
 
+def _tiff_colour(series):
+    """In colour, or with several channels. Three colours are not three slices."""
+    return any(n > 1 for a, n in zip(series.axes, series.shape) if a in "SC")
+
+
+def _png_colour(mode, frames):
+    return frames > 1 or mode not in ("1", "L", "I", "I;16", "I;16B")
+
+
 def _png_header(path):
     with Image.open(path, formats=["PNG"]) as f:
         return f.size[::-1], f.mode, getattr(f, "n_frames", 1)
@@ -351,7 +360,7 @@ def _png_header(path):
 def _png(path, what, like):
     """A flat image or mask. A mask that stores colours in a list holds the numbers of that list, which are its classes."""
     shape, mode, frames = _png_header(path)
-    if frames > 1 or mode not in ("1", "L", "I", "I;16", "I;16B") and not (mode == "P" and what != "The image"):
+    if _png_colour(mode, frames) and not (frames == 1 and mode == "P" and what != "The image"):
         raise Problem(f"{what} is in colour or has several channels. The tool needs one grey image.")
     _fits(what, shape, like)
     data, at = path.read_bytes(), 8
@@ -398,6 +407,21 @@ def voxels(path):
     """Number of pixels and bytes for each, without reading them. (0, 0) if the file cannot be opened: reading it says why."""
     shape, width = form(path)
     return int(np.prod(shape)) if shape else 0, width
+
+
+def depth(path):
+    """2 for a flat grey image and 3 for a volume, from the header alone. None for a picture in colour, or a file that cannot be opened: reading it says why."""
+    try:
+        path = pathlib.Path(path)
+        if path.suffix.lower() in PNG:
+            return None if _png_colour(*_png_header(path)[1:]) else 2
+        if path.suffix.lower() not in MRC:
+            with tifffile.TiffFile(path) as t:
+                if _tiff_colour(t.series[0]):
+                    return None
+        return {2: 2, 3: 3}.get(sum(n > 1 for n in form(path)[0]))
+    except Exception:
+        return None
 
 
 def form(path):

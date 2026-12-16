@@ -2144,6 +2144,10 @@ def test_flat_images_and_volumes():
     for name, object in (("flat", "lamella"), ("deep", "vesicle"), ("flat", "other:Thing"), ("deep", "other:Thing")):
         s = go(TMP / name, TMP / f"r-{name}-ok-{object[:5]}", object); assert s.cases["a"]["status"] == "done" and not any("right object" in n for n in s.run["notes"]), s.cases["a"]
         said = []; assert look.check(TMP / name, object, say=said.append) and any("Add --picture" in x for x in said)
+    # colours are not slices: such a picture is neither flat nor a volume, and is refused for its colours only
+    rgb = np.stack([im] * 3, -1); save(TMP / "mixed kinds/images/a.tif", im); save(TMP / "mixed kinds/images/rgb.tif", rgb); Image.fromarray(rgb).save(TMP / "mixed kinds/images/rgb2.png"); tifffile.imwrite(TMP / "mixed kinds/images/channels.tif", np.stack([im] * 3), imagej=True, metadata={"axes": "CYX"})
+    for n in ("a", "rgb", "rgb2", "channels"): save(TMP / f"mixed kinds/masks/m/{n}.tif", m)
+    s = go(TMP / "mixed kinds", TMP / "r-mixed"); assert not any("right object" in n for n in s.run["notes"]) and [s.cases[n]["status"] for n in ("a", "rgb", "rgb2", "channels")] == ["done"] + ["failed"] * 3 and all("in colour" in s.cases[n]["why"] for n in ("rgb", "rgb2", "channels")), s.run["notes"]
     both = judge_file("both", "def judge(*a): return good(*a)\n"); assert go(TMP / "flat", TMP / "r-own", "vesicle", spec=both).cases["a"]["status"] == "done", "a judge of their own may take both"
 
 
