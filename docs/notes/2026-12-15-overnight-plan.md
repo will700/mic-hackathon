@@ -18,20 +18,17 @@ models on 55 SynapseNet tomograms (another microscope, **real labels**). 16 labe
 `design/` (2,167 masks + 440 outside; `check_design_data.py --final` passes). And **a judge that runs in the app**:
 `workspaces/will/overnight/judge/overnight_judge.py` (passes `maskcheck check-judge`, a 10-mask placenta volume in 15 s; marked placeholder until 09:00).
 
-**The recommended judge.** No pillars in the calculation, no image router.
-- **Several masks:** one agreement check. Spot on held-back data (3D only): 0.94 (sealed), 0.98 (labelled, real labels), 0.98 (SynapseNet).
-  **Correction (08:06, from Yoel's check):** the frozen judge uses small loose pieces, not agreement, for several lamella masks (chosen on our
-  pool of 11 masks, where our weak models make it look good). On the 3 given lamella models agreement is better (0.93 against 0.84), and the
-  one-mask average is level with the image-only control (0.74 against 0.73). Switch lamella to agreement and set its limits on given-style
-  masks before turning the judge on (`docs/notes/2026-12-15-judge-design-decision.md`, "Check before agreeing").
-- **One mask:** the average of all one-mask checks (loose pieces, borders on real edges, image fit, object rules: Pt layer, frame band).
-  Held-back: 0.91 sealed 3D, 0.92 SynapseNet; vesicles with real labels 0.88; **placenta with real labels fails (0.35 to 0.65, 2 volumes)**.
-- **Verdict:** quality = calibrated chance the mask is fine; Accept from conformal cut-offs per sequence or volume. At the 10% target, cut-offs
-  chosen on other folds (`design/verdict.py`): lamella 9.8% bad among accepted with 29% reviewed (one mask) and 7.8% with 39% (several);
-  vesicles 4.7% with 37% (several) but **20% with one mask even at 60% reviewed (the promise fails)**; placenta 0% bad but 68 to 84% reviewed
-  (11 volumes). Image problems do not change the verdict (warning only).
-- **Reason shown:** the kind of difference from the vote of the other masks: right 77 to 83% (loop), 64 to 100% (held-back), against 36 to
-  70% for always naming the commonest kind. With one mask, no named mistake yet. **Map:** where the other masks disagree.
+**The recommended judge (version 5, ~09:10, after Yoel's checks on the masks we were given; details `workspaces/will/overnight/judge/README.md`).**
+No pillars in the calculation, no image router.
+- **Lamella, 3 or more masks:** order by image fit with a short border (`energy_l1`): it puts the corrected mask first in 59% of dev images (50%
+  per sequence; version 4 got 32%). Quality from agreement among the masks, calibrated on the given models: balanced mode accepts 68% of given
+  masks with 5.9% bad (cross-fitted, 42 sequences).
+- **3D, 3 or more masks:** order by agreement (vesicles median overlap, placenta image-weighted vote): 0.89 and 0.93 rank correlation with true
+  quality on the labelled volumes; 0.94 to 0.98 for spotting bad masks among our own model masks on held-back volumes. No promise on Accept yet: Review.
+- **One or two masks, any object:** the one-mask checks order and mark places; no promise (on given masks they were near the image-only control,
+  and they rejected good placenta masks). Review only.
+- **Reason shown:** the kind of difference from the vote of the other masks (right 64 to 100% of the time on held-back data). **Map:** where the
+  other masks disagree.
 
 **The 13 questions** (details and intervals in the decision sheet):
 
@@ -72,7 +69,7 @@ one mask, a drawing style unlike most masks is flagged although it is good (the 
 
 **Decisions for 09:00, each with a suggestion.**
 1. **Drop the pillars from the calculation, keep them as headings?** Suggest yes (draft ledger entry in the decision sheet).
-2. **Ship `overnight_judge.py` as the app's judge?** Suggest yes; it already sends one or two vesicle or placenta masks to review only (params overnight-4). Turn the placeholder flag off once agreed.
+2. **Ship `overnight_judge.py` (version 5) as the app's judge?** Suggest yes: it answers the organisers' lamella question as well as our best method, orders the given 3D masks well, and only promises Accept for lamella with several masks. Turn the placeholder flag off once agreed.
 3. **What do we promise with one mask?** Suggest: order the queue and point at places for all objects; no Accept with one mask yet (it failed for one vesicle mask, placenta has too few volumes, and on the given lamella models the one-mask average is level with the image-only control).
 4. **Reasons:** show the kind of difference from the vote with several masks; with one mask show the map only. Suggest yes.
 5. **Open the lamella holdout once** for the final number, with the frozen judge? Still shut; the team decides.

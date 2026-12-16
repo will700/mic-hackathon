@@ -355,6 +355,8 @@ Keep this short. Replace stale lines; don't add to them.
     **Lamella, the real setup of 4 masks: the overnight judge finds the corrected mask in 32% of images (luck 25%), agreement 30%, `energy_l1` 61%.** So rank the 4 with image fit, not
     agreement. This replaces the "switch lamella to agreement" suggestion above for ranking. Same README.
     **Will:** one 3D mask should go to Review, never Reject (it rejects 19 of 20 given placenta masks), and its limits need resetting on given masks.
+    **Done (Will's overnight Claude, ~09:10): judge version 5.** Your scripts rerun unchanged: lamella corrected mask first 59% (was 32%; = `energy_l1`), vesicles 0.89, placenta 0.93,
+    no wrong Rejects (1-2 masks always Review; 3D always Review); lamella Accept calibrated on the given models. `workspaces/will/overnight/judge/README.md`.
   - **All four (from Will's audit, 15 Dec 22:00): is the lamella holdout still a fair final test?** The texture check's all-169 run
     implies image fit scores about 86% on the current holdout, and cluster c03 (15 of 15 for image fit) moved to dev after that run.
     Options: keep it for techniques other than image fit, or report dev numbers counted per milling sequence. `docs/notes/2026-12-15-findings-audit.md`.

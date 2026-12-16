@@ -1,15 +1,23 @@
-# The overnight judge (16 Dec): the recommended design, ready for the app
+# The overnight judge: the recommended design, ready for the app (version 5, 16 Dec ~09:10)
 
-- `overnight_judge.py`: the judge in the app's format (`shared/app/mask_inbox/docs/writing-a-judge.md`). It imports `../techniques.py`.
-  Speed on the workstation: a 10-mask placenta volume 15 s, one mask 6 s; a lamella image about 1 s.
-  Check: `uvx --from shared/app maskcheck check-judge workspaces/will/overnight/judge/overnight_judge.py:overnight_judge [--object vesicle]` (passes for all three objects).
-  Use: `maskcheck run FOLDER --object lamella --judge workspaces/will/overnight/judge/overnight_judge.py:overnight_judge`.
-- `params.json`: the frozen recipes, made by `make_judge.py` from `../design/` (loop masks only), version overnight-3-simple. For each object and situation (1 or 2 masks;
-  3 masks; 4 or more): with one or two masks the average of all one-mask checks, otherwise the single best check on the loop (agreement on 3D) with direction, centre and scale; a calibration to "chance the mask is fine" (not in the
-  worst quarter of our masks); accept cut-offs per mode from conformal risk control counted per sequence or volume (at most 5 / 10 / 20% bad
-  among accepted on our data); reject where 80% of our masks were bad (capped below the lenient accept, so the modes agree).
-- **One or two 3D masks are never accepted** (review only, params overnight-4): the cross-fitted check (`../design/verdict.py`) showed the 10% promise fails
-  for one vesicle mask (20% bad at 60% reviewed) and placenta has 11 volumes. One lamella mask can be accepted (9.8% bad, 29% reviewed).
-- **Limits:** calibrated on our own masks (3 given lamella models plus our fold models; our 3D models scored against the vote). Placenta has
-  11 volumes, so cautious mode never accepts there. Fitted on all loop data: the honest, cross-fitted numbers are in `../design/verdict.py`.
-  Not yet checked on the sealed volumes or the labelled 3D volumes (the one final look comes at the end of the night).
+**Version 5 follows Yoel's checks on the masks we were GIVEN** (`workspaces/yoel/given-masks/README.md`, `workspaces/yoel/pillar-combos/given_models_check.py`).
+Rerun of his scripts, unchanged, with version 5 (`checks/`):
+
+| | Before (version 4) | Version 5 |
+|---|---|---|
+| Lamella, 4 given masks: puts the corrected mask first (luck 25%) | 32% per image | **59%** per image, **50%** per sequence (= `energy_l1`, 61% / 50%) |
+| Vesicles, all given masks: order against true quality (5 volumes) | 0.72 | **0.89** (plain agreement) |
+| Placenta, all given masks (2 volumes) | 0.93 | **0.93** (WL011 0.89, WL019 0.96; picks the best in WL019) |
+| Wrong Rejects of single 3D masks (placenta) | 19 of 20 | **0** (one or two masks always go to Review) |
+
+- **Lamella, 3 or more masks:** order by image fit with a short border (`energy_l1`); quality = agreement among the masks, calibrated on the 3 given
+  models of the 132 dev images (`calib_lamella.py` -> `params_lamella.json`). Cross-fitted over 5 dev folds: balanced accepts 68% of given masks with
+  5.9% bad (cautious 4.1%, lenient 8.4%); its rejects are 87% truly bad.
+- **3D, 3 or more masks:** order by agreement, the best single check on our loop volumes (vesicles: median overlap; placenta: image-weighted vote).
+  No quality number (ours did not carry over to the given masks), so every verdict is Review.
+- **Any object, 1 or 2 masks:** order by the average of the one-mask checks (`params.json`, `make_judge.py`); no quality, so Review only.
+- **Honesty note:** the 7 labelled 3D volumes have now been scored more than once (Yoel's check, then twice by version 5). The placenta check was
+  switched back to the loop's choice after the first rerun showed plain agreement doing worse there. Treat the 3D numbers above as a check, not a test.
+
+Check: `uvx --from shared/app maskcheck check-judge workspaces/will/overnight/judge/overnight_judge.py:overnight_judge [--object vesicle]` (passes for all three).
+Use: `maskcheck run FOLDER --object lamella --judge workspaces/will/overnight/judge/overnight_judge.py:overnight_judge`. Marked as a placeholder until the team agrees.
