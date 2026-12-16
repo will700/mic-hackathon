@@ -16,6 +16,7 @@ The tool checks masks that a model drew on microscope images, without knowing th
 
 - [Sending images](sending-images.md): from your own software, by web call
 - [Receiving decisions](receiving-decisions.md): at your own web address
+- [Pipelines](pipelines.md): as a step in Snakemake, Nextflow or another workflow
 - [On a lab computer](on-a-lab-computer.md): in a container that is always on, and opened from your desk
 
 ## For developers

@@ -25,7 +25,7 @@ maskcheck run my-images --object lamella
 
 ## The approved masks
 
-`results/approved` holds exactly one mask for each accepted image. It has the name of the image, so `images/img_0159.tif` becomes `approved/img_0159.tif`. If a person corrected the mask, it is the corrected one. Give this folder to your next program.
+`results/approved` holds exactly one mask for each accepted image. It has the name of the image, so `images/img_0159.tif` becomes `approved/img_0159.tif`. An MRC or PNG mask keeps its own ending. If a person corrected the mask, it is the corrected one. Give this folder to your next program.
 
 - **It follows every decision.** Accept a mask, and it is there a moment later. Take that back, and it is gone.
 - **`NOT-COMPLETE.txt`** is there for as long as an image waits for a person, is not judged yet, or a mask could not be copied. It says which. When it is gone, every image has an outcome. Images that were sent back are never in this folder.
@@ -39,7 +39,7 @@ img_0159.tif,img_0159,model_1,tool,False
 | Column | Meaning |
 |---|---|
 | `file` | The mask in this folder |
-| `case` | The image's file name without `.tif` |
+| `case` | The image's file name without its ending |
 | `source` | The folder name of the model that drew it |
 | `accepted_by` | `tool` or `person` |
 | `corrected` | `True` if a person corrected it |
@@ -58,7 +58,7 @@ img_0159,accept,tool,1,,accept,balanced,False,model_1,
 
 | Column | Meaning |
 |---|---|
-| `case` | The image's file name without `.tif` |
+| `case` | The image's file name without its ending |
 | `outcome` | `accept`, `review` (waits for a person) or `reject` (sent back) |
 | `decided_by` | `tool` or `person`. Empty while it waits for a person |
 | `mask` | The number of the accepted mask, as the page shows it |

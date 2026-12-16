@@ -1,6 +1,6 @@
 # A judge that also works on things we never designed for
 
-_2026-12-16, Yoel with Claude. Source: results already in this repository (links below), and the code of the judge. Status: a direction Yoel proposes, not yet agreed by the team. No new experiment was run for this note._
+_2026-12-16, Yoel with Claude. Source: results already in this repository (links below), and the code of the judge. Status: points 1 and 2 are built (judge: Will, app: Yoel); a lab's own limits are not. No new experiment was run for this note._
 
 Most of our judge already carries over to a new kind of object, but the judge and the app only accept our three, so we cannot show it or claim it. Yoel asks everyone to build with this in mind from now on.
 
@@ -20,7 +20,10 @@ On the call we left this for after the hackathon. Yoel now thinks it is worth do
 
 The number is "spot": 0.5 is luck, 1 is perfect. **So expect about 0.8 on a new structure, and better on one like ours.**
 
-**Where it stops today:** the judge looks up settings by the names `lamella`, `vesicle` and `placenta` and fails on any other. The app offers only those three (`OBJECTS` in `shared/app/mask_inbox/__init__.py`).
+**Where it stood this morning:** the judge looked up settings by the names `lamella`, `vesicle` and `placenta` and failed on any other.
+
+**Built (16 Dec, afternoon).** Will's general judge (`workspaces/will/dayrun/reference/judge_general.py`) does point 1 below, and the app offers "Another object" with it: the person types a name, and a person decides about every image, whatever a judge says.
+Tested as one function: finds the worst quarter of masks at 0.91 from one mask and 0.97 from all on SynapseNet, 0.75 and 0.83 on mitochondria, 0.86 and 0.88 on cell nuclei (`workspaces/will/dayrun/e27/`, `e30/`). From one mask of the given 3D sets it is at luck.
 
 ## The proposal: one general way, with extras for objects we know
 
@@ -33,7 +36,7 @@ The number is "spot": 0.5 is luck, 1 is perfect. **So expect about 0.8 on a new 
 - **Will (judge):** a fourth setting for an object nobody has described, which does point 1. Not tested yet as one function: the numbers above come from analysis scripts. Test: `2-general-judge-unchanged-on-outside-data-does-one.md` in `shared/test-queue/`.
 - **Fred (lamella failures):** with each fix, say if it would make sense on another object. "The lamella is in one piece" is about lamellae. "This object should be in one piece" is a setting anyone can switch on.
 - **Giorgia (physics checks):** in the list, mark each check as **any object** (loose specks, rough borders, jumps between slices) or **needs a number for this object** (thickness, size, roundness).
-- **Yoel (app):** a "Something else" choice with the lab's own class names, once the judge takes it. It changes the settled interface (`object` has three allowed names), so it is announced in `AGENTS.md` first.
+- **Yoel (app):** done: "Another object" (`--object other:Nucleus`), with the lab's own class names and numbers. `object` in the interface has a fourth allowed name, `other`.
 - **Write-up and video:** safe to say now: "The same one-mask recipe, unchanged, was tested on two outside datasets with real labels." Not safe: "works on any image".
 
 Trying it on images that are nothing like ours (cell nuclei, lung CT, tissue): the table of datasets is in `2026-12-15-ambitious-ideas.md`.

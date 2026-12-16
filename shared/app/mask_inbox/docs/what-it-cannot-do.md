@@ -67,13 +67,27 @@ So with your own models, look through some accepted images before you trust the 
 
 The tool works by comparing masks, so it needs three or more. With one or two it asks you about the image, and marks places that look odd. For volumes, an extra file lets it accept some by itself: [One or two masks](your-folder.md#one-or-two-masks).
 
+## Another object
+
+For an [object that is not a lamella, vesicle or placenta](your-folder.md#another-object), a person decides about every image. The tool only puts the masks in order and marks places.
+
+This is how well it finds the worst quarter of the masks, on objects it was not made for. 0.5 is luck and 1 is perfect:
+
+| | One mask | All 8 or 10 masks |
+|---|---|---|
+| **Vesicles in nerve cells,** 55 volumes | 0.91 | 0.97 |
+| **Mitochondria,** 21 volumes | 0.75 | 0.83 |
+| **Cell nuclei,** 120 flat images | 0.86 | 0.88 |
+
+- **With three or more masks,** the order says how well each mask agrees with the others. If most of them make the same mistake, the tool cannot see it.
+- **With one or two masks,** it looks for loose pieces, and for borders where the image has no edge. It misses a mask that is wrong but clean: on the volumes of the hackathon it was no better than luck there.
+
 ## What it leaves to other tools
 
 - **Fine drawing on masks.** It can [fill a place with another material](checking-images.md#the-corrected-mask). There is no brush, and volumes cannot be corrected.
 - **Making masks,** or choosing a model for you.
 - **Saying why an image failed.** When the tool sends an image back, it cannot tell whether the image or the masks are to blame.
-- **Other objects.** It knows lamellae, vesicles and placenta tissue.
-- **Other file types.** TIFF only.
+- **Other file types.** It reads [TIFF, MRC and PNG](your-folder.md#file-types). For OME-Zarr, save each image as one file first.
 
 ## One person at a time
 

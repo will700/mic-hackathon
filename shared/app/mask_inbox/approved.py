@@ -1,6 +1,6 @@
 """results/approved: one mask for each accepted image, named like the image, ready for the next program.
 
-    approved/a.tif             a copy of the accepted mask. The corrected one, if a person corrected it
+    approved/a.tif             a copy of the accepted mask. The corrected one, if a person corrected it. An MRC or PNG mask keeps its own ending
     approved/approved.csv      where each of them comes from
     approved/NOT-COMPLETE.txt  there for as long as an image waits for a person, is not judged yet, or a copy is missing
 
@@ -13,7 +13,7 @@ How a wrong file is kept out:
 - .approved.json says which files we made. It is written before a file gets its name, so a file of ours is always known as ours, also after a crash.
 - A file that somebody changed here, or that was here before, is never overwritten or deleted. It is moved to not-approved.
 """
-import contextlib, itertools, json, os, shutil, threading, time, unicodedata, zipfile
+import contextlib, itertools, json, os, pathlib, shutil, threading, time, unicodedata, zipfile
 from . import NAME, Problem, readers
 from .judging import insist, swap_in
 
@@ -128,13 +128,16 @@ class Approved:
         """Is what we put there still the accepted one?"""
         return bool(x and w) and (x["digests"], x["source"], x["corrected"]) == (w["digests"], w["source"], w["corrected"])
 
-    def names(self):
-        """{case: the name of its file here}: that of the image. On most disks A.tif and a.tif are one file, so the second gets another name."""
+    def names(self, want={}):
+        """{case: the name of its file here}: that of the image, with the ending of the mask if that is of another type. On most disks A.tif and
+        a.tif are one file, so the second gets another name."""
         out, taken = {}, set()
         for id, case in self.paths.items():
-            name = case["image"].name
+            name, w = case["image"].name, want.get(id)
+            if w and (file := pathlib.PurePath(w["corrected"] or dict(case["masks"]).get(w["source"], name))).suffix.lower() not in next(t for t in readers.ALIKE if case["image"].suffix.lower() in t):
+                name = readers.stem(case["image"]) + file.suffix
             if (flat := unicodedata.normalize("NFC", name).casefold()) in taken:
-                name = f"{case['image'].stem}-{readers.short(id, 8)}{case['image'].suffix}"
+                name = f"{case['image'].stem}-{readers.short(id, 8)}{pathlib.PurePath(name).suffix}"
             taken.add(flat)
             out[id] = name
         return out
@@ -252,7 +255,7 @@ class Approved:
             if look:  # a file that is gone is no reason to take its copy away, one that holds something else is
                 readers.load_stamps(s.path / ".stamps.json")
                 changed = {id for id, w in want.items() if id in self.paths and not self.still(w, self.paths[id], gone=True)}
-            names = self.names()
+            names = self.names(want)
             with s.lock, self.alone():
                 self.load()
                 here = {f.name for f in os.scandir(self.folder)} if self.folder.is_dir() else set()
@@ -271,9 +274,10 @@ class Approved:
             for n, id in enumerate(todo):
                 if self.stopping:
                     return
-                x = self.copy(want[id], self.paths[id], self.work / f"{n}.tmp")
+                tmp = self.work / f"{n}{pathlib.PurePath(names[id]).suffix}"  # with the right ending, as it is read once more
+                x = self.copy(want[id], self.paths[id], tmp)
                 if x:
-                    batch[id] = {**want[id], **x, "file": names[id]}, self.work / f"{n}.tmp"
+                    batch[id] = {**want[id], **x, "file": names[id]}, tmp
                 else:
                     self.left[id] = "Its files changed or are gone, so run the tool again."
                 if batch and time.monotonic() - began > 1:  # many small ones together, as each time the whole list is written
@@ -350,7 +354,7 @@ class Approved:
             if not why:
                 insist(lambda: (self.folder / OPEN).unlink(missing_ok=True))
             known = {x["file"] for x in self.have.values()}
-            strange = sorted(f.name for f in os.scandir(self.folder) if f.name not in known and f.name.lower().endswith((".tif", ".tiff")) and not f.name.startswith("."))
+            strange = sorted(f.name for f in os.scandir(self.folder) if f.name not in known and f.name.lower().endswith(readers.TYPES) and not f.name.startswith("."))
             self.trouble = f"The folder approved also holds {some(strange, 3)}, which did not come from this tool." if strange else None
             self.at = now  # what came in meanwhile has another number, so it is not missed
 

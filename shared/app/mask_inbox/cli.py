@@ -1,6 +1,6 @@
 """The commands. maskcheck --help lists them, and the words for it are in main()."""
 import argparse, difflib, getpass, json, os, pathlib, re, shutil, signal, sys, threading, time, webbrowser
-from . import HERE, NAME, OBJECTS, PASSWORD, Problem, docs, say_utf8, version
+from . import HERE, NAME, OBJECTS, PASSWORD, Problem, docs, kinds, say_utf8, version
 from .approved import quote, to_open
 
 ABOUT = f"""Checks the masks that models drew on microscope images. It accepts the good ones, sends back the bad ones, and asks you about the rest.
@@ -11,6 +11,9 @@ Examples:
   {NAME} run my-images --object lamella     the same in the terminal, without a page
 
 The masks to use are then in my-images/results/approved."""
+
+
+CHOICES = [k + ":NAME" * bool(o.get("free")) for k, o in OBJECTS.items()]  # what --object takes
 
 
 class Usage(Problem):
@@ -101,7 +104,7 @@ def where(args):
     results = given if inside else pathlib.Path(args.results or given / "results").expanduser().resolve()
     try:
         was = json.loads((results / "run.json").read_text(encoding="utf-8"))
-        was = {"folder": str(was["folder"]), "object": was["object"]}
+        was = {"folder": str(was["folder"]), "object": was["object"], "called": was.get("called"), "numbers": was.get("numbers") or {}}
     except (OSError, ValueError, KeyError, TypeError):
         was = {}  # never judged, or damaged: then it is made again from the cases
     folder = given
@@ -111,10 +114,11 @@ def where(args):
 
 
 def what(args, was):
-    """What is in the images. Asked once for each folder."""
-    object = args.object or was.get("object")
-    if object not in OBJECTS:
-        raise Usage(f"Say what is in the images with --object {', '.join(list(OBJECTS)[:-1])} or {list(OBJECTS)[-1]}. For example: {NAME} {'' if args.do == 'open' else args.do + ' '}{quote(args.folder)} --object {next(iter(OBJECTS))}{' --wait' if getattr(args, 'wait', False) else ''}")
+    """What is in the images, and in args.numbers what the numbers in the masks mean. Asked once for each folder."""
+    object, args.numbers = args.object or was.get("object"), args.numbers and kinds.pairs(args.numbers)
+    if not object:
+        raise Usage(f"Say what is in the images with --object {', '.join(CHOICES[:-1])} or {CHOICES[-1]}. For example: {NAME} {'' if args.do == 'open' else args.do + ' '}{quote(args.folder)} --object {next(iter(OBJECTS))}{' --wait' if getattr(args, 'wait', False) else ''}")
+    kinds.kind(object, args.numbers, was)  # says now if a name or a number is no good, before anything is written
     return object
 
 
@@ -161,7 +165,7 @@ def open_folder(app, args):
         app.show(results)
     elif args.object or was or args.wait:
         try:
-            app.open(folder, what(args, was), results)
+            app.open(folder, what(args, was), results, args.numbers)
         except Busy:
             if args.wait:
                 raise
@@ -237,7 +241,7 @@ def serve_lab(app, args):
     except (ImportError, ValueError, OSError):  # Windows
         pass
     args.object = what(args, where(args)[2])
-    app.serve(args.folder, args.object, args.mode, args.notify)
+    app.serve(args.folder, args.object, args.mode, args.notify, numbers=args.numbers)
     placeholder_note(app.runner.judge)
     if second:
         threading.Thread(target=second.serve_forever, daemon=True).start()
@@ -304,7 +308,7 @@ def run(args):
         print(f"[{len(store.judged())}/{len(store.cases)}] {c['id']}: {where}. {'' if where == 'accept' else ' '.join(filter(None, [c['why'], c.get('error')])) + ' '}({c['seconds']} s)", flush=True)
 
     print("Reading the files.", flush=True)
-    runner = Runner(store, folder, args.object, args.judge, args.workers, args.watch, line)
+    runner = Runner(store, folder, args.object, args.judge, args.workers, args.watch, line, numbers=args.numbers)
     placeholder_note(runner.judge)
     for note in store.run["notes"]:
         print(note)
@@ -413,6 +417,13 @@ def write_skill(args):
     return 0
 
 
+def one_object(text):
+    kind, _, name = text.partition(":")
+    if kind not in OBJECTS or name and not OBJECTS[kind].get("free"):
+        raise argparse.ArgumentTypeError(f"invalid choice: {text!r} (choose from {', '.join(CHOICES)})")
+    return text
+
+
 def duration(text):
     m = re.fullmatch(r"(\d+(?:\.\d+)?)([smhd]?)", text)
     if not m:
@@ -428,7 +439,9 @@ def main():
         for name, more in some:
             p.add_argument(name, **{"default": argparse.SUPPRESS, **more})
         return p
-    work = shared(("--object", {"choices": list(OBJECTS), "help": "what is in the images. Needed once for each folder"}),
+    images = (("--object", {"type": one_object, "metavar": f"{{{','.join(CHOICES)}}}", "help": "what is in the images. Needed once for each folder. For example other:Nucleus"}),
+              ("--numbers", {"metavar": "N=NAME,...", "help": "what the numbers in your masks mean, if they are not ours: 10=lamella,20=platinum. Also needed once"}))
+    work = shared(*images,
                   ("--mode", {"choices": ["cautious", "balanced", "lenient"], "help": "how often it asks you (balanced, unless you chose another)"}),
                   ("--results", {"metavar": "FOLDER", "help": "where results go (default: a folder called results inside the one you open)"}))
     waits = shared(("--wait", {"action": "store_true", "help": "for scripts and coding agents: end when no image needs a person any more, and print what happened as JSON"}),
@@ -459,12 +472,12 @@ def main():
     c.add_argument("--object", default="lamella", choices=list(OBJECTS), help="what to call it on: the sample image for lamella (the default), or a small made-up volume")
     f = one("check-folder", "before a run: did every image find its masks, and what do the class numbers mean?")
     f.add_argument("folder")
-    f.add_argument("--object", choices=list(OBJECTS), help="what is in the images")
+    [f.add_argument(name, **more) for name, more in images]
     f.add_argument("--picture", metavar="FILE.png", help="save a picture of some images with each class in a colour, to look at")
     one("skill", "save the skill for coding agents in a folder, for example ~/.claude/skills").add_argument("folder")
     ap.others = list(sub.choices.values())
     ap._action_groups.append(ap._action_groups.pop(1))  # in the help the commands come first, and then the options
-    args = argparse.Namespace(**{"judge": "built-in", "workers": None, "port": None, "no_browser": False, "results": None, "object": None, "mode": None, "wait": False, "timeout": None, "exit_code": False, **vars(ap.parse_args(with_env(ap, sub)))})
+    args = argparse.Namespace(**{"judge": "built-in", "workers": None, "port": None, "no_browser": False, "results": None, "object": None, "numbers": None, "mode": None, "wait": False, "timeout": None, "exit_code": False, **vars(ap.parse_args(with_env(ap, sub)))})
     try:
         if args.workers is not None and args.workers < 1:
             raise Problem("--workers must be 1 or more.")
@@ -474,7 +487,7 @@ def main():
             return copy_sample(args)
         if args.do == "check-folder":
             from .look import check
-            return 0 if check(args.folder, what(args, where(args)[2]), args.picture) else 1
+            return 0 if check(args.folder, what(args, where(args)[2]), args.picture, args.numbers) else 1
         if args.do == "skill":
             return write_skill(args)
         if args.do == "docs":

@@ -14,7 +14,7 @@
 import collections, contextlib, csv, datetime, io, itertools, json, multiprocessing, os, pathlib, sys, threading, time
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
 from concurrent.futures.process import BrokenProcessPool
-from . import FORMAT, NAME, OBJECTS, Problem, correct, judging, readers
+from . import FORMAT, NAME, OBJECTS, Problem, correct, judging, kinds, readers
 from .approved import Approved
 from .judging import MODES, insist, swap_in
 
@@ -500,9 +500,9 @@ class Store:
 
 class Runner:
     """Judges what is not judged yet, a few cases at a time, in processes of their own. With a door (lab.py), cases also come in by web call."""
-    def __init__(self, store, folder, object, spec="built-in", workers=None, watch=False, on_case=None, door=None, change=False):
-        if object not in OBJECTS:
-            raise Problem(f"There is no kind of object called {object}. Choose one of {', '.join(OBJECTS)}.")
+    def __init__(self, store, folder, object, spec="built-in", workers=None, watch=False, on_case=None, door=None, change=False, numbers=None):
+        self.kind = kinds.kind(object, numbers, store.run)  # with the name and numbers of an earlier run, if they are not given
+        object = self.kind["object"]
         self.store, self.object, self.spec, self.watch, self.on_case = store, object, spec, watch or bool(door), on_case or (lambda c: None)
         self.folder, self.door = pathlib.Path(folder).expanduser().resolve(), door
         self.workers = min(60, workers or max(1, min(4, (os.cpu_count() or 2) - 1)))  # Windows cannot wait for more at once
@@ -512,9 +512,9 @@ class Runner:
         name = store.run.get("judge", {}).get("name")
         if spec == "built-in" and store.run.get("placeholder_scores") is False and name != "built_in_judge":
             raise Problem(f"{store.path} holds the results of another judge, {name}. Start the tool with that one, --judge FILE.py:{name}, or choose another place for these results.")
-        was = store.run.get("object", object)  # with change, the person said so. Their decisions were about the other kind, so each comes back to them: see held()
-        if was != object and not change and any(s.get("outcome") for s in store.said().values()):
-            raise Problem(f"{store.path} holds your decisions about {OBJECTS[was]['name'].lower()}. Choose that kind, or another place for these results.")
+        was = store.run.get("object", object), store.run.get("called", self.kind["name"])  # with change, the person said so. Their decisions were about the other kind, so each comes back to them: see held()
+        if not change and (was[0] != object or was[1].casefold() != self.kind["name"].casefold()) and any(s.get("outcome") for s in store.said().values()):
+            raise Problem(f"{store.path} holds your decisions about {judging.as_word(was[1])}. Choose that kind, or another place for these results.")
         found = readers.scan(self.folder, empty=self.watch)  # says at once if the folder is no good
         if spec == "built-in" and (self.watch or any(len(c["masks"]) < 3 for c in found["cases"])):
             from .judge import models
@@ -524,7 +524,7 @@ class Runner:
         for f in [*(f for n in OURS for f in store.path.glob(f"{n}.*.tmp")), *(store.path / "cases").glob("*.tmp")]:
             f.unlink(missing_ok=True)  # left by one that was killed
         self.pool, self.began, self.finished, self.first, self.again, self.news = None, time.time(), 0, True, threading.Event(), threading.Event()
-        store.run.update(format=FORMAT, tool=NAME, folder=str(self.folder), object=object, judge={k: self.judge[k] for k in ("name", "version")},
+        store.run.update(format=FORMAT, tool=NAME, folder=str(self.folder), object=object, called=self.kind["name"], classes=self.kind["classes"], numbers=self.kind["numbers"], judge={k: self.judge[k] for k in ("name", "version")},
                          placeholder_scores=self.judge["placeholder"], started=now())
         if door:
             door.run = self
@@ -553,10 +553,14 @@ class Runner:
 
     def alone_note(self, found):
         """One or two masks of a volume need a model file (judge/models.py). Say so if it is not here, as the person may wonder why nothing is accepted."""
-        if self.spec != "built-in" or self.object == "lamella" or not (n := sum(0 < len(c["masks"]) < 3 for c in found["cases"])):
-            return []
         from .judge import models
+        if self.spec != "built-in" or self.object == "lamella" or self.object not in models.FILES or not (n := sum(0 < len(c["masks"]) < 3 for c in found["cases"])):
+            return []
         return [] if models.file(self.object) else [f"{n} image{'s have' if n > 1 else ' has'} only one or two masks, so the tool asks you about {'them' if n > 1 else 'it'}. With an extra file it can accept some of those by itself. How: Docs, Your folder, One or two masks."]
+
+    def person_note(self):
+        free = OBJECTS[self.object].get("free")
+        return [f"You decide about every image. The tool has no limits for this object, so it only puts the masks in order and marks places to look at."] if free else []
 
     def plan(self, found, busy):
         """The cases still to judge. A case is done when the same files were judged by the same judge. One that failed gets another
@@ -571,8 +575,8 @@ class Runner:
                 else:
                     gone.remove(id); del self.store.cases[id], self.store.revs[id]
         # The limits of our judge were set on the masks we had. People must know that when the tool accepts masks from models of their own
-        self.store.run["other_models"] = self.spec == "built-in" and not OBJECTS[self.object].get("holds") and not found.get("ours")
-        self.store.run["notes"] = found["notes"] + self.alone_note(found) + ([f"{len(gone)} image{'s are' if len(gone) > 1 else ' is'} no longer in the folder. The results are kept."] if gone else [])
+        self.store.run["other_models"] = self.spec == "built-in" and not OBJECTS[self.object].get("holds") and not OBJECTS[self.object].get("free") and not found.get("ours")
+        self.store.run["notes"] = found["notes"] + self.person_note() + self.alone_note(found) + ([f"{len(gone)} image{'s are' if len(gone) > 1 else ' is'} no longer in the folder. The results are kept."] if gone else [])
         queued, came = {case["id"] for case in self.todo} if not self.first else (), []
         if self.first:
             every = [f for case in found["cases"] for f in readers.files_of(case)]
@@ -591,7 +595,7 @@ class Runner:
             if self.watch and not whole and not known and rest < 1.9:  # still being written. Nobody decides about it meanwhile
                 self.store.put({**old, "id": id, "object": self.object, "status": "moving", "was": old.get("was", old.get("status"))})
                 continue
-            case["files"] = readers.fingerprint(case, self.object)
+            case["files"] = readers.fingerprint(case, self.kind["tag"])
             came.append((id, case["files"]))
             same = old.get("files") == case["files"] and old.get("judge") == self.judge["version"]
             if same and old["status"] == "moving" and old.get("was") in ("done", "failed"):  # the same again
@@ -629,7 +633,7 @@ class Runner:
         case = next((c for c in readers.scan(self.folder, empty=True)["cases"] if c["id"] == id), None)
         if not case:
             return None
-        case["files"] = readers.fingerprint(case, self.object)
+        case["files"] = readers.fingerprint(case, self.kind["tag"])
         with self.store.lock:
             self.store.remember([(id, case["files"])], posted=True)
             if self.store.cases.get(id, {}).get("files") != case["files"]:
@@ -644,7 +648,7 @@ class Runner:
         c = self.store.cases.get(id)
         if c and c["status"] in ("done", "failed"):
             case = next((x for x in readers.scan(self.folder, empty=True)["cases"] if x["id"] == id), None)
-            if case and (not all(map(readers.known, readers.files_of(case))) or readers.fingerprint(case, self.object) != c["files"]):
+            if case and (not all(map(readers.known, readers.files_of(case))) or readers.fingerprint(case, self.kind["tag"]) != c["files"]):
                 self.unsure(id)
                 self.news.set()
 
@@ -734,7 +738,7 @@ class Runner:
             self.store.moved = time.time()
         sent = {k: case[k] for k in ("id", "image", "masks", "files")}
         try:
-            busy[self.pool.submit(judging.work, sent, self.object, self.spec, str(self.store.path / "cases"))] = case
+            busy[self.pool.submit(judging.work, sent, self.kind, self.spec, str(self.store.path / "cases"))] = case
         except BrokenProcessPool:  # it broke a moment ago, and the cases in it are about to say so
             self.kill()
             self.todo.appendleft(case)
@@ -752,7 +756,7 @@ class Runner:
                 self.todo.extendleft(reversed(lost))
                 return
             entry = self.crashed(case)
-        there = readers.fingerprint(case, self.object)
+        there = readers.fingerprint(case, self.kind["tag"])
         case["odd"] = case.get("odd", 0) + (there == case["files"] != entry["files"])
         if case["odd"] > 3:  # the files do not change, and still it reads something else each time. A disk that fails? Not for the tool to settle
             entry = self.crashed(case, "The files of this image give something else each time they are read.", "", "Check the disk, or copy the files again.")
@@ -775,7 +779,7 @@ class Runner:
     def crashed(self, case, why="The judge crashed on this image.", error="Its process stopped without a message. Often the computer ran out of memory.",
                 fix="Fix the judge, or close other programs, and run the tool again."):
         entry = {"id": case["id"], "file": judging.file_name(case["id"]), "status": "failed", "object": self.object, "files": case["files"], "judge": self.judge["version"],
-                 "placeholder_scores": self.judge["placeholder"], "classes": OBJECTS[self.object]["classes"], "masks": [], "order": [], "verdict": dict.fromkeys(MODES, "review"),
+                 "placeholder_scores": self.judge["placeholder"], "classes": self.kind["classes"], "masks": [], "order": [], "verdict": dict.fromkeys(MODES, "review"),
                  "why": why, "error": error, "fix": fix, "seconds": 0}
         swap_in(self.store.path / "cases" / f"{entry['file']}.json", json.dumps(entry, separators=(",", ":")).encode())
         return entry

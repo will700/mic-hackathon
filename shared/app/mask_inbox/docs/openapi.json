@@ -42,16 +42,16 @@
         "properties": {
          "case": {
           "type": "string",
-          "description": "The name of the case. Without it, the image's file name is used, if that ends in .tif",
+          "description": "The name of the case. Without it, the image's file name is used, if that ends in .tif, .mrc or .png",
           "maxLength": 100
          },
          "image": {
-          "description": "The image, a TIFF file",
+          "description": "The image, a TIFF, MRC or PNG file",
           "contentMediaType": "image/tiff"
          }
         },
         "additionalProperties": {
-         "description": "A mask, a TIFF file. The field's name is the name of the model. At least one",
+         "description": "A mask, a TIFF, MRC or PNG file. The field's name is the name of the model. At least one",
          "contentMediaType": "image/tiff"
         }
        }

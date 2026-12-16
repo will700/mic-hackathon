@@ -10,6 +10,7 @@ who work **on** the tool.
 | Install it, try the sample, open your own images | [Quick start](mask_inbox/docs/quick-start.md) |
 | Know the folder, the class numbers, what is refused | [Your folder](mask_inbox/docs/your-folder.md) |
 | Use the result files | [Reading the results](mask_inbox/docs/reading-the-results.md) |
+| Use it in a pipeline | [Pipelines](mask_inbox/docs/pipelines.md), and two that run in [examples](examples/README.md) |
 | Connect a lab's software | [Sending images](mask_inbox/docs/sending-images.md), [Receiving decisions](mask_inbox/docs/receiving-decisions.md) |
 | Run it on a lab computer, in a container | [On a lab computer](mask_inbox/docs/on-a-lab-computer.md) |
 | Let Claude Code, Cursor or another agent set it up | [Set it up with a coding agent](mask_inbox/docs/coding-agent.md): prompts to paste |
@@ -49,6 +50,7 @@ uvx --from path/to/mic-hackathon/shared/app maskcheck      installed from a copy
 - **The model files** for one or two masks are on the release [`judge-weights`](https://github.com/will700/mic-hackathon/releases/tag/judge-weights). `mask_inbox/judge/models.py` holds their address
   and their digests. For the check above: `gh release download judge-weights --dir data/_work/judge-weights`. The package `onnxruntime` is the extra `models` and not always installed, as it has no version
   for Macs with an Intel chip.
+- **For anything else,** `judge/general.py` is a copy of his `judge_general` (`workspaces/will/dayrun/reference/judge_general.py`). `uv run shared/app/test_app.py something` compares the two.
 - **Where the limits are drawn:** only lamella images with three or more masks have limits on the score. For volumes the limit is on the overlap, so the page shows none (`cuts` in `judge/__init__.py`).
 
 ## Windows and Linux
@@ -96,6 +98,8 @@ Do not break these. Each has a check in `test_app.py`.
 
 - **A failure is never an Accept.** An unreadable file, a wrong shape, an empty mask or a crash goes to a person. If one of several masks is bad, the rest are still judged, but
   a person decides.
+- **This holds for every file type.** A file that is cut short, longer than it says, or has a wrong checksum is refused. Nothing is turned upside down: rows stay as they are in the file, and if only one of image and mask
+  is MRC, the person is told to look.
 - **Stopping loses nothing.** A case counts once its own file is written. A run continues where it stopped, and tries failed cases again.
 - **The person wins.** Their lines in `answers.jsonl` are only added to. A decision holds while the content of the image and masks is the same (for files over 64 MB: size and
   date). An answer stays with its place in the image: it holds when the list gets another order, and with another judge that marks the same place. It never moves to another place.
@@ -112,6 +116,8 @@ Do not break these. Each has a check in `test_app.py`.
 - **`--wait` ends with what is saved, and nothing else.** From the moment it decides to end, the page refuses decisions and says why. Until ten seconds after the last one, every decision can be undone, and each new one starts the ten seconds again.
 - **With `--json` or `--wait`, stdout is one JSON object.** What a judge prints goes to stderr.
 - **`approved/` never looks complete when it is not.** `NOT-COMPLETE.txt` is there before anything changes, and goes last.
+- **The lab's numbers are changed while a mask is read, never in the file.** A number that nobody explained sends the image to a person. Other names or numbers count as other masks: judged again, decided again.
+- **"Another object" is never accepted or sent back by the tool,** only by the person.
 - **The judge never sees** the names of the mask sources. The human-corrected lamella mask, the true masks and the 37 holdout images are never opened.
 - **Only this computer** can reach the page, and other websites in the same browser are refused. In the container it listens for Docker
   (`MASKCHECK_HOST`), and `compose.yaml` passes it on to `127.0.0.1` only.
@@ -132,7 +138,8 @@ Do not break these. Each has a check in `test_app.py`.
 |---|---|
 | `run.py`, `mask_inbox/cli.py` | Start here: the commands. `run.py` runs them from the repository |
 | `pyproject.toml`, `hatch_build.py` | The package. While it is built, it gets a copy of `shared/interface/judgement.py`, which stays the only one in the repository |
-| `mask_inbox/readers.py` | Folder to cases, TIFF to arrays. Our three datasets have a small reader each |
+| `mask_inbox/readers.py` | Folder to cases, files (TIFF, MRC, PNG) to arrays. Our three datasets have a small reader each |
+| `mask_inbox/kinds.py` | What is in the images: the object, its name and classes, and what the lab's numbers mean. The question on the page is `web/kinds.js` |
 | `mask_inbox/judging.py` | One case: read, judge, check, find the places, write |
 | `mask_inbox/results.py` | The results folder, what the person said, and the run |
 | `mask_inbox/approved.py` | The way out: `results/approved`, with one mask for each accepted image. Its first lines say why copies and no links |
@@ -141,7 +148,7 @@ Do not break these. Each has a check in `test_app.py`.
 | `mask_inbox/lab.py` | A lab's two ends: uploads into the folder, decisions out to its address. The page for both is `web/connect.js` |
 | `mask_inbox/judge/` | The judge that comes with the tool |
 | `judge_numbers.py` | Brings in a new version of it |
-| `mask_inbox/__init__.py` | The working name (one constant) and the kinds of object |
+| `mask_inbox/__init__.py` | The working name (one constant) and the kinds of object. Classes of a run come from the run, as the person may have named them |
 | `mask_inbox/web/` | The page. It started as a copy of `workspaces/yoel/mockup/app`. Its rules: `design-system.html` there. The font Inter 4.1 is in it as `inter.woff2`: weights 400 to 600, sizes 14 to 32 (large letters are narrower) and the Latin, Greek and arrow characters, made with `fonttools`. Licence beside it |
 | `mask_inbox/docs/` | The docs, and the page that shows them. Also as plain text: `maskcheck docs`, and `/llms.txt` for coding agents, both made from the list of pages. `coding-agent.md` is also the source of the skill that `maskcheck skill` writes |
 | `mask_inbox/look.py` | `maskcheck check-folder`: did every image find its masks, and a picture of what the class numbers mean |
@@ -205,4 +212,8 @@ Results are plain files, and that is enough up to about 10,000 images in one fol
 
 ## Not built yet
 
-Pinch zoom on a phone, and masks in anything but TIFF.
+- **Pinch zoom** on a phone.
+- **OME-Zarr** (looked at on 16 Dec, left out). An image there is a folder of many small files. `scan()`, `identity()` and the uploads all expect one file for each image, and a decision must stop holding when one of
+  the small files changes. It also brings the package `zarr` with its own dependencies. What it would take: a fourth reader that opens the largest level, a fingerprint over all files of the folder, and a rule for uploads
+  (a zip). About a day with checks. Until then: save each image as one file.
+- **Several channels or time points** in one file.

@@ -3,15 +3,17 @@ The numbers are the one thing no program can check, so it draws them over the im
 import pathlib
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
-from . import OBJECTS, Problem, readers
+from . import OBJECTS, Problem, kinds, readers
 
 COLOURS = [(245, 166, 35), (46, 158, 79), (229, 56, 59), (242, 210, 27), (28, 110, 196), (150, 80, 190)]  # for class 1, 2, 3 ... The first four as on the page
+THEIRS = [(230, 159, 0), (86, 180, 233), (0, 158, 115), (240, 228, 66), (0, 114, 178), (213, 94, 0), (204, 121, 167)]  # for another object, as in web/kinds.js
 WIDE, ROWS, MASKS = 420, 3, 3  # pixels, images and masks in the picture
 
 
-def check(folder, object, picture=None, say=print):
+def check(folder, object, picture=None, numbers=None, say=print):
     """True if nothing is wrong. Says in words what it found."""
-    found, classes = readers.scan(folder), OBJECTS[object]["classes"]
+    found, kind = readers.scan(folder), kinds.kind(object, numbers, kinds.before(pathlib.Path(folder).expanduser() / "results"))
+    classes, meaning, colours = kind["classes"], kinds.ours(kind), THEIRS if OBJECTS[kind["object"]].get("free") else COLOURS
     cases, sources, wrong, lacks, share, n, rows = found["cases"], found["sources"], [], [], np.zeros(len(classes)), 0, []
     some = {round(i * (len(cases) - 1) / max(1, ROWS - 1)) for i in range(ROWS)}  # the first, the last and one between them
     for k, case in enumerate(cases):
@@ -25,7 +27,7 @@ def check(folder, object, picture=None, say=print):
         row = []
         for source, path in case["masks"]:
             try:
-                mask = readers.mask(path, source, image.shape, classes)
+                mask = readers.mask(path, source, image.shape, classes, meaning=meaning)
             except Problem as e:
                 wrong.append(f"{case['id']}: {e}")
                 continue
@@ -33,7 +35,7 @@ def check(folder, object, picture=None, say=print):
             if picture and k in some and len(row) < MASKS:
                 row.append((source, mask))
         if row:
-            rows.append(draw(case["id"], image, row))
+            rows.append(draw(case["id"], image, row, colours))
     say(f"{len(cases)} images, and masks from {len(sources)} models: {', '.join(sources) or 'none'}.")
     for line in [*found["notes"], *lacks, *wrong]:
         say(f"- {line}")
@@ -42,13 +44,13 @@ def check(folder, object, picture=None, say=print):
         for c, name in enumerate(classes):
             say(f"  {c} {name.lower()}: {100 * share[c] / n:.1f}%{'' if share[c] else '  (never used. Is that right?)'}")
     if picture and rows:
-        save(picture, rows, classes)
+        save(picture, rows, classes, colours)
         say(f"The picture is in {picture}. Look at it: does each colour lie on the right thing? The tool cannot know that.")
     say("Every image has a mask from every model, and the tool can read them all." if not (lacks or wrong) else f"Images that lack a mask: {len(lacks)}. Files that cannot be used: {len(wrong)}. The tool sends such images to a person.")
     return not (lacks or wrong)
 
 
-def draw(name, image, masks):
+def draw(name, image, masks, colours):
     """One row: the image, and the same with each mask over it. Of a volume, the slice with the most in it."""
     if image.ndim == 3:
         z = int((masks[0][1] > 0).sum((1, 2)).argmax())
@@ -60,12 +62,12 @@ def draw(name, image, masks):
     out = [(name, grey.astype(np.uint8))]
     for source, mask in masks:
         small = mask[::step, ::step]
-        paint = np.array([(0, 0, 0), *(COLOURS[i % len(COLOURS)] for i in range(int(small.max())))], np.float32)[small]
+        paint = np.array([(0, 0, 0), *(colours[i % len(colours)] for i in range(int(small.max())))], np.float32)[small]
         out.append((source, np.where(small[..., None] > 0, .5 * grey + .5 * paint, grey).astype(np.uint8)))
     return out
 
 
-def save(path, rows, classes):
+def save(path, rows, classes, colours):
     gap, line, font = 12, 26, ImageFont.load_default(15)
     wide = max(sum(p.shape[1] + gap for _, p in row) for row in rows) + gap
     page = Image.new("RGB", (max(wide, 600), sum(row[0][1].shape[0] + line + gap for row in rows) + 2 * line + gap), "white")
@@ -81,7 +83,7 @@ def save(path, rows, classes):
     pen.text((x, y), f"No colour: 0 {classes[0].lower()}", "black", font)
     x += 190
     for c, name in enumerate(classes[1:], 1):
-        pen.rectangle((x, y + 2, x + 15, y + 17), COLOURS[(c - 1) % len(COLOURS)])
+        pen.rectangle((x, y + 2, x + 15, y + 17), colours[(c - 1) % len(colours)])
         pen.text((x + 21, y), f"{c} {name.lower()}", "black", font)
         x += 40 + int(pen.textlength(f"{c} {name.lower()}", font))
     try:

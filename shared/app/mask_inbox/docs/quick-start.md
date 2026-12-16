@@ -64,7 +64,7 @@ Then open that folder with the tool:
 maskcheck my-images
 ```
 
-1. Say what is in the images: lamella, vesicles or placenta.
+1. Say what is in the images: lamella, vesicles, placenta or [another object](your-folder.md#another-object).
 2. Click **Start checking**.
 3. When the tool needs you, click **Start checking** again and answer its questions.
 

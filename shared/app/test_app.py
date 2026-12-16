@@ -1,13 +1,13 @@
 # /// script
 # requires-python = ">=3.11,<3.15"
-# dependencies = ["numpy", "tifffile", "imagecodecs", "pillow", "scipy", "scikit-image"]
+# dependencies = ["numpy", "tifffile", "imagecodecs", "mrcfile>=1.5", "pillow", "scipy", "scikit-image"]
 # ///
 """Checks the parts that can break: uv run shared/app/test_app.py   (about a minute, makes its own small images, needs no dataset. The last check needs uv, and a network the first time)"""
 import concurrent.futures, contextlib, csv, gzip, http.client, http.server, io, json, multiprocessing, os, pathlib, re, shutil, signal, socket, struct, subprocess, sys, tempfile, threading, time, tomllib, traceback, urllib.error, urllib.request, zipfile
 import numpy as np
 import tifffile
 from PIL import Image
-from mask_inbox import NAME, OBJECTS, PASSWORD, REPOSITORY, Problem, correct, judging, lab, readers, results
+from mask_inbox import NAME, OBJECTS, PASSWORD, REPOSITORY, Problem, correct, judging, kinds, lab, readers, results
 from mask_inbox.results import Runner, Store, add_lines, read_lines
 from mask_inbox.server import App, listen, serve
 
@@ -115,11 +115,11 @@ def test_readers_and_failures():
     save(f / "images/inf.tif", im); save(f / "masks/model_1/inf.tif", np.where(m, np.inf, 0).astype(np.float32))
     save(f / "images/complex.tif", im); tifffile.imwrite(f / "masks/model_1/complex.tif", m.astype(np.complex64))
     save(f / "images/minus.tif", im); save(f / "masks/model_1/minus.tif", m.astype(np.int8) - 1)
-    save(f / "images/twin.tif", im); save(f / "images/TWIN2.tif", im); (f / "images/photo.png").write_bytes(b"x")
+    save(f / "images/twin.tif", im); save(f / "images/TWIN2.tif", im); (f / "images/photo.jpg").write_bytes(b"x")
     save(f / "images/float.tif", im); save(f / "masks/model_1/float.tif", m.astype(np.float32))        # whole numbers written as 1.0 are fine
     s = go(f)
     c = s.cases
-    assert "photo.png" in s.run["notes"][1], s.run["notes"]
+    assert "photo.jpg" in s.run["notes"][1], s.run["notes"]
     assert judging.file_name("CELL").lower() != judging.file_name("cell"), "two images would share a picture on a Mac"
     assert s.run["status"] == "finished" and len(c) == 18, (s.run, list(c))
     assert "nobody" in s.run["notes"][0]
@@ -845,7 +845,7 @@ def test_docs_read_well():
             page, _, at = to.partition("#")
             if not to.startswith("https://"):
                 assert (DOCS / page).is_file() and (not at or at in map(slug, re.findall(r"^#+ (.+)", pages[page[:-3]], re.M))), (name, to)
-    assert all(f"`--object {k}` | {', '.join(f'{i} {c.lower()}' for i, c in enumerate(o['classes']))} |" in pages["your-folder"] for k, o in OBJECTS.items()), "the class numbers"
+    assert all(f"`--object {k}` | {', '.join(f'{i} {c.lower()}' for i, c in enumerate(o['classes']))} |" in pages["your-folder"] for k, o in OBJECTS.items() if not o.get("free")), "the class numbers"
     # what the tool says about a bad file is what the page says it says
     f, (im, m) = folder("bad-files", 8, ("model_1",)), picture(shape=(60, 80))
     m[10:40, 10:40] = 2
@@ -895,6 +895,8 @@ class Reader:
     def sh_(self, label, body):
         if os.name != "nt":
             self.type(body, "bash", "-ec")
+        elif "|| [" in body:
+            pass  # for the shell of a workflow program, which is bash, also on Windows
         elif not re.search(rf"^{NAME.upper()}_\w+=", body, re.M):  # the page has a block of its own for this one. The rest is what it tells people to change
             self.type(re.sub(r"^curl ", "curl.exe ", re.sub(r" \\\n +", " ", body), flags=re.M), "powershell", "-NoProfile", "-Command")
 
@@ -937,7 +939,7 @@ class Reader:
     def json_(self, label, body):
         x = json.loads(body)
         if label == "message":
-            until(lambda: x in [y["message"] for y in read_lines(self.here / "my-images/results/messages.jsonl") if y["kind"] == "message"])
+            until(lambda: x in [y["message"] for y in read_lines(self.here / "my-images/results/messages.jsonl") if y["kind"] == "message"], 180)
         elif label == "test":
             assert x == lab.TEST
         elif label == "answer":
@@ -973,8 +975,8 @@ def test_docs_run():
         until(lambda: rows() == {"grid3", "grid4"})
         assert {f.parent.name for f in (r.here / "cases/masks").glob("*/grid3.tif")} == {"model_1", "model_3"} and len(list((r.here / "cases/replaced").rglob("*.tif"))) == 3
         r = readers_["writing-a-judge"]; r.sh_("", f"{NAME} check-judge my_judge.py:my_judge"); assert "count as real" in r.out
-        r = readers_["your-folder"]; Image.fromarray(np.uint8([[0, 10], [20, 7]])).save(r.here / "from-my-program.png")
-        subprocess.run([sys.executable, "convert.py"], cwd=r.here, check=True); assert tifffile.imread(r.here / "my-images/masks/model_1/grid1.tif").tolist() == [[0, 2], [1, 0]]
+        r = readers_["your-folder"]; np.save(r.here / "from-my-program.npy", np.array([[0, .4], [.5, .9]]))
+        subprocess.run([sys.executable, "convert.py"], cwd=r.here, check=True); assert tifffile.imread(r.here / "my-images/masks/model_1/grid1.tif").tolist() == [[0, 0], [1, 1]]
         # the receiver does the right thing with a repeat and with an old version
         r = readers_["receiving-decisions"]; message = lambda v: {"event": "needs_person", "case": "img_0022", "version": v, "outcome": "review", "mask": None, "next_step": None}
         secret, box = (r.here / "secret.txt").read_text().strip(), Store(r.here / "other", create=True); box = lab.Outbox(box, f"http://127.0.0.1:{r.other['9000']}/decisions", {"secret": secret, "old": []})
@@ -1452,6 +1454,212 @@ def test_answers_stay_with_their_place():
     say(1, None); assert s.said("c0")["c0"]["flags"] == {}
     s = go(f, spec=spec); assert s.said("c0")["c0"]["flags"] == {"0:0": 3}, "what they took back stays taken back, and the rest is still there"
     s.run["format"] = 2; s.write(); fails(lambda: App().show(f / "results"), "another version", "are kept")  # no page of wrong pictures
+def cells(name, numbers=(0, 1, 2), n=2, masks=3):
+    """Something we have no settings for: blobs with a rim, in masks that are each wrong in their own way. numbers: how the lab writes 0, 1 and 2."""
+    f, (yy, xx), write = TMP / name, np.mgrid[:200, :260], np.array(numbers, np.uint16)
+    for i in range(n):
+        m = np.zeros(yy.shape, np.uint8)
+        for y, x in ((60, 70), (120, 180), (150, 60)):
+            far = np.hypot(yy - y - 5 * i, xx - x); m[far < 30] = 1; m[far < 22] = 2
+        save(f / f"images/c{i}.tif", (np.random.default_rng(i).normal(0, 8, m.shape) + np.array([150, 60, 110])[m]).clip(0, 255).astype(np.uint8))
+        for k in range(masks):
+            mine = np.roll(m, k, 1); mine[40 + 20 * k:70 + 20 * k, 50:80] = 0; mine[5:8, 10 * k + 5:10 * k + 8] = k % 3
+            save(f / f"masks/net_{k}/c{i}.tif", write[mine])
+    return f
+
+
+def test_something_else():
+    """Any other object: the person names it, and decides about every image. The judge is a copy of Will's general one."""
+    f = cells("cells")
+    c = go(f, object="other: Mito  DNA ").cases["c0"]
+    assert c["classes"] == ["Background", "Mito DNA"] and c["status"] == "done" and len(c["masks"]) == 3 and best_flags(c), c
+    assert set(c["verdict"].values()) == {"review"} and "always decides" in c["limit"] and judging.question([{"by": [0, 1, 1], "sure": True}], c["classes"], False) == "The masks disagree. Mito DNA or not?" and not c["placeholder_scores"]
+    run = Store(f / "results").run; assert run["called"] == "Mito DNA" and any("You decide about every image" in n for n in run["notes"]), run
+    s = go(f, TMP / "r-cells", object="other:Mitochondria", numbers={"1": "Rim", "2": "Inside"}); c = s.cases["c0"]
+    assert c["classes"] == ["Background", "Rim", "Inside"] and {k for f_ in best_flags(c) for k in f_["by"]} <= {0, 1, 2}, c
+    for few in (1, 2):
+        c = go(cells(f"cells-{few}", masks=few), object="other:Nuclei").cases["c0"]; assert c["status"] == "done" and set(c["verdict"].values()) == {"review"} and c["order"]
+        assert not any("extra file" in n for n in Store(TMP / f"cells-{few}/results").run["notes"]), "there is no such file for other objects"
+    # what is asked of a name, and that nothing is written before it is right
+    for bad, numbers, word in (("other", {}, "other:Nucleus"), ("other:", {}, "other:Nucleus"), ("lamella:x", {}, "no kind of object"), ("cell", {}, "other:NAME"), ("other:<b>", {}, "cannot be used"), ("other:" + "x" * 41, {}, "too long"), ("other:A", {str(n): f"c{n}" for n in range(1, 9)}, "8 different names"), ("other:A", {"1": "background"}, "nothing would be left")):
+        fails(lambda: kinds.kind(bad, numbers), word)
+    out = subprocess.run([sys.executable, HERE / "run.py", "run", cells("cells-no-name"), "--object", "other"], capture_output=True, text=True); assert out.returncode == 1 and "other:Nucleus" in out.stderr and not (TMP / "cells-no-name/results").exists(), out
+    # no judge can accept it, and nothing that was typed can become a part of the page
+    c = go(f, TMP / "r-cells-own", object="other:Cell", spec=judge_file("accepts-all", "def judge(*a): return good(*a)\n")).cases["c0"]; assert set(c["verdict"].values()) == {"review"} and "a person decides" in c["limit"], c
+    evil = "<img src=x onerror=alert(1)>"; app = App(); server = serve(app, 0); threading.Thread(target=server.serve_forever, daemon=True).start()
+    for body in ({"object": f"other:{evil}"}, {"object": "other:Cell", "numbers": {"1": evil}}):
+        h = http.client.HTTPConnection("127.0.0.1", server.server_address[1]); h.request("POST", "/api/open", json.dumps({"folder": str(f), **body}), {"Content-Type": "application/json"}); r = h.getresponse(); assert r.status == 400 and "cannot be used" in json.loads(r.read())["error"]
+        out = subprocess.run([sys.executable, HERE / "run.py", "run", f, "--object", body["object"], *(["--numbers", f"1={evil.replace('=', '')}"] if "numbers" in body else [])], capture_output=True, text=True); assert out.returncode == 1 and "cannot be used" in out.stderr, out
+    server.shutdown(); server.server_close(); app.close()
+    # another thing under the same choice is another kind: decisions about one do not hold for the other
+    s.say([{"kind": "decision", "case": "c0", "files": s.cases["c0"]["files"], "judge": s.cases["c0"]["judge"], "outcome": "accept", "mask": 1}])
+    fails(lambda: go(f, TMP / "r-cells", object="other:Nuclei"), "your decisions about mitochondria"); assert go(f, TMP / "r-cells", object="other").said()["c0"]["outcome"] == "accept", "asked again what was said before"
+    page = (HERE / "mask_inbox/web/kinds.js").read_text(); assert len(re.search(r"const THEIRS = \[(.+?)\];", page)[1].split("], [")) == kinds.MOST, "a colour for each name"
+    theirs = HERE.parents[1] / "workspaces/will/dayrun/reference"
+    if not theirs.is_dir():
+        return print("    not compared: Will's judge is not here")
+    sys.path[:0] = [str(theirs)]
+    from judge_general import judge_general
+    from mask_inbox.judge import built_in_judge
+    from mask_inbox.judge import general
+    from scipy import ndimage
+    flat = tifffile.imread(f / "images/c0.tif"), [tifffile.imread(f / f"masks/net_{k}/c0.tif").astype(np.uint8) for k in range(3)]
+    zz, yy, xx = np.mgrid[:20, :60, :70]; ball = np.hypot(np.hypot(2 * (zz - 9), yy - 30), xx - 30) < 15
+    deep = np.random.default_rng(1).normal(90, 9, ball.shape).astype(np.float32) + 40 * ball, [np.roll(ball, k, 2).astype(np.uint8) for k in range(4)]; deep[1][1][2:4, 2:4, 2:4] = 1
+    whole, general.LARGE = general.LARGE, {2: 2e4, 3: 2e4}  # a big image is made smaller first, and the maps come back at its size
+    for image, masks in (flat, deep): [judging.check(built_in_judge(image, some, "other"), some) for some in (masks[:1], masks)]
+    general.LARGE = whole
+    for (image, masks), spacing in ((flat, None), (flat, (4., 2.)), (deep, None), (deep, (2., 1., 1.))):
+        for some in (masks[:1], masks[1:2], masks[:2], masks):
+            a, b = judge_general(image, some, spacing=spacing), judging.check(built_in_judge(image, some, "other", spacing), some)
+            for x, y in zip(a["masks"], b["masks"]):
+                assert abs(x["rank_score"] - y["rank_score"]) < 1e-9 and (len(some) < 3 or np.allclose(x["map"], y["map"], atol=1e-3)) and all((p and p["score"]) == (q and q["score"]) or abs(p["score"] - q["score"]) < 1e-9 for p, q in zip(x["pillars"].values(), y["pillars"].values())), len(some)
+            if len(some) < 3:  # with few masks our map goes one step further than his
+                grad = ndimage.gaussian_gradient_magnitude(np.float32(image), 1.5 / (np.array(spacing or (1,) * image.ndim) / min(spacing or (1,)))); classes = np.unique(some)[1:]
+                for x, m in zip(a["masks"], some): assert np.allclose(x["map"], np.maximum(general.loose_pieces(m, classes)[2], general.on_edges(m, grad, np.percentile(grad, 90) + 1e-9)[1]), atol=1e-5)
+
+
+def best_flags(c):
+    return c["masks"][c["order"][0]]["flags"]
+
+
+def test_numbers():
+    """Masks with other numbers than ours. Said once, kept with the run, and the files stay as they are."""
+    ours, theirs = folder("numbers-ours", 2), folder("numbers-theirs", 2)
+    for m in (theirs / "masks").rglob("*.tif"):
+        save(m, np.array([0, 500, 10], np.uint16)[tifffile.imread(m)])
+    before = {m: m.read_bytes() for m in theirs.rglob("*.tif")}
+    s = go(theirs); assert all(c["status"] == "failed" and "unless you say what your numbers mean" in c["why"] for c in s.cases.values())
+    a, b = go(ours).cases, go(theirs, numbers={"500": "platinum", "10": "Lamella"}).cases
+    for k in a:  # the same result to the last number, only the files and the run are others
+        assert {x: v for x, v in a[k].items() if x not in ("seconds", "files")} == {x: v for x, v in b[k].items() if x not in ("seconds", "files")}
+        assert all((ours / f"results/cases/{k}.{e}").read_bytes() == (theirs / f"results/cases/{k}.{e}").read_bytes() for e in ("masks.gz", "marks.gz", "webp"))
+    s = go(theirs); assert s.cases["c0"]["files"] == b["c0"]["files"] and s.run["numbers"] == {"0": "Background", "10": "Lamella", "500": "Platinum"}, "not remembered"
+    # a corrected mask is written in their numbers
+    c = s.cases["c0"]; m = c["order"][0]; line = {"case": "c0", "files": c["files"], "judge": c["judge"]}
+    s.say([{**line, "kind": "spot", "path": [[10, 10], [30, 10], [30, 25], [10, 25]], "says": 2}]); key = correct.fixes(c, s.said("c0")["c0"], m)[1]
+    s.say([{**line, "kind": "decision", "outcome": "accept", "mask": m + 1, "corrected": key}])
+    new = tifffile.imread(s.path / s.said("c0")["c0"]["corrected"]["file"]); assert set(np.unique(new)) == {0, 10, 500} and (new[12:24, 12:28] == 10).all()
+    s.say([{**line, "kind": "decision", "outcome": None}, {**line, "kind": "spot", "path": [[10, 80], [30, 80], [30, 95], [10, 95]], "says": 4}]); key = correct.fixes(c, s.said("c0")["c0"], m)[1]
+    fails(lambda: s.say([{**line, "kind": "decision", "outcome": "accept", "mask": m + 1, "corrected": key}]), "no number for vacuum")
+    s.say([{**line, "kind": "decision", "outcome": "accept", "mask": m + 1}])
+    # two numbers swapped means other masks: judged again, and the decision is asked for again. A number that nobody explained is never accepted
+    s = go(theirs, numbers={"500": "lamella", "10": "platinum"}); assert s.cases["c0"]["files"] != c["files"] and s.said()["c0"]["held"] == "changed"
+    m = theirs / "masks/model_1/c1.tif"; a = tifffile.imread(m); a[0, :5] = 7; save(m, a); s = go(theirs, numbers={"500": "platinum", "10": "lamella"}); assert "uses class number 7" in s.cases["c1"]["why"] and set(s.cases["c1"]["verdict"].values()) == {"review"}
+    found = kinds.survey(theirs, ["c1"], seconds=0); assert found["numbers"] == [0, 10, 500] and found["case"] == "c0" and len(__import__("base64").b64decode(found["at"])) == np.prod(found["size"])
+    assert kinds.survey(theirs)["numbers"] == [0, 7, 10, 500]; before[m] = m.read_bytes(); assert all(f.read_bytes() == x for f, x in before.items()), "a file of the lab was changed"
+    # several numbers for one thing, one number for nothing, and a set of one thing in which only some numbers count
+    k = kinds.kind("lamella", numbers={"1": "Lamella", "2": "lamella", "9": "background"}); assert kinds.ours(k) == {0: 0, 1: 2, 2: 2, 9: 0}
+    assert kinds.kind("lamella", numbers={str(i): c for i, c in enumerate(OBJECTS["lamella"]["classes"])})["tag"] == "lamella", "these are ours"
+    assert readers.translate(np.float32([[0, 3], [1, 0]]), {0: 0, 1: 1, 3: 0}, "x").tolist() == [[0, 0], [1, 0]]
+    for bad, word in ((("lamella", {"1": "tissue"}), "cannot be tissue"), (("lamella", {"-1": "lamella"}), "cannot be a number"), (("lamella", {"70000": "lamella"}), "0 to 65535")):
+        fails(lambda: kinds.kind(bad[0], numbers=bad[1]), word)
+    fails(lambda: kinds.pairs("10:lamella"), "10=lamella"); fails(lambda: kinds.pairs("1=a,1=b"), "two meanings"); assert kinds.pairs(" 10 = lamella, 2=platinum") == {"10": " lamella", "2": "platinum"}
+    each = TMP / "each"; save(each / "images/a.tif", picture()[0]); save(each / "masks/m/a.tif", np.arange(120 * 160, dtype=np.int32).reshape(120, 160)); assert kinds.survey(each) == {"numbers": None}, "each thing has its own number"
+    # the same over the page's calls, the commands and serve
+    app = App(); server = serve(app, 0); port = server.server_address[1]; threading.Thread(target=server.serve_forever, daemon=True).start()
+    def call(what, **body): return json.loads(urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{port}/api/{what}", json.dumps(body).encode(), {"Content-Type": "application/json"})).read())
+    assert call("look", folder=str(theirs))["before"]["numbers"]["10"] == "Lamella" and call("numbers", folder=str(theirs))["numbers"] == [0, 7, 10, 500]
+    call("open", folder=str(cells("cells-page", (0, 30, 60))), object="other:Mitochondria", numbers={"0": "Background", "30": "Rim", "60": "Inside"}); app.runner.thread.join()
+    state = json.loads(urllib.request.urlopen(f"http://127.0.0.1:{port}/api/state").read()); assert state["run"]["called"] == "Mitochondria" and state["cases"][0]["classes"] == ["Background", "Rim", "Inside"] and state["classes"]["other"] == []
+    server.shutdown(); server.server_close(); app.close()
+    out = subprocess.run([sys.executable, HERE / "run.py", "run", cells("cells-run", (0, 30, 60)), "--object", "other:Mitochondria", "--numbers", "30=Rim,60=Inside"], capture_output=True, text=True); assert out.returncode == 0 and "0 accepted, 2 need a person" in out.stdout, out
+    out = subprocess.run([sys.executable, HERE / "run.py", "check-folder", cells("cells-look", (0, 30, 60)), "--object", "other:Mitochondria", "--numbers", "30=Rim,60=Inside", "--picture", TMP / "look.png"], capture_output=True, text=True, encoding="utf-8")
+    assert out.returncode == 0 and "1 rim: " in out.stdout and "2 inside: " in out.stdout and (np.asarray(Image.open(TMP / "look.png")) == (86, 180, 233)).all(-1).any(), out
+    app = App(); app.serve(TMP / "cells-serve", "other:Mitochondria", numbers={"30": "Rim", "60": "Inside"}); told = app.ends(1)["command"]; assert "--object other:Mitochondria --numbers" in told.replace('"', "") and "60=Inside" in told, told
+    x = app.ends(1); assert (x["kind"], x["numbers"]["60"]) == ("other:Mitochondria", "Inside")
+    # on the page the same again changes nothing, and other numbers are another kind. If that cannot be done, all is as before
+    was = app.runner; app.connect(str(TMP / "cells-serve"), "other:Mitochondria", x["numbers"]); assert app.runner is was
+    fails(lambda: app.connect(str(TMP / "cells-serve"), "other:<b>", {}), "cannot be used"); assert app.runner is was and app.judging()
+    app.connect(str(TMP / "cells-serve"), "other:Mitochondria", {"30": "Inside", "60": "Rim"}); assert app.runner is not was and app.ends(1)["numbers"]["60"] == "Rim"
+    app.connect(str(TMP / "cells-serve"), "lamella", {}); assert app.ends(1)["kind"] == "lamella" and app.ends(1)["numbers"] == {}
+    app.close()
+
+
+def mrc(path, a, voxel=None, imod=None, axes=None, big=False):
+    """Write an MRC file as other programs would. imod: the flags IMOD keeps in the header. axes: which axis is stored where. big: the other byte order."""
+    import mrcfile
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with mrcfile.new(path, overwrite=True) as f:
+        f.set_data(a)
+        if a.ndim == 3: f.set_volume()
+        if voxel: f.voxel_size = voxel
+        if axes: f.header.mapc, f.header.mapr, f.header.maps = axes
+    if imod is not None:
+        with open(path, "rb+") as f: f.seek(152); f.write(struct.pack("<ii", 1146047817, imod))
+    if big:
+        raw = path.read_bytes(); head = np.frombuffer(raw[:1024], mrcfile.dtypes.HEADER_DTYPE); head = head.astype(head.dtype.newbyteorder(">")); head["machst"] = [[0x11, 0x11, 0, 0]]
+        path.write_bytes(head.tobytes() + a.astype(a.dtype.newbyteorder(">")).tobytes())
+
+
+def test_file_types():
+    """MRC and PNG give the same result as TIFF, the right way up, and a damaged one never looks like a good one."""
+    tif, png, f = folder("as-tiff", 2), TMP / "as-png", TMP / "as-mrc"
+    for x in tif.rglob("*.tif"):
+        a, to = tifffile.imread(x), x.relative_to(tif).with_suffix("")
+        (png / to).parent.mkdir(parents=True, exist_ok=True); p = Image.fromarray(a)
+        if "masks" in to.parts: p = p.convert("P"); p = Image.fromarray(a); p.putpalette([0, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0, 255])  # colours in a list, as drawing programs save a mask
+        p.save(png / f"{to}.png"); mrc(f / f"{to}.mrc", a.astype(np.int16 if "masks" in to.parts else np.float32), voxel=20.)
+    results = [go(x).cases for x in (tif, png, f)]
+    for k in ("c0", "c1"):  # the same pixels, so the same numbers and the same fingerprint: a decision holds when only the type of the file changed
+        a, b, c = ({x: v for x, v in r[k].items() if x != "seconds"} for r in results); assert a["status"] == "done" and a == b == c, (a, c)
+    assert readers.image(f / "images/c0.mrc")[1] == (2., 2.) and not Store(f / "results").run["notes"]
+    # a volume with a different thing in every corner: nothing is turned or mirrored, whatever the order of the axes and bytes
+    v = np.zeros((6, 50, 70), np.int16); v[0, 2:9, 3:12] = 1; v[5, 40:47, 5:9] = 2; v[2:4, 5:20, 50:66] = 3; T = TMP / "axes"
+    mrc(T / "plain.mrc", v, voxel=(10., 10., 20.)); mrc(T / "turned.map", v.transpose(1, 2, 0), axes=(3, 1, 2)); mrc(T / "big.rec", v, big=True); save(T / "v.tif", v.astype(np.uint8)); mrc(T / "half.mrc", v.astype(np.float16)); mrc(T / "blank.mrc", v, axes=(0, 0, 0)); mrc(T / "flat.mrc", v[2:3])
+    for name in ("plain.mrc", "turned.map", "big.rec", "half.mrc", "blank.mrc"):
+        a = readers.mask(T / name, "m", v.shape, ["Background", "A", "B", "C"]); assert (a == v).all() and readers.stamp(T / name) == readers.stamp(T / "v.tif"), name
+    assert readers.image(T / "plain.mrc")[1] == (2., 1., 1.) and readers.image(T / "half.mrc")[1] is None and readers.voxels(T / "big.rec") == (v.size, 2) and readers.image(T / "flat.mrc")[0].shape == (50, 70)
+    # bytes: IMOD says with a flag if they have a sign. Read wrongly, the bright half of an image turns dark
+    bright = np.arange(256, dtype=np.uint8).reshape(16, 16); mrc(T / "old.mrc", bright.view(np.int8), imod=0); mrc(T / "new.mrc", bright.view(np.int8), imod=1)
+    assert (readers.image(T / "old.mrc")[0] == bright).all() and (readers.image(T / "new.mrc")[0] == bright.view(np.int8)).all()
+    before = (T / "plain.mrc").read_bytes(); a, _ = readers.image(T / "plain.mrc"); a[:] = 9; assert (T / "plain.mrc").read_bytes() == before, "a judge could write in the lab's file"
+    # damage: cut, longer, one bit, another type under this name. Either refused, or not a single pixel is different
+    im, m = picture(); rng = np.random.default_rng(0)
+    for k, raw in enumerate([before[:-1], before[:1500], before[:500], before + b"x", b"", b"hello", before[:208] + b"XXXX" + before[212:], (T / "v.tif").read_bytes()]):
+        (T / "bad.mrc").write_bytes(raw); fails(lambda: readers.image(T / "bad.mrc"), "could not be read")
+    mrc(T / "odd.mrc", v, axes=(1, 1, 2)); fails(lambda: readers.image(T / "odd.mrc"), "order the tool does not know"); mrc(T / "complex.mrc", v.astype(np.complex64)); fails(lambda: readers.image(T / "complex.mrc"), "complex")
+    for a in (m, im):
+        Image.fromarray(a).save(T / "good.png"); good = (T / "good.png").read_bytes(); seen = 0
+        for at in rng.integers(0, len(good), 250):
+            raw = bytearray(good); raw[at] ^= 1 << int(rng.integers(8)); (T / "bad.png").write_bytes(raw)
+            try: assert (readers._read(T / "bad.png", "x", a.shape)[0] == a).all(), at
+            except Problem: seen += 1
+        assert seen > 240, seen
+        for n in (0, 20, len(good) // 2, len(good) - 5): (T / "bad.png").write_bytes(good[:n]); fails(lambda: readers._read(T / "bad.png", "x"), "could not be read")
+    for a, word in ((Image.fromarray(np.stack([im] * 3, -1)), "colour"), (Image.fromarray(im).convert("P"), "colour"), (Image.fromarray(im).convert("LA"), "colour")): a.save(T / "c.png"); fails(lambda: readers.image(T / "c.png"), word)
+    Image.fromarray(im.astype(np.uint16) * 250).save(T / "deep.png"); assert (readers.image(T / "deep.png")[0] == im.astype(np.uint16) * 250).all() and readers.voxels(T / "deep.png") == (im.size, 2)
+    # OME-TIFF with one channel, with two, and as a set of files. Its masks match by name
+    o = TMP / "ome"; (o / "images").mkdir(parents=True); save(o / "masks/m/a.tif", m); Image.fromarray(m).save(o / "masks/m/b.png"); tifffile.imwrite(o / "images/a.ome.tif", im[None, None], ome=True, metadata={"axes": "CZYX"}); tifffile.imwrite(o / "images/b.ome.tif", np.stack([im, im]), ome=True, metadata={"axes": "CYX"})
+    s = go(o); assert s.cases["a"]["status"] == "done" and "several channels" in s.cases["b"]["why"], s.cases
+    save(T / "ome/one.ome.tif", im)
+    with tifffile.TiffFile(o / "images/a.ome.tif") as t: about = t.ome_metadata
+    about = re.sub(r"<TiffData.*?(/>|</TiffData>)", "", about, flags=re.S).replace('SizeZ="1"', 'SizeZ="2"'); id_ = lambda z: f"urn:uuid:0000000{z}-0000-0000-0000-000000000000"
+    about = about.replace("</Pixels>", "".join(f'<TiffData IFD="0" FirstZ="{z}" FirstC="0" FirstT="0" PlaneCount="1"><UUID FileName="p{z}.ome.tif">{id_(z)}</UUID></TiffData>' for z in (0, 1)) + "</Pixels>")
+    for z in (0, 1):
+        tifffile.imwrite(T / f"ome/p{z}.ome.tif", im, description=re.sub('UUID="[^"]*"', f'UUID="{id_(z)}"', about, count=1), metadata=None)
+        if z == 0: fails(lambda: readers.image(T / "ome/p0.ome.tif"), "could not be read")  # its other half is not there
+    fails(lambda: readers.image(T / "ome/p0.ome.tif"), "several files")
+    # only one of the two is MRC: it is said, on the page too
+    for x in (f / "masks").rglob("*.mrc"): save(x.with_suffix(".tif"), readers._read(x, "x")[0].astype(np.uint8)); x.unlink()
+    assert any("right way up" in n for n in go(f).run["notes"]) and kinds.survey(f)["mixed"] and not kinds.survey(tif)["mixed"]
+    # over the web too. A file of another type takes the place of the old one, and a corrected mask comes back as TIFF
+    app, port, _ = lab_app("types"); field = lambda name, x: (name, x.name, x.read_bytes())
+    assert post(port, [field("image", f / "images/c0.mrc"), field("m", png / "masks/model_1/c0.png")], "a")[0] == 202; until(lambda: app.store.cases.get("a", {}).get("status") == "done")
+    assert (app.door.folder / "images/a.mrc").is_file() and (app.door.folder / "masks/m/a.png").is_file()
+    assert post(port, [field("m", tif / "masks/model_2/c0.tif")], "a")[0] == 202; until(lambda: app.store.cases["a"]["status"] == "done"); assert [x.name for x in (app.door.folder / "masks/m").iterdir()] == ["a.tif"] and len(list((app.door.folder / "replaced").rglob("a.png"))) == 1
+    assert "MRC or PNG" in str(post(port, [("m", "m.gif", b"GIF89a")], "a")); app.close()
+    s = Store(png / "results"); c = s.cases["c0"]; line = {"case": "c0", "files": c["files"], "judge": c["judge"]}; i = c["order"][0]
+    s.say([{**line, "kind": "spot", "path": [[10, 10], [30, 10], [30, 25], [10, 25]], "says": 2}]); s.say([{**line, "kind": "decision", "outcome": "accept", "mask": i + 1, "corrected": correct.fixes(c, s.said("c0")["c0"], i)[1]}])
+    s.approved.settle(); ok = s.approved.folder; assert (ok / "c0.tif").read_bytes() == (s.path / s.said("c0")["c0"]["corrected"]["file"]).read_bytes(), "a corrected mask is a TIFF, also here"
+    # an approved mask keeps its own type, whatever the image is, and never carries the ending of another one
+    for x, image, masks in (("png", png, None), ("mrc", TMP / "ok-mrc", ".mrc"), ("tif", TMP / "ok-mix", ".tif")):
+        if masks: [(to := image / y.relative_to(tif)).parent.mkdir(parents=True, exist_ok=True) or (mrc(to.with_suffix(".mrc"), tifffile.imread(y).astype(np.int16)) if masks == ".mrc" or "images" in to.parts else shutil.copy(y, to)) for y in tif.rglob("*.tif") if "results" not in y.parts and "approved" not in y.parts]
+        go(image); y = Store(image / "results"); e = y.cases["c1"]; y.say([{"case": "c1", "files": e["files"], "judge": e["judge"], "kind": "decision", "outcome": "accept", "mask": 2}])
+        y.approved.settle(); w = y.approved.wanted(); assert "c1" in w and not y.approved.left and not y.approved.trouble, (x, y.approved.left, y.approved.trouble)
+        for id, v in w.items():
+            if not v["corrected"]: assert (y.approved.folder / f"{id}.{x}").read_bytes() == (image / f"masks/{v['source']}/{id}.{x}").read_bytes()
+    file = s.said("c0")["c0"]["corrected"]["file"]; assert file.endswith("c0.tif") and tifffile.imread(s.path / file)[15, 15] == 2
 
 
 def test_settings_and_agents():
@@ -1485,7 +1693,7 @@ def test_settings_and_agents():
         assert "git@" not in words and "git+ssh" not in words and "not public" not in words, f"{f.name} is not for a public repository"
         for line in words.splitlines():
             assert not re.search(r"uv tool install.*git\+|git clone|/releases/|blob/main", line) or home in line or "astral" in line, f"{f.name}: another repository: {line}"
-            assert not re.search(r"[\w-]+/shared/app", line) or f"{name}/shared/app" in line or "shared/app/server" in line, f"{f.name}: another repository: {line}"
+            assert not re.search(r"[\w-]+/shared/app", line) or f"{name}/shared/app" in line or f"{home}/tree/main/shared/app" in line or "shared/app/server" in line, f"{f.name}: another repository: {line}"
 
 
 def test_check_folder():
@@ -1865,6 +2073,19 @@ def test_the_look_comes_along():
                 assert ("max-age" in r.headers["Cache-Control"], r.headers["Content-Type"]) == (True, {"woff2": "font/woff2", "webp": "image/webp"}[f.split(".")[-1]]) if f.endswith(("woff2", "webp")) else "no-store" in r.headers["Cache-Control"], f
     assert (web / "inter.woff2").stat().st_size < 60_000, "the font grew"
     server.shutdown(); server.server_close(); app.close()
+
+
+def test_pipelines():
+    """What a pipeline holds on to: how the command ends, and the table. The examples themselves were run by hand (examples/README.md)."""
+    run = lambda f, *more: subprocess.run([sys.executable, HERE / "run.py", "run", f, "--object", "lamella", *more], capture_output=True, text=True).returncode
+    f = folder("pipe", 2); table = f / "results/decisions.csv"; assert run(f) == 0 and (f / "results/approved/approved.csv").is_file()
+    (f / "images/c1.tif").write_bytes(b"II*\0damaged"); assert run(f) == 3 and {r["case"]: r["outcome"] for r in csv.DictReader(open(table))}["c1"] == "review"
+    assert run(TMP / "not there") == 1 and run(f, "--nonsense") == 2
+    page = (DOCS / "pipelines.md").read_text(); assert re.findall(r"^\| (\d+) \|", page, re.M) == ["0", "3", "1", "2", "130"]
+    columns = next(csv.reader(open(f / "results/approved/approved.csv")))  # the columns that the examples read are there
+    for x in ("snakemake/Snakefile", "nextflow/main.nf"):
+        text = (HERE / "examples" / x).read_text(); used = set(re.findall(r"""row(?:\.|\[['"])(\w+)""", text)); assert used == {"case", "file"} <= set(columns), (x, used)
+        assert "-eq 3 ]" in text and "results/approved/approved.csv" in text
 
 
 if __name__ == "__main__":

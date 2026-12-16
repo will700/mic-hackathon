@@ -555,3 +555,14 @@ body:has(.connect) #lab { display: none; }  /* this page says it itself */
   .top .menu { position: static; }
   .top .sheet { left: var(--s-4); right: var(--s-4); top: calc(100% + 4px); width: auto; }
 }
+/* "What is in the images?" (kinds.js) */
+#kind { display: grid; gap: var(--s-3); justify-items: start; width: 100%; min-width: 0; }
+#kind > .path { width: 100%; }
+.meaning { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--s-4); align-items: start; width: 100%; margin-top: var(--s-2); }
+.meaning figure { margin: 0; min-width: 0; }
+.meaning canvas { display: block; width: 100%; border-radius: var(--r-2); background: var(--stage); }
+.meaning figcaption { overflow-wrap: anywhere; margin-top: var(--s-1); }
+.meaning .rows { display: grid; gap: var(--s-2); }
+.meaning .rows > div { display: grid; grid-template-columns: 3.5ch 14px minmax(0, 1fr); align-items: center; gap: var(--s-2); }
+.meaning .rows label { text-align: right; color: var(--ink); }
+@media (max-width: 560px) { .meaning { grid-template-columns: minmax(0, 1fr); } }

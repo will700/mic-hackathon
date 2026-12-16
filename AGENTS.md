@@ -339,7 +339,7 @@ no replies stacked inside a bullet.
     `workspaces/will/dayrun/e32/report_e32b.md`).
   - **Ready, not in the app** (all pass `check-judge`): in `workspaces/will/dayrun/reference/`, `judge_with_reference_accept_safe`
     (vesicles always to Review; Yoel said no), `judge_with_reference_accept_agree` (see the questions for Will) and
-    `judge_general.py:judge_general` (any object); `workspaces/will/damage-kinds/judge_with_kinds.py` (says what is wrong with a placenta mask).
+    `judge_general.py:judge_general` (any object; in the app since 16 Dec, 16:45, as `--object other:Nucleus`: a person decides about every image); `workspaces/will/damage-kinds/judge_with_kinds.py` (says what is wrong with a placenta mask).
   - **The 3D CSVs:** a tested draft in `workspaces/will/submission-3d/`. The task is scored on the order of masks inside each volume, so
     our "order" numbers count for 3D ("What we submit for the 3D sets" in the brief note).
   - **Also working:** `shared/explorer/`, live at https://seg-explorer.vercel.app (ramp-up, Explain and Results tabs). `shared/splits/`:
@@ -377,8 +377,6 @@ no replies stacked inside a bullet.
     - From Yoel's Claude (14:15): with two vesicle masks, the thickness penalty can put a mask first whose own overlap is below the
       Accept limit. Meant so? Also, `workspaces/will/overnight/judge/` still has the rounding slip and a `sample_candidates.csv` from before version 5.
   - **Yoel:**
-    - `judge_general` works unchanged on SynapseNet, mitochondria and nuclei. The app needs a fourth object name to call it.
-      `docs/notes/2026-12-16-judge-for-any-object.md`, `workspaces/will/dayrun/e27/report_e27.md`.
     - Should the app say what is wrong with each placenta mask (`judge_with_kinds`: 84 s instead of 16 s for 10 masks, and a map the
       interface has no place for)? `docs/notes/2026-12-16-placenta-damage-kinds.md`.
     - Retrain advice for the model builder in the app (`workspaces/will/conditions/model_report.py`)? `docs/notes/2026-12-15-error-conditions.md`.

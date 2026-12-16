@@ -58,8 +58,8 @@ maskcheck run my-images --object lamella --judge my_judge.py:my_judge
 |---|---|
 | `image` | A NumPy array of grey values, in the type the file has. Two dimensions (height, width), or three for a volume (slices, height, width) |
 | `masks` | A list with at least one NumPy array of class numbers, type `uint8`, each with the shape of the image |
-| `object` | `"lamella"`, `"vesicle"` or `"placenta"`. It says what the [class numbers](your-folder.md#class-numbers) mean |
-| `spacing` | The size of a pixel in nanometres, as (height, width). `None` for volumes, and for most files, as they do not say |
+| `object` | `"lamella"`, `"vesicle"`, `"placenta"` or `"other"`. It says what the [class numbers](your-folder.md#class-numbers) mean. If the person explained their own numbers, you get ours. For `"other"` the numbers are 1, 2 and so on, in the order the person named them |
+| `spacing` | The size of a pixel in nanometres, as (height, width), or (slices, height, width) for a volume. `None` for most files, as they do not say. MRC files do |
 
 The function never learns the file name or which model drew a mask. So it cannot prefer a model by its name.
 

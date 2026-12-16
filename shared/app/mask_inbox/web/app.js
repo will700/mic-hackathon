@@ -83,7 +83,7 @@ async function poll() {
   clearTimeout(sync.timer); sync.timer = setTimeout(poll, RUN?.status === 'running' || RUN?.wait?.left != null ? 700 : 2000);
 }
 function take(s) {
-  OBJECT = s.objects;
+  OBJECT = kindsFrom(s);
   if (SAMPLE && !s.open) return location.replace('/');  // the tool was started again, so this sample is gone
   if (!s.open) { asked = s.asks; const had = RUN; RUN = null; CASES = {}; ALL = []; sync.boot = ''; sync.rev = 0; if (had || !sync.ready) { sync.ready = true; render(); } return; }
   const fresh = s.boot !== sync.boot || !sync.ready;  // another folder, or the tool was started again
@@ -328,7 +328,7 @@ const LOOKS = { mask: 'Mask', before: 'Before', error: 'Error map', none: 'Image
 const ANSWERS = { A: 'A', B: 'B', name: 'E', more: 'E', less: 'E', pair: 'E', else: 'X', unsure: 'U', draw: 'D', plain: 'P' };
 const DECIDES = { accept: 'Y', 'image again': 'I', 'segment again': 'M' };
 let keys = null, ups = null;  // what the screen does when a key goes down, and up
-const norm = (v) => v.toLowerCase();
+const norm = (v) => (/.[A-Z]/.test(v) ? v : v.toLowerCase());  // a name like DNA stays as it is
 function caseView(c, checking) {
   shown = c;
   const r = route(c), queueNow = inRoute(r), at = queueNow.indexOf(c);
@@ -387,7 +387,7 @@ function caseView(c, checking) {
     <div class="choice looks" role="radiogroup" aria-label="What to show">${Object.entries(LOOKS).map(([k, n]) => `<button role="radio" data-look="${k}">${n}</button>`).join('')}</div>
     <span class="zoomer"><button class="btn icon-only" id="out" aria-label="Zoom out">−</button><button class="btn icon-only" id="in" aria-label="Zoom in">+</button><button class="btn" id="whole">Whole image</button></span>
     <button class="btn" id="plain" aria-pressed="false" hidden>Hold to see the plain image <kbd>P</kbd></button>
-    <div class="keys">${c.classes.slice(1).map((n, i) => `<span class="key" style="--c:var(--class-${c.classes.length > 2 ? i + 1 : 'single'})">${n}</span>`).join('')}</div>`;
+    <div class="keys">${c.classes.slice(1).map((n, i) => `<span class="key" style="--c:var(--class-${c.classes.length > 2 ? i + 1 : 'single'})">${esc(n)}</span>`).join('')}</div>`;
   const legend = [...$('.keys').children].map((e) => e.outerHTML), inIt = {};
   const has = (k) => (inIt[`${sel()}:${k}`] ??= st.data[sel()].some((v) => (v & 15) === k) || told(c).some((t) => means(t.f, t.v) === k));  // the key names only what is in the mask
   const frame = $('.frame'), zoom = $('.zoom');
@@ -624,7 +624,7 @@ function caseView(c, checking) {
   // Every material there is, for "something else" and for a spot they drew
   const all_ = (but = []) => c.classes.map((n, k) => [n, k]).filter(([, k]) => !but.includes(k));
   const choices = (f) => (pairs(f) ? [...all_().sort((a, b) => !a[1] - !b[1]), ['A mix', 'else']] : st.more ? [...all_(f.by), ['A mix', 'else']] : two(f));
-  const answerButtons = (list, now) => list.map(([name, v]) => `<button class="answer" data-say="${v}" aria-pressed="${now === v}">${swatch(name)}<span><b>${name}</b>${CLASS_NOTE[name] || (v === 'else' ? 'more than one of these' : '')}</span><kbd>${keyOf(name, v)}</kbd></button>`).join('');
+  const answerButtons = (list, now) => list.map(([name, v]) => `<button class="answer" data-say="${v}" aria-pressed="${now === v}">${swatch(name)}<span><b>${esc(name)}</b>${CLASS_NOTE[name] || (v === 'else' ? 'more than one of these' : '')}</span><kbd>${keyOf(name, v)}</kbd></button>`).join('');
   const value = (v) => (/^\d+$/.test(v) ? +v : v);
   // The same key always means the same thing, whatever order the answers are in.
   const keyOf = (name, v) => (ANSWERS[v] || Math.max(0, c.classes.indexOf(name)));
@@ -667,7 +667,7 @@ function caseView(c, checking) {
   const listed = (l) => l.map((j) => places().findIndex((x) => x.i === j) + 1).join(', ').replace(/, (\d+)$/, ' and $1');
   function lastLine() {
     if (!st.last) return '';
-    const { list, v } = st.last, i = list[0], more = v === 'unsure' || v === 'else' || pairs(flags()[i]) ? [] : same(i), n = list.length, say = word(flags()[i], v);
+    const { list, v } = st.last, i = list[0], more = v === 'unsure' || v === 'else' || pairs(flags()[i]) ? [] : same(i), n = list.length, say = esc(word(flags()[i], v));
     return `<div class="last" role="status"><p>${n > 1 ? `${n} places` : `Place ${nth(i)}`}: you ${st.last.spot ? 'drew it yourself' : st.last.by ? `chose ${st.last.by}` : `said ${say}`}.</p><button class="link" id="undo">Undo answer</button>${more.length ? `<button class="link" id="more">Answer ${say} for ${more.length === 1 ? 'place' : 'places'} ${listed(more)} too</button>` : ''}</div>`;
   }
   /* Result: what the tool found, changed by what the person said. One conclusion, then the ranking it rests on */
@@ -709,7 +709,7 @@ function caseView(c, checking) {
   };
   // What is wrong there, in words: what this mask says against what each of the others says
   function against(f, j) {
-    const n = c.masks.length - 1, count = {}, name = (k) => `${swatch(c.classes[k])}${c.classes[k]}`;
+    const n = c.masks.length - 1, count = {}, name = (k) => `${swatch(c.classes[k])}${esc(c.classes[k])}`;
     f.by.forEach((k, m) => { if (m !== j && k !== f.by[j]) count[k] = (count[k] || 0) + 1; });
     const l = Object.entries(count).sort((a, b) => b[1] - a[1]), it = `${c.slices > 1 ? `Slice ${slice(f.z)}: it` : 'It'} says ${name(f.by[j])}`;
     if (!n) return `${it}. The tool doubts that.`;
@@ -720,7 +720,7 @@ function caseView(c, checking) {
   const spotRow = (m, i, pin, text, back_ = '') => `<div class="spot"><button data-at="${m}:${i}">${pin}<span>${text}</span></button>${back_}</div>`;
   function spots() {  // the places of the result, one sentence each. Pointing at one lights it up in the image
     const j = sel(), n = c.masks[j].flags.length;
-    if (told(c).length) return `<div class="part"><h3>Your answers</h3>${shown1().map((x) => { const v = verdict(x), here_ = c.classes[x.f.by[j]]; return spotRow(x.m, x.i, `<span class="pin ${v}">${mark(x)}</span>`, v === 'fixed' ? `Was ${norm(here_)}, now ${word(x.f, x.v)}.` : `You said ${word(x.f, x.v)}.${v === 'unsure' ? ' Nothing changed.' : ` Mask ${j + 1} says ${v === 'right' ? 'the same' : norm(here_)}.`}`, v === 'fixed' && !locked() ? `<button class="link" data-back="${x.m}:${x.i}" aria-label="Put place ${count_(x)} back as it was">Put back</button>` : ''); }).join('')}</div>`;
+    if (told(c).length) return `<div class="part"><h3>Your answers</h3>${shown1().map((x) => { const v = verdict(x), here_ = c.classes[x.f.by[j]]; return spotRow(x.m, x.i, `<span class="pin ${v}">${mark(x)}</span>`, v === 'fixed' ? `Was ${esc(norm(here_))}, now ${esc(word(x.f, x.v))}.` : `You said ${esc(word(x.f, x.v))}.${v === 'unsure' ? ' Nothing changed.' : ` Mask ${j + 1} says ${v === 'right' ? 'the same' : esc(norm(here_))}.`}`, v === 'fixed' && !locked() ? `<button class="link" data-back="${x.m}:${x.i}" aria-label="Put place ${count_(x)} back as it was">Put back</button>` : ''); }).join('')}</div>`;
     if (!n) return '';
     const many = (k, w) => (n < MOST ? plural(k, w) : `${k} or more ${w}s`), rows = doubts(j).map(({ f, i }, k) => spotRow(j, i, `<span class="pin">${k + 1}</span>`, against(f, j))).join(''), left = n - doubts(j).length;
     if (r !== 'accept' && first(c, c.masks[j])) return `<div class="part"><h3>Where ${c.masks.length > 1 ? `mask ${j + 1}` : 'it'} ${compared(c) ? 'is likely' : 'may be'} wrong</h3>${rows}${left ? `<p class="small subtle">And ${many(left, 'less clear place')}.</p>` : ''}</div>`;
@@ -862,19 +862,18 @@ function start() {
     const last = f.sources.length - 1, from = f.sources.length > f.most ? '' : f.sources.length > 4 ? `${f.sources.length} models` : f.sources.map((s, i) => `${i ? (i === last ? ' and ' : ', ') : ''}${s}`).join('');
     $('#found').innerHTML = `<h2 tabindex="-1">${plural(f.images, 'image')}${!f.sources.length ? ', and no masks' : from ? `, with masks from ${esc(from)}` : `, with up to ${plural(f.most, 'mask')} each`}</h2>
       ${f.bare ? `<p>${f.bare} ${f.bare === 1 ? 'image has' : 'images have'} no mask. The tool will ask you about ${f.bare === 1 ? 'it' : 'them'}.</p>` : ''}${f.notes.map((n) => `<p>${esc(n)}</p>`).join('')}
-      <h3 id="kind-h">What is in the images?</h3>${f.guess ? '' : '<p class="small" id="pick">Pick one to start.</p>'}
-      <div class="choice" role="radiogroup" aria-labelledby="kind-h">${Object.entries(OBJECT).map(([k, n]) => `<button role="radio" data-kind="${k}" aria-checked="${k === f.guess}">${n}</button>`).join('')}</div>
+      <div id="kind"></div>
       <details class="where"><summary>Results are saved in the folder itself${icon('down')}</summary><label class="small" for="results">Save them here</label><input class="field" id="results" autocomplete="off" spellcheck="false" value="${esc(f.results)}"></details>
       ${RUN && RUN.status === 'running' && RUN.mine ? `<p class="warn">${icon('alert')}<span>The images that are being checked now will wait. Open their folder again to carry on.</span></p>` : ''}
       <button class="btn big" id="begin" disabled>Start checking${icon('next')}</button>`;
     if (!f.results.startsWith(f.folder)) $('.where summary').firstChild.textContent = 'Where results are saved';
     $('#found').hidden = false;
-    const ready = () => { const k = $('[data-kind][aria-checked="true"]'); $('#begin').disabled = !k; blue(k && $('#begin')); if (k) $('#pick')?.remove(); };
-    document.querySelectorAll('[data-kind]').forEach((b) => (b.onclick = () => { document.querySelectorAll('[data-kind]').forEach((x) => x.setAttribute('aria-checked', x === b)); ready(); }));
-    ready(); $('#found h2').focus({ preventScroll: true }); $('#found').scrollIntoView({ block: 'nearest' });
+    let what = null;
+    kindAsk($('#kind'), { ...f, read: () => ask('numbers', { folder: f.folder }), say: (x) => { what = x; $('#begin').disabled = !x; blue(x && $('#begin')); } });
+    $('#found h2').focus({ preventScroll: true }); $('#found').scrollIntoView({ block: 'nearest' });
     $('#begin').onclick = async (e) => {
       const b = e.currentTarget, was = b.innerHTML; b.disabled = true; b.textContent = 'Reading the files'; oops('');  // half a minute for 10 GB
-      const x = await ask('open', { folder: f.folder, object: $('[data-kind][aria-checked="true"]').dataset.kind, results: $('#results').value });
+      const x = await ask('open', { folder: f.folder, ...what, results: $('#results').value });
       if (x.error) {
         b.disabled = false; b.innerHTML = was; oops(x.error); $('#oops').scrollIntoView({ block: 'nearest' });
         if (/another place/.test(x.error)) { $('.where').open = true; $('#results').focus(); }

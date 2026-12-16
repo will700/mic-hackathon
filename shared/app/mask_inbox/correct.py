@@ -8,7 +8,7 @@ import tifffile
 from PIL import Image, ImageDraw
 from scipy import ndimage as ndi
 from . import Problem, readers
-from .judging import swap_in
+from .judging import as_word, swap_in
 
 
 def small(store, c):
@@ -62,6 +62,20 @@ def fixes(c, said, j):
     return out, ";".join(f"{key}={k}" for key, _, k in out)
 
 
+def number_of(k, old, c, numbers):
+    """How this lab writes class k: the number it explained (kinds.py), or ours. Of several, the one this mask has most of, as a mask of one
+    thing may be written with 255."""
+    if numbers:
+        mine = [int(n) for n, name in numbers.items() if name == c["classes"][k]]
+        if not mine:
+            raise Problem(f"Your masks have no number for {as_word(c['classes'][k])}, so the corrected mask cannot be written. Accept it as it came in, or open the folder again and say which number means {as_word(c['classes'][k])}.")
+        return max(mine, key=lambda n: (np.count_nonzero(old == n), -n))
+    if len(c["classes"]) == 2 and k and (old > 0).any():
+        there, many = np.unique(old[old > 0], return_counts=True)
+        return there[many.argmax()].item()
+    return k
+
+
 def write(store, c, j, key):
     """Make the corrected copy of mask j. Returns what the results say about it."""
     said = store.said(c["id"]).get(c["id"], {})
@@ -80,26 +94,26 @@ def write(store, c, j, key):
         marks = np.unpackbits(np.frombuffer(gzip.decompress((store.path / "cases" / f"{c['file']}.marks.gz").read_bytes()), np.uint8), count=len(page) * Y * X).reshape(len(page), Y, X).astype(bool)
     except (OSError, ValueError, EOFError):
         raise Problem("The results of this image cannot be read any more. Run the tool again on this folder.")
-    marked = old[old > 0]
-    on = np.unique(marked, return_counts=True) if len(c["classes"]) == 2 else None  # a mask of one thing may be written with 255
+    theirs = [number_of(k, old, c, store.run.get("numbers") or {}) for _, _, k in todo]
+    new = new.astype(np.promote_types(new.dtype, np.min_scalar_type(max(theirs))))
     changes, lines = np.zeros(old.shape, bool), {str(x["spot"]): x for x in store.lines if x["kind"] == "spot" and x.get("case") == c["id"]}
-    for which, place, k in todo:
+    for (which, place, k), number in zip(todo, theirs):
         a, b = which.split(":")
         if a == "s":
             region = inside(lines[b]["path"], X, Y)
         else:
             # The small copy says which place, and the marks at full size where exactly. One pixel of the copy further out, as it
             # rounds the edge away, but never into another place
-            number = page[int(a)] >> 4 & 63
-            near = (number == int(b) + 1) | ndi.binary_dilation(number == int(b) + 1, np.ones((3, 3))) & (number == 0)
+            at = page[int(a)] >> 4 & 63
+            near = (at == int(b) + 1) | ndi.binary_dilation(at == int(b) + 1, np.ones((3, 3))) & (at == 0)
             grow = lambda x: np.repeat(np.repeat(x, f, 0), f, 1)[:Y, :X]
-            region = grow(near) & marks[int(a)] | grow((number == int(b) + 1) & (page[int(a)] >> 10 == 0))  # the last: small holes that places() closed
-        new[region] = k if on is None or not k else on[0][on[1].argmax()]
+            region = grow(near) & marks[int(a)] | grow((at == int(b) + 1) & (page[int(a)] >> 10 == 0))  # the last: small holes that places() closed
+        new[region] = number
         changes |= region
-    to = store.path / "corrected" / source / file.name
+    to = store.path / "corrected" / source / (file.name if file.suffix.lower() in readers.TIFF else f"{file.stem}.tif")  # always a TIFF
     to.parent.mkdir(parents=True, exist_ok=True)
     data = io.BytesIO()
     tifffile.imwrite(data, new, compression="zlib", description=about if about.isascii() else None, metadata=None)
     swap_in(to, data.getvalue())
-    return {"file": f"corrected/{source}/{file.name}", "places": len(todo), "pixels": int((new != old).sum()), "key": key, "digest": readers.stamp(to),
+    return {"file": f"corrected/{source}/{to.name}", "places": len(todo), "pixels": int((new != old).sum()), "key": key, "digest": readers.stamp(to),
             "changes": [{"place": which, "box": [min(v * f, c["raw"][i % 2]) for i, v in enumerate(place["box"])], "to": c["classes"][k]} for which, place, k in todo]}

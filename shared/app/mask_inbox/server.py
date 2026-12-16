@@ -1,11 +1,11 @@
 """The page's server. It listens on this computer only, and hands out three things: the page, the results folder that is open, and the
 list of what is inside a folder the person chose. For a lab it also takes in cases, here and, with a key, at a second address."""
 import hashlib, hmac, http.server, ipaddress, json, os, pathlib, re, secrets, shlex, shutil, socket, subprocess, sys, tempfile, threading, time, unicodedata, urllib.parse
-from . import FORMAT, HERE, NAME, OBJECTS, PASSWORD, SECRET, Problem, docs, judging, lab, readers
+from . import FORMAT, HERE, NAME, OBJECTS, PASSWORD, SECRET, Problem, docs, judging, kinds, lab, readers
 from .results import Lock, Runner, Store, now
 from . import models
 
-WEB = {"/": "index.html", **{f"/{x}": x for x in ("app.js", "connect.js", "style.css", "inter.woff2", "start-image.webp", "start-mask.webp")}}
+WEB = {"/": "index.html", **{f"/{x}": x for x in ("app.js", "connect.js", "kinds.js", "style.css", "inter.woff2", "start-image.webp", "start-mask.webp")}}
 KEPT = {"woff2": "font/woff2", "webp": "image/webp"}  # the browser keeps these for a day, so the letters are there at once
 DOCS = {"html": "text/html", "js": "text/javascript", "css": "text/css", "md": "text/plain", "json": "application/json", "webp": "image/webp"}  # the docs folder is also a website of its own. Not from mimetypes: on Windows any program can change what that says, and then the page stays empty
 WEB |= {"/models.js": "models.js", "/models.css": "models.css"}
@@ -80,10 +80,12 @@ class App:
                 before.approved.stop()
                 old.cleanup()
 
-    def serve(self, folder, object, mode=None, notify=None, results=None, after=None, change=False):
+    def serve(self, folder, object, mode=None, notify=None, results=None, after=None, change=False, numbers=None):
         """For a lab: watch a folder, take in cases by web call, and tell the lab's address what was decided. All of it, or nothing changes."""
         folder, held = lab.ready(folder), []
-        store = Store(results or self.results or folder / "results", create=True)
+        place = results or self.results or folder / "results"
+        kinds.kind(object, numbers, kinds.before(place))  # before anything is written
+        store = Store(place, create=True)
         try:
             address = notify or lab.kept(store.path)["address"]
             try:
@@ -96,7 +98,7 @@ class App:
             door = lab.Door(folder); held.append(door)
             if mode and mode != store.mode():
                 store.say([{"kind": "mode", "mode": mode}])
-            runner = Runner(store, folder, object, self.spec, self.workers, door=door, change=change).start()
+            runner = Runner(store, folder, object, self.spec, self.workers, door=door, change=change, numbers=numbers).start()
         except BaseException:
             for x in held:
                 x.held.close()
@@ -117,7 +119,7 @@ class App:
             return {"secret": self.secret, "shown": True, "old": []}
         return lab.signing(store.path, address, **more) if address else None
 
-    def connect(self, folder, object):
+    def connect(self, folder, object, numbers=None):
         """The same from the page, while the tool is running: for the folder that is open, with what is judged and decided there, or for another.
         If a lab is connected already, the connection moves there, with its address, key and numbers. Should that fail, all stays as it was."""
         with self.lock:
@@ -130,15 +132,16 @@ class App:
             folder = pathlib.Path(folder.strip().strip("'\"")).expanduser()
             if not folder.is_absolute():
                 raise Problem("Paste the whole path of the folder, from the start.")
-            if object not in OBJECTS:
+            if not object:
                 raise Problem("Choose what is in the images.")
             folder = lab.ready(folder)
             readers.scan(folder, empty=True)
-            old = (self.store.run["folder"], self.store.run["object"], self.store.path) if self.door else None
-            if old and old[:2] == (str(folder), object):
-                return
+            old = (self.store.run["folder"], *kinds.said(self.store.run), self.store.path) if self.door else None
             here = self.store and self.store.run.get("folder") == str(folder)
             results = self.store.path if here else folder / "results" if self.store and self.results else self.results or folder / "results"  # the place from --results is taken by the folder that is open
+            new = kinds.kind(object, numbers, kinds.before(results))  # before anything is stopped
+            if old and old[0] == str(folder) and (new["tag"], new["name"]) == (self.runner.kind["tag"], self.runner.kind["name"]):
+                return
             after, theirs = self.outbox.upto() if old else None, None
             if old:
                 self.leave()
@@ -149,13 +152,13 @@ class App:
                     to = pathlib.Path(results).expanduser().resolve()
                     theirs = lab.kept(to)
                     if not theirs["address"] and not theirs["open"]:
-                        lab.keep(to, {**lab.kept(old[2]), "results": str(to)})
-                self.serve(folder, object, results=results, after=after, change=True)
+                        lab.keep(to, {**lab.kept(old[3]), "results": str(to)})
+                self.serve(folder, object, results=results, after=after, change=True, numbers=numbers)
             except Problem:
                 if theirs:
                     lab.keep(to, theirs)
                 if old:
-                    self.serve(old[0], old[1], results=old[2])
+                    self.serve(old[0], old[1], results=old[3], change=True, numbers=old[2])
                 raise
 
     def may_leave(self):
@@ -312,15 +315,17 @@ class App:
         run = store.run if store else {}
         if not door:
             here = run.get("folder", "")
-            return {"on": False, "folder": here if here and pathlib.Path(here).is_dir() else "", "object": run.get("object"), "decided": store.decided() if store else 0}
+            return {"on": False, "folder": here if here and pathlib.Path(here).is_dir() else "", "object": run.get("object"), **self.spoken(run), "decided": store.decided() if store else 0}
         store.listen()
         outside = self.outside()
         bases = {"network": outside["number"] or outside["name"], "else": outside["address"] or "https://masks.your-lab.example"} if outside else {}
         quote = shlex.quote if os.name != "nt" else '"{}"'.format
         usual = store.path == door.folder / "results"
+        what = quote(kinds.said(run)[0])
+        said = (f" --numbers {quote(','.join(f'{n}={c}' for n, c in run['numbers'].items()))}" if run.get("numbers") else "")
         went = [{**x, "way": way} for way, some in (("out", out.sent), ("in", store.arrived)) for x in reversed(list(some))]
-        return {"on": True, "folder": str(door.folder), "object": run.get("object"), "decided": store.decided(), "fixed": self.given or self.by_command, "judging": self.judging(), "outside": outside, "boxed": BOXED and PASSWORD, "system": sys.platform, "examples": {"here": lab.examples(f"http://127.0.0.1:{port}"), **({k: lab.examples(v, key=True) for k, v in bases.items()})},
-                "command": f"{NAME} serve {quote(str(door.folder))} --object {run.get('object')} --port {port}" + ("" if usual else f" --results {quote(str(store.path))}"),
+        return {"on": True, "folder": str(door.folder), "object": run.get("object"), **self.spoken(run), "decided": store.decided(), "fixed": self.given or self.by_command, "judging": self.judging(), "outside": outside, "boxed": BOXED and PASSWORD, "system": sys.platform, "examples": {"here": lab.examples(f"http://127.0.0.1:{port}"), **({k: lab.examples(v, key=True) for k, v in bases.items()})},
+                "command": f"{NAME} serve {quote(str(door.folder))} --object {what}{said} --port {port}" + ("" if usual else f" --results {quote(str(store.path))}"),
                 "to": out.to, "given": self.given, "trouble": out.trouble, "stopped": out.stopped, "waiting": len(out.waiting),
                 "secret": out.signs and ("given" if self.secret else "shown" if out.signs["shown"] else "new"),
                 "log": sorted(went, key=lambda x: x["time"], reverse=True)[:8], "arrived": store.arrived[-1] if store.arrived else None, "sent": out.sent[-1] if out.sent else None}
@@ -355,7 +360,7 @@ class App:
             self.store, self.runner, self.boot = store, None, secrets.token_hex(4)
             store.approved.kick()
 
-    def open(self, folder, object, results=None):
+    def open(self, folder, object, results=None, numbers=None):
         with self.lock:
             if self.wait:
                 raise Problem(f"A program waits for your decisions about {self.store.run.get('folder')}. To check another folder, start {NAME} once more.")
@@ -363,12 +368,14 @@ class App:
                 raise Problem(f"This window works for your lab, on {self.door.folder}. To check another folder, start {NAME} once more, or disconnect your lab first.")
             folder = pathlib.Path(folder).expanduser().resolve()
             readers.scan(folder)  # before anything is written
-            if self.runner:
-                self.runner.stop()
             if results and not pathlib.Path(results).expanduser().is_absolute():
                 raise Problem("Paste the whole path of the place for the results, from the start.")
-            store = Store(results or self.results or folder / "results", create=True)
-            runner = Runner(store, folder, object, self.spec, self.workers)
+            place = pathlib.Path(results or self.results or folder / "results").expanduser()
+            kinds.kind(object, numbers, kinds.before(place))
+            if self.runner:
+                self.runner.stop()
+            store = Store(place, create=True)
+            runner = Runner(store, folder, object, self.spec, self.workers, numbers=numbers)
             self.store, self.runner, self.boot = store, runner.start(), secrets.token_hex(4)
 
     def go_on(self):
@@ -387,10 +394,30 @@ class App:
             raise Problem("Paste the whole path of the folder, from the start.")
         found = readers.scan(folder)
         return {"folder": str(folder.resolve()), "images": len(found["cases"]), "most": max(len(c["masks"]) for c in found["cases"]), "sources": found["sources"], "guess": found["guess"], "notes": found["notes"],
-                "results": str(pathlib.Path(self.results or folder.resolve() / "results")), "bare": sum(not c["masks"] for c in found["cases"])}
+                "results": str(pathlib.Path(self.results or folder.resolve() / "results")), "before": self.before(folder), "bare": sum(not c["masks"] for c in found["cases"])}
+
+    @staticmethod
+    def spoken(run):
+        """What was said about the images, for the question on the page."""
+        return {"kind": kinds.said(run)[0], "called": run.get("called"), "numbers": run.get("numbers") or {}} if run.get("object") else {}
+
+    def place(self, folder):
+        """Where the results of this folder are, as far as this window knows."""
+        return self.store.path if self.store and self.store.run.get("folder") == str(folder.resolve()) else self.results or folder.resolve() / "results"
+
+    def before(self, folder):
+        """What the person said about this folder the last time, so the page does not ask twice."""
+        was = kinds.before(self.place(folder))
+        return was and {k: was[k] for k in ("object", "called", "numbers")}
+
+    def numbers(self, folder):
+        """What is in the masks of this folder, for the question what their numbers mean. Reading them can take some seconds."""
+        folder = pathlib.Path(folder.strip().strip("'\"")).expanduser()
+        was = kinds.before(self.place(folder))
+        return {**kinds.survey(folder, was["failed"] if was else ()), "before": self.before(folder)}
 
     def state(self, since, boot):
-        base = {"name": NAME, "objects": {k: o["name"] for k, o in OBJECTS.items()}}
+        base = {"name": NAME, "objects": {k: o["name"] for k, o in OBJECTS.items()}, "classes": {k: [] if o.get("free") else o["classes"] for k, o in OBJECTS.items()}}
         with self.lock:
             store, runner = self.store, self.runner
         if not store:
@@ -414,7 +441,7 @@ class App:
             left = len(all_) - len(judged)
             pace = (time.time() - runner.began) / runner.finished if mine and runner.finished >= 3 else None  # a guess from one case is no guess
             return {**base, "open": True, "boot": self.boot, "rev": store.rev, "mode": store.mode(),
-                    "run": {"status": status, "mine": mine, "error": run.get("error"), "folder": run.get("folder"), "results": str(store.path), "object": run.get("object"),
+                    "run": {"status": status, "mine": mine, "error": run.get("error"), "folder": run.get("folder"), "results": str(store.path), "object": run.get("object"), "called": run.get("called"),
                             "judge": run.get("judge", {}).get("name"), "placeholder": run.get("placeholder_scores", True) or any(c["placeholder_scores"] for c in judged), "notes": run.get("notes", []), "other_models": run.get("other_models", False),
                             "warning": store.warning or store.approved.trouble, "approved": {"ready": store.approved.ready, "left": len(store.approved.left), "open": has_screen() and (sys.platform == "darwin" or os.name == "nt" or bool(shutil.which("xdg-open")))}, "wait": self.wait and self.wait.state(), "serves": bool(self.door), "open": bool(self.second), "lab": self.outbox and self.outbox.to and {"to": self.outbox.to, "trouble": self.outbox.trouble, "stopped": self.outbox.stopped, "waiting": len(self.outbox.waiting)}, "total": len(all_), "done": len(judged), "current": [c["id"] for c in all_ if c["status"] == "running"],
                             "quiet": round(quiet) if status == "running" and quiet > max(QUIET, 5 * slowest) else 0, "seconds_left": round(pace * left) if pace else None},
@@ -626,6 +653,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         try:
             ask = json.loads(self.rfile.read(size) or b"{}")
             assert isinstance(ask, dict) and all(isinstance(ask.get(k) or "", str) for k in ("folder", "object", "results", "address", "where"))
+            numbers = ask.get("numbers")  # {number in the masks: what it means}
+            assert numbers is None or isinstance(numbers, dict) and all(isinstance(v, str) for v in numbers.values())
         except (ValueError, AssertionError):
             return self.send({"error": "The page sent something the tool does not understand."}, code=400)
         if path == "/api/sample":
@@ -635,11 +664,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self.send(app.choose())
         if path == "/api/look":
             return self.send(app.look(ask.get("folder") or ""))
+        if path == "/api/numbers":
+            return self.send(app.numbers(ask.get("folder") or ""))
         if path == "/api/open":
-            app.open(app.look(ask.get("folder") or "")["folder"], ask.get("object") or "", ask.get("results"))
+            app.open(app.look(ask.get("folder") or "")["folder"], ask.get("object") or "", ask.get("results"), numbers)
             return self.send({"ok": True})
         if path == "/api/connect":
-            app.connect(ask.get("folder") or "", ask.get("object") or "")
+            app.connect(ask.get("folder") or "", ask.get("object") or "", numbers)
             return self.send({"ok": True})
         if not app.store:
             raise Problem("No folder is open.")

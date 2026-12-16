@@ -8,7 +8,7 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
 from skimage.measure import find_contours
-from . import FORMAT, HERE, OBJECTS, SHARED, Problem, readers, say_utf8
+from . import FORMAT, HERE, OBJECTS, SHARED, Problem, kinds, readers, say_utf8
 
 try:
     from .judgement import MODES, check  # installed: hatch_build.py put a copy in the package
@@ -233,6 +233,11 @@ def places(bad, masks, i, least, doubt):
     return found, number
 
 
+def as_word(name):
+    """A class in the middle of a sentence. A name with capitals inside, like DNA, stays as it is."""
+    return name if name[1:] != name[1:].lower() else name.lower()
+
+
 def question(flags, names, one):
     """The case in one line for the list. It asks, and does not say which mask claims what, so the person looks first."""
     if one:
@@ -241,7 +246,7 @@ def question(flags, names, one):
         return "Nothing stands out, so look for yourself."
     for f in flags:
         if len(said := sorted(set(f["by"]), key=lambda k: (k == 0, k))) > 1:
-            *most, last = (names[k].lower() for k in said)
+            *most, last = (as_word(names[k]) for k in said)
             return "The masks disagree. " + (f"Is it {', '.join(most)} or {last}?" if len(names) > 2 else f"{names[1]} or not?")
 
 
@@ -280,17 +285,17 @@ def webp(a, quality):
     return buf.getvalue()
 
 
-def work(case, object, spec, out):
-    """Judge one case and write it. Returns the entry that run.json lists."""
+def work(case, kind, spec, out):
+    """Judge one case and write it. kind: what is in the image, from kinds.py. Returns the entry that run.json lists."""
     began, out = time.monotonic(), pathlib.Path(out)
     if spec not in _judges:
         _judges[spec] = load_judge(spec)
     judge, about = _judges[spec]
-    entry = {"id": case["id"], "file": file_name(case["id"]), "status": "done", "object": object, "files": case["files"], "judge": about["version"],
-             "placeholder_scores": about["placeholder"], "classes": OBJECTS[object]["classes"], "masks": [], "order": [], "verdict": dict.fromkeys(MODES, "review")}
+    entry = {"id": case["id"], "file": file_name(case["id"]), "status": "done", "object": kind["object"], "files": case["files"], "judge": about["version"],
+             "placeholder_scores": about["placeholder"], "classes": kind["classes"], "masks": [], "order": [], "verdict": dict.fromkeys(MODES, "review")}
     insist((out / f"{entry['file']}.json").unlink, True)  # from here until the last line this case counts as not judged
     try:
-        pictures = judge_files(case, object, judge, about["cuts"], entry)
+        pictures = judge_files(case, kind, judge, about["cuts"], entry)
     except Problem as e:
         why, *more = e.args
         entry.update(status="failed", why=why, error=more[0] if more else "", fix=more[1] if len(more) > 1 else "Fix the file and run the tool again. The image then comes back here by itself.")
@@ -307,16 +312,16 @@ def work(case, object, spec, out):
     return entry
 
 
-def judge_files(case, object, judge, cuts, entry):
+def judge_files(case, kind, judge, cuts, entry):
     seen = {}
     try:
-        return judge_arrays(case, object, judge, cuts, entry, seen)
+        return judge_arrays(case, kind, judge, cuts, entry, seen)
     finally:  # what was really read, not what was there when the case was found. The run compares the two
-        entry["files"] = readers.fingerprint(case, object, seen)
+        entry["files"] = readers.fingerprint(case, kind["tag"], seen)
 
 
-def judge_arrays(case, object, judge, cuts, entry, seen):
-    about, names = OBJECTS[object], OBJECTS[object]["classes"]
+def judge_arrays(case, kind, judge, cuts, entry, seen):
+    object, names, meaning = kind["object"], kind["classes"], kinds.ours(kind)
     count, width = readers.voxels(case["image"])
     need, have = count * (width + 3 * len(case["masks"]) + 4), readers.memory()
     if have and need > .8 * have:
@@ -327,7 +332,7 @@ def judge_arrays(case, object, judge, cuts, entry, seen):
     masks, sources, trouble = [], [], []
     for source, path in case["masks"]:
         try:
-            masks.append(readers.mask(path, source, image.shape, names, seen))
+            masks.append(readers.mask(path, source, image.shape, names, seen, meaning))
             sources.append(source)
         except Problem as e:
             trouble.append(str(e))
@@ -339,7 +344,7 @@ def judge_arrays(case, object, judge, cuts, entry, seen):
     cube = lambda a: a if deep else a[None]
     Z, Y, X = cube(image).shape
     fz, f = -(-Z // SLICES), max(1, -(-max(Y, X) // (DEEP if deep else FLAT)))
-    how = "any" if about.get("thin") else "most"
+    how = "any" if kind["thin"] else "most"
     small = np.stack([shrink(cube(m), fz, f, how) for m in masks])
     grey = shrink(cube(image), fz, f, "mean")
     lo, hi = np.percentile(grey, (.5, 99.5))
@@ -354,6 +359,8 @@ def judge_arrays(case, object, judge, cuts, entry, seen):
         check(said, masks)
     except Exception as e:
         raise Problem("The judge gave an answer the tool cannot use.", str(e)[:400], crash)
+    if OBJECTS[object].get("free") and set(said["verdict"].values()) != {"review"}:  # whatever a judge says: nobody has set limits for this object
+        said.update(verdict=dict.fromkeys(MODES, "review"), why=said["why"] + " But nobody has set limits for this object, so a person decides.")
     marks, warm = [], []
     for m in said["masks"]:
         map = m.pop("map")  # pop: ten maps of a big volume fill a laptop

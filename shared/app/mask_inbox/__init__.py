@@ -12,10 +12,12 @@ SHARED = HERE.parents[1]  # shared/, where the interface checker and the lamella
 # A new kind of object is one line here. Class 0 is always the background. "thin" things (membranes, one or two pixels
 # wide) are kept when a picture is made smaller, instead of being outvoted by what is around them. "holds": the judge's limits
 # for Accept also held on masks from other models than the ones they were set on (Will's tests E22, E23 and E35). For the rest the page says that they did not.
+# "free" ones get their name and classes from the person (kinds.py). So ask a run or a case for its classes, and not this list.
 OBJECTS = {
     "lamella": {"name": "Lamella", "classes": ["Background", "Platinum", "Lamella", "Crack", "Vacuum"]},
     "vesicle": {"name": "Vesicles", "classes": ["Background", "Vesicle"], "thin": True},
     "placenta": {"name": "Placenta", "classes": ["Background", "Tissue"], "holds": True},
+    "other": {"name": "Another object", "classes": ["Background", "Object"], "free": True},  # with its name: "other:Nucleus"
 }
 
 

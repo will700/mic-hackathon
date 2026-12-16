@@ -13,7 +13,6 @@ from .results import Lock, add_lines, now, read_lines
 
 LIMIT = 1_000_000_000  # bytes in one upload. Bigger volumes go through the folder
 MOST = 100             # files in one upload
-TIFF = (b"II*\0", b"MM\0*", b"II+\0", b"MM\0+")
 
 
 def ready(folder):
@@ -43,9 +42,14 @@ def plain_name(name, what):
         raise Problem(f"{what} is too long. Use at most 100 characters.")
     if any(unicodedata.category(c)[0] == "C" or c in '/\\:*?"<>|' for c in name) or name[0] in ". " or name[-1] in ". " or re.fullmatch(r"(con|prn|aux|nul|com\d|lpt\d)(\..*)?", name, re.I):
         raise Problem(f"{what} cannot be used as a file name. Use letters, numbers, - and _.")
-    if name.lower().endswith((".tif", ".tiff")):
-        raise Problem(f"{what} ends in .tif. Leave that out.")
+    if name.lower().endswith(readers.TYPES):
+        raise Problem(f"{what} ends in {name[name.rindex('.'):]}. Leave that out.")
     return name
+
+
+def head(f):
+    with open(f, "rb") as h:
+        return h.read(256)
 
 
 def alike(a, b):
@@ -131,7 +135,7 @@ class Door:
                 self.finish()  # should an earlier one have failed half-way
                 case = self.known(case, sources)
                 for k, source in enumerate(sources):
-                    to = part / ("images" if source is None else f"masks/{source}") / f"{case}.tif"
+                    to = part / ("images" if source is None else f"masks/{source}") / f"{case}{readers.type_of(head(part / str(k)))}"
                     to.parent.mkdir(parents=True)
                     insist(os.rename, part / str(k), to)
                 insist(os.rename, part, part.with_suffix(""))  # from here on it counts, also if the tool is killed
@@ -171,8 +175,8 @@ class Door:
                 for piece in body.until(body.mark):
                     out.write(piece)
                 out.seek(0)
-                if out.read(4) not in TIFF:
-                    raise Problem(f"The file for {name} is not a TIFF.")
+                if not readers.type_of(out.read(256)):
+                    raise Problem(f"The file for {name} is not a TIFF, MRC or PNG file.")
                 out.flush()
                 os.fsync(out.fileno())
             sources.append(source)
@@ -181,15 +185,15 @@ class Door:
         if case is None:
             if None not in sources:
                 raise Problem("There is no image. To add masks to a case you sent before, put its name in the field case.")
-            if not re.search(r"\.tiff?$", named or "", re.I):  # many programs call every upload "image" or "blob", and then each would take the place of the last
+            if not (named or "").lower().endswith(readers.TYPES):  # many programs call every upload "image" or "blob", and then each would take the place of the last
                 raise Problem("The case has no name. Put one in the field case.")
-            case = plain_name(re.sub(r"\.tiff?$", "", named, flags=re.I), "The image's file name")
+            case = plain_name(readers.stem(pathlib.PurePath(named)), "The image's file name")
         return case, sources
 
     def known(self, case, sources):
         """The case's name as the folder has it. Refuses a name that would land on the files of another case."""
         there = self.like(self.folder / "images", case)
-        if len(there) > 1 or there and unicodedata.normalize("NFC", there[0].stem) != case:
+        if len(there) > 1 or there and unicodedata.normalize("NFC", readers.stem(there[0])) != case:
             raise Problem(f"The name {case} is too close to {' and '.join(sorted(f.name for f in there))[:300]}, which is already here. Use another name.")
         if not there and None not in sources:
             raise Problem(f"There is no case called {case}, so send its image too, in the field image.")
@@ -200,14 +204,14 @@ class Door:
             for s in sources:
                 if s and alike(d.name, s) and unicodedata.normalize("NFC", d.name) != s:
                     raise Problem(f"The mask name {s} is too close to {d.name}, which is already here. Use one of the two.")
-        return there[0].stem if there else case
+        return readers.stem(there[0]) if there else case
 
     def models(self):
         return [d for d in (self.folder / "masks").iterdir() if d.is_dir() and not d.name.startswith(".")]
 
     @staticmethod
     def like(place, case):
-        return [f for f in place.iterdir() if not f.name.startswith(".") and f.suffix.lower() in (".tif", ".tiff") and alike(f.stem, case)] if place.is_dir() else []
+        return [f for f in place.iterdir() if not f.name.startswith(".") and f.suffix.lower() in readers.TYPES and alike(readers.stem(f), case)] if place.is_dir() else []
 
     def finish(self):
         """Move complete uploads into the folder. Also the one that was on its way when the tool was killed: everything old goes before
@@ -216,7 +220,7 @@ class Door:
             for f in [f for f in (*new.glob("images/*"), *new.glob("masks/*/*")) if not f.name.startswith("._")]:  # a Mac leaves those beside files on some disks
                 to = self.folder / f.relative_to(new)
                 places = [to.parent, *self.models()] if to.parent.name == "images" and to.parent.parent == self.folder else [to.parent]
-                for old in [old for p in places for old in self.like(p, f.stem)]:
+                for old in [old for p in places for old in self.like(p, readers.stem(f))]:
                     keep = self.folder / "replaced" / new.name / old.relative_to(self.folder)
                     keep.parent.mkdir(parents=True, exist_ok=True)
                     insist(os.rename, old, keep)

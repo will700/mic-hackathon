@@ -51,11 +51,11 @@ The answer comes at once, with status 202. The decision comes later, as a person
 
 | Field | Holds |
 |---|---|
-| `case` | The name of the case. Without it, the image's file name is used, if that ends in `.tif` |
+| `case` | The name of the case. Without it, the image's file name is used, if that ends in `.tif`, `.mrc` or `.png` |
 | `image` | The image file |
 | Any other name | A mask file. The field's name is the name of the model |
 
-The files must be TIFF and follow the rules in [Your folder](your-folder.md#the-files).
+The files must be [TIFF, MRC or PNG](your-folder.md#file-types) and follow the rules in [Your folder](your-folder.md#the-files).
 
 ## After a decision: image again
 
@@ -149,7 +149,7 @@ You get an error status and one sentence. Nothing is saved then.
 | 500 | The tool could not save it, for example as the disk is full. Send it again later |
 
 - **No answer at all?** Send the same case again. The same files twice change nothing, and give no second message.
-- **A damaged TIFF** is taken, and then goes to a person with the reason.
+- **A damaged file** is taken, and then goes to a person with the reason.
 - **Names** have at most 100 characters and cannot hold `/ \ : * ? " < > |`. They also cannot start or end with a dot or a space, or end in `.tif`.
 
 ## Files in a folder instead

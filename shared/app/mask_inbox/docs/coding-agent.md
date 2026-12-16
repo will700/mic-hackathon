@@ -80,15 +80,15 @@ LOOK. Change nothing yet. Open some files of each kind with a program, and do no
 - how names say which mask belongs to which image and which model drew it. Read notes and code that lie there, as they may say what the numbers mean.
 
 THEN ASK ME all of this at once, and wait for my answer:
-1. What is in the images? Offer the kinds the docs name. If it is none of them, stop: the tool does not know it.
-2. The class numbers, as a table: my value, how much it covers, what you think it means and why, and the number of the tool. Mark what you are not sure of.
+1. What is in the images? Offer the kinds the docs name. If it is none of them, it is another object: ask for its name, and tell me that I then decide about every image myself.
+2. The class numbers, as a table: my value, how much it covers, and what you think it means and why. Mark what you are not sure of.
 3. The names, with three real examples: this image, these masks, these models. Say how many images have all masks, and which do not.
 4. What you would leave out, and why.
 Do not guess any of these, also when it looks obvious. 0 is not always the background. A wrong class number gives results that look fine and are wrong.
 
 RULES
 - Never change, move, rename or delete my files. Write copies into a new folder, maskcheck-images, beside mine. If it exists, ask me.
-- Convert only what the tool cannot read as it is. Turn values into class numbers only by the table I said yes to, and stop at a value that is not in it.
+- Convert only what the tool cannot read as it is. Other class numbers need no conversion: give the table I said yes to with --numbers. Turn colours, probabilities or one file for each class into numbers only by that table, and stop at a value that is not in it.
 - Never resize, smooth or repair a mask. If a mask and its image differ in size, leave that mask out and tell me.
 - Everything stays on this computer. Do not use --listen or --notify.
 
@@ -98,7 +98,7 @@ ARRANGE the copies with one script that I can read and run again. Try it on one 
 - Every copied mask has, for each class, as many pixels as mine had.
 
 CHECK IT TOGETHER WITH ME, before anything is judged:
-  maskcheck check-folder maskcheck-images --object ... --picture check.png
+  maskcheck check-folder maskcheck-images --object ... --picture check.png     (and --numbers ..., if my numbers are not those of the tool)
 1. Every image must have found its masks. Explain each line that says otherwise, or correct the script.
 2. Look at check.png yourself. Then show it to me, say in words which colour lies on what, and ask: is each colour on the right thing? Wait for my yes. If I say no, correct the table and start again with fresh copies.
 
@@ -127,7 +127,7 @@ Read your-folder, sending-images, receiving-decisions and what-it-cannot-do.
 
 LOOK, THEN ASK ME. Find where my code saves the masks, and where it uses them next. Change nothing yet. Tell me what you found in a few lines. Then ask me all of this at once, and wait for my answer:
 1. Is that the right place to send from?
-2. What is in the images, and what does each number in my masks mean? Show me the values you found and the class number of the tool you would turn each into.
+2. What is in the images, and what does each number in my masks mean? Show me the values you found and what you think each one means. The tool takes my numbers as they are, with --numbers.
 3. What should my code do after each outcome in the table of receiving-decisions, and while an image waits for a person?
 4. Where does my code run: on the same computer as the tool, on another one in our network, or as jobs on a cluster? Can a program there be called from the tool's computer? Look for signs of it first, such as job scripts and host names, and tell me what you think.
 

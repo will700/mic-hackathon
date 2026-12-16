@@ -98,7 +98,7 @@ The overnight plan fixes what one *technique* returns. The product needs what th
 
 ```python
 def judge(image, masks, object, spacing=None):
-    # object: "lamella", "vesicle" or "placenta". It picks the physics ranges and the class names.
+    # object: "lamella", "vesicle", "placenta", or since 16 Dec "other": anything else, named by the person. It picks the physics ranges.
     return {
         "masks": [{                      # one per mask, in the order given
             "rank_score": float,         # orders the masks of THIS case. Always there

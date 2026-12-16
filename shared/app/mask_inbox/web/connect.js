@@ -38,24 +38,27 @@ function labOff(x) {
   $('#ends').innerHTML = `${x.on ? '' : `<section class="card">${question(x)}</section>`}<form class="card" id="turn-on"><h2>${x.on ? 'Change the folder or what is in the images' : 'Where should the images be kept?'}</h2>
     <p>${x.on ? 'Images that came in stay in the folder they are in. Your lab sends to the same address, with the same key.' : 'Choose a folder on this computer. It can be a new one.'}</p>
     <div class="path"><label for="lab-folder">Folder</label><div><input class="field" id="lab-folder" autocomplete="off" spellcheck="false" value="${esc(x.folder)}"><button type="button" class="btn big" id="lab-choose">Choose</button></div></div>
-    <div><h3 id="lab-kind">What is in the images?</h3><div class="choice" role="radiogroup" aria-labelledby="lab-kind">${Object.entries(OBJECT).map(([k, n]) => `<button type="button" role="radio" data-kind="${k}" aria-checked="${k === x.object}">${n}</button>`).join('')}</div></div>
+    <div id="kind"></div>
     <p class="small" id="again-note" hidden>All images are judged again. ${x.decided ? `You decided about ${plural(x.decided, 'image')}. ${x.decided === 1 ? 'It comes' : 'They come'} back to you.` : ''}</p>
     <div id="lab-oops"></div><div class="pair"><button class="btn main big">${x.on ? 'Change' : `Connect${icon('next')}`}</button>${x.on ? '<button type="button" class="btn quiet big" id="lab-stay">Cancel</button><button type="button" class="btn quiet big" id="lab-leave">Disconnect</button>' : ''}</div></form>`;
   document.querySelectorAll('[data-place]').forEach((b) => (b.onclick = () => { lab.place = b.dataset.place; document.querySelectorAll('[data-place]').forEach((y) => y.setAttribute('aria-checked', y === b)); }));
   const oops = (text) => { $('#lab-oops').innerHTML = text ? oopsLine(text) : ''; };
-  document.querySelectorAll('[data-kind]').forEach((b) => (b.onclick = () => { document.querySelectorAll('[data-kind]').forEach((y) => y.setAttribute('aria-checked', y === b)); $('#again-note').hidden = !x.object || b.dataset.kind === x.object || $('#lab-folder').value.trim() !== x.folder; }));
+  let what = null;
+  const sorted = (n) => JSON.stringify(Object.entries(n || {}).sort()), other = () => !!x.kind && !!what && $('#lab-folder').value.trim() === x.folder && (what.object.toLowerCase() !== x.kind.toLowerCase() || sorted(what.numbers) !== sorted(x.numbers));
+  const kinds = () => { const folder = $('#lab-folder').value.trim(); kindAsk($('#kind'), { guess: $('[data-kind][aria-checked="true"]')?.dataset.kind || x.object, before: folder === x.folder && x.kind ? x : null, read: () => (folder ? ask('numbers', { folder }) : Promise.resolve({})), say: (y) => { what = y; $('#again-note').hidden = !other(); } }); };
+  kinds(); $('#lab-folder').onchange = kinds;  // another folder may hold other numbers
   if ($('#lab-stay')) $('#lab-stay').onclick = () => { lab.moving = false; labOn(lab.says || x); labLive(lab.says || x); };
   if ($('#lab-leave')) $('#lab-leave').onclick = async (e) => { e.currentTarget.disabled = true; const r = await ask('leave', {}); if (r.error) return oops(r.error); lab.moving = false; await poll(); };
   $('#lab-choose').onclick = async (e) => {
     const b = e.currentTarget; b.disabled = true; oops(''); const r = await ask('choose', {}); if (!b.isConnected) return;
-    b.disabled = false; if (r.folder) $('#lab-folder').value = r.folder; else if (r.none) oops('This computer has no folder window for the tool to open. Paste where the folder is instead.');
+    b.disabled = false; if (r.folder) { $('#lab-folder').value = r.folder; kinds(); } else if (r.none) oops('This computer has no folder window for the tool to open. Paste where the folder is instead.');
   };
   $('#turn-on').onsubmit = async (e) => {
-    e.preventDefault(); const b = $('.main', e.target), kind = $('[data-kind][aria-checked="true"]')?.dataset.kind;
+    e.preventDefault(); const b = $('.main', e.target);
     if (!$('#lab-folder').value.trim()) return oops('Choose a folder, or paste where it is.');
-    if (!kind) return oops('Choose what is in the images.');
+    if (!what) return oops(!$('[data-kind][aria-checked="true"]') ? 'Choose what is in the images.' : $('#kind-name') && !$('#kind-name').value.trim() ? 'Say what is in the images.' : 'Say what each number in the masks means.');
     b.disabled = true; oops('');
-    const r = await ask('connect', { folder: $('#lab-folder').value, object: kind });
+    const r = await ask('connect', { folder: $('#lab-folder').value, ...what });
     if (r.error) { if (b.isConnected) { b.disabled = false; oops(r.error); } } else { if (lab.moving) { lab.moving = false; lab.says = null; } await poll(); if ($('#turn-on')) await labNews(); }  // the first draws this page again if something changed
   };
 }
@@ -65,7 +68,7 @@ const picks = (name, all, on, label) => `<div class="choice" role="radiogroup" a
 const getting = (x) => lab.get || (where(x) === 'else' && !x.to ? 'ask' : 'call');
 const ready = (x) => where(x) === 'here' || !!x.outside;  // without a way in, an example would not work
 function labOn(x) {
-  $('#ends').innerHTML = `<p class="small kept">Images are kept in <b class="strong">${esc(x.folder)}</b>, as ${esc(OBJECT[x.object] || x.object)}. ${x.fixed ? '' : '<button type="button" class="link" id="lab-move">Change or disconnect</button>'}</p>
+  $('#ends').innerHTML = `<p class="small kept">Images are kept in <b class="strong">${esc(x.folder)}</b>, as ${esc(x.called || x.object)}. ${x.fixed ? '' : '<button type="button" class="link" id="lab-move">Change or disconnect</button>'}</p>
   <section class="card">${question(x)}<div id="way-in"></div></section>
   ${ready(x) ? `<section class="card"><div class="card-head"><h2>Send images</h2><span class="small" id="in-now"></span></div>
     ${picks('how', [['curl', 'Terminal'], ['python', 'Python']], lab.how, 'Example for')}

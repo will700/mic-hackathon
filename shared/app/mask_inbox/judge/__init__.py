@@ -7,10 +7,12 @@ Three or more masks: the masks are compared with each other.
   Lamella: masks whose lamella is in one piece come first (Fred's rule), then by how well each mask fits the image. The score comes from how far the first one agrees with the others.
   Volumes: ordered by agreement. The first one is accepted if it agrees with the others at least as much as the good ones we have seen.
 One or two masks: a person decides, as there is too little to compare. With a reference model (models.py), each mask of a volume is
-compared with the one our own model draws, and accepted from a limit."""
+compared with the one our own model draws, and accepted from a limit.
+Any other object: general.py. A person decides about every image."""
 import json, pathlib
 import numpy as np
 from . import checks, models
+from .general import any_object
 
 N = json.loads((pathlib.Path(__file__).parent / "numbers.json").read_text(encoding="utf-8"))  # made by shared/app/judge_numbers.py
 MODES = ("cautious", "balanced", "lenient")
@@ -132,6 +134,9 @@ def careful(out, object):
 
 def without_models(image, masks, object, spacing=None):
     """The judge as it is on a computer without the reference models. The sample uses this one, so it looks the same everywhere."""
+    if object not in CFG:
+        out, why = any_object(image, masks, spacing, one_mask, back)
+        return {"masks": out, "verdict": dict.fromkeys(MODES, "review"), "why": why}
     if len(masks) < 3:
         return few(image, masks, object)
     return several_flat(image, masks) if object == "lamella" else careful(several_deep(image, masks, object), object)

@@ -19,20 +19,26 @@ my-images/
 
 - **`images`** holds the microscope images.
 - **`masks`** holds one folder for each model. Three or more models are best: [with one or two](your-folder.md#one-or-two-masks), a person has to decide about nearly every image. The folder names are yours, and the page shows them.
-- **A mask has the same file name as its image.** `grid1.tif` and `grid1.tiff` also match.
+- **A mask has the same file name as its image.** `grid1.mrc` and `grid1.tif` also match, so the types can differ.
 - **An image may have fewer masks than the others,** like `grid2` here.
 
-The file name without `.tif` is the name of the image. The result files call it the **case**: one image together with its masks.
+The file name without its ending is the name of the image. The result files call it the **case**: one image together with its masks.
 
 ## The files
 
 | | Image | Mask |
 |---|---|---|
-| File type | TIFF (`.tif` or `.tiff`) | TIFF |
+| File type | TIFF, MRC or PNG | TIFF, MRC or PNG |
 | Size | One flat image, or one volume | The same as its image |
 | Content | One grey value for each pixel. Whole or decimal numbers | One class number for each pixel |
 
-Compressed TIFF files are fine.
+## File types
+
+- **TIFF** (`.tif`, `.tiff`), also compressed, and OME-TIFF with one channel (`.ome.tif`). An OME-TIFF that is spread over several files is refused: save it as one.
+- **MRC** (`.mrc`, `.rec`, `.map`). Values of every usual type are read, and the size of a voxel too.
+- **PNG** (`.png`), for flat images and masks. An image must be grey and not in colour. A mask that stores its colours in a list is fine: the place in the list is the class number.
+
+> **MRC images with TIFF or PNG masks: check that the mask is the right way up.** MRC counts the rows from the bottom, and most other types from the top. Some programs turn the picture when they change the type, and others do not. A file does not say which. The tool turns nothing, as Python programs do, and shows you the first image before you start. If the mask is upside down, save the masks as MRC, or turn them with `mask[..., ::-1, :]` in Python.
 
 ## Class numbers
 
@@ -43,12 +49,41 @@ You say once for the whole folder what is in the images. That sets what the numb
 | Lamella, `--object lamella` | 0 background, 1 platinum, 2 lamella, 3 crack, 4 vacuum |
 | Vesicles, `--object vesicle` | 0 background, 1 vesicle |
 | Placenta, `--object placenta` | 0 background, 1 tissue |
-
-> **If your numbers mean something else, change them first.** The tool cannot notice that two numbers are swapped. [Look at them](your-folder.md#check-it-before-you-start) before you start.
+| Another object, `--object other:Nucleus` | What you say: see [Another object](your-folder.md#another-object) |
 
 For vesicles and placenta, every number above 0 counts as 1. So a mask with 0 and 255 works, and so does one that gives each vesicle its own number.
 
-The tool knows only these three kinds of object.
+## If your numbers are different
+
+You do not have to change your files. When you open the folder, the tool asks what each number means, and shows an image in colour.
+
+> **Look at the colours before you start.** The tool cannot know that two numbers are swapped. In the image you see it at once. If your masks use the numbers of the table above in another order, click **Not right?** under the choice.
+
+In the terminal, say it with `--numbers`. This also works with `maskcheck serve`:
+
+```sh
+maskcheck run my-images --object lamella --numbers "1=platinum,2=lamella,3=crack,4=vacuum"
+```
+
+- **0 is background,** unless you say something else.
+- **Several numbers can mean the same.** Give them the same name, or call them `background`.
+- **A number you did not explain** sends the image to you. Open the folder again, and the tool asks about that number too.
+- **The tool remembers your answer** with the results, so you say it once for each folder. If you change it, every image is judged again, and you are asked again about those you decided.
+- **[Corrected masks](checking-images.md#the-corrected-mask) are written with your numbers.**
+
+## Another object
+
+For anything that is not in the table, choose **Another object** and give it a name. If your masks have several numbers, name each of them. Leave a number empty if it is the same thing.
+
+```sh
+maskcheck run my-images --object other:Mitochondrion --numbers "1=Outer membrane,2=Cristae,3=background,4=background"
+```
+
+With only one kind of thing in the masks, leave out `--numbers`. Every number above 0 then counts. At most 7 names are possible, as more colours are hard to tell apart.
+
+> **You decide about every image.** The tool accepts nothing by itself here, as nobody has tested how much agreement is enough for your object. It puts the masks in order and marks the places to look at.
+
+How far to trust the order: [What it cannot do](what-it-cannot-do.md#another-object).
 
 ## One or two masks
 
@@ -70,20 +105,14 @@ On Windows, the second line is `$env:MASKCHECK_MODELS = "$PWD\maskcheck-models"`
 
 ## If your masks look different
 
-This changes one mask into what the tool needs: another file type, other numbers, or probabilities. Adapt the names and the numbers, and run it with `uv run --with numpy --with pillow --with tifffile convert.py`.
+This changes one mask into what the tool needs: for example a file with probabilities in it. For other numbers, see [above](your-folder.md#if-your-numbers-are-different). Adapt the names, and run it with `uv run --with numpy --with tifffile convert.py`.
 
 ```python convert.py
 import numpy as np, tifffile
-from PIL import Image
 
-mask = np.array(Image.open("from-my-program.png"))  # a PNG. For a TIFF: tifffile.imread("...")
-numbers = {0: 0, 10: 2, 20: 1}                      # yours: ours. Here 10 was the lamella and 20 the platinum
-
-new = np.zeros(mask.shape, np.uint8)
-for yours, ours in numbers.items():
-    new[mask == yours] = ours
-# For probabilities, use this instead of the loop: new = (mask >= 0.5).astype(np.uint8)
-tifffile.imwrite("my-images/masks/model_1/grid1.tif", new)  # the same name as the image
+chance = np.load("from-my-program.npy")      # a number from 0 to 1 for each pixel
+mask = (chance >= 0.5).astype(np.uint8)      # 1 where it is more likely than not
+tifffile.imwrite("my-images/masks/model_1/grid1.tif", mask)  # the same name as the image
 ```
 
 ## Check it before you start
@@ -103,17 +132,17 @@ An image that cannot be judged is never accepted. It waits under **Needs you** w
 | What is wrong | What the tool says |
 |---|---|
 | No mask has the image's name | There is no mask for this image. |
-| The file is damaged, or not a TIFF | The image could not be read. It may be damaged, or not a TIFF file. |
+| The file is damaged, or of another type | The image could not be read. It may be damaged, or not a TIFF, MRC or PNG file. |
 | A colour image, or several channels | The image is in colour or has several channels. The tool needs one grey image. |
 | Every pixel is the same | The image is blank. Every pixel has the same value. |
 | The mask has another size | The mask from model_1 is 80 x 50 and the image is 80 x 60. |
 | The mask holds probabilities such as 0.3 | The mask from model_1 does not hold whole class numbers. |
-| A number the object does not have | The mask from model_1 uses class number 8. This kind of object has classes 0 to 4. |
+| A number the object does not have | The mask from model_1 uses class number 8. This kind of object has classes 0 to 4, unless you say what your numbers mean. |
 | Nothing is marked | The mask from model_1 is empty. Nothing is marked in it. |
 
 If one of several masks is bad, the others are still judged. But a person decides about that image.
 
-Files that are not TIFF, and masks without an image, are left out. The inbox says how many, and names some of them.
+Files of other types, and masks without an image, are left out. The inbox says how many, and names some of them.
 
 ## Where results go
 
