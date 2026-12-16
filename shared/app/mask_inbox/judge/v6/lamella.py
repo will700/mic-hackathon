@@ -19,8 +19,9 @@ def pieces(share, what):
 def settle(out, agree):
     """Accept, ask or send back, by the share of good masks among those we tested that agreed as much as the first one does."""
     L, top = N["lamella"], int(np.argmax([r["rank_score"] for r in out])); q = out[top]["quality"]
-    return {"masks": out, "verdict": {m: "accept" if q >= L["accept_from"][m] else "reject" if q <= L["reject_below"] + 5e-5 else "review" for m in MODES},
-            "why": f"The best mask agrees with the others in {100 * agree[top]:.1f}% of its pixels. Of the masks we tested that agreed as much, {100 * q:.0f} in 100 were good."}
+    back_ = q <= L["reject_below"] + 5e-5
+    return {"masks": out, "verdict": {m: "accept" if q >= L["accept_from"][m] else "reject" if back_ else "review" for m in MODES},
+            "why": f"{'Even the' if back_ else 'The'} best mask agrees with the others in {'only ' if back_ else ''}{100 * agree[top]:.1f}% of its pixels. Of the masks we tested that agreed as much, {100 * q:.0f} in 100 were good."}
 
 
 def several(image, masks, bits16):

@@ -10,7 +10,7 @@ HERE, BEFORE = pathlib.Path(__file__).resolve().parent, {"built_in_judge": "v5",
 
 
 def names():
-    return sorted(f.parent.name for f in HERE.glob("*/card.json"))
+    return sorted(f.parent.name.replace("_", ".") for f in HERE.glob("*/card.json"))
 
 
 def shipped(spec):
@@ -18,8 +18,12 @@ def shipped(spec):
     return DEFAULT if spec in ("built-in", "sample") else spec if spec in names() else BEFORE.get(spec)
 
 
+def folder(name):
+    return HERE / name.replace(".", "_")  # Python cannot import a folder with a point in its name
+
+
 def card(name):
-    return json.loads((HERE / name / "card.json").read_text(encoding="utf-8"))
+    return json.loads((folder(name) / "card.json").read_text(encoding="utf-8"))
 
 
 def page(text, spec="built-in"):
@@ -30,12 +34,12 @@ def page(text, spec="built-in"):
 
 def files(name):
     """What its answers depend on: its own files, and those of v5 and the model files, on which later ones build. Not the card."""
-    return sorted({HERE / "models.py", *(f for d in {name, "v5"} for f in (HERE / d).rglob("*") if f.suffix in (".py", ".json") and f.name != "card.json")})
+    return sorted({HERE / "models.py", *(f for d in {name, "v5"} for f in folder(d).rglob("*") if f.suffix in (".py", ".json") and f.name != "card.json")})
 
 
 def load(name, with_models=True):
     """Its function. Without models it judges as on a computer that does not have the model files. The sample does, so it looks the same everywhere."""
-    judge = importlib.import_module(f".{name}", __name__).judge
+    judge = importlib.import_module(f".{folder(name).name}", __name__).judge
 
     def alone(*a, **k):
         models.off = True

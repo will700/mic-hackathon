@@ -1188,7 +1188,7 @@ def with_files(folder):
 def test_same_as_the_teams_judge():
     """The judges in the package are copies of the team's, with other sentences. This says when theirs have changed, and when ours are wrong.
     With onnxruntime and the model files it also compares what happens with one or two masks and a model: see README.md, "The judge"."""
-    from judge_numbers import WILL, SOURCE, numbers
+    from judge_numbers import REPO, WILL, numbers
     from mask_inbox.judge import v5, v6, models
     if not WILL.is_dir():
         return print("    skipped: the team's judges are not here")
@@ -1197,7 +1197,12 @@ def test_same_as_the_teams_judge():
     with contextlib.suppress(ImportError):
         import onnxruntime
         has = weights.is_dir()
-    sys.path[:0] = [str(WILL / "dayrun/reference"), str(SOURCE["v6"].parent)]
+    sys.path[:0] = [str(WILL / "dayrun/reference"), str(TMP)]
+    card = judges.card("v6"); kept = subprocess.run(["git", "show", f"{card['commit']}:{card['from'].split(':')[0]}"], cwd=REPO, capture_output=True)  # theirs goes on changing: ours is the one of that commit
+    if kept.returncode:
+        assert subprocess.run(["git", "rev-parse", "--is-shallow-repository"], cwd=REPO, capture_output=True, text=True).stdout.strip() != "false", kept.stderr
+        return print("    skipped: this copy of the repository has no history")
+    (TMP / "judge_v6.py").write_bytes(kept.stdout)
     import judge_with_reference as will, judge_v6 as team
     from mask_inbox.judge.v6 import general
     from scipy import ndimage

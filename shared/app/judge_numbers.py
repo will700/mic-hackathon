@@ -16,7 +16,7 @@ import numpy as np
 
 HERE = pathlib.Path(__file__).resolve().parent
 REPO, JUDGES = HERE.parents[1], HERE / "mask_inbox/judge"
-WILL, SOURCE = REPO / "workspaces/will", {"v6": REPO / "workspaces/yoel/judge-audit/judge_v6.py"}  # v5 and v6 were written anew from these, with plain sentences. test_app.py compares them
+WILL = REPO / "workspaces/will"
 VOLUMES = {"vesicle": ("data/cryoet/CryoET_Synaptic_Vesicle", .797), "placenta": ("data/placenta/Hackathon", .835)}  # a mask is bad below this overlap: the lines of workspaces/will/dayrun/e22
 sys.path.insert(0, str(HERE))
 
@@ -76,7 +76,8 @@ def deep(name, object):
 
 def measure(name, only=None):
     """Into its card, all objects or only one. What we do not have the data for is left out, and the docs say "Not measured"."""
-    f = JUDGES / name / "card.json"; card = json.loads(f.read_text(encoding="utf-8")); card.setdefault("measured", {})
+    from mask_inbox import judge as judges
+    f = judges.folder(name) / "card.json"; card = json.loads(f.read_text(encoding="utf-8")); card.setdefault("measured", {})
     for object, work in (("lamella", lambda: flat(name)), ("vesicle", lambda: deep(name, "vesicle")), ("placenta", lambda: deep(name, "placenta"))):
         if only not in (None, object): continue
         if not (REPO / VOLUMES.get(object, ("data/fibsem",))[0]).is_dir():
@@ -114,8 +115,9 @@ print(json.dumps([sorted(str(f.relative_to(repo)) for f in real if f.is_file() a
 
 
 def take(spec, name):
-    path, _, function = spec.rpartition(":"); path = pathlib.Path(path).resolve(); to = JUDGES / name
-    assert name.isidentifier() and not to.exists(), f"{name}: choose a new name, such as v7. The judges that are here: {', '.join(sorted(f.parent.name for f in JUDGES.glob('*/card.json')))}"
+    path, _, function = spec.rpartition(":"); path = pathlib.Path(path).resolve()
+    from mask_inbox import judge as judges
+    to = judges.folder(name); assert to.name.isidentifier() and not to.exists(), f"{name}: choose a new name, such as v7. The judges that are here: {', '.join(judges.names())}"
     assert path.is_file() and path.is_relative_to(REPO), f"{path} is not a file in this repository"
     r = subprocess.run([sys.executable, "-c", TRACE, REPO, path, function], capture_output=True, text=True); assert r.returncode == 0, r.stderr[-2000:]
     files, said = json.loads(r.stdout.splitlines()[-1]); files = [f for f in files if not f.startswith("shared/")]  # what is in shared/ the app has itself
@@ -127,12 +129,11 @@ import importlib.util, pathlib, sys
 
 path = pathlib.Path(__file__).resolve().parent / "copy/{path.relative_to(REPO).as_posix()}"
 sys.path.insert(0, str(path.parent))
-where = importlib.util.spec_from_file_location("{name}_copy", path); module = sys.modules["{name}_copy"] = importlib.util.module_from_spec(where); where.loader.exec_module(module)
+where = importlib.util.spec_from_file_location("{to.name}_copy", path); module = sys.modules["{to.name}_copy"] = importlib.util.module_from_spec(where); where.loader.exec_module(module)
 judge = module.{function}
 judge.placeholder = False
 ''', encoding="utf-8")
-    from mask_inbox import judge as judges
-    (to / "card.json").write_text(json.dumps({"name": name, "date": str(datetime.date.today()), "from": f"{path.relative_to(REPO).as_posix()}:{function}", "how": "", "before": judges.DEFAULT, "holds": []}, indent=1) + "\n", encoding="utf-8")
+    (to / "card.json").write_text(json.dumps({"name": name, "date": str(datetime.date.today()), "from": f"{path.relative_to(REPO).as_posix()}:{function}", "commit": subprocess.run(["git", "log", "-1", "--format=%h", "--", path], cwd=REPO, capture_output=True, text=True).stdout.strip(), "how": "", "before": judges.DEFAULT, "holds": []}, indent=1) + "\n", encoding="utf-8")
     print(f"Copied {len(files)} files. These are the sentences that people will read:", *said, sep="\n  ")
     for object in ("lamella", "vesicle", "placenta"):
         r = subprocess.run([sys.executable, HERE / "run.py", "check-judge", name, "--object", object]); assert r.returncode == 0, f"It does not fit the app. Delete {to} and try again when it is repaired"

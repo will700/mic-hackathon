@@ -1,6 +1,8 @@
 {
  "name": "v6",
  "date": "2026-12-16",
+ "from": "workspaces/yoel/judge-audit/judge_v6.py:judge_v6",
+ "commit": "24a99094",
  "how": "With three or more masks of a lamella, the one that fits the image best comes first, if its lamella is in one piece. The others follow by how much they agree. Masks of volumes are put in order by how much they agree with the others, and for placenta also with the image.",
  "note": "Part of how it judges lamellae was chosen while looking at these same 132 images, so expect a little less on new ones.",
  "before": "v5",
