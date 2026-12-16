@@ -16,7 +16,7 @@ the "perfect" ceiling look worse than Fixed (fixed). Our first mistake kinds cal
 each on 65 vesicle and placenta volumes (scored against the vote of the given candidates, which matches the truth at 0.98 to 0.99), and 8
 models on 55 SynapseNet tomograms (another microscope, **real labels**). 16 label-free checks in one interface, every value saved per mask in
 `design/` (2,167 masks + 440 outside; `check_design_data.py --final` passes). And **a judge that runs in the app**:
-`workspaces/will/overnight/judge/overnight_judge.py` (passes `maskcheck check-judge`, a 10-mask placenta volume in 125 s; marked placeholder until 09:00).
+`workspaces/will/overnight/judge/overnight_judge.py` (passes `maskcheck check-judge`, a 10-mask placenta volume in 15 s; marked placeholder until 09:00).
 
 **The recommended judge.** No pillars in the calculation, no image router.
 - **Several masks:** one agreement check. Spot on held-back data: 0.94 (sealed 3D), 0.98 (labelled, real labels), 0.98 (SynapseNet).
@@ -67,6 +67,10 @@ mask, found with the truth, 0.92 / 0.87 / 0.86). A plain vote is unsafe when one
 **The heavy yardstick (a small 3D CNN on the image and one mask, trained on our real model masks):** no better than the simple checks.
 One mask, spot the worst quarter: vesicles 0.74 (simple 0.83 to 0.86), placenta 0.98 (0.99), SynapseNet 0.94 (0.87 plain average, 0.95 recipe).
 Staying simple costs nothing we can measure. `workspaces/will/overnight/neural_yard.py`, `design/neural_compare.py`.
+
+**Track 4, with the real judge and one mask:** image changes barely move its quality (rank correlation with the original 0.93 to 1.00 for noise,
+blur, low contrast, brightness; 0.85 for blur on vesicles). A good-looking mask in the wrong place is caught: shifted by 8% of the width,
+AUROC 0.94 (lamella) and 0.75 (vesicles); taken from another image, 0.91 and 0.90. `workspaces/will/overnight/track4.py`.
 
 **Known failure modes** (`workspaces/will/overnight/notes/failures.md`): agreement distrusts the odd one out when most masks come from one
 kind of model, even when the odd one is right (placenta WL018); blocky masks with wrong classes inside regions slip through on lamella; with
