@@ -1096,7 +1096,7 @@ def test_model_files():
                 models.fetch(object)
             assert Files.asked == ["v.onnx", "p.onnx", "p.onnx", "gone.onnx"], "it is fetched once. Only what did not come through is asked for once more"
             assert models.file("vesicle") == (here / "v.onnx", digest) and not models.file("placenta") and not models.file("lamella") and [f.name for f in here.iterdir()] == ["v.onnx"]
-            assert said.getvalue().count("goes on without it") == 2 and version() != before[0] and version("sample") == before[1], "with a model it is another version, and the sample never has one"
+            assert said.getvalue() == "" and version() != before[0] and version("sample") == before[1], "with a model it is another version, and the sample never has one"
             (here / "v.onnx").write_bytes(b"damaged"); assert not models.file("vesicle")
             get = Files.do_GET  # the line breaks in the middle, once: the second try makes it good
             def half(self): served["v.onnx"] = good[:4] if len(Files.asked) == 0 else good; get(self)

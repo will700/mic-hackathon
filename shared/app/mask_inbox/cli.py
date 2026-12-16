@@ -351,15 +351,23 @@ def run(args):
     if args.mode and args.mode != store.mode():
         store.say([{"kind": "mode", "mode": args.mode}])
 
+    told_ = set()
+
+    def notes():  # also those about images that came later, with --watch
+        for note in store.run["notes"]:
+            if note not in told_:
+                told_.add(note)
+                print(note)
+
     def line(c):
+        notes()
         where = "could not be judged" if c["status"] == "failed" else {"accept": "accept", "review": "needs a person", "reject": "send back"}[store.decision(c, store.said(c["id"]).get(c["id"], {}), store.mode())[0]]
         print(f"[{runner.done()}/{len(store.cases)}] {c['id']}: {where}. {'' if where == 'accept' or 'problem' not in c and any(m.get('blind') for m in c['masks']) else ' '.join(filter(None, [c['why'], c.get('error')])) + ' '}({c['seconds']} s)", flush=True)
 
     print("Reading the files.", flush=True)
     runner = Runner(store, folder, args.object, args.judge, args.workers, args.watch, line, numbers=args.numbers)
     placeholder_note(runner.judge)
-    for note in store.run["notes"]:
-        print(note)
+    notes()
     before = runner.done()
     if before:
         print(f"{before} of {len(store.cases)} images were judged before.")

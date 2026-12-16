@@ -42,7 +42,7 @@ def file(object):
 
 
 def fetch(object):
-    """Get the file once. Whatever goes wrong, the judge does without it."""
+    """Get the file once. Whatever goes wrong, the judge does without it. It prints nothing: the run says that the file is missing, if it has an image that needs it (alone_note() in results.py)."""
     if object not in FILES:
         return
     name, wanted = FILES[object]
@@ -65,8 +65,8 @@ def fetch(object):
         with tempfile.NamedTemporaryFile(dir=cache(), delete=False) as f:
             f.write(data)
         os.replace(f.name, cache() / name)
-    except (OSError, ValueError, http.client.HTTPException) as e:
-        print(f"The model file for one or two masks could not be fetched: {e}. The tool goes on without it.", flush=True)
+    except (OSError, ValueError, http.client.HTTPException):
+        pass
 
 
 @functools.lru_cache(None)
