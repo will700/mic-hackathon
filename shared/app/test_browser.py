@@ -44,6 +44,8 @@ try:
             page.wait_for_timeout(300)
         assert seen, "the inbox shows no pictures"
         page.wait_for_timeout(1500); page.screenshot(path=f"{out}/inbox.png"); ruler("inbox")
+        wide = page.evaluate("() => { const was = RUN; RUN = { ...RUN, status: 'running', done: 3, total: 20, current: ['x'], quiet: 0, mine: true }; strip(); const w = document.querySelector('#live .working').getBoundingClientRect().width; RUN = was; strip(); return w; }")
+        assert wide > 600, f"the strip of a run in progress is {wide:.0f} pixels wide"
         for menu in (".modes", "#export"): page.locator(f"{menu} > summary").click(); ruler(f"menu {menu}"); page.locator(f"{menu} > summary").click()
         page.locator(".btn.main:visible").first.click(); page.wait_for_timeout(1500); page.screenshot(path=f"{out}/question.png"); ruler("question")
         page.keyboard.press("u"); page.wait_for_timeout(1000); page.screenshot(path=f"{out}/answered.png")
