@@ -5,4 +5,4 @@ memory: 48G
 gpu: 24G
 hours: 2
 outputs: workspaces/fred/visual-puzzles/out_gpu_ttt
-status: running (started 19:26 UTC, 16 Dec, under 48G RAM / 24G GPU, commit 5ba27f8f; note for Fred: at that commit the job compares against judge v6 from before Yoel's 19:00 change, erode_r=0 on 8-bit, so read "beats v6" against that older baseline)
+status: running (started 19:52 UTC, 16 Dec, under 48G RAM / 24G GPU, commit 5ba27f8f; note for Fred: at that commit the job compares against judge v6 from before Yoel's 19:00 change, erode_r=0 on 8-bit, so read "beats v6" against that older baseline)
