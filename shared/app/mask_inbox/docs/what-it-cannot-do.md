@@ -117,6 +117,11 @@ Everything else works the same on a Mac, Windows and Linux. The scores of the sa
 - **Linux, names that are not UTF-8 text,** for example from an old disk: such files are left out, and the inbox names them.
 - **Python 3.15** is too new for a package the tool needs. `uv` takes another version by itself.
 
+## Without a mouse or without seeing the image
+
+- **Drawing needs a mouse, a pen or a finger.** Everything else works with the keyboard. If a mistake has to be drawn, send the image back, or let someone else draw it.
+- **The questions are about pictures.** A screen reader says which material each picture has inside the corners, but nobody can judge the image from that. It was never tried with a real screen reader.
+
 ## Never tested
 
 - By a person, all day, on Windows or Linux. It was built on a Mac. On Windows (Server 2025) and Ubuntu, automatic checks install it, open it in a real browser, answer a question and stop it.

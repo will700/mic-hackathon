@@ -24,10 +24,10 @@ html { scroll-padding-top: calc(var(--head) + var(--s-5)); }
 #here a[aria-current] { border-left-color: var(--ink); }
 
 /* A page. The text is one size up from the app, as it is read and not scanned */
-#page { position: relative; padding: var(--s-6) 0 var(--s-7); font-size: 15px; line-height: 1.65; overflow-wrap: anywhere; }
+#page { position: relative; padding: var(--s-6) 0 var(--s-7); font-size: .9375rem; line-height: 1.65; overflow-wrap: anywhere; }
 #page > * + * { margin-top: var(--s-4); }
-#page h1 { font-size: 30px; margin-top: 0; padding-right: 120px; }
-#page h2 { font-size: 20px; letter-spacing: -0.01em; margin-top: 44px; }
+#page h1 { font-size: 1.875rem; margin-top: 0; padding-right: 120px; }
+#page h2 { font-size: 1.25rem; letter-spacing: -0.01em; margin-top: 44px; }
 #page h3 { font-size: var(--t-16); color: var(--ink); margin-top: var(--s-6); }
 #page h2 a, #page h3 a { text-decoration: none; }
 #page h2 a:hover::after, #page h3 a:hover::after, #page h2 a:focus-visible::after { content: " #"; color: var(--subtle); }
@@ -70,7 +70,7 @@ blockquote { margin: 0; padding: var(--s-3) var(--s-4); background: var(--paper)
   #side a { font-size: var(--t-16); min-height: 44px; }
   #side .field { font-size: var(--t-16); min-height: 44px; }
   #page { padding-top: var(--s-5); }
-  #page h1 { font-size: 26px; padding-right: 104px; }
+  #page h1 { font-size: 1.625rem; padding-right: 104px; }
   #copy-page { top: var(--s-5); }
   #page :is(th, td) { padding-right: var(--s-3); }
   .wide:has(th:nth-child(5)) table { min-width: 420px; }

@@ -14,6 +14,7 @@ RULER = """() => {
   const word = (x) => { const r = document.createRange(), w = document.createTreeWalker(x, 4); while (w.nextNode()) if (w.currentNode.data.trim()) { r.selectNodeContents(w.currentNode); return r.getBoundingClientRect(); } return x.getBoundingClientRect(); };
   const same = (name, l) => { if (l.length && Math.max(...l) - Math.min(...l) > .5) odd.push(`${name}: ${l.map((x) => x.toFixed(1)).join(', ')}`); };
   const left = (s) => all(s).map((x) => word(x).left), box = (s, side) => all(s).map((x) => x.getBoundingClientRect()[side]);
+  same('the page and the window', [document.body.getBoundingClientRect().width, document.documentElement.clientWidth]);
   const head = all('.heads > span'), row = all('#list li .row')[0];
   if (head.length && row) [[0, '.thumb'], [1, '.id'], [2, '.cell:nth-of-type(2)'], [3, '.cell:nth-of-type(3)'], [4, '.cell:nth-of-type(4)']].forEach(([i, s]) => { const x = row.querySelector(s), t = i && [...x.childNodes].find((n) => n.tagName !== 'SMALL'); if (i > 1) { const g = document.createRange(); g.selectNode(t); same(`column ${i + 1} of the list`, [word(head[i]).left, g.getBoundingClientRect().left]); } else same(`column ${i + 1} of the list`, [word(head[i]).left, i ? word(x).left : x.getBoundingClientRect().left]); });
   all('.menu[open] .sheet').forEach((m) => same('a menu', [...m.querySelectorAll('h2, b, p')].filter((x) => x.getClientRects().length).map((x) => word(x).left)));

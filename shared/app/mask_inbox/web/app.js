@@ -202,9 +202,9 @@ function queue() {
     <div id="live"></div>
     <div id="notes"></div>
     <div class="routes" role="tablist" aria-label="Where images went">${Object.entries(ROUTES).map(([k, r]) => `
-      <button role="tab" data-tab="${k}" aria-selected="${k === tab}"><b><span class="sr"></span></b><span class="name">${icon(r.icon, 18)}${r.name}${r.formal ? ` <span class="formal">(${r.formal})</span>` : ''}</span><small>${r.what}</small></button>`).join('')}</div>
+      <button role="tab" aria-controls="list" data-tab="${k}" aria-selected="${k === tab}"><b><span class="sr"></span></b><span class="name">${icon(r.icon, 18)}${r.name}${r.formal ? ` <span class="formal">(${r.formal})</span>` : ''}</span><small>${r.what}</small></button>`).join('')}</div>
     <p class="small" id="caution"></p>
-    <div id="list">${list.length ? `${columns()}<ol class="list">${list.map(row).join('')}</ol>` : empty()}</div>
+    <div id="list" role="tabpanel" aria-label="${ROUTES[tab].name}">${list.length ? `${columns()}<ol class="list">${list.map(row).join('')}</ol>` : empty()}</div>
     ${SAMPLE || RUN.wait ? '' : `<p class="small also"><span><a href="#/connect">Connect your lab</a>${RUN.open ? ' <span class="subtle">Other computers can send images</span>' : ''}</span>${RUN.serves ? '' : '<a class="only-small" href="#/start">Open another folder</a>'}</p>`}
     ${DEMO ? DEMO.credit() : SAMPLE ? `<p class="small subtle">Images and masks: Casper Berger and Michele Darrow, <a href="https://doi.org/10.5281/zenodo.24786597" target="_blank" rel="noopener">Zenodo 24786597</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. We made them smaller.</p>` : ''}
   </main>`;
@@ -299,7 +299,7 @@ function approved() {
   document.querySelectorAll('[data-approved]').forEach((b) => (b.onclick = async () => {
     if (!a.open) { const l = document.createElement('a'); l.href = 'results/approved.zip'; l.download = 'approved.zip'; l.click(); }
     const x = a.open ? await ask('folder', {}) : {};
-    note = { text: x.error || (a.open ? 'The folder with the approved masks is open.' : 'The download of the approved masks has started.'), label: '', act: () => {}, bad: !!x.error }; queue();
+    note = { text: x.error || (a.open ? 'The folder with the approved masks is open.' : 'The download of the approved masks has started.'), label: '', act: () => {}, bad: !!x.error }; showNote();
   }));
 }
 
@@ -317,7 +317,7 @@ async function download(name) {  // the tool makes these files, so the page and 
   let text = '';
   try { const r = await fetch(`results/${name}.csv`); if (!r.ok) throw r; const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = `${name}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); text = `Saved ${name}.csv to your downloads.`; }
   catch { text = `${name}.csv could not be saved. Is the tool still running?`; }
-  note = { text, label: '', act: () => {} }; queue();
+  note = { text, label: '', act: () => {} }; showNote();  // not the whole page again: the menu stays open, and the keyboard where it was
 }
 
 /* Case */
@@ -389,14 +389,14 @@ function caseView(c, checking) {
 
   if (c.status === 'failed') {
     $('.view').innerHTML = `<p class="nothing">There is no image to show.</p>`; $('.under').remove();
-    $('.panel').innerHTML = `<div class="scroll"><div class="part"><h2>${esc(c.why)}</h2><p>${esc(c.error)}</p><p>${esc(c.fix)}</p></div></div><div class="foot">${back}</div>`;
+    $('.panel').innerHTML = `<div class="scroll"><div class="part"><h2 tabindex="-1">${esc(c.why)}</h2><p>${esc(c.error)}</p><p>${esc(c.fix)}</p></div></div><div class="foot">${back}</div>`;
     press.shown = performance.now();
     keys = (e) => { const what = Object.keys(STEP).find((k) => DECIDES[k] === e.key.toUpperCase()); if (what && !e.metaKey && !e.ctrlKey && !e.altKey) settle(what); };
     return wire();
   }
 
   const [W, H] = c.size;
-  $('.view').innerHTML = `<div class="frame waiting" style="--ar:${W / H}"><div class="zoom"><canvas width="${W}" height="${H}"></canvas><svg viewBox="0 0 ${W} ${H}"></svg></div><div class="pins"></div></div>
+  $('.view').innerHTML = `<div class="frame waiting" style="--ar:${W / H}"><div class="zoom"><canvas role="img" width="${W}" height="${H}"></canvas><svg viewBox="0 0 ${W} ${H}"></svg></div><div class="pins"></div></div>
     <div class="pair" hidden>${['A', 'B'].map((n) => `<figure><canvas role="img" aria-label="Picture ${n}"></canvas><figcaption>${n}</figcaption></figure>`).join('')}</div>
     <div class="map" style="--ar:${W / H}" hidden><canvas width="${W}" height="${H}"></canvas><svg viewBox="0 0 ${W} ${H}"></svg></div>`;
   $('.under').innerHTML = `${c.slices > 1 ? `<div class="jump"><span><span class="num" id="z-now"></span><small>Tall bars have more to check</small></span><div class="track"><div class="bars">${'<i></i>'.repeat(c.slices)}</div><input type="range" min="0" max="${c.slices - 1}" aria-label="Slice"></div><button class="btn" id="back-z" hidden></button></div>` : ''}
@@ -414,6 +414,7 @@ function caseView(c, checking) {
   const pairs = (f) => compared(c) && f.sure && f.others != null;
   const ab = () => st.step === 'check' && !st.naming && pairs(flags()[st.flag]);
   const mineIsA = (f) => { let h = 2166136261; for (const ch of `${c.id}|${c.masks[st.mask].source}|${f.z}|${f.box}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return (h >>> 15 & 1) === 1; };
+  const signs = CLASSES[c.object]?.length > 2, word_ = (k) => c.classes[k].toLowerCase();  // signs: our own materials, which need more than a colour. Those a person named have better colours
   const sizeOf = () => [views[0].clientWidth, views[0].clientHeight];
   function near(f) {  // the place fills both pictures, with some of what is around it
     const [w, h] = sizeOf(), room = 36, [x, y] = [f.box[2] - f.box[0], f.box[3] - f.box[1]], all = Math.min(w / (x + room), h / (y + room)), thin = 14 / (f.size / Math.max(x, y));
@@ -438,17 +439,20 @@ function caseView(c, checking) {
       if (st.img) g.drawImage(st.img, c.slices > 1 ? st.z % 8 * W : 0, c.slices > 1 ? Math.floor(st.z / 8) * H : 0, W, H, 0, 0, W, H);
       if (v && !st.plain) {
         const at = (x, y) => { if (x < 0 || y < 0 || x >= W || y >= H) return -1; const q = v[o + y * W + x]; return theirs && (q >> 4 & 63) === st.flag + 1 ? f.others : q & 15; };
-        const px = new ImageData(x1 - x0, y1 - y0), lines = {}, side = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+        const px = new ImageData(x1 - x0, y1 - y0), lines = {}, side = [[1, 0], [-1, 0], [0, 1], [0, -1]], dark = side.map(() => new Path2D()), dash = Math.max(1, Math.round(5 / eye.s));
         for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
           const k = at(x, y); if (!k) continue;
           px.data.set([...(many ? CLASS_RGB[k] : SINGLE), 40], ((y - y0) * (x1 - x0) + x - x0) * 4);
-          side.forEach(([a, b], j) => { const q = at(x + a, y + b); if (q === k || q < 0) return; const p = (lines[k] ??= side.map(() => new Path2D()))[j]; if (a) { const e = x + (a > 0); p.moveTo(e, y); p.lineTo(e, y + 1); } else { const e = y + (b > 0); p.moveTo(x, e); p.lineTo(x + 1, e); } });
+          side.forEach(([a, b], j) => { const q = at(x + a, y + b); if (q === k || q < 0) return; const line = (p) => { if (a) { const e = x + (a > 0); p.moveTo(e, y); p.lineTo(e, y + 1); } else { const e = y + (b > 0); p.moveTo(x, e); p.lineTo(x + 1, e); } };
+            line(dark[j]); if (!signs || (k !== 3 || (x + y) % (2 * dash) < dash) && (k !== 1 || (x + y) % (5 * dash) >= dash)) line((lines[k] ??= side.map(() => new Path2D()))[j]); });  // a crack has a broken border, and platinum one with small gaps
         }
         const t = new OffscreenCanvas(x1 - x0, y1 - y0); t.getContext('2d').putImageData(px, 0, 0); g.imageSmoothingEnabled = false; g.drawImage(t, x0, y0);
         // Each material has its own border, drawn on its own side
-        const wide = 2.5 / eye.s; g.lineWidth = wide; g.lineCap = 'square';
-        for (const [k, l] of Object.entries(lines)) { g.strokeStyle = `rgb(${many ? CLASS_RGB[k] : SINGLE})`; l.forEach((p, j) => { const [a, b] = side[j]; g.save(); g.translate(-a * wide / 2, -b * wide / 2); g.stroke(p); g.restore(); }); }
+        const wide = 2.5 / eye.s, stroke = (l, colour, width, cap) => { g.strokeStyle = colour; g.lineWidth = width; g.lineCap = cap; l.forEach((p, j) => { const [a, b] = side[j]; g.save(); g.translate(-a * wide / 2, -b * wide / 2); g.stroke(p); g.restore(); }); };
+        stroke(dark, 'rgb(0 0 0 / .55)', wide + 2 / eye.s, 'square');  // so that a border also shows on a grey as light as itself
+        for (const [k, l] of Object.entries(lines)) stroke(l, `rgb(${many ? CLASS_RGB[k] : SINGLE})`, wide, signs && (k === '1' || k === '3') ? 'butt' : 'square');
       }
+      canvas.setAttribute('aria-label', `Picture ${'AB'[n]}: ${word_(theirs ? f.others : f.says)} inside the corners`);
       // Corners around the place, the same in both, as the two differ only inside them
       if (f.z === st.z) {
         const m = 7 / eye.s, in_ = 5 / eye.s, [a, e] = [f.box[0] - m, f.box[2] + m].map((x) => Math.min(eye.x + half[0] - in_, Math.max(eye.x - half[0] + in_, x))), [b, q] = [f.box[1] - m, f.box[3] + m].map((y) => Math.min(eye.y + half[1] - in_, Math.max(eye.y - half[1] + in_, y))), l = Math.min(14 / eye.s, (e - a) / 3, (q - b) / 3), p = new Path2D();
@@ -577,7 +581,7 @@ function caseView(c, checking) {
     frame.hidden = two_; $('.pair').hidden = $('#plain').hidden = !two_; $('.view').classList.toggle('both', two_);
     (two_ ? $('.under') : $('.view')).append($('.map'));  // beside the pictures it would hide a part of one of them
     if (st.data && view !== 'none') {
-      const fix = view !== 'before' && fixed().length ? corrected(sel()) : null, v = fix ? fix.out : st.data[sel()], o = st.z * W * H, px = new ImageData(W, H), many = c.classes.length > 2;
+      const fix = view !== 'before' && fixed().length ? corrected(sel()) : null, v = fix ? fix.out : st.data[sel()], o = st.z * W * H, px = new ImageData(W, H), many = c.classes.length > 2, fat = Math.max(1, Math.round(W / 500));
       const error = view === 'error', checked = c.masks[sel()].flags.map((f, i) => answers()[`${sel()}:${i}`] != null);  // they looked there, so it is not in doubt any more
       const put = (i, [r, g, b], a) => { px.data[i * 4] = r; px.data[i * 4 + 1] = g; px.data[i * 4 + 2] = b; px.data[i * 4 + 3] = a; };
       for (let i = 0; i < W * H; i++) {
@@ -586,10 +590,13 @@ function caseView(c, checking) {
         if (!k) continue;
         const edge = (i % W < W - 1 && (v[o + i + 1] & 15) !== k) || (i + W < W * H && (v[o + i + W] & 15) !== k);
         if (error) { if (edge) put(i, [215, 215, 215], 150); continue; }  // only where the mask has its borders. Red is the one colour here, or a crack would look like a mistake
-        put(i, many ? CLASS_RGB[k] : SINGLE, edge ? 255 : fix?.changed[i] ? st.glow : 96);
+        // To a colour-blind person a crack looks like the lamella, and platinum like vacuum. So a crack also has dots, and platinum has level lines
+        const x = i % W, y = (i - x) / W, marked = signs && (k === 3 ? x % (4 * fat) < fat && y % (4 * fat) < fat : k === 1 && y % (5 * fat) < fat);
+        put(i, many ? CLASS_RGB[k] : SINGLE, edge ? 255 : marked ? 210 : fix?.changed[i] ? st.glow : 96);
       }
       const t = new OffscreenCanvas(W, H); t.getContext('2d').putImageData(px, 0, 0); g.drawImage(t, 0, 0);
     }
+    $('.zoom canvas').setAttribute('aria-label', view === 'none' ? 'The image' : view === 'error' ? `The image, with where mask ${sel() + 1} is likely wrong` : `The image with mask ${sel() + 1}${fixed().length && view !== 'before' ? ', corrected' : ''}`);
     outlines();
     $('.map canvas').getContext('2d').drawImage($('.zoom canvas'), 0, 0);
     document.querySelectorAll('[data-look]').forEach((b) => { const k = b.dataset.look; b.setAttribute('aria-checked', k === view); b.hidden = k === 'before' ? !fixed().length : k === 'error' && st.step !== 'result'; if (k === 'mask') b.textContent = fixed().length ? 'Corrected' : 'Mask'; });
@@ -817,6 +824,12 @@ function caseView(c, checking) {
   keys = (e) => {
     if (tour.on && tour.info) return;  // a tip is open and covers the screen
     if (e.metaKey || e.ctrlKey || e.altKey || e.repeat && !/^Arrow|^[+=-]$/.test(e.key)) return;  // a key that is held down counts once
+    const way_ = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    if (way_ && (c.slices < 2 || e.shiftKey) && (ab() || st.k > 1) && !e.target.matches('input')) {  // move the image, an eighth of what is seen. In a volume with Shift, as there the arrows go through the slices
+      e.preventDefault();
+      if (ab()) { eye.x += way_[0] * sizeOf()[0] / 8 / eye.s; eye.y += way_[1] * sizeOf()[1] / 8 / eye.s; return drawPair(); }
+      st.x += way_[0] / 8 / st.k; st.y += way_[1] / 8 / st.k; return place();
+    }
     const k = e.key.toUpperCase(), digit = /^\d$/.test(k) && c.classes.length > 2 && +k < c.classes.length ? +k : null;
     if (st.step === 'draw' || st.step === 'name') { if (k === 'ESCAPE') { e.preventDefault(); leave(); } else if (st.step === 'name' && digit != null) { e.preventDefault(); spotIs(digit); } else if (e.key === '+' || e.key === '=') $('#in').click(); else if (e.key === '-') $('#out').click(); return; }
     // A number always works, also for a material that is not among the two
@@ -964,10 +977,11 @@ const WAIT = { on: '#live', text: ['One moment', 'The tool is still judging the 
 function tourStart() {
   tab = 'review'; note = null; Object.assign(tour, { on: true, i: 0, id: '' });
   if (location.hash && location.hash !== '#/') location.hash = '#/'; else render();
-  if (!$('#tour')) document.body.insertAdjacentHTML('beforeend', '<div id="tour"><i></i><i></i><i></i><i></i><i class="cover"></i><div class="ring"></div><div class="tip" role="dialog" aria-live="polite"></div></div>');
+  if (!$('#tour')) document.body.insertAdjacentHTML('beforeend', '<div id="tour"><i></i><i></i><i></i><i></i><i class="cover"></i><div class="ring"></div><div class="tip" role="dialog" aria-labelledby="tour-h" aria-live="polite"></div></div>');
   tour.shown = null; requestAnimationFrame(tourFrame);
 }
 function tourEnd(skipped) {
+  $('#app').inert = false;
   if (DEMO?.tourEnd()) return;
   // Back to their own images if they have any open. If not, they stay on the sample: it is all they have
   if (!down && (skipped ? memory('was')?.stay === false : memory('own'))) return location.assign(home());
@@ -983,14 +997,15 @@ function tourFrame() {  // follows the lit part on every frame, so scrolling, re
   if (step.back?.()) { tour.i -= 1; return requestAnimationFrame(tourFrame); }  // there are more places to answer first
   if (step.until?.()) { next(); return requestAnimationFrame(tourFrame); }
   const el = step.on ? $(step.on) : null, b = el?.getBoundingClientRect();
-  box.hidden = !b || !b.width; tour.info = !box.hidden && !step.until;
+  box.hidden = !b || !b.width; tour.info = !box.hidden && !step.until; $('#app').inert = tour.info;  // while a tip only explains, Tab stays in it
   if (!box.hidden) {
     const tip = $('.tip', box), W = innerWidth, H = innerHeight, p = 6;
     if (tour.shown !== step) {
       tour.shown = step; el.scrollIntoView({ block: step.beside ? 'nearest' : 'center' });
       const last = step === TOUR.at(-1);
-      tip.innerHTML = `<p class="small subtle">${tour.i + 1} of ${TOUR.length}</p><h2>${step.text[0]}</h2><p>${step.text[1]}</p><div><button class="link" id="tour-x">${last ? '' : 'Skip the tour'}</button>${step.until || step.wait ? '' : `<button class="btn main" id="tour-n">${last ? 'Finish' : 'Next'}</button>`}</div>`;
+      tip.innerHTML = `<p class="small subtle">${tour.i + 1} of ${TOUR.length}</p><h2 id="tour-h">${step.text[0]}</h2><p>${step.text[1]}</p><div><button class="link" id="tour-x">${last ? '' : 'Skip the tour'}</button>${step.until || step.wait ? '' : `<button class="btn main" id="tour-n">${last ? 'Finish' : 'Next'}</button>`}</div>`;
       $('#tour-x').onclick = () => tourEnd(true); if ($('#tour-n')) { $('#tour-n').onclick = next; $('#tour-n').focus({ preventScroll: true }); }
+      if (step.until && el.matches('a')) el.focus({ preventScroll: true });
       $('.cover', box).hidden = !!step.until; tip.classList.toggle('low', !!step.beside);
     }
     const x0 = Math.max(0, b.left - p), y0 = Math.max(0, b.top - p), x1 = Math.min(W, b.right + p), y1 = Math.min(H, b.bottom + p);
@@ -1020,9 +1035,17 @@ function render() {
   const list = $('#list'); scrollTo(0, sync.y || (list ? place : 0)); if (sync.ready) sync.y = 0;
   const row_ = list && from && [...document.querySelectorAll('#list li')].find((x) => x.dataset.id === from.id);  // back from an image: the list is where it was, and so is the keyboard
   if (row_) { $('.row', row_).focus({ preventScroll: true }); row_.scrollIntoView({ block: 'nearest' }); }
+  if (document.activeElement === document.body) $('.panel h2')?.focus({ preventScroll: true });  // the next image: the keyboard and a screen reader go on from there
 }
 let place = 0;  // how far down the list they were
 addEventListener('scroll', () => { if ($('#list')) place = scrollY; }, { passive: true });
+// Lists and choices with the arrow keys, as a screen reader promises. Not after a click, as then the arrows belong to the image
+addEventListener('keydown', (e) => {
+  const at = e.target, kind = '[role="radio"], [role="tab"]';
+  if (!/^Arrow/.test(e.key) || e.shiftKey || e.metaKey || e.ctrlKey || e.altKey || !at.matches?.(kind) || !at.matches(':focus-visible')) return;
+  const all = [...at.closest('[role="radiogroup"], [role="tablist"]').querySelectorAll(kind)].filter((x) => x.getClientRects().length && !x.disabled), to = all[(all.indexOf(at) + (/Right|Down/.test(e.key) ? 1 : -1) + all.length) % all.length], [k, v] = Object.entries(to.dataset)[0];
+  e.preventDefault(); e.stopPropagation(); to.focus(); to.click(); $(`[data-${k}="${CSS.escape(v)}"]`)?.focus();  // most are drawn again after a click
+}, true);
 // The focus ring is for people on a keyboard. A re-drawn button that gets its focus back after a click does not need one.
 addEventListener('pointerdown', () => { document.documentElement.dataset.pointer = ''; }, true);
 addEventListener('keydown', () => { delete document.documentElement.dataset.pointer; }, true);

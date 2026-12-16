@@ -113,8 +113,9 @@ A change of mode never changes your own decisions. It can move images that only 
 | Result | `Y` | Accept the mask, corrected if you changed something |
 | Result | `D` | Draw around a mistake. `Esc` stops |
 | Result | `I`, `M` | Retake the image, redo the masks |
-| Image | `+`, `-` | Zoom. Drag to move |
-| Volume | `←`, `→` | One slice back or on |
+| Image | `+`, `-` | Zoom |
+| Image, zoomed in | `←`, `→`, `↑`, `↓` | Move it. Dragging does the same |
+| Volume | `←`, `→` | One slice back or on. With `Shift`, the arrows move the image |
 
 ## Saving your results
 

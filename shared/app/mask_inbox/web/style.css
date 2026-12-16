@@ -44,7 +44,7 @@
 
   --font: "Inter", "Inter, waiting", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --t-12: 12px; --t-13: 13px; --t-14: 14px; --t-16: 16px; --t-24: 24px;
+  --t-12: .75rem; --t-13: .8125rem; --t-14: .875rem; --t-16: 1rem; --t-24: 1.5rem;  /* in rem, so the text size set in the browser counts. 1rem is 16px */
   --regular: 400; --medium: 500;
 
   --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px;
@@ -115,14 +115,14 @@ kbd { font: var(--regular) var(--t-12)/1 var(--font); color: var(--subtle); bord
 .choice { display: inline-flex; padding: 2px; gap: 2px; background: var(--fill); border-radius: var(--r-2); }
 .choice button { min-height: calc(var(--tap) - 4px); padding: 0 12px; border: 0; border-radius: 6px; background: none; font-size: var(--t-13); color: var(--text); }
 .choice button:hover { color: var(--ink); }
-.choice button[aria-checked="true"] { background: var(--paper); color: var(--ink); font-weight: var(--medium); box-shadow: 0 0 0 1px var(--line); }
+.choice button[aria-checked="true"] { background: var(--paper); color: var(--ink); font-weight: var(--medium); box-shadow: 0 0 0 1px var(--edge); }
 
 /* Route: where a case goes. Icon and word, never a colour. */
-.route { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 8px 0 6px; border-radius: 12px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font-size: var(--t-12); font-weight: var(--medium); white-space: nowrap; }
+.route { display: inline-flex; align-items: center; gap: 5px; min-height: 24px; padding: 0 8px 0 6px; border-radius: 12px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font-size: var(--t-12); font-weight: var(--medium); white-space: nowrap; }
 .route.review { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 
 /* Pin: a place to check. Outlined: to do. Black: the one you are on. Grey: answered, and the sign says what was found. */
-.pin { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 5px; border: 0; border-radius: 12px; background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1px var(--edge); font-size: var(--t-12); font-weight: var(--medium); font-variant-numeric: tabular-nums; flex: none; }
+.pin { display: inline-grid; place-items: center; min-width: max(24px, 1.5rem); height: max(24px, 1.5rem); padding: 0 5px; border: 0; border-radius: 12px; background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1px var(--edge); font-size: var(--t-12); font-weight: var(--medium); font-variant-numeric: tabular-nums; flex: none; }
 .pin.right, .pin.wrong, .pin.unsure { background: var(--line); box-shadow: none; }
 .pin[aria-current="true"] { background: var(--ink); color: var(--paper); box-shadow: none; }
 .places { display: inline-flex; align-items: center; gap: 5px; color: var(--ink); font-weight: var(--medium); font-size: var(--t-13); white-space: nowrap; }
@@ -164,10 +164,13 @@ kbd { font: var(--regular) var(--t-12)/1 var(--font); color: var(--subtle); bord
 .code { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: var(--r-2); background: var(--fill); font: var(--t-13)/1.5 var(--mono); color: var(--ink); overflow-x: auto; white-space: pre; }
 .key { display: inline-flex; align-items: center; gap: 6px; font-size: var(--t-12); }
 .key::before { content: ""; width: 10px; height: 10px; border-radius: 2px; background: var(--c); }
+/* The same patterns as on the image: dots in a crack, level lines in platinum. Not for colour-blind people only */
+.patterned .key[style*="--class-3"]::before, .patterned .swatch[style*="--class-3"] { --p: var(--class-3); background: radial-gradient(circle at 1.5px 1.5px, var(--p) 1.2px, transparent 1.5px) 0 0 / 3.5px 3.5px, color-mix(in srgb, var(--p) 45%, transparent) !important; }
+.patterned .key[style*="--class-1"]::before, .patterned .swatch[style*="--class-1"] { --p: var(--class-1); background: repeating-linear-gradient(var(--p) 0 1.5px, color-mix(in srgb, var(--p) 50%, transparent) 1.5px 3.5px) !important; }
 
 /* Layout of the screens */
-.top { display: flex; align-items: center; gap: var(--s-4); height: 56px; padding: 0 var(--s-5); background: var(--paper); border-bottom: 1px solid var(--line); }
-.top { line-height: 20px; }  /* one height for all sizes, so the words stand on one line */
+.top { display: flex; align-items: center; gap: var(--s-4); min-height: 56px; padding: 0 var(--s-5); background: var(--paper); border-bottom: 1px solid var(--line); }
+.top { line-height: 1.25rem; }  /* one height for all sizes, so the words stand on one line */
 .top .grow { flex: 1; min-width: 0; display: flex; justify-content: center; }
 .acts { display: flex; align-items: center; gap: var(--s-1); margin-right: -12px; }  /* the last word ends where the page ends */
 .top > .btn.quiet:first-child { margin-left: -12px; }
@@ -236,7 +239,7 @@ li:first-child .row { border-top: 0; }
 .empty p { max-width: 46ch; }
 
 /* Case: the image gets the room, the panel gets what it needs */
-.case { display: grid; grid-template-columns: minmax(0, 1fr) 400px; flex: 1; min-height: 0; }
+.case { display: grid; grid-template-columns: minmax(0, 1fr) min(25rem, 50vw); flex: 1; min-height: 0; }
 #app:has(.case) { display: flex; flex-direction: column; height: 100dvh; min-height: 620px; }
 #app:has(.case) .top { flex: none; }
 .stage { background: var(--stage); color: var(--stage-text); display: grid; grid-template-rows: minmax(0, 1fr) auto; min-width: 0; }
@@ -443,7 +446,7 @@ details[open]:not(#export) > summary .icon { transform: rotate(180deg); }
 /* Hundreds of rows: the browser only lays out the ones near the screen. Searching the page still finds them all */
 .list > li { content-visibility: auto; contain-intrinsic-size: auto 97px; }
 .row p, .sheet p, .rank small, .part p, .part h2, .working p, .reasons { overflow-wrap: anywhere; }
-.top h1 { display: flex; min-width: 0; max-width: 32ch; font-size: var(--t-14); line-height: 20px; letter-spacing: 0; }
+.top h1 { display: flex; min-width: 0; max-width: 32ch; font-size: var(--t-14); line-height: 1.25rem; letter-spacing: 0; }
 .top .btn, .top .route { flex: none; }
 .zones span { min-width: 0; }
 .zones span:last-child { display: flex; justify-content: flex-end; }  /* a narrow label grows to the left, not off the panel */
@@ -583,3 +586,4 @@ body:has(.connect) #lab { display: none; }  /* this page says it itself */
 .meaning .rows > div { display: grid; grid-template-columns: 3.5ch 14px minmax(0, 1fr); align-items: center; gap: var(--s-2); }
 .meaning .rows label { text-align: right; color: var(--ink); }
 @media (max-width: 560px) { .meaning { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 900px) { html:has(.case) { scroll-padding-top: calc(50vh + 60px); } }  /* what has the focus never lies behind the image, which stays at the top */

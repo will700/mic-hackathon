@@ -10,6 +10,7 @@ function kindsFrom(s) {  // each time the tool reports. A run is about one kind,
   KINDS = s.objects; CLASSES = s.classes || {};
   const free = !!s.run && CLASSES[s.run.object]?.length === 0, set = free ? THEIRS : OURS;
   CLASS_RGB.splice(1, 99, ...set);
+  document.documentElement.classList.toggle('patterned', !free);  // crack and platinum then have a pattern beside their colour
   set.forEach((c, i) => document.documentElement.style.setProperty(`--class-${i + 1}`, rgb(c)));
   return s.run?.called ? { ...KINDS, [s.run.object]: esc(s.run.called) } : KINDS;
 }
@@ -35,8 +36,8 @@ function kindAsk(el, { guess, before, most, read, say }) {
   };
   const hint = () => (!free() ? '' : `<p class="small" id="by-hand">You decide about every image. The tool has no limits for this object, so it only puts the masks in order and marks places to look at.${most && most < 3 ? ' With one or two masks it finds loose pieces and borders in odd places, and can miss other mistakes.' : ''}</p>`);
   const rows = () => Object.keys(st.mean).map((n) => `<div><label for="n-${n}" class="num">${n}</label><i class="swatch" data-n="${n}"></i>${free()
-    ? `<input class="field" id="n-${n}" data-mean="${n}" autocomplete="off" maxlength="40" placeholder="${+n ? 'The same' : ''}" value="${esc(st.mean[n])}">`
-    : `<select class="field" id="n-${n}" data-mean="${n}"><option value="">Choose</option>${names().map((x) => `<option ${x === st.mean[n] ? 'selected' : ''}>${x}</option>`).join('')}</select>`}</div>`).join('');
+    ? `<input class="field" id="n-${n}" aria-label="What number ${n} means" data-mean="${n}" autocomplete="off" maxlength="40" placeholder="${+n ? 'The same' : ''}" value="${esc(st.mean[n])}">`
+    : `<select class="field" id="n-${n}" aria-label="What number ${n} means" data-mean="${n}"><option value="">Choose</option>${names().map((x) => `<option ${x === st.mean[n] ? 'selected' : ''}>${x}</option>`).join('')}</select>`}</div>`).join('');
   const table = (ask = true) => { const p = st.seen; return `<div class="meaning">${p.at ? `<figure><canvas width="${p.size[0]}" height="${p.size[1]}" role="img" aria-label="The image with the mask in colour"></canvas><figcaption class="small subtle">${esc(p.case)}, mask from ${esc(p.source)}</figcaption></figure>` : ''}${ask ? `<div class="rows">${rows()}</div>` : `<p class="small">If it is upside down, save the masks as MRC files too. <a href="docs/#your-folder/file-types" target="_blank" title="Opens in a new tab">More about this</a></p>`}</div>`; };
   const says = () => (many() ? names().slice(1).map((x, i) => `${i + 1} is ${x.toLowerCase()}`).join(', ') : `Every number above 0 is ${names()[1].toLowerCase()}`);
   function draw() {
