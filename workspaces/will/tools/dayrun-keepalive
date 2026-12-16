@@ -1,0 +1,39 @@
+#!/bin/bash
+# Keeps the day run (docs/notes/2026-12-16-day-run-ml-checks.md) going until data/_work/dayrun/STOP exists.
+# Run by a systemd user timer every 10 minutes. Each tick:
+#   - STOP file: stop the timer and exit (a running worker finishes its current step and stops itself; the plan tells it to check STOP)
+#   - a worker is running and wrote its transcript in the last STALE minutes: exit
+#   - a worker is running but silent for STALE minutes: stop it (hung) and start a new one
+#   - no worker running (it ended its turn, hit a usage limit or crashed): start a new one, which carries on from STATE.md
+# Install:  systemd-run --user --unit=dayrun-keepalive --on-calendar='*:0/10' ~/.local/bin/dayrun-keepalive
+# Check:    dayrun-keepalive --dry
+set -u
+DRY=${1:-}
+WT=/home/will/code/mic-hackathon-dayrun
+MAIN=/home/will/code/mic-hackathon
+TR=$HOME/.claude/projects/-home-will-code-mic-hackathon-dayrun
+STALE=${STALE:-40}
+W=$MAIN/data/_work/dayrun; mkdir -p "$W"; LOG=$W/keepalive.log
+CLAUDE=$HOME/.local/lib/npm/bin/claude
+export PATH=$HOME/.local/bin:$HOME/.local/lib/npm/bin:/usr/local/bin:/usr/bin:/bin
+say() { echo "$(date '+%F %T') $*" | tee -a "$LOG"; }
+
+if [ -e "$W/STOP" ]; then say "STOP file: keepalive stops"; [ -z "$DRY" ] && systemctl --user stop dayrun-keepalive.timer; exit 0; fi
+running=$(systemctl --user list-units --state=active --no-legend --plain 'dayrun-worker-*' | awk '{print $1}' | head -1)
+newest=$(find "$TR" -type f -printf '%T@\n' 2>/dev/null | sort -n | tail -1); newest=${newest%.*}
+age=$(( ( $(date +%s) - ${newest:-0} ) / 60 ))
+if [ -n "$running" ]; then
+  if [ "$age" -lt "$STALE" ]; then [ -n "$DRY" ] && say "alive: $running, last write $age min ago"; exit 0; fi
+  say "$running silent for $age min: stopping it"; [ -n "$DRY" ] && exit 0
+  systemctl --user stop "$running"
+fi
+[ -n "$DRY" ] && { say "no worker: would start one"; exit 0; }
+
+PROMPT="You run the day run on Will's workstation, alone; nobody is awake to answer. Read and follow
+docs/notes/2026-12-16-day-run-ml-checks.md in $WT, which is your worktree. If workspaces/will/dayrun/STATE.md exists you are a restart:
+carry on from it and run shared/overnight/launch --status to see what finished while nobody watched, and note the restart in results.tsv.
+You run headless, so ending your turn ends you: never end your turn. Stop only when $W/STOP exists."
+u=dayrun-worker-$(date +%m%d-%H%M)
+say "starting $u (last transcript write $age min ago)"
+systemd-run --user --unit="$u" --working-directory="$WT" -p MemoryMax=16G --setenv=PATH="$PATH" --setenv=HOME="$HOME" \
+  bash -c "\"$CLAUDE\" -p --permission-mode auto \"\$0\" >> \"$W/$u.log\" 2>&1" "$PROMPT"

@@ -338,6 +338,7 @@ Keep this short. Replace stale lines; don't add to them.
     decision sheet `docs/notes/2026-12-15-judge-design-decision.md` before 09:00.** Short version: no pillars in the calculation, no image router; with several
     masks agreement alone, with one mask the average of the one-mask checks; reasons from the vote of the other masks. A judge in the app's format:
     `workspaces/will/overnight/judge/`. Older work (sweeps, conditions, per-class) is summarised in `docs/notes/2026-12-15-findings-audit.md` and the Results tab.
+    **Day run (16 Dec, from 09:20, until Will says stop):** a headless Claude on the workstation tests machine-learning checks for one mask (ready-made models SAM2, micro-sam, MemBrain-seg as a reference mask; DINOv2 features; uncertainty from our 3D models; reverse classification accuracy), on the given masks first. Plan and live brief: `docs/notes/2026-12-16-day-run-ml-checks.md`. It does not touch `workspaces/will/overnight/` or anyone's claims.
   - **Fred:** smallest-set search and one-mask grading on lamella, first pass done (`docs/notes/2026-12-15-fred-smallest-set-and-standalone.md`):
     nothing beats `energy_l1` alone (60.6%) except first dropping masks whose lamella is not in one piece (67.4%, promising, few independent cases).
     Also done (22:20, same note): error maps from one mask, and which mistakes to fix first: lamella against background, then Pt; cracks are 1%.
