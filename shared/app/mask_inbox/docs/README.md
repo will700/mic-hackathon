@@ -1,23 +1,23 @@
 # Docs
 
-The tool judges masks that a model drew on microscope images, without knowing the right answer. These pages come with the tool: click "Docs" at the top of its page.
+Judges masks that models drew on microscope images, without knowing the right answer.
 
 ## Start
 
 - [Quick start](quick-start.md): install it, try the sample, open your own images
 - [Your folder](your-folder.md): where images and masks go, and what is refused
-- [Checking images](checking-images.md): the inbox, the questions, and how to decide
-- [Reading the results](reading-the-results.md): the folder with the masks to use, and the files around it
+- [Checking images](checking-images.md): answer the questions, and decide
+- [Reading the results](reading-the-results.md): the masks to use, and the files around them
 - [Where your models go wrong](your-models.md): what to correct and retrain on first
 - [What it cannot do](what-it-cannot-do.md): read this before you trust an Accept
-- [Set it up with a coding agent](coding-agent.md): prompts to paste into Claude Code, Cursor or another one
+- [Set it up with a coding agent](coding-agent.md): prompts for Claude Code, Cursor and others
 
 ## For labs
 
 - [Sending images](sending-images.md): from your own software, by web call
-- [Receiving decisions](receiving-decisions.md): at your own web address
+- [Receiving decisions](receiving-decisions.md): at your own web address, or by asking
 - [Pipelines](pipelines.md): as a step in Snakemake, Nextflow or another workflow
-- [On a lab computer](on-a-lab-computer.md): in a container that is always on, and opened from your desk
+- [On a lab computer](on-a-lab-computer.md): always on, opened from your desk
 
 ## For developers
 
@@ -25,6 +25,6 @@ The tool judges masks that a model drew on microscope images, without knowing th
 
 ## Credits
 
-- Sample images and their masks: Casper Berger and Michele Darrow, [Zenodo 24786597](https://doi.org/10.5281/zenodo.24786597), CC BY 4.0. We made them smaller.
+- Sample images and masks: Casper Berger and Michele Darrow, [Zenodo 24786597](https://doi.org/10.5281/zenodo.24786597), CC BY 4.0. We made them smaller.
 - Icons: [Rune Icons](https://runeicons.com), Apache 2.0.
-- Letters: [Inter](https://rsms.me/inter/) by Rasmus Andersson and others, SIL Open Font License. They come with the tool, so the page needs no network.
+- Letters: [Inter](https://rsms.me/inter/) by Rasmus Andersson and others, SIL Open Font License.
