@@ -12,6 +12,7 @@ WEB |= {f"/{name}": name for name in ("models.js", "models.css", "series.js", "s
 PICTURE = re.compile(r"/results/cases/([A-Za-z0-9_-]+\.(?:webp|thumb\.webp|masks\.gz))")
 FROM = {"network": "0.0.0.0", "else": "127.0.0.1"}  # who reaches the second address: the network, or only what runs here and passes calls on, such as Tailscale or a web server
 BOXED = bool(os.environ.get(f"{NAME.upper()}_HOST"))  # in a container. It does not know the address others use, and what opens a port is in its settings
+LOOP = HERE.parent / "loop/run.py"
 QUIET = 60  # seconds without news before the page says so, or five times the slowest case so far if that is longer
 
 
@@ -71,7 +72,7 @@ class App:
         self.store, self.runner, self.boot, self.lock, self.choosing = None, None, "", threading.RLock(), threading.Lock()
         self.wait, self.asks = None, None  # wait: a program waits for the person. asks: a folder that came with the command, and of which nobody said what is in it
         self.door, self.outbox, self.given, self.address = None, None, False, None  # only for a lab. given: the address came with the command
-        self.second, self.by_command, self.way_in, self.shut, self.knocks = None, False, None, None, {}  # for other computers: the second address, whether the command opened it, what was saved, why it is not open, and who came
+        self.second, self.by_command, self.way_in, self.shut, self.knocks, self.asked, self.loop, self.begun = None, False, None, None, {}, None, None, ""  # for other computers: the second address, whether the command opened it, what was saved, why it is not open, and who came
 
     def try_sample(self):
         """The images that come with the tool, fresh each time, with results in a temporary folder."""
@@ -113,6 +114,7 @@ class App:
         self.way_in = way_in
         if way_in:
             self.let_in_again()
+        self.begun = now()
         outbox.start()  # not before the run has looked at the folder: it knows which results are out of date
 
     def signs(self, store, address, **more):
@@ -321,7 +323,7 @@ class App:
         run = store.run if store else {}
         if not door:
             here = run.get("folder", "")
-            return {"on": False, "folder": here if here and pathlib.Path(here).is_dir() else "", "object": run.get("object"), **self.spoken(run), "decided": store.decided() if store else 0}
+            return {"on": False, "folder": here if here and pathlib.Path(here).is_dir() else "", "object": run.get("object"), **self.spoken(run), "decided": store.decided() if store else 0, "loop": LOOP.is_file(), "suggest": str(pathlib.Path.home() / "lab-images")}
         store.listen()
         outside = self.outside()
         bases = {"network": outside["number"] or outside["name"], "else": outside["address"] or "https://masks.your-lab.example"} if outside else {}
@@ -330,18 +332,46 @@ class App:
         what = quote(kinds.said(run)[0])
         said = (f" --numbers {quote(','.join(f'{n}={c}' for n, c in run['numbers'].items()))}" if run.get("numbers") else "")
         went = [{**x, "way": way} for way, some in (("out", out.sent), ("in", store.arrived)) for x in reversed(list(some))]
-        return {"on": True, "folder": str(door.folder), "object": run.get("object"), **self.spoken(run), "decided": store.decided(), "fixed": self.given or self.by_command, "judging": self.judging(), "outside": outside, "boxed": BOXED and PASSWORD, "system": sys.platform, "examples": {"here": lab.examples(f"http://127.0.0.1:{port}"), **({k: lab.examples(v, key=True) for k, v in bases.items()})},
+        return {"on": True, "folder": str(door.folder), "object": run.get("object"), **self.spoken(run), "decided": store.decided(), "fixed": self.given or self.by_command, "loop": LOOP.is_file(), "asked": self.asked, "heard": (out.since(0)["decisions"] or [None])[-1], "judging": self.judging(), "outside": outside, "boxed": BOXED and PASSWORD, "system": sys.platform, "examples": {"here": lab.examples(f"http://127.0.0.1:{port}"), **({k: lab.examples(v, key=True) for k, v in bases.items()})},
                 "command": f"{NAME} serve {quote(str(door.folder))} --object {what}{said} --port {port}" + ("" if usual else f" --results {quote(str(store.path))}"),
                 "to": out.to, "given": self.given, "trouble": out.trouble, "stopped": out.stopped, "waiting": len(out.waiting),
                 "secret": out.signs and ("given" if self.secret else "shown" if out.signs["shown"] else "new"),
-                "log": sorted(went, key=lambda x: x["time"], reverse=True)[:8], "arrived": store.arrived[-1] if store.arrived else None, "sent": out.sent[-1] if out.sent else None}
+                "log": sorted(went, key=lambda x: x["time"], reverse=True)[:8], "arrived": next((a for a in reversed(store.arrived) if a["posted"] or a["time"] > self.begun), None), "sent": out.sent[-1] if out.sent else None}
 
     def judging(self):
         """For the lab: is the run at work, or is what it sends only being kept?"""
         return bool(self.runner and self.runner.alive() and self.store.run.get("status") != "failed")
 
+    def send_sample(self, port):
+        """"Send a sample image for me": a real upload, so a person sees it come in and the decision go out before any software of theirs is ready."""
+        if not self.door:
+            raise Problem("Connect your lab first.")
+        store = self.store
+        with store.lock:
+            n, run, deep = 1 + sum(id.startswith("sample-") for id in store.cases), dict(store.run), next((c["slices"] > 1 for c in store.cases.values() if c.get("slices")), bool(OBJECTS[store.run["object"]].get("deep")))
+        return lab.post(port, f"sample-{n}", lab.sample(n, run, deep))
+
+    def play(self):
+        """The canvas of the whole loop (shared/app/loop), as a program of its own. Only in the repository: an installed tool has none."""
+        with self.lock:
+            if not LOOP.is_file():
+                raise Problem("The loop is not here.")
+            if not self.loop or self.loop[0].poll() is not None:
+                p = subprocess.Popen([sys.executable, str(LOOP), "--no-browser", "--port", "0"], stdout=subprocess.PIPE, text=True)
+                late = threading.Timer(30, p.kill)
+                late.start()
+                found = re.search(r"http://\S+", p.stdout.readline())  # one line, or the end if it could not start
+                late.cancel()
+                if not found:
+                    p.kill()
+                    raise Problem("The loop could not start. The terminal says why.")
+                self.loop = p, found[0]
+            return self.loop[1]
+
     def close(self):
         self.way_in = None
+        if self.loop:
+            self.loop[0].terminate()
         if self.second:
             self.lock_up()
         if self.outbox:
@@ -550,6 +580,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def tell(self):
         """For the lab's software: is the tool at work, what holds now for this case, and what was decided since it last asked."""
         app = self.app
+        if self.news() or self.cases():
+            app.asked = now()
         if self.news():
             after = urllib.parse.parse_qs(self.path.partition("?")[2], keep_blank_values=True).get("after", ["0"])[-1]
             if not (after.isascii() and after.isdecimal() and len(after) < 16):
@@ -699,6 +731,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if path == "/api/open":
             app.open(app.look(ask.get("folder") or "")["folder"], ask.get("object") or "", ask.get("results"), numbers)
             return self.send({"ok": True})
+        if path == "/api/loop":
+            return self.send({"address": app.play()})
         if path == "/api/connect":
             app.connect(ask.get("folder") or "", ask.get("object") or "", numbers)
             return self.send({"ok": True})
@@ -732,6 +766,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if path == "/api/leave":
             app.leave()
             return self.send({"ok": True})
+        if path == "/api/send-sample":
+            return self.send(app.send_sample(self.server.server_address[1]))
         if path == "/api/test":
             if not app.door:
                 raise Problem("Connect your lab first.")

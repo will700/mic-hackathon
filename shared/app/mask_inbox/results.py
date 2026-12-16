@@ -205,7 +205,7 @@ class Store:
             for line in lines:
                 if line.get("mask"):
                     self.born.setdefault(line.get("case"), {})[line["mask"]] = line.get("image")
-            self.arrived = [{"time": t, "case": id} for t, id in dict.fromkeys((x["time"], x.get("case")) for x in lines if x.get("time"))][-20:]
+            self.arrived = [{"time": t, "case": id, "posted": by} for t, id, by in dict.fromkeys((x["time"], x.get("case"), bool(x.get("posted"))) for x in lines if x.get("time"))][-20:]
             self.rev += 1
         f = self.path / "answers.jsonl"
         size = f.stat().st_size if f.exists() else self.heard
@@ -343,9 +343,9 @@ class Store:
                 for m in set(masks.values()):
                     if not m.startswith("bad") and m not in born:
                         born[m] = image
-                        new.append({"time": time_, "kind": "came", "case": id, "image": image, "mask": m})
+                        new.append({"time": time_, "kind": "came", "case": id, "image": image, "mask": m, **({"posted": True} if posted else {})})
             if posted and not new:
-                new.append({"time": time_, "kind": "came", "case": id})
+                new.append({"time": time_, "kind": "came", "case": id, "posted": True})
         if new:
             add_lines(self.path / "seen.jsonl", new)
 
@@ -808,6 +808,8 @@ class Runner:
                 self.todo.extendleft(reversed(lost))
                 return
             entry = self.crashed(case)
+        if entry["judge"] != self.judge["version"]:  # it would count as out of date, and be judged again for ever
+            raise Problem("The tool or the judge was changed while it ran. Start the tool again.")
         there = readers.fingerprint(case, self.kind["tag"])
         case["odd"] = case.get("odd", 0) + (there == case["files"] != entry["files"])
         if case["odd"] > 3:  # the files do not change, and still it reads something else each time. A disk that fails? Not for the tool to settle

@@ -1194,7 +1194,7 @@ def test_connect_page():
     no, new = {"outcome": "reject", "next_step": "segment again"}, {"outcome": "reject", "next_step": "image again"}
     a, b = Receiver(), Receiver()
     # off: the page offers the folder that is open. What was judged and decided stays
-    assert ends() == {"on": False, "folder": "", "object": None, "decided": 0} and address(a.url)[0] == 400 == ask("/api/test", {})[0] == ask("/api/secret", {})[0]
+    assert ends() == {"on": False, "folder": "", "object": None, "decided": 0, "loop": True, "suggest": str(pathlib.Path.home() / "lab-images")} and ask("/api/send-sample", {})[0] == 400 and address(a.url)[0] == 400 == ask("/api/test", {})[0] == ask("/api/secret", {})[0]
     app.open(f, "lamella"); app.runner.thread.join(); say("c0", **no); before = {id: c["files"] for id, c in app.store.cases.items()}
     assert ends()["folder"] == str(f.resolve()) and address(a.url)[0] == 400 and not lab.keeps(f.resolve() / "results").exists()
     (TMP / "mine/data").mkdir(parents=True)
@@ -1265,6 +1265,33 @@ def genuine(secret, headers, body):
     import base64, hashlib, hmac
     want = hmac.new(base64.b64decode(secret.removeprefix("whsec_")), f"{headers['webhook-id']}.{headers['webhook-timestamp']}.{body}".encode(), hashlib.sha256).digest()
     return abs(time.time() - int(headers["webhook-timestamp"])) < 30 and "v1," + base64.b64encode(want).decode() in headers["webhook-signature"].split(" ")
+
+
+def test_send_a_sample():
+    """"Send a sample image for me": a real upload for every kind of object, and the page hears of the decision and of who asked. The loop is offered only where it is."""
+    from mask_inbox import server as web
+    for kind, numbers in (("lamella", None), ("lamella", {"5": "Lamella", "6": "Crack"}), ("vesicle", None), ("placenta", None), ("other:Nucleus", None), ("other:Nucleus", {"300": "Nucleus"})):
+        f = TMP / f"try-{kind[:5]}-{len(numbers or {})}"; app = App("built-in"); server = serve(app, 0); port = server.server_address[1]; threading.Thread(target=server.serve_forever, daemon=True).start()
+
+        def ask(path, body=None, **headers):
+            h = http.client.HTTPConnection("127.0.0.1", port, timeout=60); h.request("GET" if body is None else "POST", path, None if body is None else json.dumps(body), {"Content-Type": "application/json", **headers}); a = h.getresponse(); return a.status, json.loads(a.read())
+        ends = lambda: ask("/api/lab")[1]
+        for path in ("/api/send-sample", "/api/loop"): assert ask(path, {}, Origin="http://evil.example")[0] == 403 and not app.loop
+        code, said = ask("/api/connect", {"folder": str(f), "object": kind, "numbers": numbers}); assert code == 200, said
+        x = ends(); assert x["arrived"] is x["heard"] is x["asked"] is None
+        code, said = ask("/api/send-sample", {}); assert code == 200, (kind, numbers, said)
+        until(lambda: ends()["heard"], 60); x = ends(); assert x["heard"]["case"] == x["arrived"]["case"] == "sample-1" and x["asked"] is None and app.store.cases["sample-1"]["status"] == "done", (kind, numbers, app.store.cases)
+        assert ask("/cases")[0] == 200 and not ends()["asked"] and ask("/decisions?after=0")[0] == 200 and ends()["asked"], "trying the key is not asking for decisions"
+        if kind == "lamella" and not numbers: [ask("/api/send-sample", {}) for _ in range(2)]; until(lambda: len(app.outbox.since(0)["decisions"]) == 3, 60); assert app.outbox.last["sample-3"]["message"]["outcome"] == "reject"
+        app.close(); server.shutdown(); server.server_close()
+    was, web.LOOP = web.LOOP, TMP / "no loop"; app = App("built-in"); assert app.ends(1)["loop"] is False; fails(app.play, "not here"); web.LOOP = was
+    assert "```prompt\n" in (HERE / "mask_inbox/docs/coding-agent.md").read_text().split("## Wire it into my pipeline")[1], "the button that copies the prompt"
+
+
+def test_changed_while_it_runs():
+    """An update under a running tool: the workers have the new judge, and the run expects the old. It stops and says so."""
+    f, spec = folder("changed", 1), judge_file("changes", "def judge(*a): return good(*a)\n"); s = Store(f / "results", create=True); run = results.Run(s, f, "lamella", spec, 1) if hasattr(results, "Run") else None
+    run.judge = {**run.judge, "version": "before"}; run.start(); run.thread.join(60); assert s.run["status"] == "failed" and "Start the tool again" in s.run["error"], s.run
 
 
 def test_standard_webhooks():

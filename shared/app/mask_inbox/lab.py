@@ -6,8 +6,10 @@
     ~/.config/maskcheck/     the lab's address, if it was set on the page, the secret that signs messages,
                              and the key for other computers as a hash. Only this user can read it
 """
-import base64, collections, email, email.utils, hashlib, hmac, http.client, json, math, os, pathlib, random, re, secrets, shutil, socket, ssl, sys, tempfile, threading, time, unicodedata, urllib.parse
-from . import NAME, PASSWORD, SECRET, Problem, readers
+import base64, collections, email, email.utils, hashlib, hmac, http.client, io, json, math, os, pathlib, random, re, secrets, shutil, socket, ssl, sys, tempfile, threading, time, unicodedata, urllib.parse
+import numpy as np
+import tifffile
+from . import HERE, NAME, PASSWORD, SECRET, Problem, readers
 from .judging import insist
 from .results import Lock, add_lines, now, read_lines
 
@@ -451,6 +453,43 @@ while waiting:
     after = news["next"]
     if waiting and not news["more"]:
         time.sleep(5)'''}}
+
+
+def sample(n, run, deep):
+    """The files of a sample image, for "Send a sample image for me". For lamellae three real ones in turn: accepted, for a person, sent back.
+    For anything else a made-up grey ball, flat or deep as the other images are."""
+    if run["object"] == "lamella" and not run.get("numbers"):
+        id = ("img_0004", "img_0022", "img_0034")[(n - 1) % 3]
+        return {"image": (HERE / f"sample/images/{id}.tif").read_bytes(), **{f"model_{k}": (HERE / f"sample/masks/model_{k}/{id}.tif").read_bytes() for k in (1, 2, 3)}}
+    shape = (24, 96, 96) if deep else (192, 192)
+    far = np.sqrt(sum(np.square((a - s / 2) * 96 / shape[-1] * (2 if deep and i == 0 else 1)) for i, (a, s) in enumerate(zip(np.ogrid[tuple(map(slice, shape))], shape))))
+    number = next((int(k) for k, c in (run.get("numbers") or {}).items() if c != "Background"), 1)
+    image = (np.random.default_rng(n).normal(90, 10, shape) + 60 * (far < 20)).clip(0, 255).astype(np.uint8)
+
+    def tiff(a):
+        out = io.BytesIO()
+        tifffile.imwrite(out, a, compression="zlib")
+        return out.getvalue()
+    return {"image": tiff(image), **{f"model_{k}": tiff((far < 18 + k).astype(np.uint8 if number < 256 else np.uint16) * number) for k in (1, 2, 3)}}
+
+
+def post(port, case, files):
+    """The same web call as the lab's software makes, to our own address."""
+    mark, body = secrets.token_hex(16), io.BytesIO()
+    body.write(f'--{mark}\r\nContent-Disposition: form-data; name="case"\r\n\r\n{case}\r\n'.encode())
+    for name, data in files.items():
+        body.write(f'--{mark}\r\nContent-Disposition: form-data; name="{name}"; filename="file.tif"\r\n\r\n'.encode() + data + b"\r\n")
+    body.write(f"--{mark}--\r\n".encode())
+    c = http.client.HTTPConnection("127.0.0.1", port, timeout=60)
+    try:
+        c.request("POST", "/cases", body.getvalue(), {"Content-Type": f"multipart/form-data; boundary={mark}"})
+        answer = c.getresponse()
+        said = json.loads(answer.read())
+    finally:
+        c.close()
+    if answer.status != 202:
+        raise Problem(said["error"])
+    return said
 
 
 def asked(rest):

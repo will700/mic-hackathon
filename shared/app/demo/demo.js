@@ -153,7 +153,7 @@ window.DEMO ??= (() => {  // own.js is first, when somebody opens their own fold
       history.pushState(null, '', `?lamella${theirs ? '&tour' : ''}#/`); return { ok: true };
     },
   };
-  for (const x of ['look', 'folders', 'numbers', 'open', 'choose', 'lab', 'connect', 'address', 'secret', 'test', 'folder', 'leave', 'handback', 'maps']) CALLS[x] = () => ({ error: OWN });  // not in a demo
+  for (const x of ['look', 'folders', 'numbers', 'open', 'choose', 'lab', 'connect', 'address', 'secret', 'test', 'folder', 'leave', 'send-sample', 'loop', 'handback', 'maps']) CALLS[x] = () => ({ error: OWN });  // not in a demo
   window.fetch = async (what, how) => {
     const [path, ask] = String(what).split('?');
     if (path.startsWith('api/')) {
