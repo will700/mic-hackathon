@@ -351,7 +351,7 @@ no replies stacked inside a bullet.
   when you think of one, take it before you start, close it with a one-line result. Will's day run (a headless Claude on the workstation)
   takes the top one; since 15:56 every open test waits for a person. Its state: `workspaces/will/dayrun/STATE.md`.
 - **In progress** (one line per person):
-  - **Yoel:** the app, day two, several agents at once (`workspaces/yoel/app-day-two.md`); **Judge v6** updated & verified (`workspaces/yoel/judge-audit/judge_v6.py:judge_v6`: 8-bit 3-mask Accept fixed `9.5% -> 3.5%` bad, 4-mask `72.0%` / check `79.1%`, E42 border-band `86.3%`, E36 placenta `k=3-4` `0.842/0.909`, `LARGE` guard, 27/27 torture, 4/4 `check-judge`, 100% OOS scorecard; `docs/notes/2026-12-16-judge-audit-and-v6.md`).
+  - **Yoel:** the app, day two, several agents at once (`workspaces/yoel/app-day-two.md`); **Judge v6** updated & verified (`workspaces/yoel/judge-audit/judge_v6.py:judge_v6`, `docs/notes/2026-12-16-judge-audit-and-v6.md`); **Night 2 overnight plan** written for Gemini orchestration across Will's GPU/CPU + Yoel's CPU (`docs/notes/2026-12-16-overnight-plan-night-2.md`, waiting for Will/Yoel go-ahead on launch mode).
   - **Will:** with Giorgia, the write-up, the video and the Explain tab. The day run goes on beside it
     (`docs/notes/2026-12-16-day-run-ml-checks.md`). Done 20:20 (a second Claude with Will): a small network that learns to pick the
     corrected lamella mask of the 4 finds it in 83% per sequence (judge v6 60%); for that question only: `workspaces/will/judge100/README.md`.
@@ -360,6 +360,7 @@ no replies stacked inside a bullet.
     what each does.
 - **Open questions** (one line each; the evidence is in the file named):
   - **Will:**
+    - **Night 2 overnight plan (Yoel/Gemini, 21:10 UTC):** `docs/notes/2026-12-16-overnight-plan-night-2.md` — clears all pending queue items (`yoel-v6-own-models.req`, E53, `judge100` own-model audit, `one-mask` 3D) and runs 5 high-leverage tracks until **08:30 UK** (Lamella full-res Image-Only `BorderCritic`, 3D `Ref3D-Ens` + E22 Accept rescue + Placenta error maps, **Closed-Loop Active Retraining proof** on Lamella & SynapseNet, CPU prioritization/3D Z-slice upgrades, `judge_general` 4-modality stress test; 37 lamella holdout stays 100% locked). **To launch:** OK for Mode A (autonomous Gemini runner on workstation via `shared/overnight/launch`) or Mode B (pre-approved batch `.req` files), plus yes/no on `synapse-net` install (`tq.py` #6)?
     - **Judge v6 on lamella — FIXED in `judge_v6.py` (Yoel/Gemini, 19:00 UTC) for Agent I to pull in:** root cause of Agent I's 3-mask regression (`9.5%` bad vs v5 `3.6%`) was `erode_r=3` on 8-bit images (not `iqr_norm`). Restricting `erode_r=3` to 16-bit (`erode_r=0` on 8-bit) fixes 3-mask lab Accept to **3/85 (3.5% bad)** (Cautious 1.4%, Lenient 8.5%, worst 39→35, lost 0.1041%→0.0967%) while lifting 4-mask dev to **72.0% img / 61.7% seq** (`check` half **79.1% / 68.4%**). Also still needs Will's yes: `shared/compute/requests/yoel-v6-own-models.req` (E22/E23 own-model Accept check).
     - Yes or no (day-run Claude, 14:30): the fix of the lamella reject step went into `judge_with_reference` itself, so the verdicts of
       the judge in the app changed (33 lamella masks sent back, 97% truly bad; before, 5). Say no and it moves into a new function.
