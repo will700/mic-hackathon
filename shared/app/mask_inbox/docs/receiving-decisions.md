@@ -64,12 +64,13 @@ An HTTP `POST` with JSON:
   "event": "decided",
   "case": "img_0096",
   "version": 1,
+  "files": "d836b433a008",
   "outcome": "accept",
   "mask": "model_3",
   "decided_by": "tool",
   "next_step": null,
   "mode": "balanced",
-  "why": "Nothing stands out.",
+  "why": "The best mask scores above the limit of this mode.",
   "placeholder_scores": true
 }
 ```
@@ -78,7 +79,8 @@ An HTTP `POST` with JSON:
 |---|---|
 | `event` | `needs_person`: it waits for a person, so you could send a chat message. `decided`: it is settled |
 | `case` | The name of the image, as you sent it |
-| `version` | 1, 2, 3 and so on, for each case. **The highest version counts** |
+| `version` | It goes up with each message about a case. **The highest version counts**. Some numbers can be missing |
+| `files` | Which files the decision is about. The [answer to your upload](sending-images.md#send-a-case) held the same word |
 | `outcome` | `accept`, `reject`, or `review` while it waits for a person |
 | `mask` | After `accept`: the model whose mask to use. Otherwise null |
 | `decided_by` | `tool` or `person`. Null while it waits |
@@ -102,15 +104,17 @@ An HTTP `POST` with JSON:
 A decision is not always the last word. A person can change it, and new files are judged again. Each time, a message with the next version comes. So act on the newest version, and be ready to undo what you did for an older one.
 
 - **The same message can come twice,** for example when your answer got lost. You know it by `case` and `version`.
-- **The messages come one by one, oldest first.** Compare the versions all the same, as the receiver above does.
+- **You only get the newest.** If a decision changes before you heard of it, the older message is not sent, and its number is missing.
+- **Compare `files`** with the answer to your last upload. If they differ, the message is about files you have replaced since, and another one follows.
+- **Before a step you cannot undo, [ask](sending-images.md#ask-about-a-case) what holds now.** A message can be late.
 - **Do not delete `messages.jsonl`** in the results folder. The versions would start again at 1, and your receiver would take new messages for old ones.
 
 ## When your receiver is down
 
-Nothing is lost. The tool sends the same message again after 1 second, then 2, then 4, up to once a minute, until it arrives. The ones behind it wait. The page shows that your address does not answer. This also holds when the tool is stopped and started again in between.
+Nothing is lost. The tool sends the same message again after 1 second, then 2, then 4, up to once a minute, until it arrives. The page shows that your address does not answer. This also holds when the tool is stopped and started again in between.
 
 - **Answer within 10 seconds, with any status from 200 to 299.** If your work takes longer, save the message, answer, and do the work after that.
-- **Answer 2xx also to a message you cannot use.** Otherwise it comes again for ever and holds up the rest.
+- **Answer 2xx also to a message you cannot use.** Otherwise it comes again for ever, and the page names it. The other cases do not wait for it.
 - **If your own work fails, do not answer,** or answer with an error. The message then comes again. The receiver above does this: an error in `act` ends the call without an answer.
 - **A redirect does not count** as an answer.
 

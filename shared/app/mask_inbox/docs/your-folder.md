@@ -18,7 +18,7 @@ my-images/
 ```
 
 - **`images`** holds the microscope images.
-- **`masks`** holds one folder for each model. One model is enough. The folder names are yours, and the page shows them.
+- **`masks`** holds one folder for each model. One model is enough, but most such images then go to a person. The folder names are yours, and the page shows them.
 - **A mask has the same file name as its image.** `grid1.tif` and `grid1.tiff` also match.
 - **An image may have fewer masks than the others,** like `grid2` here.
 
@@ -38,15 +38,35 @@ Compressed TIFF files are fine.
 
 You say once for the whole folder what is in the images. That sets what the numbers in the masks mean.
 
-| Object | `--object` | 0 | 1 | 2 | 3 | 4 |
-|---|---|---|---|---|---|---|
-| Lamella | `lamella` | Background | Platinum | Lamella | Crack | Vacuum |
-| Vesicles | `vesicle` | Background | Vesicle | | | |
-| Placenta | `placenta` | Background | Tissue | | | |
+| Object | What the numbers mean |
+|---|---|
+| Lamella, `--object lamella` | 0 background, 1 platinum, 2 lamella, 3 crack, 4 vacuum |
+| Vesicles, `--object vesicle` | 0 background, 1 vesicle |
+| Placenta, `--object placenta` | 0 background, 1 tissue |
+
+> **If your numbers mean something else, change them first.** The tool cannot notice that two numbers are swapped. Open your first image and check that the colours are in the right places.
 
 For vesicles and placenta, every number above 0 counts as 1. So a mask with 0 and 255 works, and so does one that gives each vesicle its own number.
 
 The tool knows only these three kinds of object.
+
+## If your masks look different
+
+This changes one mask into what the tool needs: another file type, other numbers, or probabilities. Adapt the names and the numbers, and run it with `uv run --with numpy --with pillow --with tifffile convert.py`.
+
+```python convert.py
+import numpy as np, tifffile
+from PIL import Image
+
+mask = np.array(Image.open("from-my-program.png"))  # a PNG. For a TIFF: tifffile.imread("...")
+numbers = {0: 0, 10: 2, 20: 1}                      # yours: ours. Here 10 was the lamella and 20 the platinum
+
+new = np.zeros(mask.shape, np.uint8)
+for yours, ours in numbers.items():
+    new[mask == yours] = ours
+# For probabilities, use this instead of the loop: new = (mask >= 0.5).astype(np.uint8)
+tifffile.imwrite("my-images/masks/model_1/grid1.tif", new)  # the same name as the image
+```
 
 ## What goes wrong, and what happens
 
@@ -81,11 +101,13 @@ One results folder belongs to one folder of images.
 
 - **Run again:** the tool judges only what is new or changed.
 - **You changed a file after you decided about its image:** the image comes back to you, with the reason. After "Retake the image" or "Redo the masks", the new files are judged like a new image.
+- **A mask you turned down is never accepted by the tool,** also when you add others beside it.
+- **A new image needs new masks.** If you replace an image and not its masks, the image goes to a person.
 - **Judge images as they arrive:** add `--watch` to `maskcheck run`. The tool waits until a new image's files have stopped changing. If the image has fewer masks than there are models, it waits half a minute for the rest.
 
 ## Big volumes
 
-A volume needs memory of about its number of pixels × (the bytes of one image pixel + 2 × the number of masks + 2). For 512 × 512 × 512 pixels of one byte and 10 masks, that is about 3 GB. If it is more than four fifths of the computer's memory, the tool does not start on that volume and says so. Big volumes are judged one at a time.
+A volume of 512 × 512 × 512 pixels with 10 masks needs about 3 GB of memory. If a volume is too big for the computer, the tool says so and does not start on it. Big volumes are judged one at a time.
 
 The page shows a small copy: flat images up to 768 pixels wide, volumes up to 64 slices of 256 pixels. The judge gets the full size.
 

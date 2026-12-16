@@ -57,7 +57,7 @@ maskcheck run my-images --object lamella --judge my_judge.py:my_judge
 | `image` | A NumPy array of grey values, in the type the file has. Two dimensions (height, width), or three for a volume (slices, height, width) |
 | `masks` | A list with at least one NumPy array of class numbers, type `uint8`, each with the shape of the image |
 | `object` | `"lamella"`, `"vesicle"` or `"placenta"`. It says what the [class numbers](your-folder.md#class-numbers) mean |
-| `spacing` | The size of a pixel in nanometres, as (height, width). Often `None`, as most files do not say |
+| `spacing` | The size of a pixel in nanometres, as (height, width). `None` for volumes, and for most files, as they do not say |
 
 The function never learns the file name or which model drew a mask. So it cannot prefer a model by its name.
 
@@ -91,7 +91,7 @@ Each mask has exactly these four keys:
 - **The modes must fit together.** If `cautious` settles an image, `balanced` and `lenient` must settle it in the same way. If `balanced` does, so must `lenient`.
 - **No missing values (NaN),** and no score outside 0 to 1.
 
-The check that the tool uses is one file, [`judgement.py`](https://github.com/will700/mic-hackathon/blob/main/shared/interface/judgement.py). You do not need it: `check-judge` runs the same code, and so does the tool on every image.
+The check that the tool uses is one file, [`judgement.py`](https://github.com/will700/mic-hackathon/blob/main/shared/interface/judgement.py). You do not need it: `check-judge` runs the same code, and so does the tool on every image. `check-judge` tries only one image, so run your judge on the sample folder too.
 
 ## One that decides
 
@@ -133,11 +133,11 @@ deciding_judge.cuts = LIMITS
 maskcheck check-judge deciding_judge.py:deciding_judge
 ```
 
-**`cuts`** is optional. With it, the page draws the limits of each mode next to the score. It must hold the same numbers that your function uses, as the tool does not compare them.
+**`cuts`** is optional. With it, the page draws the limits of each mode next to the score. It must hold the same numbers that your function uses, as the tool does not compare them. A more cautious mode must accept later and send back later.
 
 ## Mark it as real
 
-Every score counts as invented until the file of the judge says otherwise. The page, the tables and the messages all show it. When your judge is tested and its scores can be used, add this line at the end of its file:
+Every score counts as invented until the file of the judge says otherwise. The page, the tables and the messages all show it. When your judge is tested and its scores can be used, add the line below at the end of its file. From then on, give `--judge` every time: the tool does not open the results of a real judge with the placeholder.
 
 ```python at the end of my_judge.py
 my_judge.placeholder = False
@@ -147,13 +147,13 @@ my_judge.placeholder = False
 
 - **It raises an error, or returns something that does not fit:** that image goes to a person with the reason, and the run goes on. The terminal shows the error in one line. `check-judge` shows all of it.
 - **It crashes Python, or runs out of memory:** the same. Other images are not lost.
-- **It hangs:** there is no time limit. After a minute without news the terminal and the page name the image. Stop the tool. It continues there next time.
+- **It hangs:** see [What it cannot do](what-it-cannot-do.md#a-judge-that-hangs).
 
 What your function prints is shown in the terminal.
 
 ## Bigger judges
 
-- **Other packages:** install them together with the tool: `uv tool install --with torch "git+ssh://git@github.com/will700/mic-hackathon#subdirectory=shared/app"`. NumPy, SciPy, scikit-image, Pillow and tifffile are always there.
+- **Other packages:** install them together with the tool, all of them each time: `uv tool install --with torch "git+ssh://git@github.com/will700/mic-hackathon#subdirectory=shared/app"`. NumPy, SciPy, scikit-image, Pillow and tifffile are always there.
 - **Other files:** your file can import Python files that lie beside it.
 - **Loading a model:** the tool starts up to 4 processes, and each of them loads your file once. Load the weights the first time your function is called, and keep them in a global variable. If they do not fit in memory 4 times, use `--workers 1`.
 - **A changed judge judges every image again.** The tool notices a change in any `.py` or `.json` file in the folder of your judge, and not in other folders. It does not notice new weights. So write a version number in your file and change it together with the weights.

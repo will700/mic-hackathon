@@ -60,3 +60,9 @@ docs page show whatever reasons it is given, in a list: any number, any names. W
   reach the terminal. Next: a fresh agent connects its own software and a judge of its own, with nothing but these pages.
 - 16 Dec, 01:20: step 3 checked by the overseer with its own receiver, works. Step 4 (docs) is built. Two separate agents now test: the lab connection, and whether the docs are enough
   on their own. Will's overnight Claude wrote a candidate judge in our format; it plugs in without changes (fit and speed only, see "Open questions" in `AGENTS.md`). It is **not** in the app.
+- 16 Dec, 02:30: the tester of step 3 said no, do not let a microscope act on this yet: six ways to send a wrong or outdated Accept. Killing it never lost anything. Fixed with three
+  rules: the tool never accepts a mask a person turned down or found a mistake in; a new image with the masks of the old one goes to a person; the lab only hears the newest decision.
+  Also new: a refused message holds up only its own image, a failed run starts again by itself, each message says which files it is about, and the lab can ask for a decision
+  (`GET /cases/<name>`). All are permanent checks now (`test_never_a_wrong_accept`).
+- 16 Dec, 02:30: the docs test passed: a microscopist, a lab's engineer and a researcher, played by an agent with only the pages, all got there. Their 13 findings are fixed, apart from
+  two wordings in the judge's checker (`shared/interface/judgement.py`, not ours to change tonight).

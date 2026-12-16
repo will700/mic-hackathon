@@ -1,6 +1,6 @@
 """The page's server. It listens on this computer only, and hands out three things: the page, the results folder that is open, and the
 list of what is inside a folder the person chose. For a lab it also takes in cases, here and, with a password, at a second address."""
-import hmac, http.server, json, mimetypes, os, pathlib, re, secrets, socket, subprocess, sys, tempfile, threading, time, urllib.parse
+import hmac, http.server, json, mimetypes, os, pathlib, re, secrets, socket, subprocess, sys, tempfile, threading, time, unicodedata, urllib.parse
 from . import HERE, NAME, OBJECTS, Problem, judging, lab, readers
 from .results import Lock, Runner, Store
 
@@ -43,6 +43,10 @@ class App:
         if self.outbox:
             self.outbox.start()  # not before the run has looked at the folder: it knows which results are out of date
 
+    def judging(self):
+        """For the lab: is the run at work, or is what it sends only being kept?"""
+        return bool(self.runner and self.runner.alive() and self.store.run.get("status") != "failed")
+
     def close(self):
         if self.outbox:
             self.outbox.stopping.set()
@@ -77,7 +81,7 @@ class App:
         """Carry on with a run that was paused, stopped or failed."""
         with self.lock:
             if self.runner and self.runner.alive():
-                return
+                return self.runner.again.set()  # it failed and waits to try again, so do it now
             run = self.store.run
             if judging.load_judge(self.spec)[1]["version"] != run["judge"]["version"]:
                 raise Problem(f"This run was made with another judge, {run['judge']['name']}. Continue it with the command that started it.")
@@ -180,36 +184,54 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self.send({"error": f"That could not be saved or read. {e.strerror or e}."}, code=500)
 
     def do_GET(self):
-        self.answer(self.get)
+        self.answer(self.tell if self.app.door and self.cases() is not None else self.get)
 
     def do_POST(self):
-        if self.cases():
-            return self.take() if self.ours() else self.refuse("This address does not take cases from other websites.", 403)
+        if self.cases() is not None:
+            return self.take() if self.ours() else self.refuse("This address only answers programs on this computer, at 127.0.0.1 or localhost. For others, start the tool with --listen.", 403)
         self.answer(self.post)
 
     def cases(self):
-        return self.path.partition("?")[0].rstrip("/") == "/cases"
+        """"" for /cases, the name for /cases/<name>, None for anything else."""
+        path = urllib.parse.unquote(self.path.partition("?")[0]).rstrip("/")
+        return "" if path == "/cases" else path[7:] if path.startswith("/cases/") else None
+
+    def tell(self):
+        """For the lab's software: is the tool at work, and what holds now for this case."""
+        app, name = self.app, unicodedata.normalize("NFC", self.cases())
+        if name:
+            try:
+                return self.send({**lab.ask(app.store, app.outbox, name), "judging": app.judging()})
+            except Problem as e:
+                return self.send({"error": str(e)}, code=404)
+        with app.store.lock:
+            return self.send({"judging": app.judging(), "waiting": len(app.store.cases) - len(app.store.judged())})
 
     def take(self):
         """One case from the lab's software."""
-        size, boundary = self.headers.get("Content-Length") or "", self.headers.get_boundary()
+        size = self.headers.get("Content-Length") or ""
         self.connection.settimeout(30)  # a sender that has gone quiet
         try:
             if not self.app.door:
                 return self.refuse(f"This window does not take cases. Start the tool with {NAME} serve.", 404)
+            if self.cases():
+                return self.refuse("Send cases to /cases, with the name in the field case.", 404)
+            boundary = self.headers.get_boundary()
             if self.headers.get_content_type() != "multipart/form-data" or not boundary:
                 return self.refuse("Send the files as multipart/form-data, as curl -F does.")
             if "Transfer-Encoding" in self.headers or not size.isdecimal():
                 return self.refuse("Say how long the upload is, in Content-Length.", 411)
-            if int(size) > lab.LIMIT:
+            if len(size) > 15 or int(size) > lab.LIMIT:
                 return self.refuse(f"The upload is larger than {lab.LIMIT / 1e9:g} GB. Save big volumes in the watched folder instead.", 413)
-            return self.send({"case": self.app.door.take(self.rfile, int(size), boundary)}, code=202)
+            return self.send({**self.app.door.take(self.rfile, int(size), boundary), "judging": self.app.judging()}, code=202)
         except Problem as e:
             return self.refuse(str(e))
         except ConnectionError:
             return None  # the sender has gone
         except OSError as e:
             return self.refuse(f"The case could not be saved. {e.strerror or e}.", 500)
+        except (ValueError, LookupError, AttributeError, TypeError):  # headers that Python's own reader trips over
+            return self.refuse("The upload could not be understood. Send it as multipart/form-data, as curl -F does.")
 
     def refuse(self, error, code=400, **headers):
         """Say no to an upload. The rest of it is read and thrown away, or the sender sees a broken connection and not the reason."""
@@ -255,7 +277,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
         return self.send({"error": "There is nothing here."}, code=404)
 
     def post(self):
-        size = int(self.headers.get("Content-Length") or 0)
+        app, path, _ = self.where()
+        if not path.startswith("/api/"):
+            return self.send({"error": "There is nothing here." + (" Cases go to /cases." if self.app.door else "")}, code=404)
+        size = self.headers.get("Content-Length") or "0"
+        size = int(size) if size.isdecimal() and len(size) < 9 else 1e9
         if size > 1e6 or self.headers.get_content_type() != "application/json":
             self.close_connection = True
             return self.send({"error": "The page sent something the tool does not understand."}, code=400)
@@ -264,7 +290,6 @@ class Handler(http.server.BaseHTTPRequestHandler):
             assert isinstance(ask, dict) and all(isinstance(ask.get(k) or "", str) for k in ("folder", "object", "results"))
         except (ValueError, AssertionError):
             return self.send({"error": "The page sent something the tool does not understand."}, code=400)
-        app, path, _ = self.where()
         if path == "/api/sample":
             self.app.try_sample()
             return self.send({"ok": True})
@@ -295,16 +320,16 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
 
 class Outside(Handler):
-    """The second address, for the lab's other computers. It takes in cases, with the password, and does nothing else."""
+    """The second address, for the lab's other computers. With the password, it takes in cases and says what holds for one."""
     timeout, password = 30, b""
 
     def do_POST(self):
         kind, _, given = self.headers.get("Authorization", "").partition(" ")
         if kind.lower() != "bearer" or not hmac.compare_digest(given.strip().encode("latin-1", "replace"), self.password):
             return self.refuse("The password is missing or wrong. Send it as Authorization: Bearer and the password.", 401, WWW_Authenticate="Bearer")
-        if not self.cases() or self.command != "POST":
-            return self.refuse("This address only takes cases, at POST /cases.", 404)
-        self.take()
+        if self.cases() is None:
+            return self.refuse("This address only knows /cases.", 404)
+        self.take() if self.command == "POST" else self.tell()
 
     do_GET = do_POST
 
@@ -313,13 +338,31 @@ class Server(http.server.ThreadingHTTPServer):
     daemon_threads, allow_reuse_address, request_queue_size = True, os.name != "nt", 128  # the usual 5 is few when a lab sends many cases at once
 
 
+class Second(Server):
+    """Open to a network, so it never uses up what the run and the page need. Those beyond the limit wait for a moment, then are dropped."""
+    def __init__(self, *a):
+        self.free = threading.BoundedSemaphore(50)
+        super().__init__(*a)
+
+    def process_request(self, request, address):
+        if self.free.acquire(timeout=1):
+            return super().process_request(request, address)
+        self.shutdown_request(request)
+
+    def process_request_thread(self, request, address):
+        try:
+            super().process_request_thread(request, address)
+        finally:
+            self.free.release()
+
+
 def listen(app, where, password):
     """The second address. Not open yet to anyone: the caller starts it."""
     host, _, port = where.rpartition(":")
     if not host or not port.isdecimal():
         raise Problem("Write --listen as HOST:PORT, for example 0.0.0.0:8400.")
     try:
-        kind = type("Second", (Server,), {"address_family": socket.AF_INET6 if ":" in host else socket.AF_INET})
+        kind = type("Second", (Second,), {"address_family": socket.AF_INET6 if ":" in host else socket.AF_INET})
         return kind((host.strip("[]"), int(port)), type("Bound", (Outside,), {"app": app, "password": password.encode()}))
     except (OSError, OverflowError) as e:
         raise Problem(f"The tool cannot listen on {where}: {str(getattr(e, 'strerror', None) or e).rstrip('.')}.")

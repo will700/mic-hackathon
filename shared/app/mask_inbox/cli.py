@@ -62,6 +62,12 @@ def serve_lab(app, args):
         if not password:
             raise Problem(f"--listen needs a password. Put one in the environment variable {PASSWORD}.")
         second = listen(app, args.listen, password)
+    try:  # a Mac allows 256 open files, which a busy lab can use up
+        import resource
+        soft, hard = resource.getrlimit(resource.RLIMIT_NOFILE)
+        resource.setrlimit(resource.RLIMIT_NOFILE, (max(soft, 4096 if hard == resource.RLIM_INFINITY else min(hard, 4096)), hard))
+    except (ImportError, ValueError, OSError):  # Windows
+        pass
     app.serve(args.folder, args.object, args.mode, args.notify)
     placeholder_note(app.runner.judge)
     if second:
@@ -77,6 +83,9 @@ def copy_sample(args):
     try:
         shutil.copytree(HERE / "sample", to, copy_function=shutil.copyfile)
     except FileExistsError:
+        if (to / "CREDITS.txt").is_file():
+            print(f"The sample is in {to} already.")
+            return 0
         raise Problem(f"{to} is already there. Choose a name for a new folder.")
     except (OSError, shutil.Error) as e:
         raise Problem(f"The sample could not be saved in {to}. {getattr(e, 'strerror', None) or e}")
@@ -121,7 +130,7 @@ def run(args):
 
     def line(c):
         where = "could not be judged" if c["status"] == "failed" else {"accept": "accept", "review": "needs a person", "reject": "send back"}[store.decision(c, store.said().get(c["id"], {}), store.mode())[0]]
-        print(f"[{len(store.judged())}/{len(store.cases)}] {c['id']}: {where}. {' '.join(filter(None, [c['why'], c.get('error')]))} ({c['seconds']} s)", flush=True)
+        print(f"[{len(store.judged())}/{len(store.cases)}] {c['id']}: {where}. {'' if where == 'accept' else ' '.join(filter(None, [c['why'], c.get('error')])) + ' '}({c['seconds']} s)", flush=True)
 
     runner = Runner(store, folder, args.object, args.judge, args.workers, args.watch, line)
     placeholder_note(runner.judge)

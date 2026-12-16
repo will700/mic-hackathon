@@ -49,9 +49,13 @@ def load_judge(spec):
             module = importlib.util.module_from_spec(where := importlib.util.spec_from_file_location("plugged_in_judge", path))
             sys.modules["plugged_in_judge"] = module
             where.loader.exec_module(module)
-            judge = getattr(module, name)
+            judge = getattr(module, name, None)
+        except ModuleNotFoundError as e:
+            raise Problem(f"The judge in {path.name} needs the package {e.name}, which is not installed beside this tool. How to add it: Docs, Writing a judge, Bigger judges.")
         except (Exception, SystemExit) as e:
             raise Problem(f"The judge in {path.name} could not be loaded. {type(e).__name__}: {e}")
+        if not callable(judge):
+            raise Problem(f"There is no function called {name} in {path.name}.")
         files = sorted(f for f in path.parent.iterdir() if f.suffix in (".py", ".json"))  # a change in a helper or a settings file beside it is a change of judge too
     seen = hashlib.sha1(f"{FORMAT}:{name}".encode())
     for f in files:
@@ -63,6 +67,8 @@ def load_judge(spec):
             assert all(len(v) == 2 and 0 <= v[1] <= v[0] <= 1 for v in cuts.values())
         except Exception:
             raise Problem(f"{name}.cuts must give two numbers for each of {', '.join(MODES)}: accept from, send back below. Both from 0 to 1.")
+        if sorted((cuts[m][0] for m in MODES), reverse=True) != [cuts[m][0] for m in MODES] or sorted(cuts[m][1] for m in MODES) != [cuts[m][1] for m in MODES]:
+            raise Problem(f"{name}.cuts are in the wrong order. A more cautious mode must accept later and send back later: {' first, then '.join(MODES)}.")
     # A judge is a stand-in until its own file says `judge.placeholder = False`, so nobody shows made-up scores as real by accident.
     return judge, {"name": name, "version": seen.hexdigest()[:12], "placeholder": bool(getattr(judge, "placeholder", True)), "cuts": cuts}
 
@@ -211,6 +217,10 @@ def judge_files(case, object, judge, entry):
     if not case["masks"]:
         raise Problem("There is no mask for this image.", "No folder in masks has a file with the same name.")
     masks, sources, trouble = [], [], []
+    if case.get("stale"):
+        entry["stale"] = case["stale"]
+        old = [source for source, _ in case["masks"] if readers.content(case["files"], source) in case["stale"]]
+        trouble.append(f"The image is new, but {'the mask' if len(old) == 1 else 'the masks'} from {' and '.join([', '.join(old[:-1]), old[-1]] if len(old) > 1 else old)} {'was' if len(old) == 1 else 'were'} made for the image before.")
     for source, path in case["masks"]:
         try:
             masks.append(readers.mask(path, source, image.shape, names))
@@ -218,7 +228,7 @@ def judge_files(case, object, judge, entry):
         except Problem as e:
             trouble.append(str(e))
     if not masks:
-        raise Problem(trouble[0], " ".join(trouble[1:]))
+        raise Problem(trouble[-1], " ".join(trouble[:-1]))
 
     # Small copies for the page, made before the judge runs, so nothing it does to the arrays can change what a person sees.
     deep = image.ndim == 3

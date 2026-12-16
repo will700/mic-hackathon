@@ -116,7 +116,7 @@ const doubted = (c, m = mode) => c.verdict[m] === 'accept' && c.doubted;
 const lapsed = (c) => { const e = said(c).earlier; return e && `You ${e.outcome === 'accept' ? `accepted mask ${e.mask + 1}` : 'sent this back'} before. Its files have changed since, so decide again.`; };
 const ruling = (c, m = mode) => (doubted(c, m) || lapsed(c) ? 'review' : c.verdict[m]);
 const route = (c) => said(c).outcome || ruling(c);
-const mistakes = (n) => (n === 1 ? 'a mistake' : `${n} mistakes`);
+const mistakes = (n) => (n < 2 ? 'a mistake' : `${n} mistakes`);
 const best = (c) => c.masks[c.order[0]];
 const toCheck = (c) => (c.status === 'failed' ? -1 : best(c).flags.reduce((n, f) => n + f.size, 0) / (c.size[0] * c.size[1] * c.slices));
 const judged = () => ALL, running = () => RUN?.status === 'running';

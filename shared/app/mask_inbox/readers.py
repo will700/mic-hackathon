@@ -109,14 +109,20 @@ def volume_set(folder):
 _stamps = {}
 
 
-def stamp(f):
-    """Changes when the content of a file changes, so a copied or touched file is still the same. A volume is too big to read for
-    this: there it is the size and the time."""
+def identity(f):
+    """Changes when a file is replaced or written to, even if it holds the same again."""
     try:
         s = os.stat(f)
-        key = str(f), s.st_size, s.st_mtime_ns
-        if s.st_size > 64e6:
-            return key[1:]
+        return str(f), s.st_ino, s.st_size, s.st_mtime_ns, s.st_ctime_ns
+    except OSError:
+        return None
+
+
+def stamp(f):
+    """Changes when the content of a file changes, so a copied or touched file is still the same. Reading 1 GB for this takes about
+    half a second, and is done once."""
+    key = identity(f)
+    try:
         if key not in _stamps:
             with open(f, "rb") as h:
                 _stamps[key] = hashlib.file_digest(h, "sha1").hexdigest()
@@ -125,10 +131,24 @@ def stamp(f):
         return None
 
 
+def short(x, n):
+    return hashlib.sha1(json.dumps(x).encode()).hexdigest()[:n]
+
+
 def fingerprint(case, object):
-    """Two parts, "image-masks", so it can be told which of the two changed."""
-    parts = [object, stamp(case["image"])], [[source, stamp(f)] for source, f in case["masks"]]
-    return "-".join(hashlib.sha1(json.dumps(p).encode()).hexdigest()[:10] for p in parts)
+    """What a result or a decision is about: "image-masks-object". Each mask has a part of its own, the content and then the source,
+    so it can be told later whether a mask is one that a person has already turned down."""
+    return f"{short(stamp(case['image']), 12)}-{'.'.join(short(stamp(f), 12) + short(source, 6) for source, f in case['masks'])}-{short(object, 4)}"
+
+
+def parts(files):
+    """A fingerprint taken apart: (image, {source: content})."""
+    image, _, rest = (files or "").partition("-")
+    return image, {m[12:]: m[:12] for m in rest.partition("-")[0].split(".") if m}
+
+
+def content(files, source):
+    return parts(files)[1].get(short(source, 6))
 
 
 _tiff = logging.getLogger("tifffile")  # it talks to us, not to the person's terminal
@@ -146,7 +166,8 @@ class _Log(logging.Handler):
         self.said.append(record.getMessage())
 
 
-def _read(path, what):
+def _read(path, what, like=None):
+    """like: the shape it must have. Checked first, as a small file can claim an enormous size."""
     log = _Log()
     _tiff.addHandler(log)
     try:
@@ -155,6 +176,8 @@ def _read(path, what):
             if any(a in s.axes and n > 1 for a, n in zip(s.axes, s.shape) if a in "SC"):
                 raise Problem(f"{what} is in colour or has several channels. The tool needs one grey image.")
             shape, about = [n for n, a in zip(s.shape, s.axes) if a not in "SC"], t.pages[0].description
+            if like and [n for n in shape if n > 1] != [n for n in like if n > 1]:
+                raise Problem(f"{what} is {size(shape)} and the image is {size(like)}.")
             # A big volume is mapped, not loaded, so the system can drop what is not in use. "c" protects the file itself.
             a = tifffile.memmap(path, mode="c") if s.dataoffset and s.nbytes > 64e6 else s.asarray()
         if log.said:
@@ -218,7 +241,7 @@ def image(path):
 def mask(path, source, shape, classes):
     """Class numbers as uint8. With one class, any number above 0 means that class: many tools write 255, or number the objects."""
     what = f"The mask from {source}"
-    a, _ = _read(path, what)
+    a, _ = _read(path, what, shape)
     if a.shape != shape:
         raise Problem(f"{what} is {size(a.shape)} and the image is {size(shape)}.")
     if a.dtype.kind not in "uib" and not (a.dtype.kind == "f" and all(np.isfinite(p).all() and (p == np.floor(p)).all() for p in ([a] if a.ndim == 2 else a))):

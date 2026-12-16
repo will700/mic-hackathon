@@ -85,7 +85,7 @@ Open the page on the results later with `maskcheck view my-images/results`. All 
 This copies the six sample images to a new folder. Every example in these pages works on it.
 
 ```sh
-maskcheck sample practice
+maskcheck sample my-images
 ```
 
 ## Update or remove it

@@ -42,6 +42,7 @@ blockquote { margin: 0; padding: var(--s-3) var(--s-4); background: var(--paper)
 .block { position: relative; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-2); }
 .block > p { padding: 10px var(--s-4); border-bottom: 1px solid var(--line); line-height: 1.4; padding-right: 84px; }
 .block pre { margin: 0; padding: 14px var(--s-4); overflow-x: auto; overflow-wrap: normal; line-height: 1.55; }
+.block.sh pre, .block.powershell pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .block > .btn { position: absolute; top: 5px; right: 5px; min-height: 30px; }
 .block > pre:first-child + .btn { top: 10px; right: 10px; }
 .block pre:first-child:not(:last-child) { margin-right: 76px; }

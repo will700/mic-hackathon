@@ -102,18 +102,24 @@ class Body:
             self.buffer = b""
 
 
+def tag(files):
+    """The short form of a case's fingerprint that the lab sees: in the answer to an upload, and in each message about it."""
+    return readers.short(files, 12)
+
+
 class Door:
     """POST /cases. An upload is saved beside the folder's images, and moved in among them only when it is complete. From there on it
     is a case like any other: the run finds it in the folder. The run looks only while it holds the lock, so it never sees half a case."""
     def __init__(self, folder):
         self.folder, self.lock, self.posted = folder, threading.Lock(), set()  # posted: complete as they are, no need to wait for late masks
+        self.came = None  # the run's, to hear at once that a case has new files
         self.incoming = folder / ".incoming"
         self.held = Lock(folder / ".incoming.lock")
         for half in self.incoming.glob("*.part"):  # the tool was killed during the upload. The lab got no answer, so it sends it again
             shutil.rmtree(half, ignore_errors=True)
 
     def take(self, f, size, boundary):
-        """Save one upload. Returns the name of its case, once it is on disk and in the folder."""
+        """Save one upload. Returns {"case": its name, "files": which files it has now}, once they are on disk and in the folder."""
         part = self.incoming / f"{time.strftime('%Y-%m-%d_%H-%M-%S')}-{secrets.token_hex(3)}.part"
         part.mkdir()
         try:
@@ -127,8 +133,13 @@ class Door:
                     os.rename(part / str(k), to)
                 os.rename(part, part.with_suffix(""))  # from here on it counts, also if the tool is killed
                 self.posted.add(case)
-                self.finish()
-            return case
+                try:
+                    self.finish()
+                    masks = [(d.name, f) for d in sorted(self.models(), key=lambda d: readers.natural(d.name)) for f in self.like(d, case)]
+                    files = self.came({"id": case, "image": self.like(self.folder / "images", case)[0], "masks": masks}, None in sources) if self.came else None
+                except OSError:  # it is safe on disk, so the answer is yes. The run moves it in later
+                    files = None
+            return {"case": case, "files": files and tag(files)}
         finally:
             shutil.rmtree(part, ignore_errors=True)
 
@@ -166,6 +177,8 @@ class Door:
         if case is None:
             if None not in sources:
                 raise Problem("There is no image. To add masks to a case you sent before, put its name in the field case.")
+            if not re.search(r"\.tiff?$", named or "", re.I):  # many programs call every upload "image" or "blob", and then each would take the place of the last
+                raise Problem("The case has no name. Put one in the field case.")
             case = plain_name(re.sub(r"\.tiff?$", "", named, flags=re.I), "The image's file name")
         return case, sources
 
@@ -205,6 +218,36 @@ class Door:
             shutil.rmtree(new)
 
 
+def message(store, c, said, mode):
+    """What the lab is told about a case. "files" says which files it is about: the same word as in the answer to the upload."""
+    outcome, by, mask, step, tool = store.decision(c, said, mode)
+    if by == "person":
+        why = "A person accepted it." if outcome == "accept" else f"A person asked for {'a new image' if step == 'image again' else 'new masks'}."
+    elif "earlier" in said:
+        why = "A person decided about this image before, and the files have changed since."
+    elif outcome == "review" and tool == "accept":
+        why = "A person found a mistake in the mask the tool ranks first."
+    else:
+        why = c["why"] if outcome != "accept" else "The best mask scores above the limit of this mode."  # the judge's sentence can be a question
+    return {"event": "needs_person" if outcome == "review" else "decided", "case": c["id"], "version": None, "files": tag(c["files"]), "outcome": outcome, "mask": c["masks"][mask - 1]["source"] if mask else None,
+            "decided_by": by or None, "next_step": step or None, "mode": mode, "why": why, "placeholder_scores": c["placeholder_scores"]}
+
+
+def ask(store, outbox, name):
+    """What holds now for one case, for GET /cases/<name>. The same as the newest message, or that it has not been judged yet."""
+    if outbox:
+        outbox.make()
+    with store.lock:
+        store.listen()
+        c = store.cases.get(name)
+        if not c:
+            raise Problem(f"There is no case called {name[:100]}.")
+        if c["status"] not in ("done", "failed"):
+            return {"event": "waiting", "case": name, "files": tag(c["files"])}
+        told = outbox and outbox.last.get(name)
+        return told["message"] if told and told["message"]["files"] == tag(c["files"]) else message(store, c, store.said().get(name, {}), store.mode())
+
+
 class Outbox:
     """Tells the lab what was decided. What to tell is worked out from the results, by comparing each case with the last message about
     it. So it does not matter who decided, in which window, or whether this was running at the time."""
@@ -219,14 +262,14 @@ class Outbox:
         except (AssertionError, ValueError):
             raise Problem("The address after --notify cannot be used. It must look like https://lab.example/decisions.")
         self.store, self.file, self.held = store, store.path / "messages.jsonl", Lock(store.path / ".notify.lock")
-        self.last, self.waiting, self.trouble, self.looked, self.stopping = {}, {}, None, None, threading.Event()
+        self.last, self.waiting, self.looked, self.making, self.stopping = {}, {}, None, threading.Lock(), threading.Event()  # waiting: the newest message about a case, if it has not arrived
+        self.down, self.later = (0, 1, None), {}  # (not before, then wait this long, what is wrong): for the whole address, and for a case it refuses
         for line in read_lines(self.file):
             try:
                 if line["kind"] == "message":
-                    m = line["message"]
-                    self.last[m["case"]] = self.waiting[m["case"], m["version"]] = line
-                else:
-                    self.waiting.pop((line["case"], line["version"]), None)
+                    self.last[line["message"]["case"]] = self.waiting[line["message"]["case"]] = line
+                elif line["case"] in self.waiting and self.waiting[line["case"]]["message"]["version"] == line["version"]:
+                    del self.waiting[line["case"]]
             except (KeyError, TypeError):
                 pass
         self.thread = threading.Thread(target=self.go, daemon=True)
@@ -236,59 +279,75 @@ class Outbox:
         return self
 
     def go(self):
-        pause, due = 1, 0
+        """Send each case's newest message. If nobody answers, all wait. If the lab's software refuses one, only that case waits."""
         while not self.stopping.wait(.3):
             try:
                 self.make()
-                while self.waiting and time.monotonic() >= due and not self.stopping.is_set():
-                    key = next(iter(self.waiting))
-                    self.trouble = self.send(self.waiting[key]["message"])
-                    if self.trouble:
-                        due, pause = time.monotonic() + pause, min(2 * pause, 60)
+                for case in list(self.waiting):
+                    if self.stopping.is_set() or time.monotonic() < self.down[0]:
                         break
-                    pause = 1
-                    del self.waiting[key]  # before it is written down: if that fails, better twice after a restart than again and again now
-                    add_lines(self.file, [{"time": now(), "kind": "delivered", "case": key[0], "version": key[1]}])
-                    self.make()
+                    due, pause, _ = self.later.get(case, (0, 1, None))
+                    if time.monotonic() < due:
+                        continue
+                    self.make()  # a person may have decided a moment ago. Never send what is already out of date
+                    line = self.waiting.get(case)
+                    trouble, code = self.send(line["message"])
+                    if not trouble:
+                        if self.waiting.get(case) is line:
+                            del self.waiting[case]  # before it is written down: if that fails, better twice after a restart than again and again now
+                        self.later.pop(case, None)
+                        self.down = 0, 1, None
+                        add_lines(self.file, [{"time": now(), "kind": "delivered", "case": case, "version": line["message"]["version"]}])
+                    elif code:
+                        self.later[case], self.down = (time.monotonic() + pause, min(2 * pause, 60), trouble), (0, 1, None)
+                    else:
+                        self.down = time.monotonic() + self.down[1], min(2 * self.down[1], 60), trouble
             except OSError:
                 pass  # the disk is full or gone, which the run reports. Nothing is lost, as it is all worked out again
+
+    @property
+    def trouble(self):
+        """What the page says is wrong, or None."""
+        stuck = dict(self.later)
+        if self.down[2] or not stuck:
+            return self.down[2]
+        case, (*_, wrong) = next(iter(stuck.items()))
+        return f"{wrong} to the message about {case}" if len(stuck) == 1 else f"{wrong} to the messages about {len(stuck)} images"
 
     def make(self):
         """A message for each case whose outcome is not the one the lab was last told, or that was judged again on new files."""
         s, new = self.store, []
-        with s.lock:
-            s.listen()  # the person may be deciding in another process
-            state = s.rev, s.heard
-            if state == self.looked:
-                return
-            said, mode = s.said(), s.mode()
-            for c in s.judged():
-                m, old = self.message(c, said.get(c["id"], {}), mode), self.last.get(c["id"])
-                if not old or old["files"] != c["files"] or any(old["message"][k] != m[k] for k in self.SAME):
-                    m["version"] = old["message"]["version"] + 1 if old else 1
-                    new.append({"time": now(), "kind": "message", "files": c["files"], "message": m})
-        if new:
-            add_lines(self.file, new)  # on disk before it is sent, so a version is never used for two things
-            for line in new:
-                m = line["message"]
-                self.last[m["case"]] = self.waiting[m["case"], m["version"]] = line
-        self.looked = state
-
-    def message(self, c, said, mode):
-        outcome, by, mask, step, tool = self.store.decision(c, said, mode)
-        if by == "person":
-            why = "A person accepted it." if outcome == "accept" else f"A person asked for {'a new image' if step == 'image again' else 'new masks'}."
-        elif "earlier" in said:
-            why = "A person decided this case before, and its files have changed since."
-        elif outcome == "review" and tool == "accept":
-            why = "A person found a mistake in the mask the tool accepted."
-        else:
-            why = c["why"]
-        return {"event": "needs_person" if outcome == "review" else "decided", "case": c["id"], "version": 0, "outcome": outcome, "mask": c["masks"][mask - 1]["source"] if mask else None,
-                "decided_by": by or None, "next_step": step or None, "mode": mode, "why": why, "placeholder_scores": c["placeholder_scores"]}
+        with self.making:
+            with s.lock:
+                s.listen()  # the person may be deciding in another process
+                state = s.rev, s.heard
+                if state == self.looked:
+                    return
+                said, mode = s.said(), s.mode()
+                for c in s.judged():
+                    m, old = message(s, c, said.get(c["id"], {}), mode), self.last.get(c["id"])
+                    if not old or old["message"].get("files") != m["files"] or any(old["message"][k] != m[k] for k in self.SAME):
+                        m["version"] = old["message"]["version"] + 1 if old else 1
+                        new.append({"time": now(), "kind": "message", "message": m})
+            if new:
+                add_lines(self.file, new)  # on disk before it is sent, so a version is never used for two things
+                for line in new:
+                    case = line["message"]["case"]
+                    self.last[case] = self.waiting[case] = line
+                    self.later.pop(case, None)
+            self.looked = state
 
     def send(self, message):
-        """None if it arrived, else what is wrong. Not urllib: that follows a redirect, and would take the page it ends on for a yes."""
+        """(None, 204) if it arrived, else what is wrong and the error it answered with, if it did. At most 15 seconds in all, also for
+        an address that answers one letter at a time."""
+        out = []
+        t = threading.Thread(target=lambda: out.append(self.call(message)), daemon=True)
+        t.start()
+        t.join(15)
+        return out[0] if out else ("does not answer", None)
+
+    def call(self, message):
+        """Not urllib: that follows a redirect, and would take the page it ends on for a yes."""
         u, headers = self.url, {"Content-Type": "application/json"}
         if u.username:
             headers["Authorization"] = "Basic " + base64.b64encode(f"{urllib.parse.unquote(u.username)}:{urllib.parse.unquote(u.password or '')}".encode()).decode()
@@ -300,7 +359,7 @@ class Outbox:
             finally:
                 c.close()
         except ssl.SSLCertVerificationError:
-            return "has a certificate that this computer does not trust"
+            return "has a certificate that this computer does not trust", None
         except Exception:  # whatever it is, it did not arrive. Not printed, as the address could be in the text
-            return "does not answer"
-        return None if 200 <= code < 300 else f"answers with error {code}"
+            return "does not answer", None
+        return (None, code) if 200 <= code < 300 else (f"answers with error {code}", code)

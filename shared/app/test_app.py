@@ -6,6 +6,7 @@
 import concurrent.futures, contextlib, csv, gzip, http.client, http.server, io, json, os, pathlib, re, shutil, signal, socket, subprocess, sys, tempfile, threading, time, tomllib, urllib.request, zipfile
 import numpy as np
 import tifffile
+from PIL import Image
 from mask_inbox import NAME, OBJECTS, PASSWORD, Problem, judging, lab, readers
 from mask_inbox.results import Runner, Store, read_lines
 from mask_inbox.server import App, listen, serve
@@ -294,7 +295,7 @@ def test_person_wins():
     assert s.said()["c0"] == {"flags": {}} and row()["outcome"] == s.cases["c0"]["verdict"]["balanced"] == "accept"
     # something else changed after they decided: it goes back to them, and never to an Accept by the tool
     decide(outcome="reject", next_step="segment again"); save(f / "images/c0.tif", picture(8)[0]); s = go(f, spec=later)
-    assert s.said()["c0"]["earlier"]["outcome"] == "reject" and (row()["outcome"], row()["tool_said"], row()["decided_by"]) == ("review", "accept", "")
+    assert s.said()["c0"]["earlier"]["outcome"] == "reject" and (row()["outcome"], row()["tool_said"], row()["decided_by"]) == ("review", "review", "") and "image before" in s.cases["c0"]["why"]
     decide(outcome="accept", mask=2); assert row()["outcome"] == "accept" and "earlier" not in s.said()["c0"]
     # the numbers of the masks shift when one cannot be read. The decision is about a mask, not a number
     c = s.cases["c0"]; c["masks"], c["order"] = c["masks"][1:], [0, 1]; s.tables(); assert row()["mask"] == "1"
@@ -342,9 +343,10 @@ class Receiver:
             def do_POST(self):
                 assert self.path == "/decisions?key=HIDDEN"
                 me.got.append(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
+                code = me.code.get(me.got[-1]["case"], 200) if isinstance(me.code, dict) else me.code  # one number for all, or one for a case
                 if me.then: me.then()
                 time.sleep(me.slow)
-                try: self.send_response(me.code); self.send_header("Content-Length", "0"); self.end_headers()
+                try: self.send_response(code); self.send_header("Content-Length", "0"); self.end_headers()
                 except OSError: pass
 
         self.server = http.server.ThreadingHTTPServer(("127.0.0.1", self.port), Answer); self.server.daemon_threads = True
@@ -359,11 +361,15 @@ def until(ok, secs=20):
         time.sleep(.05)
 
 
+def save_bytes(a):
+    b = io.BytesIO(); tifffile.imwrite(b, a)
+    return b.getvalue()
+
+
 def upload(seed=0, masks=3, image=True):
     """The fields of one upload: (name, file name, content)."""
-    def tiff(a): b = io.BytesIO(); tifffile.imwrite(b, a); return b.getvalue()
     im, m = picture(seed)
-    return [("image", f"c{seed}.tif", tiff(im))] * image + [(f"model_{k + 1}", "m.tif", tiff(np.roll(m, k, 1))) for k in range(masks)]
+    return [("image", f"c{seed}.tif", save_bytes(im))] * image + [(f"model_{k + 1}", "m.tif", save_bytes(np.roll(m, k, 1))) for k in range(masks)]
 
 
 def post(port, fields, case=None, path="/cases", **headers):
@@ -399,7 +405,8 @@ def lab_app(name, notify=None, spec="placeholder"):
 def test_cases_come_in():
     app, port, f = lab_app("post")
     fields = upload()
-    assert post(port, fields) == (202, {"case": "c0"}) and post(port, fields, "Cell 1") == (202, {"case": "Cell 1"})
+    (code, first), (_, second) = post(port, fields), post(port, fields, "Cell 1"); assert code == 202 and first["case"] == "c0" and second["case"] == "Cell 1" and first["files"] == second["files"] and first["judging"]
+    unnamed = [("image", "image", fields[0][2]), *fields[1:]]; code, said = post(port, unnamed); assert code == 400 and "name" in said["error"] and post(port, unnamed, "c0")[1]["files"] == first["files"]
     for case in ("../x", "a/b", "a\\b", ".a", "a\nb", "", "x" * 101, "a.tif", "con", "a.", "a:b", "CELL 1", "a\u202eb"):
         assert post(port, fields, case)[0] == 400, case
     for bad, case in ((fields[:1], "new"), (fields[1:], "new"), (fields[1:], None), ([("image", "a.tif", b"not a tiff"), *fields[1:]], None), ([*fields, fields[1]], "new"), ([fields[0], ("MODEL_1", "", fields[1][2])], "new"), ([fields[0], ("../m", "", fields[1][2])], "new")):
@@ -471,19 +478,52 @@ def test_decisions_go_out():
     post(port, upload(7), "c0"); told(5, version=3, outcome="accept", decided_by="tool", mask="model_1")
     app.store.say([{**about("c0"), "outcome": "reject", "next_step": "segment again"}]); told(6, version=4)
     post(port, upload(7, image=False), "c0"); time.sleep(3); assert len(r.got) == 6, "the same files again are no news"
-    post(port, [("model_4", "", upload()[1][2])], "c0"); told(7, version=5, outcome="accept", decided_by="tool")
+    post(port, [("model_4", "", upload()[1][2])], "c0"); told(7, version=5, event="needs_person")  # the best is still one they turned down
     app.store.say([{**about("c0"), "outcome": "accept", "mask": 2}]); told(8, mask="model_2", decided_by="person")
     post(port, [("model_5", "", upload()[1][2])], "c0"); told(9, event="needs_person", version=7)       # nobody asked for this
     Store(results).say([{**about("c0"), "outcome": "accept", "mask": 3}]); told(10, mask="model_3")   # in another window
     app.store.say([{**about("c0"), "outcome": None}]); told(11, event="needs_person", mask=None)      # undo: theirs again, not the tool's
     app.store.say([{"kind": "mode", "mode": "cautious"}]); told(13, event="needs_person", mode="cautious")  # c1 and c2
     app.store.say([{"kind": "mode", "mode": "balanced"}]); told(15, event="decided")
-    r.code = 302; assert app.outbox.send({}) == "answers with error 302"; r.got.pop()   # followed, it could end on a page that says 200
-    r.code = 500; app.store.say([{**about("c1"), "outcome": "accept", "mask": 2}]); until(lambda: len(r.got) >= 17 and state()["trouble"] == "answers with error 500")
+    r.code = 302; assert app.outbox.send({}) == ("answers with error 302", 302); r.got.pop()   # followed, it could end on a page that says 200
+    r.code = 500; app.store.say([{**about("c1"), "outcome": "accept", "mask": 2}]); until(lambda: len(r.got) >= 17 and state()["trouble"] == "answers with error 500 to the message about c1")
     assert r.got[-1] == r.got[-2]; r.code = 200; until(lambda: not state()["waiting"])
     agree(results, r.got); app.close(); r.server.shutdown(); r.server.server_close()
     assert "HIDDEN" not in "".join(p.read_text(errors="replace") for p in results.rglob("*") if p.is_file())
     fails(lambda: lab.Outbox(app.store, "http://lab example/HIDDEN"), "--notify")
+
+
+def test_never_a_wrong_accept():
+    """What an independent tester got through, on 16 Dec. The judge here accepts everything and ranks the first mask first."""
+    r = Receiver(); r.up(); app, port, f = lab_app("safe", r.url, judge_file("yes", "def judge(*a): return good(*a)\n")); last = lambda id: max((m for m in r.got if m["case"] == id), key=lambda m: m["version"], default={})
+    say = lambda id, **d: app.store.say([{"kind": "decision", "case": id, "files": app.store.cases[id]["files"], "judge": app.store.cases[id]["judge"], **d}])
+    told = lambda id, **want: (until(lambda: all(last(id).get(k) == v for k, v in want.items())), last(id))[1]
+    # 1. they turned these masks down and asked for others. One more comes, but the tool still likes an old one best: theirs, not the tool's
+    post(port, upload(1)); told("c1", outcome="accept"); say("c1", outcome="reject", next_step="segment again"); told("c1", outcome="reject")
+    post(port, [("model_9", "", upload()[1][2])], "c1"); told("c1", event="needs_person", decided_by=None)
+    new = save_bytes(np.roll(picture(1)[1], 6, 0)); sent = post(port, [("model_1", "", new)], "c1")[1]["files"]; assert told("c1", outcome="accept", files=sent)["mask"] == "model_1"  # the best one is new
+    # they found a mistake in the best mask, and then another mask comes
+    c = app.store.cases["c1"]; c["masks"][0]["flags"] = [{"z": 0, "box": [1, 2, 3, 4], "path": "M0 0Z", "size": 9, "says": 2, "others": 1, "by": [2, 1, 1]}]
+    app.store.say([{"kind": "answer", "case": "c1", "files": c["files"], "judge": c["judge"], "mask": 1, "place": 1, "says": "others"}]); told("c1", event="needs_person")
+    n = last("c1")["version"]; post(port, [("model_8", "", save_bytes(np.roll(picture(1)[1], 9, 0)))], "c1"); until(lambda: last("c1")["version"] > n); assert last("c1")["outcome"] == "review"
+    # 2. a new image is there, and its masks are not
+    post(port, upload(2)); told("c2", outcome="accept"); image = upload(5)[0][2]; (f / "images/c2.tif").write_bytes(image)
+    time.sleep(5); assert last("c2")["version"] == 1, "it did not wait for the new masks"
+    for x in app.runner.settling: app.runner.settling[x] = app.runner.settling[x][0], 0  # half a minute later
+    assert "image before" in told("c2", event="needs_person")["why"]
+    # 4. nobody hears an Accept that a person has taken back meanwhile. 9. A message that is refused holds up no other
+    r.code = {"c3": 400}; post(port, upload(3)); until(lambda: last("c3")); say("c3", outcome="reject", next_step="image again"); post(port, upload(4)); told("c4", outcome="accept")
+    got = [m for m in r.got if m["case"] == "c3"]; assert [m["outcome"] for m in got[:1]] == ["accept"] and "c3" in app.outbox.trouble
+    r.code = 200; app.outbox.later.clear(); told("c3", outcome="reject"); until(lambda: not app.outbox.waiting and not app.outbox.trouble)
+    # 5. whose files a message is about, and what holds now
+    ask = lambda path, p=port, **h: (lambda a: (a.status, json.loads(a.read())))((lambda h_: (h_.request("GET", path, headers=h), h_.getresponse())[1])(http.client.HTTPConnection("127.0.0.1", p)))
+    code, said = ask("/cases/c4"); assert code == 200 and said.pop("judging") is True and said == last("c4") and ask("/cases/nobody")[0] == 404 and ask("/cases")[1] == {"judging": True, "waiting": 0}
+    old = app.store.cases["c4"]; sent = post(port, upload(6), "c4")[1]["files"]; assert sent != said["files"] and ask("/cases/c4")[1]["files"] == sent
+    fails(lambda: app.store.say([{"kind": "decision", "case": "c4", "files": old["files"], "judge": old["judge"], "outcome": "accept", "mask": 1}]), "changed"); told("c4", files=sent, outcome="accept")
+    # 7. a short fault: the run starts again by itself, and the lab is told meanwhile that nobody judges
+    (f / "images").rename(f / "away"); until(lambda: app.store.run["status"] == "failed"); assert ask("/cases")[1]["judging"] is False
+    (f / "away").rename(f / "images"); post(port, upload(7)); told("c7", outcome="accept"); assert app.store.run["status"] in ("running", "watching")
+    agree(f / "results", r.got); app.close(); r.server.shutdown(); r.server.server_close()
 
 
 def test_killed_while_telling():
@@ -613,7 +653,7 @@ def test_docs_read_well():
             page, _, at = to.partition("#")
             if not to.startswith("https://"):
                 assert (DOCS / page).is_file() and (not at or at in map(slug, re.findall(r"^#+ (.+)", pages[page[:-3]], re.M))), (name, to)
-    assert all(f"| `{k}` | {' | '.join(o['classes'])} |" in pages["your-folder"] for k, o in OBJECTS.items()), "the class numbers"
+    assert all(f"`--object {k}` | {', '.join(f'{i} {c.lower()}' for i, c in enumerate(o['classes']))} |" in pages["your-folder"] for k, o in OBJECTS.items()), "the class numbers"
     # what the tool says about a bad file is what the page says it says
     f, (im, m) = folder("bad-files", 8, ("model_1",)), picture(shape=(60, 80))
     m[10:40, 10:40] = 2
@@ -633,7 +673,7 @@ class Reader:
         holes = [socket.create_server(("127.0.0.1", 0)) for _ in range(3)]
         self.other = dict(zip(("8321", "8400", "9000"), (str(h.getsockname()[1]) for h in holes))) | {"0.0.0.0": "127.0.0.1", "lab-computer": "127.0.0.1"}
         [h.close() for h in holes]
-        if "sample my-images" not in self.text:
+        if page == "quick-start" or "sample my-images" not in self.text:  # there it comes last
             shutil.copytree(SAMPLE, self.here / "my-images")
 
     def ours(self, s):
@@ -719,6 +759,8 @@ def test_docs_run():
         until(lambda: rows() == {"grid3", "grid4", "grid5"})
         assert {f.parent.name for f in (r.here / "cases/masks").glob("*/grid3.tif")} == {"model_1", "model_3"} and len(list((r.here / "cases/replaced").rglob("*.tif"))) == 3
         r = readers_["writing-a-judge"]; r.sh_("", f"{NAME} check-judge my_judge.py:my_judge"); assert "count as real" in r.out
+        r = readers_["your-folder"]; Image.fromarray(np.uint8([[0, 10], [20, 7]])).save(r.here / "from-my-program.png")
+        subprocess.run([sys.executable, "convert.py"], cwd=r.here, check=True); assert tifffile.imread(r.here / "my-images/masks/model_1/grid1.tif").tolist() == [[0, 2], [1, 0]]
         # the receiver does the right thing with a repeat and with an old version
         r = readers_["receiving-decisions"]; message = lambda v: {"case": "img_0022", "version": v, "outcome": "review", "mask": None, "next_step": None}
         for v in (3, 3, 2, 1, 4):

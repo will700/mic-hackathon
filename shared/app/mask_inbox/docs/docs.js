@@ -25,7 +25,7 @@ function html(md, name) {
     else if (h) { i += 1; out.push(h[1].length === 1 ? `<h1 tabindex="-1">${inline(h[2])}</h1>` : `<h${h[1].length} id="${slug(h[2])}" tabindex="-1"><a href="#${name}/${slug(h[2])}">${inline(h[2])}</a></h${h[1].length}>`); }
     else if (fence) {
       i += 1; const code = while_((x) => !x.startsWith('```')).join('\n'), copy = !['text', 'csv'].includes(fence[1]); i += 1;
-      out.push(`<div class="block">${fence[2] ? `<p class="small subtle">${esc(fence[2])}</p>` : ''}<pre><code>${esc(code)}</code></pre>${copy ? '<button class="btn" data-copy>Copy</button>' : ''}</div>`);
+      out.push(`<div class="block ${fence[1]}">${fence[2] ? `<p class="small subtle">${esc(fence[2])}</p>` : ''}<pre><code>${esc(code)}</code></pre>${copy ? '<button class="btn" data-copy>Copy</button>' : ''}</div>`);
     } else if (l.startsWith('|')) {
       const [head, , ...rows] = while_((x) => x.startsWith('|')).map((x) => x.trim().slice(1, -1).split('|').map((c) => inline(c.trim())));
       out.push(`<div class="wide"><table><thead><tr>${head.map((c) => (c ? `<th scope="col">${c}</th>` : '<td></td>')).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);

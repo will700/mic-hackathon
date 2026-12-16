@@ -9,7 +9,7 @@ The results folder is called `results`, inside the folder you opened. Two tables
 | `answers.jsonl` | Everything a person answered and decided, with the time. Never delete it: it is the only copy |
 | `run.json` | Everything the page shows, for programs |
 | `cases/` | Small pictures and one file for each image, for the page |
-| `messages.jsonl` | Only in a lab: every [message](receiving-decisions.md) that was sent |
+| `messages.jsonl` | Only in a lab: every [message](receiving-decisions.md) to it, and which ones arrived |
 
 The result files call an image a **case**: one image together with its masks.
 
@@ -51,7 +51,7 @@ For each row with `accept`, it is the file `masks/<source>/<case>.tif`. This lis
 ```python accepted.py
 import csv, pathlib
 
-folder = pathlib.Path("my-images")
+folder = pathlib.Path("my-images")  # the name of your folder
 table = folder / "results" / "decisions.csv"
 with open(table, newline="", encoding="utf-8-sig") as file:
     for row in csv.DictReader(file):

@@ -30,12 +30,14 @@ curl http://127.0.0.1:8321/cases \
 The answer comes at once, with status 202. The decision comes later, as a person may have to look first.
 
 ```json answer
-{"case": "grid3"}
+{"case": "grid3", "files": "c0e5eba1e8df", "judging": true}
 ```
+
+`files` stands for exactly these files. Each [message](receiving-decisions.md) about the case holds it too, so you know which upload a decision is about. `judging` is `false` if the tool keeps the case but is not at work, for example because somebody paused it.
 
 | Field | Holds |
 |---|---|
-| `case` | The name of the case. Without it, the image's file name is used |
+| `case` | The name of the case. Without it, the image's file name is used, if that ends in `.tif` |
 | `image` | The image file |
 | Any other name | A mask file. The field's name is the name of the model |
 
@@ -43,7 +45,7 @@ The files must be TIFF and follow the rules in [Your folder](your-folder.md#the-
 
 ## After a decision: image again
 
-Send the same name with a new image and new masks. This replaces everything the case had.
+Send the same name with a new image and new masks, in one call. This replaces everything the case had.
 
 ```sh
 curl http://127.0.0.1:8321/cases \
@@ -62,7 +64,19 @@ curl http://127.0.0.1:8321/cases \
   -F model_3=@my-images/masks/model_3/img_0096.tif
 ```
 
+Send masks that are really new. The tool never accepts a mask that a person turned down: if it still finds an old one the best, a person decides again.
+
 The case is then judged again, and you get a new message about it. Nothing you sent is deleted: old files move to `cases/replaced`.
+
+## Ask about a case
+
+Before a step that you cannot undo, ask what holds at this moment. A message can always be late.
+
+```sh
+curl http://127.0.0.1:8321/cases/grid3
+```
+
+The answer is the newest [message](receiving-decisions.md#the-message) about the case, with `judging` added. Its `event` is `waiting` while new files are not judged yet. `curl http://127.0.0.1:8321/cases` tells whether the tool is at work, and how many cases wait to be judged.
 
 ## From Python
 
@@ -84,7 +98,7 @@ def send(case, files, address="http://127.0.0.1:8321/cases", password=None):
         headers["Authorization"] = f"Bearer {password}"
     try:
         with urllib.request.urlopen(urllib.request.Request(address, body, headers), timeout=120) as answer:
-            return json.load(answer)["case"]
+            return json.load(answer)
     except urllib.error.HTTPError as e:
         raise RuntimeError(json.load(e)["error"])
 
@@ -111,7 +125,7 @@ You get an error status and one sentence. Nothing is saved then.
 | 202 | Saved. The case will be judged |
 | 400 | Something in the upload is wrong. Correct it before you send again |
 | 401 | The password is missing or wrong |
-| 404 | The address is wrong, or the tool was not started with `serve` |
+| 404 | The address is wrong, there is no such case, or the tool was not started with `serve` |
 | 411 | The upload does not say how long it is (`Content-Length`) |
 | 413 | More than 1 GB. Save the files in the folder instead |
 | 500 | The tool could not save it, for example as the disk is full. Send it again later |
@@ -122,7 +136,7 @@ You get an error status and one sentence. Nothing is saved then.
 
 ## Files in a folder instead
 
-Good for big volumes, and for software that can only save files. Save them in `cases/images` and `cases/masks/<model>`, as in [Your folder](your-folder.md). The tool looks every two seconds and waits until the files of a case have stopped changing. If you do not need the page or the web call, `maskcheck run cases --object lamella --watch` is enough.
+Good for big volumes, and for software that can only save files. Save them in `cases/images` and `cases/masks/<model>`, as in [Your folder](your-folder.md). The tool looks every two seconds and waits until the files of a case have stopped changing. If masks are missing, or still the ones of the image before, it waits half a minute for them. A web call is safer, as it brings the whole case at once. If you do not need the page or the web call, `maskcheck run cases --object lamella --watch` is enough.
 
 ## From another computer
 
@@ -142,6 +156,6 @@ curl http://lab-computer:8400/cases \
   -F model_1=@my-images/masks/model_1/img_0159.tif
 ```
 
-- This second address takes cases and does nothing else. The inbox stays on the first computer.
+- This second address takes cases and tells what holds for one. The inbox stays on the first computer.
 - **The connection is not encrypted,** so the password and the images can be read on the way. Put your own HTTPS server in front of it.
 - A web page cannot send cases from a browser. Programs can.
