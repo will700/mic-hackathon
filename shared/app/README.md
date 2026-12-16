@@ -22,6 +22,8 @@ who work **on** the tool.
 uv run shared/app/run.py                                   the same as maskcheck, without installing
 uv run shared/app/test_app.py                              all checks, a bit over a minute
 uv run shared/app/test_app.py docs                         only the checks with "docs" in their name
+uv run shared/app/test_browser.py chrome shots             opens the sample in your Chrome (or msedge), answers a question, saves pictures in shots
+gh workflow run app.yml --ref BRANCH                       all of this on Windows and Linux, see below
 uv run --with torch shared/app/run.py run FOLDER ...       with more packages, for a judge that needs them
 uvx --from path/to/mic-hackathon/shared/app maskcheck      installed from a copy on disk
 ```
@@ -46,6 +48,14 @@ uvx --from path/to/mic-hackathon/shared/app maskcheck      installed from a copy
   and their digests. For the check above: `gh release download judge-weights --dir data/_work/judge-weights`. The package `onnxruntime` is the extra `models` and not always installed, as it has no version
   for Macs with an Intel chip.
 - **Where the limits are drawn:** only lamella images with three or more masks have limits on the score. For volumes the limit is on the overlap, so the page shows none (`cuts` in `judge/__init__.py`).
+
+## Windows and Linux
+
+- **`.github/workflows/app.yml`** installs the app as a user does, and runs both check files on Windows and Ubuntu, with the oldest and the newest Python we allow. **It runs only when somebody starts it:** it takes about 5 minutes, and near 30
+  of the free minutes of this private repository, as Windows counts double. Start it before a release, and after a change of how files are written, processes are started, or what is installed.
+- **Python stops at 3.14** (`requires-python`). `uv` gives a computer without Python the newest one it may, and scikit-image has nothing ready for 3.15: people would have to build it. Raise the limit when it has.
+- **On Windows an open file cannot be replaced or deleted.** Use `swap_in` and `insist` in `judging.py`, which try again for a moment. Two programs that add to one file can overwrite each other there, so lines go through `add_lines`.
+- **Always name the encoding,** and never ask the system what kind of file something is. `test_every_system` holds what we found.
 
 ## The docs
 

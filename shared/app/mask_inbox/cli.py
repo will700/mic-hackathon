@@ -13,7 +13,7 @@
 In the repository, "uv run shared/app/run.py" does the same as "maskcheck".
 """
 import argparse, os, pathlib, shutil, signal, sys, threading, time, webbrowser
-from . import HERE, NAME, OBJECTS, PASSWORD, Problem, docs
+from . import HERE, NAME, OBJECTS, PASSWORD, Problem, docs, say_utf8
 
 
 def browse(address):
@@ -40,7 +40,7 @@ def page(app, args):
         print(f"Decisions go to {app.outbox.to}.", flush=True)
     if not args.no_browser:
         threading.Timer(.3, browse, [address]).start()
-    for name in ("SIGTERM", "SIGHUP"):  # the terminal was closed: stop as cleanly as with Ctrl-C
+    for name in ("SIGTERM", "SIGHUP", "SIGBREAK"):  # the terminal was closed: stop as cleanly as with Ctrl-C
         if hasattr(signal, name):
             signal.signal(getattr(signal, name), signal.default_int_handler)
     try:
@@ -89,7 +89,7 @@ def copy_sample(args):
             return 0
         raise Problem(f"{to} is already there. Choose a name for a new folder.")
     except (OSError, shutil.Error) as e:
-        raise Problem(f"The sample could not be saved in {to}. {getattr(e, 'strerror', None) or e}")
+        raise Problem(f"The sample could not be saved in {to}. {getattr(e, 'strerror', None) or e.args[0][0][2]}")  # shutil.Error has a list: from, to and why
     print(f"20 lamella images with masks are in {to}. Where they come from: {to / 'CREDITS.txt'}")
     return 0
 
@@ -194,6 +194,7 @@ def show_docs(args):
 
 
 def main():
+    say_utf8()
     both = argparse.ArgumentParser(add_help=False)
     both.add_argument("--judge", default=argparse.SUPPRESS, metavar="FILE.py:FUNCTION", help="a judge of your own, to use instead of the one that comes with the tool")
     both.add_argument("--workers", type=int, default=argparse.SUPPRESS, help="cases judged at the same time (default: up to 4). Big volumes always run one by one")

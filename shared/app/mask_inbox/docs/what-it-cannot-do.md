@@ -93,9 +93,20 @@ There is no time limit for a judge. After a minute without news, or longer if yo
 - **The connection to that second address is not encrypted.** Put it behind your own HTTPS server.
 - **The address you give to `--notify`** is visible to other users of the same computer, in the list of running programs. The page and the files show only its start. To avoid this, set it on the page "Connect your lab", or in the environment variable `MASKCHECK_NOTIFY`.
 
+## What differs between computers
+
+Everything else works the same on a Mac, Windows and Linux. The scores of the sample in these pages came out the same on all three.
+
+- **Windows, a table open in Excel:** it is not updated until you close it there. Your answers are saved all the same, and the page says so.
+- **Windows, long paths:** keep the path of your folder under about 200 characters. Beyond that, Windows does not let the tool save files.
+- **Linux without a desktop,** or with a Python that has no Tk: **Choose a folder** cannot open a window. Paste the path of the folder.
+- **Linux, names that are not UTF-8 text,** for example from an old disk: such files are left out, and the inbox names them.
+- **Python 3.15** is too new for a package the tool needs. `uv` takes another version by itself.
+
 ## Never tested
 
-- Windows and Linux. It was built and tested on a Mac.
+- By a person, all day, on Windows or Linux. It was built on a Mac. On Windows (Server 2025) and Ubuntu, automatic checks install it, open it in a real browser, answer a question and stop it.
+- The window of **Choose a folder** on a Linux desktop, Windows on an ARM processor, and Linux other than Ubuntu.
 - Folders on a network drive.
 - A judge that uses the graphics card.
 - Running for days without a stop, or behind a real HTTPS server.

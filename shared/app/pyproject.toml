@@ -7,7 +7,7 @@ build-backend = "hatchling.build"
 name = "maskcheck"  # the working name: here, in the line under [project.scripts], and NAME in mask_inbox/__init__.py
 version = "0.1.0"
 description = "Open a folder of microscope images and masks, and find the masks you cannot trust"
-requires-python = ">=3.11"
+requires-python = ">=3.11,<3.15"  # scikit-image has nothing ready for 3.15 yet, and most people cannot build it. Also in run.py and the checks
 dependencies = ["numpy", "tifffile", "imagecodecs", "pillow", "scipy", "scikit-image"]
 
 [project.optional-dependencies]

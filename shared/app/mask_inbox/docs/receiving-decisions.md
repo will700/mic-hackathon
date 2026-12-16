@@ -9,7 +9,7 @@ The messages follow [Standard Webhooks](https://www.standardwebhooks.com), so yo
 The tool signs each message with a secret that only you and it know. Make one, and keep it in a file:
 
 ```sh
-uv run python -c "import base64, secrets; print('whsec_' + base64.b64encode(secrets.token_bytes(32)).decode())" > secret.txt
+uv run python -c "import base64, secrets; open('secret.txt', 'w').write('whsec_' + base64.b64encode(secrets.token_bytes(32)).decode())"
 ```
 
 Save this as `receiver.py`. It is complete, and needs nothing but Python 3.
@@ -70,6 +70,14 @@ In a second terminal, start the tool on the sample images, with the address of t
 ```sh
 maskcheck sample my-images
 MASKCHECK_WEBHOOK_SECRET="$(cat secret.txt)" maskcheck serve my-images --object lamella --port 8321 --notify "http://127.0.0.1:9000/decisions"
+```
+
+On Windows:
+
+```powershell
+maskcheck sample my-images
+$env:MASKCHECK_WEBHOOK_SECRET = Get-Content secret.txt
+maskcheck serve my-images --object lamella --port 8321 --notify "http://127.0.0.1:9000/decisions"
 ```
 
 Without `MASKCHECK_WEBHOOK_SECRET` the tool makes a secret itself. You can also set the address while the tool is running: click "Connect your lab" under the list of images. That page shows the secret once, for you to copy.

@@ -1,20 +1,38 @@
 # /// script
-# requires-python = ">=3.11"
+# requires-python = ">=3.11,<3.15"
 # dependencies = ["numpy", "tifffile", "imagecodecs", "pillow", "scipy", "scikit-image"]
 # ///
 """Checks the parts that can break: uv run shared/app/test_app.py   (about a minute, makes its own small images, needs no dataset. The last check needs uv, and a network the first time)"""
-import concurrent.futures, contextlib, csv, gzip, http.client, http.server, io, json, os, pathlib, re, shutil, signal, socket, struct, subprocess, sys, tempfile, threading, time, tomllib, urllib.request, zipfile
+import concurrent.futures, contextlib, csv, gzip, http.client, http.server, io, json, multiprocessing, os, pathlib, re, shutil, signal, socket, struct, subprocess, sys, tempfile, threading, time, tomllib, traceback, urllib.request, zipfile
 import numpy as np
 import tifffile
 from PIL import Image
 from mask_inbox import NAME, OBJECTS, PASSWORD, Problem, correct, judging, lab, readers, results
-from mask_inbox.results import Runner, Store, read_lines
+from mask_inbox.results import Runner, Store, add_lines, read_lines
 from mask_inbox.server import App, listen, serve
 
 HERE = pathlib.Path(__file__).resolve().parent
 TMP = pathlib.Path(tempfile.mkdtemp(prefix="app-test-")) if __name__ == "__main__" else None  # not once more in every process of the judge
 if TMP:
     os.environ["APPDATA" if os.name == "nt" else "XDG_CONFIG_HOME"] = str(TMP / "config")  # where the lab's address is kept. Not yours
+
+
+def begin(args, **more):
+    """Start the tool so that ctrl_c can reach it. On Windows that takes a terminal window of its own."""
+    if os.name == "nt":
+        import ctypes
+        ctypes.windll.kernel32.SetConsoleCtrlHandler(None, False)  # a process can be born deaf to Ctrl-C, if the one that started it was
+        more["creationflags"] = subprocess.CREATE_NEW_CONSOLE
+    return subprocess.Popen(list(map(str, args)), stdout=subprocess.PIPE, text=True, **more)
+
+
+def ctrl_c(p):
+    """What a person does to stop it, for the judge's processes too. Returns what the tool still said."""
+    if os.name != "nt":
+        p.send_signal(signal.SIGINT)
+    else:
+        subprocess.run([sys.executable, "-c", f"import ctypes; k = ctypes.windll.kernel32; k.FreeConsole(); assert k.AttachConsole({p.pid}); k.SetConsoleCtrlHandler(None, True); assert k.GenerateConsoleCtrlEvent(0, 0)"], check=True)
+    return p.communicate(timeout=30)[0]
 
 
 def fails(act, *words):
@@ -224,10 +242,10 @@ def test_resume():
     args = [sys.executable, str(HERE / "run.py"), "run", str(f), "--object", "lamella", "--results", str(TMP / "killed"), "--workers", "2"]
     slow = judge_file("slow", "import time\n")  # only to be sure that another judge means another version
     assert judging.load_judge("built-in")[1]["version"] != judging.load_judge(slow.replace(":judge", ":good"))[1]["version"]
-    p = subprocess.Popen(args, stdout=subprocess.PIPE, text=True)
+    p = begin(args)
     for line in p.stdout:
         if line.startswith("[4/"):
-            p.send_signal(signal.SIGKILL)
+            p.kill()
             break
     p.wait(); time.sleep(.5)
     n = len(list((TMP / "killed/cases").glob("*.json")))
@@ -370,9 +388,9 @@ def test_watch():
     assert (r0["outcome"], r0["decided_by"], r0["mode"]) == ("reject", "person", "lenient"), "the run wiped out a decision"
     r.stop(); assert s.run["status"] == "paused"
     (TMP / "hot/images").mkdir(parents=True); (TMP / "hot/masks").mkdir()  # a lab starts the tool before its first image
-    p = subprocess.Popen([sys.executable, str(HERE / "run.py"), "run", str(TMP / "hot"), "--object", "lamella", "--watch"], stdout=subprocess.PIPE, text=True)
+    p = begin([sys.executable, HERE / "run.py", "run", TMP / "hot", "--object", "lamella", "--watch"])
     assert until(lambda: (TMP / "hot/results/run.json").exists() and json.loads((TMP / "hot/results/run.json").read_text())["status"] == "watching")
-    p.send_signal(signal.SIGINT); out = p.communicate(timeout=20)[0]; assert p.returncode == 130 and "Stopped." in out, (p.returncode, out)
+    out = ctrl_c(p); assert p.returncode == 130 and "Stopped." in out, (p.returncode, out)
 
 
 class Receiver:
@@ -402,7 +420,7 @@ class Receiver:
         return self
 
 
-def until(ok, secs=60):  # a busy laptop is slow
+def until(ok, secs=180):  # a busy laptop is slow
     end = time.time() + secs
     while not ok():
         assert time.time() < end, "waited too long"
@@ -477,7 +495,7 @@ def test_cases_come_in():
     # somebody hangs up in the middle: no page full of errors in the lab's terminal
     heard, keep = io.StringIO(), sys.stderr; sys.stderr = heard
     for data in (b"GET /api/st", b"POST /cases HTTP/1.1\r\nHost: 127.0.0.1:%d\r\nContent-Length: 999\r\nContent-Type: multipart/form-data; boundary=x\r\n\r\n--x" % port) * 5:
-        s = socket.create_connection(("127.0.0.1", port)); s.sendall(data); s.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0)); s.close()
+        s = socket.create_connection(("127.0.0.1", port)); s.sendall(data); s.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("hh" if os.name == "nt" else "ii", 1, 0)); s.close()
     time.sleep(.5); sys.stderr = keep; assert "Traceback" not in heard.getvalue(), heard.getvalue()[:900]
     # the second address: only POST /cases, and only with the password
     second = listen(app, "127.0.0.1:0", "open sesame"); threading.Thread(target=second.serve_forever, daemon=True).start(); q = second.server_address[1]
@@ -529,7 +547,7 @@ def test_killed_while_moving():
         finally: os.rename = rename
         came = whole or any(d.is_dir() for d in (f / ".incoming").iterdir())
         door.held.close(); lab.Door(f).finish()
-        here = {str(p.relative_to(f)): p.read_bytes() for d in ("images", "masks") for p in (f / d).rglob("*.tif")}
+        here = {p.relative_to(f).as_posix(): p.read_bytes() for d in ("images", "masks") for p in (f / d).rglob("*.tif")}
         want = new if came else old
         assert here == {("images" if n == "image" else f"masks/{n}") + "/c0.tif": d for n, _, d in want}, (stop, sorted(here))
         assert sorted(p.read_bytes() for p in (f / "replaced").rglob("*.tif")) == (sorted(d for *_, d in old) if came else []), "a file of the lab was lost"
@@ -648,16 +666,16 @@ def test_killed_while_telling():
     f, r = folder("telling", 3), Receiver()
 
     def start():
-        p = subprocess.Popen([sys.executable, str(HERE / "run.py"), "serve", str(f), "--object", "lamella", "--no-browser", "--port", "0", "--notify", r.url], stdout=subprocess.PIPE, text=True)
+        p = begin([sys.executable, HERE / "run.py", "serve", f, "--object", "lamella", "--no-browser", "--port", "0", "--notify", r.url])
         p.stdout.readline(); return p
     lines = lambda kind: [x for x in read_lines(f / "results/messages.jsonl") if x["kind"] == kind]
     p = start(); until(lambda: len(lines("message")) == 3); p.kill(); p.wait(); assert not lines("delivered")   # made, not sent
-    r.then = lambda: (p.kill(), p.wait()) if len(r.got) == 2 else None      # the second is sent, and not written down. Gone before it gets an answer
+    r.then = lambda: (p.kill(), p.wait(), time.sleep(1)) if len(r.got) == 2 else None      # the second is sent, and not written down. Gone before it gets an answer
     r.up(); p = start(); p.wait(20); assert len(r.got) == 2 and len(lines("delivered")) == 1, (r.got, lines("delivered"))
     one, two = r.got[0]["case"], r.got[1]["case"]; three, = {"c0", "c1", "c2"} - {one, two}             # in the order they were judged
     s = Store(f / "results"); c = s.cases[one]; s.say([{"kind": "decision", "case": one, "files": c["files"], "judge": c["judge"], "outcome": "reject", "next_step": "image again"}])  # while the tool is off
     save(f / f"masks/model_2/{three}.tif", picture()[1])                    # what was made about this one is out of date, so it is never sent
-    p = start(); until(lambda: len(lines("delivered")) == 4); time.sleep(.5); p.send_signal(signal.SIGINT); out = p.communicate(timeout=20)[0]
+    p = start(); until(lambda: len(lines("delivered")) == 4); time.sleep(.5); out = ctrl_c(p)
     assert len(r.got) == 5 and sum(m == r.got[1] for m in r.got) == 2 and {(m["case"], m["version"]) for m in r.got} == {(one, 1), (two, 1), (one, 2), (three, 2)}, r.got
     assert "HIDDEN" not in out; agree(f / "results", r.got); r.server.shutdown(); r.server.server_close()
 
@@ -683,7 +701,8 @@ def test_server():
     assert json.loads(ask(f"/api/state?since={s['rev']}&boot={s['boot']}")[1])["cases"] == []
     assert ask("/docs/")[0] == 200 and all(ask(f"/docs/{x}")[0] == 404 for x in ("../server.py", "nothing.md", "server.py", "%2e%2e/server.py"))
     assert ask("/results/cases/c0.webp")[0] == 200 and ask("/results/decisions.csv")[0] == 200
-    (f / "results/cases/link.webp").symlink_to(secret)
+    with contextlib.suppress(OSError):  # on Windows not everyone may make one
+        (f / "results/cases/link.webp").symlink_to(secret)
     for path in ("/../run.py", "/engine/server.py", "/results/cases/../run.json", "/results/cases/..%2f..%2fsecret.txt", "/results/cases/%2e%2e/run.json", "/results/run.json", "/results/cases/link.webp", "/results/cases/c0.json", "//etc/passwd", "/results/cases//etc/passwd"):
         code, text = ask(path); assert code == 404 and b"secret" not in text, path
     # another website in the same browser, or a name that points at this computer
@@ -801,12 +820,14 @@ class Reader:
         return s
 
     def heard(self):
-        return self.out + "".join(f.read_text() for f in self.here.glob("*.said"))
+        said = self.out + "".join(f.read_text() for f in self.here.glob("*.said"))
+        return said.replace("\\", "/") if os.name == "nt" else said
 
     def stop(self, *which):
         for k in which or list(self.running):
             if p := self.running.pop(k, None):
-                os.killpg(p.pid, signal.SIGTERM); p.wait(20)
+                subprocess.run(["taskkill", "/T", "/F", "/PID", str(p.pid)], capture_output=True) if os.name == "nt" else os.killpg(p.pid, signal.SIGTERM)
+                p.wait(20)
 
     def follow(self):
         try:
@@ -818,19 +839,29 @@ class Reader:
             raise AssertionError(f"{self.page}.md: {e!r}\n{self.heard()[-1500:]}") from e
 
     def sh_(self, label, body):
+        if os.name != "nt":
+            self.type(body, "bash", "-ec")
+        elif not re.search(rf"^{NAME.upper()}_\w+=", body, re.M):  # the page has a block of its own for this one. The rest is what it tells people to change
+            self.type(re.sub(r"^curl ", "curl.exe ", re.sub(r" \\\n +", " ", body), flags=re.M), "powershell", "-NoProfile", "-Command")
+
+    def powershell_(self, label, body):
+        if os.name == "nt":
+            self.type(body, "powershell", "-NoProfile", "-Command")
+
+    def type(self, body, *shell):
         if "uv tool" in body or "astral.sh" in body:
             return  # installs. Done by hand, and test_package installs the same thing
         if self.page == "on-a-lab-computer":
             return  # server/try.sh follows this page, on a computer with Docker
         stays = next((k for k in ("receiver.py", "serve", "demo") if k in body), "page" if body.strip() == NAME else None)
         if not stays:
-            p = subprocess.run(["bash", "-ec", body], cwd=self.here, env=self.env, capture_output=True, text=True, timeout=300); self.out += p.stdout + p.stderr
+            p = subprocess.run([*shell, body], cwd=self.here, env=self.env, capture_output=True, text=True, timeout=300); self.out += p.stdout + p.stderr
             assert p.returncode == 0 and '"error"' not in p.stdout, (body, p.stdout, p.stderr)
             return
         self.stop(stays)
         said = self.here / f"{len(list(self.here.glob('*.said')))}.said"
         with open(said, "w") as out:
-            p = self.running[stays] = subprocess.Popen(["bash", "-ec", body], cwd=self.here, env=self.env, stdout=out, stderr=subprocess.STDOUT, start_new_session=True)
+            p = self.running[stays] = subprocess.Popen([*shell, body], cwd=self.here, env=self.env, stdout=out, stderr=subprocess.STDOUT, start_new_session=True)
         until(lambda: p.poll() is not None or (self.knock() if stays == "receiver.py" else "Press Ctrl-C" in said.read_text())); assert p.poll() is None, f"{body} did not start"
         if stays in ("demo", "page"):
             self.stop(stays)
@@ -863,8 +894,6 @@ class Reader:
         if label == "output":
             until(lambda: all(line in self.heard() for line in body.splitlines()))
 
-    powershell_ = lambda self, label, body: None
-
     def prompt_(self, label, body):
         """For a coding agent. The commands and pages it names must exist."""
         there = {f.stem for f in DOCS.glob("*.md")}; named = set(re.findall(r"maskcheck docs ([\w-]+)", body)) | {w for line in re.findall(r"^Read (.+)\.$", body, re.M) for w in re.split(r", | and ", line)}
@@ -874,9 +903,10 @@ class Reader:
 
 def test_docs_run():
     """Every code block in the docs, run as printed."""
-    if os.name == "nt" or not all(map(shutil.which, ("bash", "curl", "uv"))):
-        return print("    skipped: needs bash, curl and uv")
+    if not all(map(shutil.which, ("powershell" if os.name == "nt" else "bash", "curl", "uv"))):
+        return print("    skipped: needs bash or PowerShell, curl and uv")
     (TMP / "docs-bin").mkdir(); (TMP / "docs-bin/tool.py").write_text(f"import sys, webbrowser\nsys.path.insert(0, {str(HERE)!r})\nwebbrowser.open = lambda *a: True\nif __name__ == '__main__':\n    from mask_inbox.cli import main\n    sys.exit(main())\n")
+    (TMP / f"docs-bin/{NAME}.cmd").write_text(f'@"{sys.executable}" "{TMP}\\docs-bin\\tool.py" %*\n') if os.name == "nt" else None
     (TMP / "docs-bin" / NAME).write_text(f'#!/bin/sh\nexec "{sys.executable}" "{TMP}/docs-bin/tool.py" "$@"\n'); (TMP / "docs-bin" / NAME).chmod(0o755)
     readers_ = {f.stem: Reader(f.stem) for f in DOCS.glob("*.md")}
     with concurrent.futures.ThreadPoolExecutor(4) as pool:
@@ -910,9 +940,10 @@ def test_package():
     about = tomllib.loads((HERE / "pyproject.toml").read_text())["project"]
     assert about["name"] == NAME and list(about["scripts"]) == [NAME], "the working name is not the same everywhere"
     for script in ("run.py", "test_app.py"):
-        assert json.loads(re.search(r"# dependencies = (.*)", (HERE / script).read_text())[1]) == about["dependencies"], script
+        assert json.loads(re.search(r"# dependencies = (.*)", (HERE / script).read_text())[1]) == about["dependencies"] and f'# requires-python = "{about["requires-python"]}"' in (HERE / script).read_text(), script
     if not shutil.which("uv"):
         return print("    skipped the rest: uv is not here")
+    opened = lambda p: next(line for line in p.stdout if "open at" in line).split()[-1]
     uv = lambda *a: subprocess.run(["uv", *map(str, a)], check=True, capture_output=True, text=True)
     uv("build", HERE, "--out-dir", TMP / "dist")  # the archive first, and the wheel from that
     wheel, = (TMP / "dist").glob("*.whl")
@@ -921,7 +952,7 @@ def test_package():
         assert all(n.startswith("mask_inbox/") for n in names), names
         assert z.read("mask_inbox/judgement.py") == (HERE.parent / "interface/judgement.py").read_bytes()
         for f in (HERE / "mask_inbox").rglob("*"):
-            assert f.is_dir() or "__pycache__" in f.parts or f.name == ".DS_Store" or str(f.relative_to(HERE)) in names, f"{f} is not in the package"
+            assert f.is_dir() or "__pycache__" in f.parts or f.name == ".DS_Store" or f.relative_to(HERE).as_posix() in names, f"{f} is not in the package"
         assert not [n for n in names if "split" in n or "key" in n]
     assert not (HERE / "mask_inbox/judgement.py").exists(), "a second copy of the checker"
     (TMP / "far").mkdir(); uv("venv", "--python", sys.executable, TMP / "venv"); uv("pip", "install", "--python", TMP / "venv", wheel)
@@ -929,7 +960,7 @@ def test_package():
     out = subprocess.run([tool, "run", folder("far away", 2), "--object", "lamella"], cwd=TMP / "far", capture_output=True, text=True); assert out.returncode == 0, out
     (TMP / "raw").mkdir(); (TMP / "raw/data.csv").touch(); (TMP / "raw/key.csv").touch()
     out = subprocess.run([tool, "run", TMP / "raw", "--object", "lamella"], cwd=TMP / "far", capture_output=True, text=True); assert out.returncode == 1 and "only be opened inside our repository" in out.stderr, out
-    p = subprocess.Popen([tool, "demo", "--no-browser", "--port", "0"], cwd=TMP / "far", stdout=subprocess.PIPE, text=True)
+    p = begin([tool, "demo", "--no-browser", "--port", "0"], cwd=TMP / "far")
     try:
         address = p.stdout.readline().split()[-1]; assert address.endswith("/sample/"), address
         assert b"app.js" in urllib.request.urlopen(address).read()
@@ -937,12 +968,18 @@ def test_package():
         for f in DOCS.iterdir():
             assert urllib.request.urlopen(f"{docs}/{f.name}").read() == f.read_bytes(), f.name
         state = lambda: json.loads(urllib.request.urlopen(address + "api/state").read())["run"]
-        until = time.time() + 60
-        while state()["status"] == "running" and time.time() < until:
-            time.sleep(.2)
+        until(lambda: state()["status"] != "running", 300)
         assert (state()["status"], state()["done"]) == ("finished", 20), state()
+        there = pathlib.Path(state()["results"]); assert there.is_dir() and "Nothing from the sample is kept." in ctrl_c(p) and p.returncode == 0 and not there.exists()
+        # the same on somebody's own folder. An answer is on disk before the page hears yes, so it is there also after a crash
+        shutil.copytree(SAMPLE, TMP / "theirs"); p = begin([tool, "serve", TMP / "theirs", "--object", "lamella", "--no-browser", "--port", "0"], cwd=TMP / "far"); address = opened(p)
+        until(lambda: state()["done"] == 20, 300); c = json.loads(urllib.request.urlopen(address + "api/state").read())["cases"][0]
+        said = {"kind": "decision", "case": c["id"], "files": c["files"], "judge": c["judge"], "outcome": "reject", "next_step": "image again"}
+        urllib.request.urlopen(urllib.request.Request(address + "api/say", json.dumps({"lines": [said]}).encode(), {"Content-Type": "application/json"})).read(); p.kill(); p.wait(20)
+        p = begin([tool, "view", TMP / "theirs/results", "--no-browser", "--port", "0"], cwd=TMP / "far"); address = opened(p)
+        assert json.loads(urllib.request.urlopen(address + "api/state").read())["cases"][0]["said"]["outcome"] == "reject"; assert "Everything you decided is saved." in ctrl_c(p)
     finally:
-        p.terminate(); p.wait(20)
+        p.kill(); p.wait(20)
     assert not list((TMP / "far").iterdir()), "it left something in the folder it was started from"
 
 
@@ -1124,7 +1161,7 @@ def test_connect_page():
         assert ends()["arrived"]["case"] == "my-image" and len(read_lines(f / "results/seen.jsonl")) > seen
     until(lambda: (ends()["sent"] or {}).get("case") == "my-image"); log = ends()["log"]; assert len(log) == 8 and [x["way"] for x in log if x["case"] == "my-image"] == ["out", "in"] and log == sorted(log, key=lambda x: x["time"], reverse=True), log
     # nowhere but in that one file
-    assert "HIDDEN" not in json.dumps([ends(), app.state(0, None)]) + "".join(p.read_text(errors="replace") for p in f.rglob("*") if p.is_file())
+    assert "HIDDEN" not in json.dumps([ends(), app.state(0, None)]) + "".join(p.read_text(errors="replace") for p in f.rglob("*") if p.is_file() and p.stat().st_size)
     app.close(); app.door = None; file.write_text("{"); fails(lambda: app.serve(f, "lamella"), "cannot be read"); assert not app.door; file.unlink(); app.serve(f, "lamella", notify=b.url); app.close()
     for r in (a, b): r.server.shutdown(); r.server.server_close()
     server.shutdown(); server.server_close()
@@ -1173,7 +1210,7 @@ def test_standard_webhooks():
     r.more, r.code = {}, 410; box.later = {}; until(lambda: box.stopped); n = len(r.got); post(port, upload(4), "c"); until(lambda: len(box.waiting) == 2); time.sleep(1.5); state = app.state(0, None)["run"]["lab"]
     assert len(r.got) == n and state["stopped"] and "410" in state["trouble"] and app.ends(1)["stopped"]; box.test(); assert box.stopped; r.code = 200; box.test(); until(lambda: not box.waiting); assert not box.stopped
     agree(f / "results", [m for m in r.got if m["event"] != "test"])
-    said = json.dumps([app.ends(1), app.state(0, None)]) + "".join(p.read_text(errors="replace") for p in f.rglob("*") if p.is_file()); assert not any(s[6:] in said for s in (old, new, mine)), "a secret got out"
+    said = json.dumps([app.ends(1), app.state(0, None)]) + "".join(p.read_text(errors="replace") for p in f.rglob("*") if p.is_file() and p.stat().st_size); assert not any(s[6:] in said for s in (old, new, mine)), "a secret got out"
     app.close(); [(x.server.shutdown(), x.server.server_close()) for x in (r, other)]
 
 
@@ -1508,10 +1545,49 @@ def test_approved_from_the_page():
     server.shutdown(); server.server_close(); app.close()
 
 
+def add_many(f, who):
+    for k in range(100):
+        add_lines(f, [{"kind": "answer", "who": who, "k": k, "text": "x" * 300}])
+
+
+def test_every_system():
+    """What Windows and Linux do in another way than a Mac. The tool itself must not count on the letters of the system, so it is called from outside."""
+    for f in (HERE / "mask_inbox").rglob("*.py"):
+        odd = re.search(r"""(read_text|write_text)\((?!.*encoding)|(?<!def )(?<![.\w])open\((?!.*(encoding|"[rwa]b\+?"))|text=True""", f.read_text()); assert not odd, (f.name, odd)
+    # two windows that save answers at the same moment
+    f = TMP / "together.jsonl"; many = [multiprocessing.get_context("spawn").Process(target=add_many, args=(f, who)) for who in range(4)]
+    [p.start() for p in many]; [p.join() for p in many]; assert {(x["who"], x["k"]) for x in read_lines(f)} == {(w, k) for w in range(4) for k in range(100)}, "an answer was lost"
+    # any name, while what it prints goes to a file
+    f, (im, m) = folder("\u7ec6\u80de \u00fc", 1), picture(); save(f / "images/gr\u00fc\u00dfe \u7ec6\u80de.tif", im); save(f / "masks/model_1/gr\u00fc\u00dfe \u7ec6\u80de.tif", m)
+    if sys.platform == "linux":  # only there a name can be no text at all
+        (f / os.fsdecode(b"images/caf\xe9.tif")).write_bytes(b"x")
+    spec = judge_file("letters", "def judge(*a): print('\\u7ec6\\u80de'); return good(*a)\n")
+    out = subprocess.run([sys.executable, str(HERE / "run.py"), "run", str(f), "--object", "lamella", "--judge", spec], capture_output=True, env={k: v for k, v in os.environ.items() if not k.startswith("PYTHON")} | {"LC_ALL": "C"})
+    text = out.stdout.decode("utf-8"); assert out.returncode == 0 and "gr\u00fc\u00dfe \u7ec6\u80de: accept" in text and text.count("\n\u7ec6\u80de") == 2 and ("caf?.tif" in text) == (sys.platform == "linux"), (text, out.stderr)
+    # another file with the same size and the same date is another file
+    a, b = TMP / "stamp/a.tif", TMP / "stamp/b.tif"; a.parent.mkdir(); [(tifffile.imwrite(x, np.full((9, 9), k, np.uint8)), os.utime(x, (1e9, 1e9)), time.sleep(.05)) for k, x in enumerate((a, b))]
+    was, word = readers.identity(a), readers.stamp(a); a.read_bytes(); assert readers.identity(a) == was; time.sleep(.05); shutil.copy2(b, a); assert a.stat().st_mtime == 1e9 and readers.identity(a) != was and readers.stamp(a) != word  # on Windows a copy keeps also this time of the file it came from
+    assert 1e9 < readers.memory() < 1e14 and abs(readers.identity(a)[-1] / 1e9 - time.time()) < 60
+    # a table is open in another program, which Windows does not let us replace: nobody's answer is refused for that
+    if os.name == "nt":
+        s = go(folder("open", 1)); c = s.cases["c0"]; hold = open(s.path / "decisions.csv")
+        s.say([{"kind": "decision", "case": "c0", "files": c["files"], "judge": c["judge"], "outcome": "reject", "next_step": "image again"}]); assert "open in another program" in s.warning and Store(s.path).said()["c0"]["outcome"] == "reject"
+        hold.close(); s.tables(); assert s.warning is None and "image again" in (s.path / "decisions.csv").read_text()
+
+
 if __name__ == "__main__":
+    if os.name == "nt" and not sys.flags.utf8_mode:  # for the files that these checks read themselves
+        sys.exit(subprocess.run([sys.executable, "-X", "utf8", *sys.argv]).returncode)
+    bad = []
     try:
         for name, test in list(globals().items()):
             if name.startswith("test_") and (len(sys.argv) < 2 or sys.argv[1] in name):
-                began = time.time(); test(); print(f"ok  {name[5:].replace('_', ' ')} ({time.time() - began:.1f} s)", flush=True)
+                began = time.time()
+                try:
+                    test()
+                except Exception:
+                    traceback.print_exc(); bad.append(name)
+                print(f"{'BAD' if name in bad else 'ok '} {name[5:].replace('_', ' ')} ({time.time() - began:.1f} s)", flush=True)
     finally:
         shutil.rmtree(TMP, ignore_errors=True)
+    sys.exit(f"Failed: {', '.join(bad)}" if bad else 0)

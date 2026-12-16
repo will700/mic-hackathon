@@ -1,5 +1,5 @@
 """The app around the judge. Formats: docs/notes/2026-12-15-product-system-design.md, "The interface"."""
-import pathlib
+import pathlib, sys
 
 NAME = "maskcheck"  # a working name. The real one is not chosen. It is written here and in pyproject.toml
 PASSWORD = f"{NAME.upper()}_PASSWORD"  # the environment variable that opens --listen
@@ -22,8 +22,15 @@ def docs(base):
     """The list of our docs as https://llmstxt.org wants it, for coding agents. Made from the list of pages. base: what goes before a page's file name."""
     import re
     head, text, rest = (HERE / "docs/README.md").read_text(encoding="utf-8").split("\n\n", 2)
-    return f"# {NAME}\n\n> {text}\n\n" + re.sub(r"\]\((?=[\w-]+\.md)", f"]({base}", rest)
+    return f"# {NAME}\n\n> {text}\n\n" + re.sub(r"\]\((?=[\w-]+\.md)", lambda m: f"]({base}", rest)  # a function, as the \\U in C:\\Users would mean something
 
 
 class Problem(Exception):
     """Something went wrong and a person can act on it. The message is shown to them as it is."""
+
+
+def say_utf8():
+    """What we print can hold any file name. Windows sends it to a file or another program in an old alphabet, and one letter that is
+    not in there would stop the run."""
+    for out in (sys.stdout, sys.stderr):
+        out.reconfigure(encoding="utf-8", errors="backslashreplace")

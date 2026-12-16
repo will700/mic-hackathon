@@ -12,7 +12,7 @@ import json, pathlib
 import numpy as np
 from . import checks, models
 
-N = json.loads((pathlib.Path(__file__).parent / "numbers.json").read_text())  # made by shared/app/judge_numbers.py
+N = json.loads((pathlib.Path(__file__).parent / "numbers.json").read_text(encoding="utf-8"))  # made by shared/app/judge_numbers.py
 MODES = ("cautious", "balanced", "lenient")
 ONE_PIECE = 0.001  # at most this share of a lamella may lie outside its biggest piece
 # Objects that are never accepted. Will's judge_with_reference_accept_safe has vesicles here, as on masks from our own models 21 to 39% of what it

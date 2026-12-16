@@ -29,6 +29,8 @@ curl http://127.0.0.1:8321/cases \
   -F model_2=@my-images/masks/model_2/img_0022.tif
 ```
 
+**On Windows,** write `curl.exe` for `curl`, here and below, and put each command on one line, without the `\`.
+
 The answer comes at once, with status 202. The decision comes later, as a person may have to look first.
 
 ```json answer
@@ -149,6 +151,13 @@ The address above only works on the computer that runs the tool. For others, ope
 
 ```sh
 MASKCHECK_PASSWORD="a long password" maskcheck serve cases --object lamella --port 8321 --listen 0.0.0.0:8400
+```
+
+On Windows:
+
+```powershell
+$env:MASKCHECK_PASSWORD = "a long password"
+maskcheck serve cases --object lamella --port 8321 --listen 0.0.0.0:8400
 ```
 
 On the other computer, use the name of the first one in place of `lab-computer`:

@@ -1,11 +1,11 @@
 """The page's server. It listens on this computer only, and hands out three things: the page, the results folder that is open, and the
 list of what is inside a folder the person chose. For a lab it also takes in cases, here and, with a password, at a second address."""
-import hmac, http.server, json, mimetypes, os, pathlib, re, secrets, shlex, shutil, socket, subprocess, sys, tempfile, threading, time, unicodedata, urllib.parse
+import hmac, http.server, json, os, pathlib, re, secrets, shlex, shutil, socket, subprocess, sys, tempfile, threading, time, unicodedata, urllib.parse
 from . import FORMAT, HERE, NAME, OBJECTS, SECRET, Problem, docs, judging, lab, readers
 from .results import Lock, Runner, Store
 
 WEB = {"/": "index.html", "/app.js": "app.js", "/connect.js": "connect.js", "/style.css": "style.css"}
-DOCS = {"html": "text/html", "js": "text/javascript", "css": "text/css", "md": "text/plain", "json": "application/json", "webp": "image/webp"}  # the docs folder is also a website of its own
+DOCS = {"html": "text/html", "js": "text/javascript", "css": "text/css", "md": "text/plain", "json": "application/json", "webp": "image/webp"}  # the docs folder is also a website of its own. Not from mimetypes: on Windows any program can change what that says, and then the page stays empty
 PICTURE = re.compile(r"/results/cases/([A-Za-z0-9_-]+\.(?:webp|thumb\.webp|masks\.gz))")
 QUIET = 60  # seconds without news before the page says so, or five times the slowest case so far if that is longer
 
@@ -247,11 +247,11 @@ class App:
         try:
             ask = "Choose the folder with your images and masks"
             if sys.platform == "darwin":
-                p = subprocess.run(["osascript", "-e", "activate", "-e", f'POSIX path of (choose folder with prompt "{ask}")'], capture_output=True, text=True)
+                p = subprocess.run(["osascript", "-e", "activate", "-e", f'POSIX path of (choose folder with prompt "{ask}")'], capture_output=True, encoding="utf-8")
                 gone = p.returncode and "-128" not in p.stderr  # -128: the person pressed Cancel
             else:
-                code = f"import tkinter as t, tkinter.filedialog as f; r = t.Tk(); r.withdraw(); r.attributes('-topmost', True); print(f.askdirectory(title={ask!r}))"
-                p = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
+                code = f"import tkinter as t, tkinter.filedialog as f; r = t.Tk(); r.withdraw(); r.attributes('-topmost', True); print(f.askdirectory(title={ask!r}) or '')"
+                p = subprocess.run([sys.executable, "-X", "utf8", "-c", code], capture_output=True, encoding="utf-8")
                 gone = p.returncode
             path = p.stdout.strip()
             return {"folder": path} if path else {"none": True} if gone else {"closed": True}
@@ -291,7 +291,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return act()
         except Problem as e:
             return self.send({"error": str(e)}, code=400)
-        except (BrokenPipeError, ConnectionResetError):
+        except ConnectionError:
             return None  # the page was closed
         except OSError as e:
             return self.send({"error": f"That could not be saved or read. {e.strerror or e}."}, code=500)
@@ -377,7 +377,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         store = app.store
         if path in WEB:
             name = WEB[path]
-            return self.send((HERE / "web" / name).read_bytes(), f"{mimetypes.guess_type(name)[0]}; charset=utf-8")
+            return self.send((HERE / "web" / name).read_bytes(), f"{DOCS[name.rpartition('.')[2]]}; charset=utf-8")
         if path == "/llms.txt":
             return self.send(docs(f"http://{self.headers['Host']}/docs/").encode(), "text/plain; charset=utf-8")
         if path == "/docs":

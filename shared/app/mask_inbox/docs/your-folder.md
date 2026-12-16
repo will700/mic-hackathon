@@ -67,6 +67,8 @@ gh release download judge-weights --repo will700/mic-hackathon --dir maskcheck-m
 export MASKCHECK_MODELS="$PWD/maskcheck-models"
 ```
 
+On Windows, the second line is `$env:MASKCHECK_MODELS = "$PWD\maskcheck-models"`.
+
 **Lamellae:** the same file gives better places to check. The decision stays with you.
 
 ## If your masks look different

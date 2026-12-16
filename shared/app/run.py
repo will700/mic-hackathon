@@ -1,5 +1,5 @@
 # /// script
-# requires-python = ">=3.11"
+# requires-python = ">=3.11,<3.15"
 # dependencies = ["numpy", "tifffile", "imagecodecs", "pillow", "scipy", "scikit-image"]
 # ///
 """Runs the app from the repository, without installing it: uv run shared/app/run.py. All options are in mask_inbox/cli.py."""

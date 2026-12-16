@@ -7,6 +7,7 @@
 """
 import base64, collections, email, email.utils, hashlib, hmac, http.client, json, math, os, pathlib, random, re, secrets, shutil, socket, ssl, tempfile, threading, time, unicodedata, urllib.parse
 from . import NAME, SECRET, Problem, readers
+from .judging import insist
 from .results import Lock, add_lines, now, read_lines
 
 LIMIT = 1_000_000_000  # bytes in one upload. Bigger volumes go through the folder
@@ -131,8 +132,8 @@ class Door:
                 for k, source in enumerate(sources):
                     to = part / ("images" if source is None else f"masks/{source}") / f"{case}.tif"
                     to.parent.mkdir(parents=True)
-                    os.rename(part / str(k), to)
-                os.rename(part, part.with_suffix(""))  # from here on it counts, also if the tool is killed
+                    insist(os.rename, part / str(k), to)
+                insist(os.rename, part, part.with_suffix(""))  # from here on it counts, also if the tool is killed
                 self.posted.add(case)
                 try:
                     self.finish()
@@ -217,9 +218,9 @@ class Door:
                 for old in [old for p in places for old in self.like(p, f.stem)]:
                     keep = self.folder / "replaced" / new.name / old.relative_to(self.folder)
                     keep.parent.mkdir(parents=True, exist_ok=True)
-                    os.rename(old, keep)
+                    insist(os.rename, old, keep)
                 to.parent.mkdir(exist_ok=True)
-                os.rename(f, to)
+                insist(os.rename, f, to)
             shutil.rmtree(new)
 
 
@@ -314,7 +315,7 @@ def keep(results, all_):
             json.dump(all_, out)
             out.flush()
             os.fsync(out.fileno())
-        os.replace(new, f)
+        insist(os.replace, new, f)
     except OSError as e:
         if new:
             pathlib.Path(new).unlink(missing_ok=True)

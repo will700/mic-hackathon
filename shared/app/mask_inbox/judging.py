@@ -8,7 +8,7 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
 from skimage.measure import find_contours
-from . import FORMAT, HERE, OBJECTS, SHARED, Problem, readers
+from . import FORMAT, HERE, OBJECTS, SHARED, Problem, readers, say_utf8
 
 try:
     from .judgement import MODES, check  # installed: hatch_build.py put a copy in the package
@@ -89,6 +89,7 @@ def start_worker():
     """Stop together with the app, also when it is killed, so nothing keeps writing behind its back."""
     import multiprocessing as mp, signal
     signal.signal(signal.SIGINT, signal.SIG_IGN)  # Ctrl-C is for the app, which then stops us
+    say_utf8()
     sys.stdout.reconfigure(line_buffering=True)   # we are killed at the end, and what a judge printed would be lost
     parent = mp.parent_process()
     threading.Thread(target=lambda: (parent.join(), os._exit(1)), daemon=True).start()
@@ -157,6 +158,8 @@ def apart(bad, masks, i, least):
     lab, n = np.zeros(bad.shape, np.int32), 0
     for k in np.unique(key[bad]):
         here = bad & (key == k)
+        box = ndi.find_objects(here.astype(np.uint8))[0]  # only where it is: there can be a hundred of these in an image
+        here = here[box]
         if len(bad) > 1:
             part, m = ndi.label(here, np.ones((3, 3, 3)))
         else:  # a flat image: cut where two parts hang together by a thread. A long thin part is one of its own
@@ -175,7 +178,7 @@ def apart(bad, masks, i, least):
                 crumb = here[0] & (part == 0) & (whole == whole[tuple(near)])
                 part[crumb] = owner[crumb]
             part = part[None]
-        lab[part > 0] = part[part > 0] + n
+        lab[box][part > 0] = part[part > 0] + n
         n += m
     return lab, n
 
@@ -222,14 +225,14 @@ def question(flags, names, one):
             return "The masks disagree. " + (f"Is it {', '.join(most)} or {last}?" if len(names) > 2 else f"{names[1]} or not?")
 
 
-def insist(act):
+def insist(act, *what):
     """On Windows a file that another program has open cannot be moved or deleted. Often that lasts a moment."""
     for wait in (.05, .2, 1):
         try:
-            return act()
+            return act(*what)
         except PermissionError:
             time.sleep(wait)
-    return act()
+    return act(*what)
 
 
 def swap_in(path, data, beside=None):
@@ -238,12 +241,8 @@ def swap_in(path, data, beside=None):
     try:
         with open(tmp, "wb") as f:
             f.write(data)
+        insist(os.replace, tmp, path)
     except OSError:  # a full disk: half a file would only take up more of it
-        tmp.unlink(missing_ok=True)
-        raise
-    try:
-        insist(lambda: os.replace(tmp, path))
-    except PermissionError:
         tmp.unlink(missing_ok=True)
         raise
 
@@ -269,7 +268,7 @@ def work(case, object, spec, out):
     judge, about = _judges[spec]
     entry = {"id": case["id"], "file": file_name(case["id"]), "status": "done", "object": object, "files": case["files"], "judge": about["version"],
              "placeholder_scores": about["placeholder"], "classes": OBJECTS[object]["classes"], "masks": [], "order": [], "verdict": dict.fromkeys(MODES, "review")}
-    (out / f"{entry['file']}.json").unlink(missing_ok=True)  # from here until the last line this case counts as not judged
+    insist((out / f"{entry['file']}.json").unlink, True)  # from here until the last line this case counts as not judged
     try:
         pictures = judge_files(case, object, judge, about["cuts"], entry)
     except Problem as e:

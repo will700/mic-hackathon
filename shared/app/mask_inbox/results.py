@@ -16,7 +16,7 @@ from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
 from concurrent.futures.process import BrokenProcessPool
 from . import FORMAT, NAME, OBJECTS, Problem, correct, judging, readers
 from .approved import Approved
-from .judging import MODES, swap_in
+from .judging import MODES, insist, swap_in
 
 NEXT = ("image again", "segment again")
 SAYS = ("mask", "others", "else", "unsure")  # or the number of a class
@@ -27,10 +27,36 @@ def now():
     return datetime.datetime.now().astimezone().isoformat(timespec="seconds")
 
 
+@contextlib.contextmanager
+def one_at_a_time(f):
+    """On Windows, two windows that add to a file at the same moment can write over each other's lines. Other systems prevent that."""
+    if os.name != "nt":
+        yield
+        return
+    import msvcrt
+    with open(f, "ab") as held:
+        for left in range(1000, -1, -1):
+            os.lseek(held.fileno(), 1 << 30, os.SEEK_SET)  # far behind the end, as nobody can read a byte that is locked
+            try:
+                msvcrt.locking(held.fileno(), msvcrt.LK_NBLCK, 1)
+                break
+            except PermissionError:
+                if not left:
+                    raise
+                time.sleep(.01)
+            except OSError:  # a network drive without locks
+                yield
+                return
+        try:
+            yield
+        finally:
+            msvcrt.locking(held.fileno(), msvcrt.LK_UNLCK, 1)
+
+
 def add_lines(f, lines):
     """Add to a file of lines. Returns only once they are on disk. If that fails, none of them is in the file."""
     text = "".join(json.dumps(x, ensure_ascii=False) + "\n" for x in lines).encode()
-    with open(f, "ab+", buffering=0) as out:  # no buffer: closing the file would try to write the rest after all
+    with one_at_a_time(f), open(f, "ab+", buffering=0) as out:  # no buffer: closing the file would try to write the rest after all
         end = out.seek(0, os.SEEK_END)
         if end:
             out.seek(-1, os.SEEK_END)
@@ -68,7 +94,7 @@ class Lock:
     def __init__(self, path):
         self.path = path
         try:
-            self.f = open(path, "a")
+            self.f = open(path, "ab")
         except OSError as e:
             raise Problem(f"Results cannot be saved in {path.parent}: {e.strerror or e}.")
         try:
@@ -78,8 +104,10 @@ class Lock:
             import msvcrt
             try:
                 msvcrt.locking(self.f.fileno(), msvcrt.LK_NBLCK, 1)
-            except OSError:
+            except PermissionError:
                 self.busy()
+            except OSError:
+                pass  # as below
         except BlockingIOError:
             self.busy()
         except OSError:
@@ -341,7 +369,7 @@ class Store:
                 else:
                     raise Problem("That is neither an answer nor a decision.")
                 done.append({**new, "files": c["files"], "judge": c["judge"], "placeholder_scores": c["placeholder_scores"]})
-            before = {x["case"]: self.said(x["case"]).get(x["case"], {}).get("corrected") for x in done if x["kind"] == "decision"}
+            stuck, before = [], {x["case"]: self.said(x["case"]).get(x["case"], {}).get("corrected") for x in done if x["kind"] == "decision"}
             try:
                 with self.approved.alone():
                     self.approved.before(done)  # a mask that is not accepted any more leaves the folder first
@@ -353,8 +381,13 @@ class Store:
             for id, old in before.items():  # a corrected mask that is not accepted any more must not lie there as if it were
                 new = self.said(id).get(id, {}).get("corrected")
                 if old and (not new or new["file"] != old["file"]):
-                    (self.path / old["file"]).unlink(missing_ok=True)
+                    try:
+                        insist((self.path / old["file"]).unlink, True)
+                    except PermissionError:
+                        stuck.append(old["file"])
             self.tables(scores=False)
+            if stuck:  # what they said is saved, so this must not look like an error
+                self.warning = f"{stuck[0]} is not accepted any more, and could not be deleted. Is it open in another program? Delete it yourself."
 
     def spot(self, c, line):
         """A mistake that a person drew around, checked, with what each mask has inside it."""
@@ -466,7 +499,7 @@ class Runner:
             raise Problem(f"There is no kind of object called {object}. Choose one of {', '.join(OBJECTS)}.")
         self.store, self.object, self.spec, self.watch, self.on_case = store, object, spec, watch or bool(door), on_case or (lambda c: None)
         self.folder, self.door = pathlib.Path(folder).expanduser().resolve(), door
-        self.workers = workers or max(1, min(4, (os.cpu_count() or 2) - 1))
+        self.workers = min(60, workers or max(1, min(4, (os.cpu_count() or 2) - 1)))  # Windows cannot wait for more at once
         before = store.run.get("folder")
         if before and before != str(self.folder) and pathlib.Path(before).is_dir():
             raise Problem(f"{store.path} holds the results of another folder, {before}. Choose another place for these.")
@@ -719,7 +752,7 @@ class Runner:
             entry = self.crashed(case, "The files of this image give something else each time they are read.", "", "Check the disk, or copy the files again.")
         with self.store.lock:
             if not entry["files"] == there == case["files"]:  # replaced meanwhile, so this is about other files. Judge it again
-                (self.store.path / "cases" / f"{entry['file']}.json").unlink(missing_ok=True)
+                insist((self.store.path / "cases" / f"{entry['file']}.json").unlink, True)
                 if self.store.cases.get(case["id"], {}).get("files") == case["files"]:
                     case["files"] = there
                     self.store.put(self.waits(case))

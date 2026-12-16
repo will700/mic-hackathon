@@ -1,5 +1,5 @@
 # /// script
-# requires-python = ">=3.11"
+# requires-python = ">=3.11,<3.15"
 # dependencies = ["numpy", "tifffile", "imagecodecs"]
 # ///
 """Makes mask_inbox/sample from the lamella set in data/fibsem: uv run shared/app/make_sample.py

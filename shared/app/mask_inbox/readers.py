@@ -16,6 +16,8 @@ def scan(folder, empty=False):
     folder = pathlib.Path(folder).expanduser()
     if not folder.is_dir():
         raise Problem(f"There is no folder at {folder}.")
+    if not is_text(str(folder)):
+        raise Problem("The path of this folder has letters in it that are not UTF-8 text. Rename it.")
     try:
         kinds = ((("images", "masks"), plain), (("data.csv", "key.csv"), lamella_set), (("image", "segmentations"), volume_set))
         match = lambda d: next((read for names, read in kinds if all((d / n).exists() for n in names)), None)
@@ -37,14 +39,22 @@ def natural(name):
     return [int(p) if p.isdigit() else p.lower() for p in re.split(r"(\d+)", name)]
 
 
+def is_text(name):
+    """Linux takes any bytes as a name, for example from a disk that an old Windows wrote. Those cannot be saved in a result."""
+    try:
+        return bool(name.encode())
+    except UnicodeEncodeError:
+        return False
+
+
 def tiffs(folder):
-    return sorted((f for f in folder.iterdir() if f.suffix.lower() in (".tif", ".tiff") and not f.name.startswith(".") and f.is_file()), key=lambda f: natural(f.name))
+    return sorted((f for f in folder.iterdir() if is_text(f.name) and f.suffix.lower() in (".tif", ".tiff") and not f.name.startswith(".") and f.is_file()), key=lambda f: natural(f.name))
 
 
 def plain(folder):
     images = tiffs(folder / "images")
     stems = [f.stem for f in images]
-    sources = {d.name: {f.name: f for f in tiffs(d)} for d in sorted((folder / "masks").iterdir(), key=lambda d: natural(d.name)) if d.is_dir() and not d.name.startswith(".")}
+    sources = {d.name: {f.name: f for f in tiffs(d)} for d in sorted((folder / "masks").iterdir(), key=lambda d: natural(d.name)) if d.is_dir() and not d.name.startswith(".") and is_text(d.name)}
     notes, used = [], set()
     if not sources and images:
         notes.append("There are no folders inside masks. Put each model's masks in a folder of its own." if tiffs(folder / "masks") else "The masks folder is empty.")
@@ -59,8 +69,12 @@ def plain(folder):
     lost = [f"{s}/{f.name}" for s, files in sources.items() for f in files.values() if f not in used]
     if lost:
         notes.append(f"{len(lost)} mask{'s have' if len(lost) > 1 else ' has'} no image with the same name, so {'they were' if len(lost) > 1 else 'it was'} left out: {', '.join(lost[:3])}{' and more' if len(lost) > 3 else ''}.")
-    other = [f"{d.name}/{f.name}" for d in (folder / "images", *(folder / "masks" / s for s in sources)) for f in d.iterdir()
-             if not f.name.startswith(".") and not (f.is_file() and f.suffix.lower() in (".tif", ".tiff"))]
+    places = folder / "images", *(folder / "masks" / s for s in sources)
+    unnamed = [f"{d.name}/{f.name.encode(errors='replace').decode()}" for d in (*places, folder / "masks") for f in d.iterdir() if not is_text(f.name)]
+    if unnamed:
+        notes.append(f"{len(unnamed)} name{'s are' if len(unnamed) > 1 else ' is'} not UTF-8 text, so left out. Rename {'them' if len(unnamed) > 1 else 'it'}: {', '.join(sorted(unnamed)[:3])}{' and more' if len(unnamed) > 3 else ''}.")
+    other = [f"{d.name}/{f.name}" for d in places for f in d.iterdir()
+             if is_text(f.name) and not f.name.startswith(".") and not (f.is_file() and f.suffix.lower() in (".tif", ".tiff"))]
     if other:
         notes.append(f"{len(other)} other thing{'s are' if len(other) > 1 else ' is'} in these folders and not a TIFF file, so left out: {', '.join(sorted(other)[:3])}{' and more' if len(other) > 3 else ''}.")
     return {"cases": cases, "guess": None, "notes": notes}
@@ -72,10 +86,10 @@ def lamella_set(folder):
     split = SHARED / "splits/lamella_split.json"
     if not split.exists():
         raise Problem("The lamella set can only be opened inside our repository: shared/splits says which images are kept for the final check.")
-    split = json.loads(split.read_text())
+    split = json.loads(split.read_text(encoding="utf-8"))
     dev, held = set(split["dev"]), set(split["holdout"])
     assert not dev & held
-    with open(folder / "key.csv", newline="") as f:
+    with open(folder / "key.csv", newline="", encoding="utf-8-sig") as f:
         who = {r["image_id"]: r for r in csv.DictReader(f)}
 
     def inside(name):  # a path from the table, which may not lead out of the folder
@@ -85,7 +99,7 @@ def lamella_set(folder):
         return folder / p
 
     cases, left = [], 0
-    with open(folder / "data.csv", newline="") as f:
+    with open(folder / "data.csv", newline="", encoding="utf-8-sig") as f:
         for r in csv.DictReader(f):
             if r["image_id"] not in dev:
                 left += 1
@@ -115,9 +129,23 @@ def identity(f):
     """Changes when a file is replaced or written to, even if it holds the same again."""
     try:
         s = os.stat(f)
-        return short(str(f), 16), s.st_ino, s.st_size, s.st_mtime_ns, s.st_ctime_ns
+        return short(str(f), 16), s.st_ino, s.st_size, s.st_mtime_ns, s.st_ctime_ns, *([changed(f)] if os.name == "nt" else [])
     except OSError:
         return None
+
+
+def changed(f):
+    """What st_ctime is elsewhere. On Windows that is only when the file was made, and a copy that keeps its own date can land on an old
+    file of the same size. Asks about the file without opening it, so it is in nobody's way."""
+    import ctypes
+    windows, info = ctypes.WinDLL("kernel32"), (ctypes.c_longlong * 5)()
+    windows.CreateFileW.restype = ctypes.c_void_p
+    file = ctypes.c_void_p(windows.CreateFileW(str(f), 0x80, 7, None, 3, 0x02000000, None))
+    if file.value == ctypes.c_void_p(-1).value:
+        raise FileNotFoundError(f)
+    windows.GetFileInformationByHandleEx(file, 0, info, 40)  # when it was made, read, written and changed, in 100 ns since 1601
+    windows.CloseHandle(file)
+    return info[3] * 100 - 11_644_473_600 * 10 ** 9
 
 
 def digest(a):
@@ -283,8 +311,12 @@ def voxels(path):
 
 def memory():
     try:
+        if os.name == "nt":
+            import ctypes
+            about = (ctypes.c_ulonglong * 8)(64)  # its own size first, then all the memory there is
+            return about[1] if ctypes.windll.kernel32.GlobalMemoryStatusEx(about) else None
         return os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")
-    except (AttributeError, ValueError, OSError):  # Windows
+    except (AttributeError, ValueError, OSError):
         return None
 
 
