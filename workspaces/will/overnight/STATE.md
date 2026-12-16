@@ -1,6 +1,6 @@
 # Overnight run, 15 to 16 Dec: state for whoever takes over
 
-_Updated 16 Dec 08:15 by the overnight Claude (final)._ Plan: `docs/notes/2026-12-15-overnight-plan.md` (morning brief at top).
+_Updated 16 Dec 08:06 by the overnight Claude (final)._ Plan: `docs/notes/2026-12-15-overnight-plan.md` (morning brief at top).
 Decision sheet: `docs/notes/2026-12-15-judge-design-decision.md`. Trail: `results.tsv`._
 
 ## Where things are
@@ -24,7 +24,7 @@ Decision sheet: `docs/notes/2026-12-15-judge-design-decision.md`. Trail: `result
   ledger entry, report written (03:15), `check_design_data.py --final` passes, explorer Results tab updated + deploy request in AGENTS.md.
 
 ## Running
-- nothing. **The run ended at the final pass (08:15).**
+- nothing. **The run ended at the final pass (08:06).**
 
 ## Open after the run
 - Lamella in the judge (Yoel's check, 08:10): with several masks use agreement, not loose pieces, and refit its limits on given-style masks

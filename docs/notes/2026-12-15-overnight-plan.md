@@ -2,7 +2,7 @@
 
 ## Report of the overnight run (16 Dec; replaces the morning brief)
 
-_Will's overnight Claude, 22:25 to 08:30 UK (final pass 08:15). Decision sheet with every answer and a draft ledger entry: **`2026-12-15-judge-design-decision.md`**.
+_Will's overnight Claude, 22:25 to 08:30 UK (final pass 08:06). Decision sheet with every answer and a draft ledger entry: **`2026-12-15-judge-design-decision.md`**.
 Trail: `workspaces/will/overnight/results.tsv`, `STATE.md`; final look: `workspaces/will/overnight/notes/final_look.md`. Every number rebuilds
 from `workspaces/will/overnight/design/` in minutes (`run_all.sh`). 'Spot' = AUROC for the worst quarter of masks; 'pick' = quality lost
 against the best mask. Intervals 95%, redrawing sequences or volumes; datasets weigh the same. Report first written about 03:00; updated below if later work changed it._
@@ -20,7 +20,7 @@ models on 55 SynapseNet tomograms (another microscope, **real labels**). 16 labe
 
 **The recommended judge.** No pillars in the calculation, no image router.
 - **Several masks:** one agreement check. Spot on held-back data (3D only): 0.94 (sealed), 0.98 (labelled, real labels), 0.98 (SynapseNet).
-  **Correction (08:15, from Yoel's check):** the frozen judge uses small loose pieces, not agreement, for several lamella masks (chosen on our
+  **Correction (08:06, from Yoel's check):** the frozen judge uses small loose pieces, not agreement, for several lamella masks (chosen on our
   pool of 11 masks, where our weak models make it look good). On the 3 given lamella models agreement is better (0.93 against 0.84), and the
   one-mask average is level with the image-only control (0.74 against 0.73). Switch lamella to agreement and set its limits on given-style
   masks before turning the judge on (`docs/notes/2026-12-15-judge-design-decision.md`, "Check before agreeing").
