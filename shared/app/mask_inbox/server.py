@@ -121,7 +121,10 @@ class App:
                 old, before, new = self.sample.temporary, self.sample.store, tempfile.TemporaryDirectory(prefix=f"{NAME}-sample-", ignore_cleanup_errors=True)
             except OSError as e:
                 raise Problem(f"The sample needs a place for temporary files, and there is none: {e.strerror or e}. Is the disk full?")
-            self.sample.open(HERE / "sample", "lamella", pathlib.Path(new.name) / "results")
+            images = pathlib.Path(new.name) / "sample"
+            for part in ("scene", "sample"):  # scene: four images of one place with one mask each, for the overview. Not in the folder that "maskcheck sample" gives
+                shutil.copytree(HERE / part, images, copy_function=shutil.copyfile, dirs_exist_ok=True)
+            self.sample.open(images, "lamella", pathlib.Path(new.name) / "results")
             self.sample.temporary = new
             if old:
                 before.approved.stop()

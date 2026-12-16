@@ -40,7 +40,7 @@ If the terminal does not know `maskcheck` afterwards, type `uv tool update-shell
 maskcheck demo
 ```
 
-Your browser opens with 20 images. **Tour** shows you around. Nothing you do on the sample is kept.
+Your browser opens with 24 images. **Tour** shows you around in about a minute. Nothing you do on the sample is kept.
 
 To stop the tool, press Ctrl-C in the terminal.
 

@@ -101,12 +101,17 @@ Every text as it was, with the verdict and the number of words for each screen: 
 ## The sample and the tour
 
 - **20 small lamella images,** each with the masks of three models, in `mask_inbox/sample` (7 MB). All are from our dev set. The masks a person corrected are not in there.
+- **The sample page has four images more,** from `mask_inbox/scene` (1.3 MB): one place seen four times, with the mask of one model, so that the overview of images that look the same comes once. With one mask
+  the tool always asks, whatever the judge. They are not in what `maskcheck sample` copies. So the page shows 24 images, and 10 need a person.
 - **Judge v6 accepts 12, asks about 6 and sends 2 back,** in balanced mode. That is close to the whole set: `judge_numbers.py compare v6`.
 - **Half the size is not what the judge was measured on.** Against the full size, 9 of the 132 images go to another list, and in 99 another mask comes first, as the fit to the image is measured in
   pixels. So do not quote numbers from the sample.
-- **Credit and licence:** `mask_inbox/sample/CREDITS.txt`. We made them half as wide and half as high. `uv run shared/app/make_sample.py` makes them again from `data/fibsem`.
-- **The tour starts only when someone asks:** with "Tour" at the top of the inbox, or "Try it on sample images" on the first page. `maskcheck demo` does not start it. It has five steps, and each must be true
-  whatever the person answered (`TOUR` in `app.js`).
+- **Credit and licence:** `mask_inbox/sample/CREDITS.txt`. We made them half as wide and half as high. `uv run shared/app/make_sample.py` makes both folders again from `data/fibsem`.
+- **The tour starts only when someone asks:** with "Tour" at the top of the inbox, or "Try it on sample images" on the first page. `maskcheck demo` does not start it. It has seven steps (`TOUR` in `app.js`):
+  the tool judges, what it settled, why this image needs you, the questions, what the answers did, a whole series at once, and the way out. Each must be true whatever the judge said and the person answered. The number only goes
+  up. Who leaves the page gets "Go on", and a reload goes on where it was.
+- **Whoever changes a step, or a screen that it points at,** runs `uv run shared/app/test_tour.py` (10 minutes; `--size 1440 --way first` takes half a minute). It walks the tour in Chrome in six ways at three sizes, measures
+  the ring, the tip and the words at every step, and puts the pictures into `data/_work/shots/tour`. `--judge v5` walks it with another judge.
 - **The tour never touches your own data.** The sample is a page of its own, `/sample/`, with its own run in a temporary folder. Your run carries on, and you come back to where you were.
 - The sample always uses our own judge without the model files, also with `--judge`, so it looks the same on every computer.
 

@@ -769,6 +769,12 @@ def test_sample():
     # the case the tour takes: two places or more, and it needs the person
     first = max((c for c in cases if c["verdict"]["balanced"] == "review"), key=lambda c: sum(f["size"] for f in c["masks"][c["order"][0]]["flags"]))
     assert len(first["masks"]) == 3 and len(first["masks"][first["order"][0]]["flags"]) > 1, first["id"]
+    # the four images of one place that only the sample page adds: an Accept of one offers the other three
+    more, scene = SAMPLE.with_name("scene"), {c["id"]: c for c in readers.scan(SAMPLE.with_name("scene"))["cases"]}
+    assert len(scene) == 4 and set(scene) <= set(split["dev"]) and not set(scene) & ids and all(len(c["masks"]) == 1 for c in scene.values()) and sum(f.stat().st_size for f in more.rglob("*")) < 2e6 and "24786597" in (more / "CREDITS.txt").read_text()
+    both = TMP / "sample and scene"; [shutil.copytree(x, both, dirs_exist_ok=True) for x in (more, SAMPLE)]
+    s = go(both, TMP / "r-scene"); app = App(); app.show(TMP / "r-scene"); s = app.store; s.scenes.look(s.judged(), 60); assert all(s.cases[i]["verdict"]["balanced"] == "review" for i in scene)
+    c = s.cases[min(scene)]; s.say([{"kind": "decision", "case": c["id"], "files": c["files"], "judge": c["judge"], "outcome": "accept", "mask": 1}]); assert {c["id"], *app.state(0, None)["run"]["series"]["like"]} == set(scene)
 
 
 def test_tour_leaves_yours_alone():
@@ -1059,7 +1065,7 @@ def test_package():
             assert urllib.request.urlopen(f"{docs}/{f.name}").read() == (judges.page(f.read_text(encoding="utf-8")).encode() if f.suffix == ".md" else f.read_bytes()), f.name
         state = lambda: json.loads(urllib.request.urlopen(address + "api/state").read())["run"]
         until(lambda: state()["status"] != "running", 300)
-        assert (state()["status"], state()["done"]) == ("finished", 20), state()
+        assert (state()["status"], state()["done"]) == ("finished", 24), state()
         there = pathlib.Path(state()["results"]); assert there.is_dir() and "Nothing from the sample is kept." in ctrl_c(p) and p.returncode == 0 and not there.exists()
         # the same on somebody's own folder. An answer is on disk before the page hears yes, so it is there also after a crash
         shutil.copytree(SAMPLE, TMP / "theirs"); p = begin([tool, "serve", TMP / "theirs", "--object", "lamella", "--no-browser", "--port", "0"], cwd=TMP / "far"); address = opened(p)

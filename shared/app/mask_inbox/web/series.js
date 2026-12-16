@@ -14,7 +14,7 @@ const moved = () => !beside || said(beside.lead).outcome !== 'accept' || beside.
 
 function seriesView(lead) {
   press.shown = performance.now();
-  const s = offer(), go = () => { const next = nextUp(); location.hash = next ? `#/case/${encodeURIComponent(next.id)}/check` : '#/'; };
+  const s = offer(), go = () => { const next = !tour.on && nextUp(); location.hash = next ? `#/case/${encodeURIComponent(next.id)}/check` : '#/'; };
   if (!lead || s?.case !== lead.id) { beside = null; return location.replace('#/'); }
   const off = new Set((beside?.lead === lead ? beside.all : []).filter((x) => !x.on).map((x) => x.c.id));
   const all = s.like.slice(0, AT_ONCE).map((id) => CASES[id]).map((c) => ({ c, files: c.files, judge: c.judge, on: !off.has(c.id), drawn: false })), mine = beside = { lead, all };
@@ -25,9 +25,9 @@ function seriesView(lead) {
   $('#app').innerHTML = `${notice()}
   <header class="top">${brand()}<a class="btn quiet" href="#/">${icon('back')}All images</a><span class="grow">${noteHtml()}</span><span class="hide-small">${docsLink('#checking-images/images-that-look-the-same')}</span></header>
   <main class="series" style="--cols:${cols};--rows:${Math.ceil(tiles / cols)};--ar:${lead.size[0] / lead.size[1]}">
-    <div class="queue-head"><div><h1>${same(s.like.length)}</h1><p>Untick ${s.like.length === 1 ? 'it if the mask looks' : 'the masks that look'} wrong. You check ${s.like.length === 1 ? 'it' : 'those'} later.${s.like.length > all.length ? ` These are the first ${all.length}.` : ''}</p></div></div>
+    <div class="queue-head"><div><h1>${same(s.like.length)}</h1><p>Untick ${s.like.length === 1 ? 'it if the mask looks' : 'the masks that look'} wrong. You check ${s.like.length === 1 ? 'it' : 'those'} later.${s.like.length > all.length ? ` These are the first ${all.length}.` : ''}</p></div>${colours}</div>
     <ol>${[lead, ...all.map((x) => x.c)].map((c, i) => tile(c, i - 1)).join('')}</ol>
-    <div class="series-foot"><button class="btn main big" id="take" disabled></button><button class="btn big" id="bare">Hold for the plain images <kbd>P</kbd></button><button class="btn quiet big" id="not-now">Not now <kbd>N</kbd></button>${colours}</div>
+    <div class="series-foot"><button class="btn main big" id="take" disabled></button><button class="btn big" id="bare">Hold for the plain images <kbd>P</kbd></button><button class="btn quiet big" id="not-now">Not now <kbd>N</kbd></button></div>
   </main><dialog id="large"><canvas></canvas><div><label><input type="checkbox"><b></b><span></span></label><p></p>${colours}<button class="btn" id="smaller">Close <kbd>Esc</kbd></button></div></dialog>`;
   let seen = false;  // all of them are on the screen
   const large = $('#large'), kept = new Map(), here = () => beside === mine && $('#take'), box = (i) => $(`[data-n="${i}"] input`);
