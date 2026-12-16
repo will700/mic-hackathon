@@ -791,6 +791,8 @@ class Reader:
     def sh_(self, label, body):
         if "uv tool" in body or "astral.sh" in body:
             return  # installs. Done by hand, and test_package installs the same thing
+        if self.page == "on-a-lab-computer":
+            return  # server/try.sh follows this page, on a computer with Docker
         stays = next((k for k in ("receiver.py", "serve", "demo") if k in body), "page" if body.strip() == NAME else None)
         if not stays:
             p = subprocess.run(["bash", "-ec", body], cwd=self.here, env=self.env, capture_output=True, text=True, timeout=300); self.out += p.stdout + p.stderr
@@ -833,6 +835,12 @@ class Reader:
             until(lambda: all(line in self.heard() for line in body.splitlines()))
 
     powershell_ = lambda self, label, body: None
+
+    def prompt_(self, label, body):
+        """For a coding agent. The commands and pages it names must exist."""
+        there = {f.stem for f in DOCS.glob("*.md")}; named = set(re.findall(r"maskcheck docs ([\w-]+)", body)) | {w for line in re.findall(r"^Read (.+)\.$", body, re.M) for w in re.split(r", | and ", line)}
+        assert named and named <= there, named - there
+        assert re.search(r"uv tool install .*", body)[0] in (DOCS / "quick-start.md").read_text(), "another install command than in the quick start"
 
 
 def test_docs_run():
@@ -1296,6 +1304,29 @@ def test_answers_stay_with_their_place():
     say(1, None); assert s.said("c0")["c0"]["flags"] == {}
     s = go(f, spec=spec); assert s.said("c0")["c0"]["flags"] == {"0:0": 3}, "what they took back stays taken back, and the rest is still there"
     s.run["format"] = 2; s.write(); fails(lambda: App().show(f / "results"), "another version", "are kept")  # no page of wrong pictures
+
+
+def test_settings_and_agents():
+    """Options from the environment, the page through a container or a tunnel, and what coding agents read."""
+    run_ = lambda *a, cwd=None, **env: subprocess.run([sys.executable, str(HERE / "run.py"), *map(str, a)], capture_output=True, text=True, cwd=cwd, env={**os.environ, **{f"{NAME.upper()}_{k}": v for k, v in env.items()}})
+    f = folder("env", 1)
+    out = run_("run", f, OBJECT="lamella", RESULTS=str(TMP / "env-results"), MODE=""); assert out.returncode == 0 and (TMP / "env-results/run.json").is_file(), out
+    assert "invalid choice: 'spoon'" in run_("run", f, OBJECT="spoon").stderr and run_("run", f, "--object", "lamella", OBJECT="spoon").returncode == 0, "the command line wins"
+    # the docs on disk, also from a folder that has a folder called docs
+    (TMP / "project/docs").mkdir(parents=True); out = run_("docs", cwd=TMP / "project").stdout; pages = re.findall(r"^- \[.+?\]\((.+?)\): ", out, re.M)
+    assert out.startswith(f"# {NAME}\n\n> ") and {pathlib.Path(p) for p in pages} == set(DOCS.glob("*.md")) - {DOCS / "README.md"} and run_("docs", "quick-start").stdout.strip() == (DOCS / "quick-start.md").read_text().strip()
+    app = App(); server = serve(app, 0); port = server.server_address[1]; threading.Thread(target=server.serve_forever, daemon=True).start()
+    def ask(path, **headers):
+        h = http.client.HTTPConnection("127.0.0.1", port); h.request("GET", path, headers=headers); r = h.getresponse(); return r.status, r.read().decode()
+    code, text = ask("/llms.txt"); assert code == 200 and [p.rsplit("/", 1)[1] for p in re.findall(r"\((http.+?)\)", text)] == [pathlib.Path(p).name for p in pages]
+    for p in re.findall(r"\((http.+?)\)", text):
+        assert urllib.request.urlopen(p).read().startswith(b"# ")
+    # another port on the way is fine. Another name, or another page of this computer, is not
+    assert ask("/api/state", Host="localhost:9321", Origin="http://localhost:9321")[0] == 200 and ask("/healthz", Host="x") == (200, '{"ok":true}')
+    for h in ({"Host": "lab-computer:8321"}, {"Host": "localhost.evil.example"}, {"Host": "evil.example:8321"}, {"Host": "localhost:9321", "Origin": "http://localhost:3000"}, {"Host": "localhost:9321", "Origin": "https://localhost:9321"}, {"Host": ""}):
+        assert ask("/api/state", **h)[0] == 403 == ask("/llms.txt", **h)[0], h
+    app.store = Store(TMP / "env-results"); app.store.run["status"] = "failed"; assert ask("/healthz")[0] == 503
+    server.shutdown(); server.server_close()
 
 
 if __name__ == "__main__":

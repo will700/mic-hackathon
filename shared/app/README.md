@@ -11,6 +11,8 @@ who work **on** the tool.
 | Know the folder, the class numbers, what is refused | [Your folder](mask_inbox/docs/your-folder.md) |
 | Use the result files | [Reading the results](mask_inbox/docs/reading-the-results.md) |
 | Connect a lab's software | [Sending images](mask_inbox/docs/sending-images.md), [Receiving decisions](mask_inbox/docs/receiving-decisions.md) |
+| Run it on a lab computer, in a container | [On a lab computer](mask_inbox/docs/on-a-lab-computer.md) |
+| Let Claude Code, Cursor or another agent set it up | [Set it up with a coding agent](mask_inbox/docs/coding-agent.md): prompts to paste |
 | Plug in a judge | [Writing a judge](mask_inbox/docs/writing-a-judge.md) |
 | Know its limits, and what was never tested | [What it cannot do](mask_inbox/docs/what-it-cannot-do.md) |
 
@@ -90,7 +92,8 @@ Do not break these. Each has a check in `test_app.py`.
 - **A press counts only on a screen that has been there for 400 ms.** So a double click or a held key settles nothing that nobody has seen (`meant()` in `app.js`).
 - **The tool never touches a file it did not make.** It refuses a results folder that holds someone else's `scores.csv`. Only an upload to `serve` moves files, to `replaced/`.
 - **The judge never sees** the names of the mask sources. The human-corrected lamella mask, the true masks and the 37 holdout images are never opened.
-- **Only this computer** can reach the page, and other websites in the same browser are refused. `--listen` opens a second address for cases, and never the page.
+- **Only this computer** can reach the page, and other websites in the same browser are refused. `--listen` opens a second address for cases, and never the page. In the container it listens for Docker
+  (`MASKCHECK_HOST`), and `compose.yaml` passes it on to `127.0.0.1` only.
 - **A message to the lab can come twice, and never not at all.** It is in `messages.jsonl` before it is sent.
 - **Another address changes only where messages go.** What waits goes to the new one. What the old one confirmed is not sent again. Without an address, messages wait.
 - **Messages to the lab follow [Standard Webhooks](https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md),** signed with a secret that is shown once. `docs/openapi.json` describes every web call, and a check compares it with what the tool answers.
@@ -112,7 +115,8 @@ Do not break these. Each has a check in `test_app.py`.
 | `judge_numbers.py` | Brings in a new version of it |
 | `mask_inbox/__init__.py` | The working name (one constant) and the kinds of object |
 | `mask_inbox/web/` | The page. It started as a copy of `workspaces/yoel/mockup/app`. Its rules: `design-system.html` there |
-| `mask_inbox/docs/` | The docs, and the page that shows them |
+| `mask_inbox/docs/` | The docs, and the page that shows them. Also as plain text: `maskcheck docs`, and `/llms.txt` for coding agents, both made from the list of pages |
+| `server/` | The container, its compose file, the service for a computer without Docker, and `try.sh`, which follows the docs page on a throw-away Linux computer |
 
 **Size and speed** (8-core laptop with 16 GB, 16 Dec): a lamella image takes half a second and four run at once, so the 132 dev images take 20 s. A vesicle volume of 103 x 512 x 512 with 8 masks takes 6 s and
 2.9 GB. A placenta volume of 512 cubed with 10 masks takes 58 s and 5.1 GB. With a model file, one or two masks of a volume took 60 to 90 s on the same laptop while it was busy. Big volumes run one at a time.

@@ -9,11 +9,13 @@ The tool checks masks that a model drew on microscope images, without knowing th
 - [Checking images](checking-images.md): the inbox, the questions, and how to decide
 - [Reading the results](reading-the-results.md): the files you get, and which mask to use
 - [What it cannot do](what-it-cannot-do.md): read this before you trust an Accept
+- [Set it up with a coding agent](coding-agent.md): prompts to paste into Claude Code, Cursor or another one
 
 ## For labs
 
 - [Sending images](sending-images.md): from your own software, by web call
 - [Receiving decisions](receiving-decisions.md): at your own web address
+- [On a lab computer](on-a-lab-computer.md): in a container that is always on, and opened from your desk
 
 ## For developers
 

@@ -1,7 +1,7 @@
 """The page's server. It listens on this computer only, and hands out three things: the page, the results folder that is open, and the
 list of what is inside a folder the person chose. For a lab it also takes in cases, here and, with a password, at a second address."""
 import hmac, http.server, json, mimetypes, os, pathlib, re, secrets, shlex, socket, subprocess, sys, tempfile, threading, time, unicodedata, urllib.parse
-from . import FORMAT, HERE, NAME, OBJECTS, SECRET, Problem, judging, lab, readers
+from . import FORMAT, HERE, NAME, OBJECTS, SECRET, Problem, docs, judging, lab, readers
 from .results import Lock, Runner, Store
 
 WEB = {"/": "index.html", "/app.js": "app.js", "/connect.js": "connect.js", "/style.css": "style.css"}
@@ -246,10 +246,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
     def ours(self):
         """Only our own page may talk to us. Any website open in the same browser can send requests to this address too."""
-        port = self.server.server_address[1]
-        here = {f"127.0.0.1:{port}", f"localhost:{port}"}
-        origin = self.headers.get("Origin")
-        return self.headers.get("Host") in here and (origin is None or origin.removeprefix("http://") in here)
+        host, origin = self.headers.get("Host", ""), self.headers.get("Origin")  # any port, as a container or an SSH tunnel can give it another one
+        return re.fullmatch(r"(127\.0\.0\.1|localhost)(:\d+)?", host) is not None and origin in (None, f"http://{host}")
 
     def answer(self, act):
         if not self.ours():
@@ -265,6 +263,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self.send({"error": f"That could not be saved or read. {e.strerror or e}."}, code=500)
 
     def do_GET(self):
+        if self.path == "/healthz":  # for Docker, and programs that watch servers. It says nothing about the images
+            ok = not (self.app.store and self.app.store.run.get("status") == "failed")
+            return self.send({"ok": ok}, code=200 if ok else 503)
         self.answer(self.tell if self.app.door and self.cases() is not None else self.get)
 
     def do_POST(self):
@@ -343,6 +344,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if path in WEB:
             name = WEB[path]
             return self.send((HERE / "web" / name).read_bytes(), f"{mimetypes.guess_type(name)[0]}; charset=utf-8")
+        if path == "/llms.txt":
+            return self.send(docs(f"http://{self.headers['Host']}/docs/").encode(), "text/plain; charset=utf-8")
         if path == "/docs":
             return self.send(b"", "text/plain", 301, Location="/docs/")
         m = re.fullmatch(rf"/docs/([\w-]+\.({'|'.join(DOCS)}))?", path)
@@ -480,9 +483,10 @@ def listen(app, where, password):
 def serve(app, port=None):
     """A server that is ready to run. Without a port it takes the usual one, or any free one if that is taken."""
     handler = type("Bound", (Handler,), {"app": app})
+    host = os.environ.get(f"{NAME.upper()}_HOST") or "127.0.0.1"  # only for the inside of a container, which nobody can reach unless Docker passes it on. So it is no option
     for p in (8321, 0) if port is None else (port,):
         try:
-            return Server(("127.0.0.1", p), handler)
+            return Server((host, p), handler)
         except (OSError, OverflowError):
             pass
     if port is None:

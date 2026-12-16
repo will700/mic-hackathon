@@ -56,7 +56,7 @@ async function show(moved) {
     document.title = `${$('#page h1').textContent} · Segmentation check docs`;
     const heads = $$('#page h2');
     $('#here').innerHTML = heads.length > 1 ? `<h2 class="small">On this page</h2><ul>${heads.map((h) => `<li>${h.innerHTML}</li>`).join('')}</ul>` : '';
-    $$('#page pre, #page .wide').forEach((el) => { if (el.scrollWidth > el.clientWidth) el.tabIndex = 0; });  // so the arrow keys can scroll it
+    $$('#page pre, #page .wide').forEach((el) => { if (el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight) el.tabIndex = 0; });  // so the arrow keys can scroll it
     $$('#page [data-copy]').forEach((b) => { if (navigator.clipboard) b.onclick = () => copy(b, $('code', b.parentNode).textContent); else b.remove(); });
     if ($('#copy-page')) $('#copy-page').onclick = (e) => copy(e.currentTarget, md);
     await Promise.all($$('#page img').map((i) => i.decode().catch(() => {})));  // or the jump below would miss

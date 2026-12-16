@@ -10,7 +10,7 @@
       messages.jsonl   for a lab: what it is told (lab.py)
       seen.jsonl       which image each mask came with, and when. Lines are only ever added
 """
-import collections, contextlib, csv, datetime, io, itertools, json, multiprocessing, os, pathlib, threading, time
+import collections, contextlib, csv, datetime, io, itertools, json, multiprocessing, os, pathlib, sys, threading, time
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
 from concurrent.futures.process import BrokenProcessPool
 from . import FORMAT, NAME, OBJECTS, Problem, correct, judging, readers
@@ -579,6 +579,7 @@ class Runner:
             for pause in itertools.chain((5, 15, 30), itertools.repeat(60)):
                 if self.cycle() or not self.door:
                     return
+                print(f"The run stopped and tries again in {pause} seconds. {self.store.run.get('error')}", file=sys.stderr, flush=True)
                 self.again.wait(pause)
                 self.again.clear()
                 if self.stopping.is_set():

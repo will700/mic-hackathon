@@ -61,7 +61,8 @@ function labOn(x) {
     <p class="small">${x.outside ? `Other computers can send too, with the password, to port ${x.outside} of this one.` : `Only programs on this computer can send. To let others in, start the tool with <code>--listen</code>. <a href="docs/#sending-images/from-another-computer" target="_blank" title="Opens in a new tab">How</a>`}</p></section>
   <section class="card"><div class="card-head"><h2>Decisions out</h2><span class="small" id="out-now"></span></div><div id="out"></div></section>
   <section class="card"><h2>Activity</h2><ol class="went" id="log"></ol></section>
-  <details class="where"><summary>How to start it like this next time${icon('down')}</summary><div class="copy"><code id="again">${esc(x.command)}</code>${copies('again')}</div></details>`;
+  <details class="where"><summary>How to start it like this next time${icon('down')}</summary><div class="copy"><code id="again">${esc(x.command)}</code>${copies('again')}</div></details>
+  <p class="small"><a href="docs/#coding-agent" target="_blank" title="Opens in a new tab">Let a coding agent set this up</a></p>`;
   const example = () => { $('#example').textContent = x.examples[lab.how]; document.querySelectorAll('[data-how]').forEach((b) => b.setAttribute('aria-checked', b.dataset.how === lab.how)); };
   document.querySelectorAll('[data-how]').forEach((b) => (b.onclick = () => { lab.how = b.dataset.how; example(); }));
   $('#ends').onclick = async (e) => {

@@ -18,5 +18,12 @@ OBJECTS = {
 }
 
 
+def docs(base):
+    """The list of our docs as https://llmstxt.org wants it, for coding agents. Made from the list of pages. base: what goes before a page's file name."""
+    import re
+    head, text, rest = (HERE / "docs/README.md").read_text(encoding="utf-8").split("\n\n", 2)
+    return f"# {NAME}\n\n> {text}\n\n" + re.sub(r"\]\((?=[\w-]+\.md)", f"]({base}", rest)
+
+
 class Problem(Exception):
     """Something went wrong and a person can act on it. The message is shown to them as it is."""

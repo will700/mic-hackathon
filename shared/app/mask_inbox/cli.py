@@ -8,11 +8,12 @@
     maskcheck serve FOLDER --object lamella       for a lab: the inbox, a watched folder, and cases by web call
     maskcheck check-judge FILE.py:FUNCTION        tells you whether a judge of your own fits
     maskcheck sample FOLDER                       copies the sample images to a new folder, to try things on
+    maskcheck docs [PAGE]                         the docs as plain text, for a terminal or a coding agent
 
 In the repository, "uv run shared/app/run.py" does the same as "maskcheck".
 """
 import argparse, os, pathlib, shutil, signal, sys, threading, time, webbrowser
-from . import NAME, OBJECTS, PASSWORD, Problem
+from . import HERE, NAME, OBJECTS, PASSWORD, Problem, docs
 
 
 def browse(address):
@@ -79,7 +80,6 @@ def serve_lab(app, args):
 
 def copy_sample(args):
     """Something to try the commands on, for people who have no folder ready."""
-    from . import HERE
     to = pathlib.Path(args.folder).expanduser()
     try:
         shutil.copytree(HERE / "sample", to, copy_function=shutil.copyfile)
@@ -97,7 +97,7 @@ def copy_sample(args):
 def check_judge(args):
     """Calls a judge on something small and checks what it returns. A crash is shown in full, which a run does not do."""
     import numpy as np
-    from . import HERE, readers
+    from . import readers
     from .judging import check, load_judge
     judge, about = load_judge(args.judge_file)
     if args.object == "lamella":
@@ -166,6 +166,29 @@ def run(args):
     return 1 if n["broken"] else 0
 
 
+def with_env(ap, sub):
+    """The command line, with each option that is not there taken from the environment: --no-browser is MASKCHECK_NO_BROWSER. The command
+    line wins. Put in as if typed, so a wrong value is refused in the same words."""
+    argv = sys.argv[1:]
+    at = next((i for i, a in enumerate(argv) if a in sub.choices), None)
+    more = []
+    for action in (ap if at is None else sub.choices[argv[at]])._actions:
+        option = action.option_strings[-1] if action.option_strings else "--help"
+        value = os.environ.get(f"{NAME}_{option[2:]}".upper().replace("-", "_"), "").strip()
+        if option != "--help" and value and not any(a.split("=")[0] == option for a in argv):
+            more += [f"{option}={value}"] if action.nargs != 0 else [option] if value.lower() in ("1", "true", "yes") else []
+    os.environ.pop(f"{NAME.upper()}_NOTIFY", None)  # it can hold a secret, and a judge sees the environment
+    return argv + more if at is None else [*argv[:at + 1], *more, *argv[at + 1:]]
+
+
+def show_docs(args):
+    pages = {f.stem: f for f in sorted((HERE / "docs").glob("*.md"))}
+    if args.page and args.page not in pages:
+        raise Problem(f"There is no page called {args.page}. Choose one of {', '.join(pages)}.")
+    print(pages[args.page].read_text(encoding="utf-8") if args.page else docs(f"{HERE / 'docs'}{os.sep}"))
+    return 0
+
+
 def main():
     both = argparse.ArgumentParser(add_help=False)
     both.add_argument("--judge", default=argparse.SUPPRESS, metavar="FILE.py:FUNCTION", help="a judge of your own, to use instead of the one that comes with the tool")
@@ -191,13 +214,14 @@ def main():
     c.add_argument("judge_file", metavar="FILE.py:FUNCTION")
     c.add_argument("--object", default="lamella", choices=list(OBJECTS), help="what to call it on: the sample image for lamella (the default), or a small made-up volume")
     sub.add_parser("sample", help="copy the sample images to a new folder, to try things on").add_argument("folder")
+    sub.add_parser("docs", help="the docs as plain text. Without a name: the list of pages").add_argument("page", nargs="?")
     v = sub.add_parser("view", parents=[both, web], help="open the inbox on results you already have")
     v.add_argument("folder", metavar="RESULTS")
-    if len(sys.argv) == 2 and pathlib.Path(sys.argv[1]).expanduser().is_dir():  # a natural first try
+    if len(sys.argv) == 2 and sys.argv[1] not in sub.choices and pathlib.Path(sys.argv[1]).expanduser().is_dir():  # a natural first try
         print(f"To judge this folder: {NAME} run '{sys.argv[1]}' --object {'|'.join(OBJECTS)}\nOr start {NAME} on its own, and choose the folder on the page.", file=sys.stderr)
         return 2
     # Not set_defaults: the parsers share these options, and one after the command would reset one given before it
-    args = argparse.Namespace(**{"judge": "built-in", "workers": None, "port": None, "no_browser": False, "results": None, **vars(ap.parse_args())})
+    args = argparse.Namespace(**{"judge": "built-in", "workers": None, "port": None, "no_browser": False, "results": None, **vars(ap.parse_args(with_env(ap, sub)))})
     try:
         if args.workers is not None and args.workers < 1:
             raise Problem("--workers must be 1 or more.")
@@ -205,6 +229,8 @@ def main():
             return run(args)
         if args.do == "sample":
             return copy_sample(args)
+        if args.do == "docs":
+            return show_docs(args)
         if args.do == "check-judge":
             return check_judge(args)
         from .server import App
