@@ -54,7 +54,7 @@ docs page show whatever reasons it is given, in a list: any number, any names. W
   purpose: noise in the terminal when Ctrl-C comes in the first half second, and two windows taking the tour at once.
 - 16 Dec, 00:35: step 3 is built: `maskcheck serve`. Checked with real `curl` and a receiver that was down, slow, broken and then back, and with ten rounds of `kill -9` under load.
   Also fixed: undo of a second decision, after files had changed, gave the case to the tool instead of back to the person. Next: a separate agent tests it.
-- 16 Dec, 01:10: step 4 is built: eight pages in `shared/app/mask_inbox/docs`, and a Docs section in the app that opens in its own tab. `test_app.py` follows every page in an empty folder
+- 16 Dec, 00:55: step 4 is built: eight pages in `shared/app/mask_inbox/docs`, and a Docs section in the app that opens in its own tab. `test_app.py` follows every page in an empty folder
   and runs its code blocks as printed, so the docs fail the checks when the tool changes. Writing them showed gaps in the tool, now closed: `check-judge` (nobody could check a judge without
   the repository), `sample` (the examples had no images to run on), the folder name of the accepted mask in `decisions.csv` (it gave only a number), and a judge's error and its `print` now
   reach the terminal. Next: a fresh agent connects its own software and a judge of its own, with nothing but these pages.
