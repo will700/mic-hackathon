@@ -1,0 +1,8 @@
+who: Yoel (agent K)
+why: is the error map of ONE lamella mask any good with our reference model? Fair test: five models by your recipe l_s0, each used only on the milling sequences it never saw (the shipped lam_l_s0 learned from the same images). Decides what the app shows a lab with one model
+command: uv run workspaces/yoel/one-mask/train_folds.py && uv run workspaces/yoel/one-mask/measure.py lamella folds
+memory: 24G
+gpu: 12G
+hours: 1
+outputs: data/_work/one-mask/csv
+status: pending
