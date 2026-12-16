@@ -1,5 +1,9 @@
 # Writing a judge
 
+**You do not need this page to use the tool.** A judge comes with it and is used unless you choose another. This page is for people who want to bring their own, for example one that is tuned to the images of your lab.
+
+> **For now, the judge that comes with the tool is a placeholder,** and its scores are invented. A real one is on its way.
+
 The judge is the part that looks at an image and its masks and gives the scores. It is one Python function. The tool does everything else: it reads the files, checks what your function returns, finds the places to ask about and saves the results.
 
 ## The smallest one
