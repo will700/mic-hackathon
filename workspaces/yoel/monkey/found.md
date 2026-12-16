@@ -1,12 +1,12 @@
 # The monkey in the porcelain shop: what broke
 
-_2026-12-16, Yoel with Claude (agent M). Source: `monkey.py` here (random clicks and keys with a seed, checked against the files after every step) and sessions by hand. Status: first afternoon done (14:25 to 17:00), 19 to 23 are open, 18 too and small._
+_2026-12-16, Yoel with Claude (agent M). Source: `monkey.py` here (random clicks and keys with a seed, checked against the files after every step) and sessions by hand. Status: first afternoon done (14:25 to 17:00), 19 to 24 are open, 18 too and small._
 
 Play a failure again: `uv run workspaces/yoel/monkey/monkey.py --replay workspaces/yoel/monkey/replays/FILE.json`. It says STILL BREAKS or "does not break any more".
 Sessions without a browser: `uv run workspaces/yoel/monkey/by_hand.py workspaces/yoel/monkey/people/FILE.py`.
 
-**In short:** 6,950 random steps in 25 runs, 920 random actions against `approved/`, and ten sessions by hand. 23 finds. Five were serious: one double click, or one key held or tapped on, accepted images nobody had looked at (1, 4, 16), a decision that
-the page called "not saved" counted (2), and an accepted mask was not the one on the screen (12). All five are fixed and were played again. The last full round, on d55e1c3 (`main` of 16:55 with the four fixes of M), found nothing new.
+**In short:** 7,220 random steps in 27 runs, 920 random actions against `approved/`, and ten sessions by hand. 24 finds. Five were serious: one double click, or one key held or tapped on, accepted images nobody had looked at (1, 4, 16), a decision that
+the page called "not saved" counted (2), and an accepted mask was not the one on the screen (12). All five are fixed and were played again. The last full round, on d55e1c3 (`main` of 16:55 with the four fixes of M), found nothing new, and neither did 150 steps on `main` of 17:10.
 
 **Not tried:** whole volumes (only pieces of two vesicle volumes, 300 x 300 pixels, 8 and 40 slices), placenta, Safari and Firefox, Windows and Linux, a real phone or finger (only a window of that size), the container, the public demo, `--wait`,
 MRC and PNG files, thousands of real TIFF images, and a real Mac folder window (a stand-in answered, so that nothing opened on the screen).
@@ -38,8 +38,9 @@ MRC and PNG files, thousands of real TIFF images, and a real Mac folder window (
 | 21 | "Another object" may be called "Background". Then both answers read "Background, what surrounds it" with the key 0, and they mean the opposite | `people/names.py` | d55e1c3 | I, `kinds.py` `kind`: refuse it | open, small |
 | 22 | A material called `constructor`, `toString` or `__proto__` gets "function Object() { [native code] }" as its explanation. No harm beyond that | numbers 1 to 4 with these names, key E | d55e1c3 | I, `app.js` `CLASS_NOTE`: ask with `Object.hasOwn` | open, small |
 | 23 | Numbers in the masks that nobody explained: "The mask from model_1 uses class number 4, and nobody has said what that means", and below it "Fix the file and run the tool again". The file is fine: the way on is to open the folder again and say what 4 is | say what 1 to 3 are, not 4 | d55e1c3 | I, the `fix` sentence | open, small |
+| 24 | A folder of flat images with one **colour picture** in it: "some of these images are volumes. Is it the right object?" The tool takes the three colours for depth. The check `readers` on `main` fails on this since 17:02 | `test_app.py readers` | 5cba54d | K, `kinds.py` `unfit` | open, sent |
 
-**Not settled yet,** seen once by the dumb monkey and perhaps its own mistake: a decision in the file that the monkey did not count (seed 11, step 217, on 36a86bf). Not seen again in the 5,600 steps since.
+**Not settled yet,** seen once by the dumb monkey and perhaps its own mistake: a decision in the file that the monkey did not count (seed 11, step 217, on 36a86bf). Not seen again in the 5,870 steps since.
 
 ## Not a bug
 
