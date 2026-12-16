@@ -1521,7 +1521,7 @@ def test_approved_killed():
             assert all(want.get(n) == b for n, b in there.items()), (at, stop, set(there), set(want))
             assert there == want and not now.count()["review"] or (way / "NOT-COMPLETE.txt").exists(), (at, stop, "it looks complete")
             if "c2.tif" in there:  # the first thing they do now is to take it back
-                shutil.copytree(f / "results", f / "again"); [say("c2", x, outcome=None) for x in [Store(f / "again")]]; gone = "c2.tif" not in tifs(f / "again/approved"); Store(f / "again").approved.settle(); shutil.rmtree(f / "again"); assert gone, (at, stop, "a file of ours was not known as ours")
+                shutil.copytree(f / "results", f / "again"); again = Store(f / "again"); say("c2", again, outcome=None); gone = "c2.tif" not in tifs(f / "again/approved"); again.approved.settle(); shutil.rmtree(f / "again"); assert gone, (at, stop, "a file of ours was not known as ours")
             now.approved.settle(); assert tifs(way) == want and not list((f / "results/.approving").glob("*.tmp")) and {n: tuple(v)[:1] for n, v in origins(way).items()}.keys() == want.keys(), (at, stop)
             if left[0] >= 0: break
         else:

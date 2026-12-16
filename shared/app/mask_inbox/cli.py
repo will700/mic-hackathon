@@ -61,7 +61,7 @@ def placeholder_note(judge):
 def lasts(folder):
     """In a container: does this folder come from outside? What is written anywhere else is gone with the container."""
     try:
-        mounts = [pathlib.Path(line.split()[4]) for line in pathlib.Path("/proc/self/mountinfo").read_text().splitlines()]
+        mounts = [pathlib.Path(line.split()[4]) for line in pathlib.Path("/proc/self/mountinfo").read_text(encoding="utf-8", errors="replace").splitlines()]
     except OSError:
         return True
     here = pathlib.Path(folder).resolve()
