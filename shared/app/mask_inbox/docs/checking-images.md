@@ -39,7 +39,7 @@ Beside the image it says what is wrong. Point at a line to light up its place, o
 
 ![The same place twice, as A and as B, with the buttons beside them](question.webp)
 
-**Which one fits the image better, A or B?** One is the mask you are checking, the other is what the other masks have there. Which is which stays secret. They differ only between the white corners.
+**Which one fits the image better?** One is the mask you are checking, the other is what the other masks have there. Which is which stays secret. They differ only between the white corners.
 
 - **See the image without colour:** hold `P`.
 - **Neither fits, name the material:** choose from all materials. **A mix** is for a place with more than one.
