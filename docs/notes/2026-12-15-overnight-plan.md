@@ -53,6 +53,10 @@ less loss, is ruled out), placenta identical, lamella level with the **shuffled-
 R1 found nothing to route (the check that wins on half of a case's masks does worse on the other half: lamella -0.0012, vesicles -0.034).
 Calibration from one checked lamella frame: no gain (-0.0001, -0.0005 to +0.0001); not testable on 3D (needs checked blocks).
 
+**Known failure modes** (`workspaces/will/overnight/notes/failures.md`): agreement distrusts the odd one out when most masks come from one
+kind of model, even when the odd one is right (placenta WL018); blocky masks with wrong classes inside regions slip through on lamella; with
+one mask, a drawing style unlike most masks is flagged although it is good (the given lamella models); extra rings on vesicles go unnoticed.
+
 **Decisions for 09:00, each with a suggestion.**
 1. **Drop the pillars from the calculation, keep them as headings?** Suggest yes (draft ledger entry in the decision sheet).
 2. **Ship `overnight_judge.py` as the app's judge?** Suggest yes, with "one placenta mask: review only" and the placeholder flag off once agreed.
