@@ -118,8 +118,54 @@ const CSS = `
 .xp .mcard .cap2 b { color: var(--ink); }
 .xp .foot { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--line); }
 .xp .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.xp .pics.one { display: block; }
+.xp .item.pic { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 4px 18px; align-items: start; }
+.xp .item.pic .well { grid-row: 1 / span 9; }
+.xp .item.pic > * { grid-column: 2; } .xp .item.pic > .well { grid-column: 1; }
+.xp .flow { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 2.1fr) auto minmax(0, 1.1fr); gap: 10px; align-items: center; margin: 4px 0 14px; }
+.xp .flow .box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; font-size: 14px; }
+.xp .flow .box.in, .xp .flow .box.outb { border-color: var(--ink); }
+.xp .flow .box b { display: block; }
+.xp .flow .box small { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; display: block; margin-bottom: 4px; }
+.xp .flow .lanes { display: grid; gap: 6px; }
+.xp .flow .lane { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 10px; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--ink); border-radius: var(--radius); padding: 8px 12px; font-size: 14px; }
+.xp .flow .lane span:first-child { font-weight: 600; }
+.xp .flow .arrow { color: var(--muted); font-size: 20px; }
+.xp .flow .outb a { display: block; padding: 3px 0; }
+.xp .dice { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 18px; align-items: center; }
+.xp .dice .f { font-size: 15px; }
+.xp .dice .f div { margin-bottom: 6px; }
+.xp .dice .f .r { font-size: 18px; font-weight: 600; }
+.xp .databar { display: flex; gap: 6px; margin: 0 0 12px; }
+.xp .databar > div { border-radius: var(--radius); padding: 10px 12px; color: #fff; min-width: 0; }
+.xp .databar .dev { background: var(--ink); } .xp .databar .hold { background: #8a9096; } .xp .databar .hidden { background: repeating-linear-gradient(45deg, #b9bfc4, #b9bfc4 6px, #a9b0b6 6px, #a9b0b6 12px); color: var(--ink); }
+.xp .databar b { display: block; font-size: 22px; line-height: 1.1; } .xp .databar span { font-size: 12px; }
+.xp .folds { display: grid; gap: 5px; margin: 0 0 6px; max-width: 520px; }
+.xp .folds .r { display: grid; grid-template-columns: 4.5em repeat(5, 1fr); gap: 4px; align-items: center; font-size: 12px; color: var(--muted); }
+.xp .folds i { height: 20px; border-radius: 3px; background: #d6dad6; display: block; }
+.xp .folds i.t { background: var(--ink); }
+.xp .whisk .row { display: grid; grid-template-columns: minmax(0, 17em) minmax(0, 1fr) 8.5em; gap: 12px; align-items: center; padding: 7px 0; font-size: 14px; }
+.xp .whisk .track { position: relative; height: 22px; }
+.xp .whisk .track::before { content: ''; position: absolute; left: 0; right: 0; top: 10px; border-top: 1px solid var(--line); }
+.xp .whisk .iv { position: absolute; top: 9px; height: 4px; background: var(--ink); border-radius: 2px; }
+.xp .whisk .pt { position: absolute; top: 4px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--ink); border: 2px solid var(--surface); }
+.xp .whisk .lk { position: absolute; top: -2px; bottom: -2px; border-left: 2px dashed var(--bad); }
+.xp .whisk .n { font-variant-numeric: tabular-nums; font-size: 13px; color: var(--muted); }
+.xp .whisk .n b { color: var(--ink); font-size: 15px; }
+.xp dl.terms { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 0; margin: 0 0 12px; }
+.xp dl.terms dt { font-weight: 600; padding: 9px 12px 9px 0; border-top: 1px solid var(--line); }
+.xp dl.terms dd { margin: 0; padding: 9px 0; border-top: 1px solid var(--line); }
 @media (max-width: 760px) {
   .xp .rail { display: none; }
+  .xp .pics:not(.narrow):not(.one) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .xp .pics.solo { grid-template-columns: 1fr !important; }
+  .xp .item.pic { display: block; } .xp .item.pic .well { max-width: 260px; margin-bottom: 8px; }
+  .xp .flow { grid-template-columns: 1fr; } .xp .flow .arrow { justify-self: center; transform: rotate(90deg); line-height: 1; }
+  .xp .flow .lane { grid-template-columns: 1fr; gap: 2px; }
+  .xp .dice { grid-template-columns: 1fr; }
+  .xp .databar { flex-direction: column; } .xp .databar > div { flex: none !important; }
+  .xp .whisk .row { grid-template-columns: 1fr; gap: 2px; padding: 9px 0; }
+  .xp dl.terms { grid-template-columns: 1fr; } .xp dl.terms dd { border-top: 0; padding-top: 0; }
   .xp .stepper { display: flex; }
   .xp .say { grid-template-columns: 1fr; }
   .xp .say .hd { display: none; }
@@ -136,7 +182,6 @@ const CSS = `
   .xp .demo .stats { grid-template-columns: 1fr; gap: 6px; }
   .xp .gain .row { grid-template-columns: 4.6em minmax(0, 1fr); }
   .xp .gain .n { grid-column: 2; }
-  .xp .pics.narrow { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
 }
 `;
 
@@ -388,13 +433,15 @@ export async function mount(root, params = []) {
   function figure(f) {
     const well = h('div', { class: 'well' });
     const img = h('img', { src: `results/${f.img}.webp`, alt: String(f.cap || '').replace(/\*\*/g, ''), loading: 'lazy' });
+    if (f.img.endsWith('_hist')) well.style.background = '#fff';
     img.addEventListener('error', () => well.replaceWith(h('p', { class: 'note muted' }, `Picture missing (${f.img}).`)));
     well.append(img);
     return h('figure', {}, well, h('figcaption', {}, rich(f.cap || '')));
   }
-  function pics(list) {
-    const narrow = list.some((f) => f.img.startsWith('lamella_'));   // tall, thin crops: keep them small
-    return h('div', { class: `pics wide${narrow ? ' narrow' : ''}`, style: { gridTemplateColumns: `repeat(${list.length}, minmax(0, ${narrow ? 170 : 300}px))` } }, list.map(figure));
+  function pics(list, w) {
+    const narrow = list.some((f) => /^(lamella_|tech_c)/.test(f.img));   // tall, thin crops: keep them small
+    const px = w || (narrow ? 170 : 300);
+    return h('div', { class: `pics wide${narrow ? ' narrow' : ''}${list.length === 1 ? ' solo' : ''}`, style: { gridTemplateColumns: `repeat(${list.length}, minmax(0, ${px}px))` } }, list.map(figure));
   }
   function board() {
     const B = doc.board;
@@ -403,6 +450,33 @@ export async function mount(root, params = []) {
         B.rows.flatMap((r) => [h('a', { class: 'rowh', href: `#/explain/${r.to}` }, h('b', {}, r.name), h('span', {}, r.metric)),
           ...r.cells.map(([cls, v, t]) => h('div', { class: `cell ${cls}` }, h('div', { class: 'v' }, v), h('div', { class: 't' }, t)))])),
       h('div', { class: 'legend' }, B.legend.map(([cls, t]) => h('span', {}, h('i', { style: { background: cls === 'win' ? 'var(--good)' : cls === 'weak' ? '#c9a227' : 'var(--muted)' } }), t))));
+  }
+  function flow() {
+    const F = doc.flow;
+    return h('div', { class: 'flow wide' },
+      h('div', { class: 'box in' }, h('small', {}, 'You give it'), h('b', {}, F.in[0]), F.in[1]),
+      h('div', { class: 'arrow' }, '→'),
+      h('div', {}, h('div', { class: 'box', style: { marginBottom: '6px', textAlign: 'center', fontWeight: '600' } }, F.ask),
+        h('div', { class: 'lanes' }, F.lanes.map(([t, x]) => h('div', { class: 'lane' }, h('span', {}, t), h('span', {}, rich(x)))))),
+      h('div', { class: 'arrow' }, '→'),
+      h('div', { class: 'box outb' }, h('small', {}, 'You get'), F.out.map(([t, to]) => h('a', { href: to }, t))));
+  }
+  function dice() {
+    const pic = svg(`<svg viewBox="0 -12 250 162" role="img" aria-label="Two overlapping shapes: the mask and the answer. The shared part is 80 of 100 in each.">
+      <circle cx="95" cy="75" r="62" fill="#2f6bff" fill-opacity="0.55"/><circle cx="155" cy="75" r="62" fill="none" stroke="#e8590c" stroke-width="5"/>
+      <text x="52" y="80" text-anchor="middle" font-size="13" style="fill:#fff;font-weight:600">20</text><text x="125" y="80" text-anchor="middle" font-size="15" style="fill:#fff;font-weight:600">80</text><text x="198" y="80" text-anchor="middle" font-size="13" style="fill:#e8590c;font-weight:600">20</text>
+      <text x="60" y="0" text-anchor="middle" font-size="12" style="fill:#2f6bff;font-weight:600">the answer: 100</text><text x="190" y="0" text-anchor="middle" font-size="12" style="fill:#e8590c;font-weight:600">a mask: 100</text></svg>`);
+    return h('div', { class: 'demo dice' }, pic,
+      h('div', { class: 'f' }, h('div', {}, h('b', {}, 'Dice'), ' = 2 × shared ÷ (mask + answer)'), h('div', {}, '= 2 × 80 ÷ (100 + 100)'), h('div', { class: 'r' }, '= 0.80'),
+        h('p', { class: 'fine' }, 'A drawing, not data. Blue is always the answer on this site.')));
+  }
+  function whisk() {
+    return h('div', { class: 'demo whisk wide' }, h('p', { class: 'cap' }, 'Four of our numbers with their 95% intervals'),
+      doc.whisk.map((w) => { const x = (v) => `${(100 * (v - w.min)) / (w.max - w.min)}%`;
+        return h('div', { class: 'row' }, h('span', {}, w.name),
+          h('div', { class: 'track' }, h('div', { class: 'lk', style: { left: x(w.luck) } }), h('div', { class: 'iv', style: { left: x(w.lo), width: `calc(${x(w.hi)} - ${x(w.lo)})` } }), h('div', { class: 'pt', style: { left: x(w.v) } })),
+          h('div', { class: 'n' }, h('b', {}, `${w.v}${w.unit}`), ` (${w.lo} to ${w.hi}${w.unit})`)); }),
+      h('p', { class: 'fine' }, 'Dot: our number. Bar: where it could plausibly be. Dashed: luck. All four clear luck; none is as exact as one number suggests.'));
   }
   function choice(q) {
     if (!order.has(q.id)) order.set(q.id, shuffle(q.options.map((_, i) => i)));
@@ -435,7 +509,7 @@ export async function mount(root, params = []) {
     if (b.rule) return h('p', { class: 'rule' }, rich(b.rule));
     if (b.table) return table(b.table);
     if (b.metrics) return metricCards(b.metrics);
-    if (b.imgs) return pics(b.imgs);
+    if (b.imgs) return pics(b.imgs, b.w);
     if (b.board) return board();
     if (b.demo) return demo(b.demo);
     if (b.tiles) return h('div', { class: 'tiles wide' }, b.tiles.map((t) => h('div', { class: `tile ${t.cls || ''}` }, h('div', { class: 'v' }, t.v), h('div', { class: 's' }, t.small), h('p', {}, rich(t.t)))));
@@ -443,7 +517,16 @@ export async function mount(root, params = []) {
     if (b.say) return h('div', {}, h('h2', {}, 'Say it right'),
       h('div', { class: 'say wide' }, h('div', { class: 'hd' }, 'Say'), h('div', { class: 'hd' }, 'Not'), b.say.flatMap(([y, n]) => [h('div', { class: 'y' }, rich(y)), h('div', { class: 'n' }, rich(n))])));
     if (b.asked) return h('div', {}, b.asked.map(([q, a]) => h('details', {}, h('summary', {}, q), h('p', {}, rich(a)))));
-    if (b.list) return h('div', {}, b.list.map((x) => h('div', { class: 'item' }, h('h3', {}, x.t), x.lines.map((s) => h('p', {}, rich(s))))));
+    if (b.list) return h('div', { class: 'wide' }, b.list.map((x) => h('div', { class: `item${x.img ? ' pic' : ''}` },
+      x.img && h('div', { class: 'well' }, h('img', { src: `results/${x.img}.webp`, alt: '', loading: 'lazy' })), h('h3', {}, x.t), x.lines.map((s) => h('p', {}, rich(s))))));
+    if (b.flow) return flow();
+    if (b.dice) return dice();
+    if (b.databar) return h('div', { class: 'databar wide' }, doc.databar.map(([n, t, cls]) => h('div', { class: cls, style: { flex: `${n} 1 0` } }, h('b', {}, n), h('span', {}, t))));
+    if (b.folds) return h('div', { class: 'demo' }, h('p', { class: 'cap' }, 'The 42 dev sequences in 5 folds'),
+      h('div', { class: 'folds' }, [0, 1, 2, 3, 4].map((k) => h('div', { class: 'r' }, h('span', {}, `Round ${k + 1}`), [0, 1, 2, 3, 4].map((j) => h('i', { class: j === k ? 't' : null }))))),
+      h('p', { class: 'fine' }, 'Light: the choice is made here. Dark: it is scored here. Every sequence is scored exactly once, by a rule that never saw it.'));
+    if (b.whisk) return whisk();
+    if (b.terms) return h('dl', { class: 'terms wide' }, b.terms.flatMap(([t, m]) => [h('dt', {}, t), h('dd', {}, rich(m))]));
     if (b.q) return choice(b);
     return null;
   }

@@ -1,5 +1,5 @@
 {
-  "_how_to_edit": "All words and numbers on the Explain tab live here; views/explain.js only lays them out. Text takes **bold** and [label](#/tab) links. A number's home is docs/notes/2026-12-16-best-results-by-deliverable.md: change it there and here together. The demos read real values from results/explain.json (built by workspaces/will/explain-figs/make_explain_data.py).",
+  "_how_to_edit": "All words and numbers on the Explain tab live here; views/explain.js only lays them out. Text takes **bold** and [label](#/tab) links. A number's home is docs/notes/2026-12-16-best-results-by-deliverable.md: change it there and here together. The demos read real values from results/explain.json (built by workspaces/will/explain-figs/make_explain_data.py). Pictures named xp_* come from workspaces/will/explain-figs/make_explain_figs.py, which prints the numbers their captions quote.",
   "sections": [
     {
       "id": "short",
@@ -7,55 +7,319 @@
       "sub": "four asks, four numbers",
       "intro": "Our tool grades segmentation masks when nobody knows the right answer. The organisers ask for four things. This tab takes them one at a time: what the tool does, how we measure it, our number, and how to say it without overclaiming.",
       "parts": [
-        { "rule": "With several masks, compare them with each other. With one mask, compare it with the picture, or with a model we trained. Simple checks beat every complicated mix we tried." },
-        { "h": "The four asks and our best number for each" },
-        { "board": true },
-        { "h": "Three words for three numbers" },
+        {
+          "rule": "With several masks, compare them with each other. With one mask, compare it with the picture, or with a model we trained. Simple checks beat every complicated mix we tried."
+        },
+        {
+          "h": "The whole tool in one picture"
+        },
+        {
+          "flow": true
+        },
+        {
+          "h": "The four asks and our best number for each"
+        },
+        {
+          "board": true
+        },
+        {
+          "h": "Three words for three numbers"
+        },
         "Each one is a mark for our judge, from luck to perfect. Where we use it and how it is worked out:",
-        { "metrics": [
-          { "name": "Spot", "aka": "AUROC", "asks": "Do bad masks get a worse score than good ones?",
-            "used": "Ask 1, quality score. All three sets.", "to": "quality",
-            "pic": "pairs", "cap": "4 pairs. The bad mask (red) has the worse score in 3 of them: **0.75**.",
-            "steps": [
-              "With the answer, call the worst quarter of the masks **bad** and the rest good.",
-              "Pair every bad mask with every good one.",
-              "Count the pairs where the bad mask got the worse score. **Spot is that share of the pairs.**"
-            ],
-            "scale": { "lo": 0.5, "hi": 1, "lo_t": "0.5 = a coin flip", "hi_t": "1 = perfect", "marks": [0.93], "ours": "ours 0.93", "note": "Lamella, 3 model masks: the bad mask scores worse in 93 of 100 pairs." } },
-          { "name": "Order", "aka": "Spearman", "asks": "Is our order of one volume's masks the true order?",
-            "used": "Ask 2, ranking. Vesicles and placenta. **The organisers score this one.**", "to": "ranking",
-            "pic": "order", "cap": "4 masks, two neighbours swapped: **{rho}**.",
-            "steps": [
-              "Take one volume. List its masks by our score, best first.",
-              "List the same masks by how well each overlaps the answer (Dice).",
-              "Compare each mask's place in the two lists. **Same places: 1. No link: 0. Upside down: -1.** Then average over the volumes."
-            ],
-            "scale": { "lo": 0, "hi": 1, "lo_t": "0 = a shuffled list", "hi_t": "1 = perfect", "marks": [0.89, 0.93], "ours": "ours 0.89 and 0.93", "note": "Vesicles (8 masks a volume) and placenta (10 masks a volume)." } },
-          { "name": "Corrected mask first", "aka": "top-1 accuracy", "asks": "Of the 4 lamella masks, is our top pick the one a person corrected?",
-            "used": "Ask 2, ranking. Lamella only: the 3D sets have no corrected mask.", "to": "ranking",
-            "pic": "first", "cap": "10 images. Our pick (ringed) is the corrected mask (blue) in 6: **60%**.",
-            "steps": [
-              "Each image has 4 masks: 3 from models and 1 a person corrected by hand. The judge is not told which is which.",
-              "The judge scores all 4. The best score is our pick.",
-              "Count the images where our pick is the corrected mask. **Divide by all 132 images.**"
-            ],
-            "scale": { "lo": 0.25, "hi": 1, "pct": true, "lo_t": "25% = a blind pick, 1 in 4", "hi_t": "100% = perfect", "marks": [0.6], "ours": "ours 60%", "note": "About 80 of the 132 images." } }
-        ] },
+        {
+          "metrics": [
+            {
+              "name": "Spot",
+              "aka": "AUROC",
+              "asks": "Do bad masks get a worse score than good ones?",
+              "used": "Ask 1, quality score. All three sets.",
+              "to": "quality",
+              "pic": "pairs",
+              "cap": "4 pairs. The bad mask (red) has the worse score in 3 of them: **0.75**.",
+              "steps": [
+                "With the answer, call the worst quarter of the masks **bad** and the rest good.",
+                "Pair every bad mask with every good one.",
+                "Count the pairs where the bad mask got the worse score. **Spot is that share of the pairs.**"
+              ],
+              "scale": {
+                "lo": 0.5,
+                "hi": 1,
+                "lo_t": "0.5 = a coin flip",
+                "hi_t": "1 = perfect",
+                "marks": [
+                  0.93
+                ],
+                "ours": "ours 0.93",
+                "note": "Lamella, 3 model masks: the bad mask scores worse in 93 of 100 pairs."
+              }
+            },
+            {
+              "name": "Order",
+              "aka": "Spearman",
+              "asks": "Is our order of one volume's masks the true order?",
+              "used": "Ask 2, ranking. Vesicles and placenta. **The organisers score this one.**",
+              "to": "ranking",
+              "pic": "order",
+              "cap": "4 masks, two neighbours swapped: **{rho}**.",
+              "steps": [
+                "Take one volume. List its masks by our score, best first.",
+                "List the same masks by how well each overlaps the answer (Dice).",
+                "Compare each mask's place in the two lists. **Same places: 1. No link: 0. Upside down: -1.** Then average over the volumes."
+              ],
+              "scale": {
+                "lo": 0,
+                "hi": 1,
+                "lo_t": "0 = a shuffled list",
+                "hi_t": "1 = perfect",
+                "marks": [
+                  0.89,
+                  0.93
+                ],
+                "ours": "ours 0.89 and 0.93",
+                "note": "Vesicles (8 masks a volume) and placenta (10 masks a volume)."
+              }
+            },
+            {
+              "name": "Corrected mask first",
+              "aka": "top-1 accuracy",
+              "asks": "Of the 4 lamella masks, is our top pick the one a person corrected?",
+              "used": "Ask 2, ranking. Lamella only: the 3D sets have no corrected mask.",
+              "to": "ranking",
+              "pic": "first",
+              "cap": "10 images. Our pick (ringed) is the corrected mask (blue) in 6: **60%**.",
+              "steps": [
+                "Each image has 4 masks: 3 from models and 1 a person corrected by hand. The judge is not told which is which.",
+                "The judge scores all 4. The best score is our pick.",
+                "Count the images where our pick is the corrected mask. **Divide by all 132 images.**"
+              ],
+              "scale": {
+                "lo": 0.25,
+                "hi": 1,
+                "pct": true,
+                "lo_t": "25% = a blind pick, 1 in 4",
+                "hi_t": "100% = perfect",
+                "marks": [
+                  0.6
+                ],
+                "ours": "ours 60%",
+                "note": "About 80 of the 132 images."
+              }
+            }
+          ]
+        },
         "All three need the true answer, so we can only work them out where one exists. **They grade our judge. The judge itself never sees the answer.**",
-        { "h": "What the numbers stand on" },
-        { "table": { "head": ["Set", "Cases with an answer", "Masks per case", "What the masks are"], "rows": [
-          ["Lamella (2D)", "132 images from 42 milling sequences", "4", "3 from models, 1 corrected by a person"],
-          ["Vesicles (3D)", "5 volumes", "8", "the answer with planted damage"],
-          ["Placenta (3D)", "2 volumes", "10", "the answer with planted damage"]
-        ] } },
+        {
+          "h": "What the numbers stand on"
+        },
+        {
+          "table": {
+            "head": [
+              "Set",
+              "Cases with an answer",
+              "Masks per case",
+              "What the masks are"
+            ],
+            "rows": [
+              [
+                "Lamella (2D)",
+                "132 images from 42 milling sequences",
+                "4",
+                "3 from models, 1 corrected by a person"
+              ],
+              [
+                "Vesicles (3D)",
+                "5 volumes",
+                "8",
+                "the answer with planted damage"
+              ],
+              [
+                "Placenta (3D)",
+                "2 volumes",
+                "10",
+                "the answer with planted damage"
+              ]
+            ]
+          }
+        },
         "Unless a number is marked, it is on these masks, against these answers, with judge version 5.",
         "**The organisers score the hidden rest:** 42 vesicle tomograms and 18 placenta volumes whose answers we never see. Our 3D numbers come from the 5 and 2 they released, so they are an estimate, not our score.",
-        { "id": "short.q1", "q": "Which number do the organisers score for the two 3D sets?", "options": [
-          { "t": "The order of the masks inside each volume", "ok": true, "why": "We hand in a CSV with the masks of each volume ranked best first. So **order** is the number that counts for 3D." },
-          { "t": "How well we tell hard volumes from easy ones", "why": "No: they rank the masks inside each volume, not across volumes. A check that only finds hard volumes earns nothing." },
-          { "t": "How often we find the corrected mask", "why": "That is the lamella question. The 3D sets have no corrected mask." },
-          { "t": "The Dice of our masks", "why": "We make no masks. We grade the ones we were given." }
-        ] }
+        {
+          "id": "short.q1",
+          "q": "Which number do the organisers score for the two 3D sets?",
+          "options": [
+            {
+              "t": "The order of the masks inside each volume",
+              "ok": true,
+              "why": "We hand in a CSV with the masks of each volume ranked best first. So **order** is the number that counts for 3D."
+            },
+            {
+              "t": "How well we tell hard volumes from easy ones",
+              "why": "No: they rank the masks inside each volume, not across volumes. A check that only finds hard volumes earns nothing."
+            },
+            {
+              "t": "How often we find the corrected mask",
+              "why": "That is the lamella question. The 3D sets have no corrected mask."
+            },
+            {
+              "t": "The Dice of our masks",
+              "why": "We make no masks. We grade the ones we were given."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "basics",
+      "title": "Start here: the basics",
+      "sub": "masks, answers, overlap, votes",
+      "intro": "Five ideas carry everything else on this tab. If you know what a mask, an answer, an overlap and a vote are, skip to the next page.",
+      "parts": [
+        {
+          "h": "1. A mask says what every pixel is"
+        },
+        {
+          "imgs": [
+            {
+              "img": "xp_lam_image",
+              "cap": "**A lamella image** from the electron microscope. The lamella is the bright band in the middle: a thin slab of frozen cell."
+            },
+            {
+              "img": "xp_lam_mask",
+              "cap": "**A mask of it.** Green: lamella. Yellow: vacuum. Orange: the platinum layer. Unpainted: background."
+            }
+          ],
+          "w": 460
+        },
+        "A **segmentation mask** is the image again, with every pixel given a label. A model draws one quickly; a person correcting it takes far longer. The microscope uses the mask to decide what to cut next, so a wrong mask can spoil the cut.",
+        {
+          "h": "2. We get several candidate masks, and must grade them"
+        },
+        {
+          "imgs": [
+            {
+              "img": "tech_c0",
+              "cap": "Candidate A"
+            },
+            {
+              "img": "tech_c1",
+              "cap": "Candidate B"
+            },
+            {
+              "img": "tech_c2",
+              "cap": "Candidate C"
+            },
+            {
+              "img": "tech_c3",
+              "cap": "Candidate D"
+            }
+          ],
+          "w": 130
+        },
+        "The same strip of one lamella image, as four masks draw it. They differ only along the white outline. **Which one is right? The tool must say, without being told.** That is the whole challenge.",
+        {
+          "table": {
+            "head": [
+              "Set",
+              "What is in the picture",
+              "Masks per case"
+            ],
+            "rows": [
+              [
+                "**Lamella**",
+                "2D electron-microscope images of a slab being cut",
+                "4: three from models, one corrected by a person"
+              ],
+              [
+                "**Vesicles**",
+                "3D tomograms of brain tissue; the mask marks small round bubbles (vesicles)",
+                "8"
+              ],
+              [
+                "**Placenta**",
+                "3D X-ray scans of placenta; the mask marks the tissue",
+                "10"
+              ]
+            ]
+          }
+        },
+        {
+          "imgs": [
+            {
+              "img": "ves_image",
+              "cap": "**Vesicles:** one slice of a tomogram."
+            },
+            {
+              "img": "ves_truth",
+              "cap": "Its answer (blue): the shell of each vesicle."
+            },
+            {
+              "img": "pla_image",
+              "cap": "**Placenta:** one slice of a scan."
+            },
+            {
+              "img": "pla_truth",
+              "cap": "Its answer (blue): the tissue."
+            }
+          ],
+          "w": 220
+        },
+        {
+          "h": "3. The answer exists for a few cases, and only we may use it"
+        },
+        "The **answer** is a mask a person drew or corrected (also called ground truth, the label, or on lamella the **corrected mask**). We have it for 132 lamella images, 5 vesicle volumes and 2 placenta volumes.",
+        {
+          "rule": "The tool never sees the answer. We use it afterwards, to check whether the tool was right."
+        },
+        {
+          "h": "4. Overlap: how close a mask is to the answer"
+        },
+        {
+          "dice": true
+        },
+        "**Dice** is 1 when the two are identical and 0 when they share nothing. It is the true quality of a 3D mask. For lamella, with five materials, we use the plain **share of pixels that are right**.",
+        {
+          "h": "5. A vote: what the masks say together"
+        },
+        {
+          "imgs": [
+            {
+              "img": "ves_votes",
+              "cap": "**All 8 vesicle masks on one slice.** Red: most of them mark this pixel. Yellow: only a few do."
+            },
+            {
+              "img": "pla_strict",
+              "cap": "**A strict vote** on placenta: tissue where 6 of 10 masks say so. Red: real tissue the vote missed."
+            },
+            {
+              "img": "pla_loose",
+              "cap": "**A loose vote:** 3 of 10 is enough. It misses far less."
+            }
+          ]
+        },
+        "A **vote** marks a pixel when enough masks mark it. It gives us two things: a stand-in for the answer where there is none (we then write **answer = vote**), and a way to judge one mask by how far it is from the rest (**agreement**).",
+        {
+          "id": "basics.q1",
+          "q": "A mask marks 100 voxels, the answer has 100, and they share 80. What is the Dice?",
+          "options": [
+            {
+              "t": "0.80",
+              "ok": true,
+              "why": "2 × 80 ÷ (100 + 100) = 0.80."
+            },
+            {
+              "t": "0.67",
+              "why": "That is 80 ÷ 120, the shared part over everything either marks (IoU). Dice counts the shared part twice: 160 ÷ 200."
+            },
+            {
+              "t": "0.40",
+              "why": "That is 80 ÷ 200. Dice has 2 × 80 on top."
+            },
+            {
+              "t": "1.00",
+              "why": "Same size is not the same place. 20 voxels of each lie outside the other."
+            }
+          ]
+        }
       ]
     },
     {
@@ -65,42 +329,192 @@
       "ask": "Automated assessment of segmentation quality without ground truth.",
       "intro": "The tool gives every mask one score, with no answer in sight.",
       "parts": [
-        { "rule": "A good score must put bad masks below good ones. That is all we test here." },
-        { "h": "What the tool does" },
-        { "table": { "head": ["You give it", "It uses", "In plain words"], "rows": [
-          ["Three or more masks", "**Agreement**", "A mask that disputes many pixels with the others is probably the wrong one"],
-          ["One lamella mask", "**Loose pieces**, the best single check", "Stray specks that a real lamella never has. Version 5 still averages ten one-mask checks"]
-        ] } },
-        { "imgs": [
-          { "img": "on_mistakes", "cap": "**A real model's mistakes** on a vesicle slice. Red: rings on the wrong objects. Blue: a vesicle it missed." },
-          { "img": "on_agree", "cap": "**Where the other masks disagree with it.** The same rings light up, and nobody looked at the answer." }
-        ] },
-        { "h": "How we measure it: spot" },
+        {
+          "rule": "A good score must put bad masks below good ones. That is all we test here."
+        },
+        {
+          "h": "What the tool does"
+        },
+        {
+          "table": {
+            "head": [
+              "You give it",
+              "It uses",
+              "In plain words"
+            ],
+            "rows": [
+              [
+                "Three or more masks",
+                "**Agreement**",
+                "A mask that disputes many pixels with the others is probably the wrong one"
+              ],
+              [
+                "One lamella mask",
+                "**Loose pieces**, the best single check",
+                "Stray specks that a real lamella never has. Version 5 still averages ten one-mask checks"
+              ]
+            ]
+          }
+        },
+        {
+          "h": "Agreement, on one real lamella image"
+        },
+        {
+          "imgs": [
+            {
+              "img": "xp_agree_1",
+              "cap": "**Model 1.** Pink: pixels where it stands alone against the other two, 0.6% of the image. Truly right on 98.6%."
+            },
+            {
+              "img": "xp_agree_2",
+              "cap": "**Model 2.** Alone on 1.3%. Truly right on 99.2%."
+            },
+            {
+              "img": "xp_agree_3",
+              "cap": "**Model 3.** Alone on 4.3%: it calls the top of the slab vacuum. Truly right on only 94.7%."
+            }
+          ]
+        },
+        "The mask that stands alone most is the worst one, and nobody needed the answer to see it. The score is simply the share of pixels a mask shares with the others: here 96.7%, 96.3% and 94.8%. It is not perfect: model 2 is truly a little better than model 1 and scores a little lower.",
+        {
+          "h": "The same idea in 3D"
+        },
+        {
+          "imgs": [
+            {
+              "img": "on_mistakes",
+              "cap": "**A real model's mistakes** on a vesicle slice. Red: rings on the wrong objects. Blue: a vesicle it missed."
+            },
+            {
+              "img": "on_agree",
+              "cap": "**Where the other masks disagree with it.** The same rings light up, and nobody looked at the answer."
+            }
+          ]
+        },
+        {
+          "h": "Loose pieces, on one real mask"
+        },
+        {
+          "imgs": [
+            {
+              "img": "xp_frag_full",
+              "cap": "**A model mask with 24 loose pieces** (red rings): small islands of a material, far from its main body."
+            },
+            {
+              "img": "xp_frag_zoom",
+              "cap": "**Close up.** Islands of \"lamella\" on plain background. A real lamella is one slab."
+            },
+            {
+              "img": "xp_frag_clean",
+              "cap": "**The corrected mask, same place:** no islands. It has 0 loose pieces."
+            }
+          ]
+        },
+        "A piece counts as loose when it is under 1% of the size of the biggest piece of the same material. This check looks at one mask and nothing else. This mask is 97.7% right, well under our line for bad.",
+        {
+          "h": "What counts as a bad mask"
+        },
+        "To test a score we must first say which masks are bad. We take **the worst quarter by true quality**. For the given lamella masks that means under 99.6% of pixels right. So \"bad\" here is a small flaw, not a disaster: only 5 of the 396 masks are under 97.5%.",
+        {
+          "h": "How we measure it: spot"
+        },
         "Call the worst quarter of masks **bad**. Take one bad mask and one good mask at random. **AUROC is how often the bad one has the worse score.** A coin flip gets 0.5.",
-        { "demo": "pairs" },
-        { "h": "Our numbers" },
-        { "tiles": [
-          { "v": "0.93", "small": "lamella, 3 masks", "t": "Agreement among the three model masks. 95% interval 0.87 to 0.96 over 42 sequences." },
-          { "v": "0.84", "small": "lamella, 1 mask", "t": "Loose pieces. Version 5's average of ten one-mask checks gets 0.74, level with the image alone (0.73).", "cls": "weak" },
-          { "v": "0.94–0.98", "small": "3D, several masks", "t": "Agreement, on masks from models we trained. The answer there is the vote of the given masks.", "cls": "mark" },
-          { "v": "0.97", "small": "another microscope", "t": "55 tomograms we never designed for (SynapseNet), real answers." }
-        ] },
-        { "say": [
-          ["AUROC grades the judge and needs the answer.", "\"AUROC works without ground truth.\""],
-          ["Bad means the worst quarter: under 99.6% of pixels right. Nearly all given lamella masks are good, so this tests small differences.", "\"It finds failed segmentations\" (only 5 of 396 given masks are under 97.5% right)."],
-          ["With one mask, part of the score is \"this image is hard\": the image alone gets 0.73.", "\"0.84 from the mask alone.\""],
-          ["The 3D number is on masks from our own models, against the vote. It is optimistic.", "\"0.94 to 0.98 on the challenge data.\""]
-        ] },
-        { "asked": [
-          ["Why one check and not a mix of many?", "We built 16 checks and tried 10 ways of combining them. One check, chosen by how many masks there are, was level with or better than every mix. Groups by pillar beat random groups of the same checks in 0 of 15 tests."],
-          ["When does agreement fail?", "When the masks share a mistake. The three lamella models outvote the person's correction, so agreement finds the corrected mask in only 30% of images, close to luck."]
-        ] },
-        { "id": "quality.q1", "q": "A check scores AUROC 0.5 at spotting bad masks. What have you learned?", "options": [
-          { "t": "Nothing: it is a coin flip", "ok": true, "why": "A bad mask gets the worse score half the time, which a random number also does." },
-          { "t": "Half the masks are bad", "why": "AUROC says nothing about how many masks are bad. Here a quarter are, by definition." },
-          { "t": "It is right about half the masks", "why": "AUROC compares pairs, one bad and one good. 0.5 means the check cannot tell them apart at all." },
-          { "t": "It works on half the images", "why": "It is one number over all masks. 0.5 means no skill anywhere on average." }
-        ] }
+        {
+          "demo": "pairs"
+        },
+        {
+          "h": "Our numbers"
+        },
+        {
+          "tiles": [
+            {
+              "v": "0.93",
+              "small": "lamella, 3 masks",
+              "t": "Agreement among the three model masks. 95% interval 0.87 to 0.96 over 42 sequences."
+            },
+            {
+              "v": "0.84",
+              "small": "lamella, 1 mask",
+              "t": "Loose pieces. Version 5's average of ten one-mask checks gets 0.74, level with the image alone (0.73).",
+              "cls": "weak"
+            },
+            {
+              "v": "0.94–0.98",
+              "small": "3D, several masks",
+              "t": "Agreement, on masks from models we trained. The answer there is the vote of the given masks.",
+              "cls": "mark"
+            },
+            {
+              "v": "0.97",
+              "small": "another microscope",
+              "t": "55 tomograms we never designed for (SynapseNet), real answers."
+            }
+          ]
+        },
+        {
+          "imgs": [
+            {
+              "img": "on_synapse",
+              "cap": "**Another microscope, real answers** (blue rings). One of our models failed here and floods the image in red; agreement spots such masks at 0.97."
+            }
+          ],
+          "w": 320
+        },
+        {
+          "say": [
+            [
+              "AUROC grades the judge and needs the answer.",
+              "\"AUROC works without ground truth.\""
+            ],
+            [
+              "Bad means the worst quarter: under 99.6% of pixels right. Nearly all given lamella masks are good, so this tests small differences.",
+              "\"It finds failed segmentations\" (only 5 of 396 given masks are under 97.5% right)."
+            ],
+            [
+              "With one mask, part of the score is \"this image is hard\": the image alone gets 0.73.",
+              "\"0.84 from the mask alone.\""
+            ],
+            [
+              "The 3D number is on masks from our own models, against the vote. It is optimistic.",
+              "\"0.94 to 0.98 on the challenge data.\""
+            ]
+          ]
+        },
+        {
+          "asked": [
+            [
+              "Why one check and not a mix of many?",
+              "We built 16 checks and tried 10 ways of combining them. One check, chosen by how many masks there are, was level with or better than every mix. Groups by pillar beat random groups of the same checks in 0 of 15 tests."
+            ],
+            [
+              "When does agreement fail?",
+              "When the masks share a mistake. The three lamella models outvote the person's correction, so agreement finds the corrected mask in only 30% of images, close to luck."
+            ]
+          ]
+        },
+        {
+          "id": "quality.q1",
+          "q": "A check scores AUROC 0.5 at spotting bad masks. What have you learned?",
+          "options": [
+            {
+              "t": "Nothing: it is a coin flip",
+              "ok": true,
+              "why": "A bad mask gets the worse score half the time, which a random number also does."
+            },
+            {
+              "t": "Half the masks are bad",
+              "why": "AUROC says nothing about how many masks are bad. Here a quarter are, by definition."
+            },
+            {
+              "t": "It is right about half the masks",
+              "why": "AUROC compares pairs, one bad and one good. 0.5 means the check cannot tell them apart at all."
+            },
+            {
+              "t": "It works on half the images",
+              "why": "It is one number over all masks. 0.5 means no skill anywhere on average."
+            }
+          ]
+        }
       ]
     },
     {
@@ -110,63 +524,283 @@
       "ask": "Ranking of all predictions provided for each tomogram.",
       "intro": "Put the masks of one image or volume in order, best first. For the 3D sets this order is exactly what the organisers score.",
       "parts": [
-        { "rule": "Two different jobs. Lamella: find the one mask a person corrected. 3D: get the whole order right." },
-        { "h": "What the tool does" },
-        { "table": { "head": ["Case", "It orders by", "Why"], "rows": [
-          ["Lamella, 4 masks", "**Image fit**", "The three models share mistakes and outvote the correction, so voting fails"],
-          ["3D, three or more masks", "**Agreement**", "Each given mask is damaged in its own way, so the damage cancels in a vote"],
-          ["3D, one or two masks", "**Reference model**", "With no other masks to compare, compare with a model we trained. Built, not switched on"]
-        ] } },
-        { "imgs": [
-          { "img": "lamella_image", "cap": "**A lamella image.** Outlined: the strip the masks dispute." },
-          { "img": "lamella_agree", "cap": "**Agreement picks this one.** It calls the strip lamella, as two other masks do." },
-          { "img": "lamella_fit", "cap": "**Image fit picks this one.** It is the mask a person corrected." }
-        ] },
-        { "h": "How we measure 3D: order" },
+        {
+          "rule": "Two different jobs. Lamella: find the one mask a person corrected. 3D: get the whole order right."
+        },
+        {
+          "h": "What the tool does"
+        },
+        {
+          "table": {
+            "head": [
+              "Case",
+              "It orders by",
+              "Why"
+            ],
+            "rows": [
+              [
+                "Lamella, 4 masks",
+                "**Image fit**",
+                "The three models share mistakes and outvote the correction, so voting fails"
+              ],
+              [
+                "3D, three or more masks",
+                "**Agreement**",
+                "Each given mask is damaged in its own way, so the damage cancels in a vote"
+              ],
+              [
+                "3D, one or two masks",
+                "**Reference model**",
+                "With no other masks to compare, compare with a model we trained. Built, not switched on"
+              ]
+            ]
+          }
+        },
+        {
+          "h": "Lamella: voting loses, the picture wins"
+        },
+        {
+          "imgs": [
+            {
+              "img": "lamella_image",
+              "cap": "**A lamella image.** Outlined: the strip the masks dispute."
+            },
+            {
+              "img": "lamella_agree",
+              "cap": "**Agreement picks this one.** It calls the strip lamella, as two other masks do."
+            },
+            {
+              "img": "lamella_fit",
+              "cap": "**Image fit picks this one.** It is the mask a person corrected."
+            }
+          ]
+        },
+        "Three of the four masks call the strip lamella, so agreement sides with them. They are three models that learned from similar data and share the mistake. The person who corrected the fourth mask was right.",
+        {
+          "h": "Image fit in three steps, on that same image"
+        },
+        {
+          "imgs": [
+            {
+              "img": "xp_fit_agreed",
+              "cap": "**Step 1: find the pixels nobody disputes.** Coloured: all four masks agree. White: disputed, under 1% of the image."
+            }
+          ],
+          "w": 560
+        },
+        "**Step 2: learn what each material looks like** from the undisputed pixels. **Step 3: look at the disputed strip** and ask which material it looks like.",
+        {
+          "imgs": [
+            {
+              "img": "xp_fit_hist",
+              "cap": "**The disputed strip (black line) looks like background (grey), not lamella (green).** Background is evenly grey; lamella runs from dark to bright. So the mask that calls the strip background fits the picture best. It is the corrected one."
+            }
+          ],
+          "w": 640
+        },
+        "The real check uses brightness at two scales and local contrast, and takes a little off for long, wiggly borders. The idea is the one in the chart.",
+        {
+          "h": "3D: what a good and a bad mask look like"
+        },
+        {
+          "imgs": [
+            {
+              "img": "xp_ord_best",
+              "cap": "**The best of 8 masks of one tomogram** (Dice 0.888). Green: right. Red: extra. Blue: missed."
+            },
+            {
+              "img": "xp_ord_worst",
+              "cap": "**The worst of the 8** (Dice 0.810). It leaves out whole pieces of shell (blue)."
+            }
+          ]
+        },
+        "Ranking means putting all 8 in the right order between these two, using only how they compare with each other.",
+        {
+          "h": "How we measure 3D: order"
+        },
         "The true order is each mask's overlap with the real answer (Dice). **Spearman is 1 when our order matches it, 0 when the two are unrelated, and -1 when ours is upside down.** Try it on a real tomogram:",
-        { "demo": "order" },
-        { "h": "How we measure lamella: corrected mask first" },
+        {
+          "demo": "order"
+        },
+        {
+          "h": "With one mask: borrow a second opinion"
+        },
+        {
+          "imgs": [
+            {
+              "img": "xp_ref_image",
+              "cap": "**The image,** one slice of a vesicle tomogram."
+            },
+            {
+              "img": "xp_ref_mask",
+              "cap": "**The one mask we were given** (orange). Good or bad? There is nothing to compare it with."
+            },
+            {
+              "img": "xp_ref_model",
+              "cap": "**What our reference model draws** (purple) from the image alone. Now there is."
+            }
+          ]
+        },
+        "The given mask overlaps the reference at 0.71; its true Dice is 0.80, the lowest of this tomogram's 8. The reference is no better than the masks it grades (its own Dice here is 0.86). It only has to make **different mistakes** from them, as a second doctor does.",
+        {
+          "h": "How we measure lamella: corrected mask first"
+        },
         "Count the images where our top pick is the corrected mask. Luck is 25%. **This is our harshest yardstick**, because the masks are almost the same picture:",
-        { "demo": "yardstick" },
-        { "h": "Our numbers" },
-        { "tiles": [
-          { "v": "60%", "small": "lamella, luck 25%", "t": "Corrected mask first: 59 to 61% per image. Counting each milling sequence once: 50% (37 to 63%)." },
-          { "v": "0.89", "small": "vesicles, 8 masks", "t": "Order, 5 volumes, about ±0.1. Worst volume 0.77. With one mask and the reference model: 0.66." },
-          { "v": "0.93", "small": "placenta, 10 masks", "t": "Order, 2 volumes: 0.89 and 0.96. With one mask and the reference model: 0.95 and 0.96." }
-        ] },
-        { "say": [
-          ["60% against 25% by luck, on masks that differ by about 0.2% of pixels.", "\"Only 60%.\" Also not 67%: that needs an extra step that is not in the judge."],
-          ["Vesicles 0.89 on 5 volumes, placenta 0.93 on 2. A check, not a test: we have looked at them several times.", "\"We rank 3D masks at 0.9\" with no sample size."],
-          ["Order 0.93: a rank correlation, where 1 is the true order and 0 is luck, on the volumes with a released answer.", "\"93%\", or \"98%\" from a rule we do not use. Order is not a percentage, and the volumes that count are hidden."],
-          ["The given 3D masks are the answer with planted damage, so a vote wins partly by construction.", "\"Agreement works on any 3D masks.\" Real models can share a mistake."],
-          ["The one-mask numbers (0.66, 0.95) come from the reference model. Judge version 5 alone gets 0.27 and 0.10.", "\"Version 5 orders single 3D masks.\""],
-          ["The true order is overlap with the real answer. Agreement is overlap with the other masks. Different things, so not circular.", "\"We score Dice with Dice.\""]
-        ] },
-        { "asked": [
-          ["Why is the order of all 4 lamella masks weak when first place is good?", "Image fit finds the corrected mask but orders the three model masks poorly: 0.34. Agreement does the opposite. Image fit for first place and agreement for the rest gives 0.51 and keeps first place at 61%. Proposed, not in the judge yet."],
-          ["Where does image fit miss?", "On 16-bit images: 32% of 19, against 65% of the 8-bit ones. It also misses by whole milling sequence, not at random. Only 6 sequences are 16-bit, so we cannot say why yet."],
-          ["Is the placenta reference model just measuring mask size?", "Partly. \"The bigger mask is better\" gets 0.90 and 0.57 on the two labelled volumes, against 0.95 and 0.96. But a smooth blob in the wrong place lowers the reference's score in 98% of masks, and size rewards it."],
-          ["Another rule gets 0.98 on placenta. Why not hand that in?", "Overlap with \"at least 3 of the other masks\" gets 0.99 and 0.96 on the two labelled volumes, against 0.89 and 0.96 for the judge. But its threshold was picked after seeing those answers. And on WL006 and WL007 it orders the masks the opposite way to the judge and to a model that never saw those volumes. On the other 18 volumes the two rules give almost the same order (median 0.99). So it gains 0.05 on two volumes and risks two of twenty upside down."],
-          ["What will we score on the hidden answers?", "Nobody knows. 0.89 and 0.93 stand on 5 and 2 volumes that we have looked at many times. What we did check: the draft CSV scores the same on them as the judge does (vesicles 0.89, placenta 0.92, because a list cannot tie two identical masks), and the same file upside down scores -0.89 and -0.92. So nothing is lost or flipped between the judge and the file."]
-        ] },
-        { "id": "ranking.q1", "q": "For one volume, our order of the 8 masks is exactly upside down. What is Spearman?", "options": [
-          { "t": "-1", "ok": true, "why": "Upside down is as informative as perfect: flip the list and you have the true order. 0 is what no information looks like." },
-          { "t": "0", "why": "0 means our order has nothing to do with the true one. Upside down is a perfect relation, in reverse: -1." },
-          { "t": "0.5", "why": "Spearman is not a share of masks in the right place. It runs from -1 to 1." },
-          { "t": "It is not defined", "why": "It is defined for any two orders. Reversed gives -1." }
-        ] },
-        { "id": "ranking.q2", "q": "Why is 60% a strong result on lamella?", "options": [
-          { "t": "Luck is 25%, and the masks differ by about 0.2% of their pixels", "ok": true, "why": "The best model matches the corrected mask on all but a median of 0.18% of pixels. Telling them apart is close to impossible, and we still more than double luck." },
-          { "t": "It is more than half", "why": "Half is not the bar. With 4 masks, luck is 25%." },
-          { "t": "The holdout images confirm it", "why": "The 37 holdout images are still shut. 60% is on the 132 dev images, where the check was chosen." },
-          { "t": "Agreement gets about the same", "why": "Agreement gets 30%, close to luck. The models outvote the correction." }
-        ] },
-        { "id": "ranking.q3", "q": "Our placenta order is 0.93. What does that tell you?", "options": [
-          { "t": "On the 2 volumes with a released answer, our order of the 10 masks is close to the true order", "ok": true, "why": "Order is a rank correlation: 1 is the true order, 0 is luck, -1 is upside down. And it stands on 2 volumes." },
-          { "t": "93% of the masks are in the right place", "why": "It is not a share. Swap every mask with its neighbour and no mask is in the right place, yet the order is still 0.94." },
-          { "t": "We will score about 93% on the hidden volumes", "why": "Unknown. The organisers score 18 placenta volumes whose answers we never see." },
-          { "t": "A rule that gets 0.98 on the same 2 volumes is the one to hand in", "why": "That rule's threshold was picked after seeing the answers, and it orders WL006 and WL007 the opposite way to the judge. 0.05 on two volumes is not evidence." }
-        ] }
+        {
+          "demo": "yardstick"
+        },
+        {
+          "imgs": [
+            {
+              "img": "xp_yard",
+              "cap": "**Every pixel where the best model differs from the corrected mask, in red.** On this image that is 0.35% of the pixels: the thin line left of the slab."
+            }
+          ],
+          "w": 560
+        },
+        {
+          "h": "Our numbers"
+        },
+        {
+          "tiles": [
+            {
+              "v": "60%",
+              "small": "lamella, luck 25%",
+              "t": "Corrected mask first: 59 to 61% per image. Counting each milling sequence once: 50% (37 to 63%)."
+            },
+            {
+              "v": "0.89",
+              "small": "vesicles, 8 masks",
+              "t": "Order, 5 volumes, about ±0.1. Worst volume 0.77. With one mask and the reference model: 0.66."
+            },
+            {
+              "v": "0.93",
+              "small": "placenta, 10 masks",
+              "t": "Order, 2 volumes: 0.89 and 0.96. With one mask and the reference model: 0.95 and 0.96."
+            }
+          ]
+        },
+        {
+          "say": [
+            [
+              "60% against 25% by luck, on masks that differ by about 0.2% of pixels.",
+              "\"Only 60%.\" Also not 67%: that needs an extra step that is not in the judge."
+            ],
+            [
+              "Vesicles 0.89 on 5 volumes, placenta 0.93 on 2. A check, not a test: we have looked at them several times.",
+              "\"We rank 3D masks at 0.9\" with no sample size."
+            ],
+            [
+              "Order 0.93: a rank correlation, where 1 is the true order and 0 is luck, on the volumes with a released answer.",
+              "\"93%\", or \"98%\" from a rule we do not use. Order is not a percentage, and the volumes that count are hidden."
+            ],
+            [
+              "The given 3D masks are the answer with planted damage, so a vote wins partly by construction.",
+              "\"Agreement works on any 3D masks.\" Real models can share a mistake."
+            ],
+            [
+              "The one-mask numbers (0.66, 0.95) come from the reference model. Judge version 5 alone gets 0.27 and 0.10.",
+              "\"Version 5 orders single 3D masks.\""
+            ],
+            [
+              "The true order is overlap with the real answer. Agreement is overlap with the other masks. Different things, so not circular.",
+              "\"We score Dice with Dice.\""
+            ]
+          ]
+        },
+        {
+          "asked": [
+            [
+              "Why is the order of all 4 lamella masks weak when first place is good?",
+              "Image fit finds the corrected mask but orders the three model masks poorly: 0.34. Agreement does the opposite. Image fit for first place and agreement for the rest gives 0.51 and keeps first place at 61%. Proposed, not in the judge yet."
+            ],
+            [
+              "Where does image fit miss?",
+              "On 16-bit images: 32% of 19, against 65% of the 8-bit ones. It also misses by whole milling sequence, not at random. Only 6 sequences are 16-bit, so we cannot say why yet."
+            ],
+            [
+              "Is the placenta reference model just measuring mask size?",
+              "Partly. \"The bigger mask is better\" gets 0.90 and 0.57 on the two labelled volumes, against 0.95 and 0.96. But a smooth blob in the wrong place lowers the reference's score in 98% of masks, and size rewards it."
+            ],
+            [
+              "Another rule gets 0.98 on placenta. Why not hand that in?",
+              "Overlap with \"at least 3 of the other masks\" gets 0.99 and 0.96 on the two labelled volumes, against 0.89 and 0.96 for the judge. But its threshold was picked after seeing those answers. And on WL006 and WL007 it orders the masks the opposite way to the judge and to a model that never saw those volumes. On the other 18 volumes the two rules give almost the same order (median 0.99). So it gains 0.05 on two volumes and risks two of twenty upside down."
+            ],
+            [
+              "What will we score on the hidden answers?",
+              "Nobody knows. 0.89 and 0.93 stand on 5 and 2 volumes that we have looked at many times. What we did check: the draft CSV scores the same on them as the judge does (vesicles 0.89, placenta 0.92, because a list cannot tie two identical masks), and the same file upside down scores -0.89 and -0.92. So nothing is lost or flipped between the judge and the file."
+            ]
+          ]
+        },
+        {
+          "id": "ranking.q1",
+          "q": "For one volume, our order of the 8 masks is exactly upside down. What is Spearman?",
+          "options": [
+            {
+              "t": "-1",
+              "ok": true,
+              "why": "Upside down is as informative as perfect: flip the list and you have the true order. 0 is what no information looks like."
+            },
+            {
+              "t": "0",
+              "why": "0 means our order has nothing to do with the true one. Upside down is a perfect relation, in reverse: -1."
+            },
+            {
+              "t": "0.5",
+              "why": "Spearman is not a share of masks in the right place. It runs from -1 to 1."
+            },
+            {
+              "t": "It is not defined",
+              "why": "It is defined for any two orders. Reversed gives -1."
+            }
+          ]
+        },
+        {
+          "id": "ranking.q2",
+          "q": "Why is 60% a strong result on lamella?",
+          "options": [
+            {
+              "t": "Luck is 25%, and the masks differ by about 0.2% of their pixels",
+              "ok": true,
+              "why": "The best model matches the corrected mask on all but a median of 0.18% of pixels. Telling them apart is close to impossible, and we still more than double luck."
+            },
+            {
+              "t": "It is more than half",
+              "why": "Half is not the bar. With 4 masks, luck is 25%."
+            },
+            {
+              "t": "The holdout images confirm it",
+              "why": "The 37 holdout images are still shut. 60% is on the 132 dev images, where the check was chosen."
+            },
+            {
+              "t": "Agreement gets about the same",
+              "why": "Agreement gets 30%, close to luck. The models outvote the correction."
+            }
+          ]
+        },
+        {
+          "id": "ranking.q3",
+          "q": "Our placenta order is 0.93. What does that tell you?",
+          "options": [
+            {
+              "t": "On the 2 volumes with a released answer, our order of the 10 masks is close to the true order",
+              "ok": true,
+              "why": "Order is a rank correlation: 1 is the true order, 0 is luck, -1 is upside down. And it stands on 2 volumes."
+            },
+            {
+              "t": "93% of the masks are in the right place",
+              "why": "It is not a share. Swap every mask with its neighbour and no mask is in the right place, yet the order is still 0.94."
+            },
+            {
+              "t": "We will score about 93% on the hidden volumes",
+              "why": "Unknown. The organisers score 18 placenta volumes whose answers we never see."
+            },
+            {
+              "t": "A rule that gets 0.98 on the same 2 volumes is the one to hand in",
+              "why": "That rule's threshold was picked after seeing the answers, and it orders WL006 and WL007 the opposite way to the judge. 0.05 on two volumes is not evidence."
+            }
+          ]
+        }
       ]
     },
     {
@@ -176,46 +810,162 @@
       "ask": "Quality metrics and/or spatial maps identifying potentially incorrect outcomes or regions.",
       "intro": "One score per mask is not enough to fix it. The tool also marks where the mask is probably wrong and names the kind of mistake.",
       "parts": [
-        { "rule": "A map is good if a person who looks only where it points finds most of the wrong pixels." },
-        { "h": "What the tool does" },
-        { "table": { "head": ["You give it", "The map marks", "The reason comes from"], "rows": [
-          ["Three or more masks", "Where the other masks disagree with this one", "The kind of difference from the vote of the others"],
-          ["One 3D mask", "Where it differs from our reference model (built, not switched on)", "The kind of difference from the reference"]
-        ] } },
-        { "imgs": [
-          { "img": "day_wrong", "cap": "**One given vesicle mask against the answer.** Blue: vesicles it missed." },
-          { "img": "day_ref", "cap": "**Where it differs from our reference model.** The same rings, found with no answer and no other mask." }
-        ] },
-        { "h": "How we measure the map" },
+        {
+          "rule": "A map is good if a person who looks only where it points finds most of the wrong pixels."
+        },
+        {
+          "h": "What the tool does"
+        },
+        {
+          "table": {
+            "head": [
+              "You give it",
+              "The map marks",
+              "The reason comes from"
+            ],
+            "rows": [
+              [
+                "Three or more masks",
+                "Where the other masks disagree with this one",
+                "The kind of difference from the vote of the others"
+              ],
+              [
+                "One 3D mask",
+                "Where it differs from our reference model (built, not switched on)",
+                "The kind of difference from the reference"
+              ]
+            ]
+          }
+        },
+        {
+          "imgs": [
+            {
+              "img": "day_wrong",
+              "cap": "**One given vesicle mask against the answer.** Blue: vesicles it missed."
+            },
+            {
+              "img": "day_ref",
+              "cap": "**Where it differs from our reference model.** The same rings, found with no answer and no other mask."
+            }
+          ]
+        },
+        {
+          "h": "The same on a lamella image"
+        },
+        {
+          "imgs": [
+            {
+              "img": "xp_map_mask",
+              "cap": "**A model mask.** It calls the top of the slab vacuum (yellow)."
+            },
+            {
+              "img": "xp_map_wrong",
+              "cap": "**Where it is truly wrong** (red), against the corrected mask: 5.3% of the image."
+            },
+            {
+              "img": "xp_map_flag",
+              "cap": "**What the map marks** (yellow): where the other two masks disagree with it. 6.0% of the image, holding 97% of the wrong pixels."
+            }
+          ]
+        },
+        "This is an easy case: one mask is wrong alone. When all the masks share a mistake, the map is blind to it.",
+        {
+          "h": "How we measure the map"
+        },
         "Sort the area by the map, most suspicious first, and look at the first 10%. **What share of the truly wrong pixels is in there?** The fair baseline is random places near borders, because that is where mistakes live.",
-        { "demo": "gain" },
-        { "h": "Naming the mistake" },
+        {
+          "demo": "gain"
+        },
+        {
+          "h": "Naming the mistake"
+        },
         "A region marked \"wrong\" helps more when it says what is wrong. On placenta, the difference from the vote splits into six kinds:",
-        { "imgs": [
-          { "img": "kinds_chunks", "cap": "**Chunks missing** (purple): square and round bites out of the tissue." },
-          { "img": "kinds_thin", "cap": "**Thinner at the edges** (red): an even shell left out all round." },
-          { "img": "kinds_wide", "cap": "**Wider at the edges** (yellow), **blobs added** (orange), **loose specks** (green)." }
-        ] },
-        { "tiles": [
-          { "v": "19 of 20", "small": "placenta masks", "t": "Main kind of damage named right, against the real answer. Always naming the commonest kind gets 16 of 20.", "cls": "weak" },
-          { "v": "88–91%", "small": "vesicle masks, one mask", "t": "Missed objects, extra, too thick or too thin, named right. Always naming the commonest gets 55 to 65%." }
-        ] },
-        { "say": [
-          ["The map numbers are on masks from models we trained, so the mistakes are real model mistakes.", "\"63% on the given masks.\""],
-          ["Placenta maps are weak: 23% against 10%.", "\"The maps work on all three sets.\""],
-          ["Reasons come from comparing with other masks or the reference. A reason taken from the weakest single check was right only 17 to 53% of the time, so we dropped it.", "\"Each check explains itself.\""],
-          ["The placenta kinds are a proposal, not in the judge yet. The kinds that add tissue are barely tested.", "\"The app names every mistake.\""]
-        ] },
-        { "asked": [
-          ["Does darkness or blur tell you where mistakes are?", "Models do make more mistakes in dark places. But adding a darkness map to the disagreement map gains nothing, on any of the three sets."],
-          ["What can no map see?", "With one mask, a smooth blob in the wrong place looks fine by shape. Only a comparison finds it: with other masks, or with the reference model."]
-        ] },
-        { "id": "maps.q1", "q": "A map marks 10% of a vesicle volume. 58% of the wrong voxels are inside. Random places near borders hold 17%. What does a reviewer gain?", "options": [
-          { "t": "About 3.4 times more mistakes for the same amount of looking", "ok": true, "why": "58 ÷ 17 = 3.4. The amount of looking is fixed at 10% of the volume; the map decides which 10%." },
-          { "t": "58% of the mask is wrong", "why": "58% is the share of the wrong voxels that sit inside the marked area, not the share of the mask that is wrong." },
-          { "t": "They can skip 58% of the volume", "why": "They look at 10% of the volume and skip 90%. In that 10% they meet 58% of the mistakes." },
-          { "t": "The map is right 58% of the time", "why": "The number is about wrong voxels found, not about how often a marked voxel is wrong." }
-        ] }
+        {
+          "imgs": [
+            {
+              "img": "kinds_chunks",
+              "cap": "**Chunks missing** (purple): square and round bites out of the tissue."
+            },
+            {
+              "img": "kinds_thin",
+              "cap": "**Thinner at the edges** (red): an even shell left out all round."
+            },
+            {
+              "img": "kinds_wide",
+              "cap": "**Wider at the edges** (yellow), **blobs added** (orange), **loose specks** (green)."
+            }
+          ]
+        },
+        {
+          "tiles": [
+            {
+              "v": "19 of 20",
+              "small": "placenta masks",
+              "t": "Main kind of damage named right, against the real answer. Always naming the commonest kind gets 16 of 20.",
+              "cls": "weak"
+            },
+            {
+              "v": "88–91%",
+              "small": "vesicle masks, one mask",
+              "t": "Missed objects, extra, too thick or too thin, named right. Always naming the commonest gets 55 to 65%."
+            }
+          ]
+        },
+        {
+          "say": [
+            [
+              "The map numbers are on masks from models we trained, so the mistakes are real model mistakes.",
+              "\"63% on the given masks.\""
+            ],
+            [
+              "Placenta maps are weak: 23% against 10%.",
+              "\"The maps work on all three sets.\""
+            ],
+            [
+              "Reasons come from comparing with other masks or the reference. A reason taken from the weakest single check was right only 17 to 53% of the time, so we dropped it.",
+              "\"Each check explains itself.\""
+            ],
+            [
+              "The placenta kinds are a proposal, not in the judge yet. The kinds that add tissue are barely tested.",
+              "\"The app names every mistake.\""
+            ]
+          ]
+        },
+        {
+          "asked": [
+            [
+              "Does darkness or blur tell you where mistakes are?",
+              "Models do make more mistakes in dark places. But adding a darkness map to the disagreement map gains nothing, on any of the three sets."
+            ],
+            [
+              "What can no map see?",
+              "With one mask, a smooth blob in the wrong place looks fine by shape. Only a comparison finds it: with other masks, or with the reference model."
+            ]
+          ]
+        },
+        {
+          "id": "maps.q1",
+          "q": "A map marks 10% of a vesicle volume. 58% of the wrong voxels are inside. Random places near borders hold 17%. What does a reviewer gain?",
+          "options": [
+            {
+              "t": "About 3.4 times more mistakes for the same amount of looking",
+              "ok": true,
+              "why": "58 ÷ 17 = 3.4. The amount of looking is fixed at 10% of the volume; the map decides which 10%."
+            },
+            {
+              "t": "58% of the mask is wrong",
+              "why": "58% is the share of the wrong voxels that sit inside the marked area, not the share of the mask that is wrong."
+            },
+            {
+              "t": "They can skip 58% of the volume",
+              "why": "They look at 10% of the volume and skip 90%. In that 10% they meet 58% of the mistakes."
+            },
+            {
+              "t": "The map is right 58% of the time",
+              "why": "The number is about wrong voxels found, not about how often a marked voxel is wrong."
+            }
+          ]
+        }
       ]
     },
     {
@@ -225,38 +975,160 @@
       "ask": "A strategy for prioritizing datasets or regions requiring expert review.",
       "intro": "An expert's time is the scarce thing. The tool sorts every mask into one of three piles, and the expert opens only one of them.",
       "parts": [
-        { "steps": [
-          ["Accept", "Good enough to use. Nobody looks."],
-          ["Review", "A person looks, worst mask first, marked places first."],
-          ["Reject", "Too wrong to fix. Segment it again."]
-        ] },
-        { "rule": "The promise behind Accept: of the masks nobody looked at, only a small, stated share are bad." },
-        { "h": "How we measure it" },
+        {
+          "steps": [
+            [
+              "Accept",
+              "Good enough to use. Nobody looks."
+            ],
+            [
+              "Review",
+              "A person looks, worst mask first, marked places first."
+            ],
+            [
+              "Reject",
+              "Too wrong to fix. Segment it again."
+            ]
+          ]
+        },
+        {
+          "rule": "The promise behind Accept: of the masks nobody looked at, only a small, stated share are bad."
+        },
+        {
+          "h": "Three real masks, three verdicts"
+        },
+        {
+          "imgs": [
+            {
+              "img": "xp_v_accept",
+              "cap": "**Accept.** It shares 99.8% of its pixels with the other two masks. Truly right on 99.9%."
+            },
+            {
+              "img": "xp_v_review",
+              "cap": "**Review.** Shares 96.3%. Truly right on 99.4%: small mistakes along the borders (red outline) that a person can fix."
+            },
+            {
+              "img": "xp_v_reject",
+              "cap": "**Reject.** Shares 94.7%. Truly right on 94.7%: the top of the slab is called vacuum."
+            }
+          ]
+        },
+        "Of the 396 given lamella masks: **252 accepted** (8 of them bad), **139 to review** (86 bad), **5 rejected** (all 5 bad). These counts use limits fitted on the same masks, so they are slightly kind; the fair numbers are below.",
+        {
+          "h": "How we measure it"
+        },
         "Two numbers, and they pull against each other: **how many masks are accepted** (time saved) and **how many of those are bad** (the price). Move the line and watch both, on the 396 real lamella masks:",
-        { "demo": "threshold" },
-        { "h": "Our numbers" },
-        { "tiles": [
-          { "v": "68%", "small": "lamella, accepted", "t": "Balanced mode, with **5.9% bad** among them. Cautious: 4.1% bad. Lenient: 8.4%. Limits set on some folds, measured on others." },
-          { "v": "87%", "small": "lamella, rejects", "t": "Of the masks it rejects, 87% are truly bad." },
-          { "v": "0 bad", "small": "3D, test only", "t": "Test: in each volume, accept the mask ranked first if it agrees enough with the others. Accepted in 97% of vesicle and 92% of placenta volumes, and **none was bad** (42 and 16 volumes, answer = vote; 7 of 7 good with a real answer). **Not in the judge yet:** today every 3D case goes to Review.", "cls": "weak" }
-        ] },
-        { "say": [
-          ["On lamella the tool takes two thirds of the masks off the expert's desk, and about 6% of those are bad.", "\"Accepted masks are correct.\""],
-          ["For 3D, version 5 sends every case to Review, so it saves no time there yet. A limit is tested and looks safe.", "\"The queue works on all three sets.\""],
-          ["The 3D limit was checked against the vote, which favours agreement. Real models can share a mistake.", "\"0 bad in 58\" with no caveat."],
-          ["One or two masks: Review only, never Reject. An earlier version rejected 19 of 20 placenta masks, good ones too.", "\"It can reject a single mask.\""]
-        ] },
-        { "asked": [
-          ["What does the expert do in Review?", "The app shows one marked place at a time and asks a question about it. The answers correct the mask. The expert can also draw round a mistake the tool missed."],
-          ["Which place comes first?", "Today the biggest marked place. Big mistakes are easy to see but may mean \"reject\"; small ones are what a person can fix. Sorting by how sure the judge is has not been compared yet."],
-          ["Can the lab choose how careful it is?", "One setting with three modes: cautious, balanced, lenient. It moves the Accept line, as the slider above does."]
-        ] },
-        { "id": "queue.q1", "q": "Balanced mode accepts 68 of 100 masks, and 5.9% of the accepted are bad. How many bad masks does nobody see?", "options": [
-          { "t": "About 4", "ok": true, "why": "5.9% of 68 is 4.0. The expert looks at the other 32 masks instead of all 100." },
-          { "t": "About 6", "why": "5.9% applies to the 68 accepted masks, not to all 100." },
-          { "t": "32", "why": "32 is the number sent to a person. The question is about the 68 nobody looks at." },
-          { "t": "None", "why": "Accept is a promise about a small share, not zero. Here the share is 5.9%." }
-        ] }
+        {
+          "demo": "threshold"
+        },
+        {
+          "h": "Our numbers"
+        },
+        {
+          "tiles": [
+            {
+              "v": "68%",
+              "small": "lamella, accepted",
+              "t": "Balanced mode, with **5.9% bad** among them. Cautious: 4.1% bad. Lenient: 8.4%. Limits set on some folds, measured on others."
+            },
+            {
+              "v": "87%",
+              "small": "lamella, rejects",
+              "t": "Of the masks it rejects, 87% are truly bad."
+            },
+            {
+              "v": "0 bad",
+              "small": "3D, test only",
+              "t": "Test: in each volume, accept the mask ranked first if it agrees enough with the others. Accepted in 97% of vesicle and 92% of placenta volumes, and **none was bad** (42 and 16 volumes, answer = vote; 7 of 7 good with a real answer). **Not in the judge yet:** today every 3D case goes to Review.",
+              "cls": "weak"
+            }
+          ]
+        },
+        {
+          "h": "What the expert sees"
+        },
+        {
+          "imgs": [
+            {
+              "img": "xp_app_inbox",
+              "cap": "**The inbox.** The tool settled 4 of 6 sample images on its own; 2 need a person, biggest doubts first."
+            }
+          ],
+          "w": 700
+        },
+        {
+          "imgs": [
+            {
+              "img": "xp_app_question",
+              "cap": "**One marked place, one question:** what is inside the outline?"
+            },
+            {
+              "img": "xp_app_result",
+              "cap": "**After three answers** the mask is corrected and the three masks are ranked by how well they match what the expert saw."
+            }
+          ],
+          "w": 460
+        },
+        "Screenshots of the app on its sample images. **The scores in them are placeholders**, from before judge version 5 was plugged in.",
+        {
+          "say": [
+            [
+              "On lamella the tool takes two thirds of the masks off the expert's desk, and about 6% of those are bad.",
+              "\"Accepted masks are correct.\""
+            ],
+            [
+              "For 3D, version 5 sends every case to Review, so it saves no time there yet. A limit is tested and looks safe.",
+              "\"The queue works on all three sets.\""
+            ],
+            [
+              "The 3D limit was checked against the vote, which favours agreement. Real models can share a mistake.",
+              "\"0 bad in 58\" with no caveat."
+            ],
+            [
+              "One or two masks: Review only, never Reject. An earlier version rejected 19 of 20 placenta masks, good ones too.",
+              "\"It can reject a single mask.\""
+            ]
+          ]
+        },
+        {
+          "asked": [
+            [
+              "What does the expert do in Review?",
+              "The app shows one marked place at a time and asks a question about it. The answers correct the mask. The expert can also draw round a mistake the tool missed."
+            ],
+            [
+              "Which place comes first?",
+              "Today the biggest marked place. Big mistakes are easy to see but may mean \"reject\"; small ones are what a person can fix. Sorting by how sure the judge is has not been compared yet."
+            ],
+            [
+              "Can the lab choose how careful it is?",
+              "One setting with three modes: cautious, balanced, lenient. It moves the Accept line, as the slider above does."
+            ]
+          ]
+        },
+        {
+          "id": "queue.q1",
+          "q": "Balanced mode accepts 68 of 100 masks, and 5.9% of the accepted are bad. How many bad masks does nobody see?",
+          "options": [
+            {
+              "t": "About 4",
+              "ok": true,
+              "why": "5.9% of 68 is 4.0. The expert looks at the other 32 masks instead of all 100."
+            },
+            {
+              "t": "About 6",
+              "why": "5.9% applies to the 68 accepted masks, not to all 100."
+            },
+            {
+              "t": "32",
+              "why": "32 is the number sent to a person. The question is about the 68 nobody looks at."
+            },
+            {
+              "t": "None",
+              "why": "Accept is a promise about a small share, not zero. Here the share is 5.9%."
+            }
+          ]
+        }
       ]
     },
     {
@@ -265,41 +1137,255 @@
       "sub": "what runs inside",
       "intro": "Everything on the other pages comes from four small checks. Each gives one number per mask and never sees the answer.",
       "parts": [
-        { "list": [
-          { "t": "Agreement", "lines": [
-            "For each mask: how much does it overlap with the other masks of the same image or volume? Vesicles use the median overlap. Placenta uses overlap with a vote of the others.",
-            "**Like:** asking several doctors and trusting the one the others agree with. **Breaks when:** the doctors trained together. The three lamella models share mistakes and outvote the correction.",
-            "**Needs:** three or more masks."
-          ] },
-          { "t": "Image fit", "lines": [
-            "Learn what each material looks like (brightness and local contrast) from the pixels where all the masks agree. Then ask of each mask: in the disputed places, do its labels match that look? Long, wiggly borders cost a little.",
-            "**Like:** settling a border dispute by walking out and looking at the ground. **Breaks when:** the picture itself is poor. On 16-bit lamella images it drops from 65% to 32%.",
-            "**Needs:** the set of masks, to know where they agree. In our notes: `energy_l1`."
-          ] },
-          { "t": "Loose pieces", "lines": [
-            "Count the small stray pieces of a mask: any piece under 1% of the size of the biggest one.",
-            "**Like:** a jigsaw with crumbs left over. **Breaks when:** the true object really is in many pieces. One true placenta label has 525.",
-            "**Needs:** one mask. In our notes: `shape_frag`."
-          ] },
-          { "t": "Reference model", "lines": [
-            "A small 2D U-Net, trained on the vote of the given masks of other volumes. Its output is a rough mask made from the image alone. A given mask's score is its overlap with that.",
-            "**Like:** a second opinion from someone who never saw this volume's masks. **Breaks when:** it is too kind to vesicle masks that are too thick, and on placenta it is not proven better than \"bigger is better\".",
-            "**Needs:** one mask, plus about 5 volumes with several masks to train on (80 seconds). Ready-made models (SAM2, micro-sam) did not work in its place."
-          ] }
-        ] },
-        { "h": "Which check, when" },
-        { "table": { "head": ["", "One or two masks", "Three or more masks"], "rows": [
-          ["**Lamella**", "Version 5: average of one-mask checks. Best single check: loose pieces. Review only", "Image fit orders them. Agreement gives the quality score and the verdict"],
-          ["**Vesicles**", "Version 5: average of one-mask checks. Proposed: reference model", "Agreement (median overlap)"],
-          ["**Placenta**", "Version 5: average of one-mask checks. Proposed: reference model", "Agreement (vote weighted by image fit)"]
-        ] } },
-        { "rule": "Only the number of masks decides which check runs. Choosing the check from the look of the image never beat this." },
-        { "id": "checks.q1", "q": "A lab has one mask per volume of a new kind of 3D data. Which check can order them?", "options": [
-          { "t": "A reference model trained on a few of their volumes that do have several masks", "ok": true, "why": "It turns one mask into a comparison. From 2 to 5 such volumes it already works; with none, only the weak one-mask checks are left." },
-          { "t": "Agreement", "why": "Agreement needs at least three masks of the same volume." },
-          { "t": "Image fit", "why": "Image fit learns each material's look from where several masks agree. One mask gives it nothing to learn from." },
-          { "t": "SAM2", "why": "Ready-made segmenters scored 0.39 to 0.71 on the given masks. They draw different objects from the ones the labels mean." }
-        ] }
+        {
+          "list": [
+            {
+              "t": "Agreement",
+              "lines": [
+                "For each mask: how much does it overlap with the other masks of the same image or volume? Vesicles use the median overlap. Placenta uses overlap with a vote of the others.",
+                "**Like:** asking several doctors and trusting the one the others agree with. **Breaks when:** the doctors trained together. The three lamella models share mistakes and outvote the correction.",
+                "**Needs:** three or more masks."
+              ],
+              "img": "xp_agree_3"
+            },
+            {
+              "t": "Image fit",
+              "lines": [
+                "Learn what each material looks like (brightness and local contrast) from the pixels where all the masks agree. Then ask of each mask: in the disputed places, do its labels match that look? Long, wiggly borders cost a little.",
+                "**Like:** settling a border dispute by walking out and looking at the ground. **Breaks when:** the picture itself is poor. On 16-bit lamella images it drops from 65% to 32%.",
+                "**Needs:** the set of masks, to know where they agree. In our notes: `energy_l1`."
+              ],
+              "img": "xp_fit_agreed"
+            },
+            {
+              "t": "Loose pieces",
+              "lines": [
+                "Count the small stray pieces of a mask: any piece under 1% of the size of the biggest one.",
+                "**Like:** a jigsaw with crumbs left over. **Breaks when:** the true object really is in many pieces. One true placenta label has 525.",
+                "**Needs:** one mask. In our notes: `shape_frag`."
+              ],
+              "img": "xp_frag_zoom"
+            },
+            {
+              "t": "Reference model",
+              "lines": [
+                "A small 2D U-Net, trained on the vote of the given masks of other volumes. Its output is a rough mask made from the image alone. A given mask's score is its overlap with that.",
+                "**Like:** a second opinion from someone who never saw this volume's masks. **Breaks when:** it is too kind to vesicle masks that are too thick, and on placenta it is not proven better than \"bigger is better\".",
+                "**Needs:** one mask, plus about 5 volumes with several masks to train on (80 seconds). Ready-made models (SAM2, micro-sam) did not work in its place."
+              ],
+              "img": "xp_ref_model"
+            }
+          ]
+        },
+        {
+          "h": "Which check, when"
+        },
+        {
+          "table": {
+            "head": [
+              "",
+              "One or two masks",
+              "Three or more masks"
+            ],
+            "rows": [
+              [
+                "**Lamella**",
+                "Version 5: average of one-mask checks. Best single check: loose pieces. Review only",
+                "Image fit orders them. Agreement gives the quality score and the verdict"
+              ],
+              [
+                "**Vesicles**",
+                "Version 5: average of one-mask checks. Proposed: reference model",
+                "Agreement (median overlap)"
+              ],
+              [
+                "**Placenta**",
+                "Version 5: average of one-mask checks. Proposed: reference model",
+                "Agreement (vote weighted by image fit)"
+              ]
+            ]
+          }
+        },
+        {
+          "rule": "Only the number of masks decides which check runs. Choosing the check from the look of the image never beat this."
+        },
+        {
+          "id": "checks.q1",
+          "q": "A lab has one mask per volume of a new kind of 3D data. Which check can order them?",
+          "options": [
+            {
+              "t": "A reference model trained on a few of their volumes that do have several masks",
+              "ok": true,
+              "why": "It turns one mask into a comparison. From 2 to 5 such volumes it already works; with none, only the weak one-mask checks are left."
+            },
+            {
+              "t": "Agreement",
+              "why": "Agreement needs at least three masks of the same volume."
+            },
+            {
+              "t": "Image fit",
+              "why": "Image fit learns each material's look from where several masks agree. One mask gives it nothing to learn from."
+            },
+            {
+              "t": "SAM2",
+              "why": "Ready-made segmenters scored 0.39 to 0.71 on the given masks. They draw different objects from the ones the labels mean."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fair",
+      "title": "How we test fairly",
+      "sub": "sequences, folds, intervals, votes",
+      "intro": "A number is only worth quoting if we did not fool ourselves getting it. Six habits, and the words that go with them.",
+      "parts": [
+        {
+          "h": "1. Keep some images shut"
+        },
+        {
+          "databar": true
+        },
+        "We choose and tune checks on the **dev** images only. The **holdout** is for one final look. The organisers score the lamella task on images we never get, so anything that only fits our 132 is worthless.",
+        {
+          "h": "2. Count milling sequences, not images"
+        },
+        {
+          "imgs": [
+            {
+              "img": "xp_seq_1",
+              "cap": "Frame 1"
+            },
+            {
+              "img": "xp_seq_2",
+              "cap": "Frame 2"
+            },
+            {
+              "img": "xp_seq_3",
+              "cap": "Frame 3"
+            },
+            {
+              "img": "xp_seq_4",
+              "cap": "Frame 4"
+            }
+          ],
+          "w": 230
+        },
+        "Four frames of one **milling sequence**: the same lamella, photographed as it is cut thinner. They are nearly the same picture. Get one right and you get them all right, so 15 frames are not 15 proofs. The 132 dev images are only **42 sequences**. That is why we quote **50% per sequence** beside 60% per image.",
+        {
+          "h": "3. Choose on some folds, score on the others"
+        },
+        {
+          "folds": true
+        },
+        "If you pick the best of 38 checks and report its score on the same images, some of that score is luck. So the dev sequences are split into 5 **folds**. A choice (which check, which limit) is made on 4 and scored on the 5th, five times round. Such a number is **cross-fitted**. One sequence never sits in two folds.",
+        {
+          "h": "4. Give the interval, not just the number"
+        },
+        {
+          "whisk": true
+        },
+        "The line is the **95% interval**: redraw the sequences (or volumes) at random many times and see how far the number moves. With 42 sequences a gap under about 10 points is noise. That is how we know a \"64%\" mix was no better than the 61% check.",
+        {
+          "h": "5. Know what your test masks are"
+        },
+        {
+          "imgs": [
+            {
+              "img": "ves_truth",
+              "cap": "**The answer** for one vesicle slice."
+            },
+            {
+              "img": "ves_thin",
+              "cap": "**A given mask:** the answer, drawn thinner."
+            },
+            {
+              "img": "ves_thick",
+              "cap": "**Another:** the answer, drawn thicker."
+            }
+          ]
+        },
+        "The given 3D masks are not what real models produce. They are **the answer with planted damage**: thinner, thicker, chunks cut out, specks added, each at a mild and a severe level. Each is damaged in its own way, so in a vote the damage cancels and **agreement wins partly by construction**. On vesicles, 0.89 mostly says \"mild beats severe\".",
+        {
+          "imgs": [
+            {
+              "img": "on_mistakes",
+              "cap": "**So we also made masks with real mistakes:** we trained our own models and graded their masks. Red and blue: one such model's mistakes."
+            },
+            {
+              "img": "on_synapse",
+              "cap": "**And tried another microscope** with real answers, to see what carries over."
+            }
+          ]
+        },
+        {
+          "h": "6. Say what the answer was"
+        },
+        {
+          "table": {
+            "head": [
+              "We write",
+              "It means",
+              "How far to trust it"
+            ],
+            "rows": [
+              [
+                "**Real answer**",
+                "scored against a mask a person drew or corrected",
+                "Most. But only 7 volumes in 3D"
+              ],
+              [
+                "**Answer = vote**",
+                "scored against the vote of the given masks, where no real answer exists",
+                "Optimistic for any check that itself compares masks"
+              ],
+              [
+                "**Check, not test**",
+                "the 7 labelled volumes, which we have now scored many times",
+                "A number we looked at this often is partly chosen by us"
+              ]
+            ]
+          }
+        },
+        {
+          "h": "Two kinds of lamella image"
+        },
+        {
+          "imgs": [
+            {
+              "img": "xp_bit8",
+              "cap": "**8-bit:** 113 of the 132 dev images. Image fit finds the corrected mask in 65%."
+            },
+            {
+              "img": "xp_bit16",
+              "cap": "**16-bit:** 19 images from 6 sequences. Only 32%. We do not know yet why."
+            }
+          ],
+          "w": 320
+        },
+        {
+          "id": "fair.q1",
+          "q": "A check finds the corrected mask in 15 of 15 frames of one milling sequence. How much evidence is that?",
+          "options": [
+            {
+              "t": "About as much as one image",
+              "ok": true,
+              "why": "The 15 frames are nearly the same picture. This really happened to us: one such sequence lifted image fit from 56% to 61%."
+            },
+            {
+              "t": "15 independent successes",
+              "why": "They are not independent. The frames show one lamella at 15 moments."
+            },
+            {
+              "t": "None",
+              "why": "It is one fair success. It just should be counted once, not 15 times."
+            },
+            {
+              "t": "Enough to call the check proven",
+              "why": "One sequence of 42. The interval on the per-sequence number runs from 37% to 63%."
+            }
+          ]
+        }
       ]
     },
     {
@@ -308,40 +1394,147 @@
       "sub": "and what we dropped",
       "intro": "137 experiments, each logged with its result on the [Results tab](#/results). The story in six steps:",
       "parts": [
-        { "table": { "head": ["When", "What", "What came out"], "rows": [
-          ["15 Dec", "**Sweeps.** 38 checks on lamella, 34 on vesicles, 38 on placenta, one at a time", "Image fit finds the corrected lamella mask. Agreement orders 3D masks. No shape rule works on placenta"],
-          ["15 Dec, night", "**Audit.** Four independent re-runs of every finding from the raw data", "Numbers hold. Several wins were smaller than written. The 3D masks turned out to be planted damage"],
-          ["Overnight", "**16 checks, 10 ways to combine them,** on 2,167 masks from models we trained, plus two outside datasets with real answers", "The simplest recipe wins: one check, chosen by the number of masks"],
-          ["16 Dec, morning", "**The judge on the masks we were given**", "It failed: 32% on lamella, near luck with one 3D mask. Version 5 fixed both"],
-          ["16 Dec, day", "**Machine learning for one mask:** SAM2, micro-sam, DINOv2, reverse classification accuracy, our own reference model", "Only the reference model helps. Accepting the top 3D mask is safe"],
-          ["16 Dec", "**Claude looking at pictures,** blind, on placenta", "Finds the best mask 4 times of 4, but orders the list worse than the judge (0.80 against 0.93)"]
-        ] } },
-        { "rule": "We failed in public twice: the audit shrank our first wins, and version 4 failed on the given masks. Both made the result more honest. Say so." },
-        { "h": "Tried and dropped" },
-        { "table": { "head": ["Idea", "Why we dropped it"], "rows": [
-          ["Pillars inside the calculation", "No better than random groups of the same checks: 0 of 15 tests"],
-          ["A router that picks the check from the image", "Never beat one fixed recipe; level with shuffled features"],
-          ["A trained mix of lamella checks (64%)", "Not better than image fit alone: +3.8 points, somewhere between -9 and +18"],
-          ["A 3D network that judges image and mask together", "No better than the simple checks"],
-          ["A small network trained on corrected lamella masks", "0.57, against 0.84 for loose pieces"],
-          ["SAM2, micro-sam, DINOv2, reverse classification accuracy", "0.39 to 0.71 on the given masks. DINOv2 is below luck on lamella"],
-          ["Agreement for finding the corrected lamella mask", "30%: the models outvote the correction"],
-          ["Shape rules for placenta (flat faces, parts of balls, size ranges)", "About 0 for ordering masks"]
-        ] } },
-        { "h": "Not done yet" },
-        { "table": { "rows": [
-          ["**The CSV we hand in for 3D**", "One `file` column, best first in each volume. A tested draft exists for all 67 volumes, from judge version 5. Not handed in yet"],
-          ["**The lamella holdout**", "37 images, still shut. Not a clean test for image fit any more"],
-          ["**Placenta WL006 and WL007**", "Our two best rules order them opposite ways, and there is no answer. The reference model sides with judge version 5"],
-          ["**16-bit lamella images**", "32% against 65%. Which rule to use there is open"],
-          ["**Which place an expert sees first**", "By size today. By how sure the judge is: not compared"]
-        ] } },
-        { "id": "tested.q1", "q": "Why did version 4 of the judge fail on the masks we were given?", "options": [
-          { "t": "It was tuned on masks from our own models, which look different", "ok": true, "why": "Its limits and its choice of checks came from a pool of 11 masks per case, 8 of them ours and some weak on purpose. The given masks are nearly all good, a different job." },
-          { "t": "It used pillars", "why": "Pillars were already out of the calculation in version 4." },
-          { "t": "It used too few checks", "why": "More checks never helped. The trouble was what it was tuned on." },
-          { "t": "The given masks have no answer", "why": "They do, for 132 lamella images and 7 volumes. That is how the failure was found." }
-        ] }
+        {
+          "table": {
+            "head": [
+              "When",
+              "What",
+              "What came out"
+            ],
+            "rows": [
+              [
+                "15 Dec",
+                "**Sweeps.** 38 checks on lamella, 34 on vesicles, 38 on placenta, one at a time",
+                "Image fit finds the corrected lamella mask. Agreement orders 3D masks. No shape rule works on placenta"
+              ],
+              [
+                "15 Dec, night",
+                "**Audit.** Four independent re-runs of every finding from the raw data",
+                "Numbers hold. Several wins were smaller than written. The 3D masks turned out to be planted damage"
+              ],
+              [
+                "Overnight",
+                "**16 checks, 10 ways to combine them,** on 2,167 masks from models we trained, plus two outside datasets with real answers",
+                "The simplest recipe wins: one check, chosen by the number of masks"
+              ],
+              [
+                "16 Dec, morning",
+                "**The judge on the masks we were given**",
+                "It failed: 32% on lamella, near luck with one 3D mask. Version 5 fixed both"
+              ],
+              [
+                "16 Dec, day",
+                "**Machine learning for one mask:** SAM2, micro-sam, DINOv2, reverse classification accuracy, our own reference model",
+                "Only the reference model helps. Accepting the top 3D mask is safe"
+              ],
+              [
+                "16 Dec",
+                "**Claude looking at pictures,** blind, on placenta",
+                "Finds the best mask 4 times of 4, but orders the list worse than the judge (0.80 against 0.93)"
+              ]
+            ]
+          }
+        },
+        {
+          "rule": "We failed in public twice: the audit shrank our first wins, and version 4 failed on the given masks. Both made the result more honest. Say so."
+        },
+        {
+          "h": "Tried and dropped"
+        },
+        {
+          "table": {
+            "head": [
+              "Idea",
+              "Why we dropped it"
+            ],
+            "rows": [
+              [
+                "Pillars inside the calculation",
+                "No better than random groups of the same checks: 0 of 15 tests"
+              ],
+              [
+                "A router that picks the check from the image",
+                "Never beat one fixed recipe; level with shuffled features"
+              ],
+              [
+                "A trained mix of lamella checks (64%)",
+                "Not better than image fit alone: +3.8 points, somewhere between -9 and +18"
+              ],
+              [
+                "A 3D network that judges image and mask together",
+                "No better than the simple checks"
+              ],
+              [
+                "A small network trained on corrected lamella masks",
+                "0.57, against 0.84 for loose pieces"
+              ],
+              [
+                "SAM2, micro-sam, DINOv2, reverse classification accuracy",
+                "0.39 to 0.71 on the given masks. DINOv2 is below luck on lamella"
+              ],
+              [
+                "Agreement for finding the corrected lamella mask",
+                "30%: the models outvote the correction"
+              ],
+              [
+                "Shape rules for placenta (flat faces, parts of balls, size ranges)",
+                "About 0 for ordering masks"
+              ]
+            ]
+          }
+        },
+        {
+          "h": "Not done yet"
+        },
+        {
+          "table": {
+            "rows": [
+              [
+                "**The CSV we hand in for 3D**",
+                "One `file` column, best first in each volume. A tested draft exists for all 67 volumes, from judge version 5. Not handed in yet"
+              ],
+              [
+                "**The lamella holdout**",
+                "37 images, still shut. Not a clean test for image fit any more"
+              ],
+              [
+                "**Placenta WL006 and WL007**",
+                "Our two best rules order them opposite ways, and there is no answer. The reference model sides with judge version 5"
+              ],
+              [
+                "**16-bit lamella images**",
+                "32% against 65%. Which rule to use there is open"
+              ],
+              [
+                "**Which place an expert sees first**",
+                "By size today. By how sure the judge is: not compared"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "tested.q1",
+          "q": "Why did version 4 of the judge fail on the masks we were given?",
+          "options": [
+            {
+              "t": "It was tuned on masks from our own models, which look different",
+              "ok": true,
+              "why": "Its limits and its choice of checks came from a pool of 11 masks per case, 8 of them ours and some weak on purpose. The given masks are nearly all good, a different job."
+            },
+            {
+              "t": "It used pillars",
+              "why": "Pillars were already out of the calculation in version 4."
+            },
+            {
+              "t": "It used too few checks",
+              "why": "More checks never helped. The trouble was what it was tuned on."
+            },
+            {
+              "t": "The given masks have no answer",
+              "why": "They do, for 132 lamella images and 7 volumes. That is how the failure was found."
+            }
+          ]
+        }
       ]
     },
     {
@@ -350,70 +1543,510 @@
       "sub": "for the write-up and the video",
       "intro": "Five sentences that are true, and the questions a judge is likely to ask.",
       "parts": [
-        { "list": [
-          { "t": "1. What it is", "lines": ["A quality check for segmentation masks that needs no right answer. It scores each mask, orders them, marks where they are probably wrong, and sorts them into Accept, Review and Reject."] },
-          { "t": "2. How it works", "lines": ["With several masks it compares them with each other. With one mask it compares it with the picture, or with a small model we trained. One simple check per case beat every mix of 16 checks."] },
-          { "t": "3. Lamella", "lines": ["It finds the mask a person corrected in 60% of images, against 25% by luck, although the masks differ by about 0.2% of their pixels. It spots a bad model mask at 0.93. It accepts 68% of masks without a person, with about 6% of those bad."] },
-          { "t": "4. 3D", "lines": ["It orders the given masks at 0.89 on vesicles (5 volumes) and 0.93 on placenta (2 volumes). Those masks are the answer with planted damage, which flatters a vote, so we also tested on masks from models we trained and on another microscope."] },
-          { "t": "5. What is missing", "lines": ["For 3D every case still goes to Review. A single mask is the hard case: our reference model helps on vesicles (0.66), and is not proven on placenta."] }
-        ] },
-        { "h": "Words to keep apart" },
-        { "table": { "head": ["Say", "For", "Not"], "rows": [
-          ["**Corrected mask not first**", "our judge's miss on lamella", "\"failure\""],
-          ["**Wrong pixels**", "a segmentation model's mistake", "\"failure\""],
-          ["**Answer = vote**", "numbers scored against the vote of the given masks", "\"ground truth\""],
-          ["**Picked by eye**", "any mask one of us chose by looking", "\"ground truth\""],
-          ["**Check**", "the 7 labelled volumes, seen many times", "\"test\""]
-        ] } },
-        { "h": "If a judge asks" },
-        { "asked": [
-          ["How do you know it works without ground truth?", "The tool never uses the answer. We do, to grade it: all 132 lamella dev images have a corrected mask, and 7 volumes have a label. Where there is no answer we use the vote of the given masks and say so, because that flatters agreement."],
-          ["Is it not just majority voting?", "For 3D with several masks, mostly yes, and we say so: nothing more complicated beat it. But voting fails on lamella (30%), where image fit gets 60%, and it cannot handle one mask, where the reference model takes over."],
-          ["Will it work on my data?", "On another microscope's vesicles it spots bad masks at 0.97 with several masks. On a structure we never designed for (mitochondria) expect about 0.8. With a few multi-mask volumes of your own, a reference model trains in about a minute."],
-          ["What about overfitting to 132 images?", "Choices were made inside folds and counted per milling sequence, not per image, since frames of one sequence are nearly the same. That is why we quote 50% per sequence beside 60% per image. The organisers test on 169 images we do not have."],
-          ["Why no deep network as the judge?", "We tried: a 3D network that sees image and mask, a network trained on corrected masks, SAM2 and DINOv2 features. None beat the simple checks, and the simple ones can say why."],
-          ["What would you do with another week?", "Switch on Accept for 3D, put the reference model in the app, test on masks from real 3D models that share mistakes, and time an expert with and without the queue."]
-        ] },
-        { "id": "say.q1", "q": "Which sentence is safe to say in the video?", "options": [
-          { "t": "\"On 5 labelled vesicle volumes our order matches the true one at 0.89.\"", "ok": true, "why": "It gives the number, what it measures and how little it stands on." },
-          { "t": "\"Our method reaches 0.93 AUROC without ground truth.\"", "why": "The method runs without the answer, but the 0.93 was measured with it. And it is lamella, three masks, spotting the worst quarter." },
-          { "t": "\"Accepted masks are correct.\"", "why": "About 6% of accepted lamella masks are bad. Accept is a promise about a small share." },
-          { "t": "\"It works on all three datasets.\"", "why": "The review queue saves no time on 3D yet, and placenta maps are weak. Say what works where." }
-        ] }
+        {
+          "list": [
+            {
+              "t": "1. What it is",
+              "lines": [
+                "A quality check for segmentation masks that needs no right answer. It scores each mask, orders them, marks where they are probably wrong, and sorts them into Accept, Review and Reject."
+              ]
+            },
+            {
+              "t": "2. How it works",
+              "lines": [
+                "With several masks it compares them with each other. With one mask it compares it with the picture, or with a small model we trained. One simple check per case beat every mix of 16 checks."
+              ]
+            },
+            {
+              "t": "3. Lamella",
+              "lines": [
+                "It finds the mask a person corrected in 60% of images, against 25% by luck, although the masks differ by about 0.2% of their pixels. It spots a bad model mask at 0.93. It accepts 68% of masks without a person, with about 6% of those bad."
+              ]
+            },
+            {
+              "t": "4. 3D",
+              "lines": [
+                "It orders the given masks at 0.89 on vesicles (5 volumes) and 0.93 on placenta (2 volumes). Those masks are the answer with planted damage, which flatters a vote, so we also tested on masks from models we trained and on another microscope."
+              ]
+            },
+            {
+              "t": "5. What is missing",
+              "lines": [
+                "For 3D every case still goes to Review. A single mask is the hard case: our reference model helps on vesicles (0.66), and is not proven on placenta."
+              ]
+            }
+          ]
+        },
+        {
+          "h": "Words to keep apart"
+        },
+        {
+          "table": {
+            "head": [
+              "Say",
+              "For",
+              "Not"
+            ],
+            "rows": [
+              [
+                "**Corrected mask not first**",
+                "our judge's miss on lamella",
+                "\"failure\""
+              ],
+              [
+                "**Wrong pixels**",
+                "a segmentation model's mistake",
+                "\"failure\""
+              ],
+              [
+                "**Answer = vote**",
+                "numbers scored against the vote of the given masks",
+                "\"ground truth\""
+              ],
+              [
+                "**Picked by eye**",
+                "any mask one of us chose by looking",
+                "\"ground truth\""
+              ],
+              [
+                "**Check**",
+                "the 7 labelled volumes, seen many times",
+                "\"test\""
+              ]
+            ]
+          }
+        },
+        {
+          "h": "If a judge asks"
+        },
+        {
+          "asked": [
+            [
+              "How do you know it works without ground truth?",
+              "The tool never uses the answer. We do, to grade it: all 132 lamella dev images have a corrected mask, and 7 volumes have a label. Where there is no answer we use the vote of the given masks and say so, because that flatters agreement."
+            ],
+            [
+              "Is it not just majority voting?",
+              "For 3D with several masks, mostly yes, and we say so: nothing more complicated beat it. But voting fails on lamella (30%), where image fit gets 60%, and it cannot handle one mask, where the reference model takes over."
+            ],
+            [
+              "Will it work on my data?",
+              "On another microscope's vesicles it spots bad masks at 0.97 with several masks. On a structure we never designed for (mitochondria) expect about 0.8. With a few multi-mask volumes of your own, a reference model trains in about a minute."
+            ],
+            [
+              "What about overfitting to 132 images?",
+              "Choices were made inside folds and counted per milling sequence, not per image, since frames of one sequence are nearly the same. That is why we quote 50% per sequence beside 60% per image. The organisers test on 169 images we do not have."
+            ],
+            [
+              "Why no deep network as the judge?",
+              "We tried: a 3D network that sees image and mask, a network trained on corrected masks, SAM2 and DINOv2 features. None beat the simple checks, and the simple ones can say why."
+            ],
+            [
+              "What would you do with another week?",
+              "Switch on Accept for 3D, put the reference model in the app, test on masks from real 3D models that share mistakes, and time an expert with and without the queue."
+            ]
+          ]
+        },
+        {
+          "id": "say.q1",
+          "q": "Which sentence is safe to say in the video?",
+          "options": [
+            {
+              "t": "\"On 5 labelled vesicle volumes our order matches the true one at 0.89.\"",
+              "ok": true,
+              "why": "It gives the number, what it measures and how little it stands on."
+            },
+            {
+              "t": "\"Our method reaches 0.93 AUROC without ground truth.\"",
+              "why": "The method runs without the answer, but the 0.93 was measured with it. And it is lamella, three masks, spotting the worst quarter."
+            },
+            {
+              "t": "\"Accepted masks are correct.\"",
+              "why": "About 6% of accepted lamella masks are bad. Accept is a promise about a small share."
+            },
+            {
+              "t": "\"It works on all three datasets.\"",
+              "why": "The review queue saves no time on 3D yet, and placenta maps are weak. Say what works where."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "words",
+      "title": "Words",
+      "sub": "every term on one page",
+      "intro": "Each word as we use it, with the page that shows it.",
+      "parts": [
+        {
+          "terms": [
+            [
+              "Mask",
+              "An image-sized picture that gives every pixel a label. Also: segmentation. [Basics](#/explain/basics)"
+            ],
+            [
+              "Candidate",
+              "One of the several masks we are given for the same image or volume."
+            ],
+            [
+              "Answer",
+              "A mask a person drew or corrected. Also: ground truth, label. The tool never sees it."
+            ],
+            [
+              "Corrected mask",
+              "On lamella, the one mask of the four that a person corrected. Also: proofread."
+            ],
+            [
+              "Dice",
+              "Overlap of a mask with the answer: 2 × shared ÷ (mask + answer). 1 is identical. The true quality of a 3D mask."
+            ],
+            [
+              "Vote",
+              "A mask made from several masks: a pixel is marked when enough of them mark it."
+            ],
+            [
+              "Answer = vote",
+              "A number scored against the vote of the given masks, because no real answer exists. Optimistic. [How we test](#/explain/fair)"
+            ],
+            [
+              "Planted damage",
+              "How the given 3D masks were made: the answer, thinned, thickened, with chunks cut out or specks added."
+            ],
+            [
+              "Check",
+              "A small calculation that gives one mask one number, without the answer. Also: technique, signal. [The four checks](#/explain/checks)"
+            ],
+            [
+              "Agreement",
+              "A check: how much a mask overlaps with the other masks of the same case."
+            ],
+            [
+              "Image fit",
+              "A check: do a mask's labels in the disputed places match what each material looks like in the picture?"
+            ],
+            [
+              "Loose pieces",
+              "A check: the number of small stray pieces in one mask."
+            ],
+            [
+              "Reference model",
+              "A small model we trained. Its own rough mask stands in for \"the other masks\" when there is only one."
+            ],
+            [
+              "Judge",
+              "The program that runs the right check and returns score, order, map and verdict. Version 5 is the current one."
+            ],
+            [
+              "Bad mask",
+              "For testing: a mask in the worst quarter by true quality. [Quality score](#/explain/quality)"
+            ],
+            [
+              "Spot (AUROC)",
+              "How often a bad mask gets a worse score than a good one. 0.5 is luck, 1 is perfect."
+            ],
+            [
+              "Order (Spearman)",
+              "How well our order of a case's masks matches the true order. 0 is luck, 1 perfect, -1 upside down. [Ranking](#/explain/ranking)"
+            ],
+            [
+              "Corrected mask first",
+              "How often our top pick of the 4 lamella masks is the corrected one. Luck is 25%. Also: top-1."
+            ],
+            [
+              "Error map",
+              "A picture that marks where a mask is probably wrong. [Error maps](#/explain/maps)"
+            ],
+            [
+              "Accept, Review, Reject",
+              "The three verdicts. Only Review reaches a person. [Review queue](#/explain/queue)"
+            ],
+            [
+              "Cautious, balanced, lenient",
+              "Three places for the Accept line: about 4%, 6% and 8% bad among the accepted lamella masks."
+            ],
+            [
+              "Milling sequence",
+              "One lamella photographed again and again as it is cut. Its frames are nearly identical, so we count it once."
+            ],
+            [
+              "Dev and holdout",
+              "132 lamella images we work on, and 37 we keep shut for one final look."
+            ],
+            [
+              "Fold, cross-fitted",
+              "The dev sequences in 5 parts. A choice is made on 4 and scored on the 5th."
+            ],
+            [
+              "95% interval",
+              "How far a number moves when the sequences or volumes are redrawn at random. Written (37 to 63%)."
+            ],
+            [
+              "8-bit, 16-bit",
+              "Two kinds of lamella image file. Image fit is much weaker on the 16-bit ones."
+            ],
+            [
+              "Masks from models we trained",
+              "Masks with real model mistakes, made by us to test on, because the given 3D masks are planted damage. Never part of the product."
+            ],
+            [
+              "Harsh yardstick",
+              "Our name for \"corrected mask first\": the masks differ by about 0.2% of pixels, so the test is very hard."
+            ]
+          ]
+        }
       ]
     }
   ],
   "board": {
-    "cols": ["Lamella", "Vesicles", "Placenta"],
-    "rows": [
-      { "to": "quality", "name": "1. Quality score", "metric": "spot: AUROC, 0.5 is luck", "cells": [
-        ["win", "0.93", "3 model masks. One mask: 0.84"],
-        ["mark", "0.94–0.98", "masks from our models, answer = vote"],
-        ["mark", "0.94–0.98", "as vesicles"] ] },
-      { "to": "ranking", "name": "2. Ranking", "metric": "3D: order, 0 is luck. Lamella: corrected mask first, luck 25%", "cells": [
-        ["win", "60%", "corrected mask first; 50% per sequence"],
-        ["win", "0.89", "8 masks, 5 volumes. One mask: 0.66"],
-        ["win", "0.93", "10 masks, 2 volumes. One mask: 0.95"] ] },
-      { "to": "maps", "name": "3. Error maps", "metric": "wrong pixels inside the first 10% of area marked", "cells": [
-        ["win", "63%", "random: 15%"],
-        ["win", "58%", "random: 17%"],
-        ["weak", "23%", "random: 10%"] ] },
-      { "to": "queue", "name": "4. Review queue", "metric": "accepted with nobody looking, and the bad among them", "cells": [
-        ["win", "68%", "accepted, 5.9% of them bad"],
-        ["weak", "97%", "first-ranked mask accepted in a test, none bad. Today: all go to Review"],
-        ["weak", "92%", "first-ranked mask accepted in a test, none bad. Today: all go to Review"] ] }
+    "cols": [
+      "Lamella",
+      "Vesicles",
+      "Placenta"
     ],
-    "legend": [["win", "works, on the given masks with real answers"], ["mark", "works, on other masks or against the vote"], ["weak", "weak, or tested but not in the judge yet"]]
+    "rows": [
+      {
+        "to": "quality",
+        "name": "1. Quality score",
+        "metric": "spot: AUROC, 0.5 is luck",
+        "cells": [
+          [
+            "win",
+            "0.93",
+            "3 model masks. One mask: 0.84"
+          ],
+          [
+            "mark",
+            "0.94–0.98",
+            "masks from our models, answer = vote"
+          ],
+          [
+            "mark",
+            "0.94–0.98",
+            "as vesicles"
+          ]
+        ]
+      },
+      {
+        "to": "ranking",
+        "name": "2. Ranking",
+        "metric": "3D: order, 0 is luck. Lamella: corrected mask first, luck 25%",
+        "cells": [
+          [
+            "win",
+            "60%",
+            "corrected mask first; 50% per sequence"
+          ],
+          [
+            "win",
+            "0.89",
+            "8 masks, 5 volumes. One mask: 0.66"
+          ],
+          [
+            "win",
+            "0.93",
+            "10 masks, 2 volumes. One mask: 0.95"
+          ]
+        ]
+      },
+      {
+        "to": "maps",
+        "name": "3. Error maps",
+        "metric": "wrong pixels inside the first 10% of area marked",
+        "cells": [
+          [
+            "win",
+            "63%",
+            "random: 15%"
+          ],
+          [
+            "win",
+            "58%",
+            "random: 17%"
+          ],
+          [
+            "weak",
+            "23%",
+            "random: 10%"
+          ]
+        ]
+      },
+      {
+        "to": "queue",
+        "name": "4. Review queue",
+        "metric": "accepted with nobody looking, and the bad among them",
+        "cells": [
+          [
+            "win",
+            "68%",
+            "accepted, 5.9% of them bad"
+          ],
+          [
+            "weak",
+            "97%",
+            "first-ranked mask accepted in a test, none bad. Today: all go to Review"
+          ],
+          [
+            "weak",
+            "92%",
+            "first-ranked mask accepted in a test, none bad. Today: all go to Review"
+          ]
+        ]
+      }
+    ],
+    "legend": [
+      [
+        "win",
+        "works, on the given masks with real answers"
+      ],
+      [
+        "mark",
+        "works, on other masks or against the vote"
+      ],
+      [
+        "weak",
+        "weak, or tested but not in the judge yet"
+      ]
+    ]
   },
   "gain": [
-    { "name": "Lamella", "map": 63, "random": 15 },
-    { "name": "Vesicles", "map": 58, "random": 17 },
-    { "name": "Placenta", "map": 23, "random": 10 }
+    {
+      "name": "Lamella",
+      "map": 63,
+      "random": 15
+    },
+    {
+      "name": "Vesicles",
+      "map": 58,
+      "random": 17
+    },
+    {
+      "name": "Placenta",
+      "map": 23,
+      "random": 10
+    }
   ],
   "order_methods": [
-    { "key": "agreement", "label": "Agreement", "avg": "0.89", "note": "what judge version 5 uses with several masks" },
-    { "key": "vote", "label": "Vote of the others", "avg": "0.92", "note": "a close cousin of agreement" },
-    { "key": "reference", "label": "Reference model", "avg": "0.66", "note": "needs only this one mask" },
-    { "key": "one_mask", "label": "Version 5, one mask", "avg": "0.27", "note": "the one-mask checks alone" }
+    {
+      "key": "agreement",
+      "label": "Agreement",
+      "avg": "0.89",
+      "note": "what judge version 5 uses with several masks"
+    },
+    {
+      "key": "vote",
+      "label": "Vote of the others",
+      "avg": "0.92",
+      "note": "a close cousin of agreement"
+    },
+    {
+      "key": "reference",
+      "label": "Reference model",
+      "avg": "0.66",
+      "note": "needs only this one mask"
+    },
+    {
+      "key": "one_mask",
+      "label": "Version 5, one mask",
+      "avg": "0.27",
+      "note": "the one-mask checks alone"
+    }
+  ],
+  "flow": {
+    "in": [
+      "An image",
+      "and 1 or more masks of it"
+    ],
+    "ask": "How many masks?",
+    "lanes": [
+      [
+        "3 or more, lamella",
+        "Order by **image fit**. Score by **agreement**."
+      ],
+      [
+        "3 or more, 3D",
+        "Order and score by **agreement**."
+      ],
+      [
+        "1 or 2",
+        "One-mask checks today. A **reference model** is built for 3D."
+      ]
+    ],
+    "out": [
+      [
+        "A score",
+        "#/explain/quality"
+      ],
+      [
+        "An order",
+        "#/explain/ranking"
+      ],
+      [
+        "A map and a reason",
+        "#/explain/maps"
+      ],
+      [
+        "Accept, Review or Reject",
+        "#/explain/queue"
+      ]
+    ]
+  },
+  "whisk": [
+    {
+      "name": "Lamella, corrected mask first, per sequence",
+      "lo": 37,
+      "v": 50,
+      "hi": 63,
+      "luck": 25,
+      "min": 0,
+      "max": 100,
+      "unit": "%"
+    },
+    {
+      "name": "Lamella, spot bad masks, 3 masks",
+      "lo": 0.87,
+      "v": 0.93,
+      "hi": 0.96,
+      "luck": 0.5,
+      "min": 0.4,
+      "max": 1,
+      "unit": ""
+    },
+    {
+      "name": "Lamella, spot bad masks, 1 mask",
+      "lo": 0.73,
+      "v": 0.84,
+      "hi": 0.91,
+      "luck": 0.5,
+      "min": 0.4,
+      "max": 1,
+      "unit": ""
+    },
+    {
+      "name": "Vesicles, order with 1 mask (reference)",
+      "lo": 0.53,
+      "v": 0.66,
+      "hi": 0.75,
+      "luck": 0,
+      "min": -0.2,
+      "max": 1,
+      "unit": ""
+    }
+  ],
+  "databar": [
+    [
+      "132",
+      "dev: we work here",
+      "dev"
+    ],
+    [
+      "37",
+      "holdout: shut",
+      "hold"
+    ],
+    [
+      "169",
+      "hidden: the organisers' test",
+      "hidden"
+    ]
   ]
 }

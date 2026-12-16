@@ -8,7 +8,8 @@ Judge version 5's order for all 67 volumes in the organisers' format, checked as
 
 ## `explain-figs/`: real numbers behind the Explain tab's demos (16 Dec)
 
-`make_explain_data.py` writes `shared/explorer/web/results/explain.json`: agreement and true accuracy of the 396 given lamella model masks (reproduces the 0.93), and the
+`make_explain_figs.py` writes the tab's pictures (`shared/explorer/web/results/xp_*.webp`: agreement, image fit step by step, loose pieces, best and worst mask, error map, verdicts, a milling
+sequence, the reference model) and prints the numbers their captions quote. `make_explain_data.py` writes `shared/explorer/web/results/explain.json`: agreement and true accuracy of the 396 given lamella model masks (reproduces the 0.93), and the
 scores of the 8 given masks of CryoET008 from `pick-best/`. 10 s, label files only. The tab itself is `shared/explorer/web/views/explain.js` with its words in `explain.json`.
 
 ## `pick-best/`: picking the best given vesicle mask, every saved method side by side (16 Dec)
