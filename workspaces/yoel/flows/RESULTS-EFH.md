@@ -9,3 +9,6 @@ _2026-12-16, for Yoel, by the agent that checks groups E, F and H. Source: the r
 | F3 | repaired | Prompt 1 and 3 followed to the end. 1 and 2 named `--numbers` only for `check-folder`, so an agent would have judged with the wrong class numbers. 1 read "unchanged" as "no new try" in the wrong place. 4: the container could not be told other class numbers. Not run: prompt 4 in a container, as Docker was off |
 | F4 | repaired | Same state both ways. But after a run in the terminal an open page showed the old number of approved masks for over 30 seconds |
 | F6 | as expected | Fresh home folder and fresh uv environment, with the local code. Not tried: the install from GitHub, as the repository is private |
+| H1 | as expected | A script pressed every link and button on 16 screens, and Back after each one. All lead where they say, and no error in the browser |
+| H2 | repaired | `names.py` looks up 500 names of the docs, the README and the tour. One was wrong: the question "Which one fits the image better?" had two words more in the docs |
+| H3 | as expected | Three folders, before and after decisions: heading, lists, menu, export, first page, tables, `approved`, `NOT-COMPLETE.txt`, JSON and terminal say the same. (The one difference I found is under F4) |
