@@ -2,17 +2,10 @@
 
 Only Will and Will's agents write here. Everyone can read it. Rules: `AGENTS.md`, "Workspaces".
 
-## `pick-best/`: one tomogram, five ways to pick its best mask (16 Dec, a spot check)
+## `pick-best/`: picking the best given vesicle mask, every saved method side by side (16 Dec)
 
-`uv run workspaces/will/pick-best/pick_best.py [CASE]` runs five existing methods, unchanged, on one vesicle tomogram and checks each pick against the
-true answer. One draw, CryoET008 (`pick_best_CryoET008.csv`): the truly best mask is `pred_293` (Dice 0.888). The vote of the other masks and our
-trained reference model both pick it; plain agreement and the nesting bounds pick the runner-up `pred_356` (0.881); judge v5 given one mask at a time
-picks `pred_222` (0.824, below the 0.847 average). Order against true quality: vote and bounds 0.95, agreement 0.89, reference 0.64, one mask 0.50.
-One tomogram, top two masks 0.007 apart: it agrees with the 5-volume numbers in `workspaces/yoel/given-masks/README.md` and adds nothing to them.
-
-## `claude-look/`: can Claude rank placenta masks by looking? (16 Dec, done)
-
-Ten blind Claude agents on shuffled pictures, scored against the real labels: finds the best mask, orders worse than the judge. `claude-look/README.md`.
+58 label-free methods on the 5 labelled tomograms, grouped by what they compare the mask with: the other masks (order about 0.9), a reference model (0.66), or
+nothing (best 0.44 to 0.50, a little above luck). Table and caveats: `pick-best/README.md`.
 
 ## `damage-kinds/`: what is wrong with a placenta mask, in words (16 Dec, proposal)
 
