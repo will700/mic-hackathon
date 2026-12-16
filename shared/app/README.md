@@ -41,7 +41,7 @@ uvx --from path/to/mic-hackathon/shared/app maskcheck      installed from a copy
   2. Make the same change in that file by hand. New sentences must make sense to someone who does not know our notes.
   3. `uv run --with onnxruntime shared/app/test_app.py team` runs his judge and ours on 25 small cases. It fails when a number, a verdict or a map differs. Without `onnxruntime` and the model files it
      compares 16 of them. A new version is judged again by itself in every results folder.
-- **Open, for Yoel:** vesicles can be taken off Accept, as Will proposes since 16 Dec, 14:23 (`judge_with_reference_accept_safe`). In our copy that is one word: `NEVER_ACCEPT` in `judge/__init__.py`.
+- **Vesicles keep their Accept** (Yoel, 16 Dec; why: `AGENTS.md`, open questions). Will's `judge_with_reference_accept_safe` turns it off; in our copy that would be `NEVER_ACCEPT` in `judge/__init__.py`.
 - **The model files** for one or two masks are on the release [`judge-weights`](https://github.com/will700/mic-hackathon/releases/tag/judge-weights). `mask_inbox/judge/models.py` holds their address
   and their digests. For the check above: `gh release download judge-weights --dir data/_work/judge-weights`. The package `onnxruntime` is the extra `models` and not always installed, as it has no version
   for Macs with an Intel chip.
