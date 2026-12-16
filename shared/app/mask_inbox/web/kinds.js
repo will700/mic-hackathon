@@ -15,8 +15,8 @@ function kindsFrom(s) {  // each time the tool reports. A run is about one kind,
   return s.run?.called ? { ...KINDS, [s.run.object]: esc(s.run.called) } : KINDS;
 }
 // Draws the question into el. say(answer) is called each time the answer changes: { object, numbers }, or null while something is missing.
-function kindAsk(el, { guess, before, read, say }) {
-  const st = { kind: before?.object || guess || '', name: before?.called || '', mean: {}, seen: null, open: false, at: null };  // at: the number whose row they are on
+function kindAsk(el, { guess, name, before, read, say }) {
+  const st = { kind: before?.object || guess || '', name: name || before?.called || '', mean: {}, seen: null, open: false, at: null };  // at: the number whose row they are on
   const free = () => CLASSES[st.kind]?.length === 0, names = () => CLASSES[st.kind] || [], marked = () => numbers().filter((n) => n > 0);
   const many = () => names().length > 2, odd = () => many() && marked().some((n) => n >= names().length);
   const asks = () => (free() || !many() ? marked().length > 1 : marked().length > 0);

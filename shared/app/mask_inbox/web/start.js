@@ -22,6 +22,11 @@ function start() {
     <p class="warn" role="alert" id="oops" hidden></p>
     <footer><p>Picture: <a href="https://doi.org/10.5281/zenodo.24786597" target="_blank" rel="noopener">Berger and Darrow</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, red added</p></footer>
   </main>`;
+  if (RUN?.serves || !RUN) ask('lab').then((x) => {  // a lab that is connected, or was before the tool was closed
+    const b = $('.ways [href="#/connect"]'); if (!b || x.error || !x.on && !x.was) return;
+    $('span', b).textContent = x.on ? (x.theirs ? 'Connected' : 'Waits for the first image') : 'Was connected. Go on';
+    if (!x.on) b.onclick = async (e) => { e.preventDefault(); const r = await ask('go-on', {}); if (r.error) { $('#oops').hidden = false; $('#oops').innerHTML = `${icon('alert')}<span>${esc(r.error)}</span>`; return; } await poll(); location.hash = '#/connect'; };
+  });
   $('#try').onclick = async (e) => { const b = e.currentTarget; b.disabled = true; const x = await trySample(true); if (x && b.isConnected) { b.disabled = false; $('#oops').hidden = false; $('#oops').innerHTML = `${icon('alert')}<span>${esc(x)}</span>`; } };
 }
 

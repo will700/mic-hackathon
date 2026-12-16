@@ -1194,7 +1194,7 @@ def test_connect_page():
     no, new = {"outcome": "reject", "next_step": "segment again"}, {"outcome": "reject", "next_step": "image again"}
     a, b = Receiver(), Receiver()
     # off: the page offers the folder that is open. What was judged and decided stays
-    assert ends() == {"on": False, "folder": "", "object": None, "decided": 0, "loop": True, "suggest": str(pathlib.Path.home() / "lab-images")} and ask("/api/send-sample", {})[0] == 400 and address(a.url)[0] == 400 == ask("/api/test", {})[0] == ask("/api/secret", {})[0]
+    assert ends() == {"on": False, "folder": "", "object": None, "decided": 0, "was": None, "loop": True, "suggest": str(pathlib.Path.home() / "lab-images")} and ask("/api/send-sample", {})[0] == 400 and address(a.url)[0] == 400 == ask("/api/test", {})[0] == ask("/api/secret", {})[0]
     app.open(f, "lamella"); app.runner.thread.join(); say("c0", **no); before = {id: c["files"] for id, c in app.store.cases.items()}
     assert ends()["folder"] == str(f.resolve()) and address(a.url)[0] == 400 and not lab.keeps(f.resolve() / "results").exists()
     (TMP / "mine/data").mkdir(parents=True)
@@ -1278,19 +1278,53 @@ def test_send_a_sample():
         ends = lambda: ask("/api/lab")[1]
         for path in ("/api/send-sample", "/api/loop"): assert ask(path, {}, Origin="http://evil.example")[0] == 403 and not app.loop
         code, said = ask("/api/connect", {"folder": str(f), "object": kind, "numbers": numbers}); assert code == 200, said
-        x = ends(); assert x["arrived"] is x["heard"] is x["asked"] is None
+        x = ends(); assert x["arrived"] is x["heard"] is x["told"] is x["contact"] is None
         code, said = ask("/api/send-sample", {}); assert code == 200, (kind, numbers, said)
-        until(lambda: ends()["heard"], 60); x = ends(); assert x["heard"]["case"] == x["arrived"]["case"] == "sample-1" and x["asked"] is None and app.store.cases["sample-1"]["status"] == "done", (kind, numbers, app.store.cases)
-        assert ask("/cases")[0] == 200 and not ends()["asked"] and ask("/decisions?after=0")[0] == 200 and ends()["asked"], "trying the key is not asking for decisions"
+        until(lambda: ends()["heard"], 60); x = ends(); assert x["heard"]["case"] == x["arrived"]["case"] == "sample-1" and x["theirs"] is x["told"] is x["contact"] is None and app.store.cases["sample-1"]["status"] == "done", (kind, numbers, app.store.cases)
+        assert ask("/cases")[0] == 200 and ends()["told"] is None and ask("/decisions?after=0")[0] == 200; x = ends(); assert x["contact"] and not x["theirs"] and bool(x["told"]) == (x["heard"]["event"] == "decided"), "only a decision counts as one"
         if kind == "lamella" and not numbers: [ask("/api/send-sample", {}) for _ in range(2)]; until(lambda: len(app.outbox.since(0)["decisions"]) == 3, 60); assert app.outbox.last["sample-3"]["message"]["outcome"] == "reject"
         app.close(); server.shutdown(); server.server_close()
     was, web.LOOP = web.LOOP, TMP / "no loop"; app = App("built-in"); assert app.ends(1)["loop"] is False; fails(app.play, "not here"); web.LOOP = was
-    assert "```prompt\n" in (HERE / "mask_inbox/docs/coding-agent.md").read_text().split("## Wire it into my pipeline")[1], "the button that copies the prompt"
+
+
+def test_the_page_knows_the_lab():
+    """The prompt to copy is about the tool that runs. The page sees what the lab's software does, and not only its own sample. After a restart one click goes on, and nothing opens before that click."""
+    from mask_inbox import server as web
+    web.FROM["network"] = "127.0.0.1"; f, spec = TMP / "knows", judge_file("knows", "def judge(*a): return good(*a)\n")
+
+    def begin_():
+        app = App(spec); server = serve(app, 0); threading.Thread(target=server.serve_forever, daemon=True).start(); return app, server, server.server_address[1]
+
+    def ask(path, body=None, p=None, **headers):
+        h = http.client.HTTPConnection("127.0.0.1", p or port, timeout=40); h.request("GET" if body is None else "POST", path, None if body is None else json.dumps(body), {"Content-Type": "application/json", **headers}); a = h.getresponse(); return a.status, json.loads(a.read())
+    lab.note(None); app, server, port = begin_(); ends = lambda: ask("/api/lab")[1]
+    assert ends()["was"] is None and ask("/api/go-on", {})[0] == ask("/api/prompt", {"where": "here"})[0] == 400 and ask("/api/go-on", {}, Origin="http://evil.example")[0] == 403
+    assert ask("/api/connect", {"folder": str(f), "object": "lamella", "numbers": {"7": "Lamella"}})[0] == 200
+    # the prompt: the docs' own text, with the facts of this tool in it
+    general = (HERE / "mask_inbox/docs/coding-agent.md").read_text(encoding="utf-8"); said = ask("/api/prompt", {"where": "here"})[1]["prompt"]
+    assert all(x in said for x in (f"http://127.0.0.1:{port} ", str(f.resolve()), "In the images: Lamella", "7 is Lamella", "It needs no key")) and all(part in general for part in said.split("\n\n") if not part.startswith("THE TOOL RUNS")) and said.count("THE TOOL RUNS ALREADY") == 1 and len(said) > 3000
+    assert ask("/api/prompt", {"where": "network"})[0] == 400; key = ask("/api/let-in", {"where": "network"})[1]["key"]; q = app.second.server_address[1]; assert "Save" not in said and ask("/api/prompt", {"where": "else"})[0] == 400
+    ask("/api/outer", {"address": "https://masks.lab.example"}); said = ask("/api/prompt", {"where": "else"})[1]["prompt"]; assert "https://masks.lab.example " in said and key[:8] in said and key not in said and f"{NAME.upper()}_KEY" in said and f":{q}" in ask("/api/prompt", {"where": "network"})[1]["prompt"]
+    # whose image it was, and whether the lab's software got a decision
+    ask("/api/send-sample", {}); until(lambda: ends()["heard"]); x = ends(); assert x["arrived"]["case"] == "sample-1" and x["theirs"] is x["told"] is None
+    good = {"Authorization": f"Bearer {key}"}; m = upload(1)
+    assert post(q, m, "sample-1", **good)[0] == 202; x = ends(); assert x["theirs"]["case"] == "sample-1" and x["contact"], "a sample's name that the lab uses is the lab's"
+    until(lambda: app.store.cases["sample-1"]["status"] == "done"); assert ask("/cases/sample-1", p=q, **good)[1]["event"] == "decided"; x = ends(); assert x["told"]["case"] == "sample-1" and x["told"]["outcome"] == "accept"
+    # closed and started again without a folder
+    app.note(); app.close(); server.shutdown(); server.server_close(); assert not listens(q); text = (lab.keeps("").parent / "last.json").read_text(); assert key not in text and app.way_in is None and "hash" not in text
+    app, server, port = begin_(); y = ends(); assert not y["on"] and y["was"] == {"folder": str(f.resolve()), "called": "Lamella", "since": x["since"], "contact": x["contact"]} and not listens(q) and post(port, m)[0] == 404, "nothing opens by itself"
+    assert ask("/api/go-on", {})[0] == 200 and ask("/cases", p=q, **good)[0] == 200; y = ends(); assert y["on"] and all(y[k] == x[k] for k in ("folder", "numbers", "since", "told", "theirs"))
+    # another folder: still connected since then. Disconnected: forgotten. A folder that is gone is not made anew
+    assert ask("/api/connect", {"folder": str(TMP / "knows-2"), "object": "lamella"})[0] == 200 and ends()["since"] == x["since"]; assert ask("/api/leave", {})[0] == 200 and ends()["was"] is None
+    ask("/api/connect", {"folder": str(TMP / "knows-2"), "object": "lamella"}); app.close(); server.shutdown(); server.server_close(); shutil.rmtree(TMP / "knows-2"); app, server, port = begin_(); code, said = ask("/api/go-on", {}); assert code == 400 and "cannot be found" in said["error"] and not (TMP / "knows-2").exists()
+    (lab.keeps("").parent / "last.json").write_text('{"folder": 3}'); assert ends()["was"] is None; lab.note(None); app.close(); server.shutdown(); server.server_close()
+    # with a command, the command says it each time
+    app = App(spec); app.serve(f, "lamella", notify="http://127.0.0.1:9/x"); assert lab.last() is None; app.close(); web.FROM["network"] = "0.0.0.0"
 
 
 def test_changed_while_it_runs():
     """An update under a running tool: the workers have the new judge, and the run expects the old. It stops and says so."""
-    f, spec = folder("changed", 1), judge_file("changes", "def judge(*a): return good(*a)\n"); s = Store(f / "results", create=True); run = results.Run(s, f, "lamella", spec, 1) if hasattr(results, "Run") else None
+    f, spec = folder("changed", 1), judge_file("changes", "def judge(*a): return good(*a)\n"); s = Store(f / "results", create=True); run = Runner(s, f, "lamella", spec, 1)
     run.judge = {**run.judge, "version": "before"}; run.start(); run.thread.join(60); assert s.run["status"] == "failed" and "Start the tool again" in s.run["error"], s.run
 
 
@@ -1449,7 +1483,7 @@ console.log(JSON.stringify({ out, locked, calls: DEMO.calls, models: await ask('
         assert run["folder"] == run["results"] == "" and (run["status"], run["done"]) == ("finished", 6)
     from mask_inbox import models
     assert got["models"] == json.loads(json.dumps(models.report(store))) and got["locked"]["error"] == no and "too small" in got["small"]["error"] and "installed tool" in got["other"]["error"]
-    asked = {w for p in (HERE / "mask_inbox/web").glob("*.js") for w in re.findall(r"\bask\(['`]([a-z]\w*)", p.read_text(encoding="utf-8"))}
+    asked = {w for p in (HERE / "mask_inbox/web").glob("*.js") for w in re.findall(r"\bask\(['`]([a-z][\w-]*)", p.read_text(encoding="utf-8"))}
     assert {"state", "say", "open"} <= asked <= set(got["calls"]), f"the page makes calls that demo/demo.js does not know: {asked - set(got['calls'])}"
 
 

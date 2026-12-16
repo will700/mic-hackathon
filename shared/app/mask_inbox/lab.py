@@ -4,9 +4,10 @@
     FOLDER/replaced/    files that a newer upload took the place of. Nothing a lab sent is ever deleted
     results/messages.jsonl   every message made, and every one delivered. Lines are only ever added
     ~/.config/maskcheck/     the lab's address, if it was set on the page, the secret that signs messages,
-                             and the key for other computers as a hash. Only this user can read it
+                             and the key for other computers as a hash. Only this user can read it. last.json: which
+                             lab was connected last, so that the first page can offer to go on. No secrets in it
 """
-import base64, collections, email, email.utils, hashlib, hmac, http.client, io, json, math, os, pathlib, random, re, secrets, shutil, socket, ssl, sys, tempfile, threading, time, unicodedata, urllib.parse
+import base64, collections, contextlib, email, email.utils, hashlib, hmac, http.client, io, json, math, os, pathlib, random, re, secrets, shutil, socket, ssl, sys, tempfile, threading, time, unicodedata, urllib.parse
 import numpy as np
 import tifffile
 from . import HERE, NAME, PASSWORD, SECRET, Problem, readers
@@ -123,6 +124,7 @@ class Door:
         self.folder, self.lock, self.posted = folder, threading.Lock(), set()  # posted: complete as they are, no need to wait for late masks
         self.run = None  # told at once when a case has new files
         self.incoming = folder / ".incoming"
+        self.ours = set()  # names of samples that the page sends itself
         self.held = Lock(folder / ".incoming.lock")
         for half in self.incoming.glob("*.part"):  # the tool was killed during the upload. The lab got no answer, so it sends it again
             shutil.rmtree(half, ignore_errors=True)
@@ -330,6 +332,46 @@ def keep(results, all_):
         if new:
             pathlib.Path(new).unlink(missing_ok=True)
         raise Problem(f"The connection to your lab could not be saved in {f.parent}: {e.strerror or e}. Make that folder one you may write in, or give all of it when you start the tool: --notify with {SECRET}, and --listen with {PASSWORD}.")
+
+
+def last():
+    """The lab that was connected last on this page: {"folder", "object", "numbers", "called", "results", "since", "contact", "told"}. None if there is none."""
+    try:
+        x = json.loads((keeps("").parent / "last.json").read_text(encoding="utf-8"))
+        assert all(isinstance(x[k], str) for k in ("folder", "object", "called", "results", "since")) and isinstance(x["numbers"], dict) and {"contact", "told"} <= x.keys()
+        return x
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, AssertionError, Problem):
+        return None
+
+
+def note(x):
+    """Write that down, or forget it with None. Only a help for the next start, so nothing fails if it cannot be written."""
+    with contextlib.suppress(OSError, Problem):
+        f = keeps("").parent / "last.json"
+        if x is None:
+            return f.unlink(missing_ok=True)
+        f.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        new = f.with_name(f"last.{secrets.token_hex(4)}.tmp")
+        new.write_text(json.dumps(x), encoding="utf-8")
+        insist(os.replace, new, f)
+
+
+def prompt(base, folder, run, start=None):
+    """What to paste into a coding agent: the general text of the docs (coding-agent.md), and what is true of the tool that runs here. start:
+    how the key for other computers begins, or "" if it is the password that came with the command. The key itself is never in it: the person puts it into the environment."""
+    text = (HERE / "docs/coding-agent.md").read_text(encoding="utf-8").split("## Wire it into my pipeline")[1].split("```prompt\n")[1].split("\n```")[0]
+    first, rest = text.split("\n\n", 1)
+    numbers = ", ".join(f"{n} is {c}" for n, c in run["numbers"].items()) if run.get("numbers") else "the tool's own for this object"
+    return f"""{first}
+
+THE TOOL RUNS ALREADY, and I have its page open. Connect my code to this one:
+- Address: {base}   (images to /cases, decisions from /decisions, its docs at /docs/)
+- It keeps the images in {folder}
+- In the images: {run["called"]}. The numbers in the masks: {numbers}. If my masks say something else, stop and tell me: I change it on the page.
+{f"- {f'The key begins with {start}.' if start else 'The key is the password I gave the tool.'} I put it into the environment variable {NAME.upper()}_KEY where my code runs. If it is not there, ask me to do that. Do not ask for the key itself." if start is not None else "- It needs no key, as my code runs on the same computer."}
+Never start, stop or change this one, and write nothing into its folder by hand. For the tests with sample images start a copy of your own, on another new folder and with --port 0, and stop only that copy. The last step, with one of my own images, goes to the one that runs: send it there and fetch its decision from there. Its page then shows both, so I see that it works. If my code has a receiver instead, tell me its address. I save it on the page.
+
+{rest}"""
 
 
 def key(secret):

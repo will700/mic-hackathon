@@ -5,7 +5,7 @@
 """Opens the sample in the Chrome or Edge that is on this computer, and uses it: uv run shared/app/test_browser.py [msedge] [folder for pictures]
 
 Only for what test_app.py cannot see: does the page draw, does it answer a click. Our automatic checks on Windows and Linux run it."""
-import pathlib, subprocess, sys
+import os, pathlib, subprocess, sys, tempfile
 from playwright.sync_api import sync_playwright
 
 # The ruler. On each screen, for a window of 1280 and one of 1920: what should stand on one line does, to half a pixel. Only for what was once wrong
@@ -21,13 +21,14 @@ RULER = """() => {
   if (all('.answers.pick').length) { same('A and the answers under it', [left('.answers.pick b')[0], ...left('.others.finer .btn')]); same('the keys', [box('.answers.pick kbd', 'right')[1], ...box('.others.finer kbd', 'right')]); }
   same('the panel', [...left('.panel .head, .panel .head + p, #scores h3, #scores summary, #scores .one-score, .panel .part:last-child h3'), ...box('#scores .scale .line, #scores .rank', 'left')]);
   same('the cards of the lab page', all('.picks b').map((x) => word(x).top));
+  same('the lab page', [...left('.connect h1'), ...box('.flow > :first-child, .steps, .agent, .more > *', 'left')]); same('its right edge', box('.flow > :last-child, .steps, .agent', 'right')); same('the steps', [...left('.steps h2 button > span:nth-child(2)'), ...box('.in > *', 'left')]); same('the boxes of the loop', all('.flow > div:not(.thru) b').map((x) => word(x).top));
   same('the three ways in', all('.way b').map((x) => word(x).top)); same('the first page', [...left('.hero h1, .hero p, .welcome footer p'), ...box('.way:first-child', 'left')]); same('its right edge', box('.way:last-child, .hero figure', 'right'));
   if (!document.querySelector('.case')) same('the last word at the top', [word([...document.querySelectorAll('.top a, .top summary')].at(-1)).right, document.documentElement.clientWidth - 25]);
   return odd; }"""
 
 channel, out = (sys.argv[1:] + ["chrome", "shots"][len(sys.argv) - 1:])[:2]
 pathlib.Path(out).mkdir(parents=True, exist_ok=True)
-tool = subprocess.Popen(["uvx", "--from", str(pathlib.Path(__file__).parent), "maskcheck", "demo", "--no-browser", "--port", "0"], stdout=subprocess.PIPE, encoding="utf-8")
+tool = subprocess.Popen(["uvx", "--from", str(pathlib.Path(__file__).parent), "maskcheck", "demo", "--no-browser", "--port", "0"], stdout=subprocess.PIPE, encoding="utf-8", env={**os.environ, "XDG_CONFIG_HOME": (mine := tempfile.mkdtemp())})
 try:
     address = next(line for line in tool.stdout if "open at" in line).split()[-1]
     with sync_playwright() as p:
@@ -66,6 +67,10 @@ try:
         fold = page.locator("#place > summary").inner_text().strip(); assert fold == "Results go into its folder results", fold
         page.locator(".brand").click(); page.locator(".hero h1").wait_for(timeout=5000)  # the name leads to the first page
         page.goto(address.replace("sample/", "#/connect")); page.locator("[data-place=network]").click(timeout=5000); page.locator("#turn-on .main").click(trial=True, timeout=5000); page.screenshot(path=f"{out}/connect.png"); page.locator("[data-place=else]").click(); ruler("lab page")
+        # the whole way there: connect, send a sample image, and see its decision. The loop for the talk is not in an installed tool, so it is not offered
+        assert not page.locator("#watch").count(); page.locator("[data-place=here]").click(); page.locator("[data-kind=lamella]").click(); page.locator("#kept-in > summary").click(); page.locator("#lab-folder").fill(f"{mine}/images"); page.locator("#turn-on .main").click()
+        page.locator("#send-sample").click(timeout=20000); page.locator("#heard-line", has_text="sample-1 is accepted").wait_for(timeout=60000); assert page.locator(".thru.on").count() == 2; page.locator("#message > summary").click(); assert '"outcome": "accept"' in page.locator("#heard").inner_text(); ruler("lab page, a decision"); page.screenshot(path=f"{out}/heard.png")
+        page.locator("[data-step='1']").click(); page.locator("[data-place=network]").click(); ruler("lab page, where"); page.locator("[data-step='3']").click(); page.locator("[data-get=call]").click(); page.locator("#lab-save .main").click(trial=True, timeout=5000); ruler("lab page, an address")
         page.goto(address.replace("sample/", "docs/")); page.wait_for_selector("#page h1"); page.screenshot(path=f"{out}/docs.png")
         assert said == ["unsure"] and not odd and not wrong and not other, "\n".join(map(str, (said, odd, f"{other} pixels of the error map are not grey or red", *wrong)))
         print("ok ", channel, b.version); b.close()

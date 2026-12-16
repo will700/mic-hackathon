@@ -205,7 +205,7 @@ class Store:
             for line in lines:
                 if line.get("mask"):
                     self.born.setdefault(line.get("case"), {})[line["mask"]] = line.get("image")
-            self.arrived = [{"time": t, "case": id, "posted": by} for t, id, by in dict.fromkeys((x["time"], x.get("case"), bool(x.get("posted"))) for x in lines if x.get("time"))][-20:]
+            self.arrived = [{"time": t, "case": id, "posted": by} for t, id, by in dict.fromkeys((x["time"], x.get("case"), x.get("posted", False)) for x in lines if x.get("time"))][-20:]
             self.rev += 1
         f = self.path / "answers.jsonl"
         size = f.stat().st_size if f.exists() else self.heard
@@ -334,7 +334,7 @@ class Store:
     def remember(self, cases, posted=False):
         """Write down which image the masks of these cases came with. The first time counts, also when a lab sends an old mask together
         with a new image: two images do not give the same mask to the last pixel. An upload (posted) leaves a line also if nothing in it
-        is new, as the lab wants to see that it came."""
+        is new, as the lab wants to see that it came. "here": a sample that the page sent itself."""
         new, time_ = [], now()
         for id, files in cases:
             image, masks = readers.parts(files)
@@ -343,9 +343,9 @@ class Store:
                 for m in set(masks.values()):
                     if not m.startswith("bad") and m not in born:
                         born[m] = image
-                        new.append({"time": time_, "kind": "came", "case": id, "image": image, "mask": m, **({"posted": True} if posted else {})})
+                        new.append({"time": time_, "kind": "came", "case": id, "image": image, "mask": m, **({"posted": posted} if posted else {})})
             if posted and not new:
-                new.append({"time": time_, "kind": "came", "case": id, "posted": True})
+                new.append({"time": time_, "kind": "came", "case": id, "posted": posted})
         if new:
             add_lines(self.path / "seen.jsonl", new)
 
@@ -687,7 +687,7 @@ class Runner:
             return None
         case["files"] = readers.fingerprint(case, self.kind["tag"])
         with self.store.lock:
-            self.store.remember([(id, case["files"])], posted=True)
+            self.store.remember([(id, case["files"])], posted="here" if id in self.door.ours else True)
             if self.store.cases.get(id, {}).get("files") != case["files"]:
                 self.store.put(self.waits(case, True))
                 if not self.alive():
