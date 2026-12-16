@@ -1523,7 +1523,7 @@ def test_something_else():
     f = cells("cells")
     c = go(f, object="other: Mito  DNA ").cases["c0"]
     assert c["classes"] == ["Background", "Mito DNA"] and c["status"] == "done" and len(c["masks"]) == 3 and best_flags(c), c
-    assert set(c["verdict"].values()) == {"review"} and "always decides" in c["limit"] and judging.question([{"by": [0, 1, 1], "sure": True}], c["classes"], False) == "The masks disagree. Mito DNA or not?" and not c["placeholder_scores"]
+    assert set(c["verdict"].values()) == {"review"} and "always decides" in c["limit"] and judging.question([{"by": [0, 1, 1], "sure": True}], c["classes"], False) == "Mito DNA or not?" and not c["placeholder_scores"]
     run = Store(f / "results").run; assert run["called"] == "Mito DNA" and any("You decide about every image" in n for n in run["notes"]), run
     s = go(f, TMP / "r-cells", object="other:Mitochondria", numbers={"1": "Rim", "2": "Inside"}); c = s.cases["c0"]
     assert c["classes"] == ["Background", "Rim", "Inside"] and {k for f_ in best_flags(c) for k in f_["by"]} <= {0, 1, 2}, c
@@ -2130,7 +2130,7 @@ def test_the_look_comes_along():
                 assert ("max-age" in r.headers["Cache-Control"], r.headers["Content-Type"]) == (True, {"woff2": "font/woff2", "webp": "image/webp"}[f.split(".")[-1]]) if f.endswith(("woff2", "webp")) else "no-store" in r.headers["Cache-Control"], f
     assert (web / "inter.woff2").stat().st_size < 60_000, "the font grew"
     f = lambda sure: {"by": [2, 2, 0], "sure": sure}; names = ("Background", "Platinum", "Lamella", "Crack", "Vacuum")
-    assert (judging.question([f(False)], names, False), judging.question([f(False)] * 4, names, False), judging.question([f(True)], names, False)) == ("No clear mistake. Check 1 place.", "No clear mistake. Check 4 places.", "The masks disagree. Is it lamella or background?")
+    assert (judging.question([f(False)], names, False), judging.question([f(False)] * 4, names, False), judging.question([f(True)], names, False)) == ("No clear mistake. Check 1 place.", "No clear mistake. Check 4 places.", "Is it lamella or background?")
     server.shutdown(); server.server_close(); app.close()
 
 

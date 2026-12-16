@@ -307,10 +307,10 @@ const listing = () => { const list = inRoute(tab); return list.length ? `${colum
 const row = (c) => {
   const a = said(c), m = c.masks.length && best(c), f = m ? first(c, m) : 0, r = route(c), q = m ? m.quality : null;
   const line = a.outcome === 'accept' ? `You accepted mask ${a.mask + 1}${a.like ? ` beside ${short(a.like)}, which looks the same` : ''}${a.corrected ? `, corrected in ${plural(a.corrected.places, 'place')}` : ''}.` : a.outcome === 'reject' ? `You sent it back. Next step: ${STEP[a.next]}.`
-    : held(c) || (r === 'accept' ? `The tool accepted mask ${c.order[0] + 1}. It found no reason to ask you.` : r === 'reject' ? 'No mask is good enough.' : c.why === c.limit && c.masks.length > 1 ? 'Nothing stands out, so look for yourself.' : c.why);  // the judge's own long sentence is under "What the tool checked"
+    : held(c) || (r !== 'review' ? '' : c.why === c.limit && c.masks.length > 1 ? 'Nothing stands out, so look for yourself.' : c.why.replace('The masks disagree. ', ''));  // the judge's own long sentence is under "What the tool checked"
   const done = Object.keys(a.flags || {}).filter((k) => k.startsWith(`${c.order[0]}:`) && +k.split(':')[1] < f).length, top = c.order.slice(0, 3).map((i) => i + 1).join(', ');
   return `<li data-id="${esc(c.id)}"><a class="row" href="#/case/${encodeURIComponent(c.id)}">${thumb(c)}
-    <div><span class="first"><span class="id">${named(c.id)}</span> ${c.slices > 1 ? `<span class="subtle small">${c.raw[2]} slices</span>` : ''} <span class="subtle small why">${r === 'review' ? reason(c) : ''}</span></span><p>${esc(line)}</p></div>
+    <div><span class="first"><span class="id">${named(c.id)}</span> ${c.slices > 1 ? `<span class="subtle small">${c.raw[2]} slices</span>` : ''} <span class="subtle small why">${r === 'review' ? reason(c) : ''}</span></span>${line ? `<p>${esc(line)}</p>` : ''}</div>
     <span class="cell"><small>Places</small>${f ? (done ? `${done} of ${f} done` : f) : m ? `<i>${m.flags.length ? 'none clear' : 'none'}</i>` : ''}</span>
     <span class="cell"><small>Ranking</small>${!m ? '' : c.masks.length === 1 ? 'one mask' : `${top}${c.order.length > 3 ? ` <i>+${c.order.length - 3}</i>` : ''}`}</span>
     <span class="cell big-n"><small>Score</small>${q != null ? Math.round(q * 100) : m ? '<i>none</i>' : ''}</span>
@@ -832,9 +832,9 @@ function caseView(c, checking) {
       const f = flags()[st.flag];
       main = `<div class="part"><h3>Place ${places().findIndex((x) => x.i === st.flag) + 1} of ${places().length}</h3>
         <div class="spots">${places().map((x) => `<button class="pin ${got(x.i) != null ? 'done' : ''}" data-pick="${x.i}" aria-current="${x.i === st.flag}" aria-label="Place ${count_(x)}, ${got(x.i) != null ? 'answered' : 'not answered yet'}">${mark(x)}</button>`).join('')}</div>
-        ${ab() ? `<h2 class="question" tabindex="-1">Which one fits the image better?</h2><p>They differ only between the white corners.</p>
+        ${ab() ? `<h2 class="question" tabindex="-1">Which one fits the image better?</h2><p>${c.slices > 1 ? 'They differ only between the white corners.' : 'Your answer corrects what is between the corners.'}</p>
         <div class="answers pick">${['A', 'B'].map((n) => `<button class="answer" data-ab="${n}" aria-pressed="${letter(f, got(st.flag)) === n}"><b>${n}</b><kbd>${n}</kbd></button>`).join('')}</div>
-        <div class="others finer">${c.classes.length > 2 ? '<button class="btn quiet" data-say="name">Neither, name the material <kbd>E</kbd></button>' : ''}${c.slices > 1 ? '' : '<button class="btn quiet" id="own">Draw it myself <kbd>D</kbd></button>'}<button class="btn quiet" data-say="unsure" aria-pressed="${got(st.flag) === 'unsure'}">${c.slices > 1 ? 'Not sure, or both are wrong' : 'Not sure'} <kbd>U</kbd></button></div>` : `<h2 class="question" tabindex="-1">What is inside the outline?</h2>
+        <div class="others finer">${c.classes.length > 2 ? '<button class="btn quiet" data-say="name">Neither fits, name the material <kbd>E</kbd></button>' : ''}${c.slices > 1 ? '' : '<button class="btn quiet" id="own">Neither fits, draw the edge <kbd>D</kbd></button>'}<button class="btn quiet" data-say="unsure" aria-pressed="${got(st.flag) === 'unsure'}">${c.slices > 1 ? 'Not sure, or both are wrong' : 'Not sure'} <kbd>U</kbd></button></div>` : `<h2 class="question" tabindex="-1">What is inside the outline?</h2>
         <div class="answers">${answerButtons(choices(f), got(st.flag) == null ? null : means(f, got(st.flag)))}</div>
         <div class="others">${extra(f).map(([name, v]) => `<button class="btn quiet" data-say="${v}" aria-pressed="${got(st.flag) === v}">${name} <kbd>${keyOf(name, v)}</kbd></button>`).join('')}</div>`}
         ${lastLine()}</div>`;
@@ -955,9 +955,9 @@ const tourCase = () => (running() ? null : inRoute('review').filter((c) => c.mas
 const answered = () => told(CASES[tour.id]).length, settled = () => !!said(CASES[tour.id]).outcome;
 const tourMask = () => +($('.rank [aria-checked="true"]')?.dataset.mask ?? 0);
 const TOUR = [  // one short line each, true whatever they answered. If a tip needs more words, fix the screen instead
-  { on: '.routes', text: ['The tool puts each image in a list', '<b>Needs you</b> is your to-do list.'] },
+  { on: '[data-tab="review"]', text: ['The tool is not sure about these', 'Your answers correct their masks.'] },
   { on: '#head .main', text: ['Blue is your next step', 'Click it.'], until: () => /\/check$/.test(location.hash) },
-  { on: '.answers', lit: '.case', beside: '.panel .part', text: ['Look, then click your answer', 'It asks about one place at a time.'], until: () => settled() || answered() > 0 && !$('[data-pick]') },  // until there are no more places
+  { on: '.answers', lit: '.case', beside: '.panel .part', text: ['Look, then click your answer', 'It goes into the mask.'], until: () => settled() || answered() > 0 && !$('[data-pick]') },  // until there are no more places
   { // the image stays light, as what they corrected lights up in it. On a phone the box of the buttons has no size of its own
     back: () => !!$('[data-pick]'), get on() { return !$('.panel .head') ? '' : $('.foot .main') ? '.foot .main' : $('.foot')?.offsetWidth ? '.foot' : '.foot .btn'; }, lit: '.case', get beside() { return innerWidth > 900 && '.foot'; },
     get text() {

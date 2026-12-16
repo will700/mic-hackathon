@@ -241,13 +241,13 @@ def as_word(name):
 def question(flags, names, one):
     """The case in one line for the list. It asks, and does not say which mask claims what, so the person looks first."""
     if one:
-        return flags and "There is only one mask, and some parts of it look wrong."
+        return flags and "Some parts look wrong."
     if flags and len(flags[0]["by"]) > 2 and not flags[0]["sure"]:
         return f"No clear mistake. Check {len(flags)} place{'s' * (len(flags) > 1)}."
     for f in flags:
         if len(said := sorted(set(f["by"]), key=lambda k: (k == 0, k))) > 1:
             *most, last = (as_word(names[k]) for k in said)
-            return "The masks disagree. " + (f"Is it {', '.join(most)} or {last}?" if len(names) > 2 else f"{names[1]} or not?")
+            return (f"Is it {', '.join(most)} or {last}?" if len(names) > 2 else f"{names[1]} or not?")
 
 
 def insist(act, *what):
