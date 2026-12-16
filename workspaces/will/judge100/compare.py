@@ -18,6 +18,9 @@ import csv
 KEY = {r["image_id"]: [r[s] for s in "ABCD"] for r in csv.DictReader(open(os.path.join(ROOT, "data/fibsem/key.csv")))}
 
 
+V6 = pd.read_csv(os.path.join(W, "judge100/v6_lamella.csv")).set_index("image_id")
+
+
 def z(v): v = np.asarray(v, float); return (v - v.mean()) / (v.std() + 1e-9)
 
 
@@ -34,7 +37,7 @@ def summary(name, ok, seq, base=None):
     line = f"{name:34s} {100 * np.mean(ok):5.1f}% per image   {100 * s.mean():5.1f}% per sequence ({100 * np.percentile(s.values[idx].mean(1), 2.5):.0f} to {100 * np.percentile(s.values[idx].mean(1), 97.5):.0f})"
     if base is not None:
         d = (s - pd.DataFrame(dict(ok=base, seq=seq)).groupby("seq").ok.mean()).values; b = d[idx].mean(1)
-        line += f"   against shipped {100 * d.mean():+5.1f} points ({100 * np.percentile(b, 2.5):+.1f} to {100 * np.percentile(b, 97.5):+.1f})"
+        line += f"   against {100 * d.mean():+5.1f} points ({100 * np.percentile(b, 2.5):+.1f} to {100 * np.percentile(b, 97.5):+.1f})"
     print(line)
 
 
@@ -42,17 +45,19 @@ for mode in MODES:
     import glob
     df = pd.concat([pd.read_csv(f) for f in sorted(glob.glob(f"{W}/judge100/pick_{mode}.csv") + glob.glob(f"{W}/judge100/pick_{mode}_s*.csv"))]); g = df.groupby("image_id")[ROLES].mean(); meta = df.drop_duplicates("image_id").set_index("image_id")
     ids = list(g.index); seq = meta.loc[ids, "sequence"].values; bits = meta.loc[ids, "bits"].values
-    ship, learn, mix, learn_piece = [], [], [], []
+    ship, learn, mix, learn_piece, v6, mix6 = [], [], [], [], [], []
     for i in ids:
-        e, br = shipped(i); l = g.loc[i].values
+        e, br = shipped(i); l = g.loc[i].values; s6 = V6.loc[i, ROLES].values.astype(float)
+        v6.append(int(np.argmax(s6)) == 3); mix6.append(int(np.argmax(z(s6) + z(l) - 1e12 * br)) == 3)
         ship.append(int(np.argmax(e - 1e12 * br)) == 3); learn.append(int(np.argmax(l)) == 3); learn_piece.append(int(np.argmax(l - 1e12 * br)) == 3)
         mix.append(int(np.argmax(z(e) + z(l) - 1e12 * br)) == 3)
-    ship, learn, mix, learn_piece = map(np.array, (ship, learn, mix, learn_piece))
+    ship, learn, mix, learn_piece, v6, mix6 = map(np.array, (ship, learn, mix, learn_piece, v6, mix6))
     print(f"\n== input: {mode} ({df.seed.nunique()} seeds averaged, {len(ids)} images, {len(set(seq))} sequences)")
-    summary("shipped (one piece, image fit)", ship, seq); summary("learned", learn, seq, ship); summary("learned after one-piece rule", learn_piece, seq, ship)
-    summary("mix: shipped + learned (untuned)", mix, seq, ship)
+    print("(the last column is against judge v6)")
+    summary("v5 (one piece, image fit)", ship, seq); summary("judge v6", v6, seq); summary("learned", learn, seq, v6); summary("learned after one-piece rule", learn_piece, seq, v6)
+    summary("mix: v5 + learned (untuned)", mix, seq, v6); summary("mix: v6 + learned (untuned)", mix6, seq, v6)
     for b in (8, 16):
-        k = bits == b; print(f"   {b}-bit ({k.sum()} images): shipped {100 * ship[k].mean():.0f}%, learned {100 * learn[k].mean():.0f}%, mix {100 * mix[k].mean():.0f}%")
+        k = bits == b; print(f"   {b}-bit ({k.sum()} images): v5 {100 * ship[k].mean():.0f}%, v6 {100 * v6[k].mean():.0f}%, learned {100 * learn[k].mean():.0f}%, mix {100 * mix[k].mean():.0f}%")
     per_seed = [np.mean([np.argmax(r[ROLES].values) == 3 for _, r in d.iterrows()]) for _, d in df.groupby("seed")]
-    print("   learned, each seed alone, per image:", ", ".join(f"{100 * v:.1f}%" for v in per_seed), "| both right:", int((ship & learn).sum()), "only shipped:", int((ship & ~learn).sum()),
-          "only learned:", int((~ship & learn).sum()), "neither:", int((~ship & ~learn).sum()))
+    print("   learned, each seed alone, per image:", ", ".join(f"{100 * v:.1f}%" for v in per_seed), "| both right:", int((v6 & learn).sum()), "only v6:", int((v6 & ~learn).sum()),
+          "only learned:", int((~v6 & learn).sum()), "neither:", int((~v6 & ~learn).sum()))

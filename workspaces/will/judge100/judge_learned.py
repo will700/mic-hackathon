@@ -1,20 +1,21 @@
-"""A proposal, not the team's judge: the judge the app ships (judge_with_reference_accept), except that lamella with three or more masks is ordered by a
-small network trained to find the human-corrected mask (learned_pick.py, input 'set': the image, the mask, and what the other masks say), after Fred's
-one-piece rule. Everything else (3D, one or two masks, quality, verdict limits, maps, the physics and disagreement reasons) is unchanged.
+"""A proposal, not the team's judge: judge v6 (workspaces/yoel/judge-audit/judge_v6.py, unchanged), except that for lamella with three or more masks
+FIRST PLACE is chosen by a small network trained to find the human-corrected mask (learned_pick.py, input 'set': the image, the mask, and what the other
+masks say), after the same one-piece rule. The order of the other masks, every quality number, the verdict limits, the maps and the physics and
+disagreement reasons are v6's. 3D, and one or two masks: exactly v6.
 
-    maskcheck check-judge workspaces/will/judge100/judge_learned.py:judge_with_learned_pick --object lamella
+    uv run --project shared/app --with onnxruntime maskcheck check-judge workspaces/will/judge100/judge_learned.py:judge_with_learned_pick --object lamella
 
 Why (workspaces/will/judge100/README.md): on the 132 dev images, in folds of whole milling sequences, the network puts the corrected mask first far more
-often than image fit does. What it is NOT: a quality number. Its score finds the corrected mask; among model masks only it was not tested as an order
-(see the README), so the verdict still comes from agreement, exactly as before.
-Needs onnxruntime and the weights from train_final.py in data/_work/judge100/weights/ (or the folder PICK_WEIGHTS names). Without them it returns the shipped judge.
+often than image fit does. What it is NOT: a quality number. Its score finds the corrected mask; it does not say how many pixels a mask has wrong, so the
+verdict still comes from agreement, with v6's limits, for the mask now first.
+Needs onnxruntime and the weights from train_final.py in data/_work/judge100/weights/ (or the folder PICK_WEIGHTS names). Without them it returns v6.
 """
 import glob, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.abspath(os.path.join(HERE, "../dayrun/reference")))
+sys.path.insert(0, os.path.abspath(os.path.join(HERE, "../../yoel/judge-audit")))
 import numpy as np  # noqa: E402
-import judge_with_reference as JR  # noqa: E402
+import judge_v6 as V6  # noqa: E402
 
 WEIGHTS = os.environ.get("PICK_WEIGHTS", os.path.abspath(os.path.join(HERE, "../../../data/_work/judge100/weights")))
 _SESS = None
@@ -55,25 +56,29 @@ def learned_scores(image, masks):
     return tot / (2 * len(_sessions()))
 
 
-def judge_with_learned_pick(image, masks, object, spacing=None):
-    out = JR.judge_with_reference_accept(image, masks, object, spacing)
+def judge_with_learned_pick(image, masks, object="other", spacing=None):
+    out = V6.judge_v6(image, masks, object, spacing)
     if object != "lamella" or len(masks) < 3 or not _sessions(): return out
-    import scipy.ndimage as ndi
     n = len(masks); sc = learned_scores(image, masks)
-    def piece(m):
-        sz = np.bincount(ndi.label(_plane(m) == 2)[0].ravel())[1:]; return float(1 - sz.max() / sz.sum()) if len(sz) else 1.0
-    br = np.array([piece(m) > JR.PIECE_LIMIT for m in masks]); br = br & ~br.all()
-    order = np.argsort(np.argsort(sc - 1e9 * br))   # 0 = last; masks whose lamella is in pieces go after the others
-    for r, o in zip(out["masks"], order):
-        r["rank_score"] = float((o + 1) / (n + 1)); place = n - int(o)
-        r["pillars"]["image_fit"] = {"score": float((o + 1) / (n + 1)), "reason": f"A network trained on corrected masks of other lamellae puts this mask {place} of {n} "
-                                     "(it sees the image, this mask and where the others differ). This is an order, not a quality number."}
-    top = int(np.argmax(order)); qt = out["masks"][top]["quality"]; PL = JR.O.PL
-    out["verdict"] = {m: "accept" if qt >= PL["accept_from"][m] else "reject" if qt <= PL["reject_below"] + 5e-5 else "review" for m in ("cautious", "balanced", "lenient")}
-    out["why"] = (f"lamella, {n} masks: one-piece masks first, then by a network trained to find the corrected mask; "
-                  f"the first one's chance of being fine, from agreement, {qt:.2f}.")
-    return out
+    split = [V6.checks.loose(_plane(m), 2) > V6.ONE_PIECE for m in masks]; behind = np.array([s and not all(split) for s in split])   # v6's one-piece rule
+    old = np.array([r["rank_score"] for r in out["masks"]]); top = int(np.argmax(sc - 1e9 * behind)); was = int(np.argmax(old))
+    place = n - np.argsort(np.argsort(sc))
+    for i, r in enumerate(out["masks"]):
+        fit = r["pillars"].get("image_fit") or {"score": float(old[i])}
+        fit["reason"] = (f"A network trained on corrected masks of other lamellae puts this mask {int(place[i])} of {n} (it sees the image, this mask and where the "
+                         "others differ). That is an order, not a quality number.")
+        r["pillars"]["image_fit"] = fit
+    if top == was: return out
+    rest = sorted((i for i in range(n) if i != top), key=lambda i: old[i])   # v6's order for the other masks
+    out["masks"][top]["rank_score"] = 1.0
+    for pos, i in enumerate(rest): out["masks"][i]["rank_score"] = float((pos + 1) / (n + 1))
+    q = out["masks"][top]["quality"]; L = V6.N["lamella"]
+    out["verdict"] = {m: ("accept" if q >= L["accept_from"][m] else "reject" if q <= L["reject_below"] + 5e-5 else "review") for m in V6.MODES}
+    out["why"] = (f"First place by a network trained to find the corrected mask (v6's image fit chose another); the other masks in v6's order. "
+                  f"Of tested masks that agree with the others as much as the first one does, {100 * q:.0f} in 100 were good.")
+    return V6._careful(out, object)
 
 
-judge_with_learned_pick.cuts_by = JR.judge_with_reference.cuts_by
+judge_with_learned_pick.cuts_by = getattr(V6.judge_v6, "cuts_by", None)
+judge_with_learned_pick.cuts = V6.cuts
 judge_with_learned_pick.placeholder = True   # a proposal until Will and the team say yes
