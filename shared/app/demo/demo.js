@@ -11,6 +11,7 @@ window.DEMO ??= (() => {  // own.js is first, when somebody opens their own fold
   const tab_ = { getItem: (k) => spare()[k] ?? null, setItem: (k, v) => { window.name = JSON.stringify({ ...spare(), [k]: String(v) }); }, removeItem: (k) => { const all = spare(); delete all[k]; window.name = JSON.stringify(all); } };
   const works = (name) => { try { const s = window[name]; s.setItem('demo-test', '1'); s.removeItem('demo-test'); return s; } catch { Object.defineProperty(window, name, { value: tab_, configurable: true }); return tab_; } };
   const store = works('localStorage'); works('sessionStorage');  // app.js uses this one, to start the tour after a reload
+  if (KIND !== 'lamella') sessionStorage.removeItem('tour');  // it is about images that only that set has
   const key = (kind) => `demo-${kind === KIND && COPY ? 'tour' : kind}`;
   // t: when the replay began, 0 for not yet. held: how far it was when it was paused, in ms. lines: what they said, oldest first
   const fresh = () => ({ build: '', t: 0, held: null, mode: 'balanced', lines: [] });
@@ -200,13 +201,14 @@ window.DEMO ??= (() => {  // own.js is first, when somebody opens their own fold
     firstPage('<div class="notice sample demo"><span>Demo in your browser. Nothing is uploaded.</span></div>', begun && [NAMES(begun), 'Your answers are still here', `?${begun}#/`], `data-demo="tour" ${begun ? '' : 'data-blue'}`);
   }
   addEventListener('click', async (e) => {
+    if (e.target.closest?.('#demo-bar a[href^="?"]')) memory('tour', false);  // to another set, or from the copy back to their own answers
     const b = e.target.closest?.('[data-demo]'); if (!b) return;
     const what = b.dataset.demo;
     if (what === 'skip') { S.t = 1; S.held = null; save(); poll(); }
     if (what === 'again' && (!S.lines.length || confirm('Forget your answers about these images and start again?'))) { S = { ...fresh(), build: D.build, t: Date.now() }; save(); history.replaceState(null, '', `?${KIND}#/`); location.reload(); }
     if (what === 'tour') { b.disabled = true; trySample(); }
   });
-  const at = location.search; addEventListener('popstate', () => { if (location.search !== at) location.reload(); });  // back from the tour to the first page, or to another set
+  const at = location.search; addEventListener('popstate', () => { if (location.search !== at) { memory('tour', false); location.reload(); } });  // back from the tour to the first page, or to another set. That ends the tour
   addEventListener('hashchange', () => { if (D) poll(); });  // from the first page into the inbox: the replay starts now
   if (!location.hash && !Object.values(KINDS).some((k) => load(k).t)) history.replaceState(null, '', '#/start');  // the first visit
   const tourEnd = () => COPY && (location.assign('?lamella#/'), true);
