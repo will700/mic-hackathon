@@ -452,7 +452,7 @@ def translate(a, meaning, what):
     for p, out in [(a, new)] if a.ndim == 2 else zip(a, new):
         np.take(table, np.minimum(p, len(table) - 1).astype(np.intp), out=out)
         if (odd := out == 255).any():
-            raise Problem(f"{what} uses class number {int(p[odd][0])}, and nobody has said what that means.")
+            raise Problem(f"{what} uses class number {int(p[odd][0])}, and nobody has said what that means.", "", "Open the folder again and say what each number means.")
     return new
 
 

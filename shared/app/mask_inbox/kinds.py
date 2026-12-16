@@ -46,6 +46,8 @@ def kind(object, numbers=None, before=None):
     if before and before.get("object") == object:
         name, numbers = name or before.get("called"), before.get("numbers") if numbers is None else numbers
     about, free = OBJECTS[object], OBJECTS[object].get("free")
+    if free and name and name.strip().casefold() == "background":  # both answers to every question would read the same
+        raise Problem("The object cannot be called Background, as that is the name for everything around it.")
     if free and not name:
         raise Problem(f"Say what the object is, for example {object}:Nucleus.")
     name = plain(name, "The name of what is in the images") if free else about["name"]

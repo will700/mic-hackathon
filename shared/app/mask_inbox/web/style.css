@@ -504,10 +504,14 @@ body:has(.connect) #lab { display: none; }  /* this page says it itself */
 .spot .link { margin-right: var(--s-3); font-size: var(--t-13); white-space: nowrap; }
 .part > h3 + .spot { margin-top: var(--s-1); }
 .spot button > span:last-child { padding-top: 2px; }
-.one-score { display: flex; align-items: baseline; gap: 6px; font-size: var(--t-13); }
-.one-score b { font-size: var(--t-24); line-height: 1.2; font-weight: var(--medium); color: var(--ink); white-space: nowrap; }
-.one-score + h3, .scale + h3 { margin-top: var(--s-3); }
-.part .rank { display: flex; flex-wrap: wrap; gap: var(--s-2); margin: var(--s-2) 0; }
+/* Score, masks, checks: one left edge, 8 px inside a block, 16 px between them */
+.one-score { font-size: var(--t-13); line-height: 1.2; }
+.one-score b { font-size: var(--t-24); font-weight: var(--medium); color: var(--ink); }
+#scores h3 + p { margin-top: var(--s-1); }
+#scores h3 + .rank, #scores .rank + details { margin-top: var(--s-2); }
+#scores .rank, #scores .scale { margin-bottom: 0; }
+#scores p + h3, #scores .scale + h3 { margin-top: var(--s-4); }
+.part .rank { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: var(--s-2); }
 .rank button { display: grid; align-content: center; min-height: 44px; padding: 4px 12px; border: 1px solid var(--line); border-radius: var(--r-2); background: none; font-size: var(--t-13); text-align: left; line-height: 1.35; }
 .spot .swatch { display: inline-block; width: 10px; height: 10px; margin-right: 4px; border-radius: 2px; }
 .key.striped::before { background: repeating-linear-gradient(135deg, var(--error) 0 2px, transparent 2px 4px); }

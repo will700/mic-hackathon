@@ -630,7 +630,7 @@ function caseView(c, checking) {
   // Every material there is, for "something else" and for a spot they drew
   const all_ = (but = []) => c.classes.map((n, k) => [n, k]).filter(([, k]) => !but.includes(k));
   const choices = (f) => (pairs(f) ? [...all_().sort((a, b) => !a[1] - !b[1]), ['A mix', 'else']] : st.more ? [...all_(f.by), ['A mix', 'else']] : two(f));
-  const answerButtons = (list, now) => list.map(([name, v]) => `<button class="answer" data-say="${v}" aria-pressed="${now === v}">${swatch(name)}<span><b>${esc(name)}</b>${CLASS_NOTE[name] || (v === 'else' ? 'more than one of these' : '')}</span><kbd>${keyOf(name, v)}</kbd></button>`).join('');
+  const answerButtons = (list, now) => list.map(([name, v]) => `<button class="answer" data-say="${v}" aria-pressed="${now === v}">${swatch(name)}<span><b>${esc(name)}</b>${Object.hasOwn(CLASS_NOTE, name) ? CLASS_NOTE[name] : (v === 'else' ? 'more than one of these' : '')}</span><kbd>${keyOf(name, v)}</kbd></button>`).join('');
   const value = (v) => (/^\d+$/.test(v) ? +v : v);
   // The same key always means the same thing, whatever order the answers are in.
   const keyOf = (name, v) => (ANSWERS[v] || Math.max(0, c.classes.indexOf(name)));
@@ -708,7 +708,8 @@ function caseView(c, checking) {
   };
   const ranking = () => {
     const t = asked(), on = sel(), why = `${on === c.order[0] && c.limit && !c.problem ? `<p class="small">${esc(c.limit)}</p>` : ''}${checks(c.masks[on])}`;
-    return `<p class="one-score"><b class="num">${best(c).quality == null ? 'No score' : pc(best(c).quality)}</b> <span>${best(c).quality == null ? 'The tool cannot tell how good a mask of this image is.' : `of 100. How sure the tool is that mask ${c.order[0] + 1} is good.`}</span></p>${best(c).quality == null ? '' : scale()}
+    const q = best(c).quality;
+    return `<h3>Score: how sure the tool is that mask ${c.order[0] + 1} is good</h3>${q == null ? '<p>It cannot tell for this kind of image.</p>' : `<p class="one-score"><b class="num">${pc(q)}</b> of 100</p>${scale()}`}
       ${c.masks.length > 1 ? `<h3 id="rank-h">Masks, ${t ? 'closest to your answers' : 'best'} first</h3><div class="rank" role="radiogroup" aria-labelledby="rank-h">
       ${ranked().map((j) => { const x = c.masks[j], w = tally(c, j); return `<button role="radio" aria-checked="${j === on}" data-mask="${j}"><b>Mask ${j + 1}</b>${x.source ? `<small>${esc(x.source)}</small>` : ''}${t ? `<small>fits ${w.right} of ${w.right + w.wrong}</small>` : ''}</button>`; }).join('')}</div>` : ''}
       ${why ? `<details ${st.open ? 'open' : ''} id="why"><summary>What the tool checked in mask ${on + 1}${icon('down')}</summary>${why}</details>` : ''}`;
@@ -764,7 +765,7 @@ function caseView(c, checking) {
       const reask = open_ && !left && vague ? `<button class="btn tall main" id="reask">${icon('flag')}Look again at ${vague === 1 ? 'the open place' : `the ${vague} open places`}<kbd>C</kbd></button>` : '';
       // Asking about these gained little in our test, and cost something when the person was wrong. So it is there, and quiet
       const n = open_ ? Math.min(ROUND, rest) : Math.min(ROUND, left + rest), calm = !check && n && !locked() ? `<button class="btn quiet" id="again">${icon('flag')}Check ${n === 1 ? 'one' : n} ${c.masks[on].flags[unseen(on)[0]].sure ? `${t ? 'more ' : ''}${n === 1 ? 'place' : 'places'}` : `less clear ${n === 1 ? 'place' : 'places'}`}${reask ? '' : '<kbd>C</kbd>'}</button>` : '';
-      main = `<div class="part"><h2 class="head" tabindex="-1">${head}</h2><p>${esc(text)}</p>${st.last ? '<button class="link" id="undo">Undo last answer</button>' : ''}${said(c).outcome ? `<button class="link" id="reopen">Undo my decision${told(c).length ? ' to change my answers' : ''}</button>` : ''}${c.slices > 1 || check || locked() ? '' : `<button class="link" id="missed">Mark a mistake it missed</button>`}</div><div class="part">${ranking()}</div>${spots()}`;
+      main = `<div class="part"><h2 class="head" tabindex="-1">${head}</h2><p>${esc(text)}</p>${st.last ? '<button class="link" id="undo">Undo last answer</button>' : ''}${said(c).outcome ? `<button class="link" id="reopen">Undo my decision${told(c).length ? ' to change my answers' : ''}</button>` : ''}${c.slices > 1 || check || locked() ? '' : `<button class="link" id="missed">Mark a mistake it missed</button>`}</div><div class="part" id="scores">${ranking()}</div>${spots()}`;
       foot = `${open_ && t && stuck ? '<p class="small">This is your call. The mask is wrong in places you checked.</p>' : ''}${check}${reask}${fix}${accept}${calm}<p class="small subtle or">${r === 'reject' ? 'What should happen next?' : 'Or send it back'}</p>${back}`;
     }
     $('.panel').innerHTML = `<div class="scroll">${main}</div><div class="foot">${foot}</div>`;
@@ -960,7 +961,7 @@ function tourFrame() {  // follows the lit part on every frame, so scrolling, re
   const next = () => { tour.i += 1; };
   if (step.back?.()) { tour.i -= 1; return requestAnimationFrame(tourFrame); }  // there are more places to answer first
   if (step.until?.()) { next(); return requestAnimationFrame(tourFrame); }
-  const el = step.on && $(step.on), b = el?.getBoundingClientRect();
+  const el = step.on ? $(step.on) : null, b = el?.getBoundingClientRect();
   box.hidden = !b || !b.width; tour.info = !box.hidden && !step.until;
   if (!box.hidden) {
     const tip = $('.tip', box), W = innerWidth, H = innerHeight, p = 6;
