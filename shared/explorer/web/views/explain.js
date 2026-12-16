@@ -2,6 +2,7 @@
 // All words, numbers and interactive specs live in ../explain.json so teammates can update facts without editing code.
 // Real mask data lives in results/explain.json (workspaces/will/explain-figs/make_explain_data.py).
 import { h, icon, isPhone } from '../lib.js';
+import { makeDiagrams, DIAGRAM_CSS } from './explain_diagrams.js';
 
 const CSS = `
 .xp [hidden] { display: none !important; }
@@ -393,11 +394,11 @@ function evalJudgePath(obj, cnt, src) {
       rank: few ? ['Loose pieces + edges', 'Universal 1-mask recipe (`general.py`), no object ranges.'] : ['Agreement', 'Median overlap across the masks of this case.'],
       score: ['Unscaled rank order', 'No calibrated probability yet for an unseen object.'],
       map: few ? ['Image-edge mismatch', 'Highlights borders cutting across flat image.'] : ['Disagreement map', 'Marks pixels/voxels where masks disagree.'],
-      verdict: ['Review (then lab-cal)', 'Starts in Review; learns a safe Accept cut after 4 good middle-first checks.', 'warn'],
+      verdict: ['Always Review', 'A person decides about every image.', 'warn'],
       perf: few
         ? 'Tested unchanged on 3 external real-label datasets (1 mask): SynapseNet 0.91, cell nuclei 0.86, MitoEM mitochondria 0.75.'
         : 'Tested unchanged on 3 external real-label datasets (all masks): SynapseNet 0.97, cell nuclei 0.88, MitoEM mitochondria 0.83.',
-      caveat: 'No preset Accept threshold exists for an unknown object. Every case starts in Review until the lab checks 3 to 5 middle-ranked cases (or trains a 1-minute reference model on 5 multi-mask volumes).',
+      caveat: 'No Accept limit exists for an unknown object, so every case goes to Review and a person decides.',
       caveatCls: 'warn',
     };
   }
@@ -528,7 +529,7 @@ function demoJudgeSim() {
   }
   render();
   return h('div', { class: 'demo wide' },
-    h('p', { class: 'cap' }, 'Interactive judge simulator: see what the shipped code runs and what holds'),
+    h('p', { class: 'cap' }, 'What the judge in the app does for your case (version 5 with the one-piece rule)'),
     h('div', { class: 'sim-ctrls' },
       h('div', { class: 'sim-row' }, h('span', { class: 'sl' }, 'Object'), gObj),
       h('div', { class: 'sim-row' }, h('span', { class: 'sl' }, 'Masks'), gCnt),
@@ -1190,12 +1191,14 @@ export async function mount(root, params = []) {
     return null;
   }
 
+  const diagram = makeDiagrams({ doc, rich });
   let hIdx = 0;
   function block(b) {
     if (typeof b === 'string') return h('p', {}, rich(b));
     if (b.h) return h('h2', { id: `xp-h-${hIdx++}` }, rich(b.h));
     if (b.rule) return h('p', { class: 'rule' }, rich(b.rule));
     if (b.table) return table(b.table);
+    if (b.diagram) return diagram(b);
     if (b.metrics) return metricCards(b.metrics);
     if (b.imgs) return pics(b.imgs, b.w);
     if (b.board) return board();
@@ -1305,7 +1308,7 @@ export async function mount(root, params = []) {
   };
   addEventListener('keydown', onKey);
 
-  root.append(h('style', {}, CSS), h('div', { class: 'split xp' }, rail, stage));
+  root.append(h('style', {}, CSS + DIAGRAM_CSS), h('div', { class: 'split xp' }, rail, stage));
   route(params);
   return {
     route,

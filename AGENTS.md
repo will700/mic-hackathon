@@ -408,6 +408,7 @@ no replies stacked inside a bullet.
     - Handing in: MIT `LICENSE` is now committed at repo root (`docs/decisions.md`, 16 Dec). Remaining: who flips/publishes the clean public repository (suggested: build in `shared/`, copy to a clean public repo or flip this one) and deploys `shared/app/demo/`? (`docs/notes/2026-12-15-product-system-design.md`, "Where it runs").
     - Valency MCP: Giorgia is using it (Slack #b4, 16 Dec; first find, Zenk 2025, in `docs/notes/2026-12-15-targeted-literature.md`). Does she
       run the literature review with it, as agreed, and aim for the Valency prize?
+    - **Deploy request (Will, 2026-12-16):** code: the Explain tab is rewritten for a lay reader, with 15 diagrams (new file `shared/explorer/web/views/explain_diagrams.js`, a clickable architecture diagram on the first two pages) and the Judge v6 numbers.
   - **Organisers:**
     - For the 3D CSV: one file or two, and is the top row the best mask? (Submission form is live at `https://tally.so/r/rD64k2`, recorded in `2026-11-30-event-rules-judging-past-winners.md`.)
     - Which models are lamella `model_1` to `model_3`, and were they trained on these 169 images? How is the hidden lamella test scored?

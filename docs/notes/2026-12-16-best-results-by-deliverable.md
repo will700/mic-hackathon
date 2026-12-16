@@ -2,6 +2,8 @@
 
 _2026-12-16, 13:15 UK, Will with Claude (reconciled 17:30 UK, Will with Gemini, against the judge currently shipped in `shared/app/mask_inbox/judge/`, `shared/app/mask_inbox/docs/what-it-cannot-do.md`, and `workspaces/will/submission-3d/`). Source: the notes and reports named in the last column and under each table. Status: current for the **shipped app judge** (`judge_with_reference_accept` + Fred's one-piece rule). Note: Yoel's unmerged **Judge v6** candidate (`docs/notes/2026-12-16-judge-audit-and-v6.md`) improves several rows and is pending team sign-off. When a number changes, change it in its own note first, then here and in `shared/explorer/web/explain.json`._
 
+_Update 16 Dec, evening (Will with Claude): the team has adopted Judge v6 (`docs/decisions.md`, 16 Dec). The table below still describes the judge in the app today (version 5 with the one-piece rule). The Explain tab now leads with the Judge v6 numbers (lamella 72% per image / 62% per sequence, vesicles 0.98, placenta 0.94), whose home is `2026-12-16-judge-audit-and-v6.md`, and shows version 5 beside them._
+
 One table for the write-up and the video: the organisers' four expected outputs, how we measure each, our best number per dataset, and whether it is in the judge today.
 
 ## The table
