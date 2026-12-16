@@ -1,12 +1,14 @@
 """The page's server. It listens on this computer only, and hands out three things: the page, the results folder that is open, and the
-list of what is inside a folder the person chose. For a lab it also takes in cases, here and, with a password, at a second address."""
-import hmac, http.server, json, os, pathlib, re, secrets, shlex, shutil, socket, subprocess, sys, tempfile, threading, time, unicodedata, urllib.parse
-from . import FORMAT, HERE, NAME, OBJECTS, SECRET, Problem, docs, judging, lab, readers
-from .results import Lock, Runner, Store
+list of what is inside a folder the person chose. For a lab it also takes in cases, here and, with a key, at a second address."""
+import hashlib, hmac, http.server, ipaddress, json, os, pathlib, re, secrets, shlex, shutil, socket, subprocess, sys, tempfile, threading, time, unicodedata, urllib.parse
+from . import FORMAT, HERE, NAME, OBJECTS, PASSWORD, SECRET, Problem, docs, judging, lab, readers
+from .results import Lock, Runner, Store, now
 
 WEB = {"/": "index.html", "/app.js": "app.js", "/connect.js": "connect.js", "/style.css": "style.css"}
 DOCS = {"html": "text/html", "js": "text/javascript", "css": "text/css", "md": "text/plain", "json": "application/json", "webp": "image/webp"}  # the docs folder is also a website of its own. Not from mimetypes: on Windows any program can change what that says, and then the page stays empty
 PICTURE = re.compile(r"/results/cases/([A-Za-z0-9_-]+\.(?:webp|thumb\.webp|masks\.gz))")
+FROM = {"network": "0.0.0.0", "else": "127.0.0.1"}  # who reaches the second address: the network, or only what runs here and passes calls on, such as Tailscale or a web server
+BOXED = bool(os.environ.get(f"{NAME.upper()}_HOST"))  # in a container. It does not know the address others use, and what opens a port is in its settings
 QUIET = 60  # seconds without news before the page says so, or five times the slowest case so far if that is longer
 
 
@@ -46,7 +48,8 @@ class App:
         self.sample, self.temporary = App("sample", sample=False) if sample else None, None  # always our own judge, as the tour needs a case it asks about
         self.spec, self.workers, self.results = spec, workers, results
         self.store, self.runner, self.boot, self.lock, self.choosing = None, None, "", threading.RLock(), threading.Lock()
-        self.door, self.outbox, self.given, self.address, self.outside = None, None, False, None, None  # only for a lab. given: the address came with the command. outside: the port for other computers
+        self.door, self.outbox, self.given, self.address = None, None, False, None  # only for a lab. given: the address came with the command
+        self.second, self.by_command, self.way_in, self.shut, self.knocks = None, False, None, None, {}  # for other computers: the second address, whether the command opened it, what was saved, why it is not open, and who came
 
     def try_sample(self):
         """The images that come with the tool, fresh each time, with results in a temporary folder."""
@@ -61,22 +64,31 @@ class App:
                 before.approved.stop()
                 old.cleanup()
 
-    def serve(self, folder, object, mode=None, notify=None, results=None):
+    def serve(self, folder, object, mode=None, notify=None, results=None, after=None, change=False):
         """For a lab: watch a folder, take in cases by web call, and tell the lab's address what was decided. All of it, or nothing changes."""
         folder, held = lab.ready(folder), []
         store = Store(results or self.results or folder / "results", create=True)
         try:
             address = notify or lab.kept(store.path)["address"]
-            outbox = lab.Outbox(store, address, self.signs(store, address)); held.append(outbox)
+            try:
+                way_in = None if self.by_command else lab.kept(store.path)["open"]
+            except Problem:  # no home folder, or a damaged file
+                if not (notify and self.secret):
+                    raise
+                way_in = None  # it was told all it needs, so it can do without
+            outbox = lab.Outbox(store, address, self.signs(store, address), after); held.append(outbox)
             door = lab.Door(folder); held.append(door)
             if mode and mode != store.mode():
                 store.say([{"kind": "mode", "mode": mode}])
-            runner = Runner(store, folder, object, self.spec, self.workers, door=door).start()
+            runner = Runner(store, folder, object, self.spec, self.workers, door=door, change=change).start()
         except BaseException:
             for x in held:
                 x.held.close()
             raise
         self.store, self.outbox, self.door, self.given, self.address, self.runner, self.boot = store, outbox, door, bool(notify), address, runner, secrets.token_hex(4)
+        self.way_in = way_in
+        if way_in:
+            self.let_in_again()
         outbox.start()  # not before the run has looked at the folder: it knows which results are out of date
 
     def signs(self, store, address, **more):
@@ -90,21 +102,63 @@ class App:
         return lab.signing(store.path, address, **more) if address else None
 
     def connect(self, folder, object):
-        """The same from the page, while the tool is running: for the folder that is open, with what is judged and decided there, or for another."""
+        """The same from the page, while the tool is running: for the folder that is open, with what is judged and decided there, or for another.
+        If a lab is connected already, the connection moves there, with its address, key and numbers. Should that fail, all stays as it was."""
         with self.lock:
             if not self.sample:
                 raise Problem("The sample cannot be connected to a lab.")
             if self.door:
-                raise Problem(f"This window works for your lab already, on {self.door.folder}.")
+                self.may_leave()
             folder = pathlib.Path(folder.strip().strip("'\"")).expanduser()
             if not folder.is_absolute():
                 raise Problem("Paste the whole path of the folder, from the start.")
             if object not in OBJECTS:
                 raise Problem("Choose what is in the images.")
             folder = lab.ready(folder)
-            if self.runner:
+            readers.scan(folder, empty=True)
+            old = (self.store.run["folder"], self.store.run["object"], self.store.path) if self.door else None
+            if old and old[:2] == (str(folder), object):
+                return
+            here = self.store and self.store.run.get("folder") == str(folder)
+            results = self.store.path if here else folder / "results" if self.store and self.results else self.results or folder / "results"  # the place from --results is taken by the folder that is open
+            after, theirs = self.outbox.upto() if old else None, None
+            if old:
+                self.leave()
+            elif self.runner:
                 self.runner.stop()  # nothing is lost: the new run carries on where it was
-            self.serve(folder, object, results=self.store.path if self.store and self.store.run.get("folder") == str(folder) else None)
+            try:
+                if old and not here:
+                    to = pathlib.Path(results).expanduser().resolve()
+                    theirs = lab.kept(to)
+                    if not theirs["address"] and not theirs["open"]:
+                        lab.keep(to, {**lab.kept(old[2]), "results": str(to)})
+                self.serve(folder, object, results=results, after=after, change=True)
+            except Problem:
+                if theirs:
+                    lab.keep(to, theirs)
+                if old:
+                    self.serve(old[0], old[1], results=old[2])
+                raise
+
+    def may_leave(self):
+        if self.given or self.by_command:
+            raise Problem("The command that started the tool connected it. Stop the tool, and start it with another folder or another --object.")
+
+    def leave(self):
+        """No longer for a lab. What came in, what was decided and what waits to be sent is all on disk, and goes on when it is connected again."""
+        with self.lock:
+            if not self.door:
+                raise Problem("Your lab is not connected.")
+            self.may_leave()
+            door, box = self.door, self.outbox
+            self.door, self.outbox, self.address, self.way_in, self.knocks = None, None, None, None, {}
+            self.lock_up()
+            self.runner.stop()
+            box.stopping.set()
+            box.thread.join(3)  # if a message is on its way for longer, it is sent once more later
+            box.held.close()
+            door.held.close()
+            self.boot = secrets.token_hex(4)
 
     def notify(self, address):
         """Set the lab's address, or with "" take it away. On disk first, so what the page was told also holds after a restart."""
@@ -132,19 +186,122 @@ class App:
             self.outbox.signs = lab.signing(self.store.path, self.address)
             return secret
 
+    # Other computers. It is off until a person turns it on at this computer's page, and then stays on, as a lab needs
+    def let_in(self, where):
+        """Open the second address. Returns the key, the only time anybody sees it: what is kept is its hash."""
+        with self.lock:
+            if not self.door:
+                raise Problem("Connect your lab first.")
+            if self.by_command or self.way_in:
+                raise Problem("Other computers can send images already.")
+            if BOXED:
+                raise Problem(f"The tool runs in a container. Put a password in {PASSWORD} in its settings, and start it again.")
+            if where not in FROM:
+                raise Problem("Choose where your software runs.")
+            key = f"key_{secrets.token_urlsafe(32)}"
+            hash = hashlib.sha256(key.encode()).hexdigest()
+            try:
+                second = listen(self, f"{FROM[where]}:8400", hash=hash)
+            except Problem:
+                second = listen(self, f"{FROM[where]}:0", hash=hash)  # taken, so any free one. From now on it is always that one
+            way_in = {"hash": hash, "start": key[:8], "where": where, "port": second.server_address[1], "address": None}
+            try:
+                lab.keep(self.store.path, {**lab.kept(self.store.path), "open": way_in})
+            except Problem:
+                second.server_close()
+                raise
+            self.way_in, self.second, self.shut, self.knocks = way_in, second, None, {}
+            threading.Thread(target=second.serve_forever, daemon=True).start()
+            return key
+
+    def let_in_again(self):
+        """After a start. If it does not work now, for example as another program has the port, it tries again by itself: the lab counts on it."""
+        with self.lock:
+            if not self.way_in or self.second:
+                return
+            try:
+                self.second, self.shut = listen(self, f"{FROM[self.way_in['where']]}:{self.way_in['port']}", hash=self.way_in["hash"]), None
+                threading.Thread(target=self.second.serve_forever, daemon=True).start()
+            except Problem as e:
+                self.shut = str(e)
+                again = threading.Timer(10, self.let_in_again)
+                again.daemon = True
+                again.start()
+
+    def change_way_in(self, **new):
+        if self.by_command:
+            raise Problem(f"The command that started the tool opened it to other computers, with --listen and {PASSWORD}. Change it there.")
+        if not self.way_in:
+            raise Problem("Other computers cannot send images yet.")
+        way_in = {**self.way_in, **new} if new else None
+        lab.keep(self.store.path, {**lab.kept(self.store.path), "open": way_in})
+        self.way_in = way_in
+
+    def keep_out(self):
+        with self.lock:
+            self.change_way_in()
+            self.lock_up()
+
+    def lock_up(self):
+        second, self.second, self.shut = self.second, None, None
+        if second:
+            second.RequestHandlerClass.hash = ""  # fits no key, so a call on a line that is still open is refused too
+            second.shutdown()
+            second.server_close()
+
+    def new_key(self):
+        """Another key. The old one stops at once."""
+        with self.lock:
+            key = f"key_{secrets.token_urlsafe(32)}"
+            self.change_way_in(hash=hashlib.sha256(key.encode()).hexdigest(), start=key[:8])
+            if self.second:
+                self.second.RequestHandlerClass.hash = self.way_in["hash"]
+            return key
+
+    def outer(self, address):
+        """The address others use, if something in front passes calls on. Only for the examples on the page."""
+        with self.lock:
+            address = address.strip().rstrip("/").removesuffix("/cases") or None
+            if address:
+                url, _ = lab.where(address)
+                if url.username or url.query or url.fragment:
+                    raise Problem("Leave out everything after the name, such as a key or a password. It must look like https://masks.your-lab.example.")
+            self.change_way_in(address=address)
+
+    def knock(self, who, what, why=None):
+        """Somebody came to the second address. One entry for each computer and kind, so a program that tries all day fills nothing."""
+        with self.lock:
+            old = self.knocks.pop((who, what), None) or {"from": who, "what": what, "first": now(), "times": 0}
+            self.knocks[who, what] = {**old, "last": now(), "times": old["times"] + 1, "why": why}
+            if len(self.knocks) > 50:
+                self.knocks.pop(next(iter(self.knocks)))
+
+    def outside(self):
+        """How other computers get in, for the page."""
+        if not self.second and not self.way_in:
+            return None
+        x, (number, name) = self.way_in or {"start": None, "address": None}, lab.mine()
+        if BOXED:
+            number, name = None, "lab-computer"
+        host, port = self.second.server_address[:2] if self.second else (FROM[x["where"]], x["port"])
+        return {"where": x.get("where") or ("else" if host.startswith("127.") else "network"), "port": port, "start": x["start"], "address": x["address"], "by_command": self.by_command, "shut": self.shut,
+                "number": number and f"http://{number}:{port}", "name": f"http://{name}:{port}", "knocks": list(self.knocks.values())[::-1][:6]}
+
     def ends(self, port):
-        """For the page "Connect your lab": does each end work, and what went through. Never the whole address of the lab."""
+        """For the page "Connect your lab": does each end work, and what went through. Never the whole address of the lab, nor the key."""
         with self.lock:
             store, door, out = self.store, self.door, self.outbox
         run = store.run if store else {}
         if not door:
             here = run.get("folder", "")
-            return {"on": False, "folder": here if here and pathlib.Path(here).is_dir() else "", "object": run.get("object")}
+            return {"on": False, "folder": here if here and pathlib.Path(here).is_dir() else "", "object": run.get("object"), "decided": store.decided() if store else 0}
         store.listen()
+        outside = self.outside()
+        bases = {"network": outside["number"] or outside["name"], "else": outside["address"] or "https://masks.your-lab.example"} if outside else {}
         quote = shlex.quote if os.name != "nt" else '"{}"'.format
         usual = store.path == door.folder / "results"
         went = [{**x, "way": way} for way, some in (("out", out.sent), ("in", store.arrived)) for x in reversed(list(some))]
-        return {"on": True, "folder": str(door.folder), "judging": self.judging(), "send": f"http://127.0.0.1:{port}/cases", "examples": lab.examples(port), "outside": self.outside,
+        return {"on": True, "folder": str(door.folder), "object": run.get("object"), "decided": store.decided(), "fixed": self.given or self.by_command, "judging": self.judging(), "outside": outside, "boxed": BOXED and PASSWORD, "system": sys.platform, "examples": {"here": lab.examples(f"http://127.0.0.1:{port}"), **({k: lab.examples(v, key=True) for k, v in bases.items()})},
                 "command": f"{NAME} serve {quote(str(door.folder))} --object {run.get('object')} --port {port}" + ("" if usual else f" --results {quote(str(store.path))}"),
                 "to": out.to, "given": self.given, "trouble": out.trouble, "stopped": out.stopped, "waiting": len(out.waiting),
                 "secret": out.signs and ("given" if self.secret else "shown" if out.signs["shown"] else "new"),
@@ -155,6 +312,9 @@ class App:
         return bool(self.runner and self.runner.alive() and self.store.run.get("status") != "failed")
 
     def close(self):
+        self.way_in = None
+        if self.second:
+            self.lock_up()
         if self.outbox:
             self.outbox.stopping.set()
             self.outbox.held.close()
@@ -180,7 +340,7 @@ class App:
     def open(self, folder, object, results=None):
         with self.lock:
             if self.door:
-                raise Problem(f"This window works for your lab, on {self.door.folder}. To check another folder, start {NAME} once more.")
+                raise Problem(f"This window works for your lab, on {self.door.folder}. To check another folder, start {NAME} once more, or disconnect your lab first.")
             folder = pathlib.Path(folder).expanduser().resolve()
             readers.scan(folder)  # before anything is written
             if self.runner:
@@ -236,7 +396,7 @@ class App:
             return {**base, "open": True, "boot": self.boot, "rev": store.rev, "mode": store.mode(),
                     "run": {"status": status, "mine": mine, "error": run.get("error"), "folder": run.get("folder"), "results": str(store.path), "object": run.get("object"),
                             "judge": run.get("judge", {}).get("name"), "placeholder": run.get("placeholder_scores", True) or any(c["placeholder_scores"] for c in judged), "notes": run.get("notes", []), "other_models": run.get("other_models", False),
-                            "warning": store.warning or store.approved.trouble, "approved": {"ready": store.approved.ready, "left": len(store.approved.left), "open": has_screen()}, "serves": bool(self.door), "lab": self.outbox and self.outbox.to and {"to": self.outbox.to, "trouble": self.outbox.trouble, "stopped": self.outbox.stopped, "waiting": len(self.outbox.waiting)}, "total": len(all_), "done": len(judged), "current": [c["id"] for c in all_ if c["status"] == "running"],
+                            "warning": store.warning or store.approved.trouble, "approved": {"ready": store.approved.ready, "left": len(store.approved.left), "open": has_screen()}, "serves": bool(self.door), "open": bool(self.second), "lab": self.outbox and self.outbox.to and {"to": self.outbox.to, "trouble": self.outbox.trouble, "stopped": self.outbox.stopped, "waiting": len(self.outbox.waiting)}, "total": len(all_), "done": len(judged), "current": [c["id"] for c in all_ if c["status"] == "running"],
                             "quiet": round(quiet) if status == "running" and quiet > max(QUIET, 5 * slowest) else 0, "seconds_left": round(pace * left) if pace else None},
                     "cases": [{**c, "said": said.get(id, {})} for id, c in store.cases.items() if store.revs[id] > since]}
 
@@ -300,11 +460,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if self.path == "/healthz":  # for Docker, and programs that watch servers. It says nothing about the images
             ok = not (self.app.store and self.app.store.run.get("status") == "failed")
             return self.send({"ok": ok}, code=200 if ok else 503)
-        self.answer(self.tell if self.app.door and self.cases() is not None else self.get)
+        self.answer(self.tell if self.app.door and (self.cases() is not None or self.news()) else self.get)
 
     def do_POST(self):
         if self.cases() is not None:
-            return self.take() if self.ours() else self.refuse("This address only answers programs on this computer, at 127.0.0.1 or localhost. For others, start the tool with --listen.", 403)
+            return self.take() if self.ours() else self.refuse("This address only answers programs on this computer, at 127.0.0.1 or localhost. For others, see \"Connect your lab\" on the page.", 403)
         self.answer(self.post)
 
     def cases(self):
@@ -312,9 +472,18 @@ class Handler(http.server.BaseHTTPRequestHandler):
         path = urllib.parse.unquote(self.path.partition("?")[0]).rstrip("/")
         return "" if path == "/cases" else path[7:] if path.startswith("/cases/") else None
 
+    def news(self):
+        return self.path.partition("?")[0] == "/decisions"
+
     def tell(self):
-        """For the lab's software: is the tool at work, and what holds now for this case."""
-        app, name = self.app, unicodedata.normalize("NFC", self.cases())
+        """For the lab's software: is the tool at work, what holds now for this case, and what was decided since it last asked."""
+        app = self.app
+        if self.news():
+            after = urllib.parse.parse_qs(self.path.partition("?")[2], keep_blank_values=True).get("after", ["0"])[-1]
+            if not (after.isascii() and after.isdecimal() and len(after) < 16):
+                return self.send({"error": "Put the word that the last answer called next after after=, or leave it out to get all."}, code=400)
+            return self.send({**app.outbox.since(int(after)), "judging": app.judging()})
+        name = unicodedata.normalize("NFC", self.cases())
         name, _, file = name.partition("/")  # a case's name has no / in it
         if file:
             data = file == "corrected" and lab.corrected(app.store, name)
@@ -327,7 +496,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             except Problem as e:
                 return self.send({"error": str(e)}, code=404)
         with app.store.lock:
-            return self.send({"judging": app.judging(), "waiting": len(app.store.cases) - len(app.store.judged())})
+            return self.send({"message": "It works. Send images to this address." if app.judging() else "It works, but nothing is judged now. Images are kept.", "judging": app.judging(), "waiting": len(app.store.cases) - len(app.store.judged())})
 
     def take(self):
         """One case from the lab's software."""
@@ -430,7 +599,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self.send({"error": "The page sent something the tool does not understand."}, code=400)
         try:
             ask = json.loads(self.rfile.read(size) or b"{}")
-            assert isinstance(ask, dict) and all(isinstance(ask.get(k) or "", str) for k in ("folder", "object", "results", "address"))
+            assert isinstance(ask, dict) and all(isinstance(ask.get(k) or "", str) for k in ("folder", "object", "results", "address", "where"))
         except (ValueError, AssertionError):
             return self.send({"error": "The page sent something the tool does not understand."}, code=400)
         if path == "/api/sample":
@@ -458,10 +627,18 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if path == "/api/address":
             app.notify(ask.get("address") or "")
             return self.send({"ok": True})
+        if path == "/api/leave":
+            app.leave()
+            return self.send({"ok": True})
         if path == "/api/test":
             if not app.door:
                 raise Problem("Connect your lab first.")
             return self.send(app.outbox.test())
+        if path in ("/api/let-in", "/api/new-key", "/api/keep-out", "/api/outer"):
+            if not app.door:
+                raise Problem("Connect your lab first.")
+            key = app.let_in(ask.get("where")) if path == "/api/let-in" else app.new_key() if path == "/api/new-key" else app.keep_out() if path == "/api/keep-out" else app.outer(ask.get("address") or "")
+            return self.send({"ok": True, "key": key})
         if path == "/api/secret":
             return self.send({"secret": app.reveal(ask.get("new") is True)})
         if path == "/api/pause":
@@ -485,18 +662,64 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
 
 class Outside(Handler):
-    """The second address, for the lab's other computers. With the password, it takes in cases and says what holds for one."""
-    timeout, password = 30, b""
+    """The second address, for the lab's other computers. With the key, it takes in cases and tells decisions, and nothing else: not the
+    page, no picture, no answer of a person. Who comes and why they are refused is shown on the page, as whoever sets this up stands at
+    the other computer and sees nothing."""
+    timeout, hash, known = 30, "", False
+
+    def handle(self):
+        try:
+            if self.connection.recv(1, socket.MSG_PEEK) == b"\x16":  # the start of https. Nothing here can answer that
+                return self.app.knock(self.client_address[0], "https", "used https://, and this address only speaks http://")
+        except OSError:
+            return
+        super().handle()
+
+    def who(self):
+        """The computer that calls. If a web server on this computer passes the call on, it says for whom."""
+        peer = self.client_address[0]
+        if peer.startswith("127."):
+            try:
+                return str(ipaddress.ip_address(self.headers.get("X-Forwarded-For", "").split(",")[-1].strip()))
+            except ValueError:
+                pass
+        return peer
+
+    def may(self):
+        """True, or the status to refuse with. After a wrong key, a computer may try again a second later, and until then no key is looked at."""
+        who, (kind, _, given) = self.who(), self.headers.get("Authorization", "").partition(" ")
+        with self.server.guard:
+            late = self.server.wrong
+            if late.get(who, 0) > time.monotonic():
+                return 429
+            if kind.lower() == "bearer" and hmac.compare_digest(hashlib.sha256(given.strip().encode("latin-1", "replace")).hexdigest(), self.hash):
+                return True
+            if kind:  # without any key there is nothing to guess
+                if len(late) > 1000:
+                    late.clear()
+                late[who] = time.monotonic() + 1
+        self.app.knock(who, "key", "sent a wrong key" if kind.lower() == "bearer" else "sent no key" if not kind else "sent the key without the word Bearer before it")
+        return 401
 
     def do_POST(self):
-        kind, _, given = self.headers.get("Authorization", "").partition(" ")
-        if kind.lower() != "bearer" or not hmac.compare_digest(given.strip().encode("latin-1", "replace"), self.password):
-            return self.refuse("The password is missing or wrong. Send it as Authorization: Bearer and the password.", 401, WWW_Authenticate="Bearer")
-        if self.cases() is None:
-            return self.refuse("This address only knows /cases.", 404)
+        self.known = False
+        may = self.may()
+        if may == 429:
+            return self.refuse("This computer sent a wrong key a moment ago. Try again in a second.", 429, Retry_After=1)
+        if may == 401:
+            return self.refuse("The key or password is missing or wrong. Send it as Authorization: Bearer and the key.", 401, WWW_Authenticate="Bearer")
+        self.known = True
+        if self.cases() is None and not (self.news() and self.command == "GET"):
+            return self.refuse("This address only knows /cases and /decisions.", 404)
         self.take() if self.command == "POST" else self.tell()
 
     do_GET = do_POST
+
+    def send(self, body, kind="application/json", code=200, **headers):
+        if self.known:
+            good = code < 400
+            self.app.knock(self.who(), "image" if code == 202 else "asked" if good else "refused", None if good else body["error"])
+        super().send(body, kind, code, **headers)
 
 
 class Server(http.server.ThreadingHTTPServer):
@@ -511,7 +734,7 @@ class Server(http.server.ThreadingHTTPServer):
 class Second(Server):
     """Open to a network, so it never uses up what the run and the page need. Those beyond the limit wait for a moment, then are dropped."""
     def __init__(self, *a):
-        self.free = threading.BoundedSemaphore(50)
+        self.free, self.guard, self.wrong = threading.BoundedSemaphore(50), threading.Lock(), {}  # wrong: until when a computer that sent a wrong key has to wait
         super().__init__(*a)
 
     def process_request(self, request, address):
@@ -526,14 +749,14 @@ class Second(Server):
             self.free.release()
 
 
-def listen(app, where, password):
-    """The second address. Not open yet to anyone: the caller starts it."""
+def listen(app, where, password=None, hash=None):
+    """The second address, with a password or the hash of a key. Not open yet to anyone: the caller starts it."""
     host, _, port = where.rpartition(":")
     if not host or not port.isdecimal():
         raise Problem("Write --listen as HOST:PORT, for example 0.0.0.0:8400.")
     try:
         kind = type("Second", (Second,), {"address_family": socket.AF_INET6 if ":" in host else socket.AF_INET})
-        return kind((host.strip("[]"), int(port)), type("Bound", (Outside,), {"app": app, "password": password.encode()}))
+        return kind((host.strip("[]"), int(port)), type("Bound", (Outside,), {"app": app, "hash": hash or hashlib.sha256(password.encode()).hexdigest()}))
     except (OSError, OverflowError) as e:
         raise Problem(f"The tool cannot listen on {where}: {str(getattr(e, 'strerror', None) or e).rstrip('.')}.")
 

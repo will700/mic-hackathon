@@ -183,7 +183,7 @@ function queue() {
     <p class="small" id="caution"></p>
     <div id="list">${list.length ? `${columns()}<ol class="list">${list.map(row).join('')}</ol>` : empty()}</div>
     <p class="small subtle" id="models"></p>
-    ${SAMPLE ? '' : '<p class="small"><a href="#/connect">Connect your lab</a></p>'}
+    ${SAMPLE ? '' : `<p class="small"><a href="#/connect">Connect your lab</a>${RUN.open ? ' <span class="subtle">Other computers can send images</span>' : ''}</p>`}
     ${DEMO ? DEMO.credit() : SAMPLE ? `<p class="small subtle">Images and masks: Casper Berger and Michele Darrow, <a href="https://doi.org/10.5281/zenodo.24786597" target="_blank" rel="noopener">Zenodo 24786597</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. We made them smaller.</p>` : ''}
   </main>`;
   document.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => { tab = b.dataset.tab; queue(); $(`[data-tab="${tab}"]`).focus(); }));

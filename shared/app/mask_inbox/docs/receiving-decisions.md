@@ -1,6 +1,13 @@
 # Receiving decisions
 
-The tool calls your web address each time something about an image changes. You write a small program, the receiver, that listens there.
+There are two ways to hear of a decision. They tell the same, so choose by where your software runs.
+
+| Way | Good when |
+|---|---|
+| **The tool calls your address** | Your software runs all the time, and the computer with the tool can reach it. This page from the top |
+| **Your software asks** | It runs on a cluster or behind a firewall, or you want the shortest program. [Ask instead](receiving-decisions.md#ask-instead) |
+
+For the first way you write a small program, the receiver. The tool calls it each time something about an image changes.
 
 The messages follow [Standard Webhooks](https://www.standardwebhooks.com), so you can also use one of its libraries, or software that knows it. All web calls are described in [openapi.json](openapi.json), in the OpenAPI format.
 
@@ -176,7 +183,7 @@ A decision is not always the last word. A person can change it, and new files ar
 - **You only get the newest.** If a decision changes before you heard of it, the older message is not sent, and its number is missing.
 - **Compare `files`** with the answer to your last upload. If they differ, the message is about files you have replaced since, and another one follows.
 - **Before a step you cannot undo, [ask](sending-images.md#ask-about-a-case) what holds now.** A message can be late.
-- **Do not delete `messages.jsonl`** in the results folder. The versions would start again at 1, and your receiver would take new messages for old ones.
+- **Do not delete `messages.jsonl`** in the results folder. The versions would start again at 1, and your receiver would take new messages for old ones. If you change the folder on the page "Connect your lab", they go on in the new one.
 
 ## When your receiver is down
 
@@ -202,4 +209,78 @@ Nothing is lost. The tool sends the same message again after 1 second, then 2, t
 - **Without an address** ("Stop sending" on the page) the messages wait. The next address gets the newest one about each image.
 - **If you set an address on results you already have,** you get one message for each image.
 
-You do not have to receive messages. The same facts are in [`decisions.csv`](reading-the-results.md#decisionscsv), without the versions.
+## Ask instead
+
+Nothing has to reach your software for this, and you need no address and no signing secret. `GET /decisions` gives the newest [message](receiving-decisions.md#the-message) about each image:
+
+```sh
+curl "http://127.0.0.1:8321/decisions?after=0"
+```
+
+The answer holds `decisions`, the oldest first, and `next`. Send `next` as `after` the next time, and you get only what came since. If `more` is `true`, ask again at once. A message can come twice, and none is ever missed, also when the tool was started again in between. An image with new files that are not judged yet is left out until they are.
+
+This sends images, waits for each decision and goes on. From another computer, put in its address and [your key](sending-images.md#from-another-computer).
+
+```python ask.py
+import json, pathlib, time, urllib.error, urllib.request
+
+TOOL = "http://127.0.0.1:8321"
+KEY = ""  # not needed on the same computer
+
+def call(path, body=None, kind="text/plain"):
+    headers = {"Authorization": "Bearer " + KEY, "Content-Type": kind}
+    while True:
+        try:
+            with urllib.request.urlopen(urllib.request.Request(TOOL + path, body, headers), timeout=120) as answer:
+                return json.load(answer)
+        except urllib.error.HTTPError as e:
+            if e.code < 429:
+                raise SystemExit(e.read().decode())  # it says what is wrong
+        except OSError:
+            pass  # no answer, for example as the tool is being started again
+        print("The tool does not answer now. Trying again.", flush=True)
+        time.sleep(5)
+
+def send(case, files):
+    body = f'--edge-of-file\r\nContent-Disposition: form-data; name="case"\r\n\r\n{case}\r\n'.encode()
+    for name, path in files.items():
+        body += f'--edge-of-file\r\nContent-Disposition: form-data; name="{name}"; filename="file.tif"\r\n\r\n'.encode()
+        body += pathlib.Path(path).read_bytes() + b"\r\n"
+    return call("/cases", body + b"--edge-of-file--\r\n", "multipart/form-data; boundary=edge-of-file")
+
+# Send all images, and remember which files each decision must be about
+waiting = {}
+for case in ["grid9"]:
+    waiting[case] = send(case, {"image": "my-images/images/img_0159.tif",
+                                "model_1": "my-images/masks/model_1/img_0159.tif",
+                                "model_2": "my-images/masks/model_2/img_0159.tif",
+                                "model_3": "my-images/masks/model_3/img_0159.tif"})["files"]
+
+# Ask until each one is decided. A person may have to look first
+after = "0"
+while waiting:
+    news = call("/decisions?after=" + after)
+    for d in news["decisions"]:
+        if waiting.get(d["case"]) != d["files"]:
+            continue  # about other files than yours
+        if d["event"] == "needs_person":
+            print(d["case"], "waits for a person", flush=True)
+        else:
+            print(d["case"], d["outcome"], d["mask"] or d["next_step"] or "", flush=True)  # your next step goes here
+            del waiting[d["case"]]
+    after = news["next"]
+    if waiting and not news["more"]:
+        time.sleep(5)
+```
+
+```sh
+uv run ask.py
+```
+
+```text output
+grid9 accept model_1
+```
+
+To ask about one image, use [`GET /cases/` and its name](sending-images.md#ask-about-a-case).
+
+You do not need either way if you only want a table. The same facts are in [`decisions.csv`](reading-the-results.md#decisionscsv), without the versions.

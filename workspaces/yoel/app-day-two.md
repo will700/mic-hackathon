@@ -130,3 +130,7 @@ the web calls are described in OpenAPI, the server is a normal container with on
   `coding-agent.md`). The docs are written for a public repository; its address is `REPOSITORY` in `mask_inbox/__init__.py`, README "Moving to another repository". The loop segment, check, ask, again is written and waits for K's command names.
   **For I:** `check-folder` (`mask_inbox/look.py`) reads with `readers.image` and `readers.mask` and takes its classes from `OBJECTS`. When yours lands, please give it `--numbers` and other objects as well: it is how a person sees that the numbers are right.
 - 16:11: new job L, given to agent A. The part about series of near-identical images stays out: it was never tested together with the rest. If L is not solid tonight, it is not in the submission.
+- 15:00 (G): "Connect your lab" now asks first where the lab's software runs. Other computers can be let in with a key, software can ask for decisions (`GET /decisions?after=`), and the page shows who calls and why somebody is refused. Tried over this
+  laptop's network address and through Caddy. macOS holds the first calls until its firewall question is answered, so the page says to click Allow.
+  In the container the page points to `MASKCHECK_PASSWORD` (for H: after a wrong password a computer waits a second, so `try.sh` does too; not run by me, as Docker is off here).
+  The monkey's find 13 is fixed: "Change or disconnect" on the page. For M: please replay it.

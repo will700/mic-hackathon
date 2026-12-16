@@ -42,7 +42,7 @@ set_ MASKCHECK_PASSWORD "a long password"; SECRET=whsec_$(openssl rand -base64 3
 awk '/^```python receiver.py$/ { on = 1; next } /^```$/ { on = 0 } on' ../mask_inbox/docs/receiving-decisions.md | sed 's/"127.0.0.1"/"0.0.0.0"/' > /tmp/receiver.py; (cd /tmp && python3 receiver.py > receiver.log 2>&1) & RECEIVER=$!
 page "docker compose up -d"; until_ 'code $HERE_/healthz' 200; is "$(code "http://$me:8321/")" 000 "the page is still only for this computer"
 far() { docker run --rm -v "$SAMPLE:/s:ro" $CURL -s "http://$me:8400/cases" -H "Authorization: Bearer $1" -F case=far $(files /s img_0147); }
-has "$(far wrong)" password "a wrong password"; has "$(far "a long password")" '"judging":true' "sent from another container"
+has "$(far wrong)" password "a wrong password"; sleep 1; has "$(far "a long password")" '"judging":true' "sent from another container"
 until_ "state .run.done" 3; is "$(code -H 'Authorization: Bearer a long password' "http://$me:8400/api/state")" 404 "the second address shows no page"
 until_ 'grep -c "^far " /tmp/receiver.log' 1; echo "ok  told: $(grep '^far' /tmp/receiver.log)"; docker compose exec maskcheck env | grep -c PASSWORD | sed 's/^/the password is in the settings of the container: /'
 

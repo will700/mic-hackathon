@@ -88,7 +88,7 @@ LOOK, THEN ASK ME. Find where my code saves the masks, and where it uses them ne
 4. Where does my code run: on the same computer as the tool, on another one in our network, or as jobs on a cluster? Can a program there be called from the tool's computer? Look for signs of it first, such as job scripts and host names, and tell me what you think.
 
 CHOOSE from the docs the way that fits answer 4, and tell me in two lines which one and why:
-- How images get to the tool. From another computer that needs the tool's second address and its password.
+- How images get to the tool. From another computer that needs the tool's second address and its key.
 - How decisions come back. If a program of mine can be called, the tool sends them to a receiver. If not, as on most clusters, my code asks the tool.
 
 BUILD, as little as possible and in the style of my code:

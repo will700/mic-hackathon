@@ -424,6 +424,11 @@ class Store:
             return "review", "", "", "", tool
         return tool, "" if tool == "review" else "tool", c["order"][0] + 1 if tool == "accept" else "", "", tool
 
+    def decided(self):
+        """How many decisions of a person hold."""
+        with self.lock:
+            return sum(bool(s.get("outcome")) for s in self.said().values())
+
     def count(self):
         """How many cases went where, and how many of those that wait for a person had a file or a judge that failed."""
         said, mode = self.said(), self.mode()
@@ -495,7 +500,7 @@ class Store:
 
 class Runner:
     """Judges what is not judged yet, a few cases at a time, in processes of their own. With a door (lab.py), cases also come in by web call."""
-    def __init__(self, store, folder, object, spec="built-in", workers=None, watch=False, on_case=None, door=None):
+    def __init__(self, store, folder, object, spec="built-in", workers=None, watch=False, on_case=None, door=None, change=False):
         if object not in OBJECTS:
             raise Problem(f"There is no kind of object called {object}. Choose one of {', '.join(OBJECTS)}.")
         self.store, self.object, self.spec, self.watch, self.on_case = store, object, spec, watch or bool(door), on_case or (lambda c: None)
@@ -507,8 +512,8 @@ class Runner:
         name = store.run.get("judge", {}).get("name")
         if spec == "built-in" and store.run.get("placeholder_scores") is False and name != "built_in_judge":
             raise Problem(f"{store.path} holds the results of another judge, {name}. Start the tool with that one, --judge FILE.py:{name}, or choose another place for these results.")
-        was = store.run.get("object", object)
-        if was != object and any(s.get("outcome") for s in store.said().values()):
+        was = store.run.get("object", object)  # with change, the person said so. Their decisions were about the other kind, so each comes back to them: see held()
+        if was != object and not change and any(s.get("outcome") for s in store.said().values()):
             raise Problem(f"{store.path} holds your decisions about {OBJECTS[was]['name'].lower()}. Choose that kind, or another place for these results.")
         found = readers.scan(self.folder, empty=self.watch)  # says at once if the folder is no good
         if spec == "built-in" and (self.watch or any(len(c["masks"]) < 3 for c in found["cases"])):

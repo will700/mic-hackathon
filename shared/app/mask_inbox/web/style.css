@@ -429,7 +429,20 @@ details[open] > summary .icon { transform: rotate(180deg); }
 .went li { display: flex; gap: var(--s-3); }
 .went .num { flex: none; color: var(--subtle); }
 .where .copy { margin-top: var(--s-2); }
+.kept { overflow-wrap: anywhere; }
+.picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); }
+.picks button { padding: var(--s-3); min-height: 64px; border: 1px solid var(--line); border-radius: var(--r-2); background: var(--paper); text-align: left; font-size: var(--t-13); color: var(--subtle); }
+.picks button:hover { background: var(--fill); }
+.picks button[aria-checked="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.picks b { display: block; font-size: var(--t-14); font-weight: var(--medium); color: var(--ink); }
+#way-in { display: grid; gap: var(--s-4); min-width: 0; justify-items: start; }
+#way-in > * { min-width: 0; max-width: 100%; }
+#way-in > .copy, #way-in > .path, #way-in > .went { width: 100%; }
+#way-in:has(> #way-oops:only-child:empty), #way-oops:empty { display: none; }
+#knocks .icon { margin-top: 2px; }
+#knocks li { gap: var(--s-2); }
 body:has(.connect) #lab { display: none; }  /* this page says it itself */
+@media (max-width: 700px) { .picks { grid-template-columns: 1fr; } .picks button { min-height: 0; } }
 @media (max-width: 900px) { .connect { padding: var(--s-5) var(--s-4); } .card { padding: var(--s-4); } }
 /* The result of one image: its score, its masks, and where the best one is likely wrong */
 .pin.done { background: var(--line); box-shadow: none; }

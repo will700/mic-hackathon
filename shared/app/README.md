@@ -107,8 +107,12 @@ Do not break these. Each has a check in `test_app.py`.
   cannot be taken away (Windows, open in another program), the decision is not saved and the person is told why. Checked by stopping it at every single step, and with two windows at once.
 - **`approved/` never looks complete when it is not.** `NOT-COMPLETE.txt` is there before anything changes, and goes last.
 - **The judge never sees** the names of the mask sources. The human-corrected lamella mask, the true masks and the 37 holdout images are never opened.
-- **Only this computer** can reach the page, and other websites in the same browser are refused. `--listen` opens a second address for cases, and never the page. In the container it listens for Docker
+- **Only this computer** can reach the page, and other websites in the same browser are refused. In the container it listens for Docker
   (`MASKCHECK_HOST`), and `compose.yaml` passes it on to `127.0.0.1` only.
+- **Other computers get in only after a person at this computer lets them,** on the page "Connect your lab" or with `--listen`. They need a key, and reach a second address that takes cases and tells decisions: never the page, a picture or an answer.
+  The key is random, shown once and kept as a hash. It stays on after a restart, and the inbox says so.
+- **A lab can be disconnected, or moved to another folder or kind of object, on the page.** What came in stays, a decision about another kind goes back to the person, and the version numbers go on, or the lab's software would take new decisions for old ones.
+- **Software that asks misses nothing:** `GET /decisions?after=` gives every newest decision once or more, and none that is out of date.
 - **A message to the lab can come twice, and never not at all.** It is in `messages.jsonl` before it is sent.
 - **Another address changes only where messages go.** What waits goes to the new one. What the old one confirmed is not sent again. Without an address, messages wait.
 - **Messages to the lab follow [Standard Webhooks](https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md),** signed with a secret that is shown once. `docs/openapi.json` describes every web call, and a check compares it with what the tool answers.

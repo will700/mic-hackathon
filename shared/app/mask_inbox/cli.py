@@ -76,7 +76,8 @@ def serve_lab(app, args):
     if args.listen:
         if not password:
             raise Problem(f"--listen needs a password. Put one in the environment variable {PASSWORD}.")
-        second = listen(app, args.listen, password)
+        second = app.second = listen(app, args.listen, password)
+        app.by_command = True
     try:  # a Mac allows 256 open files, which a busy lab can use up
         import resource
         soft, hard = resource.getrlimit(resource.RLIMIT_NOFILE)
@@ -87,8 +88,9 @@ def serve_lab(app, args):
     placeholder_note(app.runner.judge)
     if second:
         threading.Thread(target=second.serve_forever, daemon=True).start()
-        app.outside = second.server_address[1]
         print(f"Other computers send cases to port {second.server_address[1]} of this one, at /cases, with the password.", flush=True)
+    elif app.way_in:
+        print(f"Other computers can send images too, to port {app.way_in['port']} of this one, with the key. It was turned on at the page, and can be turned off there.{' Not yet: ' + app.shut if app.shut else ''}", flush=True)
     return page(app, args)
 
 

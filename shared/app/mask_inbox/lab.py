@@ -3,10 +3,11 @@
     FOLDER/.incoming/   uploads that are not complete yet
     FOLDER/replaced/    files that a newer upload took the place of. Nothing a lab sent is ever deleted
     results/messages.jsonl   every message made, and every one delivered. Lines are only ever added
-    ~/.config/maskcheck/     the lab's address, if it was set on the page, and the secret that signs messages. Only this user can read it
+    ~/.config/maskcheck/     the lab's address, if it was set on the page, the secret that signs messages,
+                             and the key for other computers as a hash. Only this user can read it
 """
 import base64, collections, email, email.utils, hashlib, hmac, http.client, json, math, os, pathlib, random, re, secrets, shutil, socket, ssl, tempfile, threading, time, unicodedata, urllib.parse
-from . import NAME, SECRET, Problem, readers
+from . import NAME, PASSWORD, SECRET, Problem, readers
 from .judging import insist
 from .results import Lock, add_lines, now, read_lines
 
@@ -299,11 +300,13 @@ def kept(results):
             where(all_["address"])
         for x in all_["secrets"].values():
             key(x["secret"])
+        if all_.setdefault("open", None):
+            assert all_["open"]["where"] in ("network", "else") and len(all_["open"]["hash"]) == 64 and 0 < all_["open"]["port"] < 65536
         return all_
     except FileNotFoundError:
-        return {"results": str(results), "address": None, "secrets": {}}
-    except (OSError, ValueError, KeyError, TypeError, AttributeError, Problem):  # not taken for "no address": then nobody would notice that the lab hears nothing
-        raise Problem(f"The lab's address was saved in {f}, and cannot be read from there. Delete that file, and set the address again.") from None
+        return {"results": str(results), "address": None, "secrets": {}, "open": None}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, AssertionError, Problem):  # not taken for "no address": then nobody would notice that the lab hears nothing
+        raise Problem(f"The connection to your lab was saved in {f}, and cannot be read from there. Delete that file, and set it up again.") from None
 
 
 def keep(results, all_):
@@ -319,7 +322,7 @@ def keep(results, all_):
     except OSError as e:
         if new:
             pathlib.Path(new).unlink(missing_ok=True)
-        raise Problem(f"The lab's address and its signing secret could not be saved in {f.parent}: {e.strerror or e}. Make that folder one you may write in, or give both when you start the tool, with --notify and {SECRET}.")
+        raise Problem(f"The connection to your lab could not be saved in {f.parent}: {e.strerror or e}. Make that folder one you may write in, or give all of it when you start the tool: --notify with {SECRET}, and --listen with {PASSWORD}.")
 
 
 def key(secret):
@@ -375,24 +378,73 @@ WRONG = ((socket.gaierror, "has a name that this computer cannot find"), (Connec
          (ssl.SSLCertVerificationError, "has a certificate that this computer does not trust"), (ssl.SSLError, "does not speak HTTPS"), ((ConnectionError, http.client.HTTPException), "ends the call without an answer"))
 
 
-def examples(port):
-    """The same upload twice, for the page to copy: in a terminal, and from Python."""
-    to = f"http://127.0.0.1:{port}/cases"
-    curl = [f"{'curl.exe' if os.name == 'nt' else 'curl'} {to}", "-F case=my-image", "-F image=@image.tif", "-F model_1=@mask.tif"]
-    return {"curl": (" " if os.name == "nt" else " \\\n  ").join(curl), "python": f'''import pathlib, urllib.request
+def mine():
+    """This computer's number in its network, or None, and its name. Nothing is sent to find out."""
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(("192.0.2.1", 9))  # an address that belongs to nobody
+            number = s.getsockname()[0]
+    except OSError:
+        number = None
+    return number if number and not number.startswith(("127.", "0.")) else None, socket.gethostname()
 
-case = "my-image"
-files = {{"image": "image.tif", "model_1": "mask.tif"}}
 
-body = f'--edge-of-file\\r\\nContent-Disposition: form-data; name="case"\\r\\n\\r\\n{{case}}\\r\\n'.encode()
-for name, path in files.items():
-    body += f'--edge-of-file\\r\\nContent-Disposition: form-data; name="{{name}}"; filename="file.tif"\\r\\n\\r\\n'.encode()
-    body += pathlib.Path(path).read_bytes() + b"\\r\\n"
-body += b"--edge-of-file--\\r\\n"
+def examples(base, key=False):
+    """What to copy for this address, in a terminal and in Python: to try it, to send a case, and to ask for the decisions. With key, YOUR-KEY
+    stands where the key goes."""
+    curl, line = "curl.exe" if os.name == "nt" else "curl", " " if os.name == "nt" else " \\\n  "
+    head = ['-H "Authorization: Bearer YOUR-KEY"'] if key else []
+    first = f'''import json, pathlib, time, urllib.error, urllib.request
 
-kind = {{"Content-Type": "multipart/form-data; boundary=edge-of-file"}}
-with urllib.request.urlopen(urllib.request.Request("{to}", body, kind)) as answer:
-    print(answer.read().decode())'''}
+TOOL = "{base}"
+KEY = "{"YOUR-KEY" if key else ""}"{"" if key else "  # not needed on the same computer"}
+
+def call(path, body=None, kind="text/plain"):
+    headers = {{"Authorization": "Bearer " + KEY, "Content-Type": kind}}
+    while True:
+        try:
+            with urllib.request.urlopen(urllib.request.Request(TOOL + path, body, headers), timeout=120) as answer:
+                return json.load(answer)
+        except urllib.error.HTTPError as e:
+            if e.code < 429:
+                raise SystemExit(e.read().decode())  # it says what is wrong
+        except OSError:
+            pass  # no answer, for example as the tool is being started again
+        print("The tool does not answer now. Trying again.", flush=True)
+        time.sleep(5)
+
+def send(case, files):
+    body = f'--edge-of-file\\r\\nContent-Disposition: form-data; name="case"\\r\\n\\r\\n{{case}}\\r\\n'.encode()
+    for name, path in files.items():
+        body += f'--edge-of-file\\r\\nContent-Disposition: form-data; name="{{name}}"; filename="file.tif"\\r\\n\\r\\n'.encode()
+        body += pathlib.Path(path).read_bytes() + b"\\r\\n"
+    return call("/cases", body + b"--edge-of-file--\\r\\n", "multipart/form-data; boundary=edge-of-file")
+
+'''
+    return {"try": " ".join([curl, f"{base}/cases", *head]),
+            "send": {"curl": line.join([f"{curl} {base}/cases", *head, "-F case=my-image", "-F image=@image.tif", "-F model_1=@mask.tif"]),
+                     "python": first + 'print(send("my-image", {"image": "image.tif", "model_1": "mask.tif"}))'},
+            "ask": {"curl": f"# One image\n{line.join([f'{curl} {base}/cases/my-image', *head])}\n\n# All decisions. Next time, put the answer's \"next\" in place of 0\n{line.join([f'{curl} "{base}/decisions?after=0"', *head])}",
+                    "python": first + '''# Send all images, and remember which files each decision must be about
+waiting = {}
+for case in ["my-image"]:
+    waiting[case] = send(case, {"image": "image.tif", "model_1": "mask.tif"})["files"]
+
+# Ask until each one is decided. A person may have to look first
+after = "0"
+while waiting:
+    news = call("/decisions?after=" + after)
+    for d in news["decisions"]:
+        if waiting.get(d["case"]) != d["files"]:
+            continue  # about other files than yours
+        if d["event"] == "needs_person":
+            print(d["case"], "waits for a person", flush=True)
+        else:
+            print(d["case"], d["outcome"], d["mask"] or d["next_step"] or "", flush=True)  # your next step goes here
+            del waiting[d["case"]]
+    after = news["next"]
+    if waiting and not news["more"]:
+        time.sleep(5)'''}}
 
 
 def asked(rest):
@@ -410,26 +462,40 @@ class Outbox:
     made all the same, and wait for one."""
     SAME = ("outcome", "mask", "decided_by", "next_step", "corrected", "placeholder_scores")
 
-    def __init__(self, store, address=None, signs=None):
+    def __init__(self, store, address=None, signs=None, after=None):
         self.point(address, signs)
         self.store, self.file, self.held = store, store.path / "messages.jsonl", Lock(store.path / ".notify.lock")
         self.last, self.waiting, self.looked, self.making, self.stopping = {}, {}, None, threading.Lock(), threading.Event()  # waiting: the newest message about a case, if it has not arrived
         self.sent, made = collections.deque(maxlen=20), {}  # sent: the last ones that arrived, for the page
+        self.base = 0  # no version is lower than this: see upto()
+        self.count, self.at = 0, {}  # how many messages were ever made, and which of them is the newest about each case: for software that asks
         for line in read_lines(self.file):
             try:
+                if line["kind"] == "from":
+                    self.base, self.count = max(self.base, line["version"]), max(self.count, line["count"])
+                    continue
                 if line["kind"] == "message":
                     self.last[line["message"]["case"]] = self.waiting[line["message"]["case"]] = made[line["message"]["case"], line["message"]["version"]] = line
+                    self.number(line["message"]["case"])
                     continue
                 if line["case"] in self.waiting and self.waiting[line["case"]]["message"]["version"] == line["version"]:
                     del self.waiting[line["case"]]
                 self.sent.append(self.brief(line["time"], made[line["case"], line["version"]]["message"]))
             except (KeyError, TypeError):
                 pass
+        if after and (after["version"] > self.base or after["count"] > self.count):
+            add_lines(self.file, [{"time": now(), "kind": "from", **after}])
+            self.base, self.count = max(self.base, after["version"]), max(self.count, after["count"])
         self.thread = threading.Thread(target=self.go, daemon=True)
 
     def start(self):
         self.thread.start()
         return self
+
+    def upto(self):
+        """How far the numbers went. If the connection moves to another folder, they go on from here. Starting at 1 again, the lab's software
+        would take new decisions for old ones."""
+        return {"version": max([self.base, *(x["message"]["version"] for x in self.last.values())]), "count": self.count}
 
     def point(self, address, signs=None):
         """Where messages go from now on, and the secret they are signed with. What still waits goes there too, and what another address has
@@ -504,6 +570,33 @@ class Outbox:
         case, (*_, wrong) = next(iter(stuck.items()))
         return f"{wrong} to the message about {case}" if len(stuck) == 1 else f"{wrong} to the messages about {len(stuck)} images"
 
+    def number(self, case):
+        self.count += 1
+        self.at[case] = self.count
+
+    def since(self, after, most=1000):
+        """For software that asks: the newest message about each case, of those made after this number, and the number for the next time.
+        One that is out of date, as the case has new files, is left out as in go(). The number then stays before it, so nothing is ever
+        missed. The others can come twice."""
+        self.make()
+        with self.making:
+            out, reached, hold, more = [], self.count, None, False
+            for case, at in sorted(self.at.items(), key=lambda x: x[1]):
+                c, m = self.store.cases.get(case), self.last[case]["message"]
+                if at <= (after if after <= self.count else 0) or not c:  # larger than any: messages.jsonl was deleted, so all from the start
+                    continue
+                if c["status"] not in ("done", "failed") or tag(c["files"]) != m["files"]:
+                    hold = at - 1 if hold is None else hold
+                elif len(out) == most:
+                    more = True
+                    break
+                else:
+                    out.append(m)
+                    last = at
+            if more:
+                reached = last
+        return {"decisions": out, "next": str(reached if hold is None else hold), "more": more and hold is None}
+
     def make(self):
         """A message for each case whose outcome is not the one the lab was last told, or that was judged again on new files."""
         s, new = self.store, []
@@ -517,13 +610,14 @@ class Outbox:
                 for c in s.judged():
                     m, old = message(s, c, said.get(c["id"], {}), mode), self.last.get(c["id"])
                     if not old or old["message"].get("files") != m["files"] or any(old["message"].get(k) != m[k] for k in self.SAME):
-                        m["version"] = old["message"]["version"] + 1 if old else 1
+                        m["version"] = max(self.base, old["message"]["version"] if old else 0) + 1
                         new.append({"time": now(), "kind": "message", "message": m})
             if new:
                 add_lines(self.file, new)  # on disk before it is sent, so a version is never used for two things
                 for line in new:
                     case = line["message"]["case"]
                     self.last[case] = self.waiting[case] = line
+                    self.number(case)
                     self.later.pop(case, None)
             self.looked = state
 

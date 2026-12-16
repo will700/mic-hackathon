@@ -501,7 +501,7 @@ def test_cases_come_in():
     # the second address: only POST /cases, and only with the password
     second = listen(app, "127.0.0.1:0", "open sesame"); threading.Thread(target=second.serve_forever, daemon=True).start(); q = second.server_address[1]
     good = {"Authorization": "Bearer open sesame", "Host": "lab.example"}
-    assert post(q, fields, "far", **good)[0] == 202 and post(q, fields, "far")[0] == post(q, fields, "far", Authorization="Bearer open")[0] == 401
+    assert post(q, fields, "far", **good)[0] == 202 and post(q, fields, "far")[0] == post(q, fields, "far", Authorization="Bearer open")[0] == 401; time.sleep(1.1)
     for path in ("/", "/api/state", "/api/say", "/results/decisions.csv"):
         assert post(q, fields, "far", path)[0] == 401 and post(q, fields, "far", path, **good)[0] == 404, path
     app.close()
@@ -613,7 +613,7 @@ def test_never_a_wrong_accept():
     r.code = 200; app.outbox.later.clear(); told("c3", outcome="reject"); until(lambda: not app.outbox.waiting and not app.outbox.trouble)
     # 5. whose files a message is about, and what holds now
     ask = lambda path, p=port, **h: (lambda a: (a.status, json.loads(a.read())))((lambda h_: (h_.request("GET", path, headers=h), h_.getresponse())[1])(http.client.HTTPConnection("127.0.0.1", p)))
-    code, said = ask("/cases/c4"); assert code == 200 and said.pop("judging") is True and said == last("c4") and ask("/cases/nobody")[0] == 404 and ask("/cases")[1] == {"judging": True, "waiting": 0}
+    code, said = ask("/cases/c4"); assert code == 200 and said.pop("judging") is True and said == last("c4") and ask("/cases/nobody")[0] == 404 and ask("/cases")[1] == {"message": "It works. Send images to this address.", "judging": True, "waiting": 0}
     old = app.store.cases["c4"]; sent = post(port, upload(6), "c4")[1]["files"]; assert sent != said["files"] and ask("/cases/c4")[1]["files"] == sent
     fails(lambda: app.store.say([{"kind": "decision", "case": "c4", "files": old["files"], "judge": old["judge"], "outcome": "accept", "mask": 1}]), "changed"); told("c4", files=sent, outcome="accept")
     # a corrected mask: the lab hears of it, and can fetch it
@@ -917,7 +917,7 @@ def test_docs_run():
         [d.result() for d in done]
         r = readers_["sending-images"]
         rows = lambda: {x["case"] for x in csv.DictReader(open(r.here / "cases/results/decisions.csv"))}
-        until(lambda: rows() == {"grid3", "grid4", "grid5"})
+        until(lambda: rows() == {"grid3", "grid4"})
         assert {f.parent.name for f in (r.here / "cases/masks").glob("*/grid3.tif")} == {"model_1", "model_3"} and len(list((r.here / "cases/replaced").rglob("*.tif"))) == 3
         r = readers_["writing-a-judge"]; r.sh_("", f"{NAME} check-judge my_judge.py:my_judge"); assert "count as real" in r.out
         r = readers_["your-folder"]; Image.fromarray(np.uint8([[0, 10], [20, 7]])).save(r.here / "from-my-program.png")
@@ -1106,19 +1106,19 @@ def test_connect_page():
     no, new = {"outcome": "reject", "next_step": "segment again"}, {"outcome": "reject", "next_step": "image again"}
     a, b = Receiver(), Receiver()
     # off: the page offers the folder that is open. What was judged and decided stays
-    assert ends() == {"on": False, "folder": "", "object": None} and address(a.url)[0] == 400 == ask("/api/test", {})[0] == ask("/api/secret", {})[0]
+    assert ends() == {"on": False, "folder": "", "object": None, "decided": 0} and address(a.url)[0] == 400 == ask("/api/test", {})[0] == ask("/api/secret", {})[0]
     app.open(f, "lamella"); app.runner.thread.join(); say("c0", **no); before = {id: c["files"] for id, c in app.store.cases.items()}
     assert ends()["folder"] == str(f.resolve()) and address(a.url)[0] == 400 and not lab.keeps(f.resolve() / "results").exists()
     (TMP / "mine/data").mkdir(parents=True)
     for bad in ({"folder": str(TMP / "mine"), "object": "lamella"}, {"folder": "here", "object": "lamella"}, {"folder": str(f), "object": "spoon"}): assert ask("/api/connect", bad)[0] == 400, bad
     assert not app.door and app.store.run["status"] == "finished" and ask("/sample/api/connect", {"folder": str(f), "object": "lamella"})[0] == 400
     with contextlib.closing(lab.Lock(f / "results/.notify.lock")): assert ask("/api/connect", {"folder": str(f), "object": "lamella"})[0] == 400 and not app.door      # another window has it
-    assert ask("/api/connect", {"folder": str(f), "object": "lamella"})[0] == 200 and ask("/api/connect", {"folder": str(f), "object": "lamella"})[0] == 400
+    assert ask("/api/connect", {"folder": str(f), "object": "lamella"})[0] == 200 == ask("/api/connect", {"folder": str(f), "object": "lamella"})[0], "once more changes nothing"
     assert {id: c["files"] for id, c in app.store.cases.items()} == before and app.store.said("c0")["c0"]["outcome"] == "reject"
     # no address yet: the messages wait, and no notice says that something is wrong
     until(lambda: ends()["waiting"] == 3); assert ends()["to"] is ends()["trouble"] is app.state(0, None)["run"]["lab"] is None
     # another website cannot turn it on, read it, or change where decisions go. Nor can a form, which needs no permission to send text
-    for path, body in (("/api/lab", None), ("/api/connect", {}), ("/api/address", {"address": b.url}), ("/api/address", {}), ("/api/test", {}), ("/api/secret", {}), ("/api/secret", {"new": True})):
+    for path, body in (("/api/lab", None), ("/api/connect", {}), ("/api/address", {"address": b.url}), ("/api/address", {}), ("/api/test", {}), ("/api/secret", {}), ("/api/secret", {"new": True}), ("/api/let-in", {"where": "network"}), ("/api/new-key", {}), ("/api/keep-out", {}), ("/api/outer", {"address": b.url}), ("/api/leave", {})):
         for h in ({"Origin": "http://evil.example"}, {"Origin": "null"}, {"Origin": f"http://127.0.0.1:{port + 1}"}, {"Host": f"evil.example:{port}"}): assert ask(path, body, **h)[0] == 403, (path, h)
         assert body is None or ask(path, body, Content_Type="text/plain")[0] == 400
     second = listen(app, "127.0.0.1:0", "open sesame"); threading.Thread(target=second.serve_forever, daemon=True).start()
@@ -1156,11 +1156,13 @@ def test_connect_page():
     a.code = 200; test(); assert (f / "results/messages.jsonl").read_bytes() == made and ends()["to"].endswith(str(a.port)), "a test left a trace"
     # it comes back: a test that arrives ends the waiting
     a.code = 500; say("c2", outcome="accept", mask=2); until(lambda: ends()["trouble"]); a.code = 200; app.outbox.later = {"c2": (time.monotonic() + 60, 60, "x")}; test(); until(lambda: not ends()["waiting"], 5)
-    # the examples work as they are printed, and the page sees them come in
-    here = TMP / "example"; here.mkdir(); im, m = picture(9); save(here / "image.tif", im); save(here / "mask.tif", m); x = ends()["examples"]; (here / "send.py").write_text(x["python"])
-    for cmd in ([sys.executable, "send.py"], *([["bash", "-ec", x["curl"]]] if os.name != "nt" and shutil.which("curl") else [])):
-        seen = len(read_lines(f / "results/seen.jsonl")); out = subprocess.run(cmd, cwd=here, capture_output=True, text=True); assert json.loads(out.stdout)["judging"], out
+    # the examples work as they are printed, and the page sees them come in. The one in Python also waits for the decision
+    here = TMP / "example"; here.mkdir(); im, m = picture(9); save(here / "image.tif", im); save(here / "mask.tif", m); x = ends()["examples"]["here"]; (here / "send.py").write_text(x["send"]["python"]); (here / "ask.py").write_text(x["ask"]["python"])
+    for cmd in ([sys.executable, "send.py"], *([["bash", "-ec", x["send"]["curl"]]] if os.name != "nt" and shutil.which("curl") else [])):
+        seen = len(read_lines(f / "results/seen.jsonl")); out = subprocess.run(cmd, cwd=here, capture_output=True, text=True); assert "my-image" in out.stdout and "rue" in out.stdout, out
         assert ends()["arrived"]["case"] == "my-image" and len(read_lines(f / "results/seen.jsonl")) > seen
+    out = subprocess.run([sys.executable, "ask.py"], cwd=here, capture_output=True, text=True, timeout=30); assert out.stdout == "my-image accept model_1\n", out
+    if os.name != "nt" and shutil.which("curl"): out = subprocess.run(["bash", "-ec", f"{x['try']}; {x['ask']['curl']}"], capture_output=True, text=True); assert "It works." in out.stdout and out.stdout.count('"case":"my-image"') == 2, out
     until(lambda: (ends()["sent"] or {}).get("case") == "my-image"); log = ends()["log"]; ways = [x["way"] for x in log if x["case"] == "my-image"]  # it was sent twice: one line, or two if a second passed between them
     assert len(log) == 8 and ways.count("out") == 1 and ways[-1] == "in" and log == sorted(log, key=lambda x: x["time"], reverse=True), log
     # nowhere but in that one file
@@ -1226,7 +1228,7 @@ def test_openapi():
 
     def got(path, code, kind="application/json", p=None, **headers):
         h = http.client.HTTPConnection("127.0.0.1", p or port); h.request("GET", path, headers=headers); a = h.getresponse(); body = a.read(); assert (a.status, a.getheader("Content-Type")) == (code, kind), (path, a.status)
-        seen.append((re.sub(r"(/cases/)[^/]+", r"\1{case}", path), "get", code, json.loads(body) if "json" in kind else None)); return seen[-1][3]
+        seen.append((re.sub(r"(/cases/)[^/]+", r"\1{case}", path.partition("?")[0]), "get", code, json.loads(body) if "json" in kind else None)); return seen[-1][3]
 
     def sent(code, *a, **k):
         x = post(k.pop("p", port), *a, **k); assert x[0] == code, x; seen.append(("/cases", "post", *x)); return x[1]
@@ -1234,12 +1236,13 @@ def test_openapi():
     sent(400, upload(1)[:1], "new"); sent(401, upload(1), p=second.server_address[1]); sent(403, upload(1), Origin="http://evil.example"); sent(404, upload(1), path="/cases/c1"); sent(413, [], **{"Content-Length": str(10 ** 12)})
     h = http.client.HTTPConnection("127.0.0.1", port); h.putrequest("POST", "/cases"); h.putheader("Content-Type", "multipart/form-data; boundary=x"); h.endheaders(); a = h.getresponse(); assert a.status == 411; seen.append(("/cases", "post", 411, json.loads(a.read())))
     take = app.door.take; app.door.take = lambda *a: (_ for _ in ()).throw(OSError(28, "No space left on device")); sent(500, upload(1)); app.door.take = take
-    app.close(); app, port, _ = lab_app("openapi", r.url, app.spec); until(lambda: app.store.cases["c1"]["status"] == "done" and not app.outbox.waiting); time.sleep(2.5); got("/cases", 200); got("/cases", 403, Origin="null"); got("/cases/nobody", 404); got("/cases/c1/corrected", 404); got("/cases/c1/corrected", 403, Host="evil.example")
+    app.close(); app, port, _ = lab_app("openapi", r.url, app.spec); until(lambda: app.store.cases["c1"]["status"] == "done" and not app.outbox.waiting); time.sleep(2.5); got("/cases", 200); got("/decisions", 200); got("/decisions?after=1", 200); got("/decisions?after=x", 400); got("/decisions", 403, Origin="null"); got("/cases", 403, Origin="null"); got("/cases/nobody", 404); got("/cases/c1/corrected", 404); got("/cases/c1/corrected", 403, Host="evil.example")
     assert got("/cases/c1", 200)["outcome"] == "accept"; got("/cases/c1", 403, Host="evil.example"); c = app.store.cases["c1"]; about = {"case": "c1", "files": c["files"], "judge": c["judge"]}
     app.store.say([{**about, "kind": "decision", "outcome": "reject", "next_step": "image again"}]); got("/cases/c1", 200)
     app.store.say([{**about, "kind": "decision", "outcome": None}, {**about, "kind": "spot", "spot": None, "path": [[60, 50], [90, 50], [90, 70], [60, 70]], "says": 3}, ]); app.store.say([{**about, "kind": "decision", "outcome": "accept", "mask": 1, "corrected": "s:1=3"}]); assert got("/cases/c1", 200)["corrected"]
     got("/cases/c1/corrected", 200, "image/tiff"); app.runner.stop(); sent(202, upload(2), "c1"); assert got("/cases/c1", 200)["event"] == "waiting"
-    second = listen(app, "127.0.0.1:0", "open sesame"); threading.Thread(target=second.serve_forever, daemon=True).start(); q = second.server_address[1]; got("/cases", 401, p=q); got("/cases/c1", 401, p=q); got("/cases/c1/corrected", 401, p=q); got("/cases", 200, p=q, Authorization="Bearer open sesame")
+    second = listen(app, "127.0.0.1:0", "open sesame"); threading.Thread(target=second.serve_forever, daemon=True).start(); q = second.server_address[1]; got("/cases", 401, p=q); got("/cases/c1", 401, p=q); got("/cases/c1/corrected", 401, p=q); got("/decisions", 401, p=q); got("/cases", 200, p=q, Authorization="Bearer open sesame")
+    got("/cases", 401, p=q, Authorization="Bearer open"); [got(x, 429, p=q, Authorization="Bearer open sesame") for x in ("/cases", "/cases/c1", "/cases/c1/corrected", "/decisions")]; sent(429, upload(1), p=q)
     app.outbox.test(); hooks = [("test" if m["event"] == "test" else "message", m, sorted(k for k in h_ if k.startswith("webhook-"))) for m, (h_, _) in zip(r.got, r.raw)]; assert {h_[0] for h_ in hooks} == {"test", "message"}
     # every answer that is described was really given, and nothing else. Every field too
     described = {(path, way, int(code)) for path, ways in api["paths"].items() for way, x in ways.items() for code in x["responses"]}; assert described == {x[:3] for x in seen}, described ^ {x[:3] for x in seen}
@@ -1604,6 +1607,109 @@ def test_every_system():
         s = go(folder("open", 1)); c = s.cases["c0"]; hold = open(s.path / "decisions.csv")
         s.say([{"kind": "decision", "case": "c0", "files": c["files"], "judge": c["judge"], "outcome": "reject", "next_step": "image again"}]); assert "open in another program" in s.warning and Store(s.path).said()["c0"]["outcome"] == "reject"
         hold.close(); s.tables(); assert s.warning is None and "image again" in (s.path / "decisions.csv").read_text()
+
+
+def test_other_computers():
+    """The second address: off until a person turns it on at the page, then on until they turn it off. Only with the key, and only for cases and decisions."""
+    from mask_inbox import server as web
+    web.FROM["network"] = "127.0.0.1"  # not your real network, for a test
+    r = Receiver(); app, port, f = lab_app("others", None, judge_file("also fine", "def judge(*a): return good(*a)\n")); results = f / "results"; file = lab.keeps(app.store.path)
+
+    def ask(path, body=None, p=port, line=None, **headers):
+        h = line or http.client.HTTPConnection("127.0.0.1", p, timeout=20); h.request("GET" if body is None else "POST", path, None if body is None else json.dumps(body), {"Content-Type": "application/json", **{k.replace("_", "-"): v for k, v in headers.items()}})
+        a = h.getresponse(); return a.status, json.loads(a.read())
+    out = lambda: ask("/api/lab")[1]["outside"]; heard = lambda: {(k["from"], k["what"]): k for k in out()["knocks"]}
+    assert out() is None and app.state(0, None)["run"]["open"] is False and ask("/api/let-in", {"where": "moon"})[0] == ask("/api/new-key", {})[0] == ask("/api/keep-out", {})[0] == 400 and not app.second and ask("/sample/api/let-in", {"where": "network"})[0] == 400
+    code, x = ask("/api/let-in", {"where": "network"}); key = x["key"]; q = out()["port"]; good = {"Authorization": f"Bearer {key}"}; assert code == 200 and re.fullmatch(r"key_[\w-]{43}", key) and ask("/api/let-in", {"where": "else"})[0] == 400
+    assert out()["start"] == key[:8] and app.state(0, None)["run"]["open"] and out()["number"] is None or out()["number"].endswith(f":{q}")
+    code, x = ask("/cases", p=q, **good); assert code == 200 and x["message"].startswith("It works") and heard()["127.0.0.1", "asked"]
+    # nothing else is there, also with the key, and no web page can use it
+    for path in ("/", "/api/state", "/api/lab", "/results/decisions.csv", "/results/cases/c0.webp", "/docs/", "/sample/", "/app.js"): assert ask(path, p=q, **good)[0] == 404 and ask(path, p=q)[0] == 401, path
+    assert ask("/api/let-in", {"where": "network"}, p=q, **good)[0] == ask("/decisions", {}, p=q, **good)[0] == 404
+    # a wrong key waits a second, and then the next one is looked at. The page says who it was and why, and never the key that was tried
+    assert ask("/cases", p=q)[0] == 401 and "no key" in heard()["127.0.0.1", "key"]["why"] and ask("/cases", p=q, Authorization="Bearer HIDDEN")[0] == 401 and ask("/cases", p=q, **good)[0] == 429; time.sleep(1.05); assert ask("/cases", p=q, **good)[0] == 200
+    assert "wrong key" in heard()["127.0.0.1", "key"]["why"] and ask("/cases", p=q, Authorization=key)[0] == 401 and "Bearer" in heard()["127.0.0.1", "key"]["why"]; time.sleep(1.05)
+    assert post(q, upload(1)[:1], "bad", **good)[0] == 400 and "no mask" in heard()["127.0.0.1", "refused"]["why"]
+    assert post(q, upload(1), **good, **{"X-Forwarded-For": "6.6.6.6, 192.168.1.20"})[0] == 202 and heard()["192.168.1.20", "image"]["times"] == 1  # behind Tailscale or Caddy, the last one is who called
+    s = socket.create_connection(("127.0.0.1", q)); s.sendall(b"\x16\x03\x01\x02\x00\x01"); until(lambda: ("127.0.0.1", "https") in heard()); s.close()
+    for i in range(70): app.knock(f"10.0.0.{i}", "key", "x")
+    assert len(app.knocks) == 50
+    # another key: the old one stops at once, also on a line that is open
+    line = http.client.HTTPConnection("127.0.0.1", q); assert ask("/cases", line=line, **good)[0] == 200; new = ask("/api/new-key", {})[1]["key"]; assert new != key and ask("/cases", line=line, **good)[0] == 401; time.sleep(1.05); old, key, good = key, new, {"Authorization": f"Bearer {new}"}; assert ask("/cases", p=q, **good)[0] == 200
+    # the address others use: only for the examples, and never with a secret in it
+    for bad in ("masks.lab.example", "https://me:HIDDEN@lab.example", "https://lab.example/?key=HIDDEN"): code, x = ask("/api/outer", {"address": bad}); assert code == 400 and "HIDDEN" not in x["error"]
+    ask("/api/outer", {"address": "https://masks.lab.example/cases/"}); x = ask("/api/lab")[1]; assert out()["address"] == "https://masks.lab.example" and "https://masks.lab.example/cases" in x["examples"]["else"]["send"]["curl"] and "YOUR-KEY" in x["examples"]["else"]["send"]["curl"] and "KEY" not in x["examples"]["here"]["send"]["curl"]
+    # it stays on after a restart, at the same port and with the same key. If another program has the port, it says so and tries again
+    until(lambda: app.store.judged() and app.store.run["status"] == "watching"); app.close(); until(lambda: not listens(q)); spec = app.spec; again = App(spec); again.serve(f, "lamella"); assert again.second.server_address[1] == q and ask("/cases", p=q, **good)[0] == 200 and again.outside()["start"] == key[:8]; again.close(); until(lambda: not listens(q))
+    taken = socket.create_server(("127.0.0.1", q)); again = App(spec); again.serve(f, "lamella"); assert not again.second and str(q) in again.outside()["shut"]; taken.close(); again.let_in_again(); assert again.second and not again.outside()["shut"] and ask("/cases", p=q, **good)[0] == 200
+    line = http.client.HTTPConnection("127.0.0.1", q); assert ask("/cases", line=line, **good)[0] == 200
+    # off again: nobody gets in, not even on a line that was open, and it stays off
+    again.keep_out(); assert ask("/cases", line=line, **good)[0] == 401 and json.loads(file.read_text())["open"] is None; until(lambda: not listens(q)); again.close(); again = App(spec); again.serve(f, "lamella"); assert not again.second and again.outside() is None; again.close()
+    assert file.stat().st_mode & 0o77 == 0 or os.name == "nt"
+    said = "".join(p.read_text(errors="replace") for d in (f, file.parent) for p in d.rglob("*") if p.is_file()); assert old not in said and key not in said and "HIDDEN" not in said, "a key was written down"
+    # in a container the settings do it: what the page saves would be lost with the container, and it cannot know the address
+    web.BOXED = True; again = App(spec); again.serve(f, "lamella"); fails(lambda: again.let_in("network"), PASSWORD); assert again.ends(1)["boxed"] and not again.second; again.close(); web.BOXED = False
+    # the command wins
+    p = subprocess.Popen([sys.executable, str(HERE / "run.py"), "serve", str(f), "--object", "lamella", "--no-browser", "--port", "0", "--listen", "127.0.0.1:0"], stdout=subprocess.PIPE, text=True, env={**os.environ, PASSWORD: "open sesame"})
+    try:
+        said = ""
+        while "Cases come in" not in said: said += p.stdout.readline()
+        own, theirs = int(re.search(r"127.0.0.1:(\d+)/\n", said)[1]), int(re.search(r"port (\d+) of", said)[1]); x = ask("/api/lab", p=own)[1]["outside"]
+        assert x["by_command"] and x["port"] == theirs and ask("/cases", p=theirs, Authorization="Bearer open sesame")[0] == 200 and all(ask(f"/api/{w}", {"where": "network"}, p=own)[0] == 400 for w in ("let-in", "new-key", "keep-out")) and "sesame" not in json.dumps(x) + said
+    finally: p.terminate(); p.communicate(timeout=20)
+    web.FROM["network"] = "0.0.0.0"
+
+
+def test_change_the_connection():
+    """The wrong kind of object, or the wrong folder: a person can change both on the page, or disconnect. Nothing that came in is lost, and the lab's software notices only new decisions."""
+    from mask_inbox import server as web
+    web.FROM["network"] = "127.0.0.1"; r = Receiver(); r.up(); f, g, spec = TMP / "change", TMP / "change-to", judge_file("fine by me", "def judge(*a): return good(*a)\n"); app = App(spec); server = serve(app, 0); port = server.server_address[1]
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+
+    def ask(path, body=None, p=port, **headers):
+        h = http.client.HTTPConnection("127.0.0.1", p, timeout=40); h.request("GET" if body is None else "POST", path, None if body is None else json.dumps(body), {"Content-Type": "application/json", **headers}); a = h.getresponse(); return a.status, json.loads(a.read())
+    last = lambda id: max((m for m in r.got if m["case"] == id), key=lambda m: m["version"], default={"version": 0, "outcome": None}); settled = lambda: not app.outbox.waiting and len(app.store.judged()) == len(app.store.cases) > 0
+    say = lambda id, **d: app.store.say([{"kind": "decision", "case": id, "files": app.store.cases[id]["files"], "judge": app.store.cases[id]["judge"], **d}])
+    # the wrong kind. A person decides about two of them all the same
+    assert ask("/api/leave", {})[0] == 400 and ask("/api/connect", {"folder": str(f), "object": "vesicle"})[0] == 200; key = ask("/api/let-in", {"where": "network"})[1]["key"]; q = app.second.server_address[1]; good = {"Authorization": f"Bearer {key}"}; ask("/api/address", {"address": r.url})
+    for i in range(3): post(q, upload(i), **good)
+    until(lambda: len({m["case"] for m in r.got}) == 3 and settled()); say("c0", outcome="reject", next_step="segment again"); say("c1", outcome="reject", next_step="image again"); until(lambda: settled() and last("c1")["outcome"] == "reject"); was = {id: last(id)["version"] for id in ("c0", "c1", "c2")}; at = app.outbox.since(0)["next"]
+    # what cannot work changes nothing: the lab is still connected, in and out
+    (TMP / "not-mine/data").mkdir(parents=True); busy = Store(TMP / "taken/results", create=True); taken = lab.Lock(busy.path / ".lock")
+    for bad in ({"folder": str(TMP / "not-mine"), "object": "lamella"}, {"folder": "x", "object": "lamella"}, {"folder": str(f), "object": "spoon"}, {"folder": str(TMP / "taken"), "object": "lamella"}): assert ask("/api/connect", bad)[0] == 400, bad
+    taken.close(); assert ask("/api/lab")[1]["folder"] == str(f.resolve()) and ask("/cases", p=q, **good)[0] == 200 and app.outbox.to and lab.kept(busy.path)["open"] is None
+    # the right kind: same key, same port, same address. What nobody decided is judged, and what a person decided comes back to them, never as an Accept
+    assert ask("/api/connect", {"folder": str(f), "object": "lamella"})[0] == 200; until(lambda: settled() and all(last(id)["version"] > was[id] for id in was)); assert (last("c2")["outcome"], last("c0")["outcome"], last("c1")["outcome"]) == ("accept", "review", "review") and not [m for m in r.got if m["version"] > was[m["case"]] and m["case"] != "c2" and m["outcome"] == "accept"]
+    assert ask("/cases", p=q, **good)[0] == 200 and len(app.outbox.since(int(at))["decisions"]) == 3; agree(f / "results", r.got)
+    # another folder: the numbers go on, so a program that knows version 4 of c2 takes the new one. What came in before stays where it is
+    was, at, files = last("c2")["version"], app.outbox.since(0)["next"], sorted(str(p.relative_to(f)) for p in f.rglob("*.tif")); assert ask("/api/connect", {"folder": str(g), "object": "lamella"})[0] == 200 and app.outbox.since(int(at))["decisions"] == []
+    post(q, upload(5), "c2", **good); until(lambda: last("c2")["version"] > was); assert [m["case"] for m in app.outbox.since(int(at))["decisions"]] == ["c2"] and last("c2")["files"] == lab.tag(app.store.cases["c2"]["files"]) and files == sorted(str(p.relative_to(f)) for p in f.rglob("*.tif")) and (g / "images/c2.tif").is_file()
+    # disconnected: nobody gets in, nothing goes out, and all of it goes on later
+    r.code = 500; say("c2", outcome="accept", mask=2); until(lambda: app.outbox.trouble); assert ask("/api/leave", {})[0] == 200 and not listens(q) and post(port, upload(1))[0] == 404 and ask("/api/lab")[1]["folder"] == str(g.resolve()) and app.state(0, None)["run"]["serves"] is False
+    r.code = 200; n = last("c2")["version"]; app.go_on(); app.runner.thread.join(); assert ask("/api/connect", {"folder": str(g), "object": "lamella"})[0] == 200; until(settled); assert last("c2")["mask"] == "model_2" and last("c2")["version"] == n and ask("/cases", p=q, **good)[0] == 200
+    app.leave(); app.serve(g, "lamella", notify=r.url); assert ask("/api/leave", {})[0] == ask("/api/connect", {"folder": str(f), "object": "lamella"})[0] == 400 and ask("/api/lab")[1]["fixed"]
+    app.close(); server.shutdown(); server.server_close(); r.server.shutdown(); r.server.server_close(); web.FROM["network"] = "0.0.0.0"
+
+
+def listens(port):
+    with contextlib.suppress(OSError):
+        socket.create_connection(("127.0.0.1", port), 1).close(); return True
+
+
+def test_decisions_since():
+    """For software that asks: every decision once or more, never none, and never one that is out of date."""
+    app, port, f = lab_app("since", None, judge_file("and fine", "def judge(*a): return good(*a)\n")); box = app.outbox
+    for i in range(3): post(port, upload(i))
+    until(lambda: len(box.since(0)["decisions"]) == 3); x = box.since(0); assert (x["next"], x["more"]) == ("3", False) and box.since(3) == {"decisions": [], "next": "3", "more": False}
+    say = lambda id, **d: app.store.say([{"kind": "decision", "case": id, "files": app.store.cases[id]["files"], "judge": app.store.cases[id]["judge"], **d}]); say("c0", outcome="reject", next_step="image again"); say("c0", outcome="accept", mask=2)
+    x = box.since(3); assert [(m["case"], m["mask"]) for m in x["decisions"]] == [("c0", "model_2")]; assert len(box.since(0)["decisions"]) == 3 and box.since(10 ** 9) == box.since(0), "only the newest of each, and all of them if the numbers started again"
+    # in pages, and none is lost between them
+    seen, at, more = [], 0, True
+    while more: y = box.since(at, 1); seen += [m["case"] for m in y["decisions"]]; at, more = int(y["next"]), y["more"]
+    assert sorted(seen) == ["c0", "c1", "c2"] and at == int(x["next"])
+    # new files are there, not judged yet: the old decision is not told, and the number waits before it, so it is not missed either if the files turn out to be the same
+    old = dict(app.store.cases["c1"]); app.store.put({**old, "status": "moving", "was": "done"}); y = box.since(0); assert {m["case"] for m in y["decisions"]} == {"c0", "c2"} and not y["more"]; app.store.put(old); assert "c1" in {m["case"] for m in box.since(int(y["next"]))["decisions"]}
+    n = int(box.since(0)["next"]); want = box.since(1); app.close(); app, port, _ = lab_app("since", None, app.spec); assert app.outbox.since(1) == want and app.outbox.since(n)["decisions"] == [], "the numbers hold after a restart"; app.close()
 
 
 if __name__ == "__main__":
