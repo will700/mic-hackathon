@@ -47,11 +47,11 @@ ASK ME ONCE, before the first round, and wait for my answer:
 
 THE CIRCLE
 1. SEGMENT. In the first round all images, later only those that were sent back.
-2. CHECK. In the first round, run "maskcheck check-folder FOLDER --object ... --picture check.png", with --numbers if my numbers differ. Show me the picture, say which colour lies on what, and wait for my yes. Then, in every round, "maskcheck run FOLDER --object ... --json", and read what it prints. Repair what stands under "problems" yourself, if the file is at fault and not the mask.
+2. CHECK. In the first round, run "maskcheck check-folder FOLDER --object ... --picture check.png", with --numbers if my numbers differ. Show me the picture, say which colour lies on what, and wait for my yes. Then, in every round, "maskcheck run FOLDER --json" with the same --object and --numbers, and read what it prints. Repair what stands under "problems" yourself, if the file is at fault and not the mask.
 3. USE THE APPROVED MASKS, and only those: the files that "approved.csv" names, in the folder "approved" of the results. It also says who accepted each one. While NOT-COMPLETE.txt lies there, more will come, so do not treat them as the whole set.
 4. IF IMAGES WAIT FOR ME, tell me how many, and start "maskcheck FOLDER --wait --timeout 2h" in the background. It opens the page for me and ends by itself when I am done. If it prints an address, as there is no screen, give me that. Do not open the page yourself and do not end the command. Until then, do only what does not need these images.
 5. READ WHAT IT PRINTED. "accepted": step 3. "sent_back": the next step is "segment again" or "image again", as I chose. If it is null, the tool sent the image back by itself and cannot tell which: treat it as "segment again" once, and ask me the second time. If no other image waits, --wait ends at once, so start "maskcheck FOLDER" without it. I open the image under "Sent back", decide, and tell you. Then stop that command and run step 2 again. "problems": why an image is not in "accepted" although I decided, for example as its files changed meanwhile. Run step 2 again. A "file" named there did not come from the tool: do not use it, and tell me. "waiting": I stopped early or the time is up, so ask me when I want to go on. If the command ended and printed nothing, start it again: what I decided is saved.
-6. SEGMENT AGAIN means new masks made in another way than before: another model, other settings, another starting point. Tell me in one line what you changed. Keep the old masks outside the folder, give the new ones the same file names, and go to 1. If "sent_back" then says "unchanged": true for an image, its files are the same as before: this was no new try. IMAGE AGAIN needs me or the microscope: list these images and ask. A new image needs new masks from every model. Put both in under the old names.
+6. SEGMENT AGAIN means new masks made in another way than before: another model, other settings, another starting point. Tell me in one line what you changed. Keep the old masks outside the folder, give the new ones the same file names, and go to 1. If step 2 then says "unchanged": true for an image that you gave new masks, its files are the same as before: this was no new try. In what --wait prints, the word only means that nothing changed since step 2. IMAGE AGAIN needs me or the microscope: list these images and ask. A new image needs new masks from every model. Put both in under the old names.
 7. STOP when nothing waits and nothing is sent back, after the rounds we agreed on, or when a round changed nothing. Do not go on trying in silence.
 
 TELL ME AT THE END, in a few lines:
@@ -102,7 +102,7 @@ CHECK IT TOGETHER WITH ME, before anything is judged:
 1. Every image must have found its masks. Explain each line that says otherwise, or correct the script.
 2. Look at check.png yourself. Then show it to me, say in words which colour lies on what, and ask: is each colour on the right thing? Wait for my yes. If I say no, correct the table and start again with fresh copies.
 
-THEN RUN IT with "maskcheck run", without a page, and read all it prints. If it cannot read an image, look for a mistake in the copies first.
+THEN RUN IT with "maskcheck run", the same --object and --numbers, and no page. Read all it prints. If it cannot read an image, look for a mistake in the copies first.
 
 TELL ME AT THE END
 - How many images were accepted, need me, and were sent back, and the reasons for the last two in a few words.

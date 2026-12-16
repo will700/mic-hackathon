@@ -185,7 +185,7 @@ The names of the reasons come from the judge and can change, so let your softwar
 | `status` | Read this first: `finished`, `stopped`, `timeout` or `failed` |
 | `accept`, `accepted` | How many files are in `approved`, and their names |
 | `held_back` | How many images were accepted, but their mask is not in `approved`, for example as its file changed |
-| `sent_back` | Each image with its `next_step`: `image again`, `segment again`, or `null` if the tool sent it back. With `"unchanged": true`, its files are the same as when it was sent back before |
+| `sent_back` | Each image with its `next_step`: `image again`, `segment again`, or `null` if the tool sent it back. With `"unchanged": true`, it was sent back already when this command started, and its files are still the same |
 | `waiting`, `open` | The images that need a person, and the command that opens them |
 | `problems` | Why a file could not be judged, why a mask is held back, and each `file` in `approved` that did not come from this tool |
 | `mode` | How often the tool asks, as you last set it |
