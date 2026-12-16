@@ -1,6 +1,6 @@
 # Day run, 16 Dec: state for whoever takes over
 
-_Updated 16 Dec 10:50 UK._ Plan and brief: `docs/notes/2026-12-16-day-run-ml-checks.md`. Trail: `results.tsv` (every experiment, one row).
+_Updated 16 Dec 10:35 UK._ Plan and brief: `docs/notes/2026-12-16-day-run-ml-checks.md`. Trail: `results.tsv` (every experiment, one row).
 
 ## Where things are
 - Worktree `/home/will/code/mic-hackathon-dayrun` (branch will/dayrun). Jobs via `shared/overnight/launch` (logs `data/_work/overnight/day-*.log`, max 4 jobs).
