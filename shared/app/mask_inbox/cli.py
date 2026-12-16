@@ -26,7 +26,9 @@ class Parser(argparse.ArgumentParser):
         wrong, _, right = message.partition("(choose from ")
         if m := re.search(r"invalid choice: '(.*?)'", wrong):
             near = difflib.get_close_matches(m[1], re.findall(r"[\w-]+", right), 1)
-        elif m := re.search(r"unrecognized arguments: (--[\w-]+)", wrong):
+        elif (m := re.search(r"unrecognized arguments: (--[\w-]+)", wrong)) and (has := [p.prog for p in (self, *self.others) if m[1] in p._option_string_actions]):
+            self.exit(2, f"{m[1]} does not go with this command. It goes with: {', '.join(dict.fromkeys(has))}.\nAll options: {self.prog} --help\n")
+        elif m:
             near = difflib.get_close_matches(m[1], [o for p in (self, *self.others) for a in p._actions for o in a.option_strings], 1)
         else:
             near = []
@@ -194,7 +196,7 @@ def open_folder(app, args):
     if not folder.is_dir() and was:
         print(f"The folder with the images, {folder}, is not there any more. These are its results.")
         app.show(results)
-    elif args.object or was or args.wait:
+    elif args.object or was or args.wait or args.numbers or args.mode:  # without the object, the page would ask, and forget the numbers and the mode
         try:
             app.open(folder, what(args, was), results, args.numbers)
         except Busy:
@@ -338,16 +340,17 @@ def run(args):
 
     def line(c):
         where = "could not be judged" if c["status"] == "failed" else {"accept": "accept", "review": "needs a person", "reject": "send back"}[store.decision(c, store.said(c["id"]).get(c["id"], {}), store.mode())[0]]
-        print(f"[{len(store.judged())}/{len(store.cases)}] {c['id']}: {where}. {'' if where == 'accept' or 'problem' not in c and any(m.get('blind') for m in c['masks']) else ' '.join(filter(None, [c['why'], c.get('error')])) + ' '}({c['seconds']} s)", flush=True)
+        print(f"[{runner.done()}/{len(store.cases)}] {c['id']}: {where}. {'' if where == 'accept' or 'problem' not in c and any(m.get('blind') for m in c['masks']) else ' '.join(filter(None, [c['why'], c.get('error')])) + ' '}({c['seconds']} s)", flush=True)
 
     print("Reading the files.", flush=True)
     runner = Runner(store, folder, args.object, args.judge, args.workers, args.watch, line, numbers=args.numbers)
     placeholder_note(runner.judge)
     for note in store.run["notes"]:
         print(note)
-    before = len(store.judged())
+    before = runner.done()
     if before:
         print(f"{before} of {len(store.cases)} images were judged before.")
+    stop_cleanly()  # a workflow program or a cluster stops a step with SIGTERM
     runner.start()
     try:
         told = None
@@ -535,10 +538,12 @@ def main():
             return show_docs(args)
         if args.do == "check-judge":
             return check_judge(args)
-        if args.do == "open" and not args.folder and (args.wait or args.object or args.mode):
+        if args.do == "open" and not args.folder and (args.wait or args.object or args.mode or args.numbers):
             raise Usage(f"Say which folder: {NAME} my-images")
         if (args.timeout or args.exit_code or args.error_maps or args.pictures) and not args.wait:
-            raise Usage(f"--timeout, --exit-code, --error-maps and --pictures need --wait here. On the page, the last two are under Export. Without a page: {NAME} run {quote(args.folder or 'my-images')} --error-maps best")
+            given = "".join([" --exit-code"] * args.exit_code + [f" --{k.replace('_', '-')} {vars(args)[k]}" for k in ("error_maps", "pictures") if vars(args)[k]])
+            hint = f" On the page, the last two are under Export. Without a page: {NAME} run {quote(args.folder or 'my-images')}{given}" if given else ""
+            raise Usage(f"--timeout, --exit-code, --error-maps and --pictures need --wait here.{hint}")
         from .server import App, Wait
         from .judging import load_judge
         out = only_json() if args.wait else None

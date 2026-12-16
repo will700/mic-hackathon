@@ -188,12 +188,15 @@ class Store:
     def refresh(self):
         """Pick up what another process did: a run without a page, or a second page."""
         with self.lock:
+            was = self.rev
             try:
                 if (self.path / "run.json").stat().st_mtime_ns != self.seen:
                     self.read(deep=False)
             except OSError:
                 pass
             self.listen()
+            if self.rev != was:
+                self.approved.kick()  # the other one put masks there too, and the page says how many
 
     # What the person said
     def listen(self):
@@ -572,6 +575,7 @@ class Runner:
             models.fetch(object)
         self.judge = judging.load_judge(spec)[1]
         self.held, self.stopping, self.tried, self.alone, self.settling = Lock(store.path / ".lock"), threading.Event(), set(), set(), {}
+        self.redo = set()  # on the list with their old result, and tried again now. So they do not count as done
         for f in [*(f for n in OURS for f in store.path.glob(f"{n}.*.tmp")), *(store.path / "cases").glob("*.tmp")]:
             f.unlink(missing_ok=True)  # left by one that was killed
         self.pool, self.began, self.finished, self.first, self.again, self.news = None, time.time(), 0, True, threading.Event(), threading.Event()
@@ -589,6 +593,9 @@ class Runner:
 
     def alive(self):
         return self.thread.is_alive()
+
+    def done(self):
+        return sum(c["id"] not in self.redo for c in self.store.judged())
 
     def status(self, status, error=None):
         with self.store.lock:
@@ -618,6 +625,7 @@ class Runner:
         chance in a new run, as the disk or the judge may have recovered."""
         here, todo = {case["id"] for case in found["cases"]}, []
         gone = [id for id in self.store.cases if id not in here]
+        self.redo &= here
         with self.store.lock:
             for id in [id for id in gone if self.store.cases[id]["status"] not in ("done", "failed") and id not in busy]:
                 old = self.store.cases[id]
@@ -659,6 +667,8 @@ class Runner:
             need = 3 if len(case["masks"]) >= len(found["sources"]) and not self.store.old_masks(id, case["files"]) else 30
             if not (same and old["status"] in ("done", "failed")):  # one that had a problem stays on the list while it is tried again
                 self.store.put(self.waits(case, whole))
+            else:
+                self.redo.add(id)
             if self.watch and not whole and rest < need:  # late masks get half a minute. One that came with another image is as good as missing
                 continue
             self.tried.add((id, case["files"]))
@@ -825,6 +835,7 @@ class Runner:
                     self.todo.append(case)
                 return
             self.store.put(entry)
+            self.redo.discard(case["id"])
             self.finished += 1
             self.store.moved = time.time()
             self.store.write(force=False)
