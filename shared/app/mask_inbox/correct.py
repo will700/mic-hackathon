@@ -2,10 +2,9 @@
 
 The page shows the same on its small copy (fixes() and corrected() in app.js). What is written here has the size of the original.
 """
-import gzip, io, pathlib
+import gzip, io, math, pathlib
 import numpy as np
 import tifffile
-from PIL import Image, ImageDraw
 from scipy import ndimage as ndi
 from . import Problem, readers
 from .judging import as_word, swap_in
@@ -21,10 +20,15 @@ def small(store, c):
 
 
 def inside(path, width, height, scale=1):
-    """The pixels within an outline that a person drew, the line itself included."""
-    picture = Image.new("1", (width, height))
-    ImageDraw.Draw(picture).polygon([(x / scale - .5, y / scale - .5) for x, y in path], fill=1, outline=1)
-    return np.asarray(picture)
+    """The pixels with their middle inside an outline that a person drew, also where it crosses itself. The same sum as within() in app.js, so
+    that the file is what they saw."""
+    turn, path = np.zeros((height, width), np.int32), [(x / scale, y / scale) for x, y in path]
+    for (x0, y0), (x1, y1) in zip(path, path[1:] + path[:1]):
+        a, b, e, d = (x0, y0, x1, y1) if y1 > y0 else (x1, y1, x0, y0)
+        ys = np.arange(max(0, math.ceil(b - .5)), min(height, math.ceil(d - .5)))
+        xs = np.maximum(0, np.ceil(a + (ys + .5 - b) / ((d - b) or 1) * (e - a) - .5)).astype(int)
+        turn[ys[xs < width], xs[xs < width]] += 1 if y1 > y0 else -1
+    return turn.cumsum(1) != 0
 
 
 def look(store, c, path):
@@ -103,11 +107,11 @@ def write(store, c, j, key):
             region = inside(lines[b]["path"], X, Y)
         else:
             # The small copy says which place, and the marks at full size where exactly. One pixel of the copy further out, as it
-            # rounds the edge away, but never into another place
+            # rounds the edge away, but never into another place. A copy of full size rounds nothing: the place is what they saw
             at = page[int(a)] >> 4 & 63
             near = (at == int(b) + 1) | ndi.binary_dilation(at == int(b) + 1, np.ones((3, 3))) & (at == 0)
             grow = lambda x: np.repeat(np.repeat(x, f, 0), f, 1)[:Y, :X]
-            region = grow(near) & marks[int(a)] | grow((at == int(b) + 1) & (page[int(a)] >> 10 == 0))  # the last: small holes that places() closed
+            region = at == int(b) + 1 if f == 1 else grow(near) & marks[int(a)] | grow((at == int(b) + 1) & (page[int(a)] >> 10 == 0))  # the last: small holes that places() closed
         new[region] = number
         changes |= region
     to = store.path / "corrected" / source / (file.name if file.suffix.lower() in readers.TIFF else f"{file.stem}.tif")  # always a TIFF

@@ -112,7 +112,7 @@ function take(s) {
   const other = mode !== s.mode; mode = s.mode;
   const [, page, id] = location.hash.split('/');
   if (fresh || (page === 'case' && (!shown || again.includes(shown)))) { if (!/^(start|open)$/.test(page) || !$('#app').firstChild) render(); return; }
-  if (page === 'case') { if ($('#left')) $('#left').textContent = `${inRoute('review').length} left`; return; }
+  if (page === 'case') { stale?.(); if ($('#left')) $('#left').textContent = `${inRoute('review').length} left`; return; }
   if (page === 'series' && !sync.sending && moved()) return render();
   if (!$('#list')) return;
   if (other) return queue();
@@ -384,12 +384,12 @@ const LOOKS = { mask: 'Mask', before: 'Before', error: 'Error map', none: 'Image
 const ANSWERS = { A: 'A', B: 'B', name: 'E', more: 'E', less: 'E', pair: 'E', else: 'X', unsure: 'U', draw: 'D', plain: 'P' };
 const DECIDES = { accept: 'Y', 'image again': 'I', 'segment again': 'M' };
 let keys = null, ups = null;  // what the screen does when a key goes down, and up
+let stale = null;  // draws the open image again if what is on the screen is not what holds now: another window answered, or chose another mode
 const norm = (v) => (/.[A-Z]/.test(v) ? v : v.toLowerCase());  // a name like DNA stays as it is
 function caseView(c, checking) {
   shown = c; if (opened.id !== c.id) opened = { id: c.id, why: reason(c) };
-  const r = route(c), queueNow = inRoute(r), at = queueNow.indexOf(c);
+  let r = route(c), drawnFor = JSON.stringify(said(c));
   const link = (x) => `#/case/${encodeURIComponent(x.id)}${route(x) === 'review' ? '/check' : ''}`;  // a new image opens on its first question
-  const go = (k) => queueNow[k] && link(queueNow[k]);
   const st = { mask: said(c).mask ?? c.order[0] ?? 0, z: 0, flag: -1, step: 'result', view: null, pick: null, open: false, last: null, glow: 180, round: {}, lit: null, doubts: false, naming: false, plain: false, line: null, data: null, img: null, k: 1, x: 0, y: 0 };
   const flags = () => c.masks[st.mask]?.flags || [];
   const here_ = () => $('.frame') === frame;  // they may have left while something was being saved
@@ -402,12 +402,13 @@ function caseView(c, checking) {
   const due = (j) => unseen(j).filter((i) => i < (st.round[j] ?? first(c, c.masks[j])));
   const open = () => due(st.mask)[0] ?? -1;
 
-  $('#app').innerHTML = `${notice()}
-  <header class="top">${brand()}<a class="btn quiet" href="#/">${icon('back')}All images</a>
+  const top = () => { const queueNow = inRoute(r), at = queueNow.indexOf(c), go = (k) => queueNow[k] && link(queueNow[k]); return `<header class="top">${brand()}<a class="btn quiet" href="#/">${icon('back')}All images</a>
     <h1 class="strong">${named(c.id)}</h1>${routeChip(r)}<span class="grow">${noteHtml()}</span><span class="hide-small late">${docsLink('#checking-images')}</span>
     ${at >= 0 ? `${r === 'review' && opened.why ? `<span class="small hide-small" id="why">${opened.why}</span>` : ''}<span class="subtle small num hide-small" ${r === 'review' ? 'id="left"' : ''}>${r === 'review' ? `${queueNow.length} left` : `${at + 1} of ${queueNow.length}`}</span>
     <a class="btn quiet icon-only" aria-label="Previous image" ${go(at - 1) ? `href="${go(at - 1)}"` : 'aria-disabled="true" style="opacity:.4"'}>${icon('prev')}</a>
-    <a class="btn quiet icon-only" aria-label="Next image" ${go(at + 1) ? `href="${go(at + 1)}"` : 'aria-disabled="true" style="opacity:.4"'}>${icon('next')}</a>` : ''}</header>
+    <a class="btn quiet icon-only" aria-label="Next image" ${go(at + 1) ? `href="${go(at + 1)}"` : 'aria-disabled="true" style="opacity:.4"'}>${icon('next')}</a>` : ''}</header>`; };
+  $('#app').innerHTML = `${notice()}
+  ${top()}
   <main class="case"><section class="stage on-stage" aria-label="Image"><div class="view"></div><div class="under"></div></section><aside class="panel"></aside></main>`;
 
   /* Decide: three ways out, each says what happens next */
@@ -428,6 +429,11 @@ function caseView(c, checking) {
     <button class="btn" data-do="segment again">${icon('reject')}Redo the masks</button></div>`;
   const wire = () => { document.querySelectorAll('[data-do]').forEach((b) => (b.onclick = () => settle(b.dataset.do))); wireNote(); };
 
+  stale = () => {
+    if (sync.sending || drawnFor === JSON.stringify(said(c)) && route(c) === r) return;
+    if (c.status === 'failed' || (JSON.parse(drawnFor).outcome || null) !== (said(c).outcome || null)) return render();
+    panel(); draw();
+  };
   if (c.status === 'failed') {
     $('.view').innerHTML = `<p class="nothing">${icon('alert', 32)}</p>`; $('.under').remove();
     $('.panel').innerHTML = `<div class="scroll"><div class="part"><h2 tabindex="-1">${esc(c.why)}</h2><p>${esc(c.error)}</p><p>${esc(c.fix)}</p></div></div><div class="foot">${back}</div>`;
@@ -606,14 +612,22 @@ function caseView(c, checking) {
         const region = m === 's' ? within(f.path) : null;
         for (let y = f.box[1]; y < f.box[3]; y++) for (let x = f.box[0]; x < f.box[2]; x++) {
           const n = y * W + x;
-          if (region ? region[n * 4 + 3] > 127 : (st.data[m][n] >> 4 & 63) === i + 1) { if ((out[n] & 15) !== to) changed[n] = 1; out[n] = to; }
+          if (region ? region[n] : (st.data[m][n] >> 4 & 63) === i + 1) { if ((out[n] & 15) !== to) changed[n] = 1; out[n] = to; }
         }
       }
       made = { key, out, changed };
     }
     return made;
   }
-  const within = (path) => { const t = new OffscreenCanvas(W, H).getContext('2d'); t.fill(new Path2D(path)); return t.getImageData(0, 0, W, H).data; };
+  const within = (path) => {  // the pixels with their middle inside an outline. The same sum as inside() in correct.py, or the file would not be what they saw
+    const p = path.slice(1, -1).split('L').map((q) => q.split(' ').map(Number)), turn = new Int16Array(W * H);
+    p.forEach(([x0, y0], i) => {
+      const [x1, y1] = p[(i + 1) % p.length], down = y1 > y0, [a, b, e, d] = down ? [x0, y0, x1, y1] : [x1, y1, x0, y0];
+      for (let y = Math.max(0, Math.ceil(b - .5)); y < Math.min(H, Math.ceil(d - .5)); y++) { const x = Math.max(0, Math.ceil(a + (y + .5 - b) / (d - b) * (e - a) - .5)); if (x < W) turn[y * W + x] += down ? 1 : -1; }
+    });
+    for (let y = 0; y < H; y++) for (let x = 1; x < W; x++) turn[y * W + x] += turn[y * W + x - 1];
+    return turn;
+  };
   const mark = (x) => { const v = st.step === 'check' ? '' : verdict(x); return SIGN[v] ? icon(SIGN[v], 14) : v ? '?' : count_(x); };
   const count_ = (x) => places().findIndex((y) => y.m === x.m && y.i === x.i) + 1;
   const fixed = () => (st.step === 'check' ? [] : fixes(c, sel()));
@@ -798,7 +812,7 @@ function caseView(c, checking) {
     return `${ranked()[0] !== c.order[0] || q == null ? '' : `<h3>Score</h3><p class="one-score"><b class="num">${pc(q)}</b> of 100</p>${scale()}`}
       ${c.masks.length > 1 ? `<h3 id="rank-h">Ranking${t ? ' by your answers' : ''}</h3><div class="rank" role="radiogroup" aria-labelledby="rank-h">
       ${ranked().map((j) => { const x = c.masks[j], w = tally(c, j); return `<button role="radio" aria-checked="${j === on}" data-mask="${j}"><b>Mask ${j + 1}</b>${x.source ? `<small>${esc(x.source)}</small>` : ''}${t ? `<small>fits ${w.right} of ${w.right + w.wrong}</small>` : ''}</button>`; }).join('')}</div>` : ''}
-      ${why ? `<details ${st.open ? 'open' : ''} id="why"><summary>What it checked${icon('down')}</summary>${why}</details>` : ''}`;
+      ${why ? `<details ${st.open ? 'open' : ''} id="checks"><summary>What it checked${icon('down')}</summary>${why}</details>` : ''}`;
   };
   // What is wrong there, in words: what this mask says against what each of the others says
   function against(f, j) {
@@ -813,13 +827,15 @@ function caseView(c, checking) {
   const spotRow = (m, i, pin, text, back_ = '') => `<div class="spot"><button data-at="${m}:${i}">${pin}<span>${text}</span></button>${back_}</div>`;
   function spots() {  // the places of the result, one sentence each. Pointing at one lights it up in the image
     const j = sel(), n = c.masks[j].flags.length;
-    if (told(c).length) return `<div class="part"><h3>Your answers</h3>${shown1().map((x) => { const v = verdict(x), here_ = c.classes[x.f.by[j]]; return spotRow(x.m, x.i, `<span class="pin ${v}">${mark(x)}</span>`, v === 'fixed' ? `Was ${esc(norm(here_))}, now ${esc(word(x.f, x.v))}` : v === 'unsure' ? 'Not sure' : `You said ${esc(word(x.f, x.v))}${v === 'wrong' ? `, mask ${j + 1} ${esc(norm(here_))}` : ''}`, v === 'fixed' && !locked() ? `<button class="link" data-back="${x.m}:${x.i}" aria-label="Put place ${count_(x)} back as it was">Put back</button>` : ''); }).join('')}</div>`;
+    if (told(c).length) return `<div class="part"><h3>Your answers</h3>${shown1().map((x) => { const v = verdict(x), here_ = c.classes[x.f.by[j]]; return spotRow(x.m, x.i, `<span class="pin ${v}">${mark(x)}</span>`, v === 'fixed' ? `Was ${esc(norm(here_))}, now ${esc(word(x.f, x.v))}` : v === 'unsure' ? 'Not sure' : `You said ${esc(word(x.f, x.v))}${v === 'wrong' ? `, mask ${j + 1} ${esc(norm(here_))}` : ''}`, locked() ? '' : `<button class="link" data-back="${x.m}:${x.i}" aria-label="${v === 'fixed' ? `Put place ${count_(x)} back as it was` : `Undo the answer about place ${count_(x)}`}">${v === 'fixed' ? 'Put back' : 'Undo'}</button>`); }).join('')}</div>`;
     if (!n) return '';
     const many = (k, w) => (n < MOST ? plural(k, w) : `${k} or more ${w}s`), rows = doubts(j).map(({ f, i }, k) => spotRow(j, i, `<span class="pin">${k + 1}</span>`, against(f, j), `<span class="worth num" data-worth="${i}"></span>`)).join('');
     if (r !== 'accept' && first(c, c.masks[j])) return `<div class="part"><h3>${compared(c) ? 'Likely' : 'May be'} wrong</h3><span class="worth-head">${others > 1 ? 'Disagree' : 'Doubt'}</span>${rows}</div>`;
     return `<div class="part"><details id="doubts" ${st.doubts ? 'open' : ''}><summary>${r !== 'accept' ? many(n, 'less clear place') : `${many(n, 'place')} in doubt`}${icon('down')}</summary>${rows}</details></div>`;
   }
   function panel() {
+    drawnFor = JSON.stringify(said(c));
+    if (route(c) !== r) { r = route(c); $('.top').outerHTML = top(); }  // an answer can take the Accept of the tool away
     const had = document.activeElement?.closest('.panel'), n = flags().length;
     let main, foot;
     if (st.step === 'check') {
@@ -860,7 +876,7 @@ function caseView(c, checking) {
     document.querySelectorAll('[data-pick]').forEach((b) => (b.onclick = () => pick(+b.dataset.pick)));
     document.querySelectorAll('[data-say]').forEach((b) => (b.onclick = () => (st.step === 'name' ? spotIs(+b.dataset.say) : answer([st.flag], value(b.dataset.say)))));
     document.querySelectorAll('[data-mask]').forEach((b) => (b.onclick = () => { st.pick = +b.dataset.mask; panel(); draw(); $(`[data-mask="${st.pick}"]`).focus(); }));
-    if ($('#why')) $('#why').ontoggle = (e) => { st.open = e.target.open; };
+    if ($('#checks')) $('#checks').ontoggle = (e) => { st.open = e.target.open; };
     if ($('#doubts')) $('#doubts').ontoggle = (e) => { if (st.doubts === e.target.open) return; st.doubts = e.target.open; st.view = null; const f = st.doubts && doubts(sel())[0]?.f; if (f) st.z = f.z; draw(); };
     document.querySelectorAll('[data-at]').forEach((b) => {
       const [m, i] = b.dataset.at.split(':'), f = m === 's' ? said(c).spots[i] : c.masks[m].flags[i];
@@ -875,7 +891,8 @@ function caseView(c, checking) {
     if ($('#own')) $('#own').onclick = drawing;
     document.querySelectorAll('[data-ab]').forEach((b) => (b.onclick = () => answer([st.flag], b.dataset.ab)));
     if ($('#reopen')) $('#reopen').onclick = async () => { if (await tell([decisionLine(c, {})]) && here_()) { note = null; render(); } };
-    document.querySelectorAll('[data-back]').forEach((b) => (b.onclick = async () => { const [m, i] = b.dataset.back.split(':'); st.last = null; if (await tell([m === 's' ? spotLine(+i, null, null) : answerLines(c, { [`${m}:${i}`]: 'unsure' })[0]]) && here_()) result(null, sel()); }));
+    document.querySelectorAll('[data-back]').forEach((b) => (b.onclick = async () => { const [m, i] = b.dataset.back.split(':'); st.last = null; const from = m !== 's' ? [`${m}:${i}`] : told(c).filter((x) => x.m !== 's' && x.v === 'else' && !apart(x.f, said(c).spots[i])).map((x) => `${x.m}:${x.i}`);  // drawn from a question: the answer "a mix" that came with it goes too
+      if (await tell([...(m === 's' ? [spotLine(+i, null, null)] : []), ...answerLines(c, Object.fromEntries(from.map((k) => [k, null])))]) && here_()) result(null, st.pick); }));
     if ($('#stop')) $('#stop').onclick = leave;
     if ($('#redraw')) $('#redraw').onclick = () => { const { id } = st.line; drawing(); st.line.id = id; };
     if ($('#remove')) $('#remove').onclick = () => spotIs(null);
@@ -1016,7 +1033,7 @@ function tourFrame() {  // follows the lit part on every frame, so scrolling, re
 }
 
 function render() {
-  keys = ups = null; const from = shown; shown = null;
+  keys = ups = stale = null; const from = shown; shown = null;
   const [, page, id, step] = location.hash.split('/');
   let name = ''; try { name = decodeURIComponent(id || ''); } catch { /* a broken link opens the inbox */ }
   const c = page === 'case' && CASES[name];

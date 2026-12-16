@@ -292,7 +292,7 @@ class Store:
                 out.setdefault(id, {"flags": {}})["held"] = held
                 if held == "changed":
                     out[id]["earlier"] = stand[-1]["outcome"]
-            mine = {n: line for n, line in spots.get(id, {}).items() if line["files"] == c["files"]}  # about other masks it only counts in held()
+            mine = {n: line for n, line in sorted(spots.get(id, {}).items()) if line["files"] == c["files"]}  # by their numbers, as the page can only have them in that order: the later one is on top. About other masks it only counts in held()
             if mine and c.get("masks"):
                 out[id]["spots"] = {n: {**line["shape"], "says": line["says"], "by": [line["by"].get(m["source"]) for m in c["masks"]]} for n, line in mine.items()}
         return out
