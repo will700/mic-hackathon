@@ -5,15 +5,16 @@
 """What is the error map worth when there is only ONE mask for an image? The map of the app itself, as the page draws it, against the right answer.
 Each given mask goes through the app's own code alone, as if a lab had one model. Dev images and labelled volumes only.
 
-    uv run workspaces/yoel/one-mask/measure.py OBJECT WITH [IMAGES]      writes data/_work/one-mask/csv/OBJECT-WITH.csv, one row for each mask
+    uv run workspaces/yoel/one-mask/measure.py OBJECT WITH [JUDGE] [IMAGES]      writes data/_work/one-mask/csv/OBJECT-WITH-JUDGE.csv, one row for each mask
     OBJECT  lamella, vesicle or placenta
     WITH    none     without the model files, as after the normal install
             shipped  with the files of the release. Fair for volumes (they never saw the labelled ones). For lamella they learned from these same images
-            folds    lamella: five models by the same recipe (train_folds.py), each used only on the milling sequences it never saw"""
+            folds    lamella: five models by the same recipe (train_folds.py), each used only on the milling sequences it never saw
+    JUDGE   v6 (workspaces/yoel/judge-audit/judge_v6.py, the team's judge since 16 Dec) or v5 (the one before it)"""
 import csv, gzip, json, os, pathlib, re, sys, time
 import numpy as np, tifffile
 R = pathlib.Path(__file__).resolve().parents[3]; sys.path.insert(0, str(R / "shared/app"))
-OBJECT, WITH, SOME = sys.argv[1], sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else None
+OBJECT, WITH, JUDGE, SOME = sys.argv[1], sys.argv[2], (sys.argv[3:] or ["v6"])[0], int(sys.argv[4]) if len(sys.argv) > 4 else None
 OUT = R / "data/_work/one-mask"; OUT.mkdir(parents=True, exist_ok=True)
 EMPTY = OUT / "no-files"; EMPTY.mkdir(exist_ok=True)
 folder = lambda fold: {"none": EMPTY, "shipped": R / "data/_work/judge-weights", "folds": OUT / f"fold{fold}"}[WITH]
@@ -22,11 +23,15 @@ from mask_inbox import judging, kinds, readers
 from mask_inbox.judge import built_in_judge, cuts, models
 split = json.loads((R / "shared/splits/lamella_split.json").read_text()); FOLD = {i: int(f.split("_")[1]) for f, l in split["dev_folds"].items() for i in l}
 
-reference, kept = models.reference, {}
+kept, home, name = {}, models, "reference"
+if JUDGE == "v6":
+    sys.path.insert(0, str(R / "workspaces/yoel/judge-audit")); import judge_v6
+    built_in_judge, home, name = judge_v6.judge_v6, judge_v6, "_reference_probs"
+reference = getattr(home, name)
 def once(image, object):  # the reference depends on the image only, so it is drawn once for all masks of an image
     if not kept: kept[0] = reference(image, object)
     return kept[0]
-models.reference = once
+setattr(home, name, once)
 
 
 def cases():
@@ -64,5 +69,5 @@ for n, (id, image, truth, masks) in enumerate(list(cases())[:SOME]):
                          places=len(flags), **{f"place{k + 1}": hits[k] if k < len(hits) else "" for k in range(6)}, seconds=round(took, 2)))
     print(n + 1, id, f"{time.time() - began:.0f} s", flush=True)
 (OUT / "csv").mkdir(exist_ok=True)
-with open(OUT / f"csv/{OBJECT}-{WITH}.csv", "w", newline="") as f:
+with open(OUT / f"csv/{OBJECT}-{WITH}-{JUDGE}.csv", "w", newline="") as f:
     w = csv.DictWriter(f, rows[0]); w.writeheader(); w.writerows(rows)
