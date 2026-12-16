@@ -20,6 +20,10 @@ the Dice of the mask with our own trained 2D U-Net (overnight recipe `u2d_s0`), 
   the image); for ordering one lamella mask loose pieces stays better (0.84 against 0.79). `judge_with_reference` keeps v5's lamella order and takes only the map and the
   image-fit reason from it (e.g. "Vacuum where the reference sees Lamella"). Full-resolution pipeline check on img_0034 (in-sample, so optimistic): 60 to 94% of each
   given model mask's wrong pixels inside a map covering 0.8 to 5.5% of the image.
+- **Opt-in promise, three or more 3D masks (E19, added 13:25 at Yoel's request):** `judge_with_reference_accept` keeps v5's order and accepts the top mask when its median
+  Dice with the others reaches the lowest top agreement seen on the given masks (vesicles 0.748, placenta 0.792, at half size), else Review; quality = isotonic chance from
+  each mask's agreement (`calibration_loop.json`, `../e19/calibrate_several.py`). The agreement top was never in the worst quarter with all given masks (0 of 58 volumes, vote;
+  7 of 7 good on real labels). A labelled vesicle volume with its 8 masks: accepted end to end in `maskcheck run`.
 - **Opt-in promise:** `judge_with_reference.py:judge_with_reference_accept` adds, for 3D with one or two masks, a calibrated `quality` (isotonic, `calibrate.py`,
   `calibration_loop.json`, from `../e17/recalibrate.py`) and Accept from cut-offs on the loop-trained reference's Dice set on sealed volumes (vesicles 0.762 / 0.758 / 0.751, placenta 0.823 / 0.819 / 0.799 for cautious / balanced / lenient);
   never Reject. Cross-fitted (truth = vote): cautious accepts 43% of vesicle and 50% of placenta masks with 5 to 6% bad. On the labelled volumes (deployed model, real labels):

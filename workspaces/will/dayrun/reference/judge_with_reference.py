@@ -69,9 +69,11 @@ def judge_with_reference_accept(image, masks, object, spacing=None):
     """judge_with_reference, plus for vesicles and placenta with one or two masks: quality = calibrated chance the mask is not in the worst quarter of
     given masks (isotonic on the reference's Dice), and Accept when the best mask's Dice with the reference reaches the mode's cut-off. Uses the reference trained on
     loop volumes only, with cut-offs set on the sealed volumes it never saw (E17; cross-fitted E12 with half models: cautious accepts 43% of vesicle / 50% of
-    placenta masks with 5 to 6% bad; truth = vote). Never Reject."""
-    if object not in ("vesicle", "placenta") or len(masks) >= 3:
+    placenta masks with 5 to 6% bad; truth = vote). Three or more masks: Accept the top (v5's order) when its agreement reaches the floor (E19). Never Reject."""
+    if object not in ("vesicle", "placenta"):
         return judge_with_reference(image, masks, object, spacing)
+    if len(masks) >= 3:
+        return _accept_several(image, masks, object, spacing)
     out = _reference_only(image, masks, object + "@loop")   # the model the cut-offs were set for
     c = _CAL[object]; best = max(r["rank_score"] for r in out["masks"])
     for r in out["masks"]:
@@ -79,6 +81,22 @@ def judge_with_reference_accept(image, masks, object, spacing=None):
     out["verdict"] = {m: ("accept" if best >= c["dice_cuts"][m] else "review") for m in ("cautious", "balanced", "lenient")}
     out["why"] = (f"Ordered by overlap with our trained reference model, which needs no other mask; accepted from an overlap of {c['dice_cuts']['cautious']} "
                   f"(cautious), {c['dice_cuts']['balanced']} (balanced), {c['dice_cuts']['lenient']} (lenient), else a person decides.")
+    return out
+
+
+def _accept_several(image, masks, object, spacing):
+    """3D, three or more masks (E19): v5's order unchanged; quality = isotonic chance from each mask's median Dice with the others (placenta at half size, as measured);
+    Accept when the top mask's agreement is at least the lowest top agreement seen on the given masks (vesicles 0.748, placenta 0.792), else Review. Never Reject.
+    Evidence: the agreement top was never in the worst quarter with all given masks (0 of 58 volumes by vote; 7 of 7 good on real labels)."""
+    out = O.overnight_judge(image, masks, object, spacing); c = _CAL[object]["several"]
+    ms = [np.asarray(m) > 0 for m in masks]
+    if object == "placenta": ms = [m[::2, ::2, ::2] for m in ms]
+    ag = [float(np.median([_dice(a, b) for j, b in enumerate(ms) if j != i])) for i, a in enumerate(ms)]
+    for r, g in zip(out["masks"], ag): r["quality"] = float(np.clip(np.interp(g, c["x"], c["y"]), 0, 1))
+    top = int(np.argmax([r["rank_score"] for r in out["masks"]])); ok = ag[top] >= c["accept_floor"]
+    out["verdict"] = {m: ("accept" if ok else "review") for m in ("cautious", "balanced", "lenient")}
+    out["why"] = (f"{len(masks)} masks: ordered as judge v5; the first one agrees with the others at {ag[top]:.2f}, "
+                  + ("at least the lowest seen for a good first mask, so accepted." if ok else f"below the lowest seen for a good first mask ({c['accept_floor']}), so a person decides."))
     return out
 
 

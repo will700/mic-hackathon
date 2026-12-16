@@ -1517,6 +1517,17 @@
 "result": "Format passes (every mask once, volumes together, identical masks adjacent). Rows against real labels: placenta 0.92 (WL011 0.89, WL019 0.96), vesicles 0.89 (0.74 to 0.98), the judge's known numbers; upside down gives the negative, so direction matters and is right. Without labels: on 18 of 20 placenta volumes judge v5 and the vote rule give almost the same order (median 0.99); only WL006 and WL007 differ (0.03, 0.01), and there a reference model that never saw them agrees with the judge (0.98, 1.00). Vesicles: no volume in doubt (lowest 0.64). workspaces/will/submission-3d/test_report.md",
 "status": "kept",
 "source": "workspaces/will/submission-3d/test_report.md"
+},
+{
+"date": "2026-12-16",
+"time": "13:20",
+"who": "Will (day run)",
+"ds": "all",
+"name": "judge_with_reference_accept extended to 3D with three or more masks (E19 floors; isotonic quality from agreement), at Yoel request to switch 3D Accept on",
+"why": "the app sends every 3D image to Review today",
+"result": "Passes check-judge (vesicle, placenta, lamella). End to end: CryoET030 with its 8 given masks is accepted (\"first one agrees with the others at ..., so accepted\"). Placenta agreement measured at half size as in E19. reference/README.md",
+"status": "kept",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }
