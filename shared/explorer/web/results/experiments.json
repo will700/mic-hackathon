@@ -1014,7 +1014,7 @@
 },
 {
 "date": "2026-12-16",
-"time": "10:00",
+"time": "09:55",
 "who": "Will (day run)",
 "ds": "all",
 "name": "E2 pretrained image features as image fit (SAM2.1 encoder, 3 levels; DINOv2-small), linear probe and Fisher ratio per mask",
@@ -1025,7 +1025,7 @@
 },
 {
 "date": "2026-12-16",
-"time": "10:00",
+"time": "09:55",
 "who": "Will (day run)",
 "ds": "all",
 "name": "E5 our models' consensus as one more other mask with 1, 2, 3 given 3D masks",
@@ -1036,7 +1036,7 @@
 },
 {
 "date": "2026-12-16",
-"time": "10:20",
+"time": "09:57",
 "who": "Will (day run)",
 "ds": "all",
 "name": "Real-label look, once (5 vesicle + 2 placenta labelled volumes), shortlist fixed before: e3_ens_dice, e3_ens_soft, agree_median, fit_self, sam2_amg_bf, e2_s2_probe",
