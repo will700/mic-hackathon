@@ -207,7 +207,7 @@ const text = (parts) => parts.map((p) => (typeof p === 'string' ? p : p.textCont
 const fig = (src, cap) => h('figure', {}, h('img', { src: `results/${src}.webp`, alt: text(cap), loading: 'lazy' }), h('figcaption', {}, ...cap));
 const cell = (cls, v, t) => h('div', { class: `cell ${cls}` }, h('div', { class: 'v' }, v), h('div', { class: 't' }, t));
 
-const DS = { fibsem: 'Lamella', fibsem_mat: 'Lamella per material', cryoet: 'Vesicles', placenta: 'Placenta', overnight: 'Real model masks (overnight)' };
+const DS = { fibsem: 'Lamella', fibsem_mat: 'Lamella per material', cryoet: 'Vesicles', placenta: 'Placenta', overnight: 'Real model masks (overnight)', dayrun: 'One given mask, ML checks (day run)' };
 const PILLARS = ['Image fit', 'Physics', 'Disagreement', 'Learned or combined'];
 
 /** Every experiment any of us ran, newest first, from results/experiments.json (workspaces/will/results-figs/make_experiments.py). */
@@ -282,6 +282,7 @@ function allTests(tests) {
     count.textContent = st.ds === 'fibsem' ? 'Score: how often it finds the corrected mask (dashed: chance)'
       : st.ds === 'fibsem_mat' ? 'Score: how often it flags the worst of the 3 model masks, mean of Pt, lamella and vacuum (dashed: chance)'
       : st.ds === 'overnight' ? 'Score: AUROC for spotting the worst quarter of masks from real models, mean of lamella, vesicles and placenta (0.5 = coin flip)'
+      : st.ds === 'dayrun' ? 'Score: AUROC for spotting the worst quarter of the masks we were given, one at a time, mean of lamella, vesicles and placenta (0.5 = coin flip)'
       : 'Score: rank correlation with the true quality on the labelled volumes';
     list.replaceChildren(...PILLARS.map((p) => {
       const ts = mine.filter((t) => t.pillar === p).sort((a, b) => (b.score ?? -9) - (a.score ?? -9));

@@ -1231,6 +1231,17 @@
 "result": "Vesicles: it is too kind to masks that are too thick (11 of the 15 bad masks it trusts; mean rank gap +0.08 vs -0.06 for too thin), so a thick-drawing reference; the judge could say \"check thickness\" when it accepts. Image condition does not matter (order vs noise, contrast, sharpness, stripes, brightness, darkness: Spearman -0.15 to +0.07 over 42 volumes). Placenta: errors gather in two volumes, WL010 (9 of 50) and WL018 (7; the overnight run already found WL018 odd: most masks from one kind of model). e13/report_e13.md",
 "status": "info",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "10:46",
+"who": "Will (day run)",
+"ds": "all",
+"name": "Results tab: day-run test group (8 checks on one given mask) added to the tests list",
+"why": "show every day-run check beside the earlier ones",
+"result": "Reference 0.76 (lamella 0.79 with our fold models, vesicles 0.71, placenta 0.79); every SAM2, micro-sam, DINOv2 and RCA check 0.47 to 0.66 (fails). make_tests_dayrun.py; make_tests.py appends it on rebuild",
+"status": "info",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }

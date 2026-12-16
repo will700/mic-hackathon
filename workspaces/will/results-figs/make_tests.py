@@ -235,5 +235,8 @@ if PT.exists():
             detail=[[f"Spot bad masks, {d}", "n/a" if x is None else f"AUROC {x:.2f}"] for d, x in vals.items()]
                    + [[f"Pick the best mask, {d}", f"quality lost {per.get(f'{d}|many', {}).get('pick', float('nan')):.3f}"] for d in ("lamella", "vesicle", "placenta") if f"{d}|many" in per],
             code=f"workspaces/will/overnight/techniques.py ({k})"))
+# day run (16 Dec): ML checks on ONE GIVEN mask at a time (workspaces/will/dayrun/make_tests_dayrun.py writes this file)
+DR = W / "dayrun/tests_dayrun.json"
+if DR.exists(): tests += json.load(open(DR))
 OUT.write_text(json.dumps({"tests": tests}, indent=0))
 print(len(tests), "tests;", {d: sum(t["ds"] == d for t in tests) for d in ("fibsem", "fibsem_mat", "cryoet", "placenta")}, OUT.stat().st_size // 1024, "kB")

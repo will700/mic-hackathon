@@ -1,0 +1,210 @@
+[
+{
+"ds": "dayrun",
+"id": "e3sub_ens1_dice",
+"name": "Overlap with our reference model",
+"pillar": "Learned or combined",
+"what": "Dice of the mask with a small 2D network we trained on the vote of the given masks of other volumes (lamella: our fold models, trained on corrected masks).",
+"how": "Needs one mask only. Spots the worst quarter of the masks we were given (AUROC; 0.5 = coin flip). Truth: corrected masks (lamella), vote of the given masks (3D).",
+"score": 0.763,
+"unit": "auc",
+"verdict": "weak",
+"detail": [
+[
+"Spot bad masks, lamella",
+"AUROC 0.79"
+],
+[
+"Spot bad masks, vesicle",
+"AUROC 0.71"
+],
+[
+"Spot bad masks, placenta",
+"AUROC 0.79"
+]
+],
+"code": "workspaces/will/dayrun/reference/"
+},
+{
+"ds": "dayrun",
+"id": "sam2_prm_iou",
+"name": "SAM2 redraws each piece",
+"pillar": "Image fit",
+"what": "Each piece of the mask is given to SAM2 as a box and a point; how well SAM2's own outline matches it.",
+"how": "Needs one mask only. Spots the worst quarter of the masks we were given (AUROC; 0.5 = coin flip). Truth: corrected masks (lamella), vote of the given masks (3D).",
+"score": 0.573,
+"unit": "auc",
+"verdict": "fails",
+"detail": [
+[
+"Spot bad masks, lamella",
+"AUROC 0.61"
+],
+[
+"Spot bad masks, vesicle",
+"AUROC 0.40"
+],
+[
+"Spot bad masks, placenta",
+"AUROC 0.70"
+]
+],
+"code": "workspaces/will/dayrun/e1/sam_checks.py"
+},
+{
+"ds": "dayrun",
+"id": "sam2_amg_bf",
+"name": "Borders match SAM2's segments",
+"pillar": "Image fit",
+"what": "SAM2 cuts the image into segments by itself (never sees the mask); how well the mask's borders match theirs.",
+"how": "Needs one mask only. Spots the worst quarter of the masks we were given (AUROC; 0.5 = coin flip). Truth: corrected masks (lamella), vote of the given masks (3D).",
+"score": 0.654,
+"unit": "auc",
+"verdict": "fails",
+"detail": [
+[
+"Spot bad masks, lamella",
+"AUROC 0.78"
+],
+[
+"Spot bad masks, vesicle",
+"AUROC 0.49"
+],
+[
+"Spot bad masks, placenta",
+"AUROC 0.69"
+]
+],
+"code": "workspaces/will/dayrun/e1/sam_checks.py"
+},
+{
+"ds": "dayrun",
+"id": "sam2_amg_pur",
+"name": "SAM2's segments are not cut",
+"pillar": "Image fit",
+"what": "How much of each SAM2 segment falls in one class of the mask.",
+"how": "Needs one mask only. Spots the worst quarter of the masks we were given (AUROC; 0.5 = coin flip). Truth: corrected masks (lamella), vote of the given masks (3D).",
+"score": 0.66,
+"unit": "auc",
+"verdict": "fails",
+"detail": [
+[
+"Spot bad masks, lamella",
+"AUROC 0.66"
+],
+[
+"Spot bad masks, vesicle",
+"AUROC 0.60"
+],
+[
+"Spot bad masks, placenta",
+"AUROC 0.71"
+]
+],
+"code": "workspaces/will/dayrun/e1/sam_checks.py"
+},
+{
+"ds": "dayrun",
+"id": "microsam_lo_amg_pur",
+"name": "micro-sam's segments are not cut",
+"pillar": "Image fit",
+"what": "As above with micro-sam's EM organelle model.",
+"how": "Needs one mask only. Spots the worst quarter of the masks we were given (AUROC; 0.5 = coin flip). Truth: corrected masks (lamella), vote of the given masks (3D).",
+"score": 0.619,
+"unit": "auc",
+"verdict": "fails",
+"detail": [
+[
+"Spot bad masks, lamella",
+"AUROC 0.62"
+],
+[
+"Spot bad masks, vesicle",
+"AUROC 0.55"
+],
+[
+"Spot bad masks, placenta",
+"AUROC 0.69"
+]
+],
+"code": "workspaces/will/dayrun/e1/sam_checks.py"
+},
+{
+"ds": "dayrun",
+"id": "e2_s2_probe",
+"name": "SAM2 features reproduce the mask",
+"pillar": "Image fit",
+"what": "A linear classifier on SAM2's image features, trained on half of the mask, predicts the other half.",
+"how": "Needs one mask only. Spots the worst quarter of the masks we were given (AUROC; 0.5 = coin flip). Truth: corrected masks (lamella), vote of the given masks (3D).",
+"score": 0.626,
+"unit": "auc",
+"verdict": "fails",
+"detail": [
+[
+"Spot bad masks, lamella",
+"AUROC 0.73"
+],
+[
+"Spot bad masks, vesicle",
+"AUROC 0.48"
+],
+[
+"Spot bad masks, placenta",
+"AUROC 0.67"
+]
+],
+"code": "workspaces/will/dayrun/e2/feat_probe.py"
+},
+{
+"ds": "dayrun",
+"id": "e2_dino_probe",
+"name": "DINOv2 features reproduce the mask",
+"pillar": "Image fit",
+"what": "The same with DINOv2-small features.",
+"how": "Needs one mask only. Spots the worst quarter of the masks we were given (AUROC; 0.5 = coin flip). Truth: corrected masks (lamella), vote of the given masks (3D).",
+"score": 0.616,
+"unit": "auc",
+"verdict": "fails",
+"detail": [
+[
+"Spot bad masks, lamella",
+"AUROC 0.72"
+],
+[
+"Spot bad masks, vesicle",
+"AUROC 0.46"
+],
+[
+"Spot bad masks, placenta",
+"AUROC 0.67"
+]
+],
+"code": "workspaces/will/dayrun/e2/feat_probe.py"
+},
+{
+"ds": "dayrun",
+"id": "e4_rca_max",
+"name": "Reverse classification accuracy",
+"pillar": "Learned or combined",
+"what": "Train a classifier on this image with the mask as truth; test it on similar corrected images of other sequences (lamella only).",
+"how": "Needs one mask only. Spots the worst quarter of the masks we were given (AUROC; 0.5 = coin flip). Truth: corrected masks (lamella), vote of the given masks (3D).",
+"score": 0.472,
+"unit": "auc",
+"verdict": "fails",
+"detail": [
+[
+"Spot bad masks, lamella",
+"AUROC 0.47"
+],
+[
+"Spot bad masks, vesicle",
+"n/a"
+],
+[
+"Spot bad masks, placenta",
+"n/a"
+]
+],
+"code": "workspaces/will/dayrun/e4/rca.py"
+}
+]
