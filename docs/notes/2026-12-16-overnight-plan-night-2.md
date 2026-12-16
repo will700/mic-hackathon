@@ -23,7 +23,7 @@ _To be overwritten (never appended) by the orchestrating Gemini session at the e
   3. **Clean, leak-free numbers on all four Challenge 1.8 deliverables**, with given-mask numbers first and own-model/cross-microscope verification beside them.
 - **Hard guardrails (ZERO exceptions all night):**
   1. **37 lamella holdout images (`shared/splits/lamella_split.json`) stay 100% LOCKED.** Hard-assert `holdout` is never opened by any script.
-  2. **Never download, match against, or train on Zenodo record `21804785`.**
+  2. **Never download, match against, or train on Zenodo `21804785` (lamella source/weights), Zenodo `15322367` (Glynn et al. pretrained vesicle weights), or `S-BIAD4303` placenta mask files.** Reading published architecture/methods is allowed; downloading parent-study weights or masks is forbidden.
   3. **No model selection or hyperparameter tuning on the 5+2 labelled 3D volumes.** Always select/lock on `loop`/`sealed`, `own models`, or `SynapseNet` first, and score `labelled` at most **once** for a pre-registered finalist.
   4. **Lamella selection discipline:** tune/screen strictly inside Fred's 65-image `look` half (`workspaces/fred/failures/split.csv`) or inner CV folds; score at most the top 1–2 pre-registered finalists **once** on Fred's 67-image `check` half.
   5. **No silent overwrites:** never edit `shared/app/`, `workspaces/will/overnight/`, `workspaces/fred/`, `workspaces/giorgia/`, or existing lines of `docs/decisions.md`. Night 2 code lives in `workspaces/yoel/night2/` (or `workspaces/will/night2/` if run as Will's workstation session); outputs/caches in `data/_work/night2/` (git-ignored).
@@ -80,7 +80,7 @@ Every single existing compute request, test-queue item, and recent proposal is e
 
 - **1A — `BorderCritic` (Full-Resolution Image-Only Boundary & Pixel-Error Critic — ZERO Other-Mask Leakage!):**
   - **Input (1 mask at a time, NO other masks!):** full-resolution (`512×768` random border-centered crops at native 1× scale — NOT 8× downsampled!) stack of `[IQR_image, Sobel_grad_mag, local_std_3px, 5-class_mask_one_hot]` (8 channels).
-  - **Model:** Compact multi-scale ResUNet (~2.5M params, ~10 MB ONNX, `< 0.8s` CPU per image) with **two joint heads**:
+  - **Model (deliberately DIVERSE from published `FPN + EfficientNet-B6`):** Compact **full-resolution skip-connection U-Net** (e.g., pretrained `ResNet34` or `ConvNeXt-Small` encoder + native-res decoder, ~2.5–12M params, distilled to ~10–15 MB ONNX, `< 0.8s` CPU/img) — **avoiding FPN's `1/4`-stride upsampling and `AM-seg`'s `6×` crack loss weight `(1, 4, 3, 6, 2)`** so our critic does not mirror `model_1..3`'s stray-crack and rounded-edge blind spots! Uses **two joint heads**:
     1. **Per-pixel error map head `P_err(y, x)`:** supervised by `mask != truth` (focal BCE + soft Dice over disputed/border bands + interior mistakes) across **diverse masks**: `{proofread, model_1..3, own_1..8, synthetic_boundary_jags/crack_truncations/vacuum_leaks}`.
     2. **Mask-level quality score head `s(mask)`:** error-attention-pooled over predicted-mistake & border pixels, trained with **pairwise accuracy-margin ranking loss** across ALL mask pairs (including `own_i` vs `own_j` and `model_i` vs `model_j` — NOT just `proofread` vs `models`!).
   - **Why this is a breakthrough:** Because it never sees the other masks, it **cannot cheat via `model_1..3` disagreement signatures**. It is forced to learn pure image-to-mask physical fidelity (sharp vacuum edges, crack extensions, straight Pt lines, uniform vacuum) and unlocks **all 4 deliverables simultaneously**:
@@ -101,12 +101,13 @@ Every single existing compute request, test-queue item, and recent proposal is e
 
 **The Opportunity:** Our three biggest 3D weaknesses are (1) 1-mask vesicle ranking (`0.66` vs `0.98` with 8 masks), (2) Placenta error-map Recall@10% (`23%` multi-mask / `42.3%` 1-mask — weakest row in `best-results-by-deliverable.md`!), and (3) E22 own-model vesicle Accept (`16–39%` bad vs 10% target).
 
-- **2A — Diverse 3D/2.5D STAPLE-Distilled Reference Ensemble (`Ref3D-Ens`, strictly `loop` volumes, 0 GT labels!):**
-  - Train 3 architecturally distinct models strictly on `loop` volumes using **Active-Region STAPLE soft targets** (vesicles) and **Image-Coupled Soft Consensus** (placenta), with cryo-ET/CT realism augmentations (anisotropic blur, shot noise, intensity gamma, random Z-jitter, flips/rotations):
-    1. **`Aniso3D-UNet`:** true 3D anisotropic encoder-decoder (`(1,3,3)` + `(3,3,3)` kernels) capturing 3D spherical vesicle continuity & 3D villous connectivity.
-    2. **`2.5D-ResUNet-5slice`:** 5-slice Z-context with residual + Squeeze-and-Excitation blocks.
-    3. **`MultiScale-2.5D-DilatedUNet`:** atrous pyramid for global context (spots misplaced smooth blobs & missing placental chunks).
-  - Outputs BOTH calibrated mean probability **`P_ens`** AND epistemic uncertainty **`U_ens = std(P_k)`**!
+- **2A — Diverse Paper-Informed 3D/2.5D STAPLE-Distilled Reference Ensemble (`Ref3D-Ens`, strictly `loop` volumes, 0 GT labels, 0 external weights from `zenodo.15322367`!):**
+  - Train 3 architecturally distinct models strictly on `loop` volumes using **Active-Region STAPLE soft targets** (vesicles) and **Image-Coupled Soft Consensus** (placenta), with cryo-ET/CT realism augmentations — combining **pretrained-encoder accuracy** (from the published Volume Segmantics papers) with **deliberate architectural diversity** (to avoid mirror-bias):
+    1. **`Aniso3D-UNet`:** true 3D anisotropic encoder-decoder (`(1,3,3)` + `(3,3,3)` kernels) capturing 3D spherical vesicle continuity & 3D villous connectivity (architecturally independent of Volume Segmantics' 2D networks!).
+    2. **Vesicles — `Pretrained-ResNet50-2.5D` (`0.75 BCE + 0.25 Dice`, XY 3–5 slices, NO 3-axis):** matches Glynn et al.'s `PMC12296509` crisp-membrane BCE-heavy loss (preventing shell over-thickening) and respects Z missing-wedge anisotropy (E18 proved 3-axis collapses to `0.26` on vesicles!).
+    3. **Placenta — `TriPlanar-ConvNeXtV2/ResNet-2D` (3-axis XY/XZ/YZ merged, `0.3 BCE + 0.7 Dice`):** matches `S-BIAD4303` / Volume Segmantics (E18 already showed 3-axis won 5/5 folds on isotropic `0.81 µm` placenta!) AND emits a **FREE tri-planar axis-disagreement map `std(P_XY, P_XZ, P_YZ)`** as an extra 3D epistemic uncertainty signal!
+    4. **`MultiScale-2.5D-DilatedUNet`:** atrous pyramid for global context (spots misplaced smooth blobs & missing placental chunks).
+  - Outputs BOTH calibrated mean probability **`P_ens`** AND cross-architecture epistemic uncertainty **`U_ens = std(P_k)`** (plus tri-planar axis variance on placenta)!
   - **Placenta Error-Map Upgrade:** fuse `|M - P_ens|` with v6's pure-core `image_posterior_bite_map` (`p_img > 0.7 & M == 0`) to detect one-sided shared missing chunks ("bites") that plain disagreement misses!
   - **Targets (selected strictly on `sealed`, checked ONCE on `labelled` + `own 11 models` + `SynapseNet`):**
     - Vesicles 1-mask Spearman: **`0.66 → >= 0.78`** (2-mask Dice lost cut by `>= 30%`)
@@ -117,7 +118,7 @@ Every single existing compute request, test-queue item, and recent proposal is e
   - Repeat E12 (given masks) and E22 (our 11 own models): **does a real-label external model avoid our U-Net's shared bias and bring own-model vesicle Accept bad-rate `<= 10%`?**
 - **2C — Physics + Uncertainty-Gated E22 Own-Model Accept Rescue (CPU + GPU):**
   - Test two zero-label domain-grounded gates on top of `Ref3D-Ens` + LOO-STAPLE (calibrated via Leave-One-Model-Family-Out on our 11 own models + given masks + SynapseNet real labels):
-    1. **Uncertainty-Discounted Soft Dice (`UD-Dice`) + Bilayer Physics Penalty (`tq.py` #4):** discount voxels where `U_ens` is high or membrane contrast is weak, and gate out masks violating **3D Euclidean-distance shell thickness** (lipid bilayer ~5 nm / ~3 px, catching the 11/15 too-thick bad masks the reference currently trusts!) or **3D watershed merged-vesicle neck ratio**.
+    1. **Uncertainty-Discounted Soft Dice (`UD-Dice`) + Published Vesicle Physics Penalty (`tq.py` #4 + `PMC12296509`):** discount voxels where `U_ens` is high or membrane contrast is weak, and gate out masks violating **3D Euclidean-distance shell thickness** (lipid bilayer ~5 nm / ~3 px, catching the 11/15 too-thick bad masks), **Glynn et al.'s missing-wedge-robust `ConvexHull` sphericity** (`scipy.spatial.ConvexHull`, handles open polar caps where raw 3D closedness fails!), **XY-diameter consistency** (`45.4 ± 2.2 nm` / ~26–29 px at `15.84 Å`), or **3D watershed merged-vesicle neck ratio**.
     2. **Cross-Family Stability + Physics Abstention Gate:** Accept only if overlap `>= floor` AND `0` physical/uncertainty anomaly flags fire (shell thickness, Z-continuity jump, boundary contrast).
   - **Keep Gate:** Either cut own-model vesicle bad-accept rate from **`21–39% → <= 10%`** at `>= 35%` coverage on BOTH given AND own models (and `<= 10%` on SynapseNet real labels!), **OR** publish the exact cross-dataset Risk-Coverage Pareto curve proving where zero-shot Accept fundamentally hits a ceiling.
 
