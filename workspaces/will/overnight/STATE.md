@@ -16,23 +16,16 @@ Decision sheet: `docs/notes/2026-12-15-judge-design-decision.md`. Trail: `result
   `track6.py` (Q8). Check: `uv run shared/overnight/check_design_data.py workspaces/will/overnight/design`.
 - Visual loop: `visual/visual.py ROUND TRUE PRED`, log in `visual/visual-log.md` (rounds 1-2 done: lamella vs background, Pt).
 
-## Done (see results.tsv for numbers)
-- Safety check 22:25. Scorer frozen 22:47. Leak review: none. Rung 1 (lamella) and rung 2 (all three datasets, 3D with 8 recipes) pushed;
-  morning brief at the top of the plan, decision sheet D1 to D9 first pass.
-- Track 1: lamella 8 recipes x 5 folds; vesicles and placenta 11 recipes x 2 halves; SynapseNet (outside, real labels) 8 recipes x 2 halves.
-- R7 (do not ship the router), R1, R6, D5, D8, Q7, track 3, track 6, break test without the broken model (`notes/robustness.md`),
-  label-free mistake kinds (`est_err_*`, D7 lamella 79% vs 68% baseline), `design/explanations.html` (first version),
-  **the recommended judge in the app's format: `judge/overnight_judge.py` + `judge/params.json` (`judge/make_judge.py`), passes check-judge.**
+## Done (numbers in results.tsv; the report is at the top of docs/notes/2026-12-15-overnight-plan.md)
+- All rungs: safety check, frozen scorer, track 1 (lamella 8 recipes, vesicles and placenta 11, SynapseNet 8), tables for every mask,
+  all ten designs, R1, R6, R7 (do not ship), D5, D8, Q7, tracks 3 and 6, break test, failure search (`notes/failures.md`),
+  new random folds x3, four visual rounds, **the one final look done (03:00; `notes/final_look.md`) — do not look again or change choices
+  because of it**, judge in the app's format (`judge/`, simple recipe, params overnight-3-simple), decision sheet filled with a draft
+  ledger entry, report written (03:15), `check_design_data.py --final` passes, explorer Results tab updated + deploy request in AGENTS.md.
 
-## Running (check `launch --status`)
-- tab-ves3 (vesicle tables, 11 masks, 10 workers, ~15 min per case per worker), tab-pla2 (placenta, 5 workers), tab-syn (SynapseNet, 6 workers).
-  If one dies (OOM): relaunch the same build_tables command with fewer workers; finished cases are cached.
+## Running
+- t1-syn2: three more SynapseNet recipes (GPU), only for a loop-only robustness check (do NOT rescore SynapseNet sealed: already looked at).
 
-## Next, in order
-1. When the 3D tables finish: `uv run assemble.py`; `OUTSIDE=1 uv run assemble.py` (SynapseNet -> design_outside/); `uv run designs.py`;
-   all analyses in design/ (compare, r7, r1, verdict, r6, track3, track6, d5, d8 with `d8.py ../design_outside`, per_tech);
-   `judge/make_judge.py`; `explain.py`. Rewrite the morning brief (rung 3), update the decision sheet.
-2. Rung 4: the ONE final look: `FINAL=1 build_tables.py N vesicle placenta` (labelled volumes get real truth), `FINAL=1 uv run assemble.py`,
-   then `compare.py --part sealed` and `--part labelled` with the leading design, `pillars` and `one_check`. Do not change anything after it.
-3. Rung 5 (by 08:30): report at the top of the plan (replaces the brief), decision sheet filled with a draft ledger entry,
-   `check_design_data.py --final` passes, push.
+## Next (reserve list, until 08:30)
+1. M2: can a mask show whether a 2D or 3D method made it (one-mask values, test on held-out recipe families)?
+2. Keep the report current; at 08:25 a last pass: re-run `check_design_data.py --final`, push.
