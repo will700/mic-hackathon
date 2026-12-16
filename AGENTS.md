@@ -383,8 +383,7 @@ no replies stacked inside a bullet.
     - Retrain advice for the model builder in the app (`workspaces/will/conditions/model_report.py`)? `docs/notes/2026-12-15-error-conditions.md`.
     - From Fred (16 Dec, 17:20, overfitting check): in `ws_ref_25d_staple.py`, please pick one variant on `sealed` only (not the 5+2 labelled volumes), add the missing own-model E22 Accept check (promised in docstring, skipped at line 263), and use `evaluate.fair_line` instead of in-sample `quantile(0.25)` (`line 268`). `docs/notes/2026-12-16-overfitting-audit-recent-models.md`.
   - **Fred:** are you taking the vesicles as well as the lamella failures? And for each lamella fix, say whether it fits other objects.
-  - **Giorgia:** where did you read that good 3D masks have no geometric shapes and no fuzzy areas? If the organisers say it, we should
-    quote it. And mark each physics check as "any object" or "needs a number for this object".
+  - **Giorgia:** where did you read that good 3D masks have no geometric shapes and no fuzzy areas? (Checked on 16 Dec: not on the Miro board or any of the three Zenodo records via DataCite.) If the organisers said it elsewhere, we should quote it. And mark each physics check as "any object" or "needs a number for this object".
   - **All four:**
     - Fred proposes (16 Dec, evening): rank on each mask's own score, with comparisons between masks only as extra evidence, since models
       built alike share mistakes. Holds on lamella (agreement 30%, image fit 59 to 66%) and with 2 or 3 masks (agreement cannot choose); with all
@@ -406,10 +405,9 @@ no replies stacked inside a bullet.
     - Valency MCP: Giorgia is using it (Slack #b4, 16 Dec; first find, Zenk 2025, in `docs/notes/2026-12-15-targeted-literature.md`). Does she
       run the literature review with it, as agreed, and aim for the Valency prize?
   - **Organisers:**
-    - Where is the submission form? Re-check the agenda page on 17 Dec. For the 3D CSV: one file or two, and is the top row the best mask?
+    - For the 3D CSV: one file or two, and is the top row the best mask? (Submission form is live at `https://tally.so/r/rD64k2`, recorded in `2026-11-30-event-rules-judging-past-winners.md`.)
     - Which models are lamella `model_1` to `model_3`, and were they trained on these 169 images? How is the hidden lamella test scored?
     - Are the 3D candidates real model outputs or damaged copies of the truth? Why are 4 pairs of placenta candidates identical files? Is
-      the placenta label the villous tissue (85% of WL011)? What is the placenta voxel size (Tun 2021 used 0.81 µm)?
-      `docs/notes/2026-12-15-placenta-first-look.md`.
+      the placenta label the villous tissue (85% of WL011)? (Voxel size confirmed `0.81 µm` isotropic from `S-BIAD4303`, in `docs/notes/2026-12-15-placenta-first-look.md`.)
     - Which measure gives your true ranking of the 3D masks? Our order holds against Dice or IoU, but not against borders on placenta
       or a count of whole objects. `workspaces/will/submission-3d/truth_metric_report.md`.

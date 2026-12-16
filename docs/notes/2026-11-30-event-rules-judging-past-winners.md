@@ -41,9 +41,7 @@ What the organisers have said about the rules and the judging, and what won in t
   brute force computing".
 - **Claude API credits are available,** one request per team, through https://tally.so/r/J12BPr. No amount or
   deadline is given. Page: https://kaliningroup.github.io/mic_hackathon_3/api-credits/
-- **Submission format (agenda page):** a "~2-minute video about the project", a "1-2-page summary (Google docs
-  preferred)" and "Code – GitHub link or shared drive folder". The page also says "Submission procedure will be
-  updated soon", so check it again on 17 Dec.
+- **Submission format and live form (checked 16 Dec on `/submissions/`):** the submission form is **live** at https://tally.so/r/rD64k2 (embedded on https://kaliningroup.github.io/mic_hackathon_3/submissions/). One form per team per challenge (multiple solutions go in one submission and give no advantage). Required: (1) a short video (~2 minutes) explaining approach and results; (2) a 1–2 page project summary (agenda page notes Google Docs preferred); (3) a publicly accessible link to final code (specific GitHub commit, ZIP file, or notebook) including a README — non-public links may be deemed ineligible for awards. No pull request is required; organisers archive the code with credit.
 - **How submitting works (opening session, 15 Dec):** no registration of the team or challenge beforehand. You pick a
   challenge, then name all team members and contributors in the submission form. The code link must be publicly
   accessible (a repository or an archive). With our permission the organisers copy it to the hackathon GitHub with
@@ -77,13 +75,18 @@ What the organisers have said about the rules and the judging, and what won in t
 | Prize | Amount | Notes |
 |---|---|---|
 | Quantum Design | $7,000 | Overall winner |
+| Quantum Design | $3,000 | The QD Beyond The Surface Award (added from `/awards/`, 16 Dec) |
 | Covalent Metrology | $5,000 | General |
 | NTT DATA | $5,000 | Category not announced |
 | Anthropic | Claude API credits | Three awards: "Overall Winner, Overall Runner-up, and The best agent-driven instrument project" |
+| Zurich Instruments | $1,000 | Award for Cross-Correlative Measurements & Control in Microscopy (added 16 Dec) |
 | DECTRIS | $1,000 | Detector maker |
 | JEOL | $1,000 | Electron microscope maker |
 | Theia Scientific | $1,000 | "Outstanding application of AI to microscopy" |
-| MSA Student Council | $500 plus conference registration | Best student team. The winners are also invited to send someone to speak at the student pre-meeting congress of the Microscopy & Microanalysis conference, Pittsburgh, summer 2027 (opening session) |
+| MSA Student Council | $500 plus conference registration | Best student team ("Individual student project or 2+ students team project"). The winners are also invited to send someone to speak at the student pre-meeting congress of the Microscopy & Microanalysis conference, Pittsburgh, summer 2027 (opening session) |
+| Waviks | $500 | Waviks Award (added 16 Dec) |
+| npj Computational Materials | $200 | npj Computational Materials Award (added 16 Dec) |
+| Gin-Situ | Mystery Prize | Added 16 Dec |
 
 Also a popular-vote poster prize (to be announced). Blue Scientific's £500 is for the best solution at the University
 of Sheffield, so it isn't open to us at Manchester. The rest are for AFM (Oxford Instruments $4,000, Nanosurf, Park)

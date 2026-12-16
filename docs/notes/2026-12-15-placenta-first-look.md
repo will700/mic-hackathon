@@ -11,7 +11,7 @@ and 4 pairs of candidate files are exact copies of each other.
 ## What the files are
 
 - **Volumes:** 20 (`image/WL001.tif` to `WL020.tif`), each 512 × 512 × 512, float32 scaled 0 to 1, 512 MB per file,
-  one TIFF page per slice. No voxel size in the files.
+  one TIFF page per slice. No voxel size in the TIFF headers, but **confirmed `0.81 µm` isotropic** in the parent BioImage Archive study `S-BIAD4303` (see below).
 - **Candidates:** exactly 10 per volume (200 in all), `segmentations/WLnnn_pred_xxx.tif`, uint8 0/1, same grid.
 - **Answers:** 2 volumes, `sample_groundtruth/WL011_gt.tif` and `WL019_gt.tif`, uint8 0/1.
 - **The label is large:** 85% of WL011 is 1. The unlabelled 15% are smooth, featureless patches in the image, which
@@ -59,6 +59,15 @@ treat every correlation as a hint.
   rule: at half size WL011's true label has 525 pieces and 911 holes, WL019's has 3 pieces.
 - **Two odd volumes:** in WL006 and WL007, eight candidates mark only 1 to 5% of the block and two mark 67 to 89%.
 - **A prediction number means nothing across volumes:** numbers 001 to 200 are each used once.
+
+## Source-archive metadata (`S-BIAD4303`, checked 16 Dec, Will with Gemini)
+
+Zenodo `24831145` declares `IsPartOf` BioImage Archive [`10.6019/S-BIAD4303`](https://www.ebi.ac.uk/biostudies/studies/S-BIAD4303) (79 scan sets; read study metadata via BioStudies API only — **do not download its masks**, as they likely include the 18 held-out ground truths).
+
+- **Voxel size and imaging:** Diamond Light Source beamline I13-2, filtered polychromatic X-rays (8–30 keV), ×8 optical magnification, **`0.81 µm` isotropic pixel size**, 3,001–4,501 projections over 180°, 80–200 ms exposure, filtered back projection.
+- **Specimen prep:** ~3 × 3 × 9 mm punch biopsies from Caesarean-section human placentas (normal and pathological outcomes such as chronic hypertension / delayed villous maturation; some maternally perfused, some unperfused), **embedded in wax**. This explains the sample-preparation artefacts noted on the updated 1.8 brief.
+- **How the true labels were produced:** segmented with **Volume Segmantics** (`rosalindfranklininstitute/volume-segmantics`), a PyTorch 5-layer U-Net with ConvNeXtV2 Base or Large encoder trained as a 2D multi-axis model (slices from 3 axes, merged; 8 epochs frozen + 5 unfrozen; `0.3 BCE + 0.7 Dice`), then **manually postprocessed in Napari** to fix *"incorrect voids or over-segmentation"* (matching the straight-line hand-edited edges seen in WL011).
+- **Downstream measurements RFI computes on these masks:** volume, surface area, pore-throat analysis, and skeletonisation (useful context for fitness-for-purpose framing).
 
 ## Where to look
 
