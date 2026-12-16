@@ -1187,6 +1187,17 @@
 "result": "Vesicles: right for 91% (88-94%) of given masks against the vote, 88% (62-100%) on real labels (5 volumes); the commonest kind alone would be 55-65%; the vote of the other given masks 98% / 92%. Placenta: 81% vote, 85% real labels, no better than always saying too thin (81% / 100% of masks are too thin). So the reference can name the reason for vesicles; for placenta say \"too thin\" or show only the map. e10/report_e10.md",
 "status": "kept",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "10:41",
+"who": "Will (day run)",
+"ds": "all",
+"name": "Reference in the app format: judge_with_reference (judge v5 unchanged except 3D with 1-2 masks) and an ONNX copy so the app needs onnxruntime, not torch",
+"why": "make the finding usable by the judge owner in minutes",
+"result": "Passes the app check-judge for vesicle, placenta and lamella. ONNX equals torch to 1e-3 (same mask on every voxel tested); a vesicle volume in 2 s on CPU with onnxruntime. Reason moved under image_fit because the interface requires disagreement = None with one mask. reference/README.md",
+"status": "kept",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }
