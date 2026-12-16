@@ -17,7 +17,7 @@ tested by a separate agent, and the problems they found are fixed unless listed 
 |---|---|
 | Open a folder, watch it fill, answer, decide, export | 132 real lamella images in 14 s, vesicle and placenta volumes too. Killed at many moments: nothing was lost |
 | Install with one command, sample images, tour | Installed from scratch in an empty folder. An agent playing a newcomer finished the tour |
-| A lab sends images and gets decisions (`serve`) | Two testers broke the first two versions: a wrong Accept could go out. The third has a lasting memory. In 1,120 random rounds (about 50,000 uploads and 3,900 kills) no mask that a person had turned down was accepted, and no message or file was lost. The five rare slips it found are fixed |
+| A lab sends images and gets decisions (`serve`) | Two testers broke the first two versions: a wrong Accept could go out. The third has a lasting memory. In 1,120 random rounds (47,216 uploads, 3,337 kills, 16,345 Accepts checked) no mask that a person had turned down was accepted, and no file was lost. The rare slips it found are fixed, apart from the known limit below |
 | Docs: eight pages, in the repository and in the app | An agent with only the pages connected its own program and wrote its own judge. The examples are run by the tests |
 
 **Does not work, or not tested:** Windows, Linux, network drives, a real phone, a real person other than Will (who saw the mock-up), days without a stop. A judge that hangs is
