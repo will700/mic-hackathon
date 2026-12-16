@@ -30,3 +30,4 @@ time	experiment	why	result	seconds	kept
 00:49	SynapseNet models trained	question 10, real-truth 3D	8 recipes, about 0.77 to 0.79 Dice against the real labels on unseen volumes. Note: the training log prints Dice for sealed volumes too (seen in passing, nothing chosen on it). Tables building (tab-syn)	3000	yes
 00:50	D8 leave one dataset out	question 10	one mask: shared recipe shape_frag+fit_edge from the other two: lamella 0.92 (own 0.92), placenta 0.94 (0.99), vesicle 0.90 (0.94); several masks own recipe better by 0.03-0.09; pick: own better	300	yes
 00:59	visual round 3 (vesicles) + 2 ideas	Fred loop on 3D	frame band: frag+frame 0.852 vs frag 0.781 on folds 3-4 (17 vols), kept as shape_frame; size range 0.35 dropped; vesicle mistake kinds count missed vesicles as thin (flaw noted)	600	yes
+01:04	vesicle tables 10 workers	-	OOM-killed again (some vesicle volumes are 100+ slices, ~4x the 25-slice ones); relaunched with 6 workers, cap 70 GB	0	no

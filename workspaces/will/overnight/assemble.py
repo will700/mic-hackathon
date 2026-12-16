@@ -41,13 +41,16 @@ def main():
         for c in ("wrong_share", "kind"):
             if c not in G: G[c] = None
             G.loc[gs, c] = None
+    META = dict(T.META)
+    if (S.technique == "shape_frame").any():  # added by post.py (visual round 3), kept out of techniques.py so the caches stay valid
+        META["shape_frame"] = ("physics", "mask", 0, 0, 0, "extra", "3D only: how much of the mask sits in the outer frame of each slice, where models draw artefacts.")
     K = pd.DataFrame([dict(technique=k, pillar=v[0], by_need=v[1], needs_image=v[2], needs_others=v[3], needs_ranges=v[4], kind=v[5], sentence=v[6])
-                      for k, v in T.META.items()])
+                      for k, v in META.items()])
     S = S.drop(columns=["reason"])
     for c in [c for c in S if c == "value"]:
         S[c] = S[c].astype(float).round(6)
     S["seconds"] = S.seconds.round(4)
-    for t in T.META:
+    for t in META:
         if f"t_{t}" not in G: G[f"t_{t}"] = float("nan")  # technique gives no map
     for c in G.select_dtypes("float").columns:
         G[c] = G[c].round(5)
