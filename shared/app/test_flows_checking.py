@@ -4,7 +4,7 @@
 # ///
 """Checking images and taking the results, as a person does it: uv run shared/app/test_flows_checking.py [chrome, msedge, or the path of a browser]
 
-Walks the flows C1 to C15 and D1 to D3 of workspaces/yoel/flows/EXPECTED.md that matter most, in a browser, with the real tool as a process of its own. After every step the lists on
+Walks the flows C1 to C15 and D1 to D7 of workspaces/yoel/flows/EXPECTED.md that matter most, in a browser, with the real tool as a process of its own. After every step the lists on
 the page, the tables and the folder approved must say the same, and a saved mask must be what was on the screen, pixel by pixel. The judge is a small one of its own, so another
 version of ours changes nothing here. It stops at the first flow that fails, and says its number. About a minute and a half. It ends by itself after three."""
 import base64, csv, io, os, shutil, sys, threading, time, zipfile
@@ -150,18 +150,27 @@ def walk(context, page):
     with flow("C9"):
         go("#/"); g = f / f"images/{id}.tif"; g.write_bytes(g.read_bytes()); press("[data-tab=reject]"); page.locator("#list", has_text="The same files came again").wait_for(timeout=15000); agree(**{id: "reject"})
         put(f, id, ASKS[2], 1); until("the new files were not judged by themselves", lambda: "outcome" not in case(id)["said"]); tool.done(); page.wait_for_function("RUN.status === 'finished'"); agree(**{id: "review"})
+    def export(use, since):
+        """What somebody gets who presses Export: {name in the zip file: what it holds}."""
+        go("#/"); go("#/export"); page.locator("#ex-go").wait_for()
+        for x in (f"use:{use}", f"since:{since}"):
+            page.locator(f"[data-ex='{x}']").evaluate("(e) => e.click()"); page.wait_for_function("(x) => ex.x && ex.rev === sync.rev && !ex.busy && (x[0] === 'u' || ex.since === x.slice(6))", arg=x); page.wait_for_timeout(300)
+        n = int(page.locator("#ex-now div.big").inner_text().split()[0])
+        with page.expect_download(timeout=20000) as d: page.locator("#ex-go:enabled").click()
+        z = zipfile.ZipFile(d.value.path()); out = {x.split("/", 1)[1]: z.read(x) for x in z.namelist()}; rows = list(csv.DictReader(io.StringIO(out["decisions.csv"].decode()))); assert len(rows) == n, f"the page said {n} images and the file has {len(rows)}"
+        return out, rows
+
+    together = {}
+    def take(out, rows):  # whoever takes one export after the other has what is in approved
+        for r in rows:
+            together.pop(r["case"], None); together.update({r["case"]: out[r["file"]]} if r["file"] else {})
+        assert together == {x.stem: x.read_bytes() for x in approved.glob("*.tif")}, "the exports together are not what is accepted now"
     with flow("D2"):
-        go("#/"); press("#export > summary")
-        def get(sel):
-            with page.expect_download(timeout=20000) as d: page.locator(sel).first.click()
-            return d.value.path().read_bytes() if d.value.path() else b""
-        for name in ("decisions", "scores"): assert get(f"[data-export={name}]").decode("utf-8-sig") == (f / f"results/{name}.csv").read_text(encoding="utf-8"), name
-        rows = list(csv.DictReader(io.StringIO(get("[data-export=answers]").decode("utf-8-sig")))); assert {r["case"] for r in rows} == {c["id"] for c in tool.ask("state")["cases"] if c["said"].get("flags") or c["said"].get("spots")}, rows
-        z = zipfile.ZipFile(io.BytesIO(get("#approved [data-approved]"))); assert {x.split("/")[1]: z.read(x) for x in z.namelist()} == {x.name: x.read_bytes() for x in approved.iterdir()}, "the zip file is not the folder"
-        maps = lambda: {r["case"]: r["source"] for r in csv.DictReader(io.StringIO(zipfile.ZipFile(io.BytesIO(get("[data-save=error-maps]"))).read("error-maps/error-maps.csv").decode()))}
-        page.locator("#export[open]").count() or press("#export > summary"); assert maps()[mine] == f"model_{m + 1}", "the error map is not that of the accepted mask"
-    with flow("D3"):
-        go(f"#/case/{mine}"); press("#reopen"); best_ = case(mine)["order"][0]; press("[data-do='segment again']"); agree(**{mine: "reject"}); go("#/"); press("#export > summary"); assert maps()[mine] == f"model_{best_ + 1}", "the next export does not know the new decision"
+        out, rows = export("software", "all"); take(out, rows); assert {r["case"]: r["outcome"] for r in rows} == {k: v for k, v in route().items() if v != "review"}
+        pictures = {x.split("/")[1] for x in export("look", "all")[0] if x.endswith(".png")}; assert pictures == {f"{r['case']}.png" for r in rows}, pictures
+    with flow("D3, D6, D7"):
+        go(f"#/case/{mine}"); press("#reopen"); press("[data-do='segment again']"); agree(**{mine: "reject"}); go("#/export"); page.locator("#ex-past", has_text="1 decision changed since").wait_for()
+        out, rows = export("software", "last"); assert [(r["case"], r["outcome"], r["change"]) for r in rows] == [(mine, "reject", "taken back")], rows; take(out, rows)
     with flow("C13"):
         for _ in range(6):
             if not (q := tool.ask("state")["run"]["queue"]): break

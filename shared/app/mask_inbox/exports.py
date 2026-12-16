@@ -15,7 +15,7 @@
 How the window is cut: at one moment, with the lock, each image has one state. What is new is what differs from what an earlier export gave. No clock is asked,
 so nothing is lost or given twice, whoever decides meanwhile. Only exports that held at least the same parts count: who took pictures yesterday has no masks yet.
 It is written beside its place and moved there when it is complete, so there is never half of one."""
-import contextlib, datetime, errno, itertools, json, os, pathlib, secrets, shutil, zipfile
+import contextlib, datetime, errno, itertools, json, os, pathlib, re, secrets, shutil, zipfile
 from . import NAME, OBJECTS, Problem, errormaps, readers, version
 from .approved import count, quote, some
 from .judging import insist, swap_in
@@ -173,9 +173,19 @@ def show(store, what, since="last", until=None, checked=False):
 def find(store, id):
     """The folder of an earlier export. Only one of ours is ever opened or sent."""
     x = next((x for x in history(store) if x["id"] == id), None)
-    if not x or not pathlib.Path(x["path"], ABOUT).is_file():
+    if not x or not x["there"]:
         raise Problem("This export is not there any more.")
     return pathlib.Path(x["path"])
+
+
+def place(store, x):
+    """Where an export is now, or None if it is gone. One in results/exports moves along when the folder is renamed or copied, and then the place that was
+    written down is an old one, or that of the folder it was copied from. By its id, as a later one can have the name of one that was deleted."""
+    for at in (store.path / "exports" / re.split(r"[\\/]", x["path"])[-1], pathlib.Path(x["path"])):
+        with contextlib.suppress(OSError, ValueError, KeyError):
+            if json.loads((at / ABOUT).read_text(encoding="utf-8"))["id"] == x["id"]:
+                return at
+    return None
 
 
 def history(store):
@@ -189,10 +199,11 @@ def history(store):
     for x in lines:
         if x["kind"] != "export":
             continue
-        if x["id"] not in done and pathlib.Path(x["path"], ABOUT).is_file():
-            with contextlib.suppress(OSError, ValueError):
-                if json.loads(pathlib.Path(x["path"], ABOUT).read_text(encoding="utf-8"))["id"] == x["id"]:
-                    add_lines(store.path / LIST, [{"kind": "done", "id": x["id"]}]); done.add(x["id"])
+        at = place(store, x)
+        x = {**x, "path": str(at or x["path"]), "there": bool(at)}
+        if x["id"] not in done and at:
+            with contextlib.suppress(OSError):
+                add_lines(store.path / LIST, [{"kind": "done", "id": x["id"]}]); done.add(x["id"])
         if x["id"] in done:
             out.append(x)
     return out
@@ -205,7 +216,7 @@ def listed(store, cut):
         for c in store.cases.values():
             now_[c["id"]] = cut.state(c, store.decision(c, cut.said.get(c["id"], {}), cut.mode)) if c["status"] in ("done", "failed") else NONE
     return [{k: x[k] for k in ("id", "time", "path", "parts", "window", "images", "since", "days")} | {"changed": sum(now_.get(id, NONE) != s for id, s in x["states"].items())}
-            for x in reversed(cut.earlier) if pathlib.Path(x["path"], ABOUT).is_file()]
+            for x in reversed(cut.earlier) if x["there"]]
 
 
 def make(store, what, since="last", until=None, checked=False, to=None):

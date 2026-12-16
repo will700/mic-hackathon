@@ -162,7 +162,7 @@ class Store:
     def __init__(self, path, create=False):
         self.path, self.lock = pathlib.Path(path).expanduser().resolve(), threading.RLock()
         self.run, self.cases, self.revs, self.rev, self.lines, self.heard, self.seen, self.warning = {}, {}, {}, 0, [], 0, None, None
-        self.moved, self.wrote, self.born, self.known, self.saved = time.time(), 0, {}, 0, 0
+        self.moved, self.wrote, self.born, self.known, self.saved, self.given = time.time(), 0, {}, 0, 0, 0
         self.scenes = upnext.Scenes(self.path / "cases")
         self.arrived = []  # the last cases that came in, for the page
         self.same = set()  # sent back by a person, and then the same files came once more
@@ -244,6 +244,11 @@ class Store:
                 if line.get("mask"):
                     self.born.setdefault(line.get("case"), {})[line["mask"]] = line.get("image")
             self.arrived = [{"time": t, "case": id, "posted": by} for t, id, by in dict.fromkeys((x["time"], x.get("case"), x.get("posted", False)) for x in lines if x.get("time"))][-20:]
+            self.rev += 1
+        f = self.path / "exports.jsonl"
+        size = f.stat().st_size if f.exists() else 0
+        if size != self.given:  # another window exported, so what is new since then is something else now
+            self.given = size
             self.rev += 1
         f = self.path / "answers.jsonl"
         size = f.stat().st_size if f.exists() else self.heard
