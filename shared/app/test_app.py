@@ -531,6 +531,28 @@ def test_full_disk():
     s.tables(); assert s.warning is None and row() == "person" and not list((f / "results").glob("*.tmp"))
 
 
+def test_careless_people():
+    """What the monkey found (workspaces/yoel/monkey): a part of the folder chosen, results among the images, a file deleted, a stick pulled out."""
+    f = folder("careless", 2); s = go(f)
+    for part in ("images", "masks", "masks/model_1", "results"):
+        assert str(f.resolve()) in fails(lambda: readers.scan(f / part), "only a part"), part
+    for place in ("images", "masks", "masks/model_1"):
+        fails(lambda: Store(f / place, create=True), "holds images or masks"); assert not (f / place / "cases").exists()
+    decide = lambda id, **more: s.say([{"kind": "decision", "case": id, "files": s.cases[id]["files"], "judge": s.cases[id]["judge"], "outcome": "accept", "mask": 1, "next_step": "", **more}])
+    decide("c0"); (s.path / "answers.jsonl").unlink(); decide("c1")
+    assert [x["case"] for x in read_lines(s.path / "answers.jsonl")] == ["c0", "c1"] and {id for id, x in Store(s.path).said().items() if x.get("outcome")} == {"c0", "c1"}, "a decision was lost with the file"
+    app = App(); app.store = s; server = serve(app, 0); threading.Thread(target=server.serve_forever, daemon=True).start()
+    def ask(path, body=None):
+        h = http.client.HTTPConnection("127.0.0.1", server.server_address[1]); h.request("POST" if body else "GET", path, body and json.dumps(body), {"Content-Type": "application/json"}); r = h.getresponse(); return r.status, json.loads(r.read())
+    line = {"kind": "decision", "case": "c0", "files": s.cases["c0"]["files"], "judge": s.cases["c0"]["judge"], "outcome": "reject", "mask": None, "next_step": "image again"}
+    f.rename(TMP / "away")
+    code, x = ask("/api/say", {"lines": [line]}); assert code == 500 and "cannot be found" in x["error"] and "cannot be found" in ask("/api/state")[1]["run"]["warning"] and not f.exists(), x
+    (TMP / "away").rename(f)
+    assert s.said()["c0"]["outcome"] == "accept" and ask("/api/say", {"lines": [line]})[0] == 200 and s.said()["c0"]["outcome"] == "reject"
+    until(lambda: not ask("/api/state")[1]["run"]["warning"])  # the folder approved looks again after some seconds
+    server.shutdown(); server.server_close()
+
+
 def test_killed_while_moving():
     """Stopped at any point of putting a new image in place of an old one: the next start ends up with all of the new and none of the old."""
     rename, body = os.rename, lambda fields: b"".join(f'\r\n--e\r\nContent-Disposition: form-data; name="{n}"; filename="{f}"\r\n\r\n'.encode() + d for n, f, d in fields) + b"\r\n--e--"

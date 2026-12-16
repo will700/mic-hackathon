@@ -135,6 +135,8 @@ class Store:
                 theirs = [n for n in OURS if (self.path / n).exists()]
                 if theirs and not (self.path / "cases").is_dir():
                     raise Problem(f"{self.path} already holds a {theirs[0]} that this tool did not make. Choose another place for the results.")
+                if not theirs and self.path.is_dir() and (self.path.name in ("masks", "segmentations") or readers.pictures(self.path)):
+                    raise Problem(f"{self.path} holds images or masks. Choose another place for the results.")
                 (self.path / "cases").mkdir(parents=True, exist_ok=True)
             elif not (self.path / "run.json").is_file():
                 raise Problem(f"There are no results in {self.path}. Choose the folder that holds run.json.")
@@ -176,6 +178,10 @@ class Store:
                     except (ValueError, KeyError, TypeError):
                         pass  # it counts as not judged
             self.listen()
+
+    def gone(self):
+        """A sentence if the whole folder is away, as with a stick that was pulled out."""
+        return None if self.path.is_dir() else f"The results folder {self.path} cannot be found. Was a disk or a stick taken out? Put it back, as nothing can be saved until then."
 
     def refresh(self):
         """Pick up what another process did: a run without a page, or a second page."""
@@ -375,7 +381,8 @@ class Store:
             try:
                 with self.approved.alone():
                     self.approved.before(done)  # a mask that is not accepted any more leaves the folder first
-                    add_lines(self.path / "answers.jsonl", done)
+                    f = self.path / "answers.jsonl"
+                    add_lines(f, done if f.exists() else self.lines + done)  # somebody deleted it while the tool was open: what it held still counts
             except BaseException:
                 self.approved.kick()  # nothing was said, so what left comes back
                 raise

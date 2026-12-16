@@ -443,7 +443,7 @@ class App:
             return {**base, "open": True, "boot": self.boot, "rev": store.rev, "mode": store.mode(),
                     "run": {"status": status, "mine": mine, "error": run.get("error"), "folder": run.get("folder"), "results": str(store.path), "object": run.get("object"), "called": run.get("called"),
                             "judge": run.get("judge", {}).get("name"), "placeholder": run.get("placeholder_scores", True) or any(c["placeholder_scores"] for c in judged), "notes": run.get("notes", []), "other_models": run.get("other_models", False),
-                            "warning": store.warning or store.approved.trouble, "approved": {"ready": store.approved.ready, "left": len(store.approved.left), "why": next(iter(store.approved.left.values()), ""), "open": has_screen() and (sys.platform == "darwin" or os.name == "nt" or bool(shutil.which("xdg-open")))}, "wait": self.wait and self.wait.state(), "serves": bool(self.door), "open": bool(self.second), "lab": self.outbox and self.outbox.to and {"to": self.outbox.to, "trouble": self.outbox.trouble, "stopped": self.outbox.stopped, "waiting": len(self.outbox.waiting)}, "total": len(all_), "done": len(judged), "current": [c["id"] for c in all_ if c["status"] == "running"],
+                            "warning": store.gone() or store.warning or store.approved.trouble, "approved": {"ready": store.approved.ready, "left": len(store.approved.left), "why": next(iter(store.approved.left.values()), ""), "open": has_screen() and (sys.platform == "darwin" or os.name == "nt" or bool(shutil.which("xdg-open")))}, "wait": self.wait and self.wait.state(), "serves": bool(self.door), "open": bool(self.second), "lab": self.outbox and self.outbox.to and {"to": self.outbox.to, "trouble": self.outbox.trouble, "stopped": self.outbox.stopped, "waiting": len(self.outbox.waiting)}, "total": len(all_), "done": len(judged), "current": [c["id"] for c in all_ if c["status"] == "running"],
                             "quiet": round(quiet) if status == "running" and quiet > max(QUIET, 5 * slowest) else 0, "seconds_left": round(pace * left) if pace else None},
                     "cases": [{**c, "said": said.get(id, {})} for id, c in store.cases.items() if store.revs[id] > since]}
 
@@ -501,7 +501,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         except ConnectionError:
             return None  # the page was closed
         except OSError as e:
-            return self.send({"error": f"That could not be saved or read. {e.strerror or e}."}, code=500)
+            store = self.where()[0].store
+            return self.send({"error": store and store.gone() or f"That could not be saved or read. {e.strerror or e}."}, code=500)
 
     def do_GET(self):
         if self.path == "/healthz":  # for Docker, and programs that watch servers. It says nothing about the images

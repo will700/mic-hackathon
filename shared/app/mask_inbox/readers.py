@@ -38,6 +38,9 @@ def scan(folder, empty=False):
             return found
     except OSError as e:
         raise Problem(f"The folder {folder} could not be read: {e.strerror or e}.")
+    around = next((d for d in folder.resolve().parents[:2] if match(d)), None)  # they chose images, masks, one model or the results
+    if around:
+        raise Problem(f"This is only a part of a set of images. Open the folder around it: {around}.")
     raise Problem("This folder needs two folders inside it: images, and masks with one folder for each model.")
 
 
