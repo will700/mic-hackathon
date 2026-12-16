@@ -430,11 +430,11 @@ export async function mount(root) {
         fig('on_synapse', [h('b', {}, 'Another microscope, real answer'), ' (blue). A failed model floods the image'])),
       h('div', {},
         h('p', { class: 'verdict' }, 'Keep it simple: agreement when there are several masks.'),
-        h('p', {}, 'With several masks, agreement alone spots bad masks as well as any combination, on held-back volumes and real answers too. With one mask, a plain average of the one-mask checks holds up; a cleverer recipe of 2 to 3 checks won on the folds but not on held-back data. Grouping the checks into the three pillars did no better than random groups (0 of 15 tests). Choosing the check by what the image looks like never helped. Reasons taken from how a mask differs from the vote of the others are right 64 to 100% of the time. One placenta mask cannot be judged yet (2 labelled volumes).'),
+        h('p', {}, 'With several masks, agreement alone spots bad masks as well as any combination, on held-back volumes and real answers too. With one mask, a plain average of the one-mask checks holds up; a cleverer recipe of 2 to 3 checks won on the folds but not on held-back data. Grouping the checks into the three pillars did no better than random groups (0 of 15 tests). Choosing the check by what the image looks like never helped. Reasons taken from how a mask differs from the vote of the others are right 64 to 100% of the time. One placenta mask cannot be judged yet (2 labelled volumes). On a structure we never designed for (mitochondria, 6 tissues) it drops to about 0.8.'),
         h('p', { class: 'metric' }, 'Spotting the worst quarter of masks on held-back data (AUROC; dashed: coin flip). Sealed: 19 volumes scored against the vote. Real answers: 7 labelled volumes (very uncertain) and 18 SynapseNet volumes.'),
         bars([
           ['Agreement, real answers', 0.98], ['Agreement, SynapseNet', 0.98], ['Agreement, sealed', 0.94],
-          ['One mask, sealed', 0.91], ['One mask, SynapseNet', 0.92], ['One mask, real answers', 0.62, true],
+          ['One mask, sealed', 0.91], ['One mask, SynapseNet', 0.92], ['One mask, mitochondria (new structure)', 0.79, true], ['One mask, real answers', 0.62, true],
           ['Only the image\'s average', 0.75, true],
         ], { min: 0.4, max: 1, ref: 0.5, fmt: (v) => v.toFixed(2) }),
         h('p', { class: 'metric', style: { marginTop: '8px' } }, 'A judge in the app\'s format: workspaces/will/overnight/judge/. Full report at the top of docs/notes/2026-12-15-overnight-plan.md.'))),
