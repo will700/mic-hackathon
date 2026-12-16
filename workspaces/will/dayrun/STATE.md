@@ -1,6 +1,6 @@
 # Day run, 16 Dec: state for whoever takes over
 
-_Updated 16 Dec 10:56 UK._ Plan and brief: `docs/notes/2026-12-16-day-run-ml-checks.md`. Trail: `results.tsv` (every experiment, one row).
+_Updated 16 Dec 11:05 UK._ Plan and brief: `docs/notes/2026-12-16-day-run-ml-checks.md`. Trail: `results.tsv` (every experiment, one row).
 
 ## Where things are
 - Worktree `/home/will/code/mic-hackathon-dayrun` (branch will/dayrun). Jobs via `shared/overnight/launch` (logs `data/_work/overnight/day-*.log`, max 4 jobs).
@@ -19,12 +19,11 @@ E1 (no use on given masks), E2 (same), E3 (lead: own-model reference), E3 small 
 E5 (2 masks: reference picks; all masks: vesicles agreement, placenta level), lamella combination (no gain), E6 maps (75% in 10% vesicles), E7 seeds/damage (stable),
 E8 transfer to SynapseNet (fails safe), E9 self-built reference on new data (0.96 spot), Results tab section + test group, E10 reasons, E11 SAM2 in energy_l1 (no),
 E12 Accept with one 3D mask (possible), E13 failure modes, E14 stricter reference (no), lamella two masks (fit_edge 75%), E6b maps on real model mistakes, E6c lamella map,
-lamella reference with weights.
+lamella reference with weights, wrapper made lighter (3D 1-2 masks skip v5 checks), E9b (2 volumes enough), train_own.py (self-built reference, 0.44 vesicles real labels), lamella several masks (reference hurts).
 
 ## Running
 - nothing.
 
 ## Next ideas
-- Run judge_with_reference over the app's sample folder end to end.
 - Lamella: still nothing beats loose pieces for one mask / energy_l1 for corrected-first; low expected return.
 - MemBrain-seg: skipped (membranes, not vesicle labels; training data may overlap the vesicle data); in the brief.
