@@ -1242,6 +1242,17 @@
 "result": "Reference 0.76 (lamella 0.79 with our fold models, vesicles 0.71, placenta 0.79); every SAM2, micro-sam, DINOv2 and RCA check 0.47 to 0.66 (fails). make_tests_dayrun.py; make_tests.py appends it on rebuild",
 "status": "info",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "10:48",
+"who": "Will (day run)",
+"ds": "all",
+"name": "E14 (second, last try on the reference) a stricter reference: probability threshold 0.6 / 0.7 / 0.8 instead of 0.5, chosen inside volume folds",
+"why": "E13 found it too kind to too-thick vesicle masks",
+"result": "Not a reliable gain. Vesicles: folds choose 0.7-0.8, held-out order +0.021 (-0.000 to +0.040) over 0.5 (0.72 to 0.75); placenta: folds keep 0.5 (stricter is worse, 0.81 to 0.76). Keep 0.5, one setting for both objects. e14/report_e14.md",
+"status": "dropped",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }
