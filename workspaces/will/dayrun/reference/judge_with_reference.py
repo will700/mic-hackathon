@@ -45,7 +45,7 @@ def judge_with_reference(image, masks, object, spacing=None):
         return _reference_only(image, masks, object)
     out = O.overnight_judge(image, masks, object, spacing)
     if len(masks) >= 3:
-        return out
+        return _one_piece_first(masks, out) if object == "lamella" else out
     ctx = {}
     if object == "lamella":   # keep v5's order (loose pieces etc.), but mark places from the reference: 80% of wrong pixels in 10% of the image (E6c)
         for m, res in zip(masks, out["masks"]):
@@ -53,6 +53,35 @@ def judge_with_reference(image, masks, object, spacing=None):
             res["pillars"]["image_fit"] = {"score": float(res["pillars"]["image_fit"]["score"]) if res["pillars"].get("image_fit") else float(r["value"]),
                                            "reason": r["reason"]}
         return out
+    return out
+
+
+PIECE_LIMIT = 0.001   # Fred's rule: at most 0.1% of the lamella outside its biggest piece
+
+
+def _one_piece_first(masks, out):
+    """Lamella, 3+ masks (Fred's rule, day run E24): masks whose lamella (class 2) is not in one piece (more than 0.1% outside the biggest piece) go
+    after those that are, unless all break it; v5's image-fit order holds inside each group. The verdict is then taken for the new first mask with v5's
+    limits. E24, 132 dev images, 4 given masks: corrected mask first 66% per image (energy_l1 alone 60%), per sequence 55.5% against 50.0%
+    (+5.6 points, +0.4 to +12.7), no image made worse at any of 20 seeds."""
+    import scipy.ndimage as ndi
+    share = []
+    for m in masks:
+        lam = np.asarray(m) == 2
+        if lam.ndim == 3: lam = lam[..., 0] if lam.shape[-1] in (3, 4) else lam[0]
+        sz = np.bincount(ndi.label(lam)[0].ravel())[1:]; share.append(float(1 - sz.max() / sz.sum()) if len(sz) else 1.0)
+    br = np.array(share) > PIECE_LIMIT; n = len(masks)
+    for r, b, sh in zip(out["masks"], br, share):
+        r["pillars"]["physics"] = {"score": float(1 - min(sh * 100, 1.0)),
+                                   "reason": (f"The lamella is in pieces: {100 * sh:.1f}% of it lies outside its biggest piece." if b else "The lamella is in one piece.")}
+    if not br.any() or br.all():
+        return out
+    for r, b in zip(out["masks"], br):
+        if b: r["rank_score"] = float(r["rank_score"] / (n + 1))   # below every mask that keeps the rule (those are at least 1 / (n + 1))
+    top = int(np.argmax([r["rank_score"] for r in out["masks"]])); qt = out["masks"][top]["quality"]; PL = O.PL
+    out["verdict"] = {m: "accept" if qt >= PL["accept_from"][m] else "reject" if qt <= PL["reject_below"] else "review" for m in ("cautious", "balanced", "lenient")}
+    out["why"] = (f"lamella, {n} masks: masks whose lamella is in one piece first ({int(br.sum())} not), then by image fit; "
+                  f"the first one's chance of being fine, from agreement, {qt:.2f}.")
     return out
 
 

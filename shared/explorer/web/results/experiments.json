@@ -1605,6 +1605,17 @@
 "result": "Yes, as a safe small gain. Per image 66.3% (65.2-67.4 over seeds) vs energy_l1 59.7% (58.3-61.4); per sequence 55.5% vs 50.0%: +5.6 points (+0.4 to +12.7 redrawing sequences), +5.1 to +6.2 for every seed. Never breaks an image (0 broken at every seed, 8-10 fixed); the fair test picks the 0.001 limit in 100 of 100 folds. Only 3-5 sequences gain (c08 and c45 fully, c10, c02, c23 partly), so few independent cases. Proofread masks break the rule in 2% of images, given model masks 13%. e24/report_e24.md",
 "status": "kept",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "14:17",
+"who": "Will (day run)",
+"ds": "lamella",
+"name": "E24b: Fred's one-piece rule put into judge_with_reference (lamella, 3+ masks; so also the shipped judge_with_reference_accept), checked end to end at full size on 132 dev images",
+"why": "P3 said it is safe; make it what ships",
+"result": "Corrected mask first among the 4 given: 65.9% per image, 55.8% per sequence (v5 59.1%, 50.1%). Accept with the 3 given models unchanged (balanced 63% with 3.6% bad, v5 62% with 3.7%); the top of the 3 given models is right on 99.68% of pixels (v5 99.60%), changed in 16 images. Physics pillar now says whether the lamella is in one piece. Passes check-judge. e24/report_e24_judge.md",
+"status": "kept",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }
