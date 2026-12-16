@@ -5,5 +5,5 @@
 - **How:** Compare workspaces/fred/standalone/error_maps.py (step) against judge_v6's weightless fit_self error map on the 132 lamella dev images (396 given model masks, recall at 5% and 10% area, plus runtime).
 - **Time:** 10 min
 - **Needs:** CPU (Will day run or Yoel)
-- **Owner:** nobody yet
+- **Owner:** Will (day run), since 2026-12-16
 - **Source:** workspaces/fred/standalone/error_maps.py; docs/notes/2026-12-15-fred-smallest-set-and-standalone.md
