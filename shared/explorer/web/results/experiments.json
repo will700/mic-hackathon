@@ -1550,6 +1550,28 @@
 "result": "Only on the given masks. Given masks (truth = vote): even thickness orders at 0.49 (0.42 to 0.55) and its pick loses 0.005 Dice (random 0.044); brightness 0.39. Masks from our own trained models, same tomograms: brightness 0.01 (-0.09 to 0.12), thickness 0.24 with a pick far worse than random (0.371 against 0.110). SynapseNet, real labels: brightness reversed (-0.27). They read the planted damage of the given masks, not quality: not for the judge. workspaces/will/pick-best/README.md",
 "status": "dropped",
 "source": "workspaces/will/pick-best/unseen_check.csv"
+},
+{
+"date": "2026-12-16",
+"time": "13:50",
+"who": "Will (day run)",
+"ds": "all",
+"name": "Restart of the day-run Claude",
+"why": "the previous session ended (no jobs running; launch --status: all ended)",
+"result": "Carried on from STATE.md (last updated 11:31; rows to 13:20 done).",
+"status": "info",
+"source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "13:51",
+"who": "Will (day run)",
+"ds": "lamella",
+"name": "E21 (Giorgia open question): corrected lamella mask first among the 4 given, 16-bit (19 images, 6 sequences) against 8-bit, for all 22 day-run and sweep checks that score the corrected mask",
+"why": "what should the judge do with 16-bit lamella images?",
+"result": "Nothing works there: no check is reliably above luck (25%) on 16-bit. Best raw: SAM2 47% per sequence (14% to 83%), boundary smoothness 39% (11% to 72%), energy_l1 26% (0% to 59%); our fold models 0%. Chosen honestly (on 5 of the 6 sequences, scored on the 6th): 14% per sequence. So option (a), border smoothness on 16-bit, is not supported by these 6 sequences; suggest (b): keep one rule and send 16-bit lamella to Review for first place. e21/report_e21.md",
+"status": "info",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }
