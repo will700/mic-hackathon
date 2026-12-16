@@ -74,4 +74,5 @@ for (ds, kind, k, rule), g in R.groupby(["ds", "kind", "k", "rule"]):
     else:
         ci = "none accepted"
     out.append(f"| {ds} ({kind}) | {k} | {rule} | {len(g)} | {g.accept.mean():.0%} | {ci} | {g.bad.mean():.0%} |")
-print("rows checked", checked); txt = "\n".join(out); open(os.path.join(HERE, "report_e46.md"), "w").write(txt); print(txt)
+print("rows checked", checked); txt = "\n".join(out); print(txt)
+if __name__ == "__main__": open(os.path.join(HERE, "report_e46_tables.md"), "w").write(txt)   # report_e46.md holds the summary; imports must not overwrite it
