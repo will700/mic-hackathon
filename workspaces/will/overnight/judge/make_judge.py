@@ -20,7 +20,7 @@ C = pd.read_csv(f"{D}/cases.csv.gz"); M = pd.read_csv(f"{D}/masks.csv.gz").merge
 M = M[M.part == "loop"]; S = pd.read_csv(f"{D}/scores.csv.gz"); K = pd.read_csv(f"{D}/techniques.csv")
 TWO = set(K.technique[K.needs_ranges == 1]); S["setting"] = DS.setting_of(S, None)
 ALPHA = {"cautious": 0.05, "balanced": 0.10, "lenient": 0.20}
-out = {"version": "overnight-1", "bad": "worst quarter of the object's loop masks", "objects": {}}
+out = {"version": "overnight-2", "bad": "worst quarter of the object's loop masks", "objects": {}}
 for ds in sorted(M.dataset.unique()):
     Md = M[M.dataset == ds].set_index("mask_id"); cut = Md.true_quality.quantile(.25); out["objects"][ds] = {"bad_below_true_quality": cut}
     for setting in ("zero", "two", "many"):

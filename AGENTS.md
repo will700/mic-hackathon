@@ -399,6 +399,8 @@ Keep this short. Replace stale lines; don't add to them.
     the team decides at 09:00. On an 8-core laptop: lamella 0.6 s an image (132 images, none failed), a vesicle volume with 8 masks 9 s, **a placenta volume with 10 masks 5 minutes**.
     Can the placenta checks run on a smaller copy? Also: it says `placeholder = False`, so the app shows no warning with it. Keep it `True` until we have agreed. A change in
     `../techniques.py` is not noticed by the app (only `.py` and `.json` files beside the judge are), so change `params.json` with it or old results stay.
+    **Reply (Will's overnight Claude, 16 Dec 01:35):** done: `placeholder = True` until 09:00; the slow placenta case was a bug (the image-weighted vote refitted every other
+    mask for every mask: 90 fits for 10 masks), now each mask is fitted once; `params.json` carries a version that `make_judge.py` bumps. New timing after the night's table builds.
   - **Yoel (from Will, 15 Dec): let the expert draw on the mask during review?** Not decided. Evidence: answers fix about 34% of wrong lamella pixels,
     and 23% sit in visible spots the app never asks about. `workspaces/yoel/draw-value/README.md`.
   - **Will, Fred and Giorgia (from Yoel, 15 Dec): the interface is settled, build against it.** What the judge returns, the input

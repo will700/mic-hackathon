@@ -44,11 +44,11 @@ def _situation(n):
     return "zero" if n <= 2 else "two" if n == 3 else "many"   # two masks cannot be told apart by agreement: judge each alone
 
 
-def _value(t, img, m, ctx, others, cfg):
+def _value(t, img, m, ctx, others, cfg, fit=None):
     kw = dict(fg=cfg["frag"] if t == "shape_frag" else cfg["fg"], spacing=cfg["spacing"], layer=cfg.get("layer"))
     if t in T.OTHERS:
         classes = [1] if cfg["binary"] else [0, 1, 2, 3, 4]
-        fits = [T.fit_self(img, o, ctx)["value"] for o in others] if t == "agree_fitw" else None
+        fits = [fit(o) for o in others] if t == "agree_fitw" else None
         return T.FUN[t](img, m, ctx, others=others, classes=classes, binary=cfg["binary"], other_fits=fits, fg=cfg["fg"])
     return T.FUN[t](img, m, ctx, **kw)
 
@@ -63,11 +63,17 @@ def overnight_judge(image, masks, object, spacing=None):
     sh = tuple(min(a, b) for a, b in zip(img.shape, ms[0].shape)); img = img[tuple(slice(0, n) for n in sh)]; ms = [m[tuple(slice(0, n) for n in sh)] for m in ms]
     ctx = T.features(img, cfg["spacing"])
     results, scores = [], []
+    cache = {}
+
+    def fit(mm):  # each mask's self-fit once per image (the image-weighted vote needs every other mask's)
+        k = next(j for j, x in enumerate(ms) if x is mm)
+        if k not in cache: cache[k] = T.fit_self(img, mm, ctx)
+        return cache[k]["value"]
     for i, m in enumerate(ms):
         others = [o for j, o in enumerate(ms) if j != i] if situation != "zero" else None
         z, reasons = [], {}
         for t, sg, c, s, two in zip(R["checks"], R["sign"], R["centre"], R["scale"], R["two_sided"]):
-            r = _value(t, img, m, ctx, others, cfg)
+            r = (fit(m), cache[i])[1] if t == "fit_self" else _value(t, img, m, ctx, others, cfg, fit)
             v = (r["value"] - c) / s if r is not None else 0.0
             v = -abs(v) if two else v
             zz = float(np.clip(v * sg, -6, 6)); z.append(zz)
@@ -84,7 +90,7 @@ def overnight_judge(image, masks, object, spacing=None):
         if situation != "zero":
             mp = np.mean([o != m for o in others], 0).astype(np.float32)
         else:
-            f = T.fit_self(img, m, ctx); mp = f["map"] if f["map"] is not None else np.zeros(m.shape, np.float32)
+            fit(m); f = cache[i]; mp = f["map"] if f["map"] is not None else np.zeros(m.shape, np.float32)
         if cfg["down"] > 1:
             for ax in range(mp.ndim): mp = np.repeat(mp, cfg["down"], ax)
             full = np.zeros(np.asarray(masks[i]).shape, np.float32); s_ = tuple(slice(0, min(a, b)) for a, b in zip(full.shape, mp.shape)); full[s_] = mp[s_]; mp = full
@@ -96,4 +102,6 @@ def overnight_judge(image, masks, object, spacing=None):
     return {"masks": results, "verdict": verdict, "why": why}
 
 
-overnight_judge.placeholder = False
+overnight_judge.placeholder = True  # until the team agrees at 09:00 on 16 Dec (Yoel)
+# The app notices changes only in .py and .json files beside this one. After changing ../techniques.py, rerun make_judge.py
+# (it rewrites params.json, with a new version), so old results are judged again.
