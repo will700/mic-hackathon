@@ -5,4 +5,4 @@ memory: 32G
 gpu: 0
 hours: 1
 outputs: workspaces/yoel/judge-audit/out_staple_bench
-status: pending
+status: running (started 17:17 UTC under 32G cap with --with torch since train3d imports torch)
