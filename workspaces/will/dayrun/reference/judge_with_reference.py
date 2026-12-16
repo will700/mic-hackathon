@@ -199,7 +199,7 @@ def judge_with_reference_accept_small(image, masks, object, spacing=None):
     if object not in ("vesicle", "placenta") or not 3 <= len(masks) <= SMALL_MAX:
         return judge_with_reference_accept(image, masks, object, spacing)
     out = judge_with_reference_accept(image, masks, object, spacing)
-    ref, _ = _reference_only(image, masks, object, with_dice=True)
+    ref, _ = _reference_only(image, masks, object + "@loop", with_dice=True)   # the reference the Accept limits were set for (expert review: not in-sample on sealed volumes)
     c = _CAL[object]["several"]; ms = [np.asarray(m) > 0 for m in masks]
     if object == "placenta": ms = [m[::2, ::2, ::2] for m in ms]
     ag = [float(np.median([_dice(a, b) for j, b in enumerate(ms) if j != i])) for i, a in enumerate(ms)]
