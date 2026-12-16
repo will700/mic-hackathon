@@ -63,6 +63,19 @@ Bad means here that a mask overlaps with what the given masks agree on by less t
 
 So with your own models, look through some accepted images before you trust the rest. The list **Accepted** reminds you. For placenta volumes the limits did hold: of the accepted masks, at most 7 in 100 were bad.
 
+## When you accept several at once
+
+After you accept an image, you can accept [others that look the same](checking-images.md#images-that-look-the-same) on one screen. We tried that with one mask for each lamella image:
+
+| | Looking at each image by itself | With this screen |
+|---|---|---|
+| **Images you check one by one** | 100 in 100 | 54 to 58 in 100 |
+| **Bad masks among all you accept** | 4 in 100 | 5 in 100. Up to 9 for some sets of images |
+
+- **The person was simulated.** They saw 7 of 10 bad masks on this screen. If you see fewer, more bad ones get through: at 5 of 10 it was up to 11 in 100.
+- **It was one set of images:** 132 lamella images of 42 scenes, with the masks of three models we were given and eight of our own, one model at a time. All images of a scene came at once, and not five at a time.
+- **Not measured:** other objects, two or more masks for each image, and real people.
+
 ## One or two masks
 
 The tool works by comparing masks, so it needs three or more. With one or two it asks you about the image, and marks places that look odd. For volumes, an extra file lets it accept some by itself: [One or two masks](your-folder.md#one-or-two-masks).

@@ -305,7 +305,7 @@ def work(case, kind, spec, out):
         entry.update(status="failed", why="This image could not be judged.", error=f"{type(e).__name__}: {e}"[:400], fix="Look at the files of this image and run the tool again.",
                      masks=[], order=[], verdict=dict.fromkeys(MODES, "review"))
         pictures = {}
-    entry["seconds"] = round(time.monotonic() - began, 2)
+    entry.update(seconds=round(time.monotonic() - began, 2), at=round(time.time(), 1))  # at: since when it waits for a person
     for ending, data in pictures.items():
         swap_in(out / f"{entry['file']}.{ending}", data)
     swap_in(out / f"{entry['file']}.json", json.dumps(entry, separators=(",", ":")).encode())

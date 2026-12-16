@@ -15,7 +15,7 @@
 import collections, contextlib, csv, datetime, io, itertools, json, multiprocessing, os, pathlib, sys, threading, time
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
 from concurrent.futures.process import BrokenProcessPool
-from . import FORMAT, NAME, OBJECTS, Problem, correct, judging, kinds, readers
+from . import FORMAT, NAME, OBJECTS, Problem, correct, judging, kinds, readers, upnext
 from .approved import Approved
 from .judging import MODES, insist, swap_in
 
@@ -128,6 +128,7 @@ class Store:
         self.path, self.lock = pathlib.Path(path).expanduser().resolve(), threading.RLock()
         self.run, self.cases, self.revs, self.rev, self.lines, self.heard, self.seen, self.warning = {}, {}, {}, 0, [], 0, None, None
         self.moved, self.wrote, self.born, self.known, self.saved = time.time(), 0, {}, 0, 0
+        self.scenes = upnext.Scenes(self.path / "cases")
         self.arrived = []  # the last cases that came in, for the page
         self.approved = Approved(self)
         try:
@@ -217,6 +218,25 @@ class Store:
     def mode(self):
         return next((line["mode"] for line in reversed(self.lines) if line["kind"] == "mode" and line.get("mode") in MODES), "balanced")
 
+    def turn(self):
+        """How many times the person has decided about an image."""
+        return sum(line["kind"] == "decision" and bool(line.get("outcome")) and not line.get("like") for line in self.lines)
+
+    def waits(self, said):
+        """The images that wait for the person."""
+        mode = self.mode()
+        return [c for c in self.judged() if self.decision(c, said.get(c["id"], {}), mode)[0] == "review"]
+
+    def free(self, waiting, said):
+        """Of those, the ones nobody has begun with, and that nothing speaks against. Only these may be shown in an overview (upnext.py)."""
+        theirs = {line.get("case") for line in self.lines if line["kind"] in ("answer", "decision", "spot")}
+        return [c for c in waiting if c["id"] not in theirs and c["status"] == "done" and "problem" not in c and not said.get(c["id"], {}).get("held")]
+
+    def series(self, free, said):
+        """(the image the person accepted last, those that look the same and are still free), or None."""
+        last = next((self.cases.get(line.get("case")) for line in reversed(self.lines) if line["kind"] == "decision" and line.get("outcome") and not line.get("like")), None)
+        return (last, like) if last and last["status"] == "done" and upnext.leads(last, said.get(last["id"], {})) and (like := self.scenes.like(last, free)) else None
+
     def said(self, only=None):
         """For each case: what the person said that still holds, and why the tool may not accept it ("held"). An answer is about one
         place, so it holds while the files are the same and the judge marks that place. A decision holds while the files are the same."""
@@ -256,7 +276,7 @@ class Store:
             stand = [line for line in decided.get(id, {}).values() if line.get("outcome")]
             if stand and stand[-1].get("files") == c["files"] and (stand[-1]["outcome"] != "accept" or self.which(c, stand[-1]) is not None):
                 line, m = stand[-1], self.which(c, stand[-1])
-                out[id].update(outcome=line["outcome"], next=line.get("next_step") or "", **({} if m is None else {"mask": m}))
+                out[id].update(outcome=line["outcome"], next=line.get("next_step") or "", **({} if m is None else {"mask": m}), **({"like": line["like"]} if line.get("like") else {}))
                 if line.get("corrected"):
                     out[id]["corrected"] = {k: line["corrected"][k] for k in ("file", "places", "pixels", "key", "digest") if k in line["corrected"]}
             elif held := "answers" if (id, c.get("files")) in reopened else self.held(c, stand, found.get(id, {}), spots.get(id, {})):
@@ -337,7 +357,7 @@ class Store:
     def say(self, lines):
         """Check what the page sends and write it down. Returns only once it is on disk."""
         with self.lock:
-            done, open_ = [], {}
+            done, open_, series = [], {}, None
             for line in lines:
                 kind = line.get("kind")
                 if kind == "mode":
@@ -366,6 +386,14 @@ class Store:
                     if outcome not in ("accept", "reject", None) or (outcome == "accept") != (m is not None) or (outcome == "reject") != (step in NEXT):
                         raise Problem("That is not a decision.")
                     new.update(outcome=outcome, mask=m, source=m and c["masks"][m - 1]["source"], next_step=step if outcome == "reject" else "")
+                    if line.get("like") is not None:  # one of an overview: ticked, or taken out of it
+                        if series is None:
+                            self.scenes.look([x for x in self.judged() if x["id"] == line["like"] or x["id"] in {y.get("case") for y in lines}], 60)
+                            said = self.said()
+                            series = self.series(self.free(self.waits(said), said), said) or ({"id": None}, [])
+                        if line["like"] != series[0]["id"] or c["id"] not in series[1] or outcome == "reject" or line.get("corrected") or m not in (None, c["order"][0] + 1):
+                            raise Problem("These images changed since you opened them. Look at them again.")
+                        new["like"] = line["like"]
                     if line.get("corrected"):
                         new["corrected"] = correct.write(self, c, m - 1, line["corrected"])
                 elif kind == "answer":
@@ -447,12 +475,12 @@ class Store:
     def table(self, name):
         said, mode, pc = self.said(), self.mode(), lambda x: "" if x is None else round(100 * x, 1)
         if name == "decisions":
-            rows = [["case", "outcome", "decided_by", "mask", "next_step", "tool_said", "mode", "placeholder_scores", "source", "corrected"]]
+            rows = [["case", "outcome", "decided_by", "mask", "next_step", "tool_said", "mode", "placeholder_scores", "source", "corrected", "looks_like"]]
             listed = [c for c in self.cases.values() if c["status"] in ("done", "failed") or said.get(c["id"], {}).get("outcome")]
             for c in listed:
                 what = self.decision(c, said.get(c["id"], {}), mode)
                 source = c["masks"][what[2] - 1]["source"] if what[2] and c.get("masks") else ""  # none while the case is being judged again
-                rows.append([c["id"], *what, mode, c.get("placeholder_scores", self.run.get("placeholder_scores", True)), source, said.get(c["id"], {}).get("corrected", {}).get("file", "")])
+                rows.append([c["id"], *what, mode, c.get("placeholder_scores", self.run.get("placeholder_scores", True)), source, said.get(c["id"], {}).get("corrected", {}).get("file", ""), said.get(c["id"], {}).get("like", "")])
         elif name == "scores":
             # One column for each reason the judge gave, whatever they are called, after the columns that are always there
             keys = list(dict.fromkeys(r["key"] for c in self.judged() for m in c["masks"] for r in m["reasons"]))

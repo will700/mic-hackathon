@@ -98,7 +98,7 @@ function take(s) {
     if (isJudged(now) && at < 0) ALL.push(now); else if (!isJudged(now) && at >= 0) ALL.splice(at, 1);
     changed.push(now); if (redone || elsewhere) again.push(now);
   }
-  Object.assign(sync, { boot: s.boot, rev: s.rev, ready: true }); RUN = s.run; waiting();
+  Object.assign(sync, { boot: s.boot, rev: s.rev, ready: true }); RUN = s.run; RUN.place = RUN.queue && new Map(RUN.queue.map((id, i) => [id, i])); waiting();
   if ($('#lab') && $('#lab').dataset.says !== labLine()) $('#lab').innerHTML = $('#lab').dataset.says = labLine();
   if (RUN.status === 'running') sync.watched = true;
   if (tour.asked) { tour.asked = false; mode = s.mode; return tourStart(); }  // only when they asked for it, with the button at the top
@@ -106,11 +106,12 @@ function take(s) {
   const [, page, id] = location.hash.split('/');
   if (fresh || (page === 'case' && (!shown || again.includes(shown)))) { if (page !== 'start' || !$('#app').firstChild) render(); return; }
   if (page === 'case') { if ($('#left')) $('#left').textContent = `${plural(inRoute('review').length, 'image')} left`; return; }
+  if (page === 'series' && !sync.sending && moved()) return render();
   if (page === 'start' || !$('#list')) return;
   if (other) return queue();
   changed.forEach(patch);
   if (changed.length || was !== RUN.status) { if (!$('#list li')) $('#list').innerHTML = empty(); counts(); }
-  strip(); approved();
+  strip(); approved(); fresh_();
 }
 // Write down what the person said. True only once it is on disk.
 async function tell(lines) {
@@ -160,10 +161,17 @@ const toCheck = (c) => {
   return sure ? 1 + sure : area(best(c).flags);
 };
 const judged = () => ALL, running = () => RUN?.status === 'running';
-// While cases still arrive, new ones go to the end, so nothing moves under the pointer. After that, most to check first.
+// Among the accepted and the sent back, new ones go to the end while a run goes on, so nothing moves under the pointer
 let arrival = false;
+// What needs the person is in the order that the tool gives (upnext.py), the next one first. The demo has no tool, and sorts by what there is to check.
 // What the tool settled by itself starts with the one it was least sure of.
-const inRoute = (r) => { const l = judged().filter((c) => route(c) === r), q = (c) => (r === 'review' || c.status === 'failed' ? 0 : best(c).quality ?? 0); return arrival ? l : l.sort((a, b) => q(a) - q(b) || toCheck(b) - toCheck(a)); };
+const inRoute = (r) => { const l = judged().filter((c) => route(c) === r), q = (c) => (r === 'review' || c.status === 'failed' ? 0 : best(c).quality ?? 0); if (r === 'review' && RUN?.place) return l.sort((a, b) => (RUN.place.get(a.id) ?? 1e9) - (RUN.place.get(b.id) ?? 1e9)); return arrival ? l : l.sort((a, b) => q(a) - q(b) || toCheck(b) - toCheck(a)); };
+// After a decision comes the first one in the list of that moment, as images may have come in. Not one they just saw and left: they went on from it
+const left = new Set();
+const nextUp = (but) => { const l = inRoute('review').filter((c) => c !== but); return l.find((c) => !left.has(c.id)) || l[0]; };
+// Why this one comes next, in a few words. Only for the first, and the tool only says what is true
+const reason = (c) => (c.id === RUN.queue?.[0] ? RUN.why : '');
+let opened = {};  // the reason as it was when they opened the image. It stays while they look
 // A name of a file can be hundreds of letters long, and names often differ only at the end. So both ends show, and the whole name on pointing at it
 const named = (id) => { const l = [...id], k = l.length > 24 ? l.length - 10 : l.length; return `<span class="called" title="${esc(id)}"><span>${esc(l.slice(0, k).join(''))}</span>${k < l.length ? `<span>${esc(l.slice(k).join(''))}</span>` : ''}</span>`; };
 const short = (id) => (id.length > 48 ? `${id.slice(0, 30)}…${id.slice(-10)}` : id);  // where there is only text
@@ -185,8 +193,7 @@ const thumb = (c) => {
 let tab = 'review';
 const asks = (m) => judged().filter((c) => !said(c).outcome && ruling(c, m) === 'review').length;
 function queue() {
-  arrival = running(); if (!arrival) sync.watched = false;  // "Finished" has been read once they go on. It does not go by itself, as that would move the list
-  const list = inRoute(tab);
+  left.clear(); opened = {}; arrival = running(); if (!arrival) sync.watched = false;  // "Finished" has been read once they go on. It does not go by itself, as that would move the list
   $('#app').innerHTML = `${notice()}
   <header class="top"><a class="brand" href="#/">Segmentation check</a><span class="grow">${noteHtml()}</span><div class="acts">
     <button class="btn ${judged().some((c) => said(c).outcome) ? 'quiet' : ''}" id="tour-again" aria-label="Take the tour">${icon('info')}<span class="hide-small">Take the tour</span><span class="only-small">Tour</span></button>
@@ -204,7 +211,9 @@ function queue() {
     <div class="routes" role="tablist" aria-label="Where images went">${Object.entries(ROUTES).map(([k, r]) => `
       <button role="tab" aria-controls="list" data-tab="${k}" aria-selected="${k === tab}"><b><span class="sr"></span></b><span class="name">${icon(r.icon, 18)}${r.name}${r.formal ? ` <span class="formal">(${r.formal})</span>` : ''}</span><small>${r.what}</small></button>`).join('')}</div>
     <p class="small" id="caution"></p>
-    <div id="list" role="tabpanel" aria-label="${ROUTES[tab].name}">${list.length ? `${columns()}<ol class="list">${list.map(row).join('')}</ol>` : empty()}</div>
+    <p class="small" id="same"></p>
+    <p class="small" id="fresh" role="status"></p>
+    <div id="list" role="tabpanel" aria-label="${ROUTES[tab].name}">${listing()}</div>
     ${SAMPLE || RUN.wait ? '' : `<p class="small also"><span><a href="#/connect">Connect your lab</a>${RUN.open ? ' <span class="subtle">Other computers can send images</span>' : ''}</span>${RUN.serves ? '' : '<a class="only-small" href="#/start">Open another folder</a>'}</p>`}
     ${DEMO ? DEMO.credit() : SAMPLE ? `<p class="small subtle">Images and masks: Casper Berger and Michele Darrow, <a href="https://doi.org/10.5281/zenodo.24786597" target="_blank" rel="noopener">Zenodo 24786597</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. We made them smaller.</p>` : ''}
   </main>`;
@@ -226,6 +235,8 @@ function counts() {
     ${need.length ? `<a class="btn main big" href="#/case/${encodeURIComponent((tour.on && need.find((c) => c.id === tour.id) || need[0]).id)}/check">${begun ? 'Continue' : 'Start checking'}${icon('next')}</a>` : ''}`;
   // In our tests the limits did not hold for masks from other models. So before they trust the accepted ones, they look at some
   const sure = tab === 'accept' && RUN.other_models && inRoute('accept').filter((c) => !said(c).outcome).sort((a, b) => best(a).quality - best(b).quality)[0];  // the least certain one
+  const s = tab === 'review' && offer();
+  $('#same').innerHTML = s ? `${plural(s.like.length, 'image')} look${s.like.length === 1 ? 's' : ''} like ${esc(short(s.case))}, which you accepted. <a class="btn" href="${seriesLink(s.case)}">See ${s.like.length === 1 ? 'its mask' : 'their masks'}</a>` : '';
   $('#caution').innerHTML = sure ? `The limits for accepting were set on other models' masks. <a href="#/case/${encodeURIComponent(sure.id)}">Look through some of these first.</a>` : '';
   $('#notes').innerHTML = [...RUN.notes, RUN.warning].filter(Boolean).map((t) => `<p class="small subtle">${esc(t)}</p>`).join('');
 }
@@ -262,21 +273,32 @@ function strip() {
 function patch(c) {  // one case changed: put its row where it belongs and leave the other rows alone
   const li = [...document.querySelectorAll('#list li')].find((x) => x.dataset.id === c.id), here = isJudged(c) && route(c) === tab;
   if (li && here) li.outerHTML = row(c); else if (li) li.remove();
-  else if (here) { const ol = $('#list ol'); ol ? ol.insertAdjacentHTML('beforeend', row(c)) : ($('#list').innerHTML = `${columns()}<ol class="list">${row(c)}</ol>`); }
+  else if (here && !(tab === 'review' && RUN.place)) { const ol = $('#list ol'); ol ? ol.insertAdjacentHTML('beforeend', row(c)) : ($('#list').innerHTML = `${columns()}<ol class="list">${row(c)}</ol>`); }
 }
+// New images that need the person do not push the others down while they read. The list stays as it is, with a line above it. A list that has only just begun
+// fills up by itself
+function fresh_() {
+  const el = $('#fresh'); if (!el) return;
+  const rows = new Map([...document.querySelectorAll('#list li')].map((x) => [x.dataset.id, x])), more = tab === 'review' && RUN.place ? inRoute('review').filter((c) => !rows.has(c.id)).length : 0;
+  if (more && rows.size < 6 && !$('#list:hover, #list :focus')) { $('#list').innerHTML = listing(); return fresh_(); }
+  el.innerHTML = more ? `${plural(more, 'new image')}. <button class="link" id="update">Update the list</button>` : '';
+  if (more) $('#update').onclick = () => { $('#list').innerHTML = listing(); fresh_(); $('#list .row[href]').focus({ preventScroll: true }); };
+  rows.forEach((li, id) => { const w = $('.why', li), says = tab === 'review' ? reason(CASES[id]) : ''; if (w.textContent !== says) w.textContent = says; });  // another one may be the next by now
+}
+const listing = () => { const list = inRoute(tab); return list.length ? `${columns()}<ol class="list">${list.map(row).join('')}</ol>` : empty(); };
 const row = (c) => {
   const a = said(c), m = c.masks.length && best(c), f = m ? first(c, m) : 0, r = route(c), q = m ? m.quality : null;
-  const line = a.outcome === 'accept' ? `You accepted mask ${a.mask + 1}${a.corrected ? `, corrected in ${plural(a.corrected.places, 'place')}` : ''}.` : a.outcome === 'reject' ? `You sent it back. Next step: ${STEP[a.next]}.`
+  const line = a.outcome === 'accept' ? `You accepted mask ${a.mask + 1}${a.like ? ` beside ${short(a.like)}, which looks the same` : ''}${a.corrected ? `, corrected in ${plural(a.corrected.places, 'place')}` : ''}.` : a.outcome === 'reject' ? `You sent it back. Next step: ${STEP[a.next]}.`
     : held(c) || (r === 'accept' ? `The tool accepted mask ${c.order[0] + 1}. It found no reason to ask you.` : r === 'reject' ? 'No mask is good enough.' : c.why === c.limit && c.masks.length > 1 ? 'Nothing stands out, so look for yourself.' : c.why);  // the judge's own long sentence is under "What the tool checked"
   const done = Object.keys(a.flags || {}).filter((k) => k.startsWith(`${c.order[0]}:`) && +k.split(':')[1] < f).length, top = c.order.slice(0, 3).map((i) => i + 1).join(', ');
   return `<li data-id="${esc(c.id)}"><a class="row" href="#/case/${encodeURIComponent(c.id)}">${thumb(c)}
-    <div><span class="first"><span class="id">${named(c.id)}</span> ${c.slices > 1 ? `<span class="subtle small">${c.raw[2]} slices</span>` : ''}</span><p>${esc(line)}</p></div>
+    <div><span class="first"><span class="id">${named(c.id)}</span> ${c.slices > 1 ? `<span class="subtle small">${c.raw[2]} slices</span>` : ''} <span class="subtle small why">${r === 'review' ? reason(c) : ''}</span></span><p>${esc(line)}</p></div>
     <span class="cell"><small>Places</small>${f ? (done ? `${done} of ${f} done` : f) : m ? `<i>${m.flags.length ? 'none clear' : 'none'}</i>` : ''}</span>
     <span class="cell"><small>Ranking</small>${!m ? '' : c.masks.length === 1 ? 'one mask' : `${top}${c.order.length > 3 ? ` <i>+${c.order.length - 3}</i>` : ''}`}</span>
     <span class="cell big-n"><small>Score</small>${q != null ? Math.round(q * 100) : m ? '<i>none</i>' : ''}</span>
     ${icon('next', 18)}</a></li>`;
 };
-const columns = () => `<div class="row heads" aria-hidden="true"><span>Error map</span><span>${arrival ? 'Image' : tab === 'review' ? 'Image, biggest doubts first' : 'Image'}</span><span>${tab === 'accept' ? 'Places in doubt' : 'Places to check'}</span><span>Ranking of masks</span><span>Score</span><span></span></div>`;
+const columns = () => `<div class="row heads" aria-hidden="true"><span>Error map</span><span>${tab === 'review' ? 'Image, the worst first' : 'Image'}</span><span>${tab === 'accept' ? 'Places in doubt' : 'Places to check'}</span><span>Ranking of masks</span><span>Score</span><span></span></div>`;
 const empty = () => {
   const early = RUN.done < RUN.total || !RUN.total, done = tab === 'review' && !early;
   return `<div class="list empty"><h2>${early ? 'Nothing here yet' : done ? 'You are done' : 'No images here'}</h2>
@@ -331,11 +353,12 @@ addEventListener('keyup', (e) => { press.held = false; ups?.(e); }, true);
 addEventListener('blur', () => ups?.({ key: 'P' }));
 const meant = () => { const t = performance.now(), from = t - press.at < 1000 ? press.at : t; return !press.held && !press.twice && from - press.shown > 400; };  // a click without a press comes from a screen reader
 let shown = null, loaded = {};  // loaded: the masks of the case on screen. One case at a time, as a volume takes tens of megabytes here
+const maskData = (c) => fetch(picture(c, 'masks.gz')).then((r) => { if (!r.ok) throw r; return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }).then((b) => {
+  const n = c.size[0] * c.size[1] * c.slices; return c.masks.map((m, i) => new Uint16Array(b, i * n * 2, n));  // what is in the bits: judge_arrays() in judging.py
+});
 function unpack(c) {
   const from = picture(c, 'masks.gz');
-  if (!loaded[from]) loaded = { [from]: fetch(from).then((r) => { if (!r.ok) throw r; return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }).then((b) => {
-    const n = c.size[0] * c.size[1] * c.slices; return c.masks.map((m, i) => new Uint16Array(b, i * n * 2, n));  // what is in the bits: judge_arrays() in judging.py
-  }) };
+  if (!loaded[from]) loaded = { [from]: maskData(c) };
   return loaded[from];
 }
 const LOOKS = { mask: 'Mask', before: 'Before', error: 'Error map', none: 'Image only' };
@@ -346,7 +369,7 @@ const DECIDES = { accept: 'Y', 'image again': 'I', 'segment again': 'M' };
 let keys = null, ups = null;  // what the screen does when a key goes down, and up
 const norm = (v) => (/.[A-Z]/.test(v) ? v : v.toLowerCase());  // a name like DNA stays as it is
 function caseView(c, checking) {
-  shown = c;
+  shown = c; if (opened.id !== c.id) opened = { id: c.id, why: reason(c) };
   const r = route(c), queueNow = inRoute(r), at = queueNow.indexOf(c);
   const link = (x) => `#/case/${encodeURIComponent(x.id)}${route(x) === 'review' ? '/check' : ''}`;  // a new image opens on its first question
   const go = (k) => queueNow[k] && link(queueNow[k]);
@@ -365,7 +388,7 @@ function caseView(c, checking) {
   $('#app').innerHTML = `${notice()}
   <header class="top"><a class="btn quiet" href="#/">${icon('back')}All images</a>
     <h1 class="strong">${named(c.id)}</h1><span class="subtle small hide-small">${OBJECT[c.object]}</span>${routeChip(r)}<span class="grow">${noteHtml()}</span><span class="hide-small">${docsLink('#checking-images')}</span>
-    ${at >= 0 ? `<span class="subtle small num hide-small" ${r === 'review' ? 'id="left"' : ''}>${r === 'review' ? `${plural(queueNow.length, 'image')} left` : `${at + 1} of ${queueNow.length}`}</span>
+    ${at >= 0 ? `${r === 'review' && opened.why ? `<span class="small hide-small" id="why">${opened.why}</span>` : ''}<span class="subtle small num hide-small" ${r === 'review' ? 'id="left"' : ''}>${r === 'review' ? `${plural(queueNow.length, 'image')} left` : `${at + 1} of ${queueNow.length}`}</span>
     <a class="btn quiet icon-only" aria-label="Previous image" ${go(at - 1) ? `href="${go(at - 1)}"` : 'aria-disabled="true" style="opacity:.4"'}>${icon('prev')}</a>
     <a class="btn quiet icon-only" aria-label="Next image" ${go(at + 1) ? `href="${go(at + 1)}"` : 'aria-disabled="true" style="opacity:.4"'}>${icon('next')}</a>` : ''}</header>
   <main class="case"><section class="stage on-stage" aria-label="Image"><div class="view"></div><div class="under"></div></section><aside class="panel"></aside></main>`;
@@ -375,12 +398,13 @@ function caseView(c, checking) {
     if (!meant()) return;
     const before = { ...said(c) }, { files } = c, list = inRoute('review'), at = list.indexOf(c), yes = what === 'accept' || what === 'corrected', m = yes ? sel() : 0;
     if (!await tell([decisionLine(c, yes ? { outcome: 'accept', mask: m, corrected: what === 'corrected' && { key: fixKey(c, m) } } : { outcome: 'reject', next: what })])) return;
-    note = { of: c.id, text: yes ? `mask ${m + 1} accepted${what === 'corrected' ? ', with your corrections' : ''}.` : `sent back. Next step: ${STEP[what]}.`, label: 'Undo decision', act: async () => {
+    const alike = yes && offer()?.case === c.id ? offer() : null;
+    note = { of: c.id, text: alike ? 'accepted.' : yes ? `mask ${m + 1} accepted${what === 'corrected' ? ', with your corrections' : ''}.` : `sent back. Next step: ${STEP[what]}.`, same: alike, label: alike ? 'Undo' : 'Undo decision', act: async () => {
       if (!await tell([{ ...decisionLine(c, before), files }])) return;  // refused if a lab has sent new files since
       const back = `#/case/${encodeURIComponent(c.id)}`; location.hash === back ? render() : (location.hash = back);
     } };
     if (tour.on) { location.hash = '#/'; return; }
-    const next = list[at + 1] || list.find((x) => x !== c);
+    const next = nextUp(c);
     location.hash = at >= 0 && next ? link(next) : '#/';
   }
   const back = `<div class="back"><button class="btn two" data-do="image again">${icon('camera')}<span><b>Retake the image</b>The image is bad</span></button>
@@ -856,7 +880,7 @@ const checks = (m) => { const l = m.reasons.filter((r) => !dull(r.key)); return 
 
 // The last decision, with its undo. It sits in the header, so it covers nothing and needs no timer.
 let note = null;
-const noteHtml = () => (note ? `<span class="note" role="status"><span>${note.of ? `${named(note.of)}: ` : ''}${esc(note.text)}</span><button class="link" id="note-do">${note.label}</button><button class="btn quiet icon-only" id="note-x" aria-label="Close this message">${icon('x')}</button></span>` : '');
+const noteHtml = () => (note ? `<span class="note" role="status"><span>${note.of ? `${named(note.of)}: ` : ''}${esc(note.text)}</span>${note.same && location.hash !== seriesLink(note.same.case) ? `<a class="btn" href="${seriesLink(note.same.case)}">See ${note.same.like.length} more like it</a>` : ''}<button class="link" id="note-do">${note.label}</button><button class="btn quiet icon-only" id="note-x" aria-label="Close this message">${icon('x')}</button></span>` : '');
 function wireNote() {
   if ($('#note-do')) $('#note-do').onclick = () => { const f = note.act; note = null; $('.note').remove(); f(); };
   if ($('#note-x')) $('#note-x').onclick = () => { note = null; $('.note').remove(); };
@@ -1030,7 +1054,8 @@ function render() {
   const [, page, id, step] = location.hash.split('/');
   let name = ''; try { name = decodeURIComponent(id || ''); } catch { /* a broken link opens the inbox */ }
   const c = page === 'case' && CASES[name];
-  c && isJudged(c) ? caseView(c, step === 'check') : page === 'connect' ? connect() : page === 'start' || !RUN ? start() : page === 'models' ? modelsPage() : queue();
+  if (from && c && from !== c && route(from) === 'review') left.add(from.id);
+  c && isJudged(c) ? caseView(c, step === 'check') : page === 'series' && RUN ? seriesView(CASES[name]) : page === 'connect' ? connect() : page === 'start' || !RUN ? start() : page === 'models' ? modelsPage() : queue();
   document.title = `${page === 'case' && shown ? `${name}, ` : page === 'connect' ? 'Connect your lab, ' : ''}Segmentation check`;
   const list = $('#list'); scrollTo(0, sync.y || (list ? place : 0)); if (sync.ready) sync.y = 0;
   const row_ = list && from && [...document.querySelectorAll('#list li')].find((x) => x.dataset.id === from.id);  // back from an image: the list is where it was, and so is the keyboard

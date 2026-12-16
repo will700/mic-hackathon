@@ -16,7 +16,20 @@ Every image is in one of three lists.
 | **Accepted** | The best mask is used | `accept` |
 | **Sent back** | The image or its masks must be made again | `reject` |
 
-You can start while the tool is still checking other images. The blue button opens the image with the largest clear places.
+You can start while the tool is still checking other images. The blue button opens the one to look at next.
+
+### What comes next
+
+**The worst image comes first,** out of all that wait at that moment. So a bad new image does not wait behind older good ones. A few words beside its name say why it is the next one:
+
+| It says | Meaning |
+|---|---|
+| **Looks worst,** or **Lowest score** | With one mask for each image: its mask looks worse than all others that wait |
+| **Biggest doubts** | With more masks: it has the largest places where the other masks disagree |
+| **Waited longest** | Every fifth image is the one that has waited longest, so none waits for ever |
+| **3 more like it** | Three other images that wait show the same scene |
+
+If new images come in while you look at the list, nothing moves. A line says how many there are, and **Update the list** puts them in their places.
 
 ## The error map
 
@@ -83,6 +96,23 @@ Your decision always counts more than the tool's. You can also open an image tha
 **After a decision your answers are locked,** so that what you accepted is what you see. **Undo my decision** stays on every such image, and opens them again. Everything is saved at once.
 
 The lists **Accepted** and **Sent back** start with the images the tool was least sure about, and the arrows at the top take you through them.
+
+## Images that look the same
+
+Many images can show the same place, for example in a milling series. When you accept one, the tool offers the others: **See 5 more like it**. The inbox offers them too.
+
+![Six images of one series side by side. Five of them have a tick](same.webp)
+
+1. Look at each mask. Click an image to see it large, and hold `P` to see all of them without their masks.
+2. Untick what looks wrong. It stays under **Needs you**, and you check it like any other image.
+3. Press the blue button. It says how many masks you accept, and waits until all images are on the screen.
+
+- **Nothing is accepted that was not on your screen.** At most five come at once, then the next ones.
+- **Each one is your decision.** You can undo it like any other. The result files name the image that led to it.
+- **A bad answer never spreads.** The offer only comes after you accept the mask the tool put first, without corrections. Images you have begun with are not in it.
+- **Look properly.** In our test this halved the work, but only if a person sees most of the bad masks: [What we measured](what-it-cannot-do.md#when-you-accept-several-at-once).
+
+Not for volumes, as one slice does not show the whole mask.
 
 ## How often it asks
 

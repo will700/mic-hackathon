@@ -16,10 +16,10 @@ from scipy.sparse.csgraph import connected_components
 from skimage.measure import find_contours
 from . import Problem, correct
 from .judging import fewer_points
+from .upnext import ALIKE, tiny
 
 IMAGES, OFTEN, FIRST = 10, 5, 5  # fewest images to say anything, fewest for one kind of mistake, and how many to correct first
 LEAST = 60                       # fewest pixels of the small copy for a mistake to count in an image
-ALIKE = .85                      # two images this much alike show the same scene (as in shared/splits)
 SCENES, MOSTLY = 4, .6           # "mostly in dark parts": seen in this many scenes, and this share of it there. By luck it is .2
 
 
@@ -71,9 +71,7 @@ def look(store, c, said):
                 for n, v in enumerate((len(here), (here <= dark).sum(), (here >= bright).sum(), person * len(here))):
                     found[k, marks][n] += int(v)
         out[m["source"]] = dict(found)
-    tiny = np.asarray(grey.resize((64, 48)), np.float32).ravel()
-    tiny -= tiny.mean()
-    return tiny / max(np.linalg.norm(tiny), 1e-9), out
+    return tiny(grey), out
 
 
 def ends(greys):

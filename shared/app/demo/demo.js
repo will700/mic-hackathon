@@ -112,11 +112,11 @@ window.DEMO = (() => {
     const words = said(), yes = (x) => (x ? 'True' : 'False');
     let rows = [];
     if (name === 'decisions') {
-      rows = [['case', 'outcome', 'decided_by', 'mask', 'next_step', 'tool_said', 'mode', 'placeholder_scores', 'source', 'corrected']];
+      rows = [['case', 'outcome', 'decided_by', 'mask', 'next_step', 'tool_said', 'mode', 'placeholder_scores', 'source', 'corrected', 'looks_like']];
       for (const c of D.cases.slice(0, arrived())) {
         const s = words[c.id] || {}, tool = c.verdict[S.mode];
         const what = s.outcome ? [s.outcome, 'person', s.mask == null ? '' : s.mask + 1, s.next, tool] : s.held && tool === 'accept' ? ['review', '', '', '', tool] : [tool, tool === 'review' ? '' : 'tool', tool === 'accept' ? c.order[0] + 1 : '', '', tool];
-        rows.push([c.id, ...what, S.mode, yes(c.placeholder_scores), what[2] && c.masks.length ? c.masks[what[2] - 1].source : '', s.corrected?.file || '']);
+        rows.push([c.id, ...what, S.mode, yes(c.placeholder_scores), what[2] && c.masks.length ? c.masks[what[2] - 1].source : '', s.corrected?.file || '', '']);
       }
     } else {
       rows = [['case', 'mask', 'place', 'slice', 'box_x0_y0_x1_y1', 'mask_says', 'others_say', 'person_says', 'placeholder_scores']];

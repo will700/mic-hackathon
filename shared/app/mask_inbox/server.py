@@ -1,14 +1,14 @@
 """The page's server. It listens on this computer only, and hands out three things: the page, the results folder that is open, and the
 list of what is inside a folder the person chose. For a lab it also takes in cases, here and, with a key, at a second address."""
 import hashlib, hmac, http.server, ipaddress, json, os, pathlib, re, secrets, shlex, shutil, socket, subprocess, sys, tempfile, threading, time, unicodedata, urllib.parse
-from . import FORMAT, HERE, NAME, OBJECTS, PASSWORD, SECRET, Problem, docs, errormaps, judging, kinds, lab, readers
+from . import FORMAT, HERE, NAME, OBJECTS, PASSWORD, SECRET, Problem, docs, errormaps, judging, kinds, lab, readers, upnext
 from .results import Lock, Runner, Store, now
 from . import models
 
 WEB = {"/": "index.html", **{f"/{x}": x for x in ("app.js", "connect.js", "kinds.js", "style.css", "inter.woff2", "start-image.webp", "start-mask.webp")}}
 KEPT = {"woff2": "font/woff2", "webp": "image/webp"}  # the browser keeps these for a day, so the letters are there at once
 DOCS = {"html": "text/html", "js": "text/javascript", "css": "text/css", "md": "text/plain", "json": "application/json", "webp": "image/webp"}  # the docs folder is also a website of its own. Not from mimetypes: on Windows any program can change what that says, and then the page stays empty
-WEB |= {"/models.js": "models.js", "/models.css": "models.css"}
+WEB |= {f"/{name}": name for name in ("models.js", "models.css", "series.js")}
 PICTURE = re.compile(r"/results/cases/([A-Za-z0-9_-]+\.(?:webp|thumb\.webp|masks\.gz))")
 FROM = {"network": "0.0.0.0", "else": "127.0.0.1"}  # who reaches the second address: the network, or only what runs here and passes calls on, such as Tailscale or a web server
 BOXED = bool(os.environ.get(f"{NAME.upper()}_HOST"))  # in a container. It does not know the address others use, and what opens a port is in its settings
@@ -428,6 +428,11 @@ class App:
         with store.lock:
             since = since if boot == self.boot else 0
             run, said, all_ = store.run, store.said(), list(store.cases.values())
+            waiting = store.waits(said)
+            free = store.free(waiting, said)
+            store.scenes.look(all_)
+            queue, why = upnext.choose(waiting, store.turn(), run.get("judge", {}).get("name") == "built_in_judge", lambda c: len(store.scenes.like(c, free)))
+            series = store.series(free, said)
             judged = [c for c in all_ if c["status"] in ("done", "failed")]
             status = run.get("status", "stopped")
             if status in ("running", "watching") and not mine:
@@ -442,7 +447,7 @@ class App:
             pace = (time.time() - runner.began) / runner.finished if mine and runner.finished >= 3 else None  # a guess from one case is no guess
             return {**base, "open": True, "boot": self.boot, "rev": store.rev, "mode": store.mode(),
                     "run": {"status": status, "mine": mine, "error": run.get("error"), "folder": run.get("folder"), "results": str(store.path), "object": run.get("object"), "called": run.get("called"),
-                            "judge": run.get("judge", {}).get("name"), "placeholder": run.get("placeholder_scores", True) or any(c["placeholder_scores"] for c in judged), "notes": run.get("notes", []), "other_models": run.get("other_models", False),
+                            "judge": run.get("judge", {}).get("name"), "placeholder": run.get("placeholder_scores", True) or any(c["placeholder_scores"] for c in judged), "queue": queue, "why": why, "series": series and {"case": series[0]["id"], "like": sorted(series[1], key=queue.index)}, "notes": run.get("notes", []), "other_models": run.get("other_models", False),
                             "warning": store.gone() or store.warning or store.approved.trouble, "approved": {"ready": store.approved.ready, "left": len(store.approved.left), "why": next(iter(store.approved.left.values()), ""), "open": has_screen() and (sys.platform == "darwin" or os.name == "nt" or bool(shutil.which("xdg-open")))}, "wait": self.wait and self.wait.state(), "serves": bool(self.door), "open": bool(self.second), "lab": self.outbox and self.outbox.to and {"to": self.outbox.to, "trouble": self.outbox.trouble, "stopped": self.outbox.stopped, "waiting": len(self.outbox.waiting)}, "total": len(all_), "done": len(judged), "current": [c["id"] for c in all_ if c["status"] == "running"],
                             "quiet": round(quiet) if status == "running" and quiet > max(QUIET, 5 * slowest) else 0, "seconds_left": round(pace * left) if pace else None},
                     "cases": [{**c, "said": said.get(id, {})} for id, c in store.cases.items() if store.revs[id] > since]}

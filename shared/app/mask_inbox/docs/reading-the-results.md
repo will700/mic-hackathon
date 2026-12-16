@@ -84,9 +84,9 @@ print(doubt.shape, f"{(doubt > 0).mean():.1%} of the pixels are in doubt")
 ## decisions.csv
 
 ```csv my-images/results/decisions.csv
-case,outcome,decided_by,mask,next_step,tool_said,mode,placeholder_scores,source,corrected
-img_0022,review,,,,review,balanced,False,,
-img_0159,accept,tool,1,,accept,balanced,False,model_1,
+case,outcome,decided_by,mask,next_step,tool_said,mode,placeholder_scores,source,corrected,looks_like
+img_0022,review,,,,review,balanced,False,,,
+img_0159,accept,tool,1,,accept,balanced,False,model_1,,
 ```
 
 | Column | Meaning |
@@ -101,6 +101,7 @@ img_0159,accept,tool,1,,accept,balanced,False,model_1,
 | `placeholder_scores` | `True` only with a [judge of your own](writing-a-judge.md#mark-it-as-real) that is not marked as real. Do not use its scores |
 | `source` | The folder name of the accepted mask, for example `model_3` |
 | `corrected` | If a person corrected the mask: the corrected copy, inside the results folder. Otherwise empty |
+| `looks_like` | If a person accepted it beside [an image that looks the same](checking-images.md#images-that-look-the-same): the name of that image. Otherwise empty |
 
 An image that is not judged yet has no row.
 

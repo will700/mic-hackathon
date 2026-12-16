@@ -87,7 +87,7 @@ def judge_file(name, body):
 
 def same(a, b):
     """Two results folders hold the same, apart from how long things took."""
-    strip = lambda s: {i: {k: v for k, v in c.items() if k != "seconds"} for i, c in Store(s).cases.items()}
+    strip = lambda s: {i: {k: v for k, v in c.items() if k not in ("seconds", "at")} for i, c in Store(s).cases.items()}
     assert strip(a) == strip(b)
     for f in sorted((a / "cases").iterdir()):
         if f.suffix != ".json":
@@ -2199,6 +2199,8 @@ def test_scripts_fit_together():
     if not shutil.which("node"):
         return print("    skipped: needs node")
     web = HERE / "mask_inbox/web"; names = re.findall(r'<script src="(.+?)">', (web / "index.html").read_text(encoding="utf-8")); assert len(names) > 1
+    from mask_inbox.server import WEB
+    page = (web / "index.html").read_text(encoding="utf-8"); assert {f"/{x}" for x in re.findall(r'(?:src|href)="([\w-]+\.\w+)"', page)} <= set(WEB), "the page asks for a file that the server does not hand out"
     (TMP / "all.js").write_text("\n".join((web / n).read_text(encoding="utf-8") for n in names), encoding="utf-8")
     out = subprocess.run(["node", "--check", str(TMP / "all.js")], capture_output=True, text=True); assert out.returncode == 0, out.stderr[:400]
 
@@ -2235,6 +2237,100 @@ def test_error_maps_as_files():
     server.shutdown(); server.server_close(); app.close()
     shutil.rmtree(out2); got = command("run", g, "--error-maps", "all", "--json", "--judge", TMP / "judges/maps2/j.py:judge"); x = json.loads(got.stdout); assert x["error_maps"] == str(out2) and len(list(out2.rglob("*.tif"))) == 4, got
     assert "under Export" in command(g, "--error-maps", "best").stderr
+
+
+def test_what_comes_next():
+    """The order and the reason, as plain numbers."""
+    from mask_inbox import upnext
+    def case(id, score=.5, at=0, masks=1, source="m", places=(), quality=.5, **more):
+        flags = [{"size": s, "sure": sure} for s, sure in places]
+        return {"id": id, "status": "done", "at": at, "size": [10, 10], "slices": 1, "order": list(range(masks)), "masks": [{"source": source, "rank_score": score, "quality": quality, "flags": flags}] * masks, "object": "x", "classes": [], "judge": "j", **more}
+    some = [case("a", .5, 3), case("b", .2, 4), case("c", .9, 1), case("d", .3, 2)]; say = lambda turn=0, ours=True, alike=0, w=some: upnext.choose(w, turn, ours, alike)
+    assert say() == (["b", "d", "a", "c"], "Lowest score") and say(4) == (["c", "b", "d", "a"], "Waited longest") and say(9)[0][0] == "c" and say(5)[1] == "Lowest score"
+    assert say(w=[{**c, "masks": [{**c["masks"][0], "quality": None}]} for c in some])[1] == "Looks worst", "no number on the page, so no word about a score"
+    assert say(alike=lambda c: 3 if c["id"] == "b" else 0)[1] == "Lowest score. 3 more like it" and say(4, alike=lambda c: 3 if c["id"] == "b" else 0)[1] == "Waited longest"
+    # only what is true: one image alone, or all with the same score, is not the lowest, and waits no longer than another
+    assert say(w=some[:1]) == (["a"], "") and say(4, w=some[:1]) == (["a"], "") and say(w=[case("x", .5, 1), case("y", .5, 2)]) == (["x", "y"], "") and say(w=[]) == ([], "")
+    # three masks, or a judge of one's own: no score to compare, so the largest sure area, then the largest area, and what could not be judged comes last
+    three = [case("none", masks=3), case("small", masks=3, places=[(5, True)]), case("big", masks=3, places=[(9, True), (80, False)]), case("unsure", masks=3, places=[(70, False)]), {"id": "bad", "status": "failed", "order": [], "masks": [], "at": 9}]
+    assert say(w=three) == (["big", "small", "unsure", "none", "bad"], "Biggest doubts") and say(ours=False)[1] == "" and say(w=three[:1])[1] == ""
+    # two kinds take turns, each by its own order
+    mixed = say(w=[*some, *(case(f"n{k}", .01 * k, source="other") for k in range(4))])[0]; assert mixed == ["b", "n0", "d", "n1", "a", "n2", "c", "n3"], mixed
+    assert say(w=[*some, *three])[0][-1] == "bad" and say(w=[*some, *three])[1] == "" and say(w=[*some, three[-1]])[1] == "Lowest score"
+    # nothing waits for ever: the best one comes up although a worse one arrives each time
+    wait, turn = [case("good", .99, 0)], 0
+    while any(c["id"] == "good" for c in wait):
+        wait.append(case(f"new{turn}", .1, turn + 1)); first = upnext.choose(wait, turn, True)[0][0]; wait = [c for c in wait if c["id"] != first]; turn += 1
+    assert turn == 5
+
+
+def test_next_on_the_page():
+    """The page gets the order and the reason from the tool, also while images still arrive. Images of one scene are counted, if they are still free."""
+    f = TMP / "next"; scene = {"a": 1, "b": 1, "c": 1, "d": 2, "e": 3}
+    for k, (id, n) in enumerate(scene.items()):
+        im, m = picture(n); im = np.roll(im, 40 * n, 0); rng = np.random.default_rng(k); m[::9, :][::2, 5:5 + 4 * k] = 2
+        save(f / f"images/{id}.tif", (np.kron(im, np.ones((2, 2))) * .9 + rng.normal(0, 3, (240, 320))).clip(0, 255).astype(np.uint8)); save(f / f"masks/m/{id}.tif", np.kron(m, np.ones((2, 2), np.uint8)))
+    s = go(f); app = App(); app.show(s.path); run = lambda: app.state(0, None)["run"]; r = run()
+    scores = {c["id"]: c["masks"][0]["rank_score"] for c in s.cases.values()}; assert r["queue"] == sorted(scores, key=scores.get) and r["why"].startswith("Looks worst") and all(c["at"] > 1e9 for c in s.cases.values())
+    for _ in range(20): run()
+    for word in ("waiting", "running", "moving"):  # while a run goes on, some have no result, and no judge either
+        app.store.put({"id": "soon", "object": "lamella", "status": word, "files": "x"}); assert "soon" not in run()["queue"]
+    del app.store.cases["soon"], app.store.revs["soon"]
+    like = lambda id: set(app.store.scenes.like(app.store.cases[id], list(app.store.cases.values()))); assert like("a") == {"b", "c"} and like("d") == set(), [like(i) for i in scene]
+    say = lambda id, **d: app.store.say([{"kind": "decision", "case": id, "files": s.cases[id]["files"], "judge": s.cases[id]["judge"], **d}])
+    for _ in range(4): say("d", outcome="accept", mask=1); say("d", outcome=None)
+    assert run()["why"].startswith("Waited longest") and app.store.turn() == 4
+    app.store.approved.stop()
+
+
+def scenes(name, scene, masks=("m",), **more):
+    """A folder in which images with the same number show the same scene, each with a little noise of its own."""
+    f = TMP / name
+    for k, (id, n) in enumerate(scene.items()):
+        im, m = picture(n); im = np.roll(im, 40 * n, 0); rng = np.random.default_rng(k)
+        save(f / f"images/{id}.tif", (np.kron(im, np.ones((2, 2))) * .9 + rng.normal(0, 3, (240, 320))).clip(0, 255).astype(np.uint8))
+        for j, x in enumerate(masks): save(f / f"masks/{x}/{id}.tif", np.roll(np.kron(m, np.ones((2, 2), np.uint8)), 3 * j + k, 1))
+    app = App(); app.show(go(f, **more).path); return f, app
+
+
+def test_images_that_look_the_same():
+    """After an Accept the images of the same scene come together. Only what a person left ticked is accepted, and nothing spreads from a bad answer."""
+    f, app = scenes("same", {"a": 1, "b": 1, "c": 1, "d": 1, "e": 1, "other": 2, "more": 3}); s = app.store; s.scenes.look(s.judged(), 60)
+    line = lambda id, outcome="accept", s=None, **d: {"kind": "decision", "case": id, "files": (s or app.store).cases[id]["files"], "judge": (s or app.store).cases[id]["judge"], "outcome": outcome, **({"mask": 1} if outcome == "accept" else {}), **d}
+    now = lambda: (r := app.state(0, None)["run"]["series"]) and (r["case"], set(r["like"])); went = lambda: {r["case"]: (r["outcome"], r["decided_by"], r["looks_like"]) for r in csv.DictReader(open(s.path / "decisions.csv"))}
+    refused = lambda *lines: fails(lambda: s.say(list(lines)), "changed since you opened them")
+    assert now() is None; refused(line("b", like="a")); s.say([line("other")]); assert now() is None, "nothing looks like it"
+    # an accept offers them. Any other answer does not, and an image that somebody began with is not among them
+    s.say([line("a")]); assert now() == ("a", {"b", "c", "d", "e"}) and {k for k, v in went().items() if v[0] == "accept"} == {"a", "other"}, "offered is not accepted"
+    for step in ("segment again", "image again"): s.say([line("a", "reject", next_step=step)]); assert now() is None; refused(line("b", like="a"))
+    s.say([line("a", None)]); assert now() is None; s.say([line("a")]); s.say([line("e", "reject", next_step="segment again")]); assert now() is None; s.say([line("e", None)]); s.say([line("a")]); assert now() == ("a", {"b", "c", "d"}), "e was begun"
+    # all or nothing, and nothing that does not belong there
+    for bad in (line("e", like="a"), line("other", like="a"), line("more", like="a"), line("b", like="more"), line("b", like="nobody"), line("a", like="a"), line("b", "reject", next_step="segment again", like="a"), line("b", like=""), line("b", like=3), line("b", like=["a"])):
+        refused(line("c", like="a"), bad)
+    fails(lambda: s.say([line("c", like="a"), {**line("b", like="a"), "files": "old"}])); fails(lambda: s.say([line("c", like="a"), line("b", like="a", mask=2)])); assert now() == ("a", {"b", "c", "d"}) and went()["c"][0] == "review"
+    # two ticked, one not. They are a person's decisions, with the image that led to them, and no turn of their own
+    turn = s.turn(); s.say([line("b", like="a", saw=None), line("c", like="a", saw=None), line("d", None, like="a", saw=None)]); s.approved.settle()
+    assert went()["b"] == went()["c"] == ("accept", "person", "a") and went()["d"] == ("review", "", "") and s.turn() == turn and now() is None and {x.stem for x in (s.path / "approved").glob("*.tif")} == {"a", "b", "c", "other"}
+    m = lab.message(s, s.cases["b"], s.said()["b"], "balanced"); assert (m["outcome"], m["decided_by"]) == ("accept", "person")
+    # each goes back by itself, and the one that led to them does not drag them along
+    s.say([line("b", None, saw="accept")]); assert went()["b"][0] == "review" and went()["c"][0] == "accept"; s.say([line("a", "reject", next_step="segment again")]); assert went()["c"] == ("accept", "person", "a") and now() is None
+    again = Store(s.path); assert again.said()["c"]["like"] == "a" and not again.said()["d"].get("outcome"); s.approved.stop()
+    # a correction, or a mask the tool did not put first: it was wrong about this scene
+    from mask_inbox import upnext
+    c = s.cases["a"]; yes = {"outcome": "accept", "mask": 0}; assert upnext.leads(c, yes) and not any(upnext.leads(c, {**yes, **x}) for x in ({"corrected": {"file": "x"}}, {"mask": 1}, {"like": "b"}, {"outcome": "reject"}, {"outcome": None}))
+
+
+def test_same_scene_while_files_change():
+    """What was on the screen is what is accepted: not another mask, not another image, and not beside an image that is not accepted any more."""
+    f, app = scenes("same-files", {"a": 1, "b": 1, "c": 1, "d": 1}, masks=("m", "n", "o"), spec=(spec := judge_file("same", "def judge(*a): return good(*a, v='review')\njudge.placeholder = False\n"))); s = app.store; s.scenes.look(s.judged(), 60)
+    line = lambda id, outcome="accept", **d: {"kind": "decision", "case": id, "files": s.cases[id]["files"], "judge": s.cases[id]["judge"], "outcome": outcome, **({"mask": s.cases[id]["order"][0] + 1} if outcome == "accept" else {}), **d}
+    s.say([line("a")]); assert set(app.state(0, None)["run"]["series"]["like"]) == {"b", "c", "d"}, "also with three masks"
+    old = line("b", like="a"); second = {**line("c", like="a"), "mask": s.cases["c"]["order"][1] + 1}; fails(lambda: s.say([second]), "changed since you opened them")
+    save(f / "masks/m/b.tif", np.roll(np.kron(picture(1)[1], np.ones((2, 2), np.uint8)), 50, 1)); (f / "masks/n/c.tif").write_bytes(b"broken")
+    go(f, spec=spec); app = App(); app.show(f / "results"); s = app.store; s.scenes.look(s.judged(), 60); fails(lambda: s.say([old])); assert set(app.state(0, None)["run"]["series"]["like"]) == {"b", "d"}, "c has a mask that cannot be read"
+    other = picture(7)[0]; save(f / "images/d.tif", np.kron(np.roll(other, 60, 0), np.ones((2, 2), np.uint8))); go(f, spec=spec); app = App(); app.show(f / "results"); s = app.store; s.scenes.look(s.judged(), 60)
+    assert set(app.state(0, None)["run"]["series"]["like"]) == {"b"}, "d shows something else now"; s.say([line("b", like="a")])
+    save(f / "images/a.tif", np.kron(np.roll(other, 30, 1), np.ones((2, 2), np.uint8))); go(f, spec=spec); s = Store(f / "results"); assert s.said()["a"]["held"] == "changed" and s.said()["b"]["outcome"] == "accept"
 
 
 if __name__ == "__main__":

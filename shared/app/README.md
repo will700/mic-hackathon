@@ -113,6 +113,9 @@ Do not break these. Each has a check in `test_app.py`.
 - **One place, one answer.** A place ends where this mask or another one changes its answer (flat images, up to four masks). At a clear place where the others agree, the page shows it twice, as A and B. The order comes from the place (`mineIsA()` in `app.js`), and nothing on the page says whose is whose. Else the question offers every answer any mask gives there, in a fixed order.
 - **"Not sure" and "A mix" count as open.** Accept is the blue button only after the person's own answers, and not while a clear place is open.
 - **What was accepted is what is on the screen.** After a decision the answers are locked, until the decision is undone. Its file in `corrected/` goes at that moment.
+- **Nothing is accepted that nobody looked at, also when several are accepted at once.** The overview of images that look the same (`web/series.js`) only comes after a plain accept, shows every image large enough to judge, and its button waits until
+  all of them are on the screen. `say()` in `results.py` takes one only together with the image that led to it, and only if it is still the same files, still free and still looks the same. Each is a decision of its own, with `like` in `answers.jsonl`.
+- **No image waits for ever, and none moves while somebody looks at it.** The order and its reason come from `upnext.py` alone. Every fifth image is the one that has waited longest.
 - **No key that answers a question decides about an image.** `ANSWERS` and `DECIDES` in `app.js`.
 - **A press counts only on a screen that has been there for 400 ms.** So a double click or a held key settles nothing that nobody has seen (`meant()` in `app.js`).
 - **The tool never touches a file it did not make.** It refuses a results folder that holds someone else's `scores.csv`. Only an upload to `serve` moves files, to `replaced/`. A file in `approved/` that somebody changed or put there under
@@ -148,6 +151,7 @@ Do not break these. Each has a check in `test_app.py`.
 | `mask_inbox/kinds.py` | What is in the images: the object, its name and classes, and what the lab's numbers mean. The question on the page is `web/kinds.js` |
 | `mask_inbox/judging.py` | One case: read, judge, check, find the places, write |
 | `mask_inbox/results.py` | The results folder, what the person said, and the run |
+| `mask_inbox/upnext.py` | Which image comes next and why, and which ones show the same scene. The page only shows what it says. The screen for a series is `web/series.js` |
 | `mask_inbox/approved.py` | The way out: `results/approved`, with one mask for each accepted image. Its first lines say why copies and no links |
 | `mask_inbox/models.py`, `web/models.js` | Where each model goes wrong, from what is in the results folder. Method from Will. Checked against the truth: `workspaces/yoel/model-page/` |
 | `mask_inbox/server.py` | The page's server, and the web address for cases |
