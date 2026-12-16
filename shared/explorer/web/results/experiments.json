@@ -1825,6 +1825,17 @@
 "result": "No change there: 3 random own masks, balanced still accepts 11%, 34% (per draw) to 47% (per sequence) below the strict line, none below 99% right; the strict line is relative to the given models and 86% of our masks fall under it. Pools with given masks improve: 2 given + 1 own balanced 30% accepted, 3.2% bad (shipped 26%, 8.2%); 3 given 68%, 4.1% per sequence. e23/report_e23c.md",
 "status": "info",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "14:53",
+"who": "Will (day run)",
+"ds": "lamella",
+"name": "E35 (test queue, added by the day run): lamella Accept promise on an absolute line (99% or 99.5% of pixels right), cut set on the 3 given model masks in sequence folds, applied to pools of our models' masks (E23b cache)",
+"why": "does an absolute promise carry where the relative one broke?",
+"result": "No. At 99% the given masks are almost never bad (2%), so the cut accepts everything; on our models' pools 26-43% of accepted first masks are then below 99% (base rate 36-40%). At 99.5% (target 10%): given 93% / 13%, 3 own masks 34% / 68%. The earlier \"never below 99% right\" came from the strict cut rarely accepting. A lab needs limits set on its own checked images (as E32). e35/report_e35.md",
+"status": "dropped",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }

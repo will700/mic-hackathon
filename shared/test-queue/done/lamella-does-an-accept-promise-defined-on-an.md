@@ -7,3 +7,4 @@
 - **Needs:** nothing
 - **Owner:** nobody yet
 - **Source:** workspaces/will/dayrun/e23/report_e23b.md
+- **Result:** 2026-12-16. No: a cut set on the given masks for an absolute line (99% or 99.5% right) accepts our models' masks with 26-68% below the line. A lab needs limits set on its own checked images (E32). Details: `workspaces/will/dayrun/e35/report_e35.md`
