@@ -1308,6 +1308,17 @@
 "result": "Passes check-judge (lamella, vesicle). ONNX = torch on every pixel tested. Full-resolution pipeline check (img_0034, in-sample): the map covers 0.8-5.5% of the image and holds 60-94% of each given model mask wrong pixels; reason e.g. \"Vacuum where the reference sees Lamella\". reference/README.md",
 "status": "kept",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "10:56",
+"who": "Will (day run)",
+"ds": "all",
+"name": "judge_with_reference end to end in the app (maskcheck run): the 6 sample lamella images with 3 masks and with 1 mask, and a labelled vesicle volume (CryoET030) with 2 given masks",
+"why": "check-judge tries one image only",
+"result": "All run. Lamella 3 masks: v5 unchanged (1 accepted, 5 to a person); 1 mask: 6 to a person with the reference map (0.3 s each). Vesicles, 2 masks: ordered by the reference with reason (e.g. \"Overlap 0.74 ... Main difference: too thin\") and flagged places, 25 s (most of it the v5 one-mask checks the wrapper still runs for the physics reason; the reference alone takes 3 s). Results in the app format (run.json, cases/*.json)",
+"status": "info",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }

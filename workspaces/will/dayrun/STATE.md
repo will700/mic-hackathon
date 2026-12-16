@@ -1,6 +1,6 @@
 # Day run, 16 Dec: state for whoever takes over
 
-_Updated 16 Dec 10:35 UK._ Plan and brief: `docs/notes/2026-12-16-day-run-ml-checks.md`. Trail: `results.tsv` (every experiment, one row).
+_Updated 16 Dec 10:56 UK._ Plan and brief: `docs/notes/2026-12-16-day-run-ml-checks.md`. Trail: `results.tsv` (every experiment, one row).
 
 ## Where things are
 - Worktree `/home/will/code/mic-hackathon-dayrun` (branch will/dayrun). Jobs via `shared/overnight/launch` (logs `data/_work/overnight/day-*.log`, max 4 jobs).
@@ -9,18 +9,22 @@ _Updated 16 Dec 10:35 UK._ Plan and brief: `docs/notes/2026-12-16-day-run-ml-che
 - Per-case caches under `data/_work/dayrun/{e1/<model>,e2,e3,e3sub,e4,e6,e8,e9,pairs,base}/` (rerun skips done cases); `truth.csv` = true quality of every mask (vote / proofread / SynapseNet label).
 - `evaluate.py [prefixes]` -> `report.md` (truth = vote; loop + sealed). `FINAL=1 SHORTLIST='...'` -> `report_final.md` (labelled volumes, real labels; ALREADY USED ONCE, placenta there at 2x-down truth; full-res numbers in results.tsv row "Reference vs judge v5 by situation").
 - Code: e1/sam_checks.py (SAM2, micro-sam), e1/baseline_given.py (overnight checks on given 3D masks), e2/feat_probe.py, e3/ensemble.py + e3/subsets.py, e4/rca.py, e5/pairs.py + pairs_analysis.py + lamella_combo.py, e6/maps.py, e7/robust.py, e8/transfer.py, e9/selftrain.py.
-- **Deliverable:** `reference/` (reference_check.ref_agree, train_reference.py, validate.py, README). Weights `data/_work/dayrun/reference/{ves,pla}_u2d_s0.pt`.
+- **Deliverable:** `reference/`: reference_check.ref_agree (vesicle, placenta, lamella; torch or onnxruntime), judge_with_reference.py (judge v5 + reference for 1-2 masks;
+  `_accept` variant opt-in), train_reference.py, train_lamella.py, export_onnx.py, calibrate.py (+calibration.json), validate.py, README. Weights + ONNX in `data/_work/dayrun/reference/`.
+  Check: `uv run --with onnxruntime shared/app/run.py check-judge workspaces/will/dayrun/reference/judge_with_reference.py:judge_with_reference --object vesicle`.
 - Results tab: day-run section in `shared/explorer/web/views/results.js`, pictures from `make_fig.py`; deploy request in AGENTS.md open questions.
 
 ## Done (numbers in results.tsv)
 E1 (no use on given masks), E2 (same), E3 (lead: own-model reference), E3 small (1 model = 11), real-label look (holds), reference with weights + pipeline check, E4 (dead),
 E5 (2 masks: reference picks; all masks: vesicles agreement, placenta level), lamella combination (no gain), E6 maps (75% in 10% vesicles), E7 seeds/damage (stable),
-E8 transfer to SynapseNet (fails safe), E9 self-built reference on new data (0.96 spot), Results tab section.
+E8 transfer to SynapseNet (fails safe), E9 self-built reference on new data (0.96 spot), Results tab section + test group, E10 reasons, E11 SAM2 in energy_l1 (no),
+E12 Accept with one 3D mask (possible), E13 failure modes, E14 stricter reference (no), lamella two masks (fit_edge 75%), E6b maps on real model mistakes, E6c lamella map,
+lamella reference with weights.
 
 ## Running
 - nothing.
 
 ## Next ideas
-- Reference map vs one-mask maps on OUR model masks (E6 used given masks only).
+- Run judge_with_reference over the app's sample folder end to end.
 - Lamella: still nothing beats loose pieces for one mask / energy_l1 for corrected-first; low expected return.
-- MemBrain-seg: skipped (membranes, not vesicle labels; training data may overlap the vesicle data); say so in the brief.
+- MemBrain-seg: skipped (membranes, not vesicle labels; training data may overlap the vesicle data); in the brief.

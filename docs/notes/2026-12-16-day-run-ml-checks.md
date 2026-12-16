@@ -31,7 +31,8 @@ trained on the vote of the given masks of *other* volumes; a mask's Dice with it
 | New 3D data, 1 mask | train a reference on the lab's own multi-mask volumes | SynapseNet, no labels used: spot 0.96 (0.92 without broken models); ours transferred 0.90, SAM2 0.85 | |
 
 - **Try it in the app:** `workspaces/will/dayrun/reference/judge_with_reference.py:judge_with_reference` = judge v5 unchanged, except vesicles and placenta with
-  one or two masks are ordered, explained and mapped by the reference. Passes `check-judge`; runs without torch on `onnxruntime` (2 s a vesicle volume on CPU).
+  one or two masks are ordered, explained and mapped by the reference, and lamella with one or two masks gets the lamella reference's map (order unchanged). Passes
+  `check-judge` and runs end to end with `maskcheck run`; needs only `onnxruntime` added (2 s a vesicle volume on CPU).
 - **Where to look, one mask:** blocks where the mask differs from the reference hold 75% of a vesicle mask's wrong voxels in the first 10% of the volume
   (all-mask disagreement 80%, random 33%); placenta 20% (26%, 11%). On real model mistakes (our models' masks) it equals all-mask disagreement: vesicles 61% (58%),
   placenta 26% (27%), SynapseNet with real labels 26% (26%). Lamella, one given model mask: a map from our fold models finds 80% of its wrong pixels in 10% of the image
