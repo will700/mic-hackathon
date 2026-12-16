@@ -102,6 +102,20 @@ const CSS = `
 .xp .yard .diff { flex: 0 0 3px; background: var(--bad); }
 .xp .yard .lab { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
 .xp .yard .lab b { color: var(--bad); }
+.xp .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px; margin: 0 0 12px; }
+.xp .mcard { background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--ink); border-radius: var(--radius); padding: 12px 14px; display: flex; flex-direction: column; min-width: 0; }
+.xp .mcard h3 { font-size: 19px; margin: 0; }
+.xp .mcard h3 small { font-weight: 400; font-size: 12px; color: var(--muted); margin-left: 6px; }
+.xp .mcard .asks2 { font-weight: 500; margin: 4px 0 8px; }
+.xp .mcard .lab { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 10px 0 2px; }
+.xp .mcard a.used { display: block; font-size: 13px; text-decoration: none; padding: 7px 9px; background: var(--bg); border-radius: var(--radius); }
+.xp .mcard a.used:hover { text-decoration: underline; }
+.xp .mcard ol { margin: 0; padding-left: 1.3em; font-size: 13px; flex: 1; }
+.xp .mcard li { margin-bottom: 4px; }
+.xp .mcard svg { display: block; width: 100%; max-width: 330px; height: auto; overflow: visible; }
+.xp .mcard svg text { font-family: var(--font); fill: var(--muted); }
+.xp .mcard .cap2, .xp .mcard .note2 { font-size: 13px; color: var(--muted); margin: 4px 0 0; }
+.xp .mcard .cap2 b { color: var(--ink); }
 .xp .foot { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--line); }
 .xp .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (max-width: 760px) {
@@ -284,6 +298,74 @@ function demoYardstick() {
     h('p', { class: 'fine' }, 'In 27 of the 132 images the difference is under 0.1%: a few border pixels. Finding the corrected mask means finding that sliver and deciding who is right about it.'));
 }
 
+// ---------- the three numbers, each as a card: where it is used, a worked example, how it is worked out, its scale ----------
+
+const OK = (x, y, ok) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="14" style="font-weight:700;fill:${ok ? '#1f8a4c' : '#c9372c'}">${ok ? '✓' : '✗'}</text>`;
+
+/** Spot: four made-up pairs on a score line; right when the bad mask (red) sits left of the good one (grey). */
+function picPairs() {
+  const pairs = [[52, 176], [96, 214], [168, 118], [34, 140]];
+  let s = '<text x="8" y="11" font-size="11">worse score</text><text x="236" y="11" text-anchor="end" font-size="11">better score</text>';
+  pairs.forEach(([b, g], i) => {
+    const y = 28 + i * 22;
+    s += `<line x1="8" x2="236" y1="${y}" y2="${y}" stroke="#dfe1de" stroke-width="2"/><line x1="${b}" x2="${g}" y1="${y}" y2="${y}" stroke="#16181a" stroke-width="1.5" stroke-dasharray="3 3"/>
+      <circle cx="${b}" cy="${y}" r="6" fill="#c9372c"/><circle cx="${g}" cy="${y}" r="6" fill="#7d858c"/>${OK(262, y + 5, b < g)}`;
+  });
+  return { el: svg(`<svg viewBox="0 0 280 108" role="img" aria-label="Four pairs of one bad and one good mask on a score line. In three the bad mask has the worse score.">${s}</svg>`) };
+}
+
+/** Order: four made-up masks, two neighbours swapped. The number in the caption is computed, not typed. */
+function picOrder() {
+  const ours = ['A', 'B', 'C', 'D'], truth = ['A', 'C', 'B', 'D'], xl = 96, xr = 184, y = (r) => 30 + r * 22;
+  let s = `<text x="${xl - 10}" y="11" text-anchor="end" font-size="11" style="font-weight:600;fill:#16181a">Our order</text><text x="${xr + 10}" y="11" font-size="11" style="font-weight:600;fill:#16181a">True order</text>`;
+  ours.forEach((m, r) => {
+    const tr = truth.indexOf(m), col = tr === r ? '#1f8a4c' : '#c9372c';
+    s += `<line x1="${xl}" y1="${y(r)}" x2="${xr}" y2="${y(tr)}" stroke="${col}" stroke-width="2.5"/><circle cx="${xl}" cy="${y(r)}" r="4" fill="${col}"/><circle cx="${xr}" cy="${y(tr)}" r="4" fill="${col}"/>
+      <text x="${xl - 10}" y="${y(r) + 4}" text-anchor="end" font-size="12" style="fill:#16181a">${r + 1}. mask ${m}</text><text x="${xr + 10}" y="${y(tr) + 4}" font-size="12" style="fill:#16181a">${tr + 1}. mask ${m}</text>`;
+  });
+  const rho = spearman(ours.map((_, r) => -r), ours.map((m) => -truth.indexOf(m)));
+  return { el: svg(`<svg viewBox="0 0 280 108" role="img" aria-label="Two lists of four masks joined by lines. Masks B and C have swapped places.">${s}</svg>`), rho: rho.toFixed(2) };
+}
+
+/** Corrected mask first: ten made-up images, four masks each; blue = the corrected one, ring = our pick. */
+function picFirst() {
+  const corrected = [0, 2, 1, 3, 0, 2, 3, 1, 0, 2], pick = [0, 2, 3, 3, 1, 2, 3, 0, 0, 1];
+  let s = '';
+  corrected.forEach((c, i) => {
+    const x = 9 + i * 27;
+    for (let k = 0; k < 4; k++) s += `<rect x="${x}" y="${4 + k * 19}" width="15" height="15" rx="2" fill="${k === c ? '#2f6bff' : '#c3c8c4'}"/>`;
+    s += `<rect x="${x - 3}" y="${1 + pick[i] * 19}" width="21" height="21" rx="4" fill="none" stroke="#16181a" stroke-width="2.5"/>${OK(x + 7.5, 100, pick[i] === c)}`;
+  });
+  return { el: svg(`<svg viewBox="0 0 280 108" role="img" aria-label="Ten images as columns of four masks. The ringed pick is the blue corrected mask in six of them.">${s}</svg>`) };
+}
+
+/** Luck on the left, perfect on the right, our number marked between. */
+function scaleBar(c) {
+  const L = 6, R = 274, x = (v) => L + ((v - c.lo) / (c.hi - c.lo)) * (R - L), top = Math.max(...c.marks), xt = x(top);
+  return svg(`<svg viewBox="0 0 280 54" role="img" aria-label="${c.lo_t}; ${c.hi_t}; ${c.ours}.">
+    <text x="${xt + 3}" y="12" text-anchor="end" font-size="13" style="font-weight:700;fill:#16181a">${c.ours}</text>
+    <rect x="${L}" y="20" width="${R - L}" height="10" rx="3" fill="#dfe1de"/><rect x="${L}" y="20" width="${xt - L}" height="10" rx="3" fill="#1f8a4c"/>
+    ${c.marks.map((v) => `<line x1="${x(v)}" x2="${x(v)}" y1="15" y2="35" stroke="#16181a" stroke-width="2.5"/>`).join('')}
+    <text x="${L}" y="48" font-size="11.5">${c.lo_t}</text><text x="${R}" y="48" text-anchor="end" font-size="11.5">${c.hi_t}</text></svg>`);
+}
+
+function metricCards(list) {
+  const pics = { pairs: picPairs, order: picOrder, first: picFirst };
+  return h('div', { class: 'metrics wide' }, list.map((m) => {
+    const p = pics[m.pic]();
+    return h('div', { class: 'mcard' },
+      h('h3', {}, m.name, h('small', {}, m.aka)),
+      h('p', { class: 'asks2' }, m.asks),
+      h('a', { class: 'used', href: `#/explain/${m.to}` }, h('b', {}, 'Used for: '), rich(m.used)),
+      h('p', { class: 'lab' }, 'A small example'), p.el,
+      h('p', { class: 'cap2' }, rich(m.cap.replace('{rho}', p.rho))),
+      h('p', { class: 'lab' }, 'How it is worked out'),
+      h('ol', {}, m.steps.map((t) => h('li', {}, rich(t)))),
+      h('p', { class: 'lab' }, 'Where we are'), scaleBar(m.scale),
+      h('p', { class: 'note2' }, rich(m.scale.note)));
+  }));
+}
+
 export async function mount(root, params = []) {
   const [docR, realR] = await Promise.all([fetch('explain.json'), fetch('results/explain.json')]);
   if (!docR.ok) { root.append(h('div', { class: 'empty' }, h('h2', {}, 'The explanations are missing'), h('p', {}, 'web/explain.json could not be loaded.'))); return; }
@@ -352,6 +434,7 @@ export async function mount(root, params = []) {
     if (b.h) return h('h2', {}, b.h);
     if (b.rule) return h('p', { class: 'rule' }, rich(b.rule));
     if (b.table) return table(b.table);
+    if (b.metrics) return metricCards(b.metrics);
     if (b.imgs) return pics(b.imgs);
     if (b.board) return board();
     if (b.demo) return demo(b.demo);

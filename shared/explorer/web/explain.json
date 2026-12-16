@@ -11,12 +11,37 @@
         { "h": "The four asks and our best number for each" },
         { "board": true },
         { "h": "Three words for three numbers" },
-        { "table": { "head": ["We say", "It answers", "Luck", "Perfect"], "rows": [
-          ["**Spot** (AUROC)", "Do bad masks get a worse score than good ones?", "0.5", "1"],
-          ["**Order** (Spearman)", "Is our order of one volume's masks the true order?", "0", "1"],
-          ["**Corrected mask first**", "Of the 4 lamella masks, is our top pick the one a person corrected?", "25%", "100%"]
-        ] } },
-        "All three need the true answer. **They grade our judge. The judge itself never sees the answer.**",
+        "Each one is a mark for our judge, from luck to perfect. Where we use it and how it is worked out:",
+        { "metrics": [
+          { "name": "Spot", "aka": "AUROC", "asks": "Do bad masks get a worse score than good ones?",
+            "used": "Ask 1, quality score. All three sets.", "to": "quality",
+            "pic": "pairs", "cap": "4 pairs. The bad mask (red) has the worse score in 3 of them: **0.75**.",
+            "steps": [
+              "With the answer, call the worst quarter of the masks **bad** and the rest good.",
+              "Pair every bad mask with every good one.",
+              "Count the pairs where the bad mask got the worse score. **Spot is that share of the pairs.**"
+            ],
+            "scale": { "lo": 0.5, "hi": 1, "lo_t": "0.5 = a coin flip", "hi_t": "1 = perfect", "marks": [0.93], "ours": "ours 0.93", "note": "Lamella, 3 model masks: the bad mask scores worse in 93 of 100 pairs." } },
+          { "name": "Order", "aka": "Spearman", "asks": "Is our order of one volume's masks the true order?",
+            "used": "Ask 2, ranking. Vesicles and placenta. **The organisers score this one.**", "to": "ranking",
+            "pic": "order", "cap": "4 masks, two neighbours swapped: **{rho}**.",
+            "steps": [
+              "Take one volume. List its masks by our score, best first.",
+              "List the same masks by how well each overlaps the answer (Dice).",
+              "Compare each mask's place in the two lists. **Same places: 1. No link: 0. Upside down: -1.** Then average over the volumes."
+            ],
+            "scale": { "lo": 0, "hi": 1, "lo_t": "0 = a shuffled list", "hi_t": "1 = perfect", "marks": [0.89, 0.93], "ours": "ours 0.89 and 0.93", "note": "Vesicles (8 masks a volume) and placenta (10 masks a volume)." } },
+          { "name": "Corrected mask first", "aka": "top-1 accuracy", "asks": "Of the 4 lamella masks, is our top pick the one a person corrected?",
+            "used": "Ask 2, ranking. Lamella only: the 3D sets have no corrected mask.", "to": "ranking",
+            "pic": "first", "cap": "10 images. Our pick (ringed) is the corrected mask (blue) in 6: **60%**.",
+            "steps": [
+              "Each image has 4 masks: 3 from models and 1 a person corrected by hand. The judge is not told which is which.",
+              "The judge scores all 4. The best score is our pick.",
+              "Count the images where our pick is the corrected mask. **Divide by all 132 images.**"
+            ],
+            "scale": { "lo": 0.25, "hi": 1, "pct": true, "lo_t": "25% = a blind pick, 1 in 4", "hi_t": "100% = perfect", "marks": [0.6], "ours": "ours 60%", "note": "About 80 of the 132 images." } }
+        ] },
+        "All three need the true answer, so we can only work them out where one exists. **They grade our judge. The judge itself never sees the answer.**",
         { "h": "What the numbers stand on" },
         { "table": { "head": ["Set", "Cases with an answer", "Masks per case", "What the masks are"], "rows": [
           ["Lamella (2D)", "132 images from 42 milling sequences", "4", "3 from models, 1 corrected by a person"],
