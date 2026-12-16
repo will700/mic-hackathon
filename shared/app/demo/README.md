@@ -22,10 +22,10 @@ Opened from disk, without a web server, it cannot load its files.
 Any host for plain files will do, also in a folder of a bigger site. For example, as the explorer:
 
 ```
-npx vercel deploy data/_work/demo-site --prod
+vercel deploy data/_work/demo-site --prod
 ```
 
-That puts it on the open internet. **Ask Yoel first.** Build again right before, so it has the newest page and judge.
+That puts it on the open internet. The first time it asks for the name of the site, and later builds keep it. **Ask Yoel first.** Build again right before, so it has the newest page and judge.
 
 ## How it works
 
@@ -47,7 +47,7 @@ That puts it on the open internet. **Ask Yoel first.** Build again right before,
 
 - It cannot open a folder or connect to a lab. The first page says so and links to the quick start.
 - The run is a replay, faster than the real one.
-- A corrected mask is shown but not written to a file. `decisions.csv` names the file that the tool would have written.
+- It does not hand out the approved masks, only the tables. A corrected mask is shown but not written to a file. `decisions.csv` names the file that the tool would have written.
 - "Take the tour" starts the lamella images again from zero.
 
 ## Rights

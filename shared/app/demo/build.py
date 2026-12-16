@@ -94,8 +94,10 @@ def intro(store, c, to):
 def site(out, results, picks=PICKS):
     """Put the demo together. results: {kind: results folder}. picks: which of their images, or None for all of them."""
     web = HERE.parent / "mask_inbox"
-    shutil.rmtree(out, ignore_errors=True)
-    shutil.copytree(web / "web", out)
+    for old in out.iterdir() if out.exists() else ():
+        if old.name != ".vercel":  # the link to a project on the host stays
+            shutil.rmtree(old) if old.is_dir() else old.unlink()
+    shutil.copytree(web / "web", out, dirs_exist_ok=True)
     shutil.copytree(web / "docs", out / "docs")
     (out / "demo").mkdir()
     (out / "results/cases").mkdir(parents=True)
@@ -116,7 +118,7 @@ def site(out, results, picks=PICKS):
         cases = [cases[id] for id in (picks[kind] if picks else cases)]  # they arrive in this order
         for c in cases:
             c.pop("said", None)
-        state["run"].update(folder="", results="", notes=[], warning=None, error=None, serves=False, lab=None)
+        state["run"].update(folder="", results="", notes=[], warning=None, error=None, serves=False, lab=None, approved=None)  # the approved masks are big files, and not in the demo
         counts[kind] = len(cases)
         for c in cases:
             assert c["file"] not in seen, f"two kinds have an image called {c['file']}"
@@ -139,10 +141,11 @@ def site(out, results, picks=PICKS):
 
 def check(out, dev=frozenset(json.loads((SHARED / "splits/lamella_split.json").read_text())["dev"])):
     """Nothing private, none of the images kept for the final check, and no mask that a person corrected. Raises if there is."""
-    texts = {f: f.read_text(encoding="utf-8") for f in out.rglob("*") if f.suffix in (".html", ".js", ".css", ".json", ".md", ".txt", ".csv")}
+    every = [f for f in out.rglob("*") if ".vercel" not in f.relative_to(out).parts]
+    texts = {f: f.read_text(encoding="utf-8") for f in every if f.suffix in (".html", ".js", ".css", ".json", ".md", ".txt", ".csv")}
     private = {"a path of this computer": re.escape(str(pathlib.Path.home())) + r"|/(?:Users|home|private/tmp|var/folders)/\w|[A-Z]:\\\\?Users", "the name of this account": rf"(?i)\b{re.escape(getpass.getuser())}\b", "an email address": r"(?!git@github\.com)\b[\w.+-]+@[\w-]+\.(?!example\b)[a-z]{2,}",
                "a secret": r"\b(?:sk-|ghp_|github_pat_|xox[bap]-|AKIA)[\w-]{10,}", "the record we may not use": "21804785"}
-    names = "\n".join(str(f.relative_to(out)) for f in out.rglob("*"))
+    names = "\n".join(str(f.relative_to(out)) for f in every)
     for f, text in [*texts.items(), ("a file name", names)]:
         for what, pattern in private.items():
             if m := re.search(pattern, text):
@@ -150,7 +153,7 @@ def check(out, dev=frozenset(json.loads((SHARED / "splits/lamella_split.json").r
         if dev is not None and (bad := set(re.findall(r"img_\d{4}", text)) - dev):
             raise SystemExit(f"NOT READY: {', '.join(sorted(bad))} in {f} {'is' if len(bad) == 1 else 'are'} not among the dev images.")
     known = {".html", ".js", ".css", ".json", ".md", ".webp", ".bin", ".woff2", ".txt"}
-    if odd := [str(f.relative_to(out)) for f in out.rglob("*") if f.is_file() and f.suffix not in known or f.is_symlink()]:
+    if odd := [str(f.relative_to(out)) for f in every if f.is_file() and f.suffix not in known or f.is_symlink()]:
         raise SystemExit(f"NOT READY: files that nobody expected: {odd}")
     data = {k: json.loads((out / f"demo/{k}.json").read_text(encoding="utf-8")) for k in PICKS if (out / f"demo/{k}.json").exists()}
     files = {f"{c['file']}.{e}" for d in data.values() for c in d["cases"] for e in ("webp", "thumb.webp", "masks.bin")}
