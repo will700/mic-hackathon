@@ -59,7 +59,7 @@ Calibration from one checked lamella frame: no gain (-0.0001, -0.0005 to +0.0001
 - **A structure we never designed for** (MitoEM mitochondria, 6 tissues, real labels): about 0.8 unchanged (0.85 to 0.88 tuned on it). Expect about 0.8 on a new structure.
 - **Repair:** a vote weighted by the judge's scores is never worse than its pick (placenta 0.85 against 0.81 Dice); a plain vote is unsafe with a broken model. Suggest an optional "combined mask" for 3D, not region-by-region repair.
 - **Method hints:** one 3D mask shows whether a slice-by-slice or 3D method made it (0.72 to 0.99 on unseen model families: a lead), but suggesting a method from the mask's main mistake loses to suggesting the best method (vesicles -0.20 Dice).
-- **Dead ends:** clustered agreement, a slab rule, size-range rules, and the image router (below).
+- **Dead ends:** clustered agreement, a slab rule, size-range rules, and the image router (above).
 
 **Known failure modes** (`workspaces/will/overnight/notes/failures.md`): agreement distrusts the odd one out when most masks come from one
 kind of model, even when the odd one is right (placenta WL018); blocky masks with wrong classes inside regions slip through on lamella; with
