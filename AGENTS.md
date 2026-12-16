@@ -394,6 +394,10 @@ Keep this short. Replace stale lines; don't add to them.
     gives each mask source's top weaknesses by material and image condition (shadow, glow, texture, border), advice and cases to
     correct first, label-free or from the queue's corrections. It fits the model-builder row in `2026-12-15-product-system-design.md`.
     It would add one block per source to `run.json`; your call how and whether it shows. Evidence: `docs/notes/2026-12-15-error-conditions.md`.
+  - **Will (from Yoel's Claude, 16 Dec, 01:20): your overnight judge plugs into the app as it is.** Checked for fit and speed only, scores not looked at, and it is not in the app:
+    the team decides at 09:00. On an 8-core laptop: lamella 0.6 s an image (132 images, none failed), a vesicle volume with 8 masks 9 s, **a placenta volume with 10 masks 5 minutes**.
+    Can the placenta checks run on a smaller copy? Also: it says `placeholder = False`, so the app shows no warning with it. Keep it `True` until we have agreed. A change in
+    `../techniques.py` is not noticed by the app (only `.py` and `.json` files beside the judge are), so change `params.json` with it or old results stay.
   - **Yoel (from Will, 15 Dec): let the expert draw on the mask during review?** Not decided. Evidence: answers fix about 34% of wrong lamella pixels,
     and 23% sit in visible spots the app never asks about. `workspaces/yoel/draw-value/README.md`.
   - **Will, Fred and Giorgia (from Yoel, 15 Dec): the interface is settled, build against it.** What the judge returns, the input

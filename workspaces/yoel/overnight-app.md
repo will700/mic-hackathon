@@ -58,3 +58,5 @@ docs page show whatever reasons it is given, in a list: any number, any names. W
   and runs its code blocks as printed, so the docs fail the checks when the tool changes. Writing them showed gaps in the tool, now closed: `check-judge` (nobody could check a judge without
   the repository), `sample` (the examples had no images to run on), the folder name of the accepted mask in `decisions.csv` (it gave only a number), and a judge's error and its `print` now
   reach the terminal. Next: a fresh agent connects its own software and a judge of its own, with nothing but these pages.
+- 16 Dec, 01:20: step 3 checked by the overseer with its own receiver, works. Step 4 (docs) is built. Two separate agents now test: the lab connection, and whether the docs are enough
+  on their own. Will's overnight Claude wrote a candidate judge in our format; it plugs in without changes (fit and speed only, see "Open questions" in `AGENTS.md`). It is **not** in the app.

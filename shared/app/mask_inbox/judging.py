@@ -52,7 +52,7 @@ def load_judge(spec):
             judge = getattr(module, name)
         except (Exception, SystemExit) as e:
             raise Problem(f"The judge in {path.name} could not be loaded. {type(e).__name__}: {e}")
-        files = sorted(path.parent.glob("*.py"))  # a change in a helper beside it is a change of judge too
+        files = sorted(f for f in path.parent.iterdir() if f.suffix in (".py", ".json"))  # a change in a helper or a settings file beside it is a change of judge too
     seen = hashlib.sha1(f"{FORMAT}:{name}".encode())
     for f in files:
         seen.update(f.read_bytes())

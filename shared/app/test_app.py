@@ -175,6 +175,8 @@ def test_judges():
         assert s.run["status"] == "finished"
         for c in s.cases.values():
             assert c["status"] == "failed" and word in c["why"] and set(c["verdict"].values()) == {"review"}, (name, c)
+    spec = judge_file("settings", "def judge(*a): return good(*a)\n"); was = judging.load_judge(spec)[1]["version"]
+    (TMP / "judges/settings/params.json").write_text("{}"); assert judging.load_judge(spec)[1]["version"] != was, "new settings, old results"
     # a judge that takes its process down: only the case that did it fails
     body = "def judge(image, masks, object, spacing=None):\n    if image[0, 0] == 0: os._exit(9)\n    return good(image, masks, object)\n"
     g = folder("dies", 5)
