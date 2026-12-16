@@ -19,6 +19,21 @@ One of our models at a time, scored by the general judge (one mask, no object se
 **The bar set beforehand (20% accepted, at most 10% bad, on both sets with real labels) was met on SynapseNet and not on mitochondria.** With the reference model's score instead, E32b accepts about half of the vesicles, so a better score matters more than more checks.
 The looser limit of E32 accepts more (mitochondria 33%, 5% bad), but fails on vesicles with this score (16% bad).
 
+### With the score the app really has (added 16 Dec by the app's agent A, before building it)
+
+The table above uses the score of the general judge. For lamellae, and for volumes without the model file, the app scores one mask by the average of ten checks. The same test with that score, 10 checks, person wrong on 10% (`app_score.py`):
+
+| One model at a time | Accepted unseen | Bad among those | The same with the general judge's score |
+|---|---|---|---|
+| Lamella `model_1`, 132 dev images, corrected masks as truth | 1% (27% after 15 checks) | 8% (6%) | 15%, 3% bad |
+| Lamella `model_2` | 34% | **14%** | 28%, 16% bad |
+| Lamella `model_3` | 1% (24% after 15) | 13% (**14%**) | 9%, 9% bad |
+| Vesicles, 11 of our models, truth = vote | 16% | **11%** | 18%, 10% bad |
+| Placenta, 11 of our models, truth = vote | 11% | 0% | 18%, 0% bad |
+
+**So on real lamella models the limit misses its 10% for two of three models,** by the strict line (0.44% of the pixels wrong). The app's docs must quote these numbers beside the 3% and 7% of the outside sets. The general judge's score would serve this feature better on `model_1` and
+`model_3` and no better on `model_2`; the app keeps its own order for now.
+
 ## 2. Which to ask about first
 
 Share accepted unseen after 5 checks, same setting:
