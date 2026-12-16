@@ -53,10 +53,26 @@ def truth_table():
     return old
 
 
+_GT = {}
+def real_dice(c, mid, ds):
+    import tifffile
+    sys.path.insert(0, os.path.join(HERE, "e1")); from sam_checks import volume  # noqa
+    if c not in _GT:
+        if ds == "vesicle":
+            g = tifffile.imread(f"{REPO}/data/cryoet/CryoET_Synaptic_Vesicle/sample_groundtruth/{c}_gt.tiff") > 0
+        else:
+            g = tifffile.imread(f"{REPO}/data/placenta/Hackathon/sample_groundtruth/{c}_gt.tif") > 0
+            g = g.reshape(256, 2, 256, 2, 256, 2).mean((1, 3, 5)) >= 0.5
+        _GT.clear(); _GT[c] = (g, {k: m > 0 for k, (s, m) in volume(c, ds)[1].items()})
+    g, M = _GT[c]; m = M[mid]
+    return float(2 * (m & g).sum() / max(m.sum() + g.sum(), 1))
+
+
 def load_checks():
     rows = []
     for d in sorted(glob.glob(f"{DW}/*/")):
         exp = os.path.basename(d.rstrip("/"))
+        if exp in ("pairs",): continue
         if exp == "base":
             for f in glob.glob(f"{d}*.json"):
                 for k, v in json.load(open(f)).items():
@@ -109,7 +125,7 @@ def spot(D, col, B):
 def rank(D, col, groups):
     per = D.groupby("case").apply(lambda d: spearman_case(d[col].to_numpy(float), d.quality.to_numpy()), include_groups=False)
     g = D.groupby("case").group.first().reindex(per.index); per = per.groupby(g).mean().dropna()
-    if len(per) < 3: return "-"
+    if len(per) < 3: return f"{per.mean():.2f} (volumes: {', '.join(f'{x:.2f}' for x in per)})" if len(per) else "-"
     rng = np.random.default_rng(0); bs = [per.to_numpy()[rng.integers(0, len(per), len(per))].mean() for _ in range(1000)]
     return fmt(per.mean(), *np.quantile(bs, [.025, .975]))
 
@@ -128,6 +144,10 @@ def top1(D, col):
 
 def main(prefixes):
     Q = truth_table(); X = load_checks()
+    if FINAL:   # labelled volumes: replace the vote by the real label (read here only, once per shortlisted check)
+        Q = Q[Q.part == "labelled"].copy(); Q["quality"] = [real_dice(r.case, r.mask_id, r.dataset) for r in Q.itertuples()]
+        cols_short = os.environ.get("SHORTLIST", "").split()
+        X = X[[c for c in X.columns if c in cols_short]]
     sp = json.load(open(f"{REPO}/shared/splits/lamella_split.json")); CL = {i: c["cluster_id"] for c in sp["clusters"] for i in c["ids"]}
     Q["group"] = [CL.get(c, c) for c in Q.case]
     Q = Q[Q.part.isin(["labelled"] if FINAL else ["loop", "sealed"])]

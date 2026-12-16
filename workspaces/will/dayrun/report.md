@@ -106,10 +106,12 @@ _42 cases, 42 groups, 336 masks_
 | sam2_amg_pur | 0.60 (0.56 to 0.66) |
 | shape_zjump | 0.60 (0.55 to 0.66) |
 | fit_edge | 0.58 (0.53 to 0.64) |
+| microsam_lo_amg_pur | 0.55 (0.51 to 0.60) |
 | one_mask_average | 0.54 (0.48 to 0.59) |
 | cond_dark | 0.51 (0.48 to 0.55) |
 | fit_fisher | 0.50 (0.46 to 0.55) |
 | fit_self | 0.50 (0.45 to 0.54) |
+| microsam_lo_amg_bf | 0.50 (0.46 to 0.54) |
 | shape_frag | 0.50 (0.44 to 0.55) |
 | sam2_amg_bf | 0.49 (0.43 to 0.54) |
 | e2_s2_probe | 0.48 (0.42 to 0.53) |
@@ -117,9 +119,10 @@ _42 cases, 42 groups, 336 masks_
 | e2_dino_probe | 0.46 (0.40 to 0.51) |
 | fit_tex | 0.45 (0.40 to 0.50) |
 | e3_ens_unc | 0.44 (0.38 to 0.49) |
-| e2_s2_fisher | 0.41 (0.36 to 0.46) |
+| e2_s2_fisher | 0.41 (0.35 to 0.45) |
 | sam2_prm_iou | 0.40 (0.36 to 0.45) |
 | e2_dino_fisher | 0.39 (0.33 to 0.44) |
+| microsam_lo_prm_iou | 0.32 (0.27 to 0.36) |
 | microsam_prm_iou | 0.32 (0.27 to 0.36) |
 
 ## Vesicles, given candidates, rank inside a volume
@@ -135,17 +138,20 @@ _42 cases, 42 groups, 336 masks_
 | fit_fisher | 0.39 (0.30 to 0.47) |
 | fit_edge | 0.32 (0.25 to 0.39) |
 | shape_zjump | 0.19 (0.12 to 0.25) |
+| microsam_lo_amg_bf | 0.18 (0.10 to 0.25) |
 | sam2_amg_bf | 0.18 (0.10 to 0.25) |
 | one_mask_average | 0.16 (0.10 to 0.23) |
-| e2_s2_probe | 0.10 (0.03 to 0.17) |
+| e2_s2_probe | 0.11 (0.03 to 0.18) |
+| microsam_lo_amg_pur | 0.11 (0.05 to 0.16) |
 | sam2_amg_pur | 0.10 (0.05 to 0.15) |
 | shape_frag | 0.10 (0.06 to 0.16) |
 | e2_dino_probe | 0.01 (-0.07 to 0.09) |
 | fit_self | 0.01 (-0.10 to 0.12) |
 | sam2_prm_iou | -0.02 (-0.07 to 0.03) |
 | e2_dino_fisher | -0.16 (-0.21 to -0.11) |
-| e2_s2_fisher | -0.16 (-0.21 to -0.10) |
+| e2_s2_fisher | -0.16 (-0.22 to -0.11) |
 | microsam_amg_bf | -0.16 (-0.31 to -0.04) |
+| microsam_lo_prm_iou | -0.17 (-0.21 to -0.13) |
 | microsam_prm_iou | -0.17 (-0.21 to -0.13) |
 | cond_dark | -0.23 (-0.31 to -0.14) |
 | fit_tex | -0.29 (-0.35 to -0.23) |
@@ -166,6 +172,10 @@ _16 cases, 16 groups, 160 masks_
 | sam2_prm_iou | 0.70 (0.59 to 0.82) |
 | sam2_amg_bf | 0.69 (0.61 to 0.79) |
 | one_mask_average | 0.69 (0.61 to 0.79) |
+| e2_dino_fisher | 0.67 (0.56 to 0.79) |
+| e2_dino_probe | 0.67 (0.58 to 0.77) |
+| e2_s2_probe | 0.67 (0.57 to 0.77) |
+| e2_s2_fisher | 0.66 (0.56 to 0.79) |
 | fit_tex | 0.65 (0.56 to 0.75) |
 | fit_fisher | 0.64 (0.51 to 0.77) |
 | shape_frag | 0.63 (0.55 to 0.71) |
@@ -188,11 +198,15 @@ _16 cases, 16 groups, 160 masks_
 | fit_self | 0.81 (0.72 to 0.87) |
 | e3_ens_soft | 0.77 (0.55 to 0.92) |
 | fit_tex | 0.75 (0.61 to 0.85) |
+| e2_s2_fisher | 0.72 (0.56 to 0.85) |
 | sam2_amg_bf | 0.71 (0.60 to 0.80) |
 | sam2_amg_pur | 0.70 (0.60 to 0.80) |
 | agree_median | 0.66 (0.58 to 0.74) |
+| e2_dino_fisher | 0.66 (0.51 to 0.78) |
 | sam2_prm_iou | 0.53 (0.31 to 0.71) |
+| e2_s2_probe | 0.51 (0.37 to 0.63) |
 | fit_fisher | 0.48 (0.33 to 0.61) |
+| e2_dino_probe | 0.47 (0.33 to 0.60) |
 | one_mask_average | 0.44 (0.30 to 0.57) |
 | fit_edge | 0.34 (0.21 to 0.46) |
 | microsam_amg_pur | 0.32 (0.12 to 0.51) |
@@ -211,13 +225,15 @@ _42 cases, 42 groups, 462 masks_
 |---|---|
 | e3_ens_med | 0.97 (0.95 to 0.99) |
 | e3_ens_dice | 0.95 (0.92 to 0.98) |
+| microsam_lo_prm_iou | 0.91 (0.87 to 0.95) |
 | microsam_prm_iou | 0.91 (0.87 to 0.95) |
 | shape_frag | 0.90 (0.86 to 0.94) |
 | e3_ens_soft | 0.89 (0.80 to 0.96) |
-| e2_dino_fisher | 0.87 (0.81 to 0.92) |
+| e2_dino_fisher | 0.87 (0.82 to 0.92) |
 | sam2_prm_iou | 0.86 (0.78 to 0.94) |
 | e2_s2_fisher | 0.85 (0.77 to 0.91) |
-| e2_s2_probe | 0.83 (0.77 to 0.89) |
+| microsam_lo_amg_bf | 0.85 (0.77 to 0.91) |
+| e2_s2_probe | 0.84 (0.77 to 0.89) |
 | e2_dino_probe | 0.82 (0.75 to 0.88) |
 | fit_tex | 0.80 (0.72 to 0.86) |
 | one_mask_average | 0.79 (0.71 to 0.85) |
@@ -230,6 +246,7 @@ _42 cases, 42 groups, 462 masks_
 | cond_dark | 0.46 (0.36 to 0.56) |
 | shape_zjump | 0.38 (0.22 to 0.49) |
 | sam2_amg_pur | 0.17 (0.10 to 0.25) |
+| microsam_lo_amg_pur | 0.16 (0.09 to 0.24) |
 
 ## Placenta, our 11 models, spot
 
@@ -239,10 +256,14 @@ _16 cases, 16 groups, 176 masks_
 |---|---|
 | e3_ens_dice | 0.98 (0.96 to 1.00) |
 | e3_ens_med | 0.98 (0.94 to 1.00) |
+| e2_s2_probe | 0.97 (0.92 to 1.00) |
+| e2_dino_probe | 0.96 (0.90 to 1.00) |
 | e3_ens_soft | 0.95 (0.87 to 1.00) |
 | sam2_amg_bf | 0.94 (0.86 to 1.00) |
+| e2_dino_fisher | 0.93 (0.86 to 0.99) |
 | one_mask_average | 0.91 (0.78 to 0.99) |
 | sam2_prm_iou | 0.89 (0.79 to 0.97) |
+| e2_s2_fisher | 0.88 (0.79 to 0.95) |
 | fit_self | 0.88 (0.75 to 0.97) |
 | fit_fisher | 0.83 (0.63 to 0.99) |
 | cond_dark | 0.80 (0.65 to 0.92) |
