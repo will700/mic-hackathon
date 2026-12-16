@@ -22,4 +22,16 @@ With all the given masks together it orders them well and picks one close to the
 - **Limits:** 7 volumes. The given 3D masks look like damaged copies of the true answer, which favours agreement (`docs/notes/2026-12-15-findings-audit.md`). The `median_dice` column in the CSV is on every
   second voxel, where near-ties in WL019 flip the order, so the table uses Will's full numbers.
 
-Lamella, the same question: `../pillar-combos/given_models_check.py`.
+## Lamella: the real setup is 4 masks
+
+The organisers give 4 masks per image, three from models and one corrected by a person, and ask which is the corrected one. `judge_on_given_lamella.py`, 132 dev images, nothing tuned:
+
+| Puts the corrected mask first (luck 25%) | Per image | Each of 42 sequences once (95%) |
+|---|---|---|
+| Overnight judge, unchanged | 32.0% | 31.1% (22 to 40%) |
+| Plain agreement | 30.3% | 23.5% (12 to 37%) |
+| Image fit + short border (`energy_l1`, Will's 15 Dec sweep) | **60.6%** | **50.0%** (37 to 63%) |
+
+- **The overnight judge is close to luck at the organisers' lamella question,** and it accepts all 132 images. It was built to spot the worst quarter of masks in a pool of 11, which is a different job.
+- **Agreement is the wrong choice here.** It finds a bad model mask among the three (`../pillar-combos/given_models_check.py`), but the corrected mask is the one that differs because it is right.
+- **For this question use `energy_l1`.** Fred's "lamella in one piece first" may add to it (`docs/notes/2026-12-15-fred-smallest-set-and-standalone.md`). It was picked on these same images, so expect a bit less on new ones.

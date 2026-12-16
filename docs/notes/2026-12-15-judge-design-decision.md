@@ -151,6 +151,10 @@ new data; or the recipe failing on the sealed or labelled volumes (see the repor
 code: `workspaces/yoel/given-masks/README.md`. Suggestion: the given masks are the main result, and ours are a supporting check. Set normal values and limits on given masks. One 3D mask always goes to
 Review, never Reject.
 
+**The real lamella setup is 4 masks, and the judge fails it (16 Dec, Yoel with Claude).** Asked which of the 4 given masks is the corrected one, the overnight judge is right in 32% of images, plain agreement in 30%, luck is
+25%, and image fit with a short border (`energy_l1`) is right in 61% (50% counting each sequence once). **So the suggestion above to use agreement for lamella only holds for spotting a bad model mask. For ranking the 4 given masks,
+use image fit.** The recommended design is not ready for lamella as it stands. Table and code: `workspaces/yoel/given-masks/README.md`.
+
 **Draft entry for `docs/decisions.md` (not added; for the team at 09:00):**
 
 ```
