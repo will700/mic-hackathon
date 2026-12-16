@@ -3,7 +3,11 @@
 _2026-12-16, Fred. Status: ready to use._
 
 A zero-jargon interactive web page built on top of the team's newest judge (`workspaces/yoel/judge-audit/judge_v6.py:judge_v6`).
-It takes the **10 remaining milling sequences** where Judge v6 still misses on Fred's `look` half (65 images, 21 sequences) and turns them into **12 blind visual puzzles** (`site/index.html`, self-contained — double-click to open, no server needed).
+It takes the **10 remaining milling sequences** where Judge v6 still misses on Fred's `look` half (65 images, 21 sequences) and builds **two versions** of the **12 blind visual puzzles**:
+- **Live team version:** `shared/explorer/web/puzzles/index.html` (~25 KB, reads existing `/data/fibsem/` assets at https://seg-explorer.vercel.app/puzzles/ once deployed, or `http://localhost:8018/puzzles/` via `shared/explorer/serve.py`).
+- **Offline single file:** `site/index.html` (git-ignored — double-click `open_puzzles.bat` with no server).
+
+Shared team scorecard & clues home: `docs/notes/2026-12-16-human-vs-ai-lamella-puzzles.md`.
 
 ## How the Human + AI loop works
 

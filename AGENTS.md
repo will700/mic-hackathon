@@ -354,8 +354,7 @@ no replies stacked inside a bullet.
   - **Will:** with Giorgia, the write-up, the video and the Explain tab. The day run goes on beside it
     (`docs/notes/2026-12-16-day-run-ml-checks.md`). From 16:30, a second Claude with Will: can a small network learn to pick the corrected
     lamella mask of the 4 (trained on other milling sequences)? Running on the workstation: `workspaces/will/judge100/`.
-  - **Fred:** why the corrected lamella mask is not first, and fixes for it: `docs/notes/2026-12-16-fred-lamella-failures.md`. Also
-    confirming the CSV format with the organisers.
+  - **Fred:** why the corrected lamella mask is not first, and fixes for it: `docs/notes/2026-12-16-fred-lamella-failures.md`. Built a 10-min blind team visual game on Judge v6's 10 remaining `look` sequences (`docs/notes/2026-12-16-human-vs-ai-lamella-puzzles.md`). Also confirming the CSV format with the organisers.
   - **Giorgia:** with Will, the write-up and video, about two of the four expected outputs each. Listing which physics checks exist and
     what each does.
 - **Open questions** (one line each; the evidence is in the file named):
@@ -389,6 +388,8 @@ no replies stacked inside a bullet.
   - **Fred:** are you taking the vesicles as well as the lamella failures? And for each lamella fix, say whether it fits other objects.
   - **Giorgia:** where did you read that good 3D masks have no geometric shapes and no fuzzy areas? (Checked on 16 Dec: not on the Miro board or any of the three Zenodo records via DataCite.) If the organisers said it elsewhere, we should quote it. And mark each physics check as "any object" or "needs a number for this object".
   - **All four:**
+    - **Deploy request (Fred, 2026-12-16):** code: added `shared/explorer/web/puzzles/index.html` (12 blind Judge v6 lamella visual mysteries for all four teammates at `/puzzles/`, reading existing `/data/fibsem/` assets — no data deploy needed).
+    - **Play the 10-min blind lamella game (Fred, 16 Dec):** https://seg-explorer.vercel.app/puzzles/ (once deployed) or `shared/explorer/serve.py` -> `/puzzles/`. Drop your exported scorecard into `docs/notes/2026-12-16-human-vs-ai-lamella-puzzles.md` or `#b4` so we capture both visual clues for Judge v6 fixes and real human validation.
     - Fred proposes (16 Dec, evening): rank on each mask's own score, with comparisons between masks only as extra evidence, since models
       built alike share mistakes. Holds on lamella (agreement 30%, image fit 59 to 66%) and with 2 or 3 masks (agreement cannot choose); with all
       8 vesicle masks agreement still wins (0.82 against 0.66), and the average of both ranks is best at most sizes. Yes or no?

@@ -1,12 +1,17 @@
-"""Build a self-contained, zero-jargon interactive visual puzzle website for Fred.
+"""Build the zero-jargon "Human Eyes vs. AI" Lamella visual puzzle game.
+
+Outputs TWO versions from one source of truth:
+  1. shared/explorer/web/puzzles/index.html  (~25 KB live web page for the whole team at
+     https://seg-explorer.vercel.app/puzzles/ — reads existing /data/fibsem/ images & masks,
+     zero dataset files in git, zero data re-upload needed).
+  2. workspaces/fred/visual-puzzles/site/index.html  (git-ignored offline self-contained version
+     that Fred can double-click locally with no server).
 
 Strictly uses ONLY the 65 images in Fred's `look` half (`workspaces/fred/failures/split.csv`).
 Never touches the 67 `check` images or the 37 locked team `holdout` images (hard-asserted).
 
 Run:
     C:/Users/Fred/anaconda3/python.exe workspaces/fred/visual-puzzles/build_puzzles.py
-Output:
-    workspaces/fred/visual-puzzles/site/index.html   (self-contained; double-click to open)
 """
 from __future__ import annotations
 
@@ -47,6 +52,9 @@ CLASS_NAMES = {
     4: "Vacuum",
 }
 
+OFFLINE_W, OFFLINE_H = 1024, 682
+LIVE_W, LIVE_H = 768, 512  # matches shared/explorer/prep/fibsem.py exactly
+
 _ZIP_HANDLE = None
 
 
@@ -60,14 +68,11 @@ def _read_tif(rel_path: str) -> np.ndarray:
         _ZIP_HANDLE = zipfile.ZipFile(zpath, "r")
     key = rel_path.replace("\\", "/")
     if key not in _ZIP_HANDLE.namelist():
-        # Strip leading "data/" if zip entries don't have it
         alt = key[5:] if key.startswith("data/") else "data/" + key
         if alt in _ZIP_HANDLE.namelist():
             key = alt
     with _ZIP_HANDLE.open(key) as fh:
         return tifffile.imread(io.BytesIO(fh.read()))
-
-DISPLAY_W, DISPLAY_H = 1024, 682  # crisp display size, keeps single-file HTML fast & ~2-3 MB
 
 
 def _to_data_uri_jpg(arr_u8: np.ndarray, quality: int = 84) -> str:
@@ -90,13 +95,10 @@ def _stretch_normal(raw: np.ndarray) -> np.ndarray:
 
 
 def _stretch_boost(raw: np.ndarray) -> np.ndarray:
-    """Enhance dark / 16-bit regions using local contrast + gamma lift (for human eyes only)."""
     a = raw.astype(np.float32)
     lo, hi = np.percentile(a, [0.5, 99.5])
     a = np.clip((a - lo) / (hi - lo + 1e-6), 0.0, 1.0)
-    # Gentle log/gamma lift so dark shadow & vacuum details pop
     a = np.power(a, 0.55)
-    # Blend with local contrast normalisation
     local_mean = ndi.gaussian_filter(a, sigma=18.0)
     local_sd = np.sqrt(np.maximum(ndi.gaussian_filter(a * a, sigma=18.0) - local_mean * local_mean, 1e-5))
     loc = np.clip((a - local_mean) / (3.0 * local_sd + 0.08) * 0.5 + 0.5, 0.0, 1.0)
@@ -105,10 +107,9 @@ def _stretch_boost(raw: np.ndarray) -> np.ndarray:
 
 
 def _v6_attribution(raw: np.ndarray, ms_raw: list[np.ndarray], p_idx: int):
-    """Run Judge v6 internals to get exact wrong pick and pixel-level score advantage map."""
     cfg = j6.CFG["lamella"]
     img_iqr, ms, ms_full, _ = j6._prepare(raw, ms_raw, cfg["down"], binary=False, iqr_norm=True)
-    energies, probs_disp, disp_2d, _ = j6._energy_v6(img_iqr, ms, erode_r=3)
+    energies, _, disp_2d, _ = j6._energy_v6(img_iqr, ms, erode_r=3)
     shares = [j6.checks.loose(m, 2) for m in ms_full]
     split = [s > j6.ONE_PIECE for s in shares]
     behind = [s and not all(split) for s in split]
@@ -120,7 +121,6 @@ def _v6_attribution(raw: np.ndarray, ms_raw: list[np.ndarray], p_idx: int):
             eff[i] -= 10.0 * span + 1e6
     pick_idx = int(np.argmax(eff))
 
-    # Recompute exact log-posterior advantage (pick - proofread) on half-res grid
     H, W = img_iqr.shape
     m3 = ndi.gaussian_filter(img_iqr, 3.0)
     sd3 = np.sqrt(np.maximum(ndi.gaussian_filter(img_iqr * img_iqr, 3.0) - m3 * m3, 0.0))
@@ -166,18 +166,15 @@ def _v6_attribution(raw: np.ndarray, ms_raw: list[np.ndarray], p_idx: int):
     adv_map = np.zeros((H, W), dtype=np.float64)
     adv_map[disp_2d] = adv_disp
 
-    # Upsample advantage map to full res
     adv_full = np.repeat(np.repeat(adv_map, 2, axis=0), 2, axis=1)
     adv_full = adv_full[: ms_raw[0].shape[0], : ms_raw[0].shape[1]]
     return pick_idx, float(eff[pick_idx] - eff[p_idx]), adv_full
 
 
 def _find_top_spots(truth: np.ndarray, pick: np.ndarray, adv_full: np.ndarray, disp_w: int, disp_h: int):
-    """Find top 3 disagreement spots, prioritizing where the AI got fooled most."""
     H, W = truth.shape
     sx, sy = disp_w / W, disp_h / H
     diff = truth != pick
-    # Dilate slightly so nearby pixels of one region cluster into a single intuitive spot
     clustered = ndi.binary_dilation(diff, iterations=6)
     lbl, n_cc = ndi.label(clustered)
 
@@ -189,14 +186,11 @@ def _find_top_spots(truth: np.ndarray, pick: np.ndarray, adv_full: np.ndarray, d
             continue
         ys, xs = np.nonzero(reg)
         adv_pos = float(np.maximum(adv_full[reg], 0.0).sum())
-        adv_net = float(adv_full[reg].sum())
-        # Dominant class confusion in this spot
         pairs = defaultdict(int)
         for a, b in zip(truth[reg], pick[reg]):
             pairs[(int(a), int(b))] += 1
-        (ca, cb), ccnt = max(pairs.items(), key=lambda kv: kv[1])
+        (ca, cb), _ = max(pairs.items(), key=lambda kv: kv[1])
 
-        # Padded crop box in display coordinates
         x0, x1 = int(xs.min()), int(xs.max())
         y0, y1 = int(ys.min()), int(ys.max())
         bw, bh = max(x1 - x0, 120), max(y1 - y0, 100)
@@ -204,7 +198,6 @@ def _find_top_spots(truth: np.ndarray, pick: np.ndarray, adv_full: np.ndarray, d
         cx, cy = 0.5 * (x0 + x1), 0.5 * (y0 + y1)
         half_w = min(max(bw * 0.5 + pad_x, 140), W * 0.48)
         half_h = min(max(bh * 0.5 + pad_y, 100), H * 0.48)
-        # Keep aspect ratio roughly matching 3:2 viewport
         target_ar = 1.5
         if half_w / max(half_h, 1) < target_ar:
             half_w = min(half_h * target_ar, W * 0.48)
@@ -215,13 +208,11 @@ def _find_top_spots(truth: np.ndarray, pick: np.ndarray, adv_full: np.ndarray, d
         bx1 = int(min(W, bx0 + 2 * half_w))
         by1 = int(min(H, by0 + 2 * half_h))
 
-        # Score prioritizes regions that both fooled the AI strongly AND are big enough to see
         score = adv_pos * 2.0 + px * 0.4
         spots.append(
             dict(
                 score=score,
                 px=px,
-                adv_net=round(adv_net, 1),
                 truth_cls=CLASS_NAMES[ca],
                 pick_cls=CLASS_NAMES[cb],
                 box=[round(bx0 * sx), round(by0 * sy), round(bx1 * sx), round(by1 * sy)],
@@ -237,21 +228,18 @@ def _find_top_spots(truth: np.ndarray, pick: np.ndarray, adv_full: np.ndarray, d
     return top
 
 
-def _plain_english_why(truth: np.ndarray, pick: np.ndarray, adv_full: np.ndarray, bits: int, broke_v5: bool) -> str:
+def _plain_english_why(truth: np.ndarray, pick: np.ndarray, bits: int, broke_v5: bool) -> str:
     diff = truth != pick
     total_px = int(diff.sum())
     pct = 100.0 * total_px / truth.size
     pairs = defaultdict(int)
-    pair_adv = defaultdict(float)
     for a in range(5):
         for b in range(5):
             if a == b:
                 continue
-            m = (truth == a) & (pick == b)
-            cnt = int(m.sum())
+            cnt = int(((truth == a) & (pick == b)).sum())
             if cnt > 0:
                 pairs[(a, b)] = cnt
-                pair_adv[(a, b)] = float(adv_full[m].sum())
 
     if not pairs:
         return "The two masks were almost identical."
@@ -274,7 +262,6 @@ def _plain_english_why(truth: np.ndarray, pick: np.ndarray, adv_full: np.ndarray
 
 
 def select_puzzle_images(look_ids: list[str], v6_rows: dict, v5_rows: dict, diff_counts: dict[str, int]):
-    """Pick 12 high-value puzzle images covering ALL 10 failing Judge v6 sequences on `look`."""
     by_seq = defaultdict(list)
     for iid in look_ids:
         if not v6_rows[iid]["p_first"]:
@@ -285,7 +272,6 @@ def select_puzzle_images(look_ids: list[str], v6_rows: dict, v5_rows: dict, diff
     selected = []
     for (seq, bits), items in sorted(by_seq.items()):
         if seq == "c02":
-            # Include 1 where both failed (biggest diff) AND 1 where v6 broke what v5 got right!
             both = [x for x in items if not x[1]]
             broke = [x for x in items if x[1]]
             if both:
@@ -295,7 +281,6 @@ def select_puzzle_images(look_ids: list[str], v6_rows: dict, v5_rows: dict, diff
                 broke.sort(key=lambda x: -x[2])
                 selected.append((broke[0][0], seq, bits, True))
         elif seq == "c20":
-            # 16-bit sequence with 4 misses: include the largest and a second distinct frame
             items.sort(key=lambda x: -x[2])
             selected.append((items[0][0], seq, bits, items[0][1]))
             if len(items) >= 3:
@@ -304,7 +289,6 @@ def select_puzzle_images(look_ids: list[str], v6_rows: dict, v5_rows: dict, diff
             items.sort(key=lambda x: -x[2])
             selected.append((items[0][0], seq, bits, items[0][1]))
 
-    # Order: put clearest / largest differences first so Fred warms up fast, 16-bit grouped cleanly
     selected.sort(key=lambda t: (t[2] == 16, -diff_counts.get(t[0], 0)))
     return selected
 
@@ -327,7 +311,6 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     --green: #22c55e;
     --amber: #f59e0b;
     --red: #ef4444;
-    --purple: #a78bfa;
   }
   * { box-sizing: border-box; }
   body {
@@ -335,14 +318,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     background: var(--bg); color: var(--text); line-height: 1.45;
   }
   header {
-    display: flex; align-items: center; justify-content: space-between; gap: 16px;
-    padding: 12px 20px; background: var(--panel); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 18px; background: var(--panel); border-bottom: 1px solid var(--border);
     flex-wrap: wrap;
   }
   header h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
   header .sub { color: var(--muted); font-size: 13px; }
-  .progress-wrap { display: flex; align-items: center; gap: 10px; }
-  .dots { display: flex; gap: 6px; flex-wrap: wrap; }
+  .progress-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .dots { display: flex; gap: 5px; flex-wrap: wrap; }
   .dot {
     width: 24px; height: 24px; border-radius: 6px; border: 1px solid var(--border);
     background: var(--panel2); color: var(--muted); font-size: 12px; font-weight: 600;
@@ -357,22 +340,18 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
   .btn {
     background: var(--panel2); color: var(--text); border: 1px solid var(--border);
-    padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600;
+    padding: 8px 13px; border-radius: 8px; font-size: 13px; font-weight: 600;
     cursor: pointer; transition: all 0.15s;
   }
   .btn:hover { border-color: var(--accent); background: #263344; }
   .btn.primary { background: var(--accent); color: #08121c; border-color: var(--accent); }
   .btn.primary:hover { background: #7dd3fc; }
   .btn.active { background: rgba(56,189,248,0.22); border-color: var(--accent); color: #7dd3fc; }
-  .btn.good { background: rgba(34,197,94,0.18); border-color: var(--green); color: #86efac; }
-  .btn.good:hover { background: rgba(34,197,94,0.32); }
-  .btn.warn { background: rgba(245,158,11,0.16); border-color: var(--amber); color: #fde68a; }
-  .btn.warn:hover { background: rgba(245,158,11,0.28); }
   .btn.sm { padding: 5px 10px; font-size: 12px; }
 
   .legend {
     display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
-    padding: 8px 20px; background: #131922; border-bottom: 1px solid var(--border);
+    padding: 8px 18px; background: #131922; border-bottom: 1px solid var(--border);
     font-size: 12px; color: var(--muted);
   }
   .swatch { display: inline-flex; align-items: center; gap: 6px; }
@@ -380,7 +359,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
   main {
     display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 16px;
-    padding: 16px 20px; max-width: 1600px; margin: 0 auto;
+    padding: 16px 18px; max-width: 1600px; margin: 0 auto;
   }
   @media (max-width: 1050px) { main { grid-template-columns: 1fr; } }
 
@@ -396,30 +375,31 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 
   .stage-wrap {
     position: relative; background: #070a0e; border-radius: 10px; overflow: hidden;
-    border: 1px solid var(--border); aspect-ratio: 3 / 2; user-select: none;
+    border: 1px solid var(--border); aspect-ratio: 3 / 2; user-select: none; touch-action: none;
   }
   canvas#stage { width: 100%; height: 100%; display: block; cursor: grab; }
   canvas#stage:active { cursor: grabbing; }
 
   .badge-float {
-    position: absolute; top: 10px; left: 10px; background: rgba(10,15,22,0.86);
+    position: absolute; top: 10px; left: 10px; background: rgba(10,15,22,0.88);
     border: 1px solid rgba(255,255,255,0.16); padding: 5px 10px; border-radius: 8px;
     font-size: 13px; font-weight: 700; pointer-events: none;
   }
   .hover-tip {
-    position: absolute; bottom: 10px; left: 10px; background: rgba(10,15,22,0.88);
+    position: absolute; bottom: 10px; left: 10px; background: rgba(10,15,22,0.9);
     border: 1px solid rgba(255,255,255,0.16); padding: 6px 10px; border-radius: 8px;
-    font-size: 12px; color: #e2e8f0; pointer-events: none;
+    font-size: 12px; color: #e2e8f0; pointer-events: none; max-width: calc(100% - 190px);
   }
   .mini-wrap {
-    position: absolute; bottom: 10px; right: 10px; width: 160px; height: 106px;
+    position: absolute; bottom: 10px; right: 10px; width: 150px; height: 100px;
     border: 1px solid rgba(255,255,255,0.3); border-radius: 6px; overflow: hidden;
     background: #000; box-shadow: 0 4px 16px rgba(0,0,0,0.6); cursor: pointer;
   }
+  @media (max-width: 600px) { .mini-wrap { width: 105px; height: 70px; } .hover-tip { max-width: calc(100% - 130px); font-size: 11px; } }
   canvas#mini { width: 100%; height: 100%; display: block; }
 
   .spots-bar {
-    display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px;
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 10px;
   }
   .spots-bar span.lbl { font-size: 12px; color: var(--muted); }
 
@@ -453,18 +433,24 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   }
   .chip.on { background: rgba(56,189,248,0.22); border-color: var(--accent); color: #e0f2fe; }
 
-  textarea {
-    width: 100%; min-height: 70px; background: #10161f; color: var(--text);
+  textarea, input[type="text"] {
+    width: 100%; background: #10161f; color: var(--text);
     border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
-    font-family: inherit; font-size: 13px; resize: vertical;
+    font-family: inherit; font-size: 13px;
   }
+  textarea { min-height: 70px; resize: vertical; }
   .nav-row { display: flex; justify-content: space-between; gap: 8px; margin-top: 12px; }
   .hint { font-size: 11px; color: var(--muted); margin-top: 8px; }
+  .player-pill {
+    font-size: 12px; padding: 4px 10px; border-radius: 999px;
+    background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.35);
+    color: #bae6fd; cursor: pointer;
+  }
+  .player-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 10px 0 14px; }
 
-  /* Welcome & Summary modals */
   .modal-bg {
-    position: fixed; inset: 0; background: rgba(5,9,14,0.82); display: none;
-    align-items: center; justify-content: center; padding: 20px; z-index: 50;
+    position: fixed; inset: 0; background: rgba(5,9,14,0.84); display: none;
+    align-items: center; justify-content: center; padding: 16px; z-index: 50;
   }
   .modal-bg.open { display: flex; }
   .modal {
@@ -490,9 +476,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <div class="sub">12 hard cases our best AI judge still gets wrong &middot; Zero jargon, pure visual clues</div>
   </div>
   <div class="progress-wrap">
+    <span class="player-pill" id="playerPill" onclick="openHelp()" title="Change player name">Player: ?</span>
     <div class="dots" id="dots"></div>
-    <button class="btn sm" onclick="openHelp()">How this works</button>
-    <button class="btn primary sm" onclick="openSummary()">Finish &amp; Export</button>
+    <button class="btn sm" onclick="openHelp()">How it works</button>
+    <button class="btn primary sm" onclick="openSummary()">Finish &amp; Share</button>
   </div>
 </header>
 
@@ -514,21 +501,23 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
         <button class="btn sm" data-mode="A" onclick="setMode('A')">2. Option A</button>
         <button class="btn sm" data-mode="B" onclick="setMode('B')">3. Option B</button>
         <button class="btn sm" data-mode="flicker" onclick="setMode('flicker')">4. Flicker A &harr; B</button>
-        <button class="btn sm" data-mode="diff" onclick="setMode('diff')">5. Differences only</button>
+        <button class="btn sm" data-mode="diff" onclick="setMode('diff')">5. Differences</button>
       </div>
       <div class="seg">
         <button class="btn sm" id="btnBoost" onclick="toggleBoost()">Boost darks</button>
         <button class="btn sm" id="btnOutline" onclick="toggleOutline()">Outlines only</button>
+        <button class="btn sm" onclick="stepZoom(0.75)" title="Zoom in">+</button>
+        <button class="btn sm" onclick="stepZoom(1.33)" title="Zoom out">&minus;</button>
         <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px">
-          Opacity <input id="opacitySlider" type="range" min="15" max="90" value="48" style="width:70px" oninput="render()">
+          Opacity <input id="opacitySlider" type="range" min="15" max="90" value="48" style="width:68px" oninput="render()">
         </label>
       </div>
     </div>
 
     <div class="stage-wrap" id="stageWrap">
       <canvas id="stage"></canvas>
-      <div class="badge-float" id="viewBadge">Flicker: Option A</div>
-      <div class="hover-tip" id="hoverTip">Move mouse over image to see what Option A and Option B call that pixel</div>
+      <div class="badge-float" id="viewBadge">Loading...</div>
+      <div class="hover-tip" id="hoverTip">Hover or tap image to see what Option A and Option B call that pixel</div>
       <div class="mini-wrap" title="Click to see the whole image" onclick="zoomFull()">
         <canvas id="mini"></canvas>
       </div>
@@ -545,9 +534,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <div class="box">
         <strong style="font-size:14px">Step 1 — Blind look</strong>
         <p style="margin:6px 0 0;font-size:13px;color:var(--muted)">
-          We zoomed right into the biggest spot where two outlines disagree.
+          We zoomed straight into the biggest spot where two outlines disagree.
           Use <b>Flicker A &harr; B</b> or <b>Photo</b> to compare them against the real microscope image.
-          Hover any pixel to see what A and B call it.
+          Hover/tap any spot to see what A and B call it.
         </p>
         <div class="vote-stack">
           <button class="vote-btn" onclick="castVote('A')">
@@ -577,7 +566,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <div class="box">
         <strong style="font-size:13px" id="cluePrompt">Step 2 — What did your eyes notice?</strong>
         <div class="chips" id="clueChips"></div>
-        <textarea id="noteBox" placeholder="In 1 plain sentence: what visual clue gave it away? (e.g. 'The dark strip at the bottom is clearly shadow, not vacuum' or 'You can see a faint crack line inside the slab')" oninput="saveNote()"></textarea>
+        <textarea id="noteBox" placeholder="In 1 plain sentence: what visual clue gave it away? (e.g. 'The dark strip at the bottom is clearly shadow, not vacuum')" oninput="saveNote()"></textarea>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
           <button class="btn sm" onclick="resetVote()">Change my vote</button>
           <span style="font-size:11px;color:var(--muted)">Saved automatically</span>
@@ -590,24 +579,31 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
       <button class="btn primary" onclick="nextOrFinish()" id="btnNext">Next mystery &rarr;</button>
     </div>
     <div class="hint">
-      Tip: Scroll wheel zooms in/out, drag pans around, double-click resets to the problem spot.
+      Tip: Scroll wheel or +/&minus; zooms, drag pans around, double-click resets to Spot 1.
     </div>
   </aside>
 </main>
 
-<!-- Welcome / Help Modal -->
+<!-- Welcome / Player Modal -->
 <div class="modal-bg" id="helpModal">
   <div class="modal">
-    <h2>How our Human + AI loop works</h2>
-    <p>You don't need to know a single technical term. Our newest team AI judge (<b>Judge v6</b>) already gets 44 of 65 images right on your look set. The remaining misses come from just <b>10 milling series</b> — condensed into these <b>12 visual mysteries</b>.</p>
-    <ol style="padding-left:20px;line-height:1.7">
-      <li><b>Blind check:</b> Each mystery zooms straight to the spot where the human-proofread mask and the AI's wrong pick disagree. They are shuffled as <b>Option A</b> and <b>Option B</b> so your eyes stay unbiased.</li>
-      <li><b>Instant reveal:</b> Click which outline looks right (or <i>Can't tell</i>). You immediately see if you beat the AI and what fooled it.</li>
-      <li><b>Share your visual clue:</b> Whenever you beat the AI, click 1&ndash;2 plain-English clues and jot a short sentence about what your eyes saw.</li>
-      <li><b>Hand it back to me:</b> Click <b>Finish &amp; Export</b>, copy the short report into our chat, and I'll translate your visual clues into simple, general rules and test them cleanly!</li>
+    <h2>Human Eyes vs. AI — Team Challenge (10 min)</h2>
+    <p>No technical jargon needed! Our newest AI judge (<b>Judge v6</b>) gets 44 of 65 images right on Fred's look set. Its remaining misses come from just <b>10 milling series</b> — turned into these <b>12 blind visual mysteries</b>.</p>
+    <div style="margin:12px 0 6px;font-weight:700;font-size:13px">Who's playing?</div>
+    <div class="player-row" id="playerBtns">
+      <button class="btn sm" onclick="setPlayer('Fred')">Fred</button>
+      <button class="btn sm" onclick="setPlayer('Will')">Will</button>
+      <button class="btn sm" onclick="setPlayer('Yoel')">Yoel</button>
+      <button class="btn sm" onclick="setPlayer('Giorgia')">Giorgia</button>
+      <input type="text" id="customName" placeholder="Or type another name..." style="width:170px;padding:5px 9px" oninput="setPlayer(this.value, true)">
+    </div>
+    <ol style="padding-left:20px;line-height:1.65;font-size:14px">
+      <li><b>Blind look:</b> Each mystery zooms straight to the biggest disagreement spot, shuffled as <b>Option A</b> vs <b>Option B</b>. Pick which fits the real microscope photo better (or <i>Can't tell</i>).</li>
+      <li><b>Instant reveal:</b> See if you beat the AI and what fooled it, then tap 1&ndash;2 plain-English visual clues + a 1-sentence note.</li>
+      <li><b>Share with the team:</b> Click <b>Finish &amp; Share</b> and paste your scorecard into <b>Slack #b4</b> (or drop it to your agent for <code>docs/notes/2026-12-16-human-vs-ai-lamella-puzzles.md</code>).</li>
     </ol>
-    <p style="font-size:13px;color:var(--muted)"><b>Bonus for the whole team:</b> Your blind votes also give the team real human-validation numbers (something our independent review noted we didn't have yet!).</p>
-    <div style="text-align:right;margin-top:16px">
+    <p style="font-size:12px;color:var(--muted)"><b>Double win:</b> Your visual clues show us what rules to build next, AND your blind votes give the team real human-validation numbers for the write-up!</p>
+    <div style="text-align:right;margin-top:14px">
       <button class="btn primary" onclick="closeModal('helpModal')">Start Mystery 1</button>
     </div>
   </div>
@@ -616,19 +612,20 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
 <!-- Summary / Export Modal -->
 <div class="modal-bg" id="summaryModal">
   <div class="modal">
-    <h2>Your Human vs. AI Scorecard</h2>
+    <h2 id="summaryTitle">Human vs. AI Scorecard</h2>
     <div class="stat-grid" id="statGrid"></div>
-    <p style="font-size:13px;color:var(--muted)">Copy the summary below and paste it into chat — I'll use your clues to build the next set of lamella fixes, and we can record your blind human ceiling for the team write-up.</p>
+    <p style="font-size:13px;color:var(--muted)">Paste this short report into <b>Slack #b4</b> or hand it to your AI agent to add to <code>docs/notes/2026-12-16-human-vs-ai-lamella-puzzles.md</code>.</p>
     <pre class="export-box" id="exportText"></pre>
     <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap">
       <button class="btn" onclick="downloadJson()">Download answers.json</button>
-      <button class="btn primary" id="copyBtn" onclick="copyReport()">Copy report for chat</button>
+      <button class="btn primary" id="copyBtn" onclick="copyReport()">Copy report for Slack / chat</button>
       <button class="btn" onclick="closeModal('summaryModal')">Close</button>
     </div>
   </div>
 </div>
 
 <script>
+const MODE = "__MODE__"; // "live" (uses /data/fibsem/) or "offline" (embedded data URIs)
 const PUZZLES = __PUZZLES_JSON__;
 const CLUE_OPTIONS = [
   "Clear edge / line in the photo",
@@ -642,17 +639,18 @@ const CLUE_OPTIONS = [
   "Proofread mask itself looks slightly off"
 ];
 const CLASS_NAMES = ["Background", "Platinum cap", "Lamella slab", "Crack", "Vacuum"];
-// RGBA colours for classes 0..4
 const COLORS = [
-  [120, 130, 145, 0],    // 0 Background: transparent fill
-  [56, 189, 248, 255],   // 1 Pt: sky blue
-  [34, 197, 94, 255],    // 2 Lamella: emerald green
-  [239, 68, 68, 255],    // 3 Crack: bright red
-  [245, 158, 11, 255],   // 4 Vacuum: amber
+  [120, 130, 145, 0],
+  [56, 189, 248, 255],
+  [34, 197, 94, 255],
+  [239, 68, 68, 255],
+  [245, 158, 11, 255],
 ];
 
-const STORAGE_KEY = "fred_lamella_visual_puzzles_v1";
+const STORAGE_KEY = "team_lamella_visual_puzzles_v1";
+const PLAYER_KEY = "team_lamella_visual_puzzles_player";
 let state = loadState();
+let playerName = localStorage.getItem(PLAYER_KEY) || "";
 let cur = 0;
 let mode = "flicker";
 let boost = false;
@@ -660,11 +658,8 @@ let outlineOnly = false;
 let flickerSide = "A";
 let flickerTimer = null;
 
-// Viewport in display image coordinates
 let view = { x: 0, y: 0, w: __W__, h: __H__ };
 let dragging = false, dragStart = null;
-
-// Cached decoded assets for current card
 const cache = {};
 let activeAssets = null;
 
@@ -678,6 +673,22 @@ function saveState() {
 function rec(id) {
   if (!state[id]) state[id] = { vote: null, clues: [], note: "" };
   return state[id];
+}
+function setPlayer(name, fromInput) {
+  playerName = (name || "").trim();
+  localStorage.setItem(PLAYER_KEY, playerName);
+  updatePlayerUI(fromInput);
+}
+function updatePlayerUI(skipInput) {
+  document.getElementById("playerPill").textContent = "Player: " + (playerName || "Pick name");
+  document.querySelectorAll("#playerBtns button").forEach(b => {
+    b.classList.toggle("active", b.textContent === playerName);
+  });
+  if (!skipInput) {
+    const inp = document.getElementById("customName");
+    if (!["Fred","Will","Yoel","Giorgia",""].includes(playerName)) inp.value = playerName;
+    else inp.value = "";
+  }
 }
 
 function outcomeOf(p, r) {
@@ -703,21 +714,70 @@ function renderDots() {
 function loadImage(src) {
   return new Promise((res, rej) => {
     const img = new Image();
+    img.crossOrigin = "anonymous";
     img.onload = () => res(img);
-    img.onerror = rej;
+    img.onerror = () => rej(new Error("Failed to load " + src));
     img.src = src;
   });
 }
 
-function decodeMask(img) {
+function makeBoostCanvas(img) {
+  // Fast in-browser gamma + contrast boost for dim / 16-bit images
+  const w = img.width, h = img.height;
+  const c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  const ctx = c.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(img, 0, 0);
+  const im = ctx.getImageData(0, 0, w, h);
+  const d = im.data;
+  // Find 1st and 99th percentile on luminance
+  const hist = new Uint32Array(256);
+  const n = w * h;
+  for (let i = 0; i < d.length; i += 4) hist[d[i]]++;
+  let lo = 0, hi = 255, acc = 0;
+  for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc >= n * 0.01) { lo = v; break; } }
+  acc = 0;
+  for (let v = 255; v >= 0; v--) { acc += hist[v]; if (acc >= n * 0.01) { hi = v; break; } }
+  const span = Math.max(hi - lo, 8);
+  const lut = new Uint8Array(256);
+  for (let v = 0; v < 256; v++) {
+    let x = Math.max(0, Math.min(1, (v - lo) / span));
+    // Strong dark-lifting gamma curve (0.52) so dim details jump out clearly
+    x = Math.pow(x, 0.52);
+    lut[v] = Math.round(x * 255);
+  }
+  for (let i = 0; i < d.length; i += 4) {
+    const g = lut[d[i]];
+    d[i] = g; d[i + 1] = g; d[i + 2] = g;
+  }
+  ctx.putImageData(im, 0, 0);
+  return c;
+}
+
+function decodeSingleMask(img) {
   const c = document.createElement("canvas");
   c.width = img.width; c.height = img.height;
-  const ctx = c.getContext("2d");
+  const ctx = c.getContext("2d", { willReadFrequently: true });
   ctx.drawImage(img, 0, 0);
   const d = ctx.getImageData(0, 0, c.width, c.height).data;
   const arr = new Uint8Array(c.width * c.height);
   for (let i = 0; i < arr.length; i++) arr[i] = Math.min(4, Math.round(d[i * 4] / 50));
   return arr;
+}
+
+function decodeStackedSlots(stackImg, w, h, slotA, slotB) {
+  const c = document.createElement("canvas");
+  c.width = w; c.height = 4 * h;
+  const ctx = c.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(stackImg, 0, 0);
+  const px = ctx.getImageData(0, 0, w, 4 * h).data;
+  const size = w * h;
+  const extract = (s) => {
+    const a = new Uint8Array(size);
+    for (let i = 0, j = s * size * 4; i < size; i++, j += 4) a[i] = Math.min(4, Math.round(px[j] / 50));
+    return a;
+  };
+  return [extract(slotA), extract(slotB)];
 }
 
 function buildOverlayCanvas(maskArr, w, h, outline) {
@@ -736,7 +796,6 @@ function buildOverlayCanvas(maskArr, w, h, outline) {
       if (v === 0 && !isEdge) continue;
       let col = COLORS[v];
       if (v === 0 && isEdge) {
-        // Use neighbour's non-zero colour for crisp outer edge
         const nb = (x > 0 && maskArr[i - 1]) || (x + 1 < w && maskArr[i + 1]) || (y > 0 && maskArr[i - w]) || (y + 1 < h && maskArr[i + w]) || 0;
         col = COLORS[nb];
       }
@@ -761,10 +820,8 @@ function buildDiffCanvas(maskA, maskB, w, h) {
   for (let i = 0; i < w * h; i++) {
     const p4 = i * 4;
     if (maskA[i] !== maskB[i]) {
-      // Bright magenta highlight on disputed pixels
       out[p4] = 244; out[p4 + 1] = 63; out[p4 + 2] = 94; out[p4 + 3] = 220;
     } else {
-      // Slight dim on agreed pixels so differences jump out
       out[p4] = 0; out[p4 + 1] = 0; out[p4 + 2] = 0; out[p4 + 3] = 95;
     }
   }
@@ -774,11 +831,24 @@ function buildDiffCanvas(maskA, maskB, w, h) {
 
 async function getAssets(p) {
   if (cache[p.id]) return cache[p.id];
-  const [imgNorm, imgBoost, imgMA, imgMB] = await Promise.all([
-    loadImage(p.img_norm), loadImage(p.img_boost), loadImage(p.mask_A), loadImage(p.mask_B)
-  ]);
-  const w = imgNorm.width, h = imgNorm.height;
-  const arrA = decodeMask(imgMA), arrB = decodeMask(imgMB);
+  let w, h, imgNorm, imgBoost, arrA, arrB;
+  if (MODE === "live") {
+    const [img, stack] = await Promise.all([
+      loadImage(`/data/fibsem/images/${p.id}.webp`),
+      loadImage(`/data/fibsem/labels/${p.id}.png`),
+    ]);
+    w = img.width; h = img.height;
+    imgNorm = img;
+    imgBoost = makeBoostCanvas(img);
+    [arrA, arrB] = decodeStackedSlots(stack, w, h, p.slot_A, p.slot_B);
+  } else {
+    const [iN, iB, iMA, iMB] = await Promise.all([
+      loadImage(p.img_norm), loadImage(p.img_boost), loadImage(p.mask_A), loadImage(p.mask_B)
+    ]);
+    w = iN.width; h = iN.height;
+    imgNorm = iN; imgBoost = iB;
+    arrA = decodeSingleMask(iMA); arrB = decodeSingleMask(iMB);
+  }
   const assets = {
     w, h, imgNorm, imgBoost, arrA, arrB,
     ovA_fill: buildOverlayCanvas(arrA, w, h, false),
@@ -795,17 +865,21 @@ async function go(idx) {
   if (idx < 0 || idx >= PUZZLES.length) return;
   cur = idx;
   const p = PUZZLES[cur];
-  activeAssets = await getAssets(p);
-  // Default boost ON automatically for 16-bit dark images
+  document.getElementById("viewBadge").textContent = "Loading photo...";
+  updateUI();
+  try {
+    activeAssets = await getAssets(p);
+  } catch (err) {
+    document.getElementById("viewBadge").textContent = "Error loading image: " + err.message;
+    return;
+  }
   boost = (p.bits === 16);
   document.getElementById("btnBoost").classList.toggle("active", boost);
-
-  // Focus Spot 1 automatically!
   if (p.spots && p.spots.length) zoomToBox(p.spots[0].box);
   else zoomFull();
-
-  updateUI();
   render();
+  // Preload next image smoothly in background
+  if (cur + 1 < PUZZLES.length) getAssets(PUZZLES[cur + 1]).catch(() => {});
 }
 
 function zoomToBox(b) {
@@ -816,6 +890,16 @@ function zoomToBox(b) {
 function zoomFull() {
   if (!activeAssets) return;
   view = { x: 0, y: 0, w: activeAssets.w, h: activeAssets.h };
+  render();
+}
+function stepZoom(factor) {
+  if (!activeAssets) return;
+  const cx = view.x + view.w * 0.5, cy = view.y + view.h * 0.5;
+  const nw = Math.max(60, Math.min(activeAssets.w, view.w * factor));
+  const nh = nw * (activeAssets.h / activeAssets.w);
+  view.w = nw; view.h = nh;
+  view.x = Math.max(0, Math.min(activeAssets.w - nw, cx - nw * 0.5));
+  view.y = Math.max(0, Math.min(activeAssets.h - nh, cy - nh * 0.5));
   render();
 }
 
@@ -832,13 +916,11 @@ function setMode(m) {
   }
   render();
 }
-
 function toggleBoost() {
   boost = !boost;
   document.getElementById("btnBoost").classList.toggle("active", boost);
   render();
 }
-
 function toggleOutline() {
   outlineOnly = !outlineOnly;
   document.getElementById("btnOutline").classList.toggle("active", outlineOnly);
@@ -855,14 +937,12 @@ function render() {
   const ch = Math.max(200, Math.round(rect.height * dpr));
   if (stage.width !== cw || stage.height !== ch) { stage.width = cw; stage.height = ch; }
   const ctx = stage.getContext("2d");
-  ctx.imageSmoothingEnabled = view.w > 260;
+  ctx.imageSmoothingEnabled = view.w > 220;
 
-  // Draw photo
   const bg = boost ? a.imgBoost : a.imgNorm;
   ctx.clearRect(0, 0, cw, ch);
   ctx.drawImage(bg, view.x, view.y, view.w, view.h, 0, 0, cw, ch);
 
-  // Draw overlay
   const alpha = parseInt(document.getElementById("opacitySlider").value, 10) / 100;
   let badge = "Photo only";
   const side = mode === "flicker" ? flickerSide : mode;
@@ -876,9 +956,7 @@ function render() {
     ctx.restore();
     badge = (mode === "flicker" ? "Flicker: " : "") + "Option " + side;
     const p = PUZZLES[cur], r = state[p.id];
-    if (r && r.vote) {
-      badge += (side === p.truth_side ? " (Proofread)" : " (AI's wrong pick)");
-    }
+    if (r && r.vote) badge += (side === p.truth_side ? " (Proofread)" : " (AI's wrong pick)");
   } else if (mode === "diff") {
     ctx.save();
     ctx.globalAlpha = 0.88;
@@ -888,16 +966,15 @@ function render() {
   }
   document.getElementById("viewBadge").textContent = badge;
 
-  // Mini overview map
   const mini = document.getElementById("mini");
-  mini.width = 160; mini.height = 106;
+  mini.width = 150; mini.height = 100;
   const mctx = mini.getContext("2d");
-  mctx.drawImage(bg, 0, 0, 160, 106);
+  mctx.drawImage(bg, 0, 0, 150, 100);
   mctx.strokeStyle = "#38bdf8";
   mctx.lineWidth = 2;
   mctx.strokeRect(
-    view.x / a.w * 160, view.y / a.h * 106,
-    view.w / a.w * 160, view.h / a.h * 106
+    view.x / a.w * 150, view.y / a.h * 100,
+    view.w / a.w * 150, view.h / a.h * 100
   );
 }
 
@@ -910,10 +987,9 @@ function updateUI() {
     `Series ${p.sequence} · ${p.bits}-bit microscope photo · ${p.diff_pct}% of pixels differ` +
     (p.broke_v5 ? " · New AI slipped here" : "");
 
-  // Spots bar
   const bar = document.getElementById("spotsBar");
-  bar.innerHTML = `<span class="lbl">Jump to problem spot:</span>`;
-  (p.spots || []).forEach((s, idx) => {
+  bar.innerHTML = `<span class="lbl">Jump to spot:</span>`;
+  (p.spots || []).forEach((s) => {
     const b = document.createElement("button");
     b.className = "btn sm";
     b.textContent = `${s.title}: ${s.label}`;
@@ -926,7 +1002,6 @@ function updateUI() {
   fullBtn.onclick = zoomFull;
   bar.appendChild(fullBtn);
 
-  // Stage 1 vs Stage 2
   const blind = document.getElementById("stageBlind");
   const rev = document.getElementById("stageReveal");
   if (!r.vote) {
@@ -968,7 +1043,7 @@ function updateUI() {
   }
 
   document.getElementById("btnNext").textContent =
-    cur === PUZZLES.length - 1 ? "Finish & Export →" : "Next mystery →";
+    cur === PUZZLES.length - 1 ? "Finish & Share →" : "Next mystery →";
 }
 
 function castVote(v) {
@@ -997,26 +1072,17 @@ function nextOrFinish() {
   else openSummary();
 }
 
-// Mouse pan, zoom & live pixel inspector
+// Mouse & touch pan/zoom + pixel inspector
 const stageEl = document.getElementById("stage");
-function clientToImg(e) {
+function clientToImg(cx, cy) {
   const rect = stageEl.getBoundingClientRect();
-  const fx = (e.clientX - rect.left) / rect.width;
-  const fy = (e.clientY - rect.top) / rect.height;
+  const fx = (cx - rect.left) / rect.width;
+  const fy = (cy - rect.top) / rect.height;
   return { ix: view.x + fx * view.w, iy: view.y + fy * view.h, fx, fy };
 }
-stageEl.addEventListener("mousemove", e => {
+function updateHoverTip(cx, cy) {
   if (!activeAssets) return;
-  if (dragging && dragStart) {
-    const rect = stageEl.getBoundingClientRect();
-    const dx = (e.clientX - dragStart.cx) / rect.width * view.w;
-    const dy = (e.clientY - dragStart.cy) / rect.height * view.h;
-    view.x = Math.max(0, Math.min(activeAssets.w - view.w, dragStart.vx - dx));
-    view.y = Math.max(0, Math.min(activeAssets.h - view.h, dragStart.vy - dy));
-    render();
-    return;
-  }
-  const { ix, iy } = clientToImg(e);
+  const { ix, iy } = clientToImg(cx, cy);
   const px = Math.max(0, Math.min(activeAssets.w - 1, Math.floor(ix)));
   const py = Math.max(0, Math.min(activeAssets.h - 1, Math.floor(iy)));
   const cA = activeAssets.arrA[py * activeAssets.w + px];
@@ -1027,18 +1093,34 @@ stageEl.addEventListener("mousemove", e => {
   } else {
     tip.innerHTML = `<span style="color:#fda4af">Disagree here:</span> Option A = <b>${CLASS_NAMES[cA]}</b> &nbsp;|&nbsp; Option B = <b>${CLASS_NAMES[cB]}</b>`;
   }
-});
-stageEl.addEventListener("mousedown", e => {
+}
+stageEl.addEventListener("pointerdown", e => {
+  stageEl.setPointerCapture(e.pointerId);
   dragging = true;
   dragStart = { cx: e.clientX, cy: e.clientY, vx: view.x, vy: view.y };
+  updateHoverTip(e.clientX, e.clientY);
 });
-window.addEventListener("mouseup", () => { dragging = false; dragStart = null; });
+stageEl.addEventListener("pointermove", e => {
+  if (!activeAssets) return;
+  if (dragging && dragStart) {
+    const rect = stageEl.getBoundingClientRect();
+    const dx = (e.clientX - dragStart.cx) / rect.width * view.w;
+    const dy = (e.clientY - dragStart.cy) / rect.height * view.h;
+    view.x = Math.max(0, Math.min(activeAssets.w - view.w, dragStart.vx - dx));
+    view.y = Math.max(0, Math.min(activeAssets.h - view.h, dragStart.vy - dy));
+    render();
+    return;
+  }
+  updateHoverTip(e.clientX, e.clientY);
+});
+stageEl.addEventListener("pointerup", () => { dragging = false; dragStart = null; });
+stageEl.addEventListener("pointercancel", () => { dragging = false; dragStart = null; });
 stageEl.addEventListener("wheel", e => {
   if (!activeAssets) return;
   e.preventDefault();
-  const { ix, iy, fx, fy } = clientToImg(e);
+  const { ix, iy, fx, fy } = clientToImg(e.clientX, e.clientY);
   const factor = e.deltaY > 0 ? 1.22 : 0.82;
-  const nw = Math.max(70, Math.min(activeAssets.w, view.w * factor));
+  const nw = Math.max(60, Math.min(activeAssets.w, view.w * factor));
   const nh = nw * (activeAssets.h / activeAssets.w);
   view.w = nw; view.h = nh;
   view.x = Math.max(0, Math.min(activeAssets.w - nw, ix - fx * nw));
@@ -1069,6 +1151,7 @@ function buildReport() {
   let wins = 0, same = 0, unsure = 0, answered = 0;
   const clueCounts = {};
   const lines = [];
+  const who = playerName || "Anonymous";
   PUZZLES.forEach((p, idx) => {
     const r = state[p.id];
     const out = outcomeOf(p, r);
@@ -1088,7 +1171,7 @@ function buildReport() {
   });
   const topClues = Object.entries(clueCounts).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} (${v}x)`).join(", ");
   const header = [
-    `### Fred's Blind Visual Review — 12 Lamella Judge v6 Mysteries (look half)`,
+    `### ${who}'s Blind Visual Review — 12 Lamella Judge v6 Mysteries (look half)`,
     `Answered: ${answered}/${PUZZLES.length} | Beat AI: ${wins} | Same as AI: ${same} | Can't tell: ${unsure}`,
     topClues ? `Top visual clues: ${topClues}` : "",
     "",
@@ -1097,12 +1180,14 @@ function buildReport() {
   return { wins, same, unsure, answered, text: header };
 }
 
-function openHelp() { document.getElementById("helpModal").classList.add("open"); }
+function openHelp() { updatePlayerUI(); document.getElementById("helpModal").classList.add("open"); }
 function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 function openSummary() {
   const rep = buildReport();
+  const who = playerName ? `${playerName}'s ` : "";
+  document.getElementById("summaryTitle").textContent = `${who}Human vs. AI Scorecard`;
   document.getElementById("statGrid").innerHTML = `
-    <div class="stat"><div class="n" style="color:var(--green)">${rep.wins}</div><div class="l">You beat the AI</div></div>
+    <div class="stat"><div class="n" style="color:var(--green)">${rep.wins}</div><div class="l">Beat the AI</div></div>
     <div class="stat"><div class="n" style="color:var(--amber)">${rep.same}</div><div class="l">Fooled human too</div></div>
     <div class="stat"><div class="n" style="color:#94a3b8">${rep.unsure}</div><div class="l">Too subtle to tell</div></div>
   `;
@@ -1114,13 +1199,15 @@ function copyReport() {
   const txt = document.getElementById("exportText").textContent;
   navigator.clipboard.writeText(txt).then(() => {
     const b = document.getElementById("copyBtn");
-    b.textContent = "Copied! Paste into chat";
-    setTimeout(() => b.textContent = "Copy report for chat", 2200);
+    b.textContent = "Copied! Paste in Slack #b4 or chat";
+    setTimeout(() => b.textContent = "Copy report for Slack / chat", 2400);
   });
 }
 
 function downloadJson() {
+  const who = (playerName || "player").toLowerCase().replace(/[^a-z0-9]+/g, "_");
   const payload = {
+    player: playerName || "Anonymous",
     created: new Date().toISOString(),
     puzzles: PUZZLES.map(p => ({
       id: p.id, sequence: p.sequence, bits: p.bits, ai_role: p.ai_role, truth_side: p.truth_side,
@@ -1130,22 +1217,39 @@ function downloadJson() {
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = "fred_visual_puzzle_answers.json";
+  a.download = `lamella_puzzles_${who}.json`;
   a.click();
 }
 
-// Boot
+updatePlayerUI();
 setMode("flicker");
 go(0);
-if (Object.keys(state).length === 0) openHelp();
+if (Object.keys(state).length === 0 || !playerName) openHelp();
 </script>
 </body>
 </html>
 """
 
 
+def _write_and_verify(out_file: pathlib.Path, mode: str, puzzles: list[dict], w: int, h: int, look_ids: set, check_ids: set, holdout_ids: set):
+    out_file.parent.mkdir(parents=True, exist_ok=True)
+    html = (
+        HTML_TEMPLATE.replace("__MODE__", mode)
+        .replace("__PUZZLES_JSON__", json.dumps(puzzles))
+        .replace("__W__", str(w))
+        .replace("__H__", str(h))
+    )
+    out_file.write_text(html, encoding="utf-8")
+
+    found_ids = set(re.findall(r"img_\d{4}", html))
+    assert found_ids <= look_ids, f"LEAKAGE DETECTED in {out_file}: {found_ids - look_ids}"
+    assert not (found_ids & check_ids), f"CHECK HALF LEAK in {out_file}!"
+    assert not (found_ids & holdout_ids), f"HOLDOUT LEAK in {out_file}!"
+    kb = out_file.stat().st_size / 1024
+    print(f"Wrote [{mode:7s}] {out_file} ({kb:.1f} KB) — leakage check PASSED ({len(found_ids)} look images).")
+
+
 def main():
-    # Load Fred's split + team split for hard anti-leakage verification
     half_map = {r["sequence"]: r["half"] for r in csv.DictReader(open(REPO / "workspaces/fred/failures/split.csv"))}
     split_file = json.loads((REPO / "shared/splits/lamella_split.json").read_text(encoding="utf-8"))
     holdout_ids = set(split_file["holdout"])
@@ -1165,7 +1269,6 @@ def main():
     data_rows = {r["image_id"]: r for r in csv.DictReader(open(DATA_ROOT / "data.csv"))}
     key_rows = {r["image_id"]: r for r in csv.DictReader(open(DATA_ROOT / "key.csv"))}
 
-    # Compute diff pixel counts only for look misses so we pick the clearest representative per sequence
     diff_counts = {}
     for iid in look_ids:
         if v6_rows[iid]["p_first"]:
@@ -1175,14 +1278,13 @@ def main():
         roles = [krow[s] for s in slots]
         p_idx = roles.index("proofread")
         ms = [_read_tif(row[f"label_{s}"]) for s in slots]
-        # Average diff against models as tie-breaker
         diff_counts[iid] = int(np.mean([(ms[i] != ms[p_idx]).sum() for i in range(4) if i != p_idx]))
 
     chosen = select_puzzle_images(look_ids, v6_rows, v5_rows, diff_counts)
     print(f"Building {len(chosen)} visual mysteries strictly from look half (65 imgs / 21 seqs):")
 
     rng = np.random.default_rng(20261216)
-    puzzles = []
+    offline_puzzles, live_puzzles = [], []
     for idx, (iid, seq, bits, broke_v5) in enumerate(chosen, 1):
         assert iid in look_ids and iid not in check_ids and iid not in holdout_ids
         row, krow = data_rows[iid], key_rows[iid]
@@ -1194,28 +1296,41 @@ def main():
         p_idx = roles.index("proofread")
         ms_raw = [_read_tif(row[f"label_{s}"]) for s in slots]
 
-        pick_idx, gap, adv_full = _v6_attribution(raw, ms_raw, p_idx)
+        pick_idx, _, adv_full = _v6_attribution(raw, ms_raw, p_idx)
         assert pick_idx != p_idx, f"Expected Judge v6 miss on {iid}, got hit!"
 
         truth_m = ms_raw[p_idx].astype(np.uint8)
         pick_m = ms_raw[pick_idx].astype(np.uint8)
-        spots = _find_top_spots(truth_m, pick_m, adv_full, DISPLAY_W, DISPLAY_H)
-        why_plain = _plain_english_why(truth_m, pick_m, adv_full, bits, broke_v5)
-
-        # Resize photo & masks cleanly to display size
-        img_norm = np.array(Image.fromarray(_stretch_normal(raw)).resize((DISPLAY_W, DISPLAY_H), Image.LANCZOS))
-        img_boost = np.array(Image.fromarray(_stretch_boost(raw)).resize((DISPLAY_W, DISPLAY_H), Image.LANCZOS))
-        m_truth_d = np.array(Image.fromarray(truth_m * 50).resize((DISPLAY_W, DISPLAY_H), Image.NEAREST))
-        m_pick_d = np.array(Image.fromarray(pick_m * 50).resize((DISPLAY_W, DISPLAY_H), Image.NEAREST))
-
-        # Randomly assign proofread to Option A or Option B (deterministic seed, balanced)
-        truth_side = "A" if rng.random() < 0.5 else "B"
-        mA, mB = (m_truth_d, m_pick_d) if truth_side == "A" else (m_pick_d, m_truth_d)
-
+        why_plain = _plain_english_why(truth_m, pick_m, bits, broke_v5)
         diff_pct = round(100.0 * float((truth_m != pick_m).mean()), 2)
-        print(f"  {idx:2d}. {iid} ({seq}, {bits:2d}-bit) | AI picked {roles[pick_idx]:7s} | diff={diff_pct:5.2f}% | truth=Option {truth_side} | spots={len(spots)}")
 
-        puzzles.append(
+        truth_side = "A" if rng.random() < 0.5 else "B"
+        slot_A, slot_B = (p_idx, pick_idx) if truth_side == "A" else (pick_idx, p_idx)
+
+        # Live web version (reads /data/fibsem/ at 768x512)
+        live_puzzles.append(
+            dict(
+                id=iid,
+                sequence=seq,
+                bits=int(bits),
+                broke_v5=bool(broke_v5),
+                ai_role=roles[pick_idx],
+                truth_side=truth_side,
+                slot_A=int(slot_A),
+                slot_B=int(slot_B),
+                diff_pct=diff_pct,
+                why_plain=why_plain,
+                spots=_find_top_spots(truth_m, pick_m, adv_full, LIVE_W, LIVE_H),
+            )
+        )
+
+        # Offline self-contained version (1024x682 embedded data URIs)
+        img_norm = np.array(Image.fromarray(_stretch_normal(raw)).resize((OFFLINE_W, OFFLINE_H), Image.LANCZOS))
+        img_boost = np.array(Image.fromarray(_stretch_boost(raw)).resize((OFFLINE_W, OFFLINE_H), Image.LANCZOS))
+        m_truth_d = np.array(Image.fromarray(truth_m * 50).resize((OFFLINE_W, OFFLINE_H), Image.NEAREST))
+        m_pick_d = np.array(Image.fromarray(pick_m * 50).resize((OFFLINE_W, OFFLINE_H), Image.NEAREST))
+        mA, mB = (m_truth_d, m_pick_d) if truth_side == "A" else (m_pick_d, m_truth_d)
+        offline_puzzles.append(
             dict(
                 id=iid,
                 sequence=seq,
@@ -1225,33 +1340,18 @@ def main():
                 truth_side=truth_side,
                 diff_pct=diff_pct,
                 why_plain=why_plain,
-                spots=spots,
+                spots=_find_top_spots(truth_m, pick_m, adv_full, OFFLINE_W, OFFLINE_H),
                 img_norm=_to_data_uri_jpg(img_norm, quality=84),
                 img_boost=_to_data_uri_jpg(img_boost, quality=84),
                 mask_A=_to_data_uri_png(mA),
                 mask_B=_to_data_uri_png(mB),
             )
         )
+        print(f"  {idx:2d}. {iid} ({seq}, {bits:2d}-bit) | AI={roles[pick_idx]:7s} (slot {slots[pick_idx]}) | truth={slots[p_idx]}->Opt {truth_side}")
 
-    out_dir = HERE / "site"
-    out_dir.mkdir(parents=True, exist_ok=True)
-    html = (
-        HTML_TEMPLATE.replace("__PUZZLES_JSON__", json.dumps(puzzles))
-        .replace("__W__", str(DISPLAY_W))
-        .replace("__H__", str(DISPLAY_H))
-    )
-    out_file = out_dir / "index.html"
-    out_file.write_text(html, encoding="utf-8")
-
-    # Hard anti-leakage verification on final HTML output!
-    found_ids = set(re.findall(r"img_\d{4}", html))
-    assert found_ids <= set(look_ids), f"LEAKAGE DETECTED: {found_ids - set(look_ids)}"
-    assert not (found_ids & set(check_ids)), "CHECK HALF LEAK!"
-    assert not (found_ids & holdout_ids), "HOLDOUT LEAK!"
-
-    mb = out_file.stat().st_size / 1e6
-    print(f"\nWrote self-contained site: {out_file} ({mb:.2f} MB)")
-    print(f"Leakage check PASSED: {len(found_ids)} images, 100% inside look half (0 check, 0 holdout).")
+    look_set, check_set = set(look_ids), set(check_ids)
+    _write_and_verify(REPO / "shared/explorer/web/puzzles/index.html", "live", live_puzzles, LIVE_W, LIVE_H, look_set, check_set, holdout_ids)
+    _write_and_verify(HERE / "site/index.html", "offline", offline_puzzles, OFFLINE_W, OFFLINE_H, look_set, check_set, holdout_ids)
 
 
 if __name__ == "__main__":
