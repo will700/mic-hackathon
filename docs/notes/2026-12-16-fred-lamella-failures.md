@@ -63,6 +63,7 @@ team numbers on all 132 dev images.** The 37 locked holdout images are not used 
 ## Proposal (Fred, 16 Dec, evening): rank on each mask's own score, not on comparisons between masks
 
 **Status: a proposal for all four, not a decision.** It would change parts of "Keep judge version 5" and "What an expert checks first" in `docs/decisions.md`.
+Fred recalls the 10:24 call on 16 Dec leaning this way; the call note (`2026-12-16-team-call-roles-and-next-steps.md`) does not record it.
 
 - **The proposal:** every check and every ranking should rest on scores each mask earns on its own (fit to the image, physics, a reference model).
   Comparing the masks with each other (agreement, disagreement, votes) should not be the main measure. It can stay as extra evidence.
