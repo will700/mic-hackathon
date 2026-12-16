@@ -41,7 +41,12 @@
    "first_16": [
     5,
     19
-   ]
+   ],
+   "half": [
+    8,
+    45
+   ],
+   "seconds": 0.2
   },
   "vesicle": {
    "images": 5,

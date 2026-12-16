@@ -15,15 +15,20 @@
    "images": 132,
    "masks": 3,
    "line": 0.4,
-   "accepted": 84,
-   "bad": 7,
+   "accepted": 85,
+   "bad": 3,
    "far": 0,
-   "back": 5,
-   "first": 93,
+   "back": 9,
+   "first": 95,
    "first_16": [
     13,
     19
-   ]
+   ],
+   "half": [
+    6,
+    42
+   ],
+   "seconds": 0.1
   },
   "vesicle": {
    "images": 5,

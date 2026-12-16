@@ -1054,7 +1054,7 @@ def test_package():
         assert b"app.js" in urllib.request.urlopen(address).read()
         docs = address.replace("sample/", "docs"); assert b"docs.js" in urllib.request.urlopen(docs).read()  # sent on to docs/
         for f in DOCS.iterdir():
-            assert urllib.request.urlopen(f"{docs}/{f.name}").read() == f.read_bytes(), f.name
+            assert urllib.request.urlopen(f"{docs}/{f.name}").read() == (judges.page(f.read_text(encoding="utf-8")).encode() if f.suffix == ".md" else f.read_bytes()), f.name
         state = lambda: json.loads(urllib.request.urlopen(address + "api/state").read())["run"]
         until(lambda: state()["status"] != "running", 300)
         assert (state()["status"], state()["done"]) == ("finished", 20), state()
