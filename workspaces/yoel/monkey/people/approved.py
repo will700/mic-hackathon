@@ -7,7 +7,7 @@ seed, steps = int(os.environ.get("SEED", 1)), int(os.environ.get("STEPS", 150));
 d, r = w / "data", w / "data/results"; A = r / "approved"
 second = None
 def other(body=None, what="state?since=0"):
-    q = urllib.request.Request(f"http://127.0.0.1:8363/api/{what}", None if body is None else json.dumps(body).encode(), {"Content-Type": "application/json"})
+    q = urllib.request.Request(f"http://127.0.0.1:8368/api/{what}", None if body is None else json.dumps(body).encode(), {"Content-Type": "application/json"})
     try:
         with urllib.request.urlopen(q, timeout=60) as f: return json.load(f)
     except urllib.error.HTTPError as e: return {"HTTP": e.code, **json.load(e)}
@@ -15,7 +15,7 @@ def window(on):
     global second
     if second: second.kill(); second.wait(); second = None
     if on:
-        second = subprocess.Popen([t.python, str(M.APP / "run.py"), "--port", "8363", "--no-browser", "view", str(r)], stdout=open(t.log, "ab"), stderr=subprocess.STDOUT)
+        second = subprocess.Popen([t.python, str(M.APP / "run.py"), "--port", "8368", "--no-browser", "view", str(r)], stdout=open(t.log, "ab"), stderr=subprocess.STDOUT)
         for _ in range(200):
             try: other(); return
             except OSError: time.sleep(.05)
@@ -81,7 +81,7 @@ for n in range(steps):
             except Exception: pass
         q = threading.Thread(target=safe); q.start(); time.sleep(rnd.choice((0, .01, .03, .08))); t.p.kill(); t.p.wait(); q.join(); t.start(); wait()
     elif op == "write into approved" and A.is_dir():
-        f = A / f"{id}.tif"; f.write_bytes(next(iter(masks["model_1"].values()))); strange.add(f.name); x = say(id, "accept", rnd.randint(1, 3)); urllib.request.urlopen("http://127.0.0.1:8362/results/approved.zip", timeout=60).read(); strange.discard(f.name)  # ours: the tool looks for such files when the folder is opened or exported
+        f = A / f"{id}.tif"; f.write_bytes(next(iter(masks["model_1"].values()))); strange.add(f.name); x = say(id, "accept", rnd.randint(1, 3)); urllib.request.urlopen("http://127.0.0.1:8367/results/approved.zip", timeout=60).read(); strange.discard(f.name)  # ours: the tool looks for such files when the folder is opened or exported
     elif op == "delete in approved" and A.is_dir(): [f.unlink(missing_ok=True) for f in list(A.glob("*.tif"))[:3]]
     elif op == "second window": window(not second)
     elif op == "wait": time.sleep(rnd.choice((.3, 1.2)))
