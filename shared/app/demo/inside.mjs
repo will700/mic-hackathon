@@ -30,6 +30,20 @@ function open({ name, files }) {  // files: [path inside the folder, File]. They
   tool.opened(name);
   return { folder: at };
 }
+// Our samples, for the page Export. Their files come from the website when Python reads them for the first time. An address of null: too large for the demo, so it only looks as if it were there
+function samples({ samples: name, data, files }) {
+  const lazy = (url, size) => ({ size, slice(a, b) { this.all ??= bring(url); return this.all.slice(a, b); } });
+  const at = `/in/${name}`; py.FS.mkdirTree(at); try { py.FS.unmount(at); } catch { /* not opened before */ }
+  py.FS.mount(py.FS.filesystems.WORKERFS, { blobs: files.map(([path, url, size]) => ({ name: path, data: lazy(url, size) })) }, at);
+  tool.samples(name, data);
+  return {};
+}
+function bring(url) {  // Python cannot wait, so this call does
+  const r = new XMLHttpRequest(); r.open('GET', new URL(`../${url}`, import.meta.url), false); r.responseType = 'blob';
+  try { r.send(); } catch { /* no network: the status is 0 */ }
+  if (r.status !== 200) throw new py.FS.ErrnoError(29);  // "I/O error"
+  return r.response;
+}
 function call({ method, path, body }) {
   const r = tool.ask(method, path, body || ''), [status, type, out] = r.toJs(); r.destroy();
   return { status, type, out };
@@ -47,7 +61,7 @@ async function work() {
 onmessage = async ({ data: { id, ...what } }) => {
   await ready;
   try {
-    const r = what.files ? open(what) : call(what);
+    const r = what.samples ? samples(what) : what.said ? (tool.told(what.said), {}) : what.files ? open(what) : call(what);
     postMessage({ id, r }, r.out ? [r.out.buffer] : []);
   } catch (e) { postMessage({ id, broken: String(e) }); }
   if (/^\/api\/say|masks\.gz/.test(what.path)) quiet = Date.now() + 1200;

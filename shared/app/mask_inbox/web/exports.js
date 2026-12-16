@@ -1,5 +1,5 @@
 // The page "Export", at #/export: a copy that stays as it is, of a window the person chooses. exports.py counts and writes, and this only shows it.
-// In the public demo there is no tool that could write one, so the menu in the inbox stays there.
+// In the public demo, with our samples, some files are too large to come along: DEMO.without() names the parts that are not there.
 const PARTS = {
   masks: ['Approved masks', 'In your file type, with your class numbers', 'file'], decisions: ['Decisions', 'CSV, one row for each image', 'row'],
   ranking: ['Ranking and scores', 'CSV, best mask first for each image', 'row'], 'error-maps': ['Error maps', 'TIFF, and CSV with position and doubt from 0 to 1', 'file'],
@@ -19,7 +19,7 @@ const partWords = (a) => listWords(a.map((k) => PARTS[k][0].toLowerCase().replac
 const exportAsk = () => ({ what: ex.what.join(), since: ex.since === 'days' ? ex.from : ex.since || 'last', until: ex.since === 'days' ? ex.until : '', checked: ex.checked && ex.what.includes('images') ? '1' : '' });
 
 async function exportPage() {
-  if (DEMO && !DEMO.own) return location.replace('#/');
+  for (const k of DEMO?.without?.() || []) { delete PARTS[k]; Object.values(USES).forEach((u) => { u[1] = u[1].filter((p) => p !== k); }); }
   Object.assign(ex, { what: ex.what || [...USES.software[1]], x: null, rev: -1, busy: false, since: '' });
   $('#app').innerHTML = `${notice()}<header class="top">${brand()}<a class="btn quiet" href="#/">${icon('back')}All images</a><span class="grow">${noteHtml()}</span><span class="hide-small">${docsLink('#reading-the-results')}</span></header>
     <main class="queue exports"><div class="queue-head"><div><h1>Export</h1><p id="ex-live"></p></div></div><div class="cols" id="ex-now"></div><div id="ex-past"></div></main>`;
@@ -43,7 +43,7 @@ function exportDraw() {
   const pick = (k, name, says, n) => `<label><input type="radio" name="window" data-ex="since:${k}" ${ex.since === k ? 'checked' : ''}><span><b>${name}</b>${says ? `<span>${says}</span>` : ''}</span><span class="num">${n == null ? '' : n.toLocaleString('en')}</span></label>`;
   const since = x.last ? `Since ${onDay(x.last.time)}${x.last.latest ? '' : `, the last export with ${partWords(ex.what)}`}${x.newer ? `. ${x.newer} changed` : ''}` : `You have not exported ${partWords(ex.what)} together yet, so this is all`;
   const day = (k, name) => `<span>${name} <input type="date" class="field" data-ex="${k}" aria-label="${name} this day" value="${ex[k]}"></span>`;
-  $('#ex-live').innerHTML = `Always up to date: <button class="link" data-approved>results/approved</button>`;
+  $('#ex-live').innerHTML = RUN.approved ? `Always up to date: <button class="link" data-approved>results/approved</button>` : '';
   $('#ex-now').innerHTML = `<div>
     <section><h2 id="ex-w">Which images</h2><div class="card opts" role="radiogroup" aria-labelledby="ex-w">
       ${x.earlier.length || x.last ? pick('last', 'New since the last export', ex.what.length ? since : '', x.new) : ''}
@@ -51,7 +51,7 @@ function exportDraw() {
       ${pick('days', 'From a day to a day', ex.since === 'days' ? `<span class="days">${day('from', 'From')}${day('until', 'to')}</span>` : '', ex.since === 'days' && (ex.from || ex.until) ? x.images : null)}</div></section>
     <section><h2>What</h2>${picks('ex', Object.entries(USES).map(([k, [name]]) => [`use:${k}`, name]), `use:${Object.keys(USES).find((k) => USES[k][1].join() === ex.what.join())}`, 'Start with')}
       <div class="card opts">${Object.entries(PARTS).map(([k, [name, says, unit]]) => `<label><input type="checkbox" data-ex="part:${k}" ${ex.what.includes(k) ? 'checked' : ''}><span><b>${name}</b><span>${says}</span></span><span class="num">${x.files?.[k] ? many(x.files[k], unit) : ''}</span></label>
-        ${k === 'images' && ex.what.includes('images') ? `<label class="checked-only"><input type="checkbox" data-ex="checked" ${ex.checked ? 'checked' : ''}><span><b>Only those a person checked</b></span><span></span></label>` : ''}`).join('')}</div></section></div>
+        ${k === 'images' && ex.what.includes('images') ? `<label class="checked-only"><input type="checkbox" data-ex="checked" ${ex.checked ? 'checked' : ''}><span><b>Only those a person checked</b></span><span></span></label>` : ''}`).join('')}</div>${DEMO?.left?.() || ''}</section></div>
     <aside class="card">${exportSum(x)}</aside>`;
   $('#ex-past').innerHTML = x.earlier.length ? `<section><h2>Earlier exports</h2><div class="card">${x.earlier.slice(0, 30).map((p) => `<div class="past"><span>${onDay(p.time, true)}</span><span>${many(p.images, 'image')}, ${p.window === 'all' ? 'all' : p.window === 'last' ? `new since ${onDay(p.since)}` : [p.days.from && `from ${p.days.from}`, p.days.until && `until ${p.days.until}`].filter(Boolean).join(' ')}</span>
     <span>${listWords(p.parts.map((k, i) => (i ? PARTS[k][0].toLowerCase() : PARTS[k][0])))}${p.changed ? `<b>${many(p.changed, 'decision')} changed since</b>` : ''}</span>

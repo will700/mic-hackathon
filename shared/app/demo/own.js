@@ -1,5 +1,33 @@
 // The demo with a visitor's own folder (?own). The page is the tool's page with nothing left out, and its calls go to the tool's own Python, which
 // runs in a worker of this browser (inside.mjs, inside.py). This file opens the folder, passes the calls on, and says how far the download is.
+// demo.js takes the first three things here too: the tool in a worker, files to save, and the first page.
+
+// The tool in a worker. changed() is called when there is something new to say about it. state: coming, ready or broken. got, all: bytes of the download
+function insideTool(changed) {
+  const worker = new Worker('demo/inside.mjs', { type: 'module' }), waiting = new Map(), tool = { state: 'coming', got: 0, all: 0 }; let n = 0;
+  tool.call = (what) => (tool.state === 'broken' ? Promise.resolve({ broken: true }) : new Promise((ok) => { waiting.set(++n, ok); worker.postMessage({ id: n, ...what }); }));
+  function broke(why) { console.error(why); tool.state = 'broken'; waiting.forEach((ok) => ok({ broken: true })); waiting.clear(); changed(); }
+  worker.onmessage = ({ data }) => {
+    if (data.id) { waiting.get(data.id)?.(data.broken ? data : data.r); waiting.delete(data.id); }
+    if (data.got) ({ got: tool.got, all: tool.all } = data);
+    if (data.ready) tool.state = 'ready';
+    data.broken ? broke(data.broken) : changed();
+  };
+  worker.onerror = (e) => broke(e.message);
+  return tool;
+}
+const loaded = ({ got, all }) => `${Math.round(got / 1e6)} of ${Math.round(all / 1e6) || '?'} MB`;
+
+// The page makes a link to a file of the tool and clicks it, or a person does. Here no server stands behind it. get(path): { out, type }, or { error }
+function savesFiles(get) {
+  const click = HTMLAnchorElement.prototype.click, ours = (a) => /^results\/(exports\/)?[\w-]+\.(zip|csv)$/.test(a?.getAttribute('href') || '') && a.getAttribute('href');
+  async function save(path) {
+    const r = await get(path), a = document.createElement('a'); if (!r.out) return;
+    a.href = URL.createObjectURL(new Blob([r.out], { type: r.type })); a.download = path.startsWith('results/exports/') ? 'export.zip' : path.split('/').pop(); click.call(a); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  }
+  HTMLAnchorElement.prototype.click = function () { const to = ours(this); to ? save(to) : click.call(this); };
+  addEventListener('click', (e) => { const to = ours(e.target.closest?.('a')); if (to) { e.preventDefault(); save(to); } }, true);
+}
 
 // The first page, in the demo and from here: that of the app (start.js), with what the web can offer. on: what they have begun with, [name, line, address]
 function firstPage(bar, on, samples) {
@@ -11,30 +39,20 @@ function firstPage(bar, on, samples) {
       ${on ? `<div class="go-on"><div><b>${esc(on[0])}</b><span>${on[1]}</span></div><a class="btn main big" href="${on[2]}">Go on${icon('next')}</a></div>` : ''}
       <nav class="ways" aria-label="Start">${way('play', 'Try it on sample images', 'With a short tour', samples)}
         ${way('folder', 'Open your own folder', 'Your images stay on this computer', 'href="?own#/open"')}
-        ${way('link', 'Install the tool', 'For large volumes and your lab', 'href="docs/#quick-start" target="_blank"')}</nav>
+        ${window.NOT_PUBLIC ? way('link', 'Read the docs', NOT_PUBLIC, 'href="docs/" target="_blank"') : way('link', 'Install the tool', 'For large volumes and your lab', 'href="docs/#quick-start" target="_blank"')}</nav>
       <footer><p>Picture: ${link('https://doi.org/10.5281/zenodo.24786597', 'Berger and Darrow')}, ${link('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0')}, red added</p></footer>
     </main>`;
 }
 
 if (location.search === '?own') window.DEMO = (() => {
-  const real = window.fetch.bind(window), worker = new Worker('demo/inside.mjs', { type: 'module' }), waiting = new Map(), pictures = new Map();
+  const real = window.fetch.bind(window), inside_ = insideTool(() => line()), { call } = inside_, pictures = new Map();
   document.documentElement.classList.add('own');
-  let n = 0, got = 0, all = 0, state = 'coming', last = '', taken = true;  // state: coming, ready or broken. taken: what they decided is in a zip they have
-  const call = (what) => (state === 'broken' ? Promise.resolve({ broken: true }) : new Promise((ok) => { waiting.set(++n, ok); worker.postMessage({ id: n, ...what }); }));
-  worker.onmessage = ({ data }) => {
-    if (data.id) { waiting.get(data.id)(data.broken ? data : data.r); waiting.delete(data.id); }
-    if (data.got) { ({ got, all } = data); }
-    if (data.ready) state = 'ready';
-    if (data.broken) broke(data.broken);
-    line();
-  };
-  worker.onerror = (e) => broke(e.message);
-  function broke(why) { console.error(why); state = 'broken'; waiting.forEach((ok) => ok({ broken: true })); waiting.clear(); line(); }
+  let last = '', taken = true;  // taken: what they decided is in a file they have
 
   /* One line at the top: that nothing leaves this computer, and how far the download is */
-  const mb = (x) => Math.round(x / 1e6);
-  const says = () => (state === 'broken' ? `<span>${got < all || !all ? 'The judge could not be loaded. Reload this page.' : 'The judge stopped. Most often this browser ran out of memory. Reload this page, and open fewer or smaller images.'}</span>`
-    : `<span>Your images stay on this computer. Nothing is uploaded.</span>${state === 'coming' ? `<span role="status">${got < all || !all ? `Getting the judge, ${mb(got)} of ${mb(all) || '?'} MB` : 'Starting the judge'}</span>` : ''}`) + '<a href="./#/start">Back to the demo</a>';
+  const coming = () => inside_.got < inside_.all || !inside_.all;
+  const says = () => (inside_.state === 'broken' ? `<span>${coming() ? 'The judge could not be loaded. Reload this page.' : 'The judge stopped. Most often this browser ran out of memory. Reload this page, and open fewer or smaller images.'}</span>`
+    : `<span>Your images stay on this computer. Nothing is uploaded.</span>${inside_.state === 'coming' ? `<span role="status">${coming() ? `Getting the judge, ${loaded(inside_)}` : 'Starting the judge'}</span>` : ''}`) + '<a href="./#/start">Back to the demo</a>';
   const bar = () => { last = says(); return `<div class="notice sample demo" id="own-bar">${last}</div>`; };
   function line() { const el = document.getElementById('own-bar'), now = says(); if (el && now !== last) el.innerHTML = last = now; }
 
@@ -79,7 +97,6 @@ if (location.search === '?own') window.DEMO = (() => {
   });
 
   /* The page's calls */
-  const FILE = { 'decisions.csv': 1, 'scores.csv': 1, 'answers.csv': 1 };
   async function tool(method, path, body) {
     const r = await call({ method, path: `/${path}`, body });
     if (r.broken) throw TypeError('The judge is gone');
@@ -98,22 +115,14 @@ if (location.search === '?own') window.DEMO = (() => {
     if (path === 'api/choose') return Response.json(await choose());
     if (path === 'api/folders') return Response.json({ names: [] });
     if (!/^(api|results)\//.test(path)) return real(what, how);
-    if (state === 'coming' && path.startsWith('api/state')) return Response.json(NOTHING);  // the page is there at once
+    if (inside_.state === 'coming' && path.startsWith('api/state')) return Response.json(NOTHING);  // the page is there at once
     const r = await tool(how?.method || 'GET', path, how?.body);
     if (path === 'api/say') taken = false;
     if (path === 'api/look') await poll();  // the question about what is in the images needs the names from the tool
     if (path.startsWith('api/state')) { const s = JSON.parse(new TextDecoder().decode(r.out)); await show(s); return Response.json(s); }
     return new Response(r.out, { status: r.status, headers: { 'Content-Type': r.type } });
   };
-  // Files to save. The page makes a link to them, and here no server stands behind it
-  async function save(path) {
-    const r = await tool('GET', path), a = document.createElement('a'), name = path.startsWith('results/exports/') ? 'export.zip' : path.split('/').pop();
-    a.href = URL.createObjectURL(new Blob([r.out], { type: r.type })); a.download = name; click.call(a); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-    if (name === 'approved.zip' || name === 'export.zip' || FILE[name]) taken = true;
-  }
-  const click = HTMLAnchorElement.prototype.click, ours = (a) => /^results\/(exports\/)?[\w-]+\.(zip|csv)$/.test(a?.getAttribute('href') || '') && a.getAttribute('href');
-  HTMLAnchorElement.prototype.click = function () { const to = ours(this); to ? save(to) : click.call(this); };
-  addEventListener('click', (e) => { const to = ours(e.target.closest?.('a')); if (to) { e.preventDefault(); save(to); } }, true);
+  savesFiles(async (path) => { const r = await tool('GET', path); taken = true; return r; });
   addEventListener('beforeunload', (e) => { if (!taken) e.preventDefault(); });  // what they decided is only in this page
   if (!location.hash) history.replaceState(null, '', '#/open');
   function start() {
@@ -122,5 +131,6 @@ if (location.search === '?own') window.DEMO = (() => {
     const need = inRoute('review').length;
     firstPage(bar(), [folderName(RUN.folder), running() ? `${RUN.done} of ${plural(RUN.total, 'image')} judged` : need ? `${plural(need, 'image')} need${need === 1 ? 's' : ''} you` : 'Nothing needs you', '#/'], 'href="./?lamella#/"');
   }
-  return { own: true, bar, picture, credit: () => '', start, tourEnd: () => false, hint: '<p>Or drop it on this page.</p><p class="small subtle">Volumes up to about 500 x 500 x 130. For larger ones, <a href="docs/#quick-start" target="_blank">install the tool</a>.</p>' };
+  return { own: true, bar, picture, credit: () => '', start, tourEnd: () => false, hint: '<p>Or drop it on this page.</p><p class="small subtle">Volumes up to about 500 x 500 x 130. For larger ones, '
+    + `${window.NOT_PUBLIC ? `you need the installed tool. ${NOT_PUBLIC}` : '<a href="docs/#quick-start" target="_blank">install the tool</a>'}.</p>` };
 })();

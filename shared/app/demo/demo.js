@@ -86,7 +86,7 @@ window.DEMO ??= (() => {  // own.js is first, when somebody opens their own fold
   async function heard(lines) {
     const done = [], open = {}, words = said();
     for (const l of lines) {
-      if (l.kind === 'mode') { S.mode = l.mode; continue; }
+      if (l.kind === 'mode') { S.mode = l.mode; done.push({ kind: 'mode', mode: l.mode }); continue; }
       if (l.kind === 'later') { S.later = [...(S.later || []), ...l.cases]; continue; }
       const c = D.cases.find((x) => x.id === l.case);
       if (!c) return { error: 'This image is not in the demo.' };
@@ -94,11 +94,11 @@ window.DEMO ??= (() => {  // own.js is first, when somebody opens their own fold
       else if (!(open[c.id] ?? !words[c.id]?.outcome)) return { error: 'You decided about this image. Undo that first, then change your answers.' };
       if (l.kind === 'spot' && l.says != null) {
         const shape = await outline(c, l.path); if (shape.error) return shape;
-        done.push({ kind: 'spot', case: c.id, says: l.says, shape, spot: l.spot ?? 1 + Math.max(0, ...S.lines.filter((x) => x.kind === 'spot' && x.case === c.id).map((x) => x.spot)) });
+        done.push({ kind: 'spot', case: c.id, says: l.says, shape, path: l.path, spot: l.spot ?? 1 + Math.max(0, ...S.lines.filter((x) => x.kind === 'spot' && x.case === c.id).map((x) => x.spot)) });
       } else if (l.kind === 'spot' || l.kind === 'answer' || l.kind === 'decision') { const { kind, mask, place, spot, says, outcome, next_step, corrected, like } = l; done.push({ kind, case: c.id, mask, place, spot, says, outcome, next_step, corrected, like }); } else return { error: 'The demo does not know this.' };
     }
-    S.lines.push(...done); save();
-    done.forEach((l) => { revs[l.case] = ++rev; });
+    S.lines.push(...done.map((l) => ({ ...l, t: Date.now() }))); save();
+    done.forEach((l) => { if (l.case) revs[l.case] = ++rev; else rev += 1; });
     return { ok: true };
   }
   // A mistake they drew around: which class each mask has most of inside it. As look() in correct.py, for flat images
@@ -139,6 +139,22 @@ window.DEMO ??= (() => {  // own.js is first, when somebody opens their own fold
     return `${rows.map((r) => r.map((v) => (/[",\n]/.test(v) ? `"${String(v).replace(/"/g, '""')}"` : v)).join(',')).join('\n')}\n`;
   }
 
+  /* The page Export. The tool's own Python writes the files, in a worker (own.js). It comes the first time somebody opens that page, and hears what they said here */
+  let writer = null;
+  const writing = () => { const el = document.getElementById('ex-live'); if (el && writer?.state === 'coming') el.textContent = writer.got < writer.all || !writer.all ? `Getting the part that writes the files, ${loaded(writer)}` : 'Starting it'; };
+  async function write(method, path, body) {
+    S.t = 1; S.held = null; save();  // an export is about all of them, so the replay ends here
+    const w = writer ??= insideTool(() => writing());
+    w.heard = (w.heard ?? real(`demo/export/${KIND}.json`).then((r) => { if (!r.ok) throw r; return r.json(); }).then(({ files, ...data }) => w.call({ samples: KIND, data: JSON.stringify(data), files }))).then((was) => {
+      const lines = S.lines.slice(w.sent); w.sent = S.lines.length;
+      return lines.length && !was.broken ? w.call({ said: JSON.stringify(lines) }) : was;
+    });
+    const was = await w.heard.catch(() => ({ broken: true })), r = was.broken ? was : await w.call({ method, path: `/${path}`, body });
+    if (r.broken && writer === w) writer = null;  // the next try begins anew
+    return r;
+  }
+  savesFiles(async (path) => { const r = await write('GET', path); return r.status === 200 ? r : {}; });
+
   /* Every call the page makes. test_app.py stops with an error when app.js learns a call that is not here */
   const OWN = 'This needs the installed tool: see Docs, Quick start.';
   const CALLS = {
@@ -154,11 +170,12 @@ window.DEMO ??= (() => {  // own.js is first, when somebody opens their own fold
       history.pushState(null, '', `?lamella${theirs ? '&tour' : ''}#/`); return { ok: true };
     },
   };
-  for (const x of ['look', 'folders', 'numbers', 'open', 'choose', 'lab', 'connect', 'address', 'secret', 'test', 'folder', 'leave', 'send-sample', 'loop', 'go-on', 'prompt', 'handback', 'export', 'show']) CALLS[x] = () => ({ error: OWN });  // not in a demo
+  for (const x of ['look', 'folders', 'numbers', 'open', 'choose', 'lab', 'connect', 'address', 'secret', 'test', 'folder', 'leave', 'send-sample', 'loop', 'go-on', 'prompt', 'handback', 'show']) CALLS[x] = () => ({ error: OWN });  // not in a demo
   window.fetch = async (what, how) => {
     const [path, ask] = String(what).split('?');
     if (path.startsWith('api/')) {
       await ready;
+      if (path === 'api/export') { const r = await write(how?.method || 'GET', String(what), how?.body); return r.broken ? Response.json({ error: 'The export could not be loaded. Reload this page and try again.' }) : new Response(r.out, { headers: { 'Content-Type': r.type } }); }
       const call = CALLS[path.slice(4)];
       return Response.json(call ? await call(how?.body ? JSON.parse(how.body) : {}, new URLSearchParams(ask)) : { error: OWN });
     }
@@ -166,7 +183,7 @@ window.DEMO ??= (() => {  // own.js is first, when somebody opens their own fold
     if (csv) { await ready; return new Response(`﻿${csv[1] === 'scores' ? D.scores : table(csv[1])}`, { headers: { 'Content-Type': 'text/csv; charset=utf-8' } }); }
     return packed ? masks(packed[1]) : real(what, how);
   };
-  addEventListener('storage', (e) => { if (e.key === key(KIND)) { S = load(KIND); boot = Math.random().toString(36).slice(2); } });  // they answered in another tab
+  addEventListener('storage', (e) => { if (e.key === key(KIND)) { S = load(KIND); writer = null; boot = Math.random().toString(36).slice(2); } });  // they answered in another tab
 
   /* What only the demo shows: a strip above the inbox, the first page, and where the images come from */
   const NAMES = (k) => D.state.objects[k] || 'Same scene';
@@ -179,7 +196,7 @@ window.DEMO ??= (() => {  // own.js is first, when somebody opens their own fold
   const credit = () => `<p class="small subtle">${D.credits[KIND].text} ${link(D.credits[KIND].url, D.credits[KIND].where)}, ${link(D.credits[KIND].terms, D.credits[KIND].licence)}. We made them smaller.</p>`;
   function start() {
     if (!D) return;  // the page asks again once the results are here
-    const begun = KINDS.find((k) => load(k).lines.length);
+    const begun = KINDS.find((k) => load(k).lines.some((l) => l.case));
     firstPage('<div class="notice sample demo"><span>Demo in your browser. Nothing is uploaded.</span></div>', begun && [NAMES(begun), 'Your answers are still here', `?${begun}#/`], `data-demo="tour" ${begun ? '' : 'data-blue'}`);
   }
   addEventListener('click', async (e) => {
@@ -193,5 +210,6 @@ window.DEMO ??= (() => {  // own.js is first, when somebody opens their own fold
   addEventListener('hashchange', () => { if (D) poll(); });  // from the first page into the inbox: the replay starts now
   if (!location.hash && !Object.values(KINDS).some((k) => load(k).t)) history.replaceState(null, '', '#/start');  // the first visit
   const tourEnd = () => COPY && (location.assign('?lamella#/'), true);
-  return { bar, credit, start, tourEnd, calls: Object.keys(CALLS) };
+  const without = () => D.without, left = () => (D.without.length ? `<p class="small subtle">The ${D.without.join(' and the ')} of these volumes are too large for this demo.</p>` : '');
+  return { bar, credit, start, tourEnd, without, left, calls: [...Object.keys(CALLS), 'export'] };
 })();

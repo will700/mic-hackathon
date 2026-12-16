@@ -1,9 +1,9 @@
 """The tool inside a browser: the same Python as on a computer, run by Pyodide in a worker (inside.mjs), for somebody who opens their own
-folder in the demo. Only what a browser lacks is replaced here: threads, processes, a folder window and the codec for LZW. Everything else, from
+folder in the demo, and to write the exports of our samples there. Only what a browser lacks is replaced here: threads, processes, a folder window and the codec for LZW. Everything else, from
 reading the files to the judge, the corrections and the zip, is mask_inbox as it is."""
-import concurrent.futures, csv, email.message, io, pathlib, re
+import concurrent.futures, csv, datetime, email.message, io, json, pathlib, re, shutil
 
-from mask_inbox import Problem, approved, judging, models, readers, results, server
+from mask_inbox import Problem, approved, correct, exports, judging, models, readers, results, server
 
 MOST = 1.0e9  # bytes for one image, as counted below. A browser gives a page 4 GB at most, and the judge needs several times the image
 
@@ -138,6 +138,7 @@ def tif(path, what, *more):
 
 
 readers._tif = tif
+_as_file = readers.as_file
 readers.as_file = lambda path, size: size > 3e8  # a large file is told apart by its bytes, not by its pixels, as those would fill the page's memory
 readers.memory = lambda: None  # what it says about the computer is not true here. Instead:
 _arrays = judging.judge_arrays
@@ -169,6 +170,24 @@ def lamella_set(folder):
 readers.lamella_set = lamella_set
 
 
+# An export names no place that is only in this page
+_about = exports.about
+
+
+def about(cut, line, folder):
+    _about(cut, line, folder)
+    where, name = cut.store.run["folder"], getattr(cut.store, "title", pathlib.PurePath(cut.store.run["folder"]).name)
+    f = folder / exports.README
+    text = re.sub(r" What is always up to date: .*", "", f.read_text(encoding="utf-8"))
+    text = text.replace(exports.quote(line["path"]), exports.quote(pathlib.PurePath(line["path"]).name)).replace(f"come from {where}.", f"come from {name}.")
+    f.write_text(text, encoding="utf-8")
+    f = folder / exports.ABOUT
+    f.write_text(json.dumps({**json.loads(f.read_text(encoding="utf-8")), "folder": name}, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+exports.about = about
+
+
 # The page's calls, answered by the tool's own server code
 class Ask(server.Handler):
     def __init__(self, app, method, path, body):
@@ -196,12 +215,50 @@ class Ask(server.Handler):
         make(self.wfile)
 
 
-APP, OUT = server.App(sample=False), pathlib.Path("/out")
+APP, IN, OUT = server.App(sample=False), pathlib.Path("/in"), pathlib.Path("/out")
 
 
 def opened(name):
     """The page has put a folder at /in/NAME. Its results stay beside it, so the same folder opens with its answers while this page is open."""
     APP.results = OUT / name
+
+
+def samples(name, text):
+    """The results of our samples, as build.py judged them, and their files at /in/NAME. Only for the page Export: demo.js answers the rest."""
+    data, out, folder = json.loads(text), OUT / name, IN / name
+    shutil.rmtree(out, ignore_errors=True)
+    (out / "cases").mkdir(parents=True)
+    (out / "run.json").write_text(json.dumps({**data["run"], "folder": str(folder), "cases": data["cases"]}), encoding="utf-8")
+    cases = {c["id"]: c for c in data["cases"]}
+    for c in data["cases"]:
+        for end in ("webp", "masks.gz", "marks.gz"):
+            (out / f"cases/{c['file']}.{end}").symlink_to(folder / f"cases/{c['file']}.{end}")
+    readers.as_file = _as_file  # as where they were judged, or the same file would count as another one
+    for case in readers.scan(folder)["cases"]:  # what is in them is known, so nothing is fetched to find out
+        files = cases[case["id"]]["files"]
+        readers._stamps[readers.identity(case["image"])] = readers.parts(files)[0]
+        for source, f in case["masks"]:
+            readers._stamps[readers.identity(f)] = readers.content(files, source)
+    APP.show(out)
+    APP.store.title = "the samples of the demo on the web"
+    APP.store.approved.kick = APP.store.approved.settle = lambda look=False: None  # nobody sees that folder here, and it would fetch every mask
+    APP.store.approved.due = False
+    if data["masks_left_out"]:  # what a correction changes cannot be written then, and no export holds it
+        correct.write = lambda store, c, j, key: {"file": f"corrected/{c['masks'][j]['source']}/{c['id']}.tif", "places": key.count(";") + 1, "pixels": 0, "key": key, "digest": "", "changes": []}
+
+
+def told(text):
+    """What they said about the samples, with the time they said it."""
+    store, now = APP.store, results.now
+    for x in json.loads(text):
+        c = store.cases.get(x.get("case"))
+        results.now = lambda: datetime.datetime.fromtimestamp(x["t"] / 1000).astimezone().isoformat(timespec="seconds")
+        try:
+            if x.get("corrected"):
+                x["corrected"] = correct.fixes(c, store.said(c["id"]).get(c["id"], {}), x["mask"] - 1)[1]
+            store.say([x if c is None else {**x, "files": c["files"], "judge": c["judge"]}])
+        finally:
+            results.now = now
 
 
 def ask(method, path, body=""):

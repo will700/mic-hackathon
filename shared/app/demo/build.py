@@ -11,13 +11,15 @@ import numpy as np
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-from mask_inbox import SHARED, judging, models, readers  # noqa: E402
+from mask_inbox import REPOSITORY, SHARED, judging, models, readers  # noqa: E402
 from mask_inbox import judge as judges  # noqa: E402
 from mask_inbox.judge.models import FOLDER  # noqa: E402
 from mask_inbox.results import Runner, Store  # noqa: E402
 from mask_inbox.server import App  # noqa: E402
 
 REPO = SHARED.parent
+PUBLIC = False  # True as soon as strangers can open our repository. Then the first page and the docs say again how to install the tool
+NOT_PUBLIC = "The code will be public with our submission"  # until then
 FIRST, UNCLEAR = ("img_0004", "img_0147"), "img_0022"  # these arrive first: one that is accepted, then a clear question. And one left out, as it would open the list with a question that a newcomer cannot see
 # What is in the demo. The lamella images are those of the app's own sample but one, here at full size. For the volumes: which of their masks came in (None:
 # all of them). One volume came with a single mask, as a lab with one model has it. Nothing the judge said was changed.
@@ -35,6 +37,8 @@ CREDITS = {
     "placenta": {"text": "Images and masks by Dolapo Adebo, Sam Kersley, Avery Pennington and Michele Darrow,", "where": "Zenodo 24831145", "url": "https://doi.org/10.5281/zenodo.24831145", "licence": "CC0 1.0", "terms": "https://creativecommons.org/publicdomain/zero/1.0/"},
 }
 
+
+MASKS = 20e6  # bytes. Masks of one kind that are larger together stay out of the demo. A free web host takes 100 MB for all of it
 
 # Python for the browser: https://pyodide.org (MPL 2.0), and the two packages it does not have, from PyPI (both BSD). The digests of the rest are in its own list
 PYODIDE = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/"
@@ -89,6 +93,46 @@ def judged(kind, work, judge):
     return store.path
 
 
+def closed(text):
+    """A page of the docs while nobody can open our repository: no link or command that leads there."""
+    ours = re.escape(REPOSITORY)
+    def block(m):
+        lines = m[2].splitlines(keepends=True)
+        if m[1] == "prompt":  # a long text. Only the command in it changes
+            return m[1].join(("```", "\n")) + "".join(f"  ({NOT_PUBLIC}.)\n" if REPOSITORY in x else x for x in lines) + "```"
+        return f"**{NOT_PUBLIC}.**" if REPOSITORY in m[2] else m[0]
+    text = re.sub(r"^```([^\n]*)\n(.*?)^```", block, text, flags=re.M | re.S)
+    text = re.sub(rf"\[([^\]]+)\]\({ours}[^)]*\)", r"\1", text)
+    return re.sub(rf"`[^`\n]*{ours}[^`\n]*`", lambda m: "`" + re.sub(rf'"?(?:git\+)?{ours}[^\s"`]*"?', "THE-TOOL", m[0][1:-1]) + "`", text)
+
+
+def originals(out, kind, store, cases):
+    """What the page Export needs beside the page's own files: the images and masks as they came, if they are small enough, and what the tool wrote about them."""
+    found, deep = {c["id"]: c for c in readers.scan(store.run["folder"])["cases"]}, cases[0]["slices"] > 1
+    heavy = sum(f.stat().st_size for c in cases for _, f in found[c["id"]]["masks"]) > MASKS
+    files = []
+    def add(path, f, left_out=False):
+        url = None if left_out else f"demo/files/{kind}/{path}"
+        if url:
+            (out / url).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(f, out / url)
+        files.append([path, url, 0 if left_out else f.stat().st_size])
+    for c in cases:
+        case = found[c["id"]]
+        name = lambda f: f.name if deep else f"{c['id']}{f.suffix}"
+        add(f"{'image' if deep else 'images'}/{name(case['image'])}", case["image"], deep)
+        for source, f in case["masks"]:
+            add(f"segmentations/{f.name}" if deep else f"masks/{source}/{name(f)}", f, heavy)
+        for there, here in (("webp", "webp"), ("masks.gz", "masks.bin"), ("marks.gz", "marks.bin")):
+            url = f"results/cases/{c['file']}.{here}"
+            files.append([f"cases/{c['file']}.{there}", url, (out / url).stat().st_size])
+    run = {k: v for k, v in store.run.items() if k != "folder"}
+    ids = {c["id"] for c in cases}
+    (out / "demo/export").mkdir(exist_ok=True)
+    (out / f"demo/export/{kind}.json").write_text(json.dumps({"run": run, "cases": [c for c in store.cases.values() if c["id"] in ids], "masks_left_out": heavy, "files": files}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    return ["masks"] * heavy + ["images"] * deep
+
+
 def site(out, results, picks=PICKS):
     """Put the demo together. results: {kind: results folder}. picks: which of their images, or None for all of them."""
     web = HERE.parent / "mask_inbox"
@@ -98,12 +142,13 @@ def site(out, results, picks=PICKS):
     shutil.copytree(web / "web", out, dirs_exist_ok=True)
     shutil.copytree(web / "docs", out / "docs")
     for f in (out / "docs").glob("*.md"):
-        f.write_text(judges.page(f.read_text(encoding="utf-8")), encoding="utf-8")
+        text = judges.page(f.read_text(encoding="utf-8"))
+        f.write_text(text if PUBLIC else closed(text), encoding="utf-8")
     (out / "demo").mkdir()
     (out / "results/cases").mkdir(parents=True)
     page = (out / "index.html").read_text(encoding="utf-8")
     for there, with_ in (('<link rel="stylesheet" href="style.css">', '<link rel="stylesheet" href="style.css">\n<link rel="stylesheet" href="demo/demo.css">\n<meta name="description" content="Find the bad masks without the right answer. Try the tool on real microscope images, in the browser.">'),
-                         ('<script src="app.js">', '<script src="demo/own.js"></script>\n<script src="demo/demo.js"></script>\n<script src="app.js">')):
+                         ('<script src="app.js">', ("" if PUBLIC else f"<script>window.NOT_PUBLIC = '{NOT_PUBLIC}'</script>\n") + '<script src="demo/own.js"></script>\n<script src="demo/demo.js"></script>\n<script src="app.js">')):
         assert page.count(there) == 1, f"index.html changed: {there} is not in it once"
         page = page.replace(there, with_)
     (out / "index.html").write_text(page, encoding="utf-8")
@@ -123,7 +168,7 @@ def site(out, results, picks=PICKS):
         for c in cases:
             assert c["file"] not in seen, f"two kinds have an image called {c['file']}"
             seen.add(c["file"])
-            for ending, to in (("webp", "webp"), ("thumb.webp", "thumb.webp"), ("masks.gz", "masks.bin")):
+            for ending, to in (("webp", "webp"), ("thumb.webp", "thumb.webp"), ("masks.gz", "masks.bin"), ("marks.gz", "marks.bin")):
                 shutil.copy(store / f"cases/{c['file']}.{ending}", out / f"results/cases/{c['file']}.{to}")
         shutil.copy(store / f"cases/{cases[0]['file']}.thumb.webp", out / f"demo/{kind}.webp")
         lines = app.store.table("scores").splitlines(keepends=True)  # one line for each mask. No image here has a name with a line break in it
@@ -134,7 +179,7 @@ def site(out, results, picks=PICKS):
         about = models.report(app.store)  # "Where your models go wrong", and its list
         if about.get("models"):
             (out / "results/correct-first.csv").write_text(app.store.csv(models.table(app.store)), encoding="utf-8-sig", newline="")
-        (out / f"demo/{kind}.json").write_text(json.dumps({"state": state, "cases": cases, "scores": scored, "models": about, "like": like, "credits": CREDITS}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        (out / f"demo/{kind}.json").write_text(json.dumps({"state": state, "cases": cases, "scores": scored, "models": about, "like": like, "without": originals(out, kind, app.store, cases), "credits": CREDITS}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     for kind in results:
         f = out / f"demo/{kind}.json"
         data = {"counts": counts, **json.loads(f.read_text(encoding="utf-8"))}
@@ -188,6 +233,13 @@ def check(out, dev=frozenset(json.loads((SHARED / "splits/lamella_split.json").r
     if (zipped := out / "demo/inside/tool.zip").exists():
         with zipfile.ZipFile(zipped) as z:
             texts |= {f"tool.zip, {n}": z.read(n).decode() for n in z.namelist()}
+    if not PUBLIC and (bad := [str(f) for f, text in texts.items() if REPOSITORY in text and not str(f).startswith("tool.zip")]):
+        raise SystemExit(f"NOT READY: a link to the repository, which nobody can open yet, is in {', '.join(bad)}.")
+    import tifffile
+    for f in every:
+        if f.suffix in readers.TIFF:
+            with tifffile.TiffFile(f) as t:
+                texts[f] = "\n".join(str(tag.value) for tag in t.pages[0].tags if isinstance(tag.value, (str, bytes)))
     private = {"a path of this computer": re.escape(str(pathlib.Path.home())) + r"|/(?:Users|home|private/tmp|var/folders)/\w|[A-Z]:\\\\?Users\\\\?\w", "the name of this account": rf"(?i)\b{re.escape(getpass.getuser())}\b", "an email address": r"(?!git@github\.com)\b[\w.+-]+@[\w-]+\.(?!example\b)[a-z]{2,}",
                "a secret": r"\b(?:sk-|ghp_|github_pat_|xox[bap]-|AKIA)[\w-]{10,}", "the record we may not use": "21804785"}
     names = "\n".join(str(f.relative_to(out)) for f in every)
@@ -197,11 +249,11 @@ def check(out, dev=frozenset(json.loads((SHARED / "splits/lamella_split.json").r
                 raise SystemExit(f"NOT READY: {what} is in {f}: {text[max(0, m.start() - 40):m.end() + 40]!r}")
         if dev is not None and (bad := set(re.findall(r"img_\d{4}", text)) - dev):
             raise SystemExit(f"NOT READY: {', '.join(sorted(bad))} in {f} {'is' if len(bad) == 1 else 'are'} not among the dev images.")
-    known = {".mjs", ".wasm", ".zip", ".csv", ".html", ".js", ".css", ".json", ".md", ".webp", ".bin", ".woff2", ".txt"}
+    known = {".mjs", ".wasm", ".zip", ".csv", ".html", ".js", ".css", ".json", ".md", ".webp", ".bin", ".woff2", ".txt", ".tif", ".tiff"}
     if odd := [str(f.relative_to(out)) for f in every if f.is_file() and f.suffix not in known or f.is_symlink()]:
         raise SystemExit(f"NOT READY: files that nobody expected: {odd}")
     data = {k: json.loads((out / f"demo/{k}.json").read_text(encoding="utf-8")) for k in PICKS if (out / f"demo/{k}.json").exists()}
-    files = {f"{c['file']}.{e}" for d in data.values() for c in d["cases"] for e in ("webp", "thumb.webp", "masks.bin")}
+    files = {f"{c['file']}.{e}" for d in data.values() for c in d["cases"] for e in ("webp", "thumb.webp", "masks.bin", "marks.bin")}
     if files != {f.name for f in (out / "results/cases").iterdir()}:
         raise SystemExit("NOT READY: results/cases holds other files than the images of the demo.")
     for kind, d in data.items():
@@ -209,6 +261,10 @@ def check(out, dev=frozenset(json.loads((SHARED / "splits/lamella_split.json").r
             for m in c["masks"]:
                 if not re.fullmatch(r"model_[123]" if kind in ("lamella", "series") else r"pred_\w+", m["source"] or ""):
                     raise SystemExit(f"NOT READY: {c['id']} has a mask from {m['source']!r}, which is not one of the models.")
+    listed = {url for k in data for _, url, _ in json.loads((out / f"demo/export/{k}.json").read_text(encoding="utf-8"))["files"] if url}
+    came = {f.relative_to(out).as_posix() for f in every if f.is_file() and "demo/files/" in f.as_posix()}
+    if strange := sorted(came ^ {url for url in listed if url.startswith("demo/files/")}) or [f for f in came if not re.fullmatch(r"demo/files/\w+/(images/[\w-]+|masks/model_\d/[\w-]+|segmentations/\w+_pred_\w+)\.tiff?", f)]:
+        raise SystemExit(f"NOT READY: demo/files holds {strange[0]}, or should.")
     return data
 
 
@@ -223,7 +279,8 @@ def check_corrected(data, out):
         W, H = c["size"]
         theirs = judging.shrink(np.atleast_3d(tifffile.imread(at / where[c["id"]][f"label_{slot}"])).transpose(2, 0, 1), 1, c["step"][0], "most")[0]
         ours = np.frombuffer(gzip.decompress((out / f"results/cases/{c['file']}.masks.bin").read_bytes()), "<u2").reshape(-1, H, W) & 15
-        if any((m == theirs).all() for m in ours):
+        whole = readers.stamp(at / where[c["id"]][f"label_{slot}"])
+        if any((m == theirs).all() for m in ours) or any(readers.stamp(f) == whole for f in (out / "demo/files").glob(f"*/masks/*/{c['id']}.*")):
             raise SystemExit(f"NOT READY: a mask of {c['id']} is the same as the one a person corrected. Choose another image.")
 
 
@@ -250,7 +307,7 @@ def main():
     for kind, d in data.items():
         first = [f for f in args.out.iterdir() if f.is_file() and f.suffix != ".txt"] + [args.out / f"demo/{x}" for x in ("demo.js", "demo.css", f"{kind}.json", *(f"{k}.webp" for k in data))] + [args.out / f"results/cases/{c['file']}.thumb.webp" for c in d["cases"]]
         print(f"{kind}: {len(d['cases'])} images, " + ", ".join(f"{sum(c['verdict']['balanced'] == v for c in d['cases'])} {v}" for v in ("accept", "review", "reject")) + f". First load {size(first):.1f} MB")
-    print(f"All checks passed. {len(every)} files, {size(every):.0f} MB, in {args.out}\nLook at it: python3 -m http.server -d {args.out} 8344")
+    print(f"All checks passed. {len(every)} files, {size(every):.0f} MB, of which {size(f for f in every if 'inside' in f.parts):.0f} for an own folder and {size(f for f in every if 'files' in f.parts):.0f} for exports. In {args.out}\nLook at it: python3 -m http.server -d {args.out} 8344")
 
 
 if __name__ == "__main__":

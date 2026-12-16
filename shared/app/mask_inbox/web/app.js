@@ -215,7 +215,7 @@ function queue() {
       <div class="sheet"><h2 id="mode-h">How often should it ask you?</h2>
         <div role="radiogroup" aria-labelledby="mode-h">${Object.entries(MODES).map(([k, [n, what]]) => `<button role="radio" data-mode="${k}" aria-checked="${k === mode}"><span><b>${n}</b>${what}</span><span class="num"></span></button>`).join('')}</div>
         <p class="small subtle"><span id="alike"></span>Your own decisions never change. Judge ${esc(RUN.judge)}.</p></div></details>
-    ${DEMO && !DEMO.own ? `<details class="menu" id="export"><summary class="btn quiet" aria-label="Export">${icon('export')}<span>Export</span></summary><div class="sheet"><h2>For your software</h2>${exportList()}</div></details>` : `<a class="btn quiet" id="export" href="#/export">${icon('export')}<span>Export</span></a>`}</div></header>
+    <a class="btn quiet" id="export" href="#/export">${icon('export')}<span>Export</span></a></div></header>
   <main class="queue">
     <div class="queue-head" id="head"></div>
     <div id="live"></div>
@@ -341,8 +341,6 @@ function approved() {
 }
 
 const pc = (x) => (x == null ? '' : Math.round(x * 100));
-const EXPORTS = { decisions: ['Decisions', 'One row for each image'], scores: ['Scores and ranking', 'One row for each mask'], answers: ['Your answers', 'One row for each place'] };
-const exportList = () => Object.entries(EXPORTS).map(([k, [name, what]]) => `<button data-export="${k}" ${k === 'answers' && !judged().some((c) => told(c).length) ? 'disabled' : ''}><span><b>${name}</b>${what}</span>${icon('export')}</button>`).join('');
 async function download(name) {  // the tool makes these files, so the page and the command line can never disagree
   let text = '';
   try { const r = await fetch(`results/${name}.csv`); if (!r.ok) throw r; const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = `${name}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); text = `Saved ${name}.csv to your downloads.`; }

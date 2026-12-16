@@ -1529,7 +1529,7 @@ const [site, [steps, LOCK]] = [process.argv[2], JSON.parse(fs.readFileSync(0, 'u
 const store = { getItem: (k) => kept[k] ?? null, setItem: (k, v) => { kept[k] = v; }, removeItem: (k) => { delete kept[k]; } };
 Object.assign(globalThis, { window: globalThis, localStorage: store, sessionStorage: store, location: { search: '', hash: '#/case/c0' }, history: { replaceState() {} }, addEventListener() {}, document: { getElementById: () => null },
   fetch: async (f) => new Response(fs.readFileSync(`${site}/${f}`)) });
-vm.runInThisContext(fs.readFileSync(`${site}/demo/demo.js`, 'utf8'));
+globalThis.HTMLAnchorElement = class { click() {} }; for (const f of ['own', 'demo']) vm.runInThisContext(fs.readFileSync(`${site}/demo/${f}.js`, 'utf8'));
 const ask = async (what, body) => (await fetch(`api/${what}`, body && { body: JSON.stringify(body) })).json(), out = [];
 for (const lines of steps) {
   const r = await ask('say', { lines }); if (r.error) throw r.error;
@@ -1537,8 +1537,8 @@ for (const lines of steps) {
   for (const t of ['decisions', 'answers', 'scores']) files[t] = await (await fetch(`results/${t}.csv`)).text();
   out.push([s.cases, s.mode, files, s.run]);
 }
-await ask('say', { lines: LOCK.slice(0, 1) }); const locked = await ask('say', { lines: LOCK.slice(1) });
-console.log(JSON.stringify({ out, locked, calls: DEMO.calls, models: await ask('models'), small: await ask('say', { lines: [{ ...steps[5][0], path: [[1, 1], [2, 1], [2, 2]] }] }), other: await ask('nothing', {}) }));""", encoding="utf-8")
+const lines = JSON.parse(kept['demo-lamella']).lines; await ask('say', { lines: LOCK.slice(0, 1) }); const locked = await ask('say', { lines: LOCK.slice(1) });
+console.log(JSON.stringify({ out, lines, locked, calls: DEMO.calls, models: await ask('models'), small: await ask('say', { lines: [{ ...steps[5][0], path: [[1, 1], [2, 1], [2, 2]] }] }), other: await ask('nothing', {}) }));""", encoding="utf-8")
     if not (node := shutil.which("node")):
         return print("    no Node.js here, so the script itself was not run")
     got = subprocess.run([node, TMP / "demo.mjs", site], input=json.dumps([steps, lock]), capture_output=True, text=True, encoding="utf-8"); assert got.returncode == 0, got.stderr
@@ -1550,7 +1550,26 @@ console.log(JSON.stringify({ out, locked, calls: DEMO.calls, models: await ask('
         for t in rows:
             assert rows[t] == [r for r in csv.reader(io.StringIO(files[t].lstrip("\ufeff"))) if not r[2].startswith("drawn")], (t, lines)
         assert run["folder"] == run["results"] == "" and (run["status"], run["done"]) == ("finished", 6)
-    from mask_inbox import models
+    # The page Export there: the tool's Python in the browser gets the samples and what was said about them, and writes the same files
+    (TMP / "said.json").write_text(json.dumps(got["lines"])); export = json.loads((site / "demo/export/lamella.json").read_text(encoding="utf-8"))
+    for path, url, size in export["files"]:
+        (at := TMP / "there/lamella" / path).parent.mkdir(parents=True, exist_ok=True); shutil.copy(site / url, at); assert at.stat().st_size == size
+    code = f'''
+import sys, pathlib, json; sys.path[:0] = [{str(HERE)!r}, {str(HERE / "demo")!r}]; import threading; threading.Thread.start = lambda *a: 1 / 0
+import inside; inside.IN, inside.OUT = pathlib.Path({str(TMP / "there")!r}), pathlib.Path({str(TMP / "written")!r})
+inside.samples("lamella", pathlib.Path({str(site / "demo/export/lamella.json")!r}).read_text(encoding="utf-8")); inside.told(pathlib.Path({str(TMP / "said.json")!r}).read_text())
+assert not inside.step(); s, _, out = inside.ask("POST", "/api/export", json.dumps({{"what": "masks,decisions,ranking,error-maps,pictures,images", "since": "all"}})); assert s == 200, out
+pathlib.Path({str(TMP / "there.zip")!r}).write_bytes(inside.ask("GET", f"/results/exports/{{json.loads(out)['id']}}.zip")[2])'''
+    done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, encoding="utf-8"); assert done.returncode == 0, done.stderr[-3000:]
+    from mask_inbox import exports, models
+    before = App(sample=False); before.show(store.path); before.store.say([{"kind": "decision", "case": "c1", "files": c["c1"]["files"], "judge": c["c1"]["judge"], "outcome": None, "mask": None, "next_step": ""}])  # the last thing said here, after the demo's lines
+    exports.make(before.store, [*exports.PARTS], "all", to=TMP / "by the tool"); before.close()
+    theirs = {n.partition("/")[2]: z.read(n) for z in [zipfile.ZipFile(TMP / "there.zip")] for n in z.namelist()}; ours = {f.relative_to(TMP / "by the tool").as_posix(): f.read_bytes() for f in (TMP / "by the tool").rglob("*") if f.is_file()}
+    drop_time = lambda b: re.sub(rb"\d{4}-\d\d-\d\dT[^,\n]*", b"", b)
+    assert theirs.keys() == ours.keys() and len(theirs) > 15, theirs.keys() ^ ours.keys()
+    for n in theirs:
+        assert drop_time(theirs[n]) == drop_time(ours[n]) or n in ("README.txt", "export.json"), n
+    assert str(TMP).encode() not in theirs["README.txt"] + theirs["export.json"] and b"the samples of the demo on the web" in theirs["README.txt"], theirs["README.txt"]
     assert got["models"] == json.loads(json.dumps(models.report(store))) and got["locked"]["error"] == no and "too small" in got["small"]["error"] and "installed tool" in got["other"]["error"]
     asked = {w for p in (HERE / "mask_inbox/web").glob("*.js") for w in re.findall(r"\bask\(['`]([a-z][\w-]*)", p.read_text(encoding="utf-8"))}
     assert {"state", "say", "open"} <= asked <= set(got["calls"]), f"the page makes calls that demo/demo.js does not know: {asked - set(got['calls'])}"
