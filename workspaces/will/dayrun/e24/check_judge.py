@@ -13,8 +13,11 @@ SP = json.load(open(os.path.join(REPO, "shared/splits/lamella_split.json"))); SE
 D = "data/fibsem/"
 
 
+JUDGE = os.environ.get("JUDGE", "judge_with_reference_accept")
+
+
 def one(i):
-    from judge_with_reference import judge_with_reference_accept as J
+    import judge_with_reference as JR; J = getattr(JR, JUDGE)
     from overnight_judge import overnight_judge as V5
     row = {r["image_id"]: r for r in csv.DictReader(open(REPO + "/" + D + "data.csv"))}[i]; key = {r["image_id"]: r for r in csv.DictReader(open(REPO + "/" + D + "key.csv"))}[i]
     img = tifffile.imread(f"{REPO}/{D}{row['image']}"); M = {key[s]: tifffile.imread(f"{REPO}/{D}{row['label_' + s]}") for s in "ABCD"}
@@ -36,4 +39,4 @@ if __name__ == "__main__":
         f"- 3 given models, balanced: new accepts {(R.new_acc3 == 'accept').mean():.0%} with {(R.new_top3_right[R.new_acc3 == 'accept'] < line).mean():.1%} below the strict line; "
         f"v5 {(R.v5_acc3 == 'accept').mean():.0%} with {(R.v5_top3_right[R.v5_acc3 == 'accept'] < line).mean():.1%}. Rejects: new {(R.new_acc3 == 'reject').mean():.0%}, v5 {(R.v5_acc3 == 'reject').mean():.0%}.",
         f"- Top of the 3 given models, mean share of pixels right: new {R.new_top3_right.mean():.5f}, v5 {R.v5_top3_right.mean():.5f}; images where the top changed: {(R.new_top3_right != R.v5_top3_right).sum()}."])
-    open(os.path.join(HERE, "report_e24_judge.md"), "w").write(txt); print(txt)
+    open(os.path.join(HERE, "report_e24_judge.md" if JUDGE == "judge_with_reference_accept" else f"report_{JUDGE}.md"), "w").write(txt); print(txt)

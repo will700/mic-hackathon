@@ -153,3 +153,30 @@ def judge_with_reference_accept_safe(image, masks, object, spacing=None):
 
 judge_with_reference_accept_safe.cuts_by = judge_with_reference.cuts_by
 judge_with_reference_accept_safe.placeholder = True
+
+
+# ---- proposal after E34: for a lab's own lamella models, order 3+ masks by agreement (after the one-piece rule), not image fit.
+def judge_with_reference_accept_agree(image, masks, object, spacing=None):
+    """judge_with_reference_accept, except lamella with 3+ masks: one-piece masks first, then by agreement (mean share of pixels matching the others).
+    Why (E34, 132 dev images, half size, pixels lost by the first mask against the best): our 8 models' masks 0.40% (image fit 2.09%, random 2.58%); 3 random
+    of them 0.44% (1.16%); the 3 given model masks 0.06% (0.13%). Image fit stays better at finding a human-corrected mask among model masks (the organisers'
+    lamella test: 66% against 33% for agreement), so use this when the pool holds model outputs only. Verdict: the same calibrated agreement limits, for the new first mask."""
+    out = judge_with_reference_accept(image, masks, object, spacing)
+    if object != "lamella" or len(masks) < 3: return out
+    import scipy.ndimage as ndi
+    ms = [np.asarray(m) for m in masks]; ms = [m[..., 0] if m.ndim == 3 and m.shape[-1] in (3, 4) else (m[0] if m.ndim == 3 else m) for m in ms]
+    ms = [m[::2, ::2] for m in ms]; n = len(ms)
+    ag = [float(np.mean([(ms[i] == ms[j]).mean() for j in range(n) if j != i])) for i in range(n)]
+    def piece(m):
+        sz = np.bincount(ndi.label(m == 2)[0].ravel())[1:]; return float(1 - sz.max() / sz.sum()) if len(sz) else 1.0
+    br = np.array([piece(m) > PIECE_LIMIT for m in ms]); br = br & ~br.all()
+    order = np.argsort(np.argsort([a - (1.0 if b else 0.0) for a, b in zip(ag, br)]))
+    for r, o in zip(out["masks"], order): r["rank_score"] = float((o + 1) / (n + 1))
+    top = int(np.argmax([r["rank_score"] for r in out["masks"]])); qt = out["masks"][top]["quality"]; PL = O.PL
+    out["verdict"] = {m: "accept" if qt >= PL["accept_from"][m] else "reject" if qt <= PL["reject_below"] + 5e-5 else "review" for m in ("cautious", "balanced", "lenient")}
+    out["why"] = f"lamella, {n} masks: one-piece masks first, then by agreement with the others; the first one's chance of being fine, from agreement, {qt:.2f}."
+    return out
+
+
+judge_with_reference_accept_agree.cuts_by = judge_with_reference.cuts_by
+judge_with_reference_accept_agree.placeholder = True
