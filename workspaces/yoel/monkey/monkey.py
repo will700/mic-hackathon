@@ -13,7 +13,7 @@
 Needs agent-browser (npm i -g agent-browser). It works on a copy in a temporary folder, in a headless browser of its own. Real mouse and
 key events go in through the browser's own debugging line, so the page cannot tell them from a person's. Links that lead away are stopped,
 and the computer's folder window is replaced by a stand-in, so nothing outside the page is touched. Every rule is in check()."""
-import argparse, collections, csv, io, json, os, pathlib, random, shutil, subprocess, sys, tempfile, time, urllib.request
+import argparse, collections, csv, io, json, os, pathlib, random, shutil, subprocess, sys, tempfile, time, urllib.parse, urllib.request
 import websocket
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -221,7 +221,7 @@ class Monkey:
         self.b.fresh(); self.size = BIG; self.resize(BIG)
         self.steps, self.says, self.causes, self.before, self.lost = [], {}, {}, {}, False
         self.go(f"http://127.0.0.1:{self.port}{self.tool.mine}/"); self.settle()
-        self.b.events.clear(); self.tool.new_text()
+        self.b.events.clear(); self.tool.new_text(); self.ids = [c["id"] for c in self.tool.state(self.tool.mine)["cases"]]
 
     def end(self):
         if self.work:
@@ -257,7 +257,7 @@ class Monkey:
     # One thing a person might do. Returns what is needed to do it again
     def choose(self):
         r, things = self.r, self.b.js(THINGS) or []
-        kinds = {"click": 46, "double": 6, "burst": 4, "anywhere": 6, "key": 14, "hold": 3, "drag": 4, "outline": 4, "wheel": 4, "resize": 2, "back": 4, "forward": 2, "reload": 2, "address": 2, "type": 2, "plug": .5, "undo": 3}
+        kinds = {"click": 46, "double": 6, "burst": 4, "anywhere": 6, "key": 14, "hold": 3, "drag": 4, "outline": 4, "wheel": 4, "resize": 2, "back": 4, "forward": 2, "reload": 2, "address": 2, "type": 2, "plug": .5, "undo": 3, "visit": 9}
         kind = r.choices(list(kinds), kinds.values())[0]
         W, H = self.size
         at = lambda: [round(r.random(), 3), round(r.random(), 3)]
@@ -273,6 +273,7 @@ class Monkey:
         if kind == "outline": return {"do": kind, "shape": r.choice(("small", "small", "huge", "line", "dot", "out", "eight")), "at": [.25 + .5 * r.random(), .25 + .5 * r.random()], "say": r.random() < .8}
         if kind == "wheel": return {"do": kind, "at": at(), "by": r.choice((-900, -200, 120, 600, 3000)), "ctrl": r.random() < .3, "n": r.randint(1, 6)}
         if kind == "resize": return {"do": kind, "to": r.choice((BIG, PHONE, PHONE, (844, 390), (320, 568), (1920, 1080)))}
+        if kind == "visit": return {"do": "address", "to": f"#/case/{urllib.parse.quote(r.choice(self.ids), safe='')}{r.choice(('', '/check', '/check'))}"}  # else it spends its life in the menus
         if kind == "address": return {"do": kind, "to": r.choice(("#/start", "#/", "#/case/nobody", "#/case/%E0%A4%A", "#/case/", "#", "#/case/broken/check", "#/case/img_0022/check", "#/case/img_0022/nonsense", "#/constructor", "#/case/__proto__"))}
         if kind == "type": return {"do": kind, "text": r.choice([*map(str, range(6)), "", " ", "../..", "~", "'", "\"{data}\"", "{data}", "{data}/", "{data}/masks", "{data}/results", "{empty}", "{photos}", "relative/path", "x" * 5000, "🧫é", "<img src=x onerror=alert(1)>"]), "enter": r.random() < .8}
         return {"do": kind}
@@ -420,7 +421,7 @@ class Monkey:
         for rule, more in bad: self.keep(rule, more)
         return bad
 
-    now_said = []
+    now_said, did = [], collections.Counter()  # did: so that nobody takes "every rule held" for more than it is
 
     def heard(self, y, was, say):
         """The tool took something down. Did the person really say that, and only that?"""
@@ -432,7 +433,7 @@ class Monkey:
         now_path = self.tool.state(where)["run"].get("results", path) if where or not self.down else path
         if path != now_path and not (pathlib.Path(path) / "answers.jsonl").exists(): path = now_path
         self.says.setdefault(path, []).extend(lines)
-        kinds = [x["kind"] for x in lines]
+        kinds = [x["kind"] for x in lines]; self.did.update("Undo" if c and "Undo" in c["text"] else k for k in kinds)
         if not c: return say("said something without a click or key", lines)
         tell = f"{c['type']} {c['key'] or ''} \"{c['text']}\" on {c['shown']} after {c['for']} ms -> {json.dumps(lines, ensure_ascii=False)[:250]}"
         if c["n"] in self.causes and "mode" not in kinds: say("one click or key said two things", tell)
@@ -566,7 +567,7 @@ def main():
                 if m.missed: print("  But these were not there to press, so it may prove nothing:", *m.missed, sep="\n    ")
             return 0
         print(f"seed {a.seed}, {a.steps} steps, {a.on}", flush=True); m.walk(a.steps)
-        print(f"{a.steps} steps in {time.time() - began:.0f} s. " + (f"{len(m.found)} rules broken:" if m.found else "Every rule held."))
+        print(f"{a.steps} steps in {time.time() - began:.0f} s, in which the monkey saved {', '.join(f'{n} x {k}' for k, n in m.did.items()) or 'NOTHING'}. " + (f"{len(m.found)} rules broken:" if m.found else "Every rule held."))
         for rule, (n, more, at, f) in m.found.items(): print(f"  {n:4} x {rule} (first at step {at}, {m.out / f})")
         return 1 if m.found else 0
     finally:
