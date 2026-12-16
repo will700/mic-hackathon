@@ -359,7 +359,6 @@ no replies stacked inside a bullet.
   - **Giorgia:** with Will, the write-up and video, about two of the four expected outputs each. Listing which physics checks exist and
     what each does.
 - **Open questions** (one line each; the evidence is in the file named):
-  - **Deploy request (Yoel, 16 Dec):** code: the Explain tab no longer says that the app learns a lab's own Accept limit, as it does not.
   - **Will:**
     - **Judge v6 on lamella: a change for the next version?** (Yoel's agent I, 16 Dec evening. Yoel decided: v6 goes into the app now, and any later version can be swapped in.) 132 dev images, the 3 given model masks, Balanced: v6 accepts 84 images, 7 of them bad (8.3%); the judge in the app accepts 83, 3 bad (3.6%). Difference +4.7 points (1.0 to 10.6). Still under our 10%, and no accepted mask has over 1% wrong pixels.
       Among 42 images where v6 puts another mask first it is worse in 29 and better in 13. "Corrected mask first" rises from 65.9% to 70.5%, all of it from the 19 images with 16 bits (5 to 13); on 8 bits it is 80 of 113 against 82. One way out: v6 everywhere but the pick on 8-bit lamella with three or more masks.
