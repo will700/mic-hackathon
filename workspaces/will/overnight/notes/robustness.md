@@ -12,7 +12,7 @@ and `compare.py` run there (copy `design/compare.py` in first). Rebuild in about
 
 Vesicles alone, spot with one mask: by_job 0.78, image_average 0.65. So one vesicle mask is still judged beyond "hard image", but weakly.
 
-## New random folds (16 Dec, 03:55; reserve list item 1)
+## New random folds (16 Dec, 03:07; reserve list item 1)
 
 `reseed.sh` (SEED=1, 2, 3): sequences and volumes reassigned to 5 folds at random, everything refitted (20 random groupings instead of 200).
 
