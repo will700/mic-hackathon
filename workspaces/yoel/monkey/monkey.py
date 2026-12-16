@@ -263,11 +263,11 @@ class Monkey:
         at = lambda: [round(r.random(), 3), round(r.random(), 3)]
         if kind in ("click", "double", "burst") and things:
             # What changes something gets more clicks than what only looks
-            weigh = [0.2 if t["off"] else 6 if '"do"' in t["k"] or '"say"' in t["k"] else 4 if t["main"] or "undo" in t["k"] or "note-do" in t["k"] else 3 if '"' in t["k"] else 1.5 if "missed" in t["k"] or "again" in t["k"] or "more" in t["k"] else 1 for t in things]
+            weigh = [0.2 if t["off"] else 6 if '"do"' in t["k"] or '"say"' in t["k"] or '"ab"' in t["k"] else 4 if t["main"] or "undo" in t["k"] or "note-do" in t["k"] else 3 if '"' in t["k"] else 1.5 if "missed" in t["k"] or "again" in t["k"] or "more" in t["k"] else 1 for t in things]
             pick = lambda: r.choices(things, weigh)[0]["k"]
             return {"do": kind, "on": pick() if kind != "burst" else [pick() for _ in range(r.randint(2, 6))], "at": [.3 + .4 * r.random(), .3 + .4 * r.random()], "times": r.choice((2, 2, 3)), "gap": r.choice((0, .05, .12, .2, .3))}
         if kind == "anywhere": return {"do": kind, "at": at(), "times": r.choice((1, 1, 2)), "gap": .15}
-        if kind == "key": return {"do": kind, "keys": [r.choice([*"ABCDIMUEYacimy0123459+-/?x", *KEYS]) for _ in range(r.choice((1, 1, 1, 3, 8)))]}
+        if kind == "key": return {"do": kind, "keys": [r.choice([*"AABBCDIMUEPYYacimy0123459+-/?x", *KEYS]) for _ in range(r.choice((1, 1, 1, 3, 8)))]}
         if kind == "hold": return {"do": kind, "key": r.choice([*"ACMIUY12E", "Enter", "ArrowRight", "+", " "]), "n": r.randint(5, 40)}
         if kind == "drag": return {"do": kind, "from": at(), "to": at(), "n": r.randint(1, 12)}
         if kind == "outline": return {"do": kind, "shape": r.choice(("small", "small", "huge", "line", "dot", "out", "eight")), "at": [.25 + .5 * r.random(), .25 + .5 * r.random()], "say": r.random() < .8}
@@ -421,6 +421,7 @@ class Monkey:
         for rule, more in bad: self.keep(rule, more)
         return bad
 
+    answered = None  # the key of the last answer, if nothing was said since
     now_said, did = [], collections.Counter()  # did: so that nobody takes "every rule held" for more than it is
 
     def heard(self, y, was, say):
@@ -442,6 +443,8 @@ class Monkey:
         if kinds.count("decision") > 1: say("one action made two decisions", tell)
         if c["repeat"]: say(f"a held key made {'a decision' if serious else 'an answer'}", tell)
         if c["detail"] > 1 and (serious or "answer" in kinds or "spot" in kinds): say(f"the second click of a double click made {'a decision' if serious else 'an answer'}", tell)
+        if serious and c["type"] == "keydown" and c["key"].upper() == self.answered: say("the key that answered a question also made a decision", tell)
+        self.answered = c["key"].upper() if c["type"] == "keydown" and "answer" in kinds else None
         undo = "Undo" in c["text"]
         for x in lines:
             if x["kind"] in ("answer", "decision", "spot") and (c["shown"] if not undo or c["shown"] and "Undo decision" not in c["text"] else c["note"])[:len(x["case"])] != x["case"]: say("it wrote about another image than the one on screen", tell)
