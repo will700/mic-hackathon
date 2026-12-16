@@ -9,7 +9,7 @@ on from `workspaces/will/dayrun/STATE.md`. **To stop it:** `touch data/_work/day
 
 ## Morning brief
 
-_Rewritten by the day-run Claude after every finished experiment and at least every 90 minutes. Last: 16 Dec 10:20 UK. Tables: `workspaces/will/dayrun/report.md`
+_Rewritten by the day-run Claude after every finished experiment and at least every 90 minutes. Last: 16 Dec 09:57 UK. Tables: `workspaces/will/dayrun/report.md`
 (truth = vote), `report_final.md` (real labels, looked at once), `e5/report_e5.md`; trail `results.tsv`._
 
 **Lead: our own trained 3D models are the check for one given 3D mask, and it holds on real labels.** The overnight run trained 11 models per 3D dataset
