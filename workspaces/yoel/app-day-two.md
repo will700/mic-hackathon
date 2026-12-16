@@ -43,7 +43,9 @@ the web calls are described in OpenAPI, the server is a normal container with on
 6. **Data.** Lamella: only the 132 `dev` images (`shared/splits/lamella_split.json`), never the 37 holdout. The human-corrected mask is never shown or used by the app. Nothing from Zenodo record 21804785. Credit what you show.
 7. **Keep out of** teammates' workspaces, `shared/interface/`, existing lines of `docs/decisions.md`, `workspaces/yoel/mockup/`. No Slack. The repository counts as public: no secrets, no email addresses.
 8. **Small and boring code.** Reuse what is there, no new framework, no build step, as few new packages as possible. Match the style of the file you are in.
-9. **Report** at the end, in your last message: what works and how you checked it, what does not, the paths of your pictures, and what Yoel has to decide. Say plainly what you did not test. Add a few lines to the log below.
+9. **Never `pkill`, `killall`, or `kill` by a pattern.** At 14:08 one `pkill` with an option in the wrong place ended many of Yoel's own programs. Stop only a process whose number you started yourself and have just checked with
+   `ps -p NUMBER -o command`. Do not start, quit or restart Yoel's programs, Docker Desktop included.
+10. **Report** at the end, in your last message: what works and how you checked it, what does not, the paths of your pictures, and what Yoel has to decide. Say plainly what you did not test. Add a few lines to the log below.
 
 ## Log
 
@@ -53,3 +55,6 @@ the web calls are described in OpenAPI, the server is a normal container with on
 - 13:56: images with no sure place do not open with questions (correction from the review-order test). Will released the judge's model files as `judge-weights`.
 - 13:59: Yoel asked for easy self-hosting and a good fit with a lab's own workflow, by existing standards only. Added H and I; G's messages follow Standard Webhooks.
 - 14:04: for agent A: Yoel wants `writing-a-judge.md` to open by saying that a judge comes with the tool and is the default, and that the page is for people who bring their own. Added. When the real judge lands, remove the quote about the placeholder under it, and keep the opening.
+- 14:08: agent G ended its own test run with a wrong `pkill`, which also ended Docker Desktop, pages in Yoel's Chrome and other programs. Rule 9 added. No work in the repository was lost.
+- 14:10: the human-factors critic is in: honest answers could get the worst mask accepted, as a question names only the top mask's answer. Agent B has it as its first job. The answer "Background" was dropped
+  (`results.py`, class 0 counted as no answer): fixed by the overseer, with a check.
