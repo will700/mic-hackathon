@@ -97,7 +97,7 @@ The check that the tool uses is one file, [`judgement.py`](https://github.com/wi
 
 ## One that decides
 
-This judge gives a `quality`, marks pixels, and accepts or sends back by itself. Its rule and its limits are invented too.
+This judge gives a `quality`, marks pixels, and accepts or sends back by itself. Its rule and its limits are invented.
 
 ```python deciding_judge.py
 import numpy as np

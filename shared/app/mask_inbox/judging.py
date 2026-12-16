@@ -166,9 +166,9 @@ def question(flags, names, one):
     if one:
         return flags and "There is only one mask, and some parts of it look wrong."
     for f in flags:
-        if others := [k for k in f["by"] if k != f["says"]]:
-            a, b = (names[k].lower() for k in sorted((f["says"], max(others, key=others.count)), key=lambda k: (k == 0, k)))
-            return "The masks disagree. Is it " + (f"{a} or {b}?" if len(names) > 2 else "a vesicle or not?" if a == "vesicle" else f"{a} or not?")
+        if len(said := sorted(set(f["by"]), key=lambda k: (k == 0, k))) > 1:
+            *most, last = (names[k].lower() for k in said)
+            return "The masks disagree. " + (f"Is it {', '.join(most)} or {last}?" if len(names) > 2 else f"{names[1]} or not?")
 
 
 def swap_in(path, data):

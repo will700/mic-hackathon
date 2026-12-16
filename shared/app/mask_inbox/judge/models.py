@@ -28,6 +28,8 @@ def digest(path, size, date):
 
 def file(object):
     """(path, digest) of the model for this kind of object, or None if it cannot be used here."""
+    if object not in FILES:
+        return None
     name, wanted = FILES[object]
     path = pathlib.Path(os.environ.get(FOLDER) or cache()) / name
     try:
@@ -41,6 +43,8 @@ def file(object):
 
 def fetch(object):
     """Get the file once. Whatever goes wrong, the judge does without it."""
+    if object not in FILES:
+        return
     name, wanted = FILES[object]
     if os.environ.get(FOLDER) or not importlib.util.find_spec("onnxruntime") or file(object):
         return
