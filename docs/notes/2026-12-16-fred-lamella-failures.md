@@ -80,6 +80,38 @@ Fred recalls the 10:24 call on 16 Dec leaning this way; the call note (`2026-12-
     That was one score per case from five ensemble members, not choosing among few candidates, and the paper names the same weak spot: members
     that agree on a wrong region fail silently.
   - Version 5's image fit itself learns what each class looks like from pixels where all masks agree, so it is not fully independent.
+- **With fewer masks (Fred, 16 Dec, 17:00; code `workspaces/fred/fewer-masks/`):** a lab often has two or three techniques, not eight or ten.
+  So every group of k given masks was ranked again, on the labelled data only. Agreement = each mask's mean Dice (lamella: share of equal pixels)
+  with the others in the group. Own score in 3D = Dice with Will's reference model (`workspaces/will/dayrun/reference/validate.csv`).
+  Numbers are averaged over every group of that size, then over volumes. 3D order = Spearman with true Dice; with 2 masks, how often the better one is picked.
+
+  | Vesicles (5 volumes) | 2 masks | 3 | 5 | 8 (all) | worst volume, 3 to 8 masks |
+  |---|---|---|---|---|---|
+  | Agreement | 50% (cannot choose) | 0.54 | 0.49 | **0.82** | 0.36 to 0.65 |
+  | Own score | **73%** | 0.53 | 0.61 | 0.66 | 0.26 to 0.33 |
+  | Average of the two ranks | **73%** | **0.64** | **0.67** | 0.81 | **0.58 to 0.70** |
+
+  | Placenta (2 volumes) | 2 masks | 3 | 5 | 10 (all) |
+  |---|---|---|---|---|
+  | Agreement | 51% | 0.48 | 0.48 | 0.76 |
+  | Own score | **94%** | **0.91** | **0.94** | **0.96** |
+  | Average of the two ranks | 94% | 0.81 | 0.81 | 0.93 |
+
+  | Lamella, look half (n = 65, 21 sequences): proofread mask first, per image | 2 masks (luck 50%) | 3 (33%) | 4 (25%) |
+  |---|---|---|---|
+  | Agreement | 50% | 36% | 31% |
+  | Version 5, refitted on only the masks in the group | **72%** | **64%** | **59%** |
+  | Version 5 as it is (fitted on all four) | 74% | 65% | 59% |
+
+  - **Agreement only works with many masks:** with 2 it cannot choose, and it rises steadily to 8 or 10. On lamella it is at luck at every size.
+  - **Own scores barely depend on how many masks there are,** so a lab with two techniques gets about the ranking a lab with ten does.
+  - **Version 5's image fit is an own score in practice:** refitted on 2 masks it loses only 2 to 4 points against all four.
+  - **Vesicles are where agreement still adds something, from about 7 masks.** "Own score, with comparisons as extra evidence" (the average of the
+    two ranks) is best or near best at every size there, and has by far the best worst volume.
+  - **Caveats:** 7 labelled 3D volumes, only 2 of them placenta. This plain agreement is weaker than the judge's at full size (vesicles 0.82 against 0.89,
+    placenta 0.76 against 0.93, where the judge weights the vote by the image), so the judge's own agreement may hold up somewhat better with fewer masks: untested.
+    The reference model is learned, and Will's E31 found that learned references share the models' bias on masks from our own models, so these
+    given masks do not test robustness to shared mistakes; only lamella does. Version 5 on lamella uses one seed here. The check half was not used.
 - **To settle:** all four say yes or no (open question in `AGENTS.md`). If yes, the lamella order and the 3D order with several masks need a new judge function, and the review queue needs a new way to choose places.
 
 ## Tools

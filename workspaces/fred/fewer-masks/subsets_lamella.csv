@@ -1,0 +1,1366 @@
+image,k,group,method,first,seq
+img_0003,2,model_1,agreement,0.5,c02
+img_0003,2,model_1,v5 refit,0.0,c02
+img_0003,2,model_1,v5 fit on all 4,0.0,c02
+img_0003,2,model_2,agreement,0.5,c02
+img_0003,2,model_2,v5 refit,0.0,c02
+img_0003,2,model_2,v5 fit on all 4,0.0,c02
+img_0003,2,model_3,agreement,0.5,c02
+img_0003,2,model_3,v5 refit,0.0,c02
+img_0003,2,model_3,v5 fit on all 4,0.0,c02
+img_0003,3,model_1+model_2,agreement,1.0,c02
+img_0003,3,model_1+model_2,v5 refit,0.0,c02
+img_0003,3,model_1+model_2,v5 fit on all 4,0.0,c02
+img_0003,3,model_1+model_3,agreement,0.0,c02
+img_0003,3,model_1+model_3,v5 refit,0.0,c02
+img_0003,3,model_1+model_3,v5 fit on all 4,0.0,c02
+img_0003,3,model_2+model_3,agreement,1.0,c02
+img_0003,3,model_2+model_3,v5 refit,0.0,c02
+img_0003,3,model_2+model_3,v5 fit on all 4,0.0,c02
+img_0003,4,model_1+model_2+model_3,agreement,1.0,c02
+img_0003,4,model_1+model_2+model_3,v5 refit,0.0,c02
+img_0003,4,model_1+model_2+model_3,v5 fit on all 4,0.0,c02
+img_0004,2,model_1,agreement,0.5,c03
+img_0004,2,model_1,v5 refit,1.0,c03
+img_0004,2,model_1,v5 fit on all 4,1.0,c03
+img_0004,2,model_2,agreement,0.5,c03
+img_0004,2,model_2,v5 refit,1.0,c03
+img_0004,2,model_2,v5 fit on all 4,1.0,c03
+img_0004,2,model_3,agreement,0.5,c03
+img_0004,2,model_3,v5 refit,1.0,c03
+img_0004,2,model_3,v5 fit on all 4,1.0,c03
+img_0004,3,model_1+model_2,agreement,0.0,c03
+img_0004,3,model_1+model_2,v5 refit,1.0,c03
+img_0004,3,model_1+model_2,v5 fit on all 4,1.0,c03
+img_0004,3,model_1+model_3,agreement,1.0,c03
+img_0004,3,model_1+model_3,v5 refit,1.0,c03
+img_0004,3,model_1+model_3,v5 fit on all 4,1.0,c03
+img_0004,3,model_2+model_3,agreement,1.0,c03
+img_0004,3,model_2+model_3,v5 refit,1.0,c03
+img_0004,3,model_2+model_3,v5 fit on all 4,1.0,c03
+img_0004,4,model_1+model_2+model_3,agreement,1.0,c03
+img_0004,4,model_1+model_2+model_3,v5 refit,1.0,c03
+img_0004,4,model_1+model_2+model_3,v5 fit on all 4,1.0,c03
+img_0006,2,model_1,agreement,0.5,c05
+img_0006,2,model_1,v5 refit,1.0,c05
+img_0006,2,model_1,v5 fit on all 4,1.0,c05
+img_0006,2,model_2,agreement,0.5,c05
+img_0006,2,model_2,v5 refit,1.0,c05
+img_0006,2,model_2,v5 fit on all 4,1.0,c05
+img_0006,2,model_3,agreement,0.5,c05
+img_0006,2,model_3,v5 refit,1.0,c05
+img_0006,2,model_3,v5 fit on all 4,1.0,c05
+img_0006,3,model_1+model_2,agreement,0.0,c05
+img_0006,3,model_1+model_2,v5 refit,1.0,c05
+img_0006,3,model_1+model_2,v5 fit on all 4,1.0,c05
+img_0006,3,model_1+model_3,agreement,0.0,c05
+img_0006,3,model_1+model_3,v5 refit,1.0,c05
+img_0006,3,model_1+model_3,v5 fit on all 4,1.0,c05
+img_0006,3,model_2+model_3,agreement,0.0,c05
+img_0006,3,model_2+model_3,v5 refit,1.0,c05
+img_0006,3,model_2+model_3,v5 fit on all 4,1.0,c05
+img_0006,4,model_1+model_2+model_3,agreement,0.0,c05
+img_0006,4,model_1+model_2+model_3,v5 refit,1.0,c05
+img_0006,4,model_1+model_2+model_3,v5 fit on all 4,1.0,c05
+img_0010,2,model_1,agreement,0.5,c09
+img_0010,2,model_1,v5 refit,1.0,c09
+img_0010,2,model_1,v5 fit on all 4,1.0,c09
+img_0010,2,model_2,agreement,0.5,c09
+img_0010,2,model_2,v5 refit,0.0,c09
+img_0010,2,model_2,v5 fit on all 4,0.0,c09
+img_0010,2,model_3,agreement,0.5,c09
+img_0010,2,model_3,v5 refit,1.0,c09
+img_0010,2,model_3,v5 fit on all 4,1.0,c09
+img_0010,3,model_1+model_2,agreement,1.0,c09
+img_0010,3,model_1+model_2,v5 refit,0.0,c09
+img_0010,3,model_1+model_2,v5 fit on all 4,0.0,c09
+img_0010,3,model_1+model_3,agreement,1.0,c09
+img_0010,3,model_1+model_3,v5 refit,1.0,c09
+img_0010,3,model_1+model_3,v5 fit on all 4,1.0,c09
+img_0010,3,model_2+model_3,agreement,1.0,c09
+img_0010,3,model_2+model_3,v5 refit,0.0,c09
+img_0010,3,model_2+model_3,v5 fit on all 4,0.0,c09
+img_0010,4,model_1+model_2+model_3,agreement,1.0,c09
+img_0010,4,model_1+model_2+model_3,v5 refit,0.0,c09
+img_0010,4,model_1+model_2+model_3,v5 fit on all 4,0.0,c09
+img_0013,2,model_1,agreement,0.5,c03
+img_0013,2,model_1,v5 refit,1.0,c03
+img_0013,2,model_1,v5 fit on all 4,1.0,c03
+img_0013,2,model_2,agreement,0.5,c03
+img_0013,2,model_2,v5 refit,1.0,c03
+img_0013,2,model_2,v5 fit on all 4,1.0,c03
+img_0013,2,model_3,agreement,0.5,c03
+img_0013,2,model_3,v5 refit,1.0,c03
+img_0013,2,model_3,v5 fit on all 4,1.0,c03
+img_0013,3,model_1+model_2,agreement,1.0,c03
+img_0013,3,model_1+model_2,v5 refit,1.0,c03
+img_0013,3,model_1+model_2,v5 fit on all 4,1.0,c03
+img_0013,3,model_1+model_3,agreement,0.0,c03
+img_0013,3,model_1+model_3,v5 refit,1.0,c03
+img_0013,3,model_1+model_3,v5 fit on all 4,1.0,c03
+img_0013,3,model_2+model_3,agreement,1.0,c03
+img_0013,3,model_2+model_3,v5 refit,1.0,c03
+img_0013,3,model_2+model_3,v5 fit on all 4,1.0,c03
+img_0013,4,model_1+model_2+model_3,agreement,0.0,c03
+img_0013,4,model_1+model_2+model_3,v5 refit,1.0,c03
+img_0013,4,model_1+model_2+model_3,v5 fit on all 4,1.0,c03
+img_0018,2,model_1,agreement,0.5,c16
+img_0018,2,model_1,v5 refit,0.0,c16
+img_0018,2,model_1,v5 fit on all 4,0.0,c16
+img_0018,2,model_2,agreement,0.5,c16
+img_0018,2,model_2,v5 refit,0.0,c16
+img_0018,2,model_2,v5 fit on all 4,0.0,c16
+img_0018,2,model_3,agreement,0.5,c16
+img_0018,2,model_3,v5 refit,0.0,c16
+img_0018,2,model_3,v5 fit on all 4,0.0,c16
+img_0018,3,model_1+model_2,agreement,0.0,c16
+img_0018,3,model_1+model_2,v5 refit,0.0,c16
+img_0018,3,model_1+model_2,v5 fit on all 4,0.0,c16
+img_0018,3,model_1+model_3,agreement,0.0,c16
+img_0018,3,model_1+model_3,v5 refit,0.0,c16
+img_0018,3,model_1+model_3,v5 fit on all 4,0.0,c16
+img_0018,3,model_2+model_3,agreement,0.0,c16
+img_0018,3,model_2+model_3,v5 refit,0.0,c16
+img_0018,3,model_2+model_3,v5 fit on all 4,0.0,c16
+img_0018,4,model_1+model_2+model_3,agreement,0.0,c16
+img_0018,4,model_1+model_2+model_3,v5 refit,0.0,c16
+img_0018,4,model_1+model_2+model_3,v5 fit on all 4,0.0,c16
+img_0022,2,model_1,agreement,0.5,c02
+img_0022,2,model_1,v5 refit,0.0,c02
+img_0022,2,model_1,v5 fit on all 4,0.0,c02
+img_0022,2,model_2,agreement,0.5,c02
+img_0022,2,model_2,v5 refit,0.0,c02
+img_0022,2,model_2,v5 fit on all 4,0.0,c02
+img_0022,2,model_3,agreement,0.5,c02
+img_0022,2,model_3,v5 refit,0.0,c02
+img_0022,2,model_3,v5 fit on all 4,0.0,c02
+img_0022,3,model_1+model_2,agreement,1.0,c02
+img_0022,3,model_1+model_2,v5 refit,0.0,c02
+img_0022,3,model_1+model_2,v5 fit on all 4,0.0,c02
+img_0022,3,model_1+model_3,agreement,0.0,c02
+img_0022,3,model_1+model_3,v5 refit,0.0,c02
+img_0022,3,model_1+model_3,v5 fit on all 4,0.0,c02
+img_0022,3,model_2+model_3,agreement,0.0,c02
+img_0022,3,model_2+model_3,v5 refit,0.0,c02
+img_0022,3,model_2+model_3,v5 fit on all 4,0.0,c02
+img_0022,4,model_1+model_2+model_3,agreement,1.0,c02
+img_0022,4,model_1+model_2+model_3,v5 refit,0.0,c02
+img_0022,4,model_1+model_2+model_3,v5 fit on all 4,0.0,c02
+img_0025,2,model_1,agreement,0.5,c03
+img_0025,2,model_1,v5 refit,1.0,c03
+img_0025,2,model_1,v5 fit on all 4,1.0,c03
+img_0025,2,model_2,agreement,0.5,c03
+img_0025,2,model_2,v5 refit,1.0,c03
+img_0025,2,model_2,v5 fit on all 4,1.0,c03
+img_0025,2,model_3,agreement,0.5,c03
+img_0025,2,model_3,v5 refit,1.0,c03
+img_0025,2,model_3,v5 fit on all 4,1.0,c03
+img_0025,3,model_1+model_2,agreement,0.0,c03
+img_0025,3,model_1+model_2,v5 refit,1.0,c03
+img_0025,3,model_1+model_2,v5 fit on all 4,1.0,c03
+img_0025,3,model_1+model_3,agreement,1.0,c03
+img_0025,3,model_1+model_3,v5 refit,1.0,c03
+img_0025,3,model_1+model_3,v5 fit on all 4,1.0,c03
+img_0025,3,model_2+model_3,agreement,1.0,c03
+img_0025,3,model_2+model_3,v5 refit,1.0,c03
+img_0025,3,model_2+model_3,v5 fit on all 4,1.0,c03
+img_0025,4,model_1+model_2+model_3,agreement,0.0,c03
+img_0025,4,model_1+model_2+model_3,v5 refit,1.0,c03
+img_0025,4,model_1+model_2+model_3,v5 fit on all 4,1.0,c03
+img_0026,2,model_1,agreement,0.5,c03
+img_0026,2,model_1,v5 refit,1.0,c03
+img_0026,2,model_1,v5 fit on all 4,1.0,c03
+img_0026,2,model_2,agreement,0.5,c03
+img_0026,2,model_2,v5 refit,1.0,c03
+img_0026,2,model_2,v5 fit on all 4,1.0,c03
+img_0026,2,model_3,agreement,0.5,c03
+img_0026,2,model_3,v5 refit,1.0,c03
+img_0026,2,model_3,v5 fit on all 4,1.0,c03
+img_0026,3,model_1+model_2,agreement,1.0,c03
+img_0026,3,model_1+model_2,v5 refit,1.0,c03
+img_0026,3,model_1+model_2,v5 fit on all 4,1.0,c03
+img_0026,3,model_1+model_3,agreement,0.0,c03
+img_0026,3,model_1+model_3,v5 refit,1.0,c03
+img_0026,3,model_1+model_3,v5 fit on all 4,1.0,c03
+img_0026,3,model_2+model_3,agreement,1.0,c03
+img_0026,3,model_2+model_3,v5 refit,1.0,c03
+img_0026,3,model_2+model_3,v5 fit on all 4,1.0,c03
+img_0026,4,model_1+model_2+model_3,agreement,0.0,c03
+img_0026,4,model_1+model_2+model_3,v5 refit,1.0,c03
+img_0026,4,model_1+model_2+model_3,v5 fit on all 4,1.0,c03
+img_0028,2,model_1,agreement,0.5,c20
+img_0028,2,model_1,v5 refit,0.0,c20
+img_0028,2,model_1,v5 fit on all 4,0.0,c20
+img_0028,2,model_2,agreement,0.5,c20
+img_0028,2,model_2,v5 refit,1.0,c20
+img_0028,2,model_2,v5 fit on all 4,1.0,c20
+img_0028,2,model_3,agreement,0.5,c20
+img_0028,2,model_3,v5 refit,1.0,c20
+img_0028,2,model_3,v5 fit on all 4,1.0,c20
+img_0028,3,model_1+model_2,agreement,0.0,c20
+img_0028,3,model_1+model_2,v5 refit,0.0,c20
+img_0028,3,model_1+model_2,v5 fit on all 4,0.0,c20
+img_0028,3,model_1+model_3,agreement,0.0,c20
+img_0028,3,model_1+model_3,v5 refit,0.0,c20
+img_0028,3,model_1+model_3,v5 fit on all 4,0.0,c20
+img_0028,3,model_2+model_3,agreement,0.0,c20
+img_0028,3,model_2+model_3,v5 refit,1.0,c20
+img_0028,3,model_2+model_3,v5 fit on all 4,1.0,c20
+img_0028,4,model_1+model_2+model_3,agreement,0.0,c20
+img_0028,4,model_1+model_2+model_3,v5 refit,0.0,c20
+img_0028,4,model_1+model_2+model_3,v5 fit on all 4,0.0,c20
+img_0031,2,model_1,agreement,0.5,c23
+img_0031,2,model_1,v5 refit,1.0,c23
+img_0031,2,model_1,v5 fit on all 4,1.0,c23
+img_0031,2,model_2,agreement,0.5,c23
+img_0031,2,model_2,v5 refit,1.0,c23
+img_0031,2,model_2,v5 fit on all 4,1.0,c23
+img_0031,2,model_3,agreement,0.5,c23
+img_0031,2,model_3,v5 refit,1.0,c23
+img_0031,2,model_3,v5 fit on all 4,1.0,c23
+img_0031,3,model_1+model_2,agreement,0.0,c23
+img_0031,3,model_1+model_2,v5 refit,1.0,c23
+img_0031,3,model_1+model_2,v5 fit on all 4,1.0,c23
+img_0031,3,model_1+model_3,agreement,0.0,c23
+img_0031,3,model_1+model_3,v5 refit,1.0,c23
+img_0031,3,model_1+model_3,v5 fit on all 4,1.0,c23
+img_0031,3,model_2+model_3,agreement,0.0,c23
+img_0031,3,model_2+model_3,v5 refit,1.0,c23
+img_0031,3,model_2+model_3,v5 fit on all 4,1.0,c23
+img_0031,4,model_1+model_2+model_3,agreement,0.0,c23
+img_0031,4,model_1+model_2+model_3,v5 refit,1.0,c23
+img_0031,4,model_1+model_2+model_3,v5 fit on all 4,1.0,c23
+img_0032,2,model_1,agreement,0.5,c24
+img_0032,2,model_1,v5 refit,0.0,c24
+img_0032,2,model_1,v5 fit on all 4,0.0,c24
+img_0032,2,model_2,agreement,0.5,c24
+img_0032,2,model_2,v5 refit,0.0,c24
+img_0032,2,model_2,v5 fit on all 4,0.0,c24
+img_0032,2,model_3,agreement,0.5,c24
+img_0032,2,model_3,v5 refit,1.0,c24
+img_0032,2,model_3,v5 fit on all 4,1.0,c24
+img_0032,3,model_1+model_2,agreement,0.0,c24
+img_0032,3,model_1+model_2,v5 refit,0.0,c24
+img_0032,3,model_1+model_2,v5 fit on all 4,0.0,c24
+img_0032,3,model_1+model_3,agreement,1.0,c24
+img_0032,3,model_1+model_3,v5 refit,0.0,c24
+img_0032,3,model_1+model_3,v5 fit on all 4,0.0,c24
+img_0032,3,model_2+model_3,agreement,1.0,c24
+img_0032,3,model_2+model_3,v5 refit,0.0,c24
+img_0032,3,model_2+model_3,v5 fit on all 4,0.0,c24
+img_0032,4,model_1+model_2+model_3,agreement,1.0,c24
+img_0032,4,model_1+model_2+model_3,v5 refit,0.0,c24
+img_0032,4,model_1+model_2+model_3,v5 fit on all 4,0.0,c24
+img_0033,2,model_1,agreement,0.5,c20
+img_0033,2,model_1,v5 refit,0.0,c20
+img_0033,2,model_1,v5 fit on all 4,0.0,c20
+img_0033,2,model_2,agreement,0.5,c20
+img_0033,2,model_2,v5 refit,1.0,c20
+img_0033,2,model_2,v5 fit on all 4,1.0,c20
+img_0033,2,model_3,agreement,0.5,c20
+img_0033,2,model_3,v5 refit,1.0,c20
+img_0033,2,model_3,v5 fit on all 4,1.0,c20
+img_0033,3,model_1+model_2,agreement,0.0,c20
+img_0033,3,model_1+model_2,v5 refit,0.0,c20
+img_0033,3,model_1+model_2,v5 fit on all 4,0.0,c20
+img_0033,3,model_1+model_3,agreement,0.0,c20
+img_0033,3,model_1+model_3,v5 refit,0.0,c20
+img_0033,3,model_1+model_3,v5 fit on all 4,0.0,c20
+img_0033,3,model_2+model_3,agreement,0.0,c20
+img_0033,3,model_2+model_3,v5 refit,1.0,c20
+img_0033,3,model_2+model_3,v5 fit on all 4,1.0,c20
+img_0033,4,model_1+model_2+model_3,agreement,0.0,c20
+img_0033,4,model_1+model_2+model_3,v5 refit,0.0,c20
+img_0033,4,model_1+model_2+model_3,v5 fit on all 4,0.0,c20
+img_0039,2,model_1,agreement,0.5,c02
+img_0039,2,model_1,v5 refit,1.0,c02
+img_0039,2,model_1,v5 fit on all 4,1.0,c02
+img_0039,2,model_2,agreement,0.5,c02
+img_0039,2,model_2,v5 refit,0.0,c02
+img_0039,2,model_2,v5 fit on all 4,1.0,c02
+img_0039,2,model_3,agreement,0.5,c02
+img_0039,2,model_3,v5 refit,1.0,c02
+img_0039,2,model_3,v5 fit on all 4,1.0,c02
+img_0039,3,model_1+model_2,agreement,1.0,c02
+img_0039,3,model_1+model_2,v5 refit,1.0,c02
+img_0039,3,model_1+model_2,v5 fit on all 4,1.0,c02
+img_0039,3,model_1+model_3,agreement,0.0,c02
+img_0039,3,model_1+model_3,v5 refit,1.0,c02
+img_0039,3,model_1+model_3,v5 fit on all 4,1.0,c02
+img_0039,3,model_2+model_3,agreement,1.0,c02
+img_0039,3,model_2+model_3,v5 refit,1.0,c02
+img_0039,3,model_2+model_3,v5 fit on all 4,1.0,c02
+img_0039,4,model_1+model_2+model_3,agreement,1.0,c02
+img_0039,4,model_1+model_2+model_3,v5 refit,1.0,c02
+img_0039,4,model_1+model_2+model_3,v5 fit on all 4,1.0,c02
+img_0040,2,model_1,agreement,0.5,c05
+img_0040,2,model_1,v5 refit,1.0,c05
+img_0040,2,model_1,v5 fit on all 4,1.0,c05
+img_0040,2,model_2,agreement,0.5,c05
+img_0040,2,model_2,v5 refit,1.0,c05
+img_0040,2,model_2,v5 fit on all 4,1.0,c05
+img_0040,2,model_3,agreement,0.5,c05
+img_0040,2,model_3,v5 refit,1.0,c05
+img_0040,2,model_3,v5 fit on all 4,1.0,c05
+img_0040,3,model_1+model_2,agreement,0.0,c05
+img_0040,3,model_1+model_2,v5 refit,1.0,c05
+img_0040,3,model_1+model_2,v5 fit on all 4,1.0,c05
+img_0040,3,model_1+model_3,agreement,0.0,c05
+img_0040,3,model_1+model_3,v5 refit,1.0,c05
+img_0040,3,model_1+model_3,v5 fit on all 4,1.0,c05
+img_0040,3,model_2+model_3,agreement,0.0,c05
+img_0040,3,model_2+model_3,v5 refit,1.0,c05
+img_0040,3,model_2+model_3,v5 fit on all 4,1.0,c05
+img_0040,4,model_1+model_2+model_3,agreement,0.0,c05
+img_0040,4,model_1+model_2+model_3,v5 refit,1.0,c05
+img_0040,4,model_1+model_2+model_3,v5 fit on all 4,1.0,c05
+img_0043,2,model_1,agreement,0.5,c25
+img_0043,2,model_1,v5 refit,0.0,c25
+img_0043,2,model_1,v5 fit on all 4,0.0,c25
+img_0043,2,model_2,agreement,0.5,c25
+img_0043,2,model_2,v5 refit,0.0,c25
+img_0043,2,model_2,v5 fit on all 4,0.0,c25
+img_0043,2,model_3,agreement,0.5,c25
+img_0043,2,model_3,v5 refit,1.0,c25
+img_0043,2,model_3,v5 fit on all 4,1.0,c25
+img_0043,3,model_1+model_2,agreement,0.0,c25
+img_0043,3,model_1+model_2,v5 refit,0.0,c25
+img_0043,3,model_1+model_2,v5 fit on all 4,0.0,c25
+img_0043,3,model_1+model_3,agreement,0.0,c25
+img_0043,3,model_1+model_3,v5 refit,0.0,c25
+img_0043,3,model_1+model_3,v5 fit on all 4,0.0,c25
+img_0043,3,model_2+model_3,agreement,1.0,c25
+img_0043,3,model_2+model_3,v5 refit,0.0,c25
+img_0043,3,model_2+model_3,v5 fit on all 4,0.0,c25
+img_0043,4,model_1+model_2+model_3,agreement,0.0,c25
+img_0043,4,model_1+model_2+model_3,v5 refit,0.0,c25
+img_0043,4,model_1+model_2+model_3,v5 fit on all 4,0.0,c25
+img_0045,2,model_1,agreement,0.5,c05
+img_0045,2,model_1,v5 refit,0.0,c05
+img_0045,2,model_1,v5 fit on all 4,0.0,c05
+img_0045,2,model_2,agreement,0.5,c05
+img_0045,2,model_2,v5 refit,0.0,c05
+img_0045,2,model_2,v5 fit on all 4,0.0,c05
+img_0045,2,model_3,agreement,0.5,c05
+img_0045,2,model_3,v5 refit,0.0,c05
+img_0045,2,model_3,v5 fit on all 4,0.0,c05
+img_0045,3,model_1+model_2,agreement,0.0,c05
+img_0045,3,model_1+model_2,v5 refit,0.0,c05
+img_0045,3,model_1+model_2,v5 fit on all 4,0.0,c05
+img_0045,3,model_1+model_3,agreement,0.0,c05
+img_0045,3,model_1+model_3,v5 refit,0.0,c05
+img_0045,3,model_1+model_3,v5 fit on all 4,0.0,c05
+img_0045,3,model_2+model_3,agreement,0.0,c05
+img_0045,3,model_2+model_3,v5 refit,0.0,c05
+img_0045,3,model_2+model_3,v5 fit on all 4,0.0,c05
+img_0045,4,model_1+model_2+model_3,agreement,0.0,c05
+img_0045,4,model_1+model_2+model_3,v5 refit,0.0,c05
+img_0045,4,model_1+model_2+model_3,v5 fit on all 4,0.0,c05
+img_0049,2,model_1,agreement,0.5,c09
+img_0049,2,model_1,v5 refit,1.0,c09
+img_0049,2,model_1,v5 fit on all 4,1.0,c09
+img_0049,2,model_2,agreement,0.5,c09
+img_0049,2,model_2,v5 refit,1.0,c09
+img_0049,2,model_2,v5 fit on all 4,1.0,c09
+img_0049,2,model_3,agreement,0.5,c09
+img_0049,2,model_3,v5 refit,1.0,c09
+img_0049,2,model_3,v5 fit on all 4,1.0,c09
+img_0049,3,model_1+model_2,agreement,1.0,c09
+img_0049,3,model_1+model_2,v5 refit,1.0,c09
+img_0049,3,model_1+model_2,v5 fit on all 4,1.0,c09
+img_0049,3,model_1+model_3,agreement,1.0,c09
+img_0049,3,model_1+model_3,v5 refit,1.0,c09
+img_0049,3,model_1+model_3,v5 fit on all 4,1.0,c09
+img_0049,3,model_2+model_3,agreement,1.0,c09
+img_0049,3,model_2+model_3,v5 refit,1.0,c09
+img_0049,3,model_2+model_3,v5 fit on all 4,1.0,c09
+img_0049,4,model_1+model_2+model_3,agreement,1.0,c09
+img_0049,4,model_1+model_2+model_3,v5 refit,1.0,c09
+img_0049,4,model_1+model_2+model_3,v5 fit on all 4,1.0,c09
+img_0050,2,model_1,agreement,0.5,c29
+img_0050,2,model_1,v5 refit,1.0,c29
+img_0050,2,model_1,v5 fit on all 4,1.0,c29
+img_0050,2,model_2,agreement,0.5,c29
+img_0050,2,model_2,v5 refit,1.0,c29
+img_0050,2,model_2,v5 fit on all 4,1.0,c29
+img_0050,2,model_3,agreement,0.5,c29
+img_0050,2,model_3,v5 refit,1.0,c29
+img_0050,2,model_3,v5 fit on all 4,1.0,c29
+img_0050,3,model_1+model_2,agreement,0.0,c29
+img_0050,3,model_1+model_2,v5 refit,1.0,c29
+img_0050,3,model_1+model_2,v5 fit on all 4,1.0,c29
+img_0050,3,model_1+model_3,agreement,1.0,c29
+img_0050,3,model_1+model_3,v5 refit,1.0,c29
+img_0050,3,model_1+model_3,v5 fit on all 4,1.0,c29
+img_0050,3,model_2+model_3,agreement,1.0,c29
+img_0050,3,model_2+model_3,v5 refit,1.0,c29
+img_0050,3,model_2+model_3,v5 fit on all 4,1.0,c29
+img_0050,4,model_1+model_2+model_3,agreement,1.0,c29
+img_0050,4,model_1+model_2+model_3,v5 refit,1.0,c29
+img_0050,4,model_1+model_2+model_3,v5 fit on all 4,1.0,c29
+img_0052,2,model_1,agreement,0.5,c30
+img_0052,2,model_1,v5 refit,1.0,c30
+img_0052,2,model_1,v5 fit on all 4,1.0,c30
+img_0052,2,model_2,agreement,0.5,c30
+img_0052,2,model_2,v5 refit,1.0,c30
+img_0052,2,model_2,v5 fit on all 4,1.0,c30
+img_0052,2,model_3,agreement,0.5,c30
+img_0052,2,model_3,v5 refit,0.0,c30
+img_0052,2,model_3,v5 fit on all 4,0.0,c30
+img_0052,3,model_1+model_2,agreement,0.0,c30
+img_0052,3,model_1+model_2,v5 refit,1.0,c30
+img_0052,3,model_1+model_2,v5 fit on all 4,1.0,c30
+img_0052,3,model_1+model_3,agreement,1.0,c30
+img_0052,3,model_1+model_3,v5 refit,0.0,c30
+img_0052,3,model_1+model_3,v5 fit on all 4,0.0,c30
+img_0052,3,model_2+model_3,agreement,1.0,c30
+img_0052,3,model_2+model_3,v5 refit,0.0,c30
+img_0052,3,model_2+model_3,v5 fit on all 4,0.0,c30
+img_0052,4,model_1+model_2+model_3,agreement,1.0,c30
+img_0052,4,model_1+model_2+model_3,v5 refit,0.0,c30
+img_0052,4,model_1+model_2+model_3,v5 fit on all 4,0.0,c30
+img_0055,2,model_1,agreement,0.5,c23
+img_0055,2,model_1,v5 refit,0.0,c23
+img_0055,2,model_1,v5 fit on all 4,0.0,c23
+img_0055,2,model_2,agreement,0.5,c23
+img_0055,2,model_2,v5 refit,1.0,c23
+img_0055,2,model_2,v5 fit on all 4,1.0,c23
+img_0055,2,model_3,agreement,0.5,c23
+img_0055,2,model_3,v5 refit,1.0,c23
+img_0055,2,model_3,v5 fit on all 4,1.0,c23
+img_0055,3,model_1+model_2,agreement,0.0,c23
+img_0055,3,model_1+model_2,v5 refit,0.0,c23
+img_0055,3,model_1+model_2,v5 fit on all 4,0.0,c23
+img_0055,3,model_1+model_3,agreement,0.0,c23
+img_0055,3,model_1+model_3,v5 refit,0.0,c23
+img_0055,3,model_1+model_3,v5 fit on all 4,0.0,c23
+img_0055,3,model_2+model_3,agreement,0.0,c23
+img_0055,3,model_2+model_3,v5 refit,1.0,c23
+img_0055,3,model_2+model_3,v5 fit on all 4,1.0,c23
+img_0055,4,model_1+model_2+model_3,agreement,0.0,c23
+img_0055,4,model_1+model_2+model_3,v5 refit,0.0,c23
+img_0055,4,model_1+model_2+model_3,v5 fit on all 4,0.0,c23
+img_0057,2,model_1,agreement,0.5,c03
+img_0057,2,model_1,v5 refit,1.0,c03
+img_0057,2,model_1,v5 fit on all 4,1.0,c03
+img_0057,2,model_2,agreement,0.5,c03
+img_0057,2,model_2,v5 refit,1.0,c03
+img_0057,2,model_2,v5 fit on all 4,1.0,c03
+img_0057,2,model_3,agreement,0.5,c03
+img_0057,2,model_3,v5 refit,1.0,c03
+img_0057,2,model_3,v5 fit on all 4,1.0,c03
+img_0057,3,model_1+model_2,agreement,0.0,c03
+img_0057,3,model_1+model_2,v5 refit,1.0,c03
+img_0057,3,model_1+model_2,v5 fit on all 4,1.0,c03
+img_0057,3,model_1+model_3,agreement,0.0,c03
+img_0057,3,model_1+model_3,v5 refit,1.0,c03
+img_0057,3,model_1+model_3,v5 fit on all 4,1.0,c03
+img_0057,3,model_2+model_3,agreement,1.0,c03
+img_0057,3,model_2+model_3,v5 refit,1.0,c03
+img_0057,3,model_2+model_3,v5 fit on all 4,1.0,c03
+img_0057,4,model_1+model_2+model_3,agreement,0.0,c03
+img_0057,4,model_1+model_2+model_3,v5 refit,1.0,c03
+img_0057,4,model_1+model_2+model_3,v5 fit on all 4,1.0,c03
+img_0059,2,model_1,agreement,0.5,c32
+img_0059,2,model_1,v5 refit,1.0,c32
+img_0059,2,model_1,v5 fit on all 4,1.0,c32
+img_0059,2,model_2,agreement,0.5,c32
+img_0059,2,model_2,v5 refit,1.0,c32
+img_0059,2,model_2,v5 fit on all 4,1.0,c32
+img_0059,2,model_3,agreement,0.5,c32
+img_0059,2,model_3,v5 refit,1.0,c32
+img_0059,2,model_3,v5 fit on all 4,1.0,c32
+img_0059,3,model_1+model_2,agreement,0.0,c32
+img_0059,3,model_1+model_2,v5 refit,1.0,c32
+img_0059,3,model_1+model_2,v5 fit on all 4,1.0,c32
+img_0059,3,model_1+model_3,agreement,0.0,c32
+img_0059,3,model_1+model_3,v5 refit,1.0,c32
+img_0059,3,model_1+model_3,v5 fit on all 4,1.0,c32
+img_0059,3,model_2+model_3,agreement,0.0,c32
+img_0059,3,model_2+model_3,v5 refit,1.0,c32
+img_0059,3,model_2+model_3,v5 fit on all 4,1.0,c32
+img_0059,4,model_1+model_2+model_3,agreement,0.0,c32
+img_0059,4,model_1+model_2+model_3,v5 refit,1.0,c32
+img_0059,4,model_1+model_2+model_3,v5 fit on all 4,1.0,c32
+img_0061,2,model_1,agreement,0.5,c02
+img_0061,2,model_1,v5 refit,1.0,c02
+img_0061,2,model_1,v5 fit on all 4,1.0,c02
+img_0061,2,model_2,agreement,0.5,c02
+img_0061,2,model_2,v5 refit,0.0,c02
+img_0061,2,model_2,v5 fit on all 4,1.0,c02
+img_0061,2,model_3,agreement,0.5,c02
+img_0061,2,model_3,v5 refit,1.0,c02
+img_0061,2,model_3,v5 fit on all 4,1.0,c02
+img_0061,3,model_1+model_2,agreement,1.0,c02
+img_0061,3,model_1+model_2,v5 refit,0.0,c02
+img_0061,3,model_1+model_2,v5 fit on all 4,1.0,c02
+img_0061,3,model_1+model_3,agreement,0.0,c02
+img_0061,3,model_1+model_3,v5 refit,1.0,c02
+img_0061,3,model_1+model_3,v5 fit on all 4,1.0,c02
+img_0061,3,model_2+model_3,agreement,1.0,c02
+img_0061,3,model_2+model_3,v5 refit,1.0,c02
+img_0061,3,model_2+model_3,v5 fit on all 4,1.0,c02
+img_0061,4,model_1+model_2+model_3,agreement,1.0,c02
+img_0061,4,model_1+model_2+model_3,v5 refit,1.0,c02
+img_0061,4,model_1+model_2+model_3,v5 fit on all 4,1.0,c02
+img_0063,2,model_1,agreement,0.5,c20
+img_0063,2,model_1,v5 refit,1.0,c20
+img_0063,2,model_1,v5 fit on all 4,1.0,c20
+img_0063,2,model_2,agreement,0.5,c20
+img_0063,2,model_2,v5 refit,0.0,c20
+img_0063,2,model_2,v5 fit on all 4,0.0,c20
+img_0063,2,model_3,agreement,0.5,c20
+img_0063,2,model_3,v5 refit,1.0,c20
+img_0063,2,model_3,v5 fit on all 4,1.0,c20
+img_0063,3,model_1+model_2,agreement,0.0,c20
+img_0063,3,model_1+model_2,v5 refit,0.0,c20
+img_0063,3,model_1+model_2,v5 fit on all 4,0.0,c20
+img_0063,3,model_1+model_3,agreement,0.0,c20
+img_0063,3,model_1+model_3,v5 refit,1.0,c20
+img_0063,3,model_1+model_3,v5 fit on all 4,1.0,c20
+img_0063,3,model_2+model_3,agreement,0.0,c20
+img_0063,3,model_2+model_3,v5 refit,0.0,c20
+img_0063,3,model_2+model_3,v5 fit on all 4,0.0,c20
+img_0063,4,model_1+model_2+model_3,agreement,0.0,c20
+img_0063,4,model_1+model_2+model_3,v5 refit,0.0,c20
+img_0063,4,model_1+model_2+model_3,v5 fit on all 4,0.0,c20
+img_0066,2,model_1,agreement,0.5,c36
+img_0066,2,model_1,v5 refit,0.0,c36
+img_0066,2,model_1,v5 fit on all 4,0.0,c36
+img_0066,2,model_2,agreement,0.5,c36
+img_0066,2,model_2,v5 refit,0.0,c36
+img_0066,2,model_2,v5 fit on all 4,0.0,c36
+img_0066,2,model_3,agreement,0.5,c36
+img_0066,2,model_3,v5 refit,0.0,c36
+img_0066,2,model_3,v5 fit on all 4,0.0,c36
+img_0066,3,model_1+model_2,agreement,0.0,c36
+img_0066,3,model_1+model_2,v5 refit,0.0,c36
+img_0066,3,model_1+model_2,v5 fit on all 4,0.0,c36
+img_0066,3,model_1+model_3,agreement,0.0,c36
+img_0066,3,model_1+model_3,v5 refit,0.0,c36
+img_0066,3,model_1+model_3,v5 fit on all 4,0.0,c36
+img_0066,3,model_2+model_3,agreement,0.0,c36
+img_0066,3,model_2+model_3,v5 refit,0.0,c36
+img_0066,3,model_2+model_3,v5 fit on all 4,0.0,c36
+img_0066,4,model_1+model_2+model_3,agreement,0.0,c36
+img_0066,4,model_1+model_2+model_3,v5 refit,0.0,c36
+img_0066,4,model_1+model_2+model_3,v5 fit on all 4,0.0,c36
+img_0067,2,model_1,agreement,0.5,c37
+img_0067,2,model_1,v5 refit,0.0,c37
+img_0067,2,model_1,v5 fit on all 4,0.0,c37
+img_0067,2,model_2,agreement,0.5,c37
+img_0067,2,model_2,v5 refit,0.0,c37
+img_0067,2,model_2,v5 fit on all 4,1.0,c37
+img_0067,2,model_3,agreement,0.5,c37
+img_0067,2,model_3,v5 refit,0.0,c37
+img_0067,2,model_3,v5 fit on all 4,1.0,c37
+img_0067,3,model_1+model_2,agreement,0.0,c37
+img_0067,3,model_1+model_2,v5 refit,0.0,c37
+img_0067,3,model_1+model_2,v5 fit on all 4,0.0,c37
+img_0067,3,model_1+model_3,agreement,0.0,c37
+img_0067,3,model_1+model_3,v5 refit,0.0,c37
+img_0067,3,model_1+model_3,v5 fit on all 4,0.0,c37
+img_0067,3,model_2+model_3,agreement,0.0,c37
+img_0067,3,model_2+model_3,v5 refit,0.0,c37
+img_0067,3,model_2+model_3,v5 fit on all 4,1.0,c37
+img_0067,4,model_1+model_2+model_3,agreement,0.0,c37
+img_0067,4,model_1+model_2+model_3,v5 refit,0.0,c37
+img_0067,4,model_1+model_2+model_3,v5 fit on all 4,0.0,c37
+img_0068,2,model_1,agreement,0.5,c38
+img_0068,2,model_1,v5 refit,1.0,c38
+img_0068,2,model_1,v5 fit on all 4,1.0,c38
+img_0068,2,model_2,agreement,0.5,c38
+img_0068,2,model_2,v5 refit,1.0,c38
+img_0068,2,model_2,v5 fit on all 4,1.0,c38
+img_0068,2,model_3,agreement,0.5,c38
+img_0068,2,model_3,v5 refit,1.0,c38
+img_0068,2,model_3,v5 fit on all 4,1.0,c38
+img_0068,3,model_1+model_2,agreement,1.0,c38
+img_0068,3,model_1+model_2,v5 refit,1.0,c38
+img_0068,3,model_1+model_2,v5 fit on all 4,1.0,c38
+img_0068,3,model_1+model_3,agreement,0.0,c38
+img_0068,3,model_1+model_3,v5 refit,1.0,c38
+img_0068,3,model_1+model_3,v5 fit on all 4,1.0,c38
+img_0068,3,model_2+model_3,agreement,1.0,c38
+img_0068,3,model_2+model_3,v5 refit,1.0,c38
+img_0068,3,model_2+model_3,v5 fit on all 4,1.0,c38
+img_0068,4,model_1+model_2+model_3,agreement,0.0,c38
+img_0068,4,model_1+model_2+model_3,v5 refit,1.0,c38
+img_0068,4,model_1+model_2+model_3,v5 fit on all 4,1.0,c38
+img_0074,2,model_1,agreement,0.5,c03
+img_0074,2,model_1,v5 refit,1.0,c03
+img_0074,2,model_1,v5 fit on all 4,1.0,c03
+img_0074,2,model_2,agreement,0.5,c03
+img_0074,2,model_2,v5 refit,1.0,c03
+img_0074,2,model_2,v5 fit on all 4,1.0,c03
+img_0074,2,model_3,agreement,0.5,c03
+img_0074,2,model_3,v5 refit,1.0,c03
+img_0074,2,model_3,v5 fit on all 4,1.0,c03
+img_0074,3,model_1+model_2,agreement,0.0,c03
+img_0074,3,model_1+model_2,v5 refit,1.0,c03
+img_0074,3,model_1+model_2,v5 fit on all 4,1.0,c03
+img_0074,3,model_1+model_3,agreement,1.0,c03
+img_0074,3,model_1+model_3,v5 refit,1.0,c03
+img_0074,3,model_1+model_3,v5 fit on all 4,1.0,c03
+img_0074,3,model_2+model_3,agreement,1.0,c03
+img_0074,3,model_2+model_3,v5 refit,1.0,c03
+img_0074,3,model_2+model_3,v5 fit on all 4,1.0,c03
+img_0074,4,model_1+model_2+model_3,agreement,0.0,c03
+img_0074,4,model_1+model_2+model_3,v5 refit,1.0,c03
+img_0074,4,model_1+model_2+model_3,v5 fit on all 4,1.0,c03
+img_0078,2,model_1,agreement,0.5,c03
+img_0078,2,model_1,v5 refit,1.0,c03
+img_0078,2,model_1,v5 fit on all 4,1.0,c03
+img_0078,2,model_2,agreement,0.5,c03
+img_0078,2,model_2,v5 refit,1.0,c03
+img_0078,2,model_2,v5 fit on all 4,1.0,c03
+img_0078,2,model_3,agreement,0.5,c03
+img_0078,2,model_3,v5 refit,1.0,c03
+img_0078,2,model_3,v5 fit on all 4,1.0,c03
+img_0078,3,model_1+model_2,agreement,0.0,c03
+img_0078,3,model_1+model_2,v5 refit,1.0,c03
+img_0078,3,model_1+model_2,v5 fit on all 4,1.0,c03
+img_0078,3,model_1+model_3,agreement,0.0,c03
+img_0078,3,model_1+model_3,v5 refit,1.0,c03
+img_0078,3,model_1+model_3,v5 fit on all 4,1.0,c03
+img_0078,3,model_2+model_3,agreement,1.0,c03
+img_0078,3,model_2+model_3,v5 refit,1.0,c03
+img_0078,3,model_2+model_3,v5 fit on all 4,1.0,c03
+img_0078,4,model_1+model_2+model_3,agreement,0.0,c03
+img_0078,4,model_1+model_2+model_3,v5 refit,1.0,c03
+img_0078,4,model_1+model_2+model_3,v5 fit on all 4,1.0,c03
+img_0082,2,model_1,agreement,0.5,c03
+img_0082,2,model_1,v5 refit,1.0,c03
+img_0082,2,model_1,v5 fit on all 4,1.0,c03
+img_0082,2,model_2,agreement,0.5,c03
+img_0082,2,model_2,v5 refit,1.0,c03
+img_0082,2,model_2,v5 fit on all 4,1.0,c03
+img_0082,2,model_3,agreement,0.5,c03
+img_0082,2,model_3,v5 refit,1.0,c03
+img_0082,2,model_3,v5 fit on all 4,1.0,c03
+img_0082,3,model_1+model_2,agreement,0.0,c03
+img_0082,3,model_1+model_2,v5 refit,1.0,c03
+img_0082,3,model_1+model_2,v5 fit on all 4,1.0,c03
+img_0082,3,model_1+model_3,agreement,1.0,c03
+img_0082,3,model_1+model_3,v5 refit,1.0,c03
+img_0082,3,model_1+model_3,v5 fit on all 4,1.0,c03
+img_0082,3,model_2+model_3,agreement,1.0,c03
+img_0082,3,model_2+model_3,v5 refit,1.0,c03
+img_0082,3,model_2+model_3,v5 fit on all 4,1.0,c03
+img_0082,4,model_1+model_2+model_3,agreement,0.0,c03
+img_0082,4,model_1+model_2+model_3,v5 refit,1.0,c03
+img_0082,4,model_1+model_2+model_3,v5 fit on all 4,1.0,c03
+img_0091,2,model_1,agreement,0.5,c03
+img_0091,2,model_1,v5 refit,1.0,c03
+img_0091,2,model_1,v5 fit on all 4,1.0,c03
+img_0091,2,model_2,agreement,0.5,c03
+img_0091,2,model_2,v5 refit,1.0,c03
+img_0091,2,model_2,v5 fit on all 4,1.0,c03
+img_0091,2,model_3,agreement,0.5,c03
+img_0091,2,model_3,v5 refit,1.0,c03
+img_0091,2,model_3,v5 fit on all 4,1.0,c03
+img_0091,3,model_1+model_2,agreement,0.0,c03
+img_0091,3,model_1+model_2,v5 refit,1.0,c03
+img_0091,3,model_1+model_2,v5 fit on all 4,1.0,c03
+img_0091,3,model_1+model_3,agreement,1.0,c03
+img_0091,3,model_1+model_3,v5 refit,1.0,c03
+img_0091,3,model_1+model_3,v5 fit on all 4,1.0,c03
+img_0091,3,model_2+model_3,agreement,1.0,c03
+img_0091,3,model_2+model_3,v5 refit,1.0,c03
+img_0091,3,model_2+model_3,v5 fit on all 4,1.0,c03
+img_0091,4,model_1+model_2+model_3,agreement,0.0,c03
+img_0091,4,model_1+model_2+model_3,v5 refit,1.0,c03
+img_0091,4,model_1+model_2+model_3,v5 fit on all 4,1.0,c03
+img_0092,2,model_1,agreement,0.5,c24
+img_0092,2,model_1,v5 refit,0.0,c24
+img_0092,2,model_1,v5 fit on all 4,0.0,c24
+img_0092,2,model_2,agreement,0.5,c24
+img_0092,2,model_2,v5 refit,0.0,c24
+img_0092,2,model_2,v5 fit on all 4,0.0,c24
+img_0092,2,model_3,agreement,0.5,c24
+img_0092,2,model_3,v5 refit,1.0,c24
+img_0092,2,model_3,v5 fit on all 4,1.0,c24
+img_0092,3,model_1+model_2,agreement,0.0,c24
+img_0092,3,model_1+model_2,v5 refit,0.0,c24
+img_0092,3,model_1+model_2,v5 fit on all 4,0.0,c24
+img_0092,3,model_1+model_3,agreement,1.0,c24
+img_0092,3,model_1+model_3,v5 refit,0.0,c24
+img_0092,3,model_1+model_3,v5 fit on all 4,0.0,c24
+img_0092,3,model_2+model_3,agreement,1.0,c24
+img_0092,3,model_2+model_3,v5 refit,0.0,c24
+img_0092,3,model_2+model_3,v5 fit on all 4,0.0,c24
+img_0092,4,model_1+model_2+model_3,agreement,1.0,c24
+img_0092,4,model_1+model_2+model_3,v5 refit,0.0,c24
+img_0092,4,model_1+model_2+model_3,v5 fit on all 4,0.0,c24
+img_0093,2,model_1,agreement,0.5,c03
+img_0093,2,model_1,v5 refit,1.0,c03
+img_0093,2,model_1,v5 fit on all 4,1.0,c03
+img_0093,2,model_2,agreement,0.5,c03
+img_0093,2,model_2,v5 refit,1.0,c03
+img_0093,2,model_2,v5 fit on all 4,1.0,c03
+img_0093,2,model_3,agreement,0.5,c03
+img_0093,2,model_3,v5 refit,1.0,c03
+img_0093,2,model_3,v5 fit on all 4,1.0,c03
+img_0093,3,model_1+model_2,agreement,0.0,c03
+img_0093,3,model_1+model_2,v5 refit,1.0,c03
+img_0093,3,model_1+model_2,v5 fit on all 4,1.0,c03
+img_0093,3,model_1+model_3,agreement,1.0,c03
+img_0093,3,model_1+model_3,v5 refit,1.0,c03
+img_0093,3,model_1+model_3,v5 fit on all 4,1.0,c03
+img_0093,3,model_2+model_3,agreement,1.0,c03
+img_0093,3,model_2+model_3,v5 refit,1.0,c03
+img_0093,3,model_2+model_3,v5 fit on all 4,1.0,c03
+img_0093,4,model_1+model_2+model_3,agreement,0.0,c03
+img_0093,4,model_1+model_2+model_3,v5 refit,1.0,c03
+img_0093,4,model_1+model_2+model_3,v5 fit on all 4,1.0,c03
+img_0094,2,model_1,agreement,0.5,c02
+img_0094,2,model_1,v5 refit,1.0,c02
+img_0094,2,model_1,v5 fit on all 4,1.0,c02
+img_0094,2,model_2,agreement,0.5,c02
+img_0094,2,model_2,v5 refit,1.0,c02
+img_0094,2,model_2,v5 fit on all 4,1.0,c02
+img_0094,2,model_3,agreement,0.5,c02
+img_0094,2,model_3,v5 refit,0.0,c02
+img_0094,2,model_3,v5 fit on all 4,0.0,c02
+img_0094,3,model_1+model_2,agreement,1.0,c02
+img_0094,3,model_1+model_2,v5 refit,1.0,c02
+img_0094,3,model_1+model_2,v5 fit on all 4,1.0,c02
+img_0094,3,model_1+model_3,agreement,0.0,c02
+img_0094,3,model_1+model_3,v5 refit,0.0,c02
+img_0094,3,model_1+model_3,v5 fit on all 4,0.0,c02
+img_0094,3,model_2+model_3,agreement,1.0,c02
+img_0094,3,model_2+model_3,v5 refit,0.0,c02
+img_0094,3,model_2+model_3,v5 fit on all 4,0.0,c02
+img_0094,4,model_1+model_2+model_3,agreement,1.0,c02
+img_0094,4,model_1+model_2+model_3,v5 refit,0.0,c02
+img_0094,4,model_1+model_2+model_3,v5 fit on all 4,0.0,c02
+img_0095,2,model_1,agreement,0.5,c24
+img_0095,2,model_1,v5 refit,0.0,c24
+img_0095,2,model_1,v5 fit on all 4,0.0,c24
+img_0095,2,model_2,agreement,0.5,c24
+img_0095,2,model_2,v5 refit,0.0,c24
+img_0095,2,model_2,v5 fit on all 4,0.0,c24
+img_0095,2,model_3,agreement,0.5,c24
+img_0095,2,model_3,v5 refit,1.0,c24
+img_0095,2,model_3,v5 fit on all 4,1.0,c24
+img_0095,3,model_1+model_2,agreement,0.0,c24
+img_0095,3,model_1+model_2,v5 refit,0.0,c24
+img_0095,3,model_1+model_2,v5 fit on all 4,0.0,c24
+img_0095,3,model_1+model_3,agreement,1.0,c24
+img_0095,3,model_1+model_3,v5 refit,0.0,c24
+img_0095,3,model_1+model_3,v5 fit on all 4,0.0,c24
+img_0095,3,model_2+model_3,agreement,1.0,c24
+img_0095,3,model_2+model_3,v5 refit,0.0,c24
+img_0095,3,model_2+model_3,v5 fit on all 4,0.0,c24
+img_0095,4,model_1+model_2+model_3,agreement,1.0,c24
+img_0095,4,model_1+model_2+model_3,v5 refit,0.0,c24
+img_0095,4,model_1+model_2+model_3,v5 fit on all 4,0.0,c24
+img_0097,2,model_1,agreement,0.5,c24
+img_0097,2,model_1,v5 refit,0.0,c24
+img_0097,2,model_1,v5 fit on all 4,0.0,c24
+img_0097,2,model_2,agreement,0.5,c24
+img_0097,2,model_2,v5 refit,0.0,c24
+img_0097,2,model_2,v5 fit on all 4,1.0,c24
+img_0097,2,model_3,agreement,0.5,c24
+img_0097,2,model_3,v5 refit,1.0,c24
+img_0097,2,model_3,v5 fit on all 4,1.0,c24
+img_0097,3,model_1+model_2,agreement,0.0,c24
+img_0097,3,model_1+model_2,v5 refit,0.0,c24
+img_0097,3,model_1+model_2,v5 fit on all 4,0.0,c24
+img_0097,3,model_1+model_3,agreement,1.0,c24
+img_0097,3,model_1+model_3,v5 refit,0.0,c24
+img_0097,3,model_1+model_3,v5 fit on all 4,0.0,c24
+img_0097,3,model_2+model_3,agreement,1.0,c24
+img_0097,3,model_2+model_3,v5 refit,0.0,c24
+img_0097,3,model_2+model_3,v5 fit on all 4,1.0,c24
+img_0097,4,model_1+model_2+model_3,agreement,1.0,c24
+img_0097,4,model_1+model_2+model_3,v5 refit,0.0,c24
+img_0097,4,model_1+model_2+model_3,v5 fit on all 4,0.0,c24
+img_0098,2,model_1,agreement,0.5,c20
+img_0098,2,model_1,v5 refit,0.0,c20
+img_0098,2,model_1,v5 fit on all 4,0.0,c20
+img_0098,2,model_2,agreement,0.5,c20
+img_0098,2,model_2,v5 refit,1.0,c20
+img_0098,2,model_2,v5 fit on all 4,1.0,c20
+img_0098,2,model_3,agreement,0.5,c20
+img_0098,2,model_3,v5 refit,0.0,c20
+img_0098,2,model_3,v5 fit on all 4,0.0,c20
+img_0098,3,model_1+model_2,agreement,0.0,c20
+img_0098,3,model_1+model_2,v5 refit,0.0,c20
+img_0098,3,model_1+model_2,v5 fit on all 4,0.0,c20
+img_0098,3,model_1+model_3,agreement,0.0,c20
+img_0098,3,model_1+model_3,v5 refit,0.0,c20
+img_0098,3,model_1+model_3,v5 fit on all 4,0.0,c20
+img_0098,3,model_2+model_3,agreement,0.0,c20
+img_0098,3,model_2+model_3,v5 refit,0.0,c20
+img_0098,3,model_2+model_3,v5 fit on all 4,0.0,c20
+img_0098,4,model_1+model_2+model_3,agreement,0.0,c20
+img_0098,4,model_1+model_2+model_3,v5 refit,0.0,c20
+img_0098,4,model_1+model_2+model_3,v5 fit on all 4,0.0,c20
+img_0102,2,model_1,agreement,0.5,c43
+img_0102,2,model_1,v5 refit,0.0,c43
+img_0102,2,model_1,v5 fit on all 4,0.0,c43
+img_0102,2,model_2,agreement,0.5,c43
+img_0102,2,model_2,v5 refit,0.0,c43
+img_0102,2,model_2,v5 fit on all 4,0.0,c43
+img_0102,2,model_3,agreement,0.5,c43
+img_0102,2,model_3,v5 refit,0.0,c43
+img_0102,2,model_3,v5 fit on all 4,0.0,c43
+img_0102,3,model_1+model_2,agreement,0.0,c43
+img_0102,3,model_1+model_2,v5 refit,0.0,c43
+img_0102,3,model_1+model_2,v5 fit on all 4,0.0,c43
+img_0102,3,model_1+model_3,agreement,0.0,c43
+img_0102,3,model_1+model_3,v5 refit,0.0,c43
+img_0102,3,model_1+model_3,v5 fit on all 4,0.0,c43
+img_0102,3,model_2+model_3,agreement,0.0,c43
+img_0102,3,model_2+model_3,v5 refit,0.0,c43
+img_0102,3,model_2+model_3,v5 fit on all 4,0.0,c43
+img_0102,4,model_1+model_2+model_3,agreement,0.0,c43
+img_0102,4,model_1+model_2+model_3,v5 refit,0.0,c43
+img_0102,4,model_1+model_2+model_3,v5 fit on all 4,0.0,c43
+img_0103,2,model_1,agreement,0.5,c38
+img_0103,2,model_1,v5 refit,1.0,c38
+img_0103,2,model_1,v5 fit on all 4,1.0,c38
+img_0103,2,model_2,agreement,0.5,c38
+img_0103,2,model_2,v5 refit,1.0,c38
+img_0103,2,model_2,v5 fit on all 4,1.0,c38
+img_0103,2,model_3,agreement,0.5,c38
+img_0103,2,model_3,v5 refit,1.0,c38
+img_0103,2,model_3,v5 fit on all 4,1.0,c38
+img_0103,3,model_1+model_2,agreement,1.0,c38
+img_0103,3,model_1+model_2,v5 refit,1.0,c38
+img_0103,3,model_1+model_2,v5 fit on all 4,1.0,c38
+img_0103,3,model_1+model_3,agreement,0.0,c38
+img_0103,3,model_1+model_3,v5 refit,1.0,c38
+img_0103,3,model_1+model_3,v5 fit on all 4,1.0,c38
+img_0103,3,model_2+model_3,agreement,1.0,c38
+img_0103,3,model_2+model_3,v5 refit,1.0,c38
+img_0103,3,model_2+model_3,v5 fit on all 4,1.0,c38
+img_0103,4,model_1+model_2+model_3,agreement,0.0,c38
+img_0103,4,model_1+model_2+model_3,v5 refit,1.0,c38
+img_0103,4,model_1+model_2+model_3,v5 fit on all 4,1.0,c38
+img_0105,2,model_1,agreement,0.5,c05
+img_0105,2,model_1,v5 refit,0.0,c05
+img_0105,2,model_1,v5 fit on all 4,0.0,c05
+img_0105,2,model_2,agreement,0.5,c05
+img_0105,2,model_2,v5 refit,1.0,c05
+img_0105,2,model_2,v5 fit on all 4,1.0,c05
+img_0105,2,model_3,agreement,0.5,c05
+img_0105,2,model_3,v5 refit,1.0,c05
+img_0105,2,model_3,v5 fit on all 4,1.0,c05
+img_0105,3,model_1+model_2,agreement,0.0,c05
+img_0105,3,model_1+model_2,v5 refit,0.0,c05
+img_0105,3,model_1+model_2,v5 fit on all 4,0.0,c05
+img_0105,3,model_1+model_3,agreement,0.0,c05
+img_0105,3,model_1+model_3,v5 refit,1.0,c05
+img_0105,3,model_1+model_3,v5 fit on all 4,0.0,c05
+img_0105,3,model_2+model_3,agreement,0.0,c05
+img_0105,3,model_2+model_3,v5 refit,1.0,c05
+img_0105,3,model_2+model_3,v5 fit on all 4,1.0,c05
+img_0105,4,model_1+model_2+model_3,agreement,0.0,c05
+img_0105,4,model_1+model_2+model_3,v5 refit,0.0,c05
+img_0105,4,model_1+model_2+model_3,v5 fit on all 4,0.0,c05
+img_0106,2,model_1,agreement,0.5,c03
+img_0106,2,model_1,v5 refit,1.0,c03
+img_0106,2,model_1,v5 fit on all 4,1.0,c03
+img_0106,2,model_2,agreement,0.5,c03
+img_0106,2,model_2,v5 refit,1.0,c03
+img_0106,2,model_2,v5 fit on all 4,1.0,c03
+img_0106,2,model_3,agreement,0.5,c03
+img_0106,2,model_3,v5 refit,1.0,c03
+img_0106,2,model_3,v5 fit on all 4,1.0,c03
+img_0106,3,model_1+model_2,agreement,0.0,c03
+img_0106,3,model_1+model_2,v5 refit,1.0,c03
+img_0106,3,model_1+model_2,v5 fit on all 4,1.0,c03
+img_0106,3,model_1+model_3,agreement,0.0,c03
+img_0106,3,model_1+model_3,v5 refit,1.0,c03
+img_0106,3,model_1+model_3,v5 fit on all 4,1.0,c03
+img_0106,3,model_2+model_3,agreement,1.0,c03
+img_0106,3,model_2+model_3,v5 refit,1.0,c03
+img_0106,3,model_2+model_3,v5 fit on all 4,1.0,c03
+img_0106,4,model_1+model_2+model_3,agreement,0.0,c03
+img_0106,4,model_1+model_2+model_3,v5 refit,1.0,c03
+img_0106,4,model_1+model_2+model_3,v5 fit on all 4,1.0,c03
+img_0107,2,model_1,agreement,0.5,c44
+img_0107,2,model_1,v5 refit,0.0,c44
+img_0107,2,model_1,v5 fit on all 4,0.0,c44
+img_0107,2,model_2,agreement,0.5,c44
+img_0107,2,model_2,v5 refit,0.0,c44
+img_0107,2,model_2,v5 fit on all 4,0.0,c44
+img_0107,2,model_3,agreement,0.5,c44
+img_0107,2,model_3,v5 refit,0.0,c44
+img_0107,2,model_3,v5 fit on all 4,0.0,c44
+img_0107,3,model_1+model_2,agreement,0.0,c44
+img_0107,3,model_1+model_2,v5 refit,0.0,c44
+img_0107,3,model_1+model_2,v5 fit on all 4,0.0,c44
+img_0107,3,model_1+model_3,agreement,0.0,c44
+img_0107,3,model_1+model_3,v5 refit,0.0,c44
+img_0107,3,model_1+model_3,v5 fit on all 4,0.0,c44
+img_0107,3,model_2+model_3,agreement,0.0,c44
+img_0107,3,model_2+model_3,v5 refit,0.0,c44
+img_0107,3,model_2+model_3,v5 fit on all 4,0.0,c44
+img_0107,4,model_1+model_2+model_3,agreement,0.0,c44
+img_0107,4,model_1+model_2+model_3,v5 refit,0.0,c44
+img_0107,4,model_1+model_2+model_3,v5 fit on all 4,0.0,c44
+img_0109,2,model_1,agreement,0.5,c02
+img_0109,2,model_1,v5 refit,1.0,c02
+img_0109,2,model_1,v5 fit on all 4,1.0,c02
+img_0109,2,model_2,agreement,0.5,c02
+img_0109,2,model_2,v5 refit,1.0,c02
+img_0109,2,model_2,v5 fit on all 4,1.0,c02
+img_0109,2,model_3,agreement,0.5,c02
+img_0109,2,model_3,v5 refit,1.0,c02
+img_0109,2,model_3,v5 fit on all 4,1.0,c02
+img_0109,3,model_1+model_2,agreement,1.0,c02
+img_0109,3,model_1+model_2,v5 refit,1.0,c02
+img_0109,3,model_1+model_2,v5 fit on all 4,1.0,c02
+img_0109,3,model_1+model_3,agreement,0.0,c02
+img_0109,3,model_1+model_3,v5 refit,1.0,c02
+img_0109,3,model_1+model_3,v5 fit on all 4,1.0,c02
+img_0109,3,model_2+model_3,agreement,1.0,c02
+img_0109,3,model_2+model_3,v5 refit,1.0,c02
+img_0109,3,model_2+model_3,v5 fit on all 4,1.0,c02
+img_0109,4,model_1+model_2+model_3,agreement,1.0,c02
+img_0109,4,model_1+model_2+model_3,v5 refit,1.0,c02
+img_0109,4,model_1+model_2+model_3,v5 fit on all 4,1.0,c02
+img_0112,2,model_1,agreement,0.5,c46
+img_0112,2,model_1,v5 refit,1.0,c46
+img_0112,2,model_1,v5 fit on all 4,1.0,c46
+img_0112,2,model_2,agreement,0.5,c46
+img_0112,2,model_2,v5 refit,1.0,c46
+img_0112,2,model_2,v5 fit on all 4,1.0,c46
+img_0112,2,model_3,agreement,0.5,c46
+img_0112,2,model_3,v5 refit,1.0,c46
+img_0112,2,model_3,v5 fit on all 4,1.0,c46
+img_0112,3,model_1+model_2,agreement,0.0,c46
+img_0112,3,model_1+model_2,v5 refit,1.0,c46
+img_0112,3,model_1+model_2,v5 fit on all 4,1.0,c46
+img_0112,3,model_1+model_3,agreement,0.0,c46
+img_0112,3,model_1+model_3,v5 refit,1.0,c46
+img_0112,3,model_1+model_3,v5 fit on all 4,1.0,c46
+img_0112,3,model_2+model_3,agreement,0.0,c46
+img_0112,3,model_2+model_3,v5 refit,1.0,c46
+img_0112,3,model_2+model_3,v5 fit on all 4,1.0,c46
+img_0112,4,model_1+model_2+model_3,agreement,0.0,c46
+img_0112,4,model_1+model_2+model_3,v5 refit,1.0,c46
+img_0112,4,model_1+model_2+model_3,v5 fit on all 4,1.0,c46
+img_0113,2,model_1,agreement,0.5,c44
+img_0113,2,model_1,v5 refit,0.0,c44
+img_0113,2,model_1,v5 fit on all 4,0.0,c44
+img_0113,2,model_2,agreement,0.5,c44
+img_0113,2,model_2,v5 refit,0.0,c44
+img_0113,2,model_2,v5 fit on all 4,0.0,c44
+img_0113,2,model_3,agreement,0.5,c44
+img_0113,2,model_3,v5 refit,0.0,c44
+img_0113,2,model_3,v5 fit on all 4,0.0,c44
+img_0113,3,model_1+model_2,agreement,0.0,c44
+img_0113,3,model_1+model_2,v5 refit,0.0,c44
+img_0113,3,model_1+model_2,v5 fit on all 4,0.0,c44
+img_0113,3,model_1+model_3,agreement,0.0,c44
+img_0113,3,model_1+model_3,v5 refit,0.0,c44
+img_0113,3,model_1+model_3,v5 fit on all 4,0.0,c44
+img_0113,3,model_2+model_3,agreement,0.0,c44
+img_0113,3,model_2+model_3,v5 refit,0.0,c44
+img_0113,3,model_2+model_3,v5 fit on all 4,0.0,c44
+img_0113,4,model_1+model_2+model_3,agreement,0.0,c44
+img_0113,4,model_1+model_2+model_3,v5 refit,0.0,c44
+img_0113,4,model_1+model_2+model_3,v5 fit on all 4,0.0,c44
+img_0117,2,model_1,agreement,0.5,c29
+img_0117,2,model_1,v5 refit,1.0,c29
+img_0117,2,model_1,v5 fit on all 4,1.0,c29
+img_0117,2,model_2,agreement,0.5,c29
+img_0117,2,model_2,v5 refit,1.0,c29
+img_0117,2,model_2,v5 fit on all 4,1.0,c29
+img_0117,2,model_3,agreement,0.5,c29
+img_0117,2,model_3,v5 refit,1.0,c29
+img_0117,2,model_3,v5 fit on all 4,1.0,c29
+img_0117,3,model_1+model_2,agreement,0.0,c29
+img_0117,3,model_1+model_2,v5 refit,1.0,c29
+img_0117,3,model_1+model_2,v5 fit on all 4,1.0,c29
+img_0117,3,model_1+model_3,agreement,1.0,c29
+img_0117,3,model_1+model_3,v5 refit,1.0,c29
+img_0117,3,model_1+model_3,v5 fit on all 4,1.0,c29
+img_0117,3,model_2+model_3,agreement,1.0,c29
+img_0117,3,model_2+model_3,v5 refit,1.0,c29
+img_0117,3,model_2+model_3,v5 fit on all 4,1.0,c29
+img_0117,4,model_1+model_2+model_3,agreement,1.0,c29
+img_0117,4,model_1+model_2+model_3,v5 refit,1.0,c29
+img_0117,4,model_1+model_2+model_3,v5 fit on all 4,1.0,c29
+img_0121,2,model_1,agreement,0.5,c02
+img_0121,2,model_1,v5 refit,1.0,c02
+img_0121,2,model_1,v5 fit on all 4,1.0,c02
+img_0121,2,model_2,agreement,0.5,c02
+img_0121,2,model_2,v5 refit,0.0,c02
+img_0121,2,model_2,v5 fit on all 4,0.0,c02
+img_0121,2,model_3,agreement,0.5,c02
+img_0121,2,model_3,v5 refit,1.0,c02
+img_0121,2,model_3,v5 fit on all 4,1.0,c02
+img_0121,3,model_1+model_2,agreement,1.0,c02
+img_0121,3,model_1+model_2,v5 refit,0.0,c02
+img_0121,3,model_1+model_2,v5 fit on all 4,0.0,c02
+img_0121,3,model_1+model_3,agreement,0.0,c02
+img_0121,3,model_1+model_3,v5 refit,1.0,c02
+img_0121,3,model_1+model_3,v5 fit on all 4,1.0,c02
+img_0121,3,model_2+model_3,agreement,1.0,c02
+img_0121,3,model_2+model_3,v5 refit,0.0,c02
+img_0121,3,model_2+model_3,v5 fit on all 4,0.0,c02
+img_0121,4,model_1+model_2+model_3,agreement,1.0,c02
+img_0121,4,model_1+model_2+model_3,v5 refit,0.0,c02
+img_0121,4,model_1+model_2+model_3,v5 fit on all 4,0.0,c02
+img_0122,2,model_1,agreement,0.5,c44
+img_0122,2,model_1,v5 refit,1.0,c44
+img_0122,2,model_1,v5 fit on all 4,1.0,c44
+img_0122,2,model_2,agreement,0.5,c44
+img_0122,2,model_2,v5 refit,1.0,c44
+img_0122,2,model_2,v5 fit on all 4,1.0,c44
+img_0122,2,model_3,agreement,0.5,c44
+img_0122,2,model_3,v5 refit,1.0,c44
+img_0122,2,model_3,v5 fit on all 4,1.0,c44
+img_0122,3,model_1+model_2,agreement,1.0,c44
+img_0122,3,model_1+model_2,v5 refit,1.0,c44
+img_0122,3,model_1+model_2,v5 fit on all 4,1.0,c44
+img_0122,3,model_1+model_3,agreement,0.0,c44
+img_0122,3,model_1+model_3,v5 refit,1.0,c44
+img_0122,3,model_1+model_3,v5 fit on all 4,1.0,c44
+img_0122,3,model_2+model_3,agreement,0.0,c44
+img_0122,3,model_2+model_3,v5 refit,1.0,c44
+img_0122,3,model_2+model_3,v5 fit on all 4,1.0,c44
+img_0122,4,model_1+model_2+model_3,agreement,0.0,c44
+img_0122,4,model_1+model_2+model_3,v5 refit,1.0,c44
+img_0122,4,model_1+model_2+model_3,v5 fit on all 4,1.0,c44
+img_0123,2,model_1,agreement,0.5,c20
+img_0123,2,model_1,v5 refit,0.0,c20
+img_0123,2,model_1,v5 fit on all 4,0.0,c20
+img_0123,2,model_2,agreement,0.5,c20
+img_0123,2,model_2,v5 refit,1.0,c20
+img_0123,2,model_2,v5 fit on all 4,1.0,c20
+img_0123,2,model_3,agreement,0.5,c20
+img_0123,2,model_3,v5 refit,1.0,c20
+img_0123,2,model_3,v5 fit on all 4,1.0,c20
+img_0123,3,model_1+model_2,agreement,0.0,c20
+img_0123,3,model_1+model_2,v5 refit,0.0,c20
+img_0123,3,model_1+model_2,v5 fit on all 4,0.0,c20
+img_0123,3,model_1+model_3,agreement,0.0,c20
+img_0123,3,model_1+model_3,v5 refit,0.0,c20
+img_0123,3,model_1+model_3,v5 fit on all 4,0.0,c20
+img_0123,3,model_2+model_3,agreement,0.0,c20
+img_0123,3,model_2+model_3,v5 refit,1.0,c20
+img_0123,3,model_2+model_3,v5 fit on all 4,1.0,c20
+img_0123,4,model_1+model_2+model_3,agreement,0.0,c20
+img_0123,4,model_1+model_2+model_3,v5 refit,0.0,c20
+img_0123,4,model_1+model_2+model_3,v5 fit on all 4,0.0,c20
+img_0132,2,model_1,agreement,0.5,c05
+img_0132,2,model_1,v5 refit,1.0,c05
+img_0132,2,model_1,v5 fit on all 4,1.0,c05
+img_0132,2,model_2,agreement,0.5,c05
+img_0132,2,model_2,v5 refit,1.0,c05
+img_0132,2,model_2,v5 fit on all 4,1.0,c05
+img_0132,2,model_3,agreement,0.5,c05
+img_0132,2,model_3,v5 refit,1.0,c05
+img_0132,2,model_3,v5 fit on all 4,1.0,c05
+img_0132,3,model_1+model_2,agreement,0.0,c05
+img_0132,3,model_1+model_2,v5 refit,1.0,c05
+img_0132,3,model_1+model_2,v5 fit on all 4,1.0,c05
+img_0132,3,model_1+model_3,agreement,0.0,c05
+img_0132,3,model_1+model_3,v5 refit,1.0,c05
+img_0132,3,model_1+model_3,v5 fit on all 4,1.0,c05
+img_0132,3,model_2+model_3,agreement,0.0,c05
+img_0132,3,model_2+model_3,v5 refit,1.0,c05
+img_0132,3,model_2+model_3,v5 fit on all 4,1.0,c05
+img_0132,4,model_1+model_2+model_3,agreement,0.0,c05
+img_0132,4,model_1+model_2+model_3,v5 refit,1.0,c05
+img_0132,4,model_1+model_2+model_3,v5 fit on all 4,1.0,c05
+img_0133,2,model_1,agreement,0.5,c44
+img_0133,2,model_1,v5 refit,1.0,c44
+img_0133,2,model_1,v5 fit on all 4,1.0,c44
+img_0133,2,model_2,agreement,0.5,c44
+img_0133,2,model_2,v5 refit,1.0,c44
+img_0133,2,model_2,v5 fit on all 4,1.0,c44
+img_0133,2,model_3,agreement,0.5,c44
+img_0133,2,model_3,v5 refit,1.0,c44
+img_0133,2,model_3,v5 fit on all 4,1.0,c44
+img_0133,3,model_1+model_2,agreement,0.0,c44
+img_0133,3,model_1+model_2,v5 refit,1.0,c44
+img_0133,3,model_1+model_2,v5 fit on all 4,1.0,c44
+img_0133,3,model_1+model_3,agreement,0.0,c44
+img_0133,3,model_1+model_3,v5 refit,1.0,c44
+img_0133,3,model_1+model_3,v5 fit on all 4,1.0,c44
+img_0133,3,model_2+model_3,agreement,0.0,c44
+img_0133,3,model_2+model_3,v5 refit,1.0,c44
+img_0133,3,model_2+model_3,v5 fit on all 4,1.0,c44
+img_0133,4,model_1+model_2+model_3,agreement,0.0,c44
+img_0133,4,model_1+model_2+model_3,v5 refit,1.0,c44
+img_0133,4,model_1+model_2+model_3,v5 fit on all 4,1.0,c44
+img_0137,2,model_1,agreement,0.5,c20
+img_0137,2,model_1,v5 refit,0.0,c20
+img_0137,2,model_1,v5 fit on all 4,0.0,c20
+img_0137,2,model_2,agreement,0.5,c20
+img_0137,2,model_2,v5 refit,0.0,c20
+img_0137,2,model_2,v5 fit on all 4,0.0,c20
+img_0137,2,model_3,agreement,0.5,c20
+img_0137,2,model_3,v5 refit,0.0,c20
+img_0137,2,model_3,v5 fit on all 4,0.0,c20
+img_0137,3,model_1+model_2,agreement,0.0,c20
+img_0137,3,model_1+model_2,v5 refit,0.0,c20
+img_0137,3,model_1+model_2,v5 fit on all 4,0.0,c20
+img_0137,3,model_1+model_3,agreement,0.0,c20
+img_0137,3,model_1+model_3,v5 refit,0.0,c20
+img_0137,3,model_1+model_3,v5 fit on all 4,0.0,c20
+img_0137,3,model_2+model_3,agreement,0.0,c20
+img_0137,3,model_2+model_3,v5 refit,0.0,c20
+img_0137,3,model_2+model_3,v5 fit on all 4,0.0,c20
+img_0137,4,model_1+model_2+model_3,agreement,0.0,c20
+img_0137,4,model_1+model_2+model_3,v5 refit,0.0,c20
+img_0137,4,model_1+model_2+model_3,v5 fit on all 4,0.0,c20
+img_0139,2,model_1,agreement,0.5,c23
+img_0139,2,model_1,v5 refit,1.0,c23
+img_0139,2,model_1,v5 fit on all 4,1.0,c23
+img_0139,2,model_2,agreement,0.5,c23
+img_0139,2,model_2,v5 refit,1.0,c23
+img_0139,2,model_2,v5 fit on all 4,1.0,c23
+img_0139,2,model_3,agreement,0.5,c23
+img_0139,2,model_3,v5 refit,1.0,c23
+img_0139,2,model_3,v5 fit on all 4,1.0,c23
+img_0139,3,model_1+model_2,agreement,0.0,c23
+img_0139,3,model_1+model_2,v5 refit,1.0,c23
+img_0139,3,model_1+model_2,v5 fit on all 4,1.0,c23
+img_0139,3,model_1+model_3,agreement,0.0,c23
+img_0139,3,model_1+model_3,v5 refit,1.0,c23
+img_0139,3,model_1+model_3,v5 fit on all 4,1.0,c23
+img_0139,3,model_2+model_3,agreement,1.0,c23
+img_0139,3,model_2+model_3,v5 refit,1.0,c23
+img_0139,3,model_2+model_3,v5 fit on all 4,1.0,c23
+img_0139,4,model_1+model_2+model_3,agreement,0.0,c23
+img_0139,4,model_1+model_2+model_3,v5 refit,1.0,c23
+img_0139,4,model_1+model_2+model_3,v5 fit on all 4,1.0,c23
+img_0140,2,model_1,agreement,0.5,c52
+img_0140,2,model_1,v5 refit,1.0,c52
+img_0140,2,model_1,v5 fit on all 4,1.0,c52
+img_0140,2,model_2,agreement,0.5,c52
+img_0140,2,model_2,v5 refit,0.0,c52
+img_0140,2,model_2,v5 fit on all 4,0.0,c52
+img_0140,2,model_3,agreement,0.5,c52
+img_0140,2,model_3,v5 refit,1.0,c52
+img_0140,2,model_3,v5 fit on all 4,1.0,c52
+img_0140,3,model_1+model_2,agreement,0.0,c52
+img_0140,3,model_1+model_2,v5 refit,0.0,c52
+img_0140,3,model_1+model_2,v5 fit on all 4,0.0,c52
+img_0140,3,model_1+model_3,agreement,0.0,c52
+img_0140,3,model_1+model_3,v5 refit,1.0,c52
+img_0140,3,model_1+model_3,v5 fit on all 4,1.0,c52
+img_0140,3,model_2+model_3,agreement,0.0,c52
+img_0140,3,model_2+model_3,v5 refit,0.0,c52
+img_0140,3,model_2+model_3,v5 fit on all 4,0.0,c52
+img_0140,4,model_1+model_2+model_3,agreement,0.0,c52
+img_0140,4,model_1+model_2+model_3,v5 refit,0.0,c52
+img_0140,4,model_1+model_2+model_3,v5 fit on all 4,0.0,c52
+img_0142,2,model_1,agreement,0.5,c23
+img_0142,2,model_1,v5 refit,1.0,c23
+img_0142,2,model_1,v5 fit on all 4,1.0,c23
+img_0142,2,model_2,agreement,0.5,c23
+img_0142,2,model_2,v5 refit,1.0,c23
+img_0142,2,model_2,v5 fit on all 4,1.0,c23
+img_0142,2,model_3,agreement,0.5,c23
+img_0142,2,model_3,v5 refit,1.0,c23
+img_0142,2,model_3,v5 fit on all 4,1.0,c23
+img_0142,3,model_1+model_2,agreement,0.0,c23
+img_0142,3,model_1+model_2,v5 refit,1.0,c23
+img_0142,3,model_1+model_2,v5 fit on all 4,1.0,c23
+img_0142,3,model_1+model_3,agreement,0.0,c23
+img_0142,3,model_1+model_3,v5 refit,1.0,c23
+img_0142,3,model_1+model_3,v5 fit on all 4,1.0,c23
+img_0142,3,model_2+model_3,agreement,1.0,c23
+img_0142,3,model_2+model_3,v5 refit,1.0,c23
+img_0142,3,model_2+model_3,v5 fit on all 4,1.0,c23
+img_0142,4,model_1+model_2+model_3,agreement,0.0,c23
+img_0142,4,model_1+model_2+model_3,v5 refit,1.0,c23
+img_0142,4,model_1+model_2+model_3,v5 fit on all 4,1.0,c23
+img_0146,2,model_1,agreement,0.5,c09
+img_0146,2,model_1,v5 refit,1.0,c09
+img_0146,2,model_1,v5 fit on all 4,1.0,c09
+img_0146,2,model_2,agreement,0.5,c09
+img_0146,2,model_2,v5 refit,1.0,c09
+img_0146,2,model_2,v5 fit on all 4,1.0,c09
+img_0146,2,model_3,agreement,0.5,c09
+img_0146,2,model_3,v5 refit,1.0,c09
+img_0146,2,model_3,v5 fit on all 4,1.0,c09
+img_0146,3,model_1+model_2,agreement,1.0,c09
+img_0146,3,model_1+model_2,v5 refit,1.0,c09
+img_0146,3,model_1+model_2,v5 fit on all 4,1.0,c09
+img_0146,3,model_1+model_3,agreement,1.0,c09
+img_0146,3,model_1+model_3,v5 refit,1.0,c09
+img_0146,3,model_1+model_3,v5 fit on all 4,1.0,c09
+img_0146,3,model_2+model_3,agreement,1.0,c09
+img_0146,3,model_2+model_3,v5 refit,1.0,c09
+img_0146,3,model_2+model_3,v5 fit on all 4,1.0,c09
+img_0146,4,model_1+model_2+model_3,agreement,1.0,c09
+img_0146,4,model_1+model_2+model_3,v5 refit,1.0,c09
+img_0146,4,model_1+model_2+model_3,v5 fit on all 4,1.0,c09
+img_0148,2,model_1,agreement,0.5,c03
+img_0148,2,model_1,v5 refit,1.0,c03
+img_0148,2,model_1,v5 fit on all 4,1.0,c03
+img_0148,2,model_2,agreement,0.5,c03
+img_0148,2,model_2,v5 refit,1.0,c03
+img_0148,2,model_2,v5 fit on all 4,1.0,c03
+img_0148,2,model_3,agreement,0.5,c03
+img_0148,2,model_3,v5 refit,1.0,c03
+img_0148,2,model_3,v5 fit on all 4,1.0,c03
+img_0148,3,model_1+model_2,agreement,0.0,c03
+img_0148,3,model_1+model_2,v5 refit,1.0,c03
+img_0148,3,model_1+model_2,v5 fit on all 4,1.0,c03
+img_0148,3,model_1+model_3,agreement,1.0,c03
+img_0148,3,model_1+model_3,v5 refit,1.0,c03
+img_0148,3,model_1+model_3,v5 fit on all 4,1.0,c03
+img_0148,3,model_2+model_3,agreement,1.0,c03
+img_0148,3,model_2+model_3,v5 refit,1.0,c03
+img_0148,3,model_2+model_3,v5 fit on all 4,1.0,c03
+img_0148,4,model_1+model_2+model_3,agreement,1.0,c03
+img_0148,4,model_1+model_2+model_3,v5 refit,1.0,c03
+img_0148,4,model_1+model_2+model_3,v5 fit on all 4,1.0,c03
+img_0150,2,model_1,agreement,0.5,c03
+img_0150,2,model_1,v5 refit,1.0,c03
+img_0150,2,model_1,v5 fit on all 4,1.0,c03
+img_0150,2,model_2,agreement,0.5,c03
+img_0150,2,model_2,v5 refit,1.0,c03
+img_0150,2,model_2,v5 fit on all 4,1.0,c03
+img_0150,2,model_3,agreement,0.5,c03
+img_0150,2,model_3,v5 refit,1.0,c03
+img_0150,2,model_3,v5 fit on all 4,1.0,c03
+img_0150,3,model_1+model_2,agreement,0.0,c03
+img_0150,3,model_1+model_2,v5 refit,1.0,c03
+img_0150,3,model_1+model_2,v5 fit on all 4,1.0,c03
+img_0150,3,model_1+model_3,agreement,1.0,c03
+img_0150,3,model_1+model_3,v5 refit,1.0,c03
+img_0150,3,model_1+model_3,v5 fit on all 4,1.0,c03
+img_0150,3,model_2+model_3,agreement,1.0,c03
+img_0150,3,model_2+model_3,v5 refit,1.0,c03
+img_0150,3,model_2+model_3,v5 fit on all 4,1.0,c03
+img_0150,4,model_1+model_2+model_3,agreement,0.0,c03
+img_0150,4,model_1+model_2+model_3,v5 refit,1.0,c03
+img_0150,4,model_1+model_2+model_3,v5 fit on all 4,1.0,c03
+img_0152,2,model_1,agreement,0.5,c05
+img_0152,2,model_1,v5 refit,1.0,c05
+img_0152,2,model_1,v5 fit on all 4,1.0,c05
+img_0152,2,model_2,agreement,0.5,c05
+img_0152,2,model_2,v5 refit,1.0,c05
+img_0152,2,model_2,v5 fit on all 4,1.0,c05
+img_0152,2,model_3,agreement,0.5,c05
+img_0152,2,model_3,v5 refit,1.0,c05
+img_0152,2,model_3,v5 fit on all 4,1.0,c05
+img_0152,3,model_1+model_2,agreement,0.0,c05
+img_0152,3,model_1+model_2,v5 refit,1.0,c05
+img_0152,3,model_1+model_2,v5 fit on all 4,1.0,c05
+img_0152,3,model_1+model_3,agreement,0.0,c05
+img_0152,3,model_1+model_3,v5 refit,1.0,c05
+img_0152,3,model_1+model_3,v5 fit on all 4,1.0,c05
+img_0152,3,model_2+model_3,agreement,0.0,c05
+img_0152,3,model_2+model_3,v5 refit,1.0,c05
+img_0152,3,model_2+model_3,v5 fit on all 4,1.0,c05
+img_0152,4,model_1+model_2+model_3,agreement,0.0,c05
+img_0152,4,model_1+model_2+model_3,v5 refit,1.0,c05
+img_0152,4,model_1+model_2+model_3,v5 fit on all 4,1.0,c05
+img_0154,2,model_1,agreement,0.5,c53
+img_0154,2,model_1,v5 refit,1.0,c53
+img_0154,2,model_1,v5 fit on all 4,1.0,c53
+img_0154,2,model_2,agreement,0.5,c53
+img_0154,2,model_2,v5 refit,1.0,c53
+img_0154,2,model_2,v5 fit on all 4,1.0,c53
+img_0154,2,model_3,agreement,0.5,c53
+img_0154,2,model_3,v5 refit,1.0,c53
+img_0154,2,model_3,v5 fit on all 4,1.0,c53
+img_0154,3,model_1+model_2,agreement,0.0,c53
+img_0154,3,model_1+model_2,v5 refit,1.0,c53
+img_0154,3,model_1+model_2,v5 fit on all 4,1.0,c53
+img_0154,3,model_1+model_3,agreement,0.0,c53
+img_0154,3,model_1+model_3,v5 refit,1.0,c53
+img_0154,3,model_1+model_3,v5 fit on all 4,1.0,c53
+img_0154,3,model_2+model_3,agreement,0.0,c53
+img_0154,3,model_2+model_3,v5 refit,1.0,c53
+img_0154,3,model_2+model_3,v5 fit on all 4,1.0,c53
+img_0154,4,model_1+model_2+model_3,agreement,0.0,c53
+img_0154,4,model_1+model_2+model_3,v5 refit,1.0,c53
+img_0154,4,model_1+model_2+model_3,v5 fit on all 4,1.0,c53
+img_0156,2,model_1,agreement,0.5,c03
+img_0156,2,model_1,v5 refit,1.0,c03
+img_0156,2,model_1,v5 fit on all 4,1.0,c03
+img_0156,2,model_2,agreement,0.5,c03
+img_0156,2,model_2,v5 refit,1.0,c03
+img_0156,2,model_2,v5 fit on all 4,1.0,c03
+img_0156,2,model_3,agreement,0.5,c03
+img_0156,2,model_3,v5 refit,1.0,c03
+img_0156,2,model_3,v5 fit on all 4,1.0,c03
+img_0156,3,model_1+model_2,agreement,0.0,c03
+img_0156,3,model_1+model_2,v5 refit,1.0,c03
+img_0156,3,model_1+model_2,v5 fit on all 4,1.0,c03
+img_0156,3,model_1+model_3,agreement,1.0,c03
+img_0156,3,model_1+model_3,v5 refit,1.0,c03
+img_0156,3,model_1+model_3,v5 fit on all 4,1.0,c03
+img_0156,3,model_2+model_3,agreement,1.0,c03
+img_0156,3,model_2+model_3,v5 refit,1.0,c03
+img_0156,3,model_2+model_3,v5 fit on all 4,1.0,c03
+img_0156,4,model_1+model_2+model_3,agreement,1.0,c03
+img_0156,4,model_1+model_2+model_3,v5 refit,1.0,c03
+img_0156,4,model_1+model_2+model_3,v5 fit on all 4,1.0,c03
+img_0157,2,model_1,agreement,0.5,c23
+img_0157,2,model_1,v5 refit,1.0,c23
+img_0157,2,model_1,v5 fit on all 4,1.0,c23
+img_0157,2,model_2,agreement,0.5,c23
+img_0157,2,model_2,v5 refit,1.0,c23
+img_0157,2,model_2,v5 fit on all 4,1.0,c23
+img_0157,2,model_3,agreement,0.5,c23
+img_0157,2,model_3,v5 refit,1.0,c23
+img_0157,2,model_3,v5 fit on all 4,1.0,c23
+img_0157,3,model_1+model_2,agreement,0.0,c23
+img_0157,3,model_1+model_2,v5 refit,1.0,c23
+img_0157,3,model_1+model_2,v5 fit on all 4,1.0,c23
+img_0157,3,model_1+model_3,agreement,0.0,c23
+img_0157,3,model_1+model_3,v5 refit,1.0,c23
+img_0157,3,model_1+model_3,v5 fit on all 4,1.0,c23
+img_0157,3,model_2+model_3,agreement,0.0,c23
+img_0157,3,model_2+model_3,v5 refit,1.0,c23
+img_0157,3,model_2+model_3,v5 fit on all 4,1.0,c23
+img_0157,4,model_1+model_2+model_3,agreement,0.0,c23
+img_0157,4,model_1+model_2+model_3,v5 refit,1.0,c23
+img_0157,4,model_1+model_2+model_3,v5 fit on all 4,1.0,c23
+img_0159,2,model_1,agreement,0.5,c54
+img_0159,2,model_1,v5 refit,1.0,c54
+img_0159,2,model_1,v5 fit on all 4,1.0,c54
+img_0159,2,model_2,agreement,0.5,c54
+img_0159,2,model_2,v5 refit,1.0,c54
+img_0159,2,model_2,v5 fit on all 4,1.0,c54
+img_0159,2,model_3,agreement,0.5,c54
+img_0159,2,model_3,v5 refit,1.0,c54
+img_0159,2,model_3,v5 fit on all 4,1.0,c54
+img_0159,3,model_1+model_2,agreement,0.0,c54
+img_0159,3,model_1+model_2,v5 refit,1.0,c54
+img_0159,3,model_1+model_2,v5 fit on all 4,1.0,c54
+img_0159,3,model_1+model_3,agreement,0.0,c54
+img_0159,3,model_1+model_3,v5 refit,1.0,c54
+img_0159,3,model_1+model_3,v5 fit on all 4,1.0,c54
+img_0159,3,model_2+model_3,agreement,0.0,c54
+img_0159,3,model_2+model_3,v5 refit,1.0,c54
+img_0159,3,model_2+model_3,v5 fit on all 4,1.0,c54
+img_0159,4,model_1+model_2+model_3,agreement,0.0,c54
+img_0159,4,model_1+model_2+model_3,v5 refit,1.0,c54
+img_0159,4,model_1+model_2+model_3,v5 fit on all 4,1.0,c54
+img_0160,2,model_1,agreement,0.5,c03
+img_0160,2,model_1,v5 refit,1.0,c03
+img_0160,2,model_1,v5 fit on all 4,1.0,c03
+img_0160,2,model_2,agreement,0.5,c03
+img_0160,2,model_2,v5 refit,1.0,c03
+img_0160,2,model_2,v5 fit on all 4,1.0,c03
+img_0160,2,model_3,agreement,0.5,c03
+img_0160,2,model_3,v5 refit,1.0,c03
+img_0160,2,model_3,v5 fit on all 4,1.0,c03
+img_0160,3,model_1+model_2,agreement,1.0,c03
+img_0160,3,model_1+model_2,v5 refit,1.0,c03
+img_0160,3,model_1+model_2,v5 fit on all 4,1.0,c03
+img_0160,3,model_1+model_3,agreement,0.0,c03
+img_0160,3,model_1+model_3,v5 refit,1.0,c03
+img_0160,3,model_1+model_3,v5 fit on all 4,1.0,c03
+img_0160,3,model_2+model_3,agreement,1.0,c03
+img_0160,3,model_2+model_3,v5 refit,1.0,c03
+img_0160,3,model_2+model_3,v5 fit on all 4,1.0,c03
+img_0160,4,model_1+model_2+model_3,agreement,0.0,c03
+img_0160,4,model_1+model_2+model_3,v5 refit,1.0,c03
+img_0160,4,model_1+model_2+model_3,v5 fit on all 4,1.0,c03

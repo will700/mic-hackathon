@@ -384,7 +384,8 @@ no replies stacked inside a bullet.
     quote it. And mark each physics check as "any object" or "needs a number for this object".
   - **All four:**
     - Fred proposes (16 Dec, evening): rank on each mask's own score, with comparisons between masks only as extra evidence, since models
-      built alike share mistakes. Holds on lamella (agreement 30%, image fit 59 to 66%); costs vesicle order (0.89 to 0.66). Yes or no?
+      built alike share mistakes. Holds on lamella (agreement 30%, image fit 59 to 66%) and with 2 or 3 masks (agreement cannot choose); with all
+      8 vesicle masks agreement still wins (0.82 against 0.66), and the average of both ranks is best at most sizes. Yes or no?
       `docs/notes/2026-12-16-fred-lamella-failures.md`, "Proposal".
     - Yes or no to the judge's design: no pillars in the calculation, no image router, one small check per object. The draft entry
       for the ledger is at the end of `docs/notes/2026-12-15-judge-design-decision.md`.

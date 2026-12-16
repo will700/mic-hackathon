@@ -74,7 +74,7 @@ unitless rows can be checked against a mask today.
   datasets, the paper lists six.
   _Slack #b4, 16 Dec: Giorgia found it again with Valency and suggests this line for the write-up: "consistent with Zenk et al. (2025), agreement
   between candidates was the most reliable signal." Say it for 3D with several masks only: on lamella agreement is at luck (shared model mistakes,
-  Zenk's own "silent failure"; `docs/notes/2026-12-16-fred-lamella-failures.md`, "Proposal").
+  Zenk's own "silent failure"), and with two or three masks it weakens sharply (`docs/notes/2026-12-16-fred-lamella-failures.md`, "Proposal").
   The arXiv page (2406.03323) names no journal; "Medical Image Analysis 2025" is from Giorgia's search, not checked here `[?]` Giorgia._
 - **EvanySeg:** judges Segment Anything outputs on medical images; lists "selecting the best segmentation prediction for
   each test sample" as a use. No microscopy.

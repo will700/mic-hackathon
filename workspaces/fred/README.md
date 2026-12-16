@@ -14,5 +14,8 @@ Results for the first two folders: `docs/notes/2026-12-15-fred-smallest-set-and-
   `physics_only.py`: how far physical rules alone get (40%, against 61% for image fit).
 - `failures/` (16 Dec, ongoing): where judge version 5 does not pick the proofread lamella mask, a viewer for those images, and fixes tried.
   Uses Fred's own look and check halves. Results: `docs/notes/2026-12-16-fred-lamella-failures.md`.
+- `fewer-masks/` (16 Dec): does the ranking hold with only 2 to 3 masks? Agreement against each mask's own score, every group size, on the
+  labelled 3D volumes and the lamella look half. Results: "Proposal" in `docs/notes/2026-12-16-fred-lamella-failures.md`.
+  Run: `python pairs_3d.py <main checkout>/data`, then `python subsets_3d.py`; `subsets_lamella.py` needs the `failures/` viewer files.
 - `overnight-plan-amendments.md`: Fred's additions to the overnight plan (look at the images every round, and where to look first).
 - `request-for-will-per-class.md`: request for Will to check the lamella masks one material at a time (done by Will).
