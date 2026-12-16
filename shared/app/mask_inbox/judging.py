@@ -273,7 +273,7 @@ def judge_arrays(case, object, judge, cuts, entry, seen):
         check(said, masks)
     except Exception as e:
         raise Problem("The judge gave an answer the tool cannot use.", str(e)[:400], crash)
-    marks = [np.zeros(image.shape, bool) if m["map"] is None else np.asarray(m["map"]) >= SUSPECT for m in said["masks"]]
+    marks = [np.zeros(image.shape, bool) if (map := m.pop("map")) is None else np.asarray(map) >= SUSPECT for m in said["masks"]]  # pop: ten maps of a big volume fill a laptop
     bad = np.stack([shrink(cube(m), fz, f, how).astype(bool) for m in marks])
 
     one = len(masks) == 1

@@ -41,11 +41,12 @@ def prepare(image, masks, cfg, flat):
 
 
 def back(mp, down, shape):
-    """A map at the size of the image again."""
+    """A map at the size of the image again. In 2 bytes a pixel, as ten of them for a big volume would fill a laptop otherwise."""
+    mp = np.clip(np.nan_to_num(mp), 0, 1).astype(np.float16)
     for ax in range(mp.ndim if down > 1 else 0):
         mp = np.repeat(mp, down, ax)
-    full = np.zeros(shape, np.float32); s = tuple(slice(0, min(a, b)) for a, b in zip(full.shape, mp.shape)); full[s] = mp[s]
-    return np.clip(np.nan_to_num(full), 0, 1, out=full)
+    full = np.zeros(shape, np.float16); s = tuple(slice(0, min(a, b)) for a, b in zip(full.shape, mp.shape)); full[s] = mp[s]
+    return full
 
 
 def one_mask(rank, quality, map, fit=None, shape=None, others=None):

@@ -22,8 +22,8 @@ Measured on the images and masks of the hackathon, for which the right answer is
 | | Lamella, 3 masks each | Vesicles, 8 masks each | Placenta, 10 masks each |
 |---|---|---|---|
 | **Tested on** | 132 images | 5 volumes | 2 volumes |
-| **Accepted without a person** | 62% of the images | All 5 | Both |
-| **Bad masks among those** | About 3 in 100 | None | None |
+| **Accepted without a person** | 63% of the images | All 5 | Both |
+| **Bad masks among those** | About 4 in 100 | None | None |
 | **Order of the masks,** 0 is luck and 1 is perfect | See below | 0.89 | 0.93 |
 
 For lamellae, a mask counts as bad if it is worse than three quarters of the masks we had. That is strict: more than 0.4% of its pixels are wrong. For the order, we added a mask that a person had corrected to the three. The tool put that one first in 66% of the images. With luck it would be 25%.
