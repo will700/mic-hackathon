@@ -1,60 +1,64 @@
 # Overnight experiments, 15 to 16 Dec: everything we need to design and build the judge
 
-## Morning brief
+## Report of the overnight run (16 Dec; replaces the morning brief)
 
-_Rewritten at every rung by the overnight Claude. Last: **16 Dec, 02:30 UK** (rung 2 at 00:15, plus what came after). First pass on all three
-datasets with masks from real models: lamella dev 132 images (42 sequences) x 11 masks (3 given + 8 of our fold models); vesicles 28 and
-placenta 11 loop volumes x our models, scored against the vote of the given candidates (sealed and labelled volumes not looked at). Numbers:
-`workspaces/will/overnight/design/` (`compare.py`, `per_tech.py`, `r7.py`, `r1.py`, `verdict.py`, `r6.py`, `track3.py`, `track6.py`, `d5.py`, `d8.py`).
-Trail: `workspaces/will/overnight/results.tsv`. 'Spot' = AUROC for the worst quarter of masks; 'pick' = quality lost against the best mask._
+_Will's overnight Claude, 22:25 to 08:30 UK. Decision sheet with every answer and a draft ledger entry: **`2026-12-15-judge-design-decision.md`**.
+Trail: `workspaces/will/overnight/results.tsv`, `STATE.md`; final look: `workspaces/will/overnight/notes/final_look.md`. Every number rebuilds
+from `workspaces/will/overnight/design/` in minutes (`run_all.sh`). 'Spot' = AUROC for the worst quarter of masks; 'pick' = quality lost
+against the best mask. Intervals 95%, redrawing sequences or volumes; datasets weigh the same. Report first written 03:15; updated below if later work changed it._
 
-**Since rung 2 (00:15 to 02:30):**
-- **A judge you can run:** `workspaces/will/overnight/judge/overnight_judge.py` is the leading design (`by_job`) in the app's judge format, with
-  frozen recipes per object and number of masks, a calibrated quality and accept cut-offs per mode. It passes `maskcheck check-judge` for all
-  three objects; a real placenta volume with 10 masks takes 125 s. Marked as a placeholder until the team agrees (Yoel's request).
-- **D5:** the gain stops at 2 to 3 checks. The one-mask lamella recipe is the same on 5 of 5 folds: loose pieces, edges on real edges, Pt layer cover.
-- **D8:** a one-mask recipe chosen on the other two datasets carries over (loose pieces + edges: lamella 0.92 against its own 0.92, placenta 0.94
-  against 0.99, vesicles 0.90 against 0.94). With several masks each object's own recipe is better by 0.03 to 0.09.
-- **Break test:** without our broken vesicle model the leading design holds (spot one mask 0.89, several 0.95; `pillars` drops out of level with
-  several masks, 0.90). One vesicle mask stays weak (0.78, control 0.65). `workspaces/will/overnight/notes/robustness.md`.
-- **D7, reasons, improved on lamella:** naming the kind of difference from the vote of the other masks gets the real main mistake right in 79% of
-  bad lamella masks (always naming the commonest kind: 68%; best design before: 53%). 3D pending: our 3D mistake kinds counted a whole missed vesicle
-  as "too thin" (visual round 3), now fixed with object-aware kinds.
-- **Visual loop:** round 3 on vesicles found a band of mask along the volume frame; a frame check adds to loose pieces on unseen folds (0.85 against
-  0.78), kept. Rounds 1 and 2 (lamella): slab rule dropped, Pt layer rule kept. `workspaces/will/overnight/visual/visual-log.md`.
-- **Outside data:** SynapseNet (55 TEM tomograms, real vesicle labels) is in: our models reach 0.77 to 0.86 Dice there, one fails (0.44). Results at rung 3.
+**What failed first.** Our 2D-in-three-directions vesicle model (Dice 0.18: the volumes are 25 slices deep) and SynapseNet's half-resolution
+model (0.44); both kept as real failed models. Table builds ran out of memory twice (relaunched with fewer workers). An R7 tie-break bug made
+the "perfect" ceiling look worse than Fixed (fixed). Our first mistake kinds called a whole missed vesicle "too thin" (fixed, object-aware).
+**The 2-to-3-check recipe that led on the loop lost its lead on the held-back data**, so the judge went back to the simpler version.
 
-**Rung 2 answers (unchanged unless stated above):**
-- **The biggest unknown, settled for now: agreement still wins on 3D with real model mistakes.** Spot, all other masks: vesicles
-  median overlap 0.99 (0.96 without our one broken model), placenta 0.91 to 0.95 (the image-weighted vote is best). The 3D candidates
-  being damaged copies did not mislead us on this point.
-- **One mask (D6):** lamella and placenta yes, vesicles fragile. Best single checks: lamella edges on real edges 0.91 and small loose
-  pieces 0.88; placenta self-learned image fit 0.98; vesicles small loose pieces 0.93, but **0.78 without the broken model**. Control
-  (every mask gets its image's average): 0.77 overall, so the one-mask score is not just "hard image".
-- **Design (A1, D1):** a small recipe per job (`by_job`, up to 3 checks chosen on the training folds) is best or level everywhere: spot
-  one mask 0.95 (0.91 to 0.97), several masks 0.95 to 0.96. `pillars` is level with several masks (0.93 to 0.94) but not with one mask
-  (0.90). `by_need` and `pillars` group the checks the same way in practice. `learned` (forest) adds nothing. **Leaning: no fixed
-  groups; one small recipe per job and per number of masks.**
-- **Pick the best mask:** a single check is level with every design (quality lost 0.013; random 0.05). The winning single check is the
-  same on all three datasets: **small loose pieces** with one mask, agreement when there are others.
-- **R7, the judge router: do not ship.** Image router never beats Fixed: vesicles +0.0003 (0 to +0.001, rules out a fifth less loss),
-  placenta identical, lamella level with the **shuffled-features control**. R1 agrees: the check that wins on half of a case's masks does
-  worse on the other half (lamella -0.0012, vesicles -0.034, placenta +0.015 with interval -0.001 to +0.039). The calibrated router
-  (one checked frame per sequence) gains nothing on lamella (-0.0001, -0.0005 to +0.0001); not testable on 3D yet (needs checked blocks).
-- **D9 / R6:** a bad image should not change the verdict: wrong accepts unchanged at 10, 20, 30% reviewed on all three (intervals include 0).
-- **Q7, the promise on Accept (10%):** lamella 8 to 10% bad among accepted (90% upper bound 11 to 15%) with 30 to 40% reviewed;
-  vesicles 5 to 9% (upper 7 to 14%) with 25 to 35% reviewed; **placenta: 11 volumes are too few, the rule sends 75 to 95% to review.**
-- **D7, reasons:** **not good enough.** The mistake our top reason names is the real main mistake less often than just naming the
-  commonest kind (best: lamella 0.53 vs 0.68, vesicles 0.34 vs 0.59, placenta 0.17 vs 0.67). Suggest: show the kind of evidence and the
-  map, not a named mistake, until this improves.
-- **Q8, where to look (10% of the area):** all maps together fix lamella 59%, vesicles 57%, placenta 25% of wrong pixels (random near
-  borders 15%, 17%, 10%). On 3D disagreement alone is best (vesicles 60%). Darkness adds nothing on top of disagreement anywhere.
-- **Q2, kinds of mistake:** every kind is caught by some check (AUROC 0.7 or more) on lamella and placenta; on vesicles, merged
-  vesicles (0.62) and too-thick membranes (0.70) are the gaps.
-- **Running:** 3 more model recipes per 3D dataset (half resolution, longer 3D, third seed); **SynapseNet** (55 TEM tomograms with real
-  vesicle labels) as a dataset the judge never saw, with real truth. **Failed:** our 2D-in-three-directions model on vesicles (Dice
-  0.18: the volumes are 25 slices deep), kept as a real failed model; a table job ran out of memory once and was rerun.
-- **Next (rung 3):** robustness (without the broken model, new seeds), all designs with 11 masks on 3D, SynapseNet, explanations page.
+**What the night built.** Masks from real models: 8 lamella fold models (132 dev images x 11 masks with the 3 given), 11 of our own models
+each on 65 vesicle and placenta volumes (scored against the vote of the given candidates, which matches the truth at 0.98 to 0.99), and 8
+models on 55 SynapseNet tomograms (another microscope, **real labels**). 16 label-free checks in one interface, every value saved per mask in
+`design/` (2,167 masks + 440 outside; `check_design_data.py --final` passes). And **a judge that runs in the app**:
+`workspaces/will/overnight/judge/overnight_judge.py` (passes `maskcheck check-judge`, a 10-mask placenta volume in 125 s; marked placeholder until 09:00).
+
+**The recommended judge.** No pillars in the calculation, no image router.
+- **Several masks:** one agreement check. Spot on held-back data: 0.94 (sealed 3D), 0.98 (labelled, real labels), 0.98 (SynapseNet).
+- **One mask:** the average of all one-mask checks (loose pieces, borders on real edges, image fit, object rules: Pt layer, frame band).
+  Held-back: 0.91 sealed 3D, 0.92 SynapseNet; vesicles with real labels 0.88; **placenta with real labels fails (0.35 to 0.65, 2 volumes)**.
+- **Verdict:** quality = calibrated chance the mask is fine; Accept from conformal cut-offs per sequence or volume (at most 5 / 10 / 20% bad
+  among accepted on our data). Lamella: 8 to 10% bad among accepted with 30 to 40% reviewed at the 10% target. Placenta's 11 volumes are too
+  few: cautious mode never accepts there. Image problems do not change the verdict (warning only).
+- **Reason shown:** the kind of difference from the vote of the other masks: right 77 to 83% (loop), 64 to 100% (held-back), against 36 to
+  70% for always naming the commonest kind. With one mask, no named mistake yet. **Map:** where the other masks disagree.
+
+**The 13 questions** (details and intervals in the decision sheet):
+
+| # | Answer |
+|---|---|
+| 1 Techniques per kind of evidence | Agreement wins with several masks on all datasets, also on real 3D model mistakes (vesicles 0.99, placenta 0.91 to 0.95, SynapseNet 0.97). One mask: small loose pieces and borders on real edges carry over between objects; self-learned image fit is strong on placenta against the vote (0.98) but not against the real label |
+| 2 Do they cover different mistakes? | Every kind of mistake is caught by some check (0.7 or more) on lamella and placenta; on vesicles merged vesicles (0.62) and too-thick membranes (0.70) are gaps |
+| 3 Which to trust, when | Only the number of masks matters (R1, R7, D3) |
+| 4 When they disagree | Not settled as its own test; the designs that combine them never beat agreement alone with several masks |
+| 5 Into one score | The simplest: one check or a plain average. `pillars` beat random groupings in 0 of 15 tests |
+| 6 What the score means | Calibrated chance the mask is not in the worst quarter (isotonic, on our masks) |
+| 7 Accept / review / reject | Conformal cut-offs per sequence: about 10% bad among accepted costs 30 to 40% reviewed (lamella), 25 to 35% (vesicles) |
+| 8 Where to look | All maps together, 10% of the area: lamella 63%, vesicles 58%, placenta 23% of wrong pixels (random near borders 15 / 17 / 10%); on 3D disagreement alone is as good; darkness adds nothing |
+| 9 Is the reason true? | From the vote of the other masks: mostly yes (above); from the weakest check: no (17 to 53%) |
+| 10 A new dataset | One-mask recipe chosen on the other objects carries over (lamella 0.92, placenta 0.94, vesicles 0.90, SynapseNet 0.95 / 0.88 without its broken model) |
+| 11 Do we believe it? | `workspaces/will/overnight/design/explanations.html` (11 cases explained three ways) and four visual rounds in `visual/visual-log.md` |
+| 12 Judge router (R7) | **Do not ship** (below) |
+| 13 Design of the judge | No pillars in the calculation; the simplest recipe by number of masks (D1 to D9 in the decision sheet) |
+
+### R7 verdict: do not ship the judge router
+
+The image router never beat the fixed recipe on cases it never saw: vesicles +0.0003 quality lost (0 to +0.001; a gain worth having, a fifth
+less loss, is ruled out), placenta identical, lamella level with the **shuffled-features control** (so any difference is not from the image).
+R1 found nothing to route (the check that wins on half of a case's masks does worse on the other half: lamella -0.0012, vesicles -0.034).
+Calibration from one checked lamella frame: no gain (-0.0001, -0.0005 to +0.0001); not testable on 3D (needs checked blocks).
+
+**Decisions for 09:00, each with a suggestion.**
+1. **Drop the pillars from the calculation, keep them as headings?** Suggest yes (draft ledger entry in the decision sheet).
+2. **Ship `overnight_judge.py` as the app's judge?** Suggest yes, with "one placenta mask: review only" and the placeholder flag off once agreed.
+3. **What do we promise with one mask?** Suggest: order the queue and point at places for all objects; Accept only for lamella and vesicles.
+4. **Reasons:** show the kind of difference from the vote with several masks; with one mask show the map only. Suggest yes.
+5. **Open the lamella holdout once** for the final number, with the frozen judge? Still shut; the team decides.
 
 ## Frozen before the one final look (16 Dec, 02:55 UK)
 
