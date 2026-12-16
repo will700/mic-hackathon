@@ -1264,6 +1264,17 @@
 "result": "Borders on real edges (fit_edge) 75% (67-82%) of pairs, our fold models 70% (61-79%), loose pieces 68% (60-75%), SAM2 66-68%, self-fit 59%, Pt layer 52%; luck 50%. Quality lost 0.0006 vs 0.0019 random (pixel share). Best of 7 on the same images, so slightly optimistic; the top three overlap. Suggest fit_edge or the one-mask average for 2 lamella masks. e5/report_lamella_two.md",
 "status": "info",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "10:50",
+"who": "Will (day run)",
+"ds": "all",
+"name": "Opt-in judge with Accept for 3D with one or two masks (judge_with_reference_accept): isotonic quality, Accept from the E12 cut-offs, never Reject",
+"why": "give the team a ready option if it wants a promise with one 3D mask",
+"result": "Passes check-judge. Labelled volumes, deployed model, real labels (sanity only, nothing chosen): cautious accepts 12 of 40 vesicle masks, 11 from the better tier (0.86-0.90 true Dice, one 0.81); placenta 14 of 20 (0.85-0.91; the worst 0.73-0.82 left to review). Not the default. reference/README.md",
+"status": "info",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }

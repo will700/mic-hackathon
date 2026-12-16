@@ -33,3 +33,29 @@ def judge_with_reference(image, masks, object, spacing=None):
 
 judge_with_reference.cuts_by = O.overnight_judge.cuts_by
 judge_with_reference.placeholder = True   # a proposal until the team agrees
+
+
+# ---- opt-in: Accept with one or two 3D masks (day run E12). Not the default: the team decides promises.
+import json  # noqa: E402
+import numpy as np  # noqa: E402
+_CAL = json.load(open(os.path.join(HERE, "calibration.json")))   # calibrate.py: isotonic chance and E12's Dice cut-offs, per object
+
+
+def judge_with_reference_accept(image, masks, object, spacing=None):
+    """judge_with_reference, plus for vesicles and placenta with one or two masks: quality = calibrated chance the mask is not in the worst quarter of
+    given masks (isotonic on the reference's Dice), and Accept when the best mask's Dice with the reference reaches the mode's cut-off (E12, cross-fitted:
+    cautious accepts 43% of vesicle / 50% of placenta masks with 5 to 6% bad among them; truth = vote). Never Reject."""
+    out = judge_with_reference(image, masks, object, spacing)
+    if object not in ("vesicle", "placenta") or len(masks) >= 3:
+        return out
+    c = _CAL[object]; best = max(r["rank_score"] for r in out["masks"])
+    for r in out["masks"]:
+        r["quality"] = float(np.clip(np.interp(r["rank_score"], c["x"], c["y"]), 0, 1))
+    out["verdict"] = {m: ("accept" if best >= c["dice_cuts"][m] else "review") for m in ("cautious", "balanced", "lenient")}
+    out["why"] = (f"Ordered by overlap with our trained reference model, which needs no other mask; accepted from an overlap of {c['dice_cuts']['cautious']} "
+                  f"(cautious), {c['dice_cuts']['balanced']} (balanced), {c['dice_cuts']['lenient']} (lenient), else a person decides.")
+    return out
+
+
+judge_with_reference_accept.cuts_by = judge_with_reference.cuts_by
+judge_with_reference_accept.placeholder = True
