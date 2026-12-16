@@ -1491,10 +1491,12 @@ def test_demo():
         (f / f"masks/model_2/{c}.tif").unlink(); (f / f"masks/model_3/{c}.tif").unlink()
     store = go(f)
     site = TMP / "demo site"
-    build.site(site, {"lamella": store.path}, picks=None)
+    v = TMP / "demo volume"; ball = sum((a - 20) ** 2 for a in np.ogrid[:40, :40, :40]) < 90; save(v / "image/v.tif", (50 + 100 * ball).astype(np.uint8)); [save(v / f"segmentations/v_pred_{k}.tif", np.roll(ball, k, 1).astype(np.uint8)) for k in range(3)]
+    build.site(site, {"lamella": store.path, "vesicle": go(v, object="vesicle").path}, picks=None)
     build.check(site, dev=None)
     text = (site / "demo/lamella.json").read_text(encoding="utf-8")
-    assert str(TMP) not in text and json.loads(text)["counts"] == {"lamella": 6}
+    assert str(TMP) not in text and json.loads(text)["counts"] == {"lamella": 6, "vesicle": 1}
+    assert json.loads(text)["without"] == [] and json.loads((site / "demo/vesicle.json").read_text(encoding="utf-8"))["without"] == ["images"] and (site / "demo/files/vesicle/segmentations/v_pred_0.tif").exists()
     (site / "results/cases/c0.masks.bin").rename(TMP / "elsewhere")
     fails_with(lambda: build.check(site, dev=None), "results/cases")
     (TMP / "elsewhere").rename(site / "results/cases/c0.masks.bin")

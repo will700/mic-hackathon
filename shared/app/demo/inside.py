@@ -243,8 +243,6 @@ def samples(name, text):
     APP.store.title = "the samples of the demo on the web"
     APP.store.approved.kick = APP.store.approved.settle = lambda look=False: None  # nobody sees that folder here, and it would fetch every mask
     APP.store.approved.due = False
-    if data["masks_left_out"]:  # what a correction changes cannot be written then, and no export holds it
-        correct.write = lambda store, c, j, key: {"file": f"corrected/{c['masks'][j]['source']}/{c['id']}.tif", "places": key.count(";") + 1, "pixels": 0, "key": key, "digest": "", "changes": []}
 
 
 def told(text):

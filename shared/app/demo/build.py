@@ -106,6 +106,11 @@ def closed(text):
     return re.sub(rf"`[^`\n]*{ours}[^`\n]*`", lambda m: "`" + re.sub(rf'"?(?:git\+)?{ours}[^\s"`]*"?', "THE-TOOL", m[0][1:-1]) + "`", text)
 
 
+def kept(c):
+    """The files of one image in the results, and their names in the demo: some web hosts unpack a file that ends in .gz on the way. An answer about a volume does not correct it, so it has no marks."""
+    return [("webp", "webp"), ("thumb.webp", "thumb.webp"), ("masks.gz", "masks.bin"), *([("marks.gz", "marks.bin")] if c["slices"] == 1 else [])]
+
+
 def originals(out, kind, store, cases):
     """What the page Export needs beside the page's own files: the images and masks as they came, if they are small enough, and what the tool wrote about them."""
     found, deep = {c["id"]: c for c in readers.scan(store.run["folder"])["cases"]}, cases[0]["slices"] > 1
@@ -123,13 +128,15 @@ def originals(out, kind, store, cases):
         add(f"{'image' if deep else 'images'}/{name(case['image'])}", case["image"], deep)
         for source, f in case["masks"]:
             add(f"segmentations/{f.name}" if deep else f"masks/{source}/{name(f)}", f, heavy)
-        for there, here in (("webp", "webp"), ("masks.gz", "masks.bin"), ("marks.gz", "marks.bin")):
+        for there, here in kept(c):
+            if here == "thumb.webp":
+                continue
             url = f"results/cases/{c['file']}.{here}"
             files.append([f"cases/{c['file']}.{there}", url, (out / url).stat().st_size])
     run = {k: v for k, v in store.run.items() if k != "folder"}
     ids = {c["id"] for c in cases}
     (out / "demo/export").mkdir(exist_ok=True)
-    (out / f"demo/export/{kind}.json").write_text(json.dumps({"run": run, "cases": [c for c in store.cases.values() if c["id"] in ids], "masks_left_out": heavy, "files": files}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (out / f"demo/export/{kind}.json").write_text(json.dumps({"run": run, "cases": [c for c in store.cases.values() if c["id"] in ids], "files": files}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     return ["masks"] * heavy + ["images"] * deep
 
 
@@ -168,7 +175,7 @@ def site(out, results, picks=PICKS):
         for c in cases:
             assert c["file"] not in seen, f"two kinds have an image called {c['file']}"
             seen.add(c["file"])
-            for ending, to in (("webp", "webp"), ("thumb.webp", "thumb.webp"), ("masks.gz", "masks.bin"), ("marks.gz", "marks.bin")):
+            for ending, to in kept(c):
                 shutil.copy(store / f"cases/{c['file']}.{ending}", out / f"results/cases/{c['file']}.{to}")
         shutil.copy(store / f"cases/{cases[0]['file']}.thumb.webp", out / f"demo/{kind}.webp")
         lines = app.store.table("scores").splitlines(keepends=True)  # one line for each mask. No image here has a name with a line break in it
@@ -257,7 +264,7 @@ def check(out, dev=frozenset(json.loads((SHARED / "splits/lamella_split.json").r
     if odd := [str(f.relative_to(out)) for f in every if f.is_file() and f.suffix not in known or f.is_symlink()]:
         raise SystemExit(f"NOT READY: files that nobody expected: {odd}")
     data = {k: json.loads((out / f"demo/{k}.json").read_text(encoding="utf-8")) for k in PICKS if (out / f"demo/{k}.json").exists()}
-    files = {f"{c['file']}.{e}" for d in data.values() for c in d["cases"] for e in ("webp", "thumb.webp", "masks.bin", "marks.bin")}
+    files = {f"{c['file']}.{e}" for d in data.values() for c in d["cases"] for _, e in kept(c)}
     if files != {f.name for f in (out / "results/cases").iterdir()}:
         raise SystemExit("NOT READY: results/cases holds other files than the images of the demo.")
     for kind, d in data.items():
