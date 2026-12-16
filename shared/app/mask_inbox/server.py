@@ -55,13 +55,19 @@ class Chunks:
         pass
 
 
+def pasted(text):
+    """The path a person pasted. Quotes around it are common, and so is a first slash that was not copied."""
+    path = pathlib.Path(text.strip().strip("'\"")).expanduser()
+    return pathlib.Path("/", path) if os.name != "nt" and not path.is_absolute() and path.parts and pathlib.Path("/", path).is_dir() else path
+
+
 class App:
     """What is open now: one results folder, and the run that fills it if this process started one. The sample is a second App of its
     own, with its own page under /sample/, so whatever a person tries there cannot reach what they have open."""
     def __init__(self, spec="built-in", workers=None, results=None, sample=True):
         self.secret = os.environ.pop(SECRET, "").strip()  # popped, so a judge does not see it, and before the sample's App looks for it
         self.sample, self.temporary = App("sample", sample=False) if sample else None, None  # always our own judge, as the tour needs a case it asks about
-        self.spec, self.workers, self.results = spec, workers, results
+        self.spec, self.workers, self.results = spec, workers, results and str(pathlib.Path(results).expanduser().resolve())  # it may come from the command, as a path from here
         self.store, self.runner, self.boot, self.lock, self.choosing = None, None, "", threading.RLock(), threading.Lock()
         self.wait, self.asks = None, None  # wait: a program waits for the person. asks: a folder that came with the command, and of which nobody said what is in it
         self.door, self.outbox, self.given, self.address = None, None, False, None  # only for a lab. given: the address came with the command
@@ -129,7 +135,7 @@ class App:
                 raise Problem(f"A program waits for your decisions here. To connect your lab, start {NAME} once more.")
             if self.door:
                 self.may_leave()
-            folder = pathlib.Path(folder.strip().strip("'\"")).expanduser()
+            folder = pasted(folder)
             if not folder.is_absolute():
                 raise Problem("Paste the whole path of the folder, from the start.")
             if not object:
@@ -389,7 +395,7 @@ class App:
             self.runner = Runner(self.store, run["folder"], run["object"], self.spec, self.workers, door=self.door).start()
 
     def look(self, folder):
-        folder = pathlib.Path(folder.strip().strip("'\"")).expanduser()  # people paste paths with quotes around them
+        folder = pasted(folder)
         if not folder.is_absolute():
             raise Problem("Paste the whole path of the folder, from the start.")
         found = readers.scan(folder)
@@ -412,7 +418,7 @@ class App:
 
     def numbers(self, folder):
         """What is in the masks of this folder, for the question what their numbers mean. Reading them can take some seconds."""
-        folder = pathlib.Path(folder.strip().strip("'\"")).expanduser()
+        folder = pasted(folder)
         was = kinds.before(self.place(folder))
         return {**kinds.survey(folder, was["failed"] if was else ()), "before": self.before(folder)}
 

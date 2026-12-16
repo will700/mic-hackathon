@@ -715,6 +715,11 @@ def test_server():
         r = h.getresponse()
         return r.status, r.read()
 
+    # What stopped us in front of the team: a place for the results given as a path from here, and a pasted path without its first slash
+    if os.name != "nt":
+        assert app.look(str(f.resolve())[1:])["folder"] == str(f.resolve())
+    short = App(results=os.path.relpath(f.parent / "short results")); seen = short.look(str(f)); assert pathlib.Path(seen["results"]).is_absolute()
+    short.open(seen["folder"], "lamella", seen["results"]); short.runner.thread.join(); assert (f.parent / "short results/decisions.csv").is_file()
     secret = f / "secret.txt"; secret.write_text("secret")
     assert json.loads(ask("/api/state")[1])["open"] is False
     assert ask("/api/open", {"folder": str(f), "object": "spoon"})[0] == 400 and ask("/api/open", {"folder": str(TMP / 'nowhere'), "object": "lamella"})[0] == 400
