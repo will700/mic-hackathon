@@ -2199,6 +2199,39 @@
 "result": "Yes: corrected mask first 80.3% per image, 82.7% per sequence; after the one-piece rule 82.6% and 83.0% (judge v6 70.5%, 60.3%; v5 65.9%, 55.8%); against v6 per sequence +22.7 points (+10.2 to +36.4). All the gain is on 8-bit (82% against 71%); 16-bit level with v6 (68%). One network alone is no better than v6 (61 to 74%): it needs 4 or more averaged. Proposal on top of v6, for the organisers' question only: workspaces/will/judge100/judge_learned.py:judge_with_learned_pick (passes check-judge; 5 networks saved). workspaces/will/judge100/README.md",
 "status": "kept",
 "source": "workspaces/will/judge100/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "21:49",
+"who": "Will (day run)",
+"ds": "all",
+"name": "E53: judge_v6_fixes (identical masks once; Fred's average of ranks for 3-5 3D masks) vs judge_v6, both in full with the shipped @loop weights, on E41's draws of given masks on sealed + labelled volumes (never seen by the references); copy check with a 0/255 copy",
+"why": "is the drop-in ready, and does it hold end to end?",
+"result": "Yes. Vesicles 5 masks 0.30 -> 0.72 (+0.42, +0.31 to +0.51; real labels +0.28), accepted 37% -> 54%; 3-4 level. Placenta: v6's reference better at 3 (-0.11 for Fred), level at 4, Fred better at 5 (+0.07, real +0.16): wrapper now uses Fred for placenta only at 5. Copies: 18 of 18 same order. check-judge passes. e53/report_e53.md",
+"status": "kept",
+"source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "21:50",
+"who": "Will (day run)",
+"ds": "all",
+"name": "Note: Yoel folded E40-E53 (content dedup; average of ranks for 3-5 vesicle and placenta masks) into judge_v6 at 21:24; judge_v6_fixes superseded. Placenta 3-4: E53 (5 volumes) favours the reference alone at 3 masks, E41 fixed truth (16 volumes) favours the average at 3-5: the larger set supports Yoel's choice",
+"why": "",
+"result": "",
+"status": "info",
+"source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "21:51",
+"who": "Will (day run)",
+"ds": "all",
+"name": "Day run: backlog handed to Yoel's Night 2 plan (waiting for go-ahead); day run watches the queue and AGENTS for new workstation-only items",
+"why": "",
+"result": "",
+"status": "info",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }
