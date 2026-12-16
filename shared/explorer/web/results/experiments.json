@@ -1319,6 +1319,17 @@
 "result": "All run. Lamella 3 masks: v5 unchanged (1 accepted, 5 to a person); 1 mask: 6 to a person with the reference map (0.3 s each). Vesicles, 2 masks: ordered by the reference with reason (e.g. \"Overlap 0.74 ... Main difference: too thin\") and flagged places, 25 s (most of it the v5 one-mask checks the wrapper still runs for the physics reason; the reference alone takes 3 s). Results in the app format (run.json, cases/*.json)",
 "status": "info",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "10:56",
+"who": "Will (day run)",
+"ds": "all",
+"name": "SynapseNet own cryo-ET vesicle model as a ready-made reference: not tried",
+"why": "plan item \"other ready-made models\"",
+"result": "Skipped on purpose: the challenge vesicles are mouse-brain cryo-ET under CC0 and may come from the same public sources SynapseNet trained on, so it could have seen our volumes (a leak we cannot rule out); our own reference already does the job. Same reason for MemBrain-seg, which also marks all membranes rather than the vesicle labels.",
+"status": "dropped",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }

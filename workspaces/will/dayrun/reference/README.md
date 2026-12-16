@@ -13,7 +13,8 @@ the Dice of the mask with our own trained 2D U-Net (overnight recipe `u2d_s0`), 
 - **In the app:** `judge_with_reference.py:judge_with_reference` is the overnight judge v5 unchanged, except that vesicles and placenta with one or two masks
   are ordered, explained and mapped by the reference (reason under `image_fit`, as the interface wants `disagreement` empty with one mask). It passes
   `uv run --with onnxruntime shared/app/run.py check-judge workspaces/will/dayrun/reference/judge_with_reference.py:judge_with_reference --object vesicle` (and placenta, lamella).
-  Without torch it runs the ONNX copies with `onnxruntime` (about 20 MB; same answers to 1e-3; a vesicle volume in 2 s on the workstation CPU), so the app needs only that one extra package.
+  Without torch it runs the ONNX copies with `onnxruntime` (about 20 MB; same answers to 1e-3), so the app needs only that one extra package. CPU times (8 threads):
+  a vesicle volume 2 s; a full 512^3 placenta volume 19 s for the first mask (the reference), 4 s for each further mask, 5.7 GB peak memory.
 - **Lamella** (`object="lamella"`, weights `lam_l_s0.{pt,onnx}` from `train_lamella.py`: overnight recipe l_s0 on the corrected masks of all 132 dev images, 2 min on the GPU):
   use it for the MAP only. Its map finds 80% of a given model mask's wrong pixels in 10% of the image (the judge's self-fit map 72%, E6c, from fold models that never saw
   the image); for ordering one lamella mask loose pieces stays better (0.84 against 0.79). `judge_with_reference` keeps v5's lamella order and takes only the map and the
