@@ -968,7 +968,7 @@ function tourFrame() {  // follows the lit part on every frame, so scrolling, re
       const last = step === TOUR.at(-1);
       tip.innerHTML = `<p class="small subtle">${tour.i + 1} of ${TOUR.length}</p><h2>${step.text[0]}</h2><p>${step.text[1]}</p><div><button class="link" id="tour-x">${last ? '' : 'Skip the tour'}</button>${step.until || step.wait ? '' : `<button class="btn main" id="tour-n">${last ? 'Finish' : 'Next'}</button>`}</div>`;
       $('#tour-x').onclick = () => tourEnd(true); if ($('#tour-n')) { $('#tour-n').onclick = next; $('#tour-n').focus({ preventScroll: true }); }
-      $('.cover', box).hidden = !!step.until;
+      $('.cover', box).hidden = !!step.until; tip.classList.toggle('low', !!step.beside);
     }
     const x0 = Math.max(0, b.left - p), y0 = Math.max(0, b.top - p), x1 = Math.min(W, b.right + p), y1 = Math.min(H, b.bottom + p);
     const put = (n, x, y, w, h) => Object.assign(n.style, { left: `${x}px`, top: `${y}px`, width: `${Math.max(0, w)}px`, height: `${Math.max(0, h)}px` });
@@ -980,8 +980,8 @@ function tourFrame() {  // follows the lit part on every frame, so scrolling, re
     const w = tip.offsetWidth, h = tip.offsetHeight, g = 14, mid = Math.min(W - w - 12, Math.max(12, (x0 + x1) / 2 - w / 2)), side = Math.min(H - h - 12, Math.max(12, y0));
     // Or, where they answer, under the question if there is room, as then all of the image stays free. Else beside it: over the image, or on a phone above it, and below the answers if it would hide the outline
     const q = step.beside && $(step.beside)?.getBoundingClientRect();
-    const o = q && $('.outline.lit')?.getBoundingClientRect(), far = q && q.left - g - w, hides = o && o.right > far - g && o.top < side + h + g && o.bottom > side - g;
-    const [x, y] = q && q.bottom + g + h < H - 60 ? [Math.min(W - w - 12, q.left + (q.width - w) / 2), q.bottom + g] : q ? (far > 0 ? [hides ? 20 : far, side] : [mid, o && o.top < h + g ? Math.max(8, H - h - 8) : 8]) : y1 + g + h < H ? [mid, y1 + g] : y0 - g - h > 0 ? [mid, y0 - g - h] : x0 - g - w > 0 ? [x0 - g - w, side] : x1 + g + w < W ? [x1 + g, side] : [x0 + 20, y0 + 20];
+    const o = q && [$('.outline.lit')?.getBoundingClientRect()].find((x) => x?.width), far = q && q.left - g - w, hides = o && o.right > far - g && o.top < side + h + g && o.bottom > side - g;
+    const [x, y] = q && q.bottom + g + h < H - 8 ? [Math.min(W - w - 12, q.left + (q.width - w) / 2), q.bottom + g] : q ? (far > 0 ? [hides ? 20 : far, side] : [mid, o && o.top < h + g ? Math.max(8, H - h - 8) : 4]) : y1 + g + h < H ? [mid, y1 + g] : y0 - g - h > 0 ? [mid, y0 - g - h] : x0 - g - w > 0 ? [x0 - g - w, side] : x1 + g + w < W ? [x1 + g, side] : [x0 + 20, y0 + 20];
     tip.style.transform = `translate(${x}px, ${y}px)`;
   }
   requestAnimationFrame(tourFrame);

@@ -348,7 +348,6 @@ details[open]:not(#export) > summary .icon { transform: rotate(180deg); }
   .under { padding: var(--s-2) var(--s-3); }
   .acts { margin-right: -8px; }
   .top > .btn.quiet:first-child { margin-left: -8px; }
-  .under .keys { gap: 2px var(--s-3); }
   .under .keys:empty { display: none; }
   #whole:disabled { display: none; }  /* room for all buttons in one line */
   .jump { grid-template-columns: 1fr; gap: 0; }
@@ -538,4 +537,12 @@ body:has(.connect) #lab { display: none; }  /* this page says it itself */
   .view.both ~ .under .map { display: none; }
   .answers.pick .answer { min-height: 56px; }
   .part:has(.pick) .question { margin-top: var(--s-3); }
+}
+@media (max-width: 900px) {  /* under the image: as few rows as it can be, so that the question is on the screen too */
+  .under .keys { flex: 1 1 200px; gap: 2px var(--s-3); }
+  .view.both ~ .under #whole { display: none; }
+  .foot .link.plain { display: block; width: fit-content; margin-inline: auto; }
+  #tour .tip.low { padding: 10px var(--s-4); }  /* over the header, so that both pictures and the answers stay free */
+  #tour .tip.low h2 + p { display: none; }
+  #tour .tip.low > div { margin-top: 0; }
 }
