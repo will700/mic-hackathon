@@ -760,7 +760,7 @@ def test_tour_leaves_yours_alone():
     assert app.runner is run and run.alive() and ask("/api/state")["run"]["folder"] == str(f.resolve()), "the tour stopped their run"
     run.thread.join(); assert app.store.run["status"] == "finished" and len(app.store.judged()) == 6
     c = app.store.cases["c0"]; ask("/api/say", {"lines": [{"kind": "decision", "case": "c0", "files": c["files"], "judge": c["judge"], "outcome": "accept", "mask": 1}]})
-    before, s = seen(), sample_done()
+    app.store.approved.settle(); before, s = seen(), sample_done()  # the accepted masks are copied in the background
     c = next(c for c in s["cases"] if c["id"] == "img_0022"); about = {"case": c["id"], "files": c["files"], "judge": c["judge"]}
     ask("/sample/api/say", {"lines": [{"kind": "mode", "mode": "lenient"}, {"kind": "answer", **about, "mask": c["order"][0] + 1, "place": 1, "says": "others"}, {"kind": "decision", **about, "outcome": "accept", "mask": 1}]})
     assert ask("/api/state")["mode"] == "balanced" and ask("/sample/api/state")["mode"] == "lenient" and len(ask("/api/state")["cases"]) == 6
