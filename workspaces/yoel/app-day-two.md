@@ -89,3 +89,5 @@ the web calls are described in OpenAPI, the server is a normal container with on
   Time with 10,000 images, and why not SQLite now: `shared/app/README.md`, "Files or a database". **For G:** when asking for decisions and the API key are in the docs, check that prompt b still says the right thing.
 - 14:50 (H): **many people with a sign-in exists and works, on the branch `yoel/app-sign-in`** (Caddy with HTTPS and passwords, names with each decision, "Sam is on this one"), for the day a team wants it. Its checks passed on a runner; a lab's own sign-in in place of Caddy was not tested.
   One find from it that also concerns one person: with two windows open, the second can replace an accepted mask by another without a warning, if both decide within the two seconds before the page hears of it.
+- 15:21: the overseer tried B's new screen on the samples: a double click on an answer or on Accept counts once and the next image opens on its first question; "Not sure" keeps Accept from turning blue; the error map keeps the
+  materials. Small things left for N or C: the result says "1 place is still open" without a button that goes back to it. K started.
