@@ -1473,6 +1473,17 @@
 "result": "Yes, Accept looks safe. Bad = the top mask in the worst quarter of given masks. By vote: the agreement top is bad in 5% (vesicles) / 3% (placenta) of 3-mask draws and 0% with all masks; cross-fitted cut-offs accept 92-100% with 0-5% bad. Real labels (7 labelled volumes, Yoel table, nothing chosen): 7 of 7 tops above the bad line, at most 0.048 Dice below the best mask. Suggest a floor rather than a tuned cut: Accept the top when its median Dice with the others is at least the lowest seen on given masks (vesicles 0.748, placenta 0.792), else Review (outside what we have seen). Caveat: the given masks look like damaged copies of the truth, which makes their vote unusually good; real model outputs can agree on a shared mistake (overnight: placenta WL018). e19/report_e19.md",
 "status": "kept",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "12:35",
+"who": "Will",
+"ds": "placenta",
+"name": "Damage kinds: name what is wrong with each placenta mask (thinner at the edges, small holes, chunks missing, wider at the edges, blobs added, loose specks) from the vote of the other masks",
+"why": "The judge's placenta reason is one overlap number; the day run's kinds say 'too thin' for every mask",
+"result": "Works for missing tissue. WL011 and WL019, real labels: main kind named right for 19 of 20 masks (always naming the commonest: 16 of 20); amount of each kind against the real label 0.98 chunks missing, 0.92 thinner at the edges, 0.82 small holes; the three extra kinds barely occur (0.58 to 0.68). WL014 by eye: matches. Judge v5's own order on WL014 already matches the pick by eye (160, then 049). Adds 7 s a mask. docs/notes/2026-12-16-placenta-damage-kinds.md",
+"status": "info",
+"source": "workspaces/will/damage-kinds/report.md"
 }
 ]
 }

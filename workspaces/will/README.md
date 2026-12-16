@@ -2,6 +2,10 @@
 
 Only Will and Will's agents write here. Everyone can read it. Rules: `AGENTS.md`, "Workspaces".
 
+## `damage-kinds/`: what is wrong with a placenta mask, in words (16 Dec, proposal)
+
+Names six kinds of damage from the vote of the other masks; judge version 5 with the sentence added. `damage-kinds/README.md`.
+
 ## `overnight/`: the overnight run, 15 to 16 Dec (done)
 
 Report at the top of `docs/notes/2026-12-15-overnight-plan.md`; decision sheet `docs/notes/2026-12-15-judge-design-decision.md`.

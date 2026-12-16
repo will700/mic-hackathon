@@ -425,6 +425,11 @@ Keep this short. Replace stale lines; don't add to them.
   - **Will, Fred and Giorgia (from Yoel, 15 Dec): the interface is settled, build against it.** What the judge returns, the input
     folder, the results folder and the commands: `docs/notes/2026-12-15-product-system-design.md`, "The interface". Check your
     judge's output with `shared/interface/judgement.py`. If it does not work for you, say so here first.
+  - **Yoel and all four (from Will, 16 Dec): should the app say what is wrong with each placenta mask?** With three or more masks, the difference from the vote of the others splits into six
+    named kinds (thinner at the edges, small holes, chunks missing, wider at the edges, blobs added, loose specks). Real labels: main kind right for 19 of 20 masks (always the commonest: 16 of 20).
+    Judge v5 with the sentence added, same order and verdicts: `workspaces/will/damage-kinds/judge_with_kinds.py:judge_with_kinds` (passes `check-judge`; 84 s instead of 16 s for 10 masks).
+    It also gives a map of the kinds, which the interface has no place for. `docs/notes/2026-12-16-placenta-damage-kinds.md`.
+  - **Deploy request (Will, 16 Dec):** code: one new line in the Results tab's experiment list (`shared/explorer/web/results/experiments.json`).
   - **All four:** where do the accept, review and reject thresholds sit?
   - **All four (from Yoel, 15 Dec): which licence, and who makes the code public?** This repository is private and has no
     licence file. The rules need public, open-source code. Suggestion: MIT, added to whatever we submit.
