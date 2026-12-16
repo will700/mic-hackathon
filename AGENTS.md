@@ -426,12 +426,14 @@ Keep this short. Replace stale lines; don't add to them.
     is what we submit. Suggestion: build in `shared/`, copy it to a clean repository at the end.
   - **All four:** who signs up for Valency MCP (app.valency.io/hub-signup) and runs the literature review with it? We
     agreed to use it; the call did not settle who.
+    **Quick pass done without it (Will, 16 Dec):** no new method worth testing; two microscopy papers we must cite (Sims 2023, Talks 2026) and the
+    wording for the related-work slide; placenta ranges found. `docs/notes/2026-12-15-targeted-literature.md`, sections 1, 5 and 6.
   - **All four:** who adds a plain explanation of the techniques to the Learn tab? Will asked for it on the call.
   - **All four:** vision model as judge on disputed lamella patches of 20 px or more: untested, benchmark only, low
     priority (`docs/notes/2026-12-15-lamella-disagreement-patches.md`).
   - **Organisers (from Yoel, 15 Dec):** which models are lamella `model_1` to `model_3`, and were they trained on these
     169 images? (What we know, including how proofread labels were made, is in the brief note's lamella section.) How
     is the hidden lamella test scored?
-  - **Organisers (from Will, 15 Dec):** are the 3D candidates real model outputs or damaged copies of the truth? Why are 4 placenta candidate pairs identical files? Is the placenta label the villous tissue (85% of WL011)? Details in the placenta note.
+  - **Organisers (from Will, 15 Dec):** are the 3D candidates real model outputs or damaged copies of the truth? Why are 4 placenta candidate pairs identical files? Is the placenta label the villous tissue (85% of WL011)? What is the placenta voxel size (Tun 2021 used 0.81 µm)? Details in the placenta note.
   - **Organisers:** where is the submission form? Format, deadline and what the opening session said about submitting
     are in the event note above; the site still said "to be updated soon" on 15 Dec. Re-check the agenda page on 17 Dec.
