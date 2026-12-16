@@ -638,7 +638,7 @@ class Runner:
         if store.judged() and was.get("version") != self.judge["version"]:  # nobody should wonder why the lists look different today
             before, now_ = judges.shipped(was.get("name")) or was.get("name"), self.judge["name"]
             self.renewed = [("The judge has changed since the last time" if before == now_ else f"The judge is another one: {now_}. Before it was {before}") + ". So all images are judged again. Your decisions stay. "
-                            "Answers about single places start again."]
+                            "So does each answer about a place that this judge marks too."]
         self.held, self.stopping, self.tried, self.alone, self.settling = Lock(store.path / ".lock"), threading.Event(), set(), set(), {}
         self.redo = set()  # on the list with their old result, and tried again now. So they do not count as done
         for f in [*(f for n in OURS for f in store.path.glob(f"{n}.*.tmp")), *(store.path / "cases").glob("*.tmp")]:

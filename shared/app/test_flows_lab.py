@@ -142,7 +142,7 @@ GOOD, GOOD2, ASKS, ASKS2, BAD = "img_0004", "img_0159", "img_0022", "img_0169", 
 # Names on the page that begin a paragraph of the docs. Any other name in bold is found by itself
 BEGIN = ("Needs you", "Accepted", "Sent back", "Error map", "Which one fits the image better?", "Neither fits, name the material", "Neither fits, draw the edge", "Not sure", "Accept with my corrections", "Accept mask", "Retake the image", "Redo the masks",
          "Not now", "Cautious", "Balanced", "Lenient", "Export", "Send a test message", "New key", "Undo decision", "Mark a mistake it missed", "Let other computers send images")
-NO_NAME = {"add the skill", "high", "the highest counts", "save a new image before its masks", "you do not need this page to use the tool", "if a colour lies on the wrong thing, your numbers mean something else", "it runs only when somebody starts it"}  # bold, and no name
+NO_NAME = {"add the skill", "high", "the highest counts", "save a new image before its masks", "you do not need this page to use the tool", "it runs only when somebody starts it"}  # bold, and no name
 
 
 def numbers(page, f):
@@ -165,7 +165,7 @@ def numbers(page, f):
 def names():
     """H2 in text: what the docs and the prompts call by name is in the page, the command line or the messages."""
     code = "\n".join(p.read_text(encoding="utf-8") for p in (*WEB.glob("*.js"), *(HERE / "mask_inbox" / x for x in ("server.py", "cli.py", "upnext.py"))))
-    there = " ".join(re.sub(r"\$\{[^{}\n]{0,200}\}|<[^<>\n]{0,200}>", " ", code).split()).casefold() + code.casefold()
+    there = " ".join(re.sub(r"\$\{[^{}\n]{0,200}\}|<[^<>\n]{0,200}>", " ", code).split()).casefold() + code.casefold() + " ".join(p.name for p in (HERE / "mask_inbox").rglob("*")).casefold()
     options = {"": cli("--help")[1]}
     for c in re.findall(r"^    (\w[\w-]*)", options[""].split("commands:")[1].split("options:")[0], re.M):
         options[c] = cli(c, "--help")[1]
@@ -175,7 +175,7 @@ def names():
         for line in bare.splitlines():
             for m in re.finditer(r"\*\*([^*]+)\*\*", line):
                 name = m[1].strip(" .,:").casefold()
-                if not re.fullmatch(r"\s*(- |\d+\. |> )?|.*\| ", line[:m.start()]) and name not in there and name not in NO_NAME and re.sub(r"^\d+ |\b\d+\b", "", name).strip() not in there and not re.fullmatch(r"judge \d+ images", name):
+                if not re.fullmatch(r"\s*(- |\d+\. |> )?|.*\| ", line[:m.start()]) and name not in there and not m[1].endswith(".") and name not in NO_NAME and re.sub(r"^\d+ |\b\d+\b", "", name).strip() not in there and not re.fullmatch(r"judge \d+ images", name):
                     wrong.append(f"{f.name} names {m[1]!r}")
         for said in re.findall(r"`(maskcheck [^`\n]+)`", bare) + re.findall(r'"(maskcheck [^"\n]+)"', text):  # in a sentence, and in the prompts
             words = said.split(); c = words[1] if words[1] in options else ""
@@ -202,6 +202,10 @@ def walk(page):
         g = some("judged", GOOD, ASKS); cli("run", g, "--object", "lamella"); (TMP / "own.py").write_text(re.search(r"```python my_judge\.py\n(.*?)```", (DOCS / "writing-a-judge.md").read_text(encoding="utf-8"), re.S)[1], encoding="utf-8")
         x = json.loads(cli("run", g, "--judge", "own.py:my_judge", "--json")[1]); assert x["waiting"] == [GOOD, ASKS] and f"{TMP / 'own.py'}:my_judge" in x["open"], x  # judged again, and a command that works from anywhere
         tool = Tool(g, "--judge", "own.py:my_judge"); assert tool.done(2)["run"]["judge"] == "my_judge"; tool.decide(ASKS, mask=2); tool.stop(); x = json.loads(cli("run", g, "--json")[1]); assert x["accepted"] == [f"{GOOD}.tif", f"{ASKS}.tif"], x  # the decision holds with another judge
+        g = some("by name", ASKS, ASKS2); x = json.loads(cli("run", g, "--object", "lamella", "--judge", "v5", "--json")[1]); assert x["waiting"] and x["open"].endswith(" --judge v5"), x
+        tool = Tool(g, "--judge", "v5"); s = tool.done(2); c = next(c for c in s["cases"] if c["id"] == ASKS); assert s["run"]["judge"] == "v5"; page.goto(f"{home}#/"); expect(page.locator(".modes .sheet")).to_contain_text("Judge v5")
+        for m in c["order"][:1]: [call("/api/say", {"lines": [{"kind": "answer", "case": ASKS, "files": c["files"], "judge": c["judge"], "mask": m + 1, "place": n + 1, "says": "mask"}]}) for n in range(len(c["masks"][m]["flags"]))]
+        tool.decide(ASKS2, mask=3); tool.stop(); usual = re.search(r"default:\s+(v[\w.]+)", cli("--help")[1])[1]; tool = Tool(g); s = tool.done(2); said = {c["id"]: c["said"] for c in s["cases"]}; assert s["run"]["judge"] == usual and f"The judge is another one: {usual}. Before it was v5." in s["run"]["notes"][0] and said[ASKS2]["mask"] == 2 and said[ASKS]["flags"], (s["run"]["notes"], said); tool.stop()
     tool = Tool(f)
     with flow("F4 and H3: the page and the terminal say the same, also while the page is open"):
         assert numbers(page, f) == (1, 1, 1); tool.stop()
