@@ -353,8 +353,8 @@ no replies stacked inside a bullet.
 - **In progress** (one line per person):
   - **Yoel:** the app, day two, several agents at once (`workspaces/yoel/app-day-two.md`); **Judge v6** updated & verified (`workspaces/yoel/judge-audit/judge_v6.py:judge_v6`: 8-bit 3-mask Accept fixed `9.5% -> 3.5%` bad, 4-mask `72.0%` / check `79.1%`, E42 border-band `86.3%`, E36 placenta `k=3-4` `0.842/0.909`, `LARGE` guard, 27/27 torture, 4/4 `check-judge`, 100% OOS scorecard; `docs/notes/2026-12-16-judge-audit-and-v6.md`).
   - **Will:** with Giorgia, the write-up, the video and the Explain tab. The day run goes on beside it
-    (`docs/notes/2026-12-16-day-run-ml-checks.md`). From 16:30, a second Claude with Will: can a small network learn to pick the corrected
-    lamella mask of the 4 (trained on other milling sequences)? Running on the workstation: `workspaces/will/judge100/`.
+    (`docs/notes/2026-12-16-day-run-ml-checks.md`). Done 20:20 (a second Claude with Will): a small network that learns to pick the
+    corrected lamella mask of the 4 finds it in 83% per sequence (judge v6 60%); for that question only: `workspaces/will/judge100/README.md`.
   - **Fred:** why the corrected lamella mask is not first, and fixes for it: `docs/notes/2026-12-16-fred-lamella-failures.md`. Completed 12/12 blind review on Judge v6 misses (**8/10 = 80% on 8-bit**, 0/2 on 16-bit `c20`: `docs/notes/2026-12-16-human-vs-ai-lamella-puzzles.md`) queued `fred-gpu-ttt-lamella.req` for Will; withdrew `fred-human-clues-fullres.req` (Yoel tested those clue rules on top of v6: all worse). Also confirming the CSV format with the organisers.
   - **Giorgia:** with Will, the write-up and video, about two of the four expected outputs each. Listing which physics checks exist and
     what each does.
@@ -410,6 +410,15 @@ no replies stacked inside a bullet.
     - Handing in: MIT `LICENSE` is now committed at repo root (`docs/decisions.md`, 16 Dec). Remaining: who flips/publishes the clean public repository (suggested: build in `shared/`, copy to a clean public repo or flip this one) and deploys `shared/app/demo/`? (`docs/notes/2026-12-15-product-system-design.md`, "Where it runs").
     - Valency MCP: Giorgia is using it (Slack #b4, 16 Dec; first find, Zenk 2025, in `docs/notes/2026-12-15-targeted-literature.md`). Does she
       run the literature review with it, as agreed, and aim for the Valency prize?
+    - **A learned pick for the organisers' lamella question (Will's second Claude, 16 Dec 20:20): use it for what we hand in?** Eight small networks
+      averaged, trained on the corrected masks of other milling sequences, put the corrected mask first in 82.6% of the 132 dev images and 83.0% per
+      sequence (judge v6 70.5%, 60.3%; +22.7 points per sequence, +10.2 to +36.4). All the gain is on 8-bit images; one network alone is no better than
+      v6. It is not a quality number, part of it comes from the pattern of disagreement and not the picture (58% without the image), and on pools of
+      model masks only it is no better than v6, so it must not replace v6 in the app. Ready as a separate function on top of v6:
+      `workspaces/will/judge100/judge_learned.py:judge_with_learned_pick` (passes `check-judge`; weights on Will's workstation, 5 files of 4 MB).
+      **To decide:** (1) hand it in for the lamella question? (2) open the 37 holdout images once to check it (it was built on dev folds only)?
+      Evidence and limits: `workspaces/will/judge100/README.md`.
+    - **Deploy request (Will's second Claude, 2026-12-16):** code: six new rows in the Results list (the learned lamella pick, `judge100`), `shared/explorer/web/results/experiments.json`.
     - **Deploy request (Will, 2026-12-16):** code: the Explain tab is rewritten for a lay reader, with 15 diagrams (new file `shared/explorer/web/views/explain_diagrams.js`, a clickable architecture diagram on the first two pages) and the Judge v6 numbers.
     - **Deploy request (Will's day run, 2026-12-16):** code: two Results-tab sections, "Day run: judge v6 with a few 3D masks" (E41, E44, E46, E47, E48) and "Day run: judge v6's lamella numbers, rechecked" (E49, E51, E52), in `shared/explorer/web/views/results.js`.
   - **Organisers:**
