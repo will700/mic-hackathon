@@ -52,7 +52,7 @@ def page(app, args):
 
 def placeholder_note(judge):
     if judge["placeholder"]:
-        print("PLACEHOLDER SCORES. They are invented, so do not use them. When a judge is real, its file says: " + f"{judge['name']}.placeholder = False", flush=True)
+        print(f"PLACEHOLDER SCORES. Do not use them: this judge does not say that it is real. When it is, its file says: {judge['name']}.placeholder = False", flush=True)
 
 
 def serve_lab(app, args):
@@ -165,7 +165,7 @@ def run(args):
 
 def main():
     both = argparse.ArgumentParser(add_help=False)
-    both.add_argument("--judge", default=argparse.SUPPRESS, metavar="FILE.py:FUNCTION", help="the judge to use instead of the placeholder")
+    both.add_argument("--judge", default=argparse.SUPPRESS, metavar="FILE.py:FUNCTION", help="a judge of your own, to use instead of the one that comes with the tool")
     both.add_argument("--workers", type=int, default=argparse.SUPPRESS, help="cases judged at the same time (default: up to 4). Big volumes always run one by one")
     web = argparse.ArgumentParser(add_help=False)
     web.add_argument("--port", type=int, default=argparse.SUPPRESS, help="the number at the end of the page's address")
@@ -194,7 +194,7 @@ def main():
         print(f"To judge this folder: {NAME} run '{sys.argv[1]}' --object {'|'.join(OBJECTS)}\nOr start {NAME} on its own, and choose the folder on the page.", file=sys.stderr)
         return 2
     # Not set_defaults: the parsers share these options, and one after the command would reset one given before it
-    args = argparse.Namespace(**{"judge": "placeholder", "workers": None, "port": None, "no_browser": False, "results": None, **vars(ap.parse_args())})
+    args = argparse.Namespace(**{"judge": "built-in", "workers": None, "port": None, "no_browser": False, "results": None, **vars(ap.parse_args())})
     try:
         if args.workers is not None and args.workers < 1:
             raise Problem("--workers must be 1 or more.")

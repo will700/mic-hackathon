@@ -111,8 +111,8 @@ def test_readers_and_failures():
     for id in [*words, "mixed", "one & only (2)", "other", "float"]:  # a failure, a broken part or a single mask is never settled by the tool
         assert set(c[id]["verdict"].values()) == {"review"}, id
     table = {r["case"]: r for r in csv.DictReader(open(f / "results/decisions.csv"))}
-    assert len(table) == 18 and all(table[id]["outcome"] == "review" and table[id]["placeholder_scores"] == "True" for id in words)
-    assert all(x["placeholder_scores"] for x in c.values())
+    assert len(table) == 18 and all(table[id]["outcome"] == "review" and table[id]["placeholder_scores"] == "False" for id in words)
+    assert not any(x["placeholder_scores"] for x in c.values())
     # a mask file is read back as it was drawn (size 160 x 120 is shown at full size)
     e = c["c0"]
     shown = np.frombuffer(gzip.decompress((f / f"results/cases/{e['file']}.masks.gz").read_bytes()), np.uint8).reshape(3, 120, 160) & 15
@@ -134,7 +134,7 @@ def test_binary_masks_and_volumes():
     assert c["status"] == "done" and c["slices"] == 35 and c["raw"] == [260, 300, 70] and c["step"] == [2, 2] and c["size"] == [130, 150], c
     p = c["masks"][0]["flags"][0]
     assert p["says"] == 0 and p["others"] == 1 and p["by"] == [0, 1, 1] and 14 <= p["z"] <= 21, p
-    assert all(m["quality"] is None for m in c["masks"]) and set(c["verdict"].values()) == {"review"}
+    assert c["order"][0] != 0 and set(c["verdict"].values()) == {"accept"} and c["cuts"] is None, c["why"]
     assert len(json.dumps(c)) < 60_000
     save(f / "masks/m0/v.tif", np.where(ball, .97, .02).astype(np.float32))  # probabilities are not a mask: above 0 is nearly everywhere
     c = go(f, object="vesicle").cases["v"]; assert "probabilities" in c["why"] and len(c["masks"]) == 2 and set(c["verdict"].values()) == {"review"}, c["why"]
@@ -221,7 +221,7 @@ def test_resume():
     whole = go(f, TMP / "whole")
     args = [sys.executable, str(HERE / "run.py"), "run", str(f), "--object", "lamella", "--results", str(TMP / "killed"), "--workers", "2"]
     slow = judge_file("slow", "import time\n")  # only to be sure that another judge means another version
-    assert judging.load_judge("placeholder")[1]["version"] != judging.load_judge(slow.replace(":judge", ":good"))[1]["version"]
+    assert judging.load_judge("built-in")[1]["version"] != judging.load_judge(slow.replace(":judge", ":good"))[1]["version"]
     p = subprocess.Popen(args, stdout=subprocess.PIPE, text=True)
     for line in p.stdout:
         if line.startswith("[4/"):
@@ -434,7 +434,7 @@ def agree(store, got=None):
         assert (m["event"] == "needs_person") == (m["outcome"] == "review") and m["placeholder_scores"] is (r["placeholder_scores"] == "True")
 
 
-def lab_app(name, notify=None, spec="placeholder"):
+def lab_app(name, notify=None, spec="built-in"):
     app = App(spec); app.serve(TMP / name, "lamella", notify=notify); server = serve(app, 0)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return app, server.server_address[1], TMP / name
@@ -682,10 +682,10 @@ def test_sample():
         assert word in (SAMPLE / "CREDITS.txt").read_text(), word
     cases = go(SAMPLE, TMP / "r-sample").cases.values()
     went = [c["verdict"]["balanced"] for c in cases]
-    assert went.count("accept") and went.count("review") and all(c["placeholder_scores"] for c in cases)
+    assert went.count("accept") and went.count("review") and not any(c["placeholder_scores"] for c in cases)
     # the case the tour takes: two places or more, and it needs the person
     first = max((c for c in cases if c["verdict"]["balanced"] == "review"), key=lambda c: sum(f["size"] for f in c["masks"][c["order"][0]]["flags"]))
-    assert first["id"] == "img_0022" and len(first["masks"][first["order"][0]]["flags"]) == 3
+    assert len(first["masks"]) == 3 and len(first["masks"][first["order"][0]]["flags"]) > 1, first["id"]
 
 
 def test_tour_leaves_yours_alone():
@@ -897,6 +897,49 @@ def test_package():
     finally:
         p.terminate(); p.wait(20)
     assert not list((TMP / "far").iterdir()), "it left something in the folder it was started from"
+
+
+def test_same_as_the_teams_judge():
+    """The judge in the package is a copy of Will's, with other sentences. This says when his has changed, and when ours is wrong.
+    With onnxruntime and the model files it also compares what happens with one or two masks: see README.md, "The judge"."""
+    from judge_numbers import WILL, numbers
+    from mask_inbox import judge as ours
+    if not WILL.is_dir():
+        return print("    skipped: Will's judge is not here")
+    kept = {k: v for k, v in ours.N.items() if k != "commit"}
+    assert json.loads(json.dumps(numbers())) == kept, "Will's numbers have changed. Run shared/app/judge_numbers.py"
+    weights = HERE.parents[1] / "data/_work/judge-weights"; os.environ["REF_WEIGHTS"] = str(weights)
+    sys.path[:0] = [str(WILL / "dayrun/reference")]
+    import judge_with_reference as theirs
+    rng, cases = np.random.default_rng(3), []
+    im, m = picture(shape=(203, 301)); m[12:30, 200:290] = 4; m[95:99, 50:90] = 3; m[5:7, 5:8] = 2  # odd sizes, and every class
+    def worse(m, k):  # shifted, with a hole and a loose piece, so every mask is wrong in its own way
+        out = np.roll(m, k, 1); out[40 + 3 * k:50 + 4 * k, 60:60 + 9 * k] = 0; out[-8:-4, 9 * k:9 * k + 3] = m.max(); return out
+    flat = [worse(m, k) for k in range(4)]
+    zz, yy, xx = np.mgrid[:21, :65, :78]; balls = sum((2 * (zz - z)) ** 2 + (yy - y) ** 2 + (xx - x) ** 2 < r * r for z, y, x, r in ((8, 20, 20, 13), (12, 45, 50, 15), (10, 15, 60, 8))) > 0
+    deep = [np.roll(balls, (k // 2, k, -k), (0, 1, 2)).astype(np.uint8) for k in range(5)]; deep[2][:, 30:34, 5:9] = 1; deep[4][12:] = 0
+    volume = rng.normal(90, 14, balls.shape) + 50 * balls
+    for object, image, masks, some in (("lamella", im, flat, (3, 4)), ("vesicle", volume, deep, (3, 5)), ("placenta", volume, deep, (3, 5))):
+        image = image.astype(np.float32 if object == "vesicle" else np.uint8)
+        cases += [(object, image, masks[:n], theirs.judge_with_reference_accept, ours.built_in_judge) for n in some]
+        cases += [(object, image, some_, theirs.O.overnight_judge, ours.without_models) for some_ in (masks[:1], masks[3:4], masks[1:3])]
+        with contextlib.suppress(ImportError):
+            import onnxruntime
+            if weights.is_dir():
+                cases += [(object, image, some_, theirs.judge_with_reference_accept, ours.built_in_judge) for some_ in (masks[:1], masks[3:4], masks[1:3])]
+    os.environ["MASKCHECK_MODELS"] = str(weights)
+    try:
+        for object, image, masks, a, b in cases:
+            a, b, what = a(image, [m.copy() for m in masks], object), judging.check(b(image, [m.copy() for m in masks], object), masks), f"{object}, {len(masks)} masks, {b.__name__}"
+            near = lambda x, y: (x is None) == (y is None) and (x is None or abs(x - y) < 1e-5)
+            assert a["verdict"] == b["verdict"], (what, a["verdict"], b["verdict"])
+            for x, y in zip(a["masks"], b["masks"]):
+                assert near(x["rank_score"], y["rank_score"]) and near(x["quality"], y["quality"]) and np.allclose(x["map"], y["map"], atol=1e-3), (what, x["rank_score"], y["rank_score"], x["quality"], y["quality"])
+                for k in x["pillars"]:
+                    assert near(*(p[k] and p[k]["score"] for p in (x["pillars"], y["pillars"]))), (what, k, x["pillars"][k], y["pillars"][k])
+    finally:
+        del os.environ["MASKCHECK_MODELS"]
+    print(f"    {len(cases)} cases are the same" + ("" if any(a is theirs.judge_with_reference_accept and len(m) < 3 for _, _, m, a, _ in cases) else ". Not compared: one or two masks with a model file"))
 
 
 if __name__ == "__main__":

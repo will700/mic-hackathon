@@ -6,7 +6,7 @@ Read this before you trust an Accept.
 
 The tool never sees a correct mask. It looks for signs that a mask is wrong. So a mask can look fine to the tool and still be wrong, above all when every model makes the same mistake.
 
-**An Accept means:** this mask scored above the limit of the chosen mode, and the tool found no reason to ask you.
+**An Accept means:** this mask passed the limit of the chosen mode, and the tool found no reason to ask you.
 
 **An Accept does not mean:**
 
@@ -15,9 +15,32 @@ The tool never sees a correct mask. It looks for signs that a mask is wrong. So 
 - that the image is good enough for your question
 - that the model will do well on your next images
 
-## The scores are invented for now
+## How good it is
 
-The real judge is not built yet. A placeholder gives the scores, so that everything around it can be tried. The page, the result files and the messages all say so (`placeholder_scores`). Until that changes, do not use the scores, the ranking or the tool's own decisions. How often an Accept is wrong has not been measured.
+Measured on the images and masks of the hackathon, for which the right answer is known. The mode was **Balanced**.
+
+| | Lamella, 3 masks each | Vesicles, 8 masks each | Placenta, 10 masks each |
+|---|---|---|---|
+| **Tested on** | 132 images | 5 volumes | 2 volumes |
+| **Accepted without a person** | 62% of the images | All 5 | Both |
+| **Bad masks among those** | About 3 in 100 | None | None |
+| **Order of the masks,** 0 is luck and 1 is perfect | See below | 0.89 | 0.93 |
+
+For lamellae, a mask counts as bad if it is worse than three quarters of the masks we had. That is strict: more than 0.4% of its pixels are wrong. For the order, we added a mask that a person had corrected to the three. The tool put that one first in 59% of the images. With luck it would be 25%.
+
+**Expect it to do worse on your images,** for these reasons:
+
+- **The tests are small,** above all for volumes. The limits for lamellae were set on these same images.
+- **Masks from other models are harder.** We tried lamella masks from eight models of our own. The tool then accepted few images, and almost half of what it accepted was bad by the strict rule above. None of those masks had more than 1% of its pixels wrong.
+- **If all models make the same mistake, the tool cannot see it.** With three or more masks, it trusts what they agree on.
+- **The size of a pixel matters.** It was tested on lamella images about 1,500 pixels wide. On the same images at half the size it settled 10 of 132 differently, and often put another mask first.
+- **16-bit lamella images:** of four masks, it found the best one in 1 of 3 images. With luck it would be 1 of 4.
+
+Try it on some images for which you know the answer before you rely on it.
+
+## One or two masks
+
+The tool works by comparing masks, so it needs three or more. With one or two it asks you about the image, and marks places that look odd. For volumes, an extra file lets it accept some by itself: [One or two masks](your-folder.md#one-or-two-masks).
 
 ## What it leaves to other tools
 
@@ -38,6 +61,7 @@ There is no time limit for a judge. After a minute without news, or longer if yo
 ## Who can see what
 
 - **Your images and masks** stay on your computer. The tool sends them nowhere.
+- **One download:** with the extra `models` installed, the tool fetches a model file from GitHub, once. Nothing about your images is sent.
 - **The page** can only be opened on the same computer. Everyone who is logged in to that computer while the tool runs can see it and decide.
 - **Decisions leave the computer only if you ask for it,** with [`--notify`](receiving-decisions.md). The message holds the image's name and the decision, and no picture.
 - **Other computers can send images only if you open a second address,** with [`--listen`](sending-images.md#from-another-computer) and a password. They cannot see anything.

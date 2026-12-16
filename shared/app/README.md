@@ -1,6 +1,6 @@
 # The app: open a folder, watch it judge, answer the few questions it has
 
-_2026-12-16, Yoel with Claude. Status: works from raw files to saved decisions on all three datasets, and with a lab's own software. **The judge is a placeholder.**_
+_2026-12-16, Yoel with Claude. Status: works from raw files to saved decisions on all three datasets, and with a lab's own software. It runs our team's judge since 16 Dec, 15:00._
 
 **To use it, read [the docs](mask_inbox/docs/README.md).** They come with the tool, in the folder `mask_inbox/docs`, and open from "Docs" at the top of its page. This file is for people
 who work **on** the tool.
@@ -26,9 +26,23 @@ uvx --from path/to/mic-hackathon/shared/app maskcheck      installed from a copy
 
 - **Our data:** start `uv run shared/app/run.py --results data/_work/app/lamella`, then paste the full path of `data/fibsem` (132 images, about 30 seconds). `data/cryoet` and
   `data/placenta` open too. Without `--results`, results go into the folder you open.
-- **Every score is invented.** Do not quote a score, or how many cases land where.
+- **The scores are real.** What they are worth: [What it cannot do](mask_inbox/docs/what-it-cannot-do.md#how-good-it-is).
 - **The name** `maskcheck` is a working name. To change it: `NAME` in `mask_inbox/__init__.py`, two lines in `pyproject.toml`, and the commands in the docs:
   `sed -i '' 's/maskcheck/newname/g; s/MASKCHECK/NEWNAME/g' shared/app/mask_inbox/docs/*.md`. The checks fail until all of them are the same.
+
+## The judge
+
+- **It is Will's,** in `mask_inbox/judge/`: `judge_with_reference_accept` from `workspaces/will/dayrun/reference/judge_with_reference.py`, which builds on version 5 in `workspaces/will/overnight/judge/`.
+  The maths and the limits are the same. The sentences are ours, as his are written for colleagues. Do not tune it here.
+- **To bring in a new version** (some minutes):
+  1. `uv run shared/app/judge_numbers.py` takes over the new numbers, and shows what changed in his code since the last time, with the name of our file for it.
+  2. Make the same change in that file by hand. New sentences must make sense to someone who does not know our notes.
+  3. `uv run --with onnxruntime shared/app/test_app.py team` runs his judge and ours on 24 small cases. It fails when a number, a verdict or a map differs. Without `onnxruntime` and the model files it
+     compares 15 of them. A new version is judged again by itself in every results folder.
+- **The model files** for one or two masks are on the release [`judge-weights`](https://github.com/will700/mic-hackathon/releases/tag/judge-weights). `mask_inbox/judge/models.py` holds their address
+  and their digests. For the check above: `gh release download judge-weights --dir data/_work/judge-weights`. The package `onnxruntime` is the extra `models` and not always installed, as it has no version
+  for Macs with an Intel chip.
+- **Where the limits are drawn:** only lamella images with three or more masks have limits on the score. For volumes the limit is on the overlap, so the page shows none (`cuts` in `judge/__init__.py`).
 
 ## The docs
 
@@ -48,8 +62,7 @@ uvx --from path/to/mic-hackathon/shared/app maskcheck      installed from a copy
 - **Credit and licence:** `mask_inbox/sample/CREDITS.txt`. We made them half as wide and half as high. `uv run shared/app/make_sample.py` makes them again from `data/fibsem`.
 - **The tour starts only when someone clicks "Take the tour"** at the top of the inbox. Opening the sample does not start it.
 - **The tour never touches your own data.** The sample is a page of its own, `/sample/`, with its own run in a temporary folder. Your run carries on, and you come back to where you were.
-- The sample always uses the placeholder judge, also with `--judge`, as the tour needs a case that the judge asks about. When there is a real judge, look at this again.
-- "Sent back" starts empty. With the placeholder, none of the 132 dev images lands there at full size, and we did not change a mask to make one.
+- The sample always uses our own judge without the model files, also with `--judge`, so it looks the same on every computer.
 
 ## The judge's format
 
@@ -84,7 +97,8 @@ Do not break these. Each has a check in `test_app.py`.
 | `mask_inbox/results.py` | The results folder, what the person said, and the run |
 | `mask_inbox/server.py` | The page's server, and the web address for cases |
 | `mask_inbox/lab.py` | A lab's two ends: uploads into the folder, decisions out to its address |
-| `mask_inbox/placeholder.py` | The stand-in judge, from the mock-up |
+| `mask_inbox/judge/` | The judge that comes with the tool |
+| `judge_numbers.py` | Brings in a new version of it |
 | `mask_inbox/__init__.py` | The working name (one constant) and the kinds of object |
 | `mask_inbox/web/` | The page. It started as a copy of `workspaces/yoel/mockup/app`. Its rules: `design-system.html` there |
 | `mask_inbox/docs/` | The docs, and the page that shows them |

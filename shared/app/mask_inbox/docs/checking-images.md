@@ -2,7 +2,7 @@
 
 Try this on the sample first: `maskcheck demo`. **Take the tour**, at the top, takes you through one image.
 
-> The scores in these pictures are invented, as there is no real judge yet. The images and masks are from [Zenodo 24786597](https://doi.org/10.5281/zenodo.24786597), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), made smaller.
+> The images and masks in these pictures are from [Zenodo 24786597](https://doi.org/10.5281/zenodo.24786597), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), made smaller.
 
 ## The inbox
 

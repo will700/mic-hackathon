@@ -18,7 +18,7 @@ my-images/
 ```
 
 - **`images`** holds the microscope images.
-- **`masks`** holds one folder for each model. One model is enough, but most such images then go to a person. The folder names are yours, and the page shows them.
+- **`masks`** holds one folder for each model. Three or more models are best: [with one or two](your-folder.md#one-or-two-masks), a person has to decide about nearly every image. The folder names are yours, and the page shows them.
 - **A mask has the same file name as its image.** `grid1.tif` and `grid1.tiff` also match.
 - **An image may have fewer masks than the others,** like `grid2` here.
 
@@ -49,6 +49,25 @@ You say once for the whole folder what is in the images. That sets what the numb
 For vesicles and placenta, every number above 0 counts as 1. So a mask with 0 and 255 works, and so does one that gives each vesicle its own number.
 
 The tool knows only these three kinds of object.
+
+## One or two masks
+
+The tool finds mistakes by comparing the masks of an image with each other. With one or two masks it cannot say how good they are, so it asks you.
+
+**Volumes:** the tool can draw a mask of its own to compare with. Then it accepts some images with one or two masks by itself. This needs a larger install:
+
+```text
+uv tool install "maskcheck[models] @ git+ssh://git@github.com/will700/mic-hackathon#subdirectory=shared/app"
+```
+
+The first time it is needed, the tool fetches a file of 30 MB from GitHub and keeps it. If that does not work, it goes on without it, and asks you as before. While the code is not public, the file cannot be fetched by itself. With a GitHub account that may read it, get the files once, and put the name of their folder in the environment variable `MASKCHECK_MODELS`:
+
+```text
+gh release download judge-weights --repo will700/mic-hackathon --dir maskcheck-models
+export MASKCHECK_MODELS="$PWD/maskcheck-models"
+```
+
+**Lamellae:** the same file gives better places to check. The decision stays with you.
 
 ## If your masks look different
 

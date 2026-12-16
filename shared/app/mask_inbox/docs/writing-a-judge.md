@@ -2,8 +2,6 @@
 
 **You do not need this page to use the tool.** A judge comes with it and is used unless you choose another. It needs no setting up for your images. This page is for people who work on ways to score masks and want to try theirs here.
 
-> **For now, the judge that comes with the tool is a placeholder,** and its scores are invented. A real one is on its way.
-
 The judge is the part that looks at an image and its masks and gives the scores. It is one Python function. The tool does everything else: it reads the files, checks what your function returns, finds the places to ask about and saves the results.
 
 ## The smallest one
@@ -52,7 +50,7 @@ maskcheck sample my-images
 maskcheck run my-images --object lamella --judge my_judge.py:my_judge
 ```
 
-`--judge` also works with `maskcheck`, `maskcheck serve` and `maskcheck view`. Only `maskcheck demo` always uses the placeholder.
+`--judge` also works with `maskcheck`, `maskcheck serve` and `maskcheck view`. Only `maskcheck demo` always uses the judge that comes with the tool.
 
 ## What it gets
 
@@ -73,13 +71,13 @@ A dictionary with exactly these three keys:
 |---|---|
 | `masks` | A list with one dictionary for each mask, in the order you got them |
 | `verdict` | `accept`, `review` or `reject`, for each of the modes `cautious`, `balanced` and `lenient` |
-| `why` | One sentence for the list in the inbox |
+| `why` | One sentence that says why the tool asks a person, or why it sends the image back |
 
 Each mask has exactly these four keys:
 
 | Key | Is |
 |---|---|
-| `rank_score` | A number from 0 to 1. It puts the masks of this one image in order. The highest is the best |
+| `rank_score` | A number from 0 to 1. It puts the masks of this one image in order. The highest is the best, also when another mask has a higher `quality` |
 | `quality` | A number from 0 to 1 that means the same for every image, or `None` if you cannot promise that |
 | `pillars` | The reasons behind the score, see below |
 | `map` | An array with the shape of the mask. A pixel with 0.5 or more is likely wrong. Or `None` |
@@ -137,11 +135,11 @@ deciding_judge.cuts = LIMITS
 maskcheck check-judge deciding_judge.py:deciding_judge
 ```
 
-**`cuts`** is optional. With it, the page draws the limits of each mode next to the score. It must hold the same numbers that your function uses, as the tool does not compare them. A more cautious mode must accept later and send back later.
+**`cuts`** is optional. With it, the page draws the limits of each mode next to the score. It must hold the same numbers that your function uses, as the tool does not compare them. A more cautious mode must accept later and send back later. If your limits are not the same for every image, `cuts` can be a function: it gets the object and the number of masks, and returns the limits, or `None` if there are none to show.
 
 ## Mark it as real
 
-Every score counts as invented until the file of the judge says otherwise. The page, the tables and the messages all show it. When your judge is tested and its scores can be used, add the line below at the end of its file. From then on, give `--judge` every time: the tool does not open the results of a real judge with the placeholder.
+Until the file of your judge says otherwise, its scores count as placeholders. The page, the tables and the messages all show it. When your judge is tested and its scores can be used, add the line below at the end of its file. From then on, give `--judge` every time: the tool does not mix the results of your judge with its own.
 
 ```python at the end of my_judge.py
 my_judge.placeholder = False

@@ -22,14 +22,12 @@ maskcheck sample my-images
 maskcheck run my-images --object lamella
 ```
 
-> **The scores are invented for now.** As long as the column `placeholder_scores` says `True`, do not use the scores or the decisions of the tool.
-
 ## decisions.csv
 
 ```csv my-images/results/decisions.csv
 case,outcome,decided_by,mask,next_step,tool_said,mode,placeholder_scores,source,corrected
-img_0022,review,,,,review,balanced,True,,
-img_0096,accept,tool,3,,accept,balanced,True,model_3,
+img_0022,review,,,,review,balanced,False,,
+img_0159,accept,tool,1,,accept,balanced,False,model_1,
 ```
 
 | Column | Meaning |
@@ -41,7 +39,7 @@ img_0096,accept,tool,3,,accept,balanced,True,model_3,
 | `next_step` | After `reject` by a person: `image again` or `segment again`. Empty if the tool sent it back, as it cannot tell which |
 | `tool_said` | What the tool alone would do: `accept`, `review` or `reject` |
 | `mode` | How often the tool asks: `cautious`, `balanced` or `lenient` |
-| `placeholder_scores` | `True`: the scores are invented |
+| `placeholder_scores` | `True` only with a [judge of your own](writing-a-judge.md#mark-it-as-real) that is not marked as real. Do not use its scores |
 | `source` | The folder name of the accepted mask, for example `model_3` |
 | `corrected` | If a person corrected the mask: the file to use instead, inside the results folder. Otherwise empty |
 
@@ -72,8 +70,7 @@ uv run accepted.py
 ```
 
 ```text output
-my-images/masks/model_3/img_0096.tif
-my-images/masks/model_1/img_0131.tif
+my-images/masks/model_1/img_0159.tif
 ```
 
 If you changed files since the last run, run the tool again first. It then checks which decisions still hold.
@@ -83,9 +80,10 @@ If you changed files since the last run, run the tool again first. It then check
 The best mask of each image comes first.
 
 ```csv my-images/results/scores.csv
-case,rank,mask,source,score,comparable_between_cases,places_to_check,placeholder_scores,image_fit,physics,disagreement
-img_0022,1,2,model_2,88.0,True,3,True,100.0,100.0,75.0
-img_0022,2,1,model_1,85.0,True,1,True,100.0,57.0,91.0
+case,rank,mask,source,rank_score,quality,places_to_check,placeholder_scores,image_fit,disagreement
+img_0131,1,3,model_3,75.0,51.2,6,False,75.0,99.0
+img_0131,2,1,model_1,50.0,51.2,6,False,50.0,99.1
+img_0131,3,2,model_2,25.0,3.6,6,False,25.0,98.4
 ```
 
 | Column | Meaning |
@@ -93,13 +91,20 @@ img_0022,2,1,model_1,85.0,True,1,True,100.0,57.0,91.0
 | `case` | The image |
 | `rank` | 1 is the best mask of this image, by the tool alone. Your answers do not change it |
 | `mask`, `source` | The mask's number on the page, and its folder name |
-| `score` | 0 to 100, higher is better |
-| `comparable_between_cases` | `True`: a score of 80 means the same for every image. `False`: the score only ranks the masks of one image |
+| `rank_score` | 0 to 100. It only puts the masks of **one** image in order |
+| `quality` | 0 to 100. It means the same for every image. Empty if the tool cannot tell. The page calls it the score |
 | `places_to_check` | How many places in this mask the tool doubts, at most 6 |
-| `placeholder_scores` | `True`: the scores are invented |
+| `placeholder_scores` | As in `decisions.csv` |
 | All columns after that | One for each reason, 0 to 100, higher is better. Empty if it could not be worked out |
 
-The names of the reasons come from the judge and will change. Let your software read the columns by name, and expect others. Today they are `image_fit` (fits the image), `physics` (right shape) and `disagreement`. Take care with the last one: a **high** number means that the mask agrees with the others.
+**`rank_score` and `quality` are two different numbers, so take care which one you sort by.**
+
+- **Which mask of this image is the best?** Use `rank`. Do not sort the masks of one image by `quality`: the best mask can have a lower one than the second.
+- **Which images are the worst?** Sort the rows with rank 1 by `quality`, lowest first.
+
+For lamellae with three or more masks, the two come from different checks. The order says which mask fits the image best where the masks differ. The quality says how much the mask agrees with the others: 80 means that of the masks we tested with that much agreement, 80 in 100 were good.
+
+The names of the reasons come from the judge and can change. A column is there only if the judge used that reason. Let your software read the columns by name, and expect others. Today they are `image_fit` (fits the image), `physics` (right shape) and `disagreement`. Take care with the last one: a **high** number means that the mask agrees with the others.
 
 ## What a person answered
 

@@ -10,6 +10,9 @@ description = "Open a folder of microscope images and masks, and find the masks 
 requires-python = ">=3.11"
 dependencies = ["numpy", "tifffile", "imagecodecs", "pillow", "scipy", "scikit-image"]
 
+[project.optional-dependencies]
+models = ["onnxruntime"]  # for the reference models of the judge (mask_inbox/judge/models.py). Not for everyone: it has no version for Macs with an Intel chip
+
 [project.scripts]
 maskcheck = "mask_inbox.cli:main"
 

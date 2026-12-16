@@ -13,8 +13,8 @@ QUIET = 60  # seconds without news before the page says so, or five times the sl
 class App:
     """What is open now: one results folder, and the run that fills it if this process started one. The sample is a second App of its
     own, with its own page under /sample/, so whatever a person tries there cannot reach what they have open."""
-    def __init__(self, spec="placeholder", workers=None, results=None, sample=True):
-        self.sample, self.temporary = App(sample=False) if sample else None, None  # always the placeholder: the tour needs a case it asks about
+    def __init__(self, spec="built-in", workers=None, results=None, sample=True):
+        self.sample, self.temporary = App("sample", sample=False) if sample else None, None  # always our own judge, as the tour needs a case it asks about
         self.spec, self.workers, self.results = spec, workers, results
         self.store, self.runner, self.boot, self.lock, self.choosing = None, None, "", threading.RLock(), threading.Lock()
         self.door, self.outbox = None, None  # only for a lab
@@ -120,7 +120,7 @@ class App:
             pace = (time.time() - runner.began) / runner.finished if mine and runner.finished >= 3 else None  # a guess from one case is no guess
             return {**base, "open": True, "boot": self.boot, "rev": store.rev, "mode": store.mode(),
                     "run": {"status": status, "mine": mine, "error": run.get("error"), "folder": run.get("folder"), "results": str(store.path), "object": run.get("object"),
-                            "judge": run.get("judge", {}).get("name"), "placeholder": run.get("placeholder_scores", True) or any(c["placeholder_scores"] for c in judged), "cuts": run.get("cuts"), "notes": run.get("notes", []),
+                            "judge": run.get("judge", {}).get("name"), "placeholder": run.get("placeholder_scores", True) or any(c["placeholder_scores"] for c in judged), "notes": run.get("notes", []),
                             "warning": store.warning, "serves": bool(self.door), "lab": self.outbox and {"to": self.outbox.to, "trouble": self.outbox.trouble, "waiting": len(self.outbox.waiting)}, "total": len(all_), "done": len(judged), "current": [c["id"] for c in all_ if c["status"] == "running"],
                             "quiet": round(quiet) if status == "running" and quiet > max(QUIET, 5 * slowest) else 0, "seconds_left": round(pace * left) if pace else None},
                     "cases": [{**c, "said": said.get(id, {})} for id, c in store.cases.items() if store.revs[id] > since]}

@@ -8,7 +8,7 @@ You have microscope images. For each image, one or more models drew a **mask**: 
 
 It runs on your own computer. Your images stay there.
 
-> **The scores are invented for now.** The part that gives the scores, the **judge**, is not finished. A placeholder stands in for it. Use the tool to try it out, and not to choose masks.
+> **The tool never sees the right answer.** It can accept a mask that is wrong. How often that happened in our tests: [What it cannot do](what-it-cannot-do.md#how-good-it-is).
 
 ## 1. Install it
 

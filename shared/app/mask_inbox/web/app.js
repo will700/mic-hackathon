@@ -133,7 +133,7 @@ let arrival = false;
 const inRoute = (r) => { const l = judged().filter((c) => route(c) === r); return arrival ? l : l.sort((a, b) => toCheck(b) - toCheck(a)); };
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
-const notice = () => ((RUN ? RUN.placeholder : true) ? `<div class="notice">${icon('info')} Placeholder scores. There is no real judge yet, so do not use them.</div>` : '<div class="notice" hidden></div>') + offline() + `<div id="lab" role="status">${labLine()}</div>`
+const notice = () => (RUN?.placeholder ? `<div class="notice">${icon('info')} Placeholder scores. This judge is not marked as real, so do not use them.</div>` : '<div class="notice" hidden></div>') + offline() + `<div id="lab" role="status">${labLine()}</div>`
   + (DEMO ? DEMO.bar() : SAMPLE ? `<div class="notice sample"><span>These are sample images. Nothing you do here is kept.</span><a href="${home()}">${memory('own') ? 'Back to your images' : 'Open your own folder'}</a></div>` : '');
 // In a tab of its own, so whatever they have open here stays as it is
 const docsLink = (page = '') => `<a class="btn quiet" href="docs/${page}" target="_blank" title="Opens in a new tab">Docs</a>`;
@@ -228,7 +228,7 @@ function patch(c) {  // one case changed: put its row where it belongs and leave
 const row = (c) => {
   const a = said(c), m = c.masks.length && best(c), f = m ? m.flags.length : 0, r = route(c), q = m ? m.quality : null;
   const line = a.outcome === 'accept' ? `You accepted mask ${a.mask + 1}${a.corrected ? `, corrected in ${plural(a.corrected.places, 'place')}` : ''}.` : a.outcome === 'reject' ? `You sent it back. Next step: ${a.next}.`
-    : held(c) || (r === 'accept' ? `The tool accepted mask ${c.order[0] + 1}.` : c.why);
+    : held(c) || (r === 'accept' ? `The tool accepted mask ${c.order[0] + 1}. It found no reason to ask you.` : c.why);
   const done = Object.keys(a.flags || {}).filter((k) => k.startsWith(`${c.order[0]}:`)).length, top = c.order.slice(0, 3).map((i) => i + 1).join(', ');
   return `<li data-id="${esc(c.id)}"><a class="row" href="#/case/${encodeURIComponent(c.id)}">${thumb(c)}
     <div><span class="id">${esc(c.id)}</span> <span class="subtle small">${OBJECT[c.object]}${c.slices > 1 ? `, ${c.raw[2]} slices` : ''}</span><p>${esc(line)}</p></div>
@@ -524,8 +524,8 @@ function caseView(c, checking) {
   }
   const scale = (m) => {  // one line from 0 to 100: where each mode draws the limits, and where the masks are
     const dots = `${c.order.map((j) => `<u class="${c.masks[j] === m ? 'on' : ''}" style="left:${pc(c.masks[j].quality)}%"></u>`).join('')}`;
-    if (!RUN.cuts?.[mode]) return `<div class="scale" role="img" aria-label="Score ${pc(m.quality)} of 100"><div class="line">${dots}</div></div>`;  // this judge does not say where its limits are
-    const [yes, no] = RUN.cuts[mode].map((x) => x * 100);
+    if (!c.cuts?.[mode]) return `<div class="scale" role="img" aria-label="Score ${pc(m.quality)} of 100"><div class="line">${dots}</div></div>`;  // this judge does not say where its limits are
+    const [yes, no] = c.cuts[mode].map((x) => Math.round(x * 100));
     return `<div class="scale" role="img" aria-label="Score ${pc(m.quality)}. Below ${no} is sent back, from ${no} the tool asks you, from ${yes} it accepts.">
       <p class="small subtle" aria-hidden="true">What the tool does at each score</p><div class="zones"><span style="width:${no}%">Send back</span><span style="width:${yes - no}%">Ask</span><span style="width:${100 - yes}%">Accept</span></div>
       <div class="line"><i style="left:${no}%"></i><i style="left:${yes}%"></i>${dots}</div></div>`;

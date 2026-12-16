@@ -360,11 +360,11 @@ class Store:
         elif name == "scores":
             # One column for each reason the judge gave, whatever they are called, after the columns that are always there
             keys = list(dict.fromkeys(r["key"] for c in self.judged() for m in c["masks"] for r in m["reasons"]))
-            rows = [["case", "rank", "mask", "source", "score", "comparable_between_cases", "places_to_check", "placeholder_scores", *keys]]
+            rows = [["case", "rank", "mask", "source", "rank_score", "quality", "places_to_check", "placeholder_scores", *keys]]
             for c in self.judged():
                 for rank, i in enumerate(c["order"], 1):
                     m = c["masks"][i]
-                    rows.append([c["id"], rank, i + 1, m["source"], pc(m["rank_score"] if m["quality"] is None else m["quality"]), m["quality"] is not None,
+                    rows.append([c["id"], rank, i + 1, m["source"], pc(m["rank_score"]), pc(m["quality"]),
                                  len(m["flags"]), c["placeholder_scores"], *(pc({r["key"]: r["score"] for r in m["reasons"]}.get(k)) for k in keys)])
         else:
             rows = [["case", "mask", "place", "slice", "box_x0_y0_x1_y1", "mask_says", "others_say", "person_says", "placeholder_scores"]]
@@ -406,7 +406,7 @@ class Store:
 
 class Runner:
     """Judges what is not judged yet, a few cases at a time, in processes of their own. With a door (lab.py), cases also come in by web call."""
-    def __init__(self, store, folder, object, spec="placeholder", workers=None, watch=False, on_case=None, door=None):
+    def __init__(self, store, folder, object, spec="built-in", workers=None, watch=False, on_case=None, door=None):
         if object not in OBJECTS:
             raise Problem(f"There is no kind of object called {object}. Choose one of {', '.join(OBJECTS)}.")
         self.store, self.object, self.spec, self.watch, self.on_case = store, object, spec, watch or bool(door), on_case or (lambda c: None)
@@ -415,19 +415,23 @@ class Runner:
         before = store.run.get("folder")
         if before and before != str(self.folder) and pathlib.Path(before).is_dir():
             raise Problem(f"{store.path} holds the results of another folder, {before}. Choose another place for these.")
-        if spec == "placeholder" and store.run.get("placeholder_scores") is False:
-            raise Problem(f"{store.path} holds the results of a real judge, {store.run['judge']['name']}. Start the tool with that one, --judge FILE.py:{store.run['judge']['name']}, or choose another place for these results.")
+        name = store.run.get("judge", {}).get("name")
+        if spec == "built-in" and store.run.get("placeholder_scores") is False and name != "built_in_judge":
+            raise Problem(f"{store.path} holds the results of another judge, {name}. Start the tool with that one, --judge FILE.py:{name}, or choose another place for these results.")
         was = store.run.get("object", object)
         if was != object and any(s.get("outcome") for s in store.said().values()):
             raise Problem(f"{store.path} holds your decisions about {OBJECTS[was]['name'].lower()}. Choose that kind, or another place for these results.")
+        found = readers.scan(self.folder, empty=self.watch)  # says at once if the folder is no good
+        if spec == "built-in" and (self.watch or any(len(c["masks"]) < 3 for c in found["cases"])):
+            from .judge import models
+            models.fetch(object)
         self.judge = judging.load_judge(spec)[1]
-        readers.scan(self.folder, empty=self.watch)  # says at once if the folder is no good
         self.held, self.stopping, self.tried, self.alone, self.settling = Lock(store.path / ".lock"), threading.Event(), set(), set(), {}
         for f in [*(f for n in OURS for f in store.path.glob(f"{n}.*.tmp")), *(store.path / "cases").glob("*.tmp")]:
             f.unlink(missing_ok=True)  # left by one that was killed
         self.pool, self.began, self.finished, self.first, self.again, self.news = None, time.time(), 0, True, threading.Event(), threading.Event()
         store.run.update(format=FORMAT, tool=NAME, folder=str(self.folder), object=object, judge={k: self.judge[k] for k in ("name", "version")},
-                         placeholder_scores=self.judge["placeholder"], cuts=self.judge["cuts"], started=now())
+                         placeholder_scores=self.judge["placeholder"], started=now())
         if door:
             door.run = self
         self.todo = collections.deque(self.look())
@@ -453,6 +457,13 @@ class Runner:
                 self.door.finish()
             return self.plan(readers.scan(self.folder, empty=self.watch), busy)
 
+    def alone_note(self, found):
+        """One or two masks of a volume need a model file (judge/models.py). Say so if it is not here, as the person may wonder why nothing is accepted."""
+        if self.spec != "built-in" or self.object == "lamella" or not (n := sum(0 < len(c["masks"]) < 3 for c in found["cases"])):
+            return []
+        from .judge import models
+        return [] if models.file(self.object) else [f"{n} image{'s have' if n > 1 else ' has'} only one or two masks, so the tool asks you about {'them' if n > 1 else 'it'}. With an extra file it can accept some of those by itself. How: Docs, Your folder, One or two masks."]
+
     def plan(self, found, busy):
         """The cases still to judge. A case is done when the same files were judged by the same judge. One that failed gets another
         chance in a new run, as the disk or the judge may have recovered."""
@@ -465,7 +476,7 @@ class Runner:
                     self.store.put({k: v for k, v in old.items() if k != "was"} | {"status": old["was"]})
                 else:
                     gone.remove(id); del self.store.cases[id], self.store.revs[id]
-        self.store.run["notes"] = found["notes"] + ([f"{len(gone)} image{'s are' if len(gone) > 1 else ' is'} no longer in the folder. The results are kept."] if gone else [])
+        self.store.run["notes"] = found["notes"] + self.alone_note(found) + ([f"{len(gone)} image{'s are' if len(gone) > 1 else ' is'} no longer in the folder. The results are kept."] if gone else [])
         queued, came = {case["id"] for case in self.todo} if not self.first else (), []
         if self.first:
             every = [f for case in found["cases"] for f in readers.files_of(case)]

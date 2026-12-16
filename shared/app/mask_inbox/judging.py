@@ -35,10 +35,14 @@ def number(x):
 
 
 def load_judge(spec):
-    """"path/to/file.py:function" or "placeholder" -> (function, what a results folder says about it)."""
-    if spec == "placeholder":
-        from .placeholder import placeholder_judge as judge
-        name, files = "placeholder_judge", [HERE / "placeholder.py"]
+    """"path/to/file.py:function", "built-in" or "sample" -> (function, what a results folder says about it)."""
+    marks = ""
+    if spec in ("built-in", "sample"):
+        from . import judge as ours
+        judge = ours.built_in_judge if spec == "built-in" else ours.without_models  # the sample is the same on every computer
+        name, files = judge.__name__, sorted(f for f in (HERE / "judge").iterdir() if f.suffix in (".py", ".json"))
+        if spec == "built-in":  # with a model file it judges differently, so that is another version
+            marks = "".join(found[1] for object in ours.models.FILES if (found := ours.models.file(object)))
     else:
         path, _, name = spec.rpartition(":")
         path = pathlib.Path(path).expanduser().resolve()
@@ -57,11 +61,11 @@ def load_judge(spec):
         if not callable(judge):
             raise Problem(f"There is no function called {name} in {path.name}.")
         files = sorted(f for f in path.parent.iterdir() if f.suffix in (".py", ".json"))  # a change in a helper or a settings file beside it is a change of judge too
-    seen = hashlib.sha1(f"{FORMAT}:{name}".encode())
+    seen = hashlib.sha1(f"{FORMAT}:{name}{marks}".encode())
     for f in files:
         seen.update(f.read_bytes())
     cuts = getattr(judge, "cuts", None)
-    if cuts is not None:
+    if cuts is not None and not callable(cuts):
         try:
             cuts = {m: [float(x) for x in cuts[m]] for m in MODES}
             assert all(len(v) == 2 and 0 <= v[1] <= v[0] <= 1 for v in cuts.values())
@@ -69,8 +73,10 @@ def load_judge(spec):
             raise Problem(f"{name}.cuts must give two numbers for each of {', '.join(MODES)}: accept from, send back below. Both from 0 to 1.")
         if sorted((cuts[m][0] for m in MODES), reverse=True) != [cuts[m][0] for m in MODES] or sorted(cuts[m][1] for m in MODES) != [cuts[m][1] for m in MODES]:
             raise Problem(f"{name}.cuts are in the wrong order. A more cautious mode must accept later and send back later: {' first, then '.join(MODES)}.")
+    # Limits that are not always the same come as a function of the object and the number of masks. It gives None where there are none to show
+    at = cuts if callable(cuts) else lambda object, masks: cuts
     # A judge is a stand-in until its own file says `judge.placeholder = False`, so nobody shows made-up scores as real by accident.
-    return judge, {"name": name, "version": seen.hexdigest()[:12], "placeholder": bool(getattr(judge, "placeholder", True)), "cuts": cuts}
+    return judge, {"name": name, "version": seen.hexdigest()[:12], "placeholder": bool(getattr(judge, "placeholder", True)), "cuts": at}
 
 
 _judges = {}
@@ -155,6 +161,16 @@ def places(bad, masks, i, least):
     return found, number
 
 
+def question(flags, names, one):
+    """The case in one line for the list. It asks, and does not say which mask claims what, so the person looks first."""
+    if one:
+        return flags and "There is only one mask, and some parts of it look wrong."
+    for f in flags:
+        if others := [k for k in f["by"] if k != f["says"]]:
+            a, b = (names[k].lower() for k in sorted((f["says"], max(others, key=others.count)), key=lambda k: (k == 0, k)))
+            return "The masks disagree. Is it " + (f"{a} or {b}?" if len(names) > 2 else "a vesicle or not?" if a == "vesicle" else f"{a} or not?")
+
+
 def swap_in(path, data):
     """Write beside, then rename: a reader sees the old file or the new one, never half of one."""
     tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
@@ -193,7 +209,7 @@ def work(case, object, spec, out):
              "placeholder_scores": about["placeholder"], "classes": OBJECTS[object]["classes"], "masks": [], "order": [], "verdict": dict.fromkeys(MODES, "review")}
     (out / f"{entry['file']}.json").unlink(missing_ok=True)  # from here until the last line this case counts as not judged
     try:
-        pictures = judge_files(case, object, judge, entry)
+        pictures = judge_files(case, object, judge, about["cuts"], entry)
     except Problem as e:
         why, *more = e.args
         entry.update(status="failed", why=why, error=more[0] if more else "", fix=more[1] if len(more) > 1 else "Fix the file and run the tool again. The case then comes back here by itself.")
@@ -210,15 +226,15 @@ def work(case, object, spec, out):
     return entry
 
 
-def judge_files(case, object, judge, entry):
+def judge_files(case, object, judge, cuts, entry):
     seen = {}
     try:
-        return judge_arrays(case, object, judge, entry, seen)
+        return judge_arrays(case, object, judge, cuts, entry, seen)
     finally:  # what was really read, not what was there when the case was found. The run compares the two
         entry["files"] = readers.fingerprint(case, object, seen)
 
 
-def judge_arrays(case, object, judge, entry, seen):
+def judge_arrays(case, object, judge, cuts, entry, seen):
     about, names = OBJECTS[object], OBJECTS[object]["classes"]
     count, width = readers.voxels(case["image"])
     need, have = count * (width + 2 * len(case["masks"]) + 2), readers.memory()
@@ -271,9 +287,11 @@ def judge_arrays(case, object, judge, entry, seen):
     z = best["flags"][0]["z"] if best["flags"] else D // 2
     w, h = min(W, H * 1.5), min(H, W / 1.5)  # the middle of the picture, 3 wide to 2 high
     thumb = [int((W - w) / 2), int((H - h) / 2), max(1, int(w)), max(1, int(h))]
-    entry.update(size=[W, H], slices=D, raw=[X, Y, Z], step=[f, fz], thumb=thumb, order=order, verdict=dict(said["verdict"]), why=said["why"])
-    if best["quality"] is None:
-        entry["limit"] = "With one mask there is nothing to compare it with, so the tool asks you." if one else "The tool can rank these masks. It cannot yet tell how good the best one is, so it asks you."
+    entry.update(size=[W, H], slices=D, raw=[X, Y, Z], step=[f, fz], thumb=thumb, order=order, verdict=dict(said["verdict"]), why=said["why"], cuts=best["quality"] is not None and cuts(object, len(masks)) or None)
+    if "review" in said["verdict"].values():
+        entry["why"], entry["limit"] = question(best["flags"], names, one) or said["why"], said["why"]  # what to look at, and why it asks at all
+    elif "reject" not in said["verdict"].values():
+        entry["why"] = "The tool found no reason to ask you."
     if trouble:  # it could still judge the rest, but it must not settle a case that has a broken part
         entry.update(verdict=dict.fromkeys(MODES, "review"), why=trouble[0], problem=" ".join(trouble), limit=" ".join(trouble) + " So the tool asks you.")
 

@@ -52,7 +52,7 @@ The receiver prints one line for each of the six images. Decide about one in the
 
 ```text output
 img_0022 version 1 review
-img_0096 version 1 accept model_3
+img_0159 version 1 accept model_1
 ```
 
 ## The message
@@ -62,17 +62,17 @@ An HTTP `POST` with JSON:
 ```json message
 {
   "event": "decided",
-  "case": "img_0096",
+  "case": "img_0159",
   "version": 1,
-  "files": "6bc456516656",
+  "files": "93bc1e4d16c0",
   "outcome": "accept",
-  "mask": "model_3",
+  "mask": "model_1",
   "decided_by": "tool",
   "next_step": null,
   "corrected": null,
   "mode": "balanced",
   "why": "The best mask scores above the limit of this mode.",
-  "placeholder_scores": true
+  "placeholder_scores": false
 }
 ```
 
@@ -89,7 +89,7 @@ An HTTP `POST` with JSON:
 | `corrected` | Null, or `{"places": 2, "pixels": 7674}` if a person corrected the mask. Then [fetch the corrected one](sending-images.md#ask-about-a-case) |
 | `mode` | How often the tool asks: `cautious`, `balanced` or `lenient` |
 | `why` | One sentence for people. The words can change, so do not let a program depend on them |
-| `placeholder_scores` | `true`: the scores are invented, so do not act on this |
+| `placeholder_scores` | `true`: the judge is not [marked as real](writing-a-judge.md#mark-it-as-real), so do not act on this |
 
 ## What to do with each outcome
 
