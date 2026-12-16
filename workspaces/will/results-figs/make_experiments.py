@@ -15,7 +15,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 OUT = ROOT / "shared/explorer/web/results/experiments.json"
 RUNS = {"overnight": ("Will (overnight run)", "2026-12-15", "15 Dec 22:25"),     # folder -> who, start date, label
-        "dayrun": ("Will (day run)", "2026-12-16", "16 Dec 09:20")}
+        "dayrun": ("Will (day run)", "2026-12-16", "16 Dec 09:20"),
+        "judge100": ("Will", "2026-12-16", "16 Dec 16:30")}
 
 
 def dataset(text):

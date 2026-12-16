@@ -61,3 +61,17 @@ for mode in MODES:
     per_seed = [np.mean([np.argmax(r[ROLES].values) == 3 for _, r in d.iterrows()]) for _, d in df.groupby("seed")]
     print("   learned, each seed alone, per image:", ", ".join(f"{100 * v:.1f}%" for v in per_seed), "| both right:", int((v6 & learn).sum()), "only v6:", int((v6 & ~learn).sum()),
           "only learned:", int((~v6 & learn).sum()), "neither:", int((~v6 & ~learn).sum()))
+
+# How many networks to average: corrected mask first for every k, over random sets of k seeds (no one-piece rule, then with it)
+if "set" in MODES:
+    import glob, itertools
+    df = pd.concat([pd.read_csv(f) for f in sorted(glob.glob(f"{W}/judge100/pick_set.csv") + glob.glob(f"{W}/judge100/pick_set_s*.csv"))])
+    seeds = sorted(df.seed.unique()); ids = sorted(df.image_id.unique()); A = np.stack([df[df.seed == s].set_index("image_id").loc[ids, ROLES].values for s in seeds])   # seed, image, role
+    seq = df.drop_duplicates("image_id").set_index("image_id").loc[ids, "sequence"].values; BR = np.stack([shipped(i)[1] for i in ids]); rng = np.random.default_rng(1)
+    print(f"\n== how many networks to average ({len(seeds)} seeds: {seeds})")
+    for k in [k for k in (1, 2, 3, 4, 6, 8) if k <= len(seeds)]:
+        sets = list(itertools.combinations(range(len(seeds)), k)); sets = [sets[j] for j in rng.permutation(len(sets))[:60]]
+        a = [(np.argmax(A[list(c)].mean(0), 1) == 3) for c in sets]; b = [(np.argmax(A[list(c)].mean(0) - 1e12 * BR, 1) == 3) for c in sets]
+        ps = lambda o: pd.Series(o.astype(float)).groupby(seq).mean().mean()
+        print(f"   {k} network(s), {len(sets):2d} sets: per image {100 * np.mean(a):.1f}% ({100 * np.min([x.mean() for x in a]):.0f} to {100 * np.max([x.mean() for x in a]):.0f}), per sequence {100 * np.mean([ps(x) for x in a]):.1f}%"
+              f" | after the one-piece rule: per image {100 * np.mean(b):.1f}% ({100 * np.min([x.mean() for x in b]):.0f} to {100 * np.max([x.mean() for x in b]):.0f}), per sequence {100 * np.mean([ps(x) for x in b]):.1f}%")
