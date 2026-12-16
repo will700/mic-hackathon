@@ -179,7 +179,7 @@ kbd { font: var(--regular) var(--t-12)/1 var(--font); color: var(--subtle); bord
 
 /* Queue */
 .queue { max-width: 1120px; margin: 0 auto; padding: var(--s-6) var(--s-5) var(--s-7); }
-.queue-head { display: flex; align-items: center; gap: var(--s-5); flex-wrap: wrap; margin-bottom: var(--s-5); }
+.queue-head { display: flex; align-items: center; gap: var(--s-5); flex-wrap: wrap; min-height: 44px; margin-bottom: var(--s-5); }  /* as high as its button, which comes later */
 .queue-head > div:first-child { flex: 1 1 360px; }
 .queue > .small.subtle { margin-top: var(--s-4); }
 .queue-head:has(+ #live > .working:not(.accept, .alert)) p { display: none; }  /* the strip says it */
@@ -199,6 +199,7 @@ kbd { font: var(--regular) var(--t-12)/1 var(--font); color: var(--subtle); bord
 .working { position: relative; display: flex; align-items: center; gap: var(--s-3); margin-bottom: var(--s-4); padding: var(--s-3) var(--s-4) calc(var(--s-3) + 4px); background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-2); overflow: hidden; }
 .working:not(:has(progress)) { padding-bottom: var(--s-3); }
 .working > div { flex: 1; min-width: 0; }
+.working:has(progress) { min-height: 70px; }  /* the time left comes later, and moves nothing */
 .working p:empty, .part p:empty { display: none; }
 .working b { font-weight: var(--medium); color: var(--ink); font-variant-numeric: tabular-nums; }
 .working p { font-variant-numeric: tabular-nums; }
@@ -242,7 +243,8 @@ li:first-child .row { border-top: 0; }
 #app:has(.case) { display: flex; flex-direction: column; height: 100dvh; min-height: 620px; }
 #app:has(.case) .top { flex: none; }
 .stage { background: var(--stage); color: var(--stage-text); display: grid; grid-template-rows: minmax(0, 1fr) auto; min-width: 0; }
-.view { position: relative; overflow: hidden; display: grid; place-items: center; padding: var(--s-4); container-type: size; }
+.view { position: relative; overflow: hidden; display: grid; place-items: center; padding: var(--s-4); container-type: size;
+  --in-x: calc(var(--s-4) + var(--s-2) + max(0px, 100cqw - 100cqh * var(--ar)) / 2); --in-y: calc(var(--s-4) + var(--s-2) + max(0px, 100cqh - 100cqw / var(--ar)) / 2); }  /* from its edge to 8 pixels inside the image: for what lies on the image */
 .frame { position: relative; overflow: hidden; aspect-ratio: var(--ar); width: min(100cqw, 100cqh * var(--ar)); }
 .frame .zoom { position: absolute; inset: 0; transform-origin: 0 0; transition: transform .25s cubic-bezier(.2, 0, 0, 1); }
 .frame canvas, .frame svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -253,7 +255,7 @@ li:first-child .row { border-top: 0; }
 .zoomer { display: flex; gap: var(--s-1); }
 .frame .pin { position: absolute; transform: translate(-50%, -50%); border: 1.5px solid var(--stage); cursor: pointer; }
 .frame .pin[aria-current="true"] { box-shadow: 0 0 0 2px var(--mark); }
-.map { position: absolute; top: var(--s-4); right: var(--s-4); width: 150px; aspect-ratio: var(--ar); border: 1px solid var(--stage-text); border-radius: var(--r-1); overflow: hidden; background: var(--stage); }
+.map { position: absolute; top: var(--in-y, var(--s-4)); right: var(--in-x, var(--s-4)); width: 150px; aspect-ratio: var(--ar); border: 1px solid var(--stage-text); border-radius: var(--r-1); overflow: hidden; background: var(--stage); }
 .map canvas, .map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .map rect { fill: none; stroke: #fff; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .under { display: flex; align-items: center; gap: var(--s-2) var(--s-4); flex-wrap: wrap; padding: var(--s-3) var(--s-4); border-top: 1px solid var(--stage-line); }
@@ -268,7 +270,7 @@ li:first-child .row { border-top: 0; }
 .jump input { position: absolute; inset: auto 0 0; width: 100%; margin: 0; height: 18px; accent-color: #fff; }
 
 .panel { background: var(--paper); border-left: 1px solid var(--line); display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; }
-.scroll { overflow-y: auto; }
+.scroll { overflow-y: auto; mask-image: linear-gradient(#000 calc(100% - var(--s-5)), transparent); }  /* a line at its end fades, and is not cut in half */
 .part { padding: var(--s-4) var(--s-5); border-top: 1px solid var(--line); }
 .part:first-child { border-top: 0; }
 .part > h2 + p { margin-top: var(--s-1); }
@@ -426,6 +428,7 @@ details[open]:not(#export) > summary .icon { transform: rotate(180deg); }
 .cell small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }  /* the heads of the columns say it to the eye, this says it to a screen reader */
 .cell i { font-style: normal; color: var(--subtle); font-size: var(--t-13); font-weight: var(--regular); }
 .cell.big-n { font-size: var(--t-16); font-weight: var(--medium); }
+.cell.big-n:has(i) { font-size: var(--t-13); }  /* "none" stands on the line of its neighbours */
 .sheet > button, #approved button { width: 100%; }
 .sheet > button:disabled, #approved button:disabled { opacity: .45; cursor: default; }
 @media (max-width: 900px) {
@@ -441,7 +444,9 @@ details[open]:not(#export) > summary .icon { transform: rotate(180deg); }
 #tour { position: fixed; inset: 0; z-index: 50; pointer-events: none; }
 #tour > i { position: fixed; background: rgb(0 0 0 / .62); pointer-events: auto; }
 #tour > .cover { background: none; }
-#tour .ring { position: fixed; border-radius: 10px; box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--go); }
+#tour .ring { position: fixed; }  /* two borders that lie over each other by a pixel: side by side, the colour behind them shows in the corners */
+#tour .ring::before, #tour .ring::after { content: ""; position: absolute; inset: -4px; border: 3px solid var(--go); border-radius: calc(var(--r) + 4px); }
+#tour .ring::after { inset: -2px; border: calc(2px + var(--o)) solid var(--paper); border-radius: calc(var(--r) + 2px); }
 #tour .tip { position: fixed; left: 0; top: 0; width: max-content; max-width: min(340px, calc(100vw - 24px)); padding: var(--s-4) var(--s-5); background: var(--paper); border-radius: 12px; box-shadow: var(--float); pointer-events: auto; }
 #tour .tip h2 { margin: 2px 0 var(--s-1); font-size: var(--t-16); line-height: 1.3; }
 #tour .tip h2 + p { font-size: var(--t-16); color: var(--ink); }
@@ -632,8 +637,8 @@ body:has(.connect) #lab { display: none; }  /* this page says it itself */
 /* The key of the colours. KEY in app.js says where it is */
 .keys { display: flex; flex-wrap: wrap; gap: var(--s-1) 20px; color: var(--stage-text); }
 .keys:empty { display: none !important; }
-.keys.at-image { position: absolute; left: var(--s-4); bottom: var(--s-4); z-index: 1; display: grid; gap: 6px; padding: 10px 14px; border-radius: var(--r-2); background: rgb(0 0 0 / .72); pointer-events: none; }
-.keys.at-image.right { left: auto; right: var(--s-4); }
+.keys.at-image { position: absolute; left: var(--in-x); bottom: var(--in-y); z-index: 1; display: grid; gap: 6px; padding: 10px 14px; border-radius: var(--r-2); background: rgb(0 0 0 / .72); pointer-events: none; }
+.keys.at-image.right { left: auto; right: var(--in-x); }
 .keys.at-under { flex: 1 0 100%; min-height: 24px; order: -1; }
 .case:has(> .keys.at-panel) { grid-template-rows: auto minmax(0, 1fr); }
 .case:has(> .keys.at-panel) > .stage { grid-row: 1 / 3; }

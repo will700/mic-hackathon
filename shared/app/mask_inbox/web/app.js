@@ -432,6 +432,7 @@ function caseView(c, checking) {
   }
 
   const [W, H] = c.size;
+  $('.view').style.setProperty('--ar', W / H);
   $('.view').innerHTML = `<div class="frame waiting" style="--ar:${W / H}"><div class="zoom"><canvas role="img" width="${W}" height="${H}"></canvas><svg viewBox="0 0 ${W} ${H}"></svg></div><div class="pins"></div></div>
     <div class="pair" hidden>${['A', 'B'].map((n) => `<figure><canvas role="img" aria-label="Picture ${n}"></canvas><figcaption>${n}</figcaption></figure>`).join('')}</div>
     <div class="map" style="--ar:${W / H}" hidden><canvas width="${W}" height="${H}"></canvas><svg viewBox="0 0 ${W} ${H}"></svg></div><output id="value" hidden></output>`;
@@ -954,6 +955,7 @@ if (!SAMPLE) { const was = memory('was'); if (was) { tab = was.tab; sync.watched
 const tour = { on: false, i: 0, id: '', like: '', info: false, asked: SAMPLE && memory('tour') };  // id: the image with questions. like: the first of the series. asked: true to begin, or where a reload broke it off
 const caseAt = (id) => `#/case/${encodeURIComponent(id)}`, page_ = () => (location.hash || '#/').replace(/\/check$/, ''), answered = () => told(CASES[tour.id]).length, settled = (id) => !!said(CASES[id]).outcome;
 const way_ = () => $('.foot [data-do="corrected"].main, .foot [data-do="accept"].main');  // Accept is the next step: the tool asks nothing more
+const one_ = () => /place(?!s)/.test($('.foot .main')?.textContent);  // it asks about one place, and not about several
 // The image with the biggest clear place among those that wait: anybody can answer that one
 const waits = () => inRoute('review').filter((c) => c.status === 'done' && !told(c).length), clear_ = (c) => (c.masks.length > 1 && first(c, best(c)) ? best(c).flags[0].size : 0);
 const tourCase = () => waits().reduce((a, c) => (clear_(c) > (a ? clear_(a) : 0) ? c : a), null);
@@ -962,12 +964,12 @@ const TOUR = [  // on: what the tip is about, and more: what is framed with it. 
   { n: 2, at: () => '#/', on: () => $('.routes'), text: () => { const need = inRoute('review').length; return [`${ALL.length - need} of ${plural(ALL.length, 'image')} are done`, `You check only the other ${need}.`]; }, go: () => { location.hash = caseAt(tour.id); } },
   { n: 3, at: () => caseAt(tour.id), on: () => $('.frame:not([hidden]):not(.waiting)'), more: () => '.keys', keep: '.panel .part:first-child', text: () => ['This one needs you', 'Red is where its mask is likely wrong.'], go: () => $('#again')?.click(), until: () => !!$('[data-pick]') || answered() > 0 || settled(tour.id) },
   { n: 4, at: () => caseAt(tour.id), on: () => (answered() ? null : $('.answers') || $('.foot .main')), lit: '.case', keep: '.panel .part:first-child, .pair, .frame, .keys',  // for the first question. Then they know
-    text: () => ($('.answers.pick') ? ['Only a person can tell', 'Look at both, then press A or B.'] : $('.answers') ? ['Only a person can tell', 'Look, then press your answer.'] : ['These places are still open', 'Look at them first.']), until: () => settled(tour.id) || answered() > 0 && !!$('.panel .head') },
+    text: () => ($('.answers.pick') ? ['Only a person can tell', 'Look at both, then press A or B.'] : $('.answers') ? ['Only a person can tell', 'Look, then press your answer.'] : one_() ? ['This place is still open', 'Look at it first.'] : ['These places are still open', 'Look at them first.']), until: () => settled(tour.id) || answered() > 0 && !!$('.panel .head') },
   { n: 5, at: () => caseAt(tour.id), on: () => ($('.panel .head') && !tour.flip ? way_() || $('.foot .btn') : null), more: () => (way_() ? '' : '.foot .btn'), lit: '.case', keep: '.frame, .keys, .looks, .foot, .panel .part:not(#scores)',
-    text: () => { const b = way_(); return b?.dataset.do === 'corrected' ? ['Your answers corrected the mask', 'Accept it.'] : b ? ['This mask fits your answers', 'Accept it.'] : $('.foot .main') ? ['Some places are still open', 'Look again, or decide now.'] : ['No mask is clearly right', 'Accept one anyway, or send the image back.']; }, until: () => settled(tour.id) },
+    text: () => { const b = way_(); return b?.dataset.do === 'corrected' ? ['Your answers corrected the mask', 'Accept it.'] : b ? ['This mask fits your answers', 'Accept it.'] : $('.foot .main') ? [one_() ? 'One place is still open' : 'Some places are still open', `Look at ${one_() ? 'it' : 'them'}, or decide now.`] : ['No mask is clearly right', 'Accept one anyway, or send the image back.']; }, until: () => settled(tour.id) },
   { n: 6, at: () => caseAt(tour.like), on: () => ($('.panel .head') ? way_() || $('.foot [data-do="accept"]') : null), lit: '.case', keep: '.frame, .keys, .looks, .foot', text: () => ['Here is another image', 'Does the mask fit? Then accept it.'], until: () => !tour.like || settled(tour.like) },
   { n: 6, at: () => seriesLink(tour.like), on: () => $('#take'), lit: '.series', keep: '.series > *', text: () => ['One look for a whole series', 'Then accept them all at once.'], until: () => !tour.like || !opens(CASES[tour.like]) },
-  { n: 7, at: () => '#/', on: () => $('#export'), edge: true, text: () => [`${plural(inRoute('accept').length, 'mask')} ${inRoute('accept').length === 1 ? 'is' : 'are'} approved`, 'Find them under Export. A lab\'s software can send images and collect masks by itself.'], go: () => tourEnd() },
+  { n: 7, at: () => '#/', on: () => $('#export'), edge: true, text: () => [`${plural(inRoute('accept').length, 'mask')} ${inRoute('accept').length === 1 ? 'is' : 'are'} accepted`, 'Find them under Export. A lab\'s software can send images and collect masks by itself.'], go: () => tourEnd() },
 ];
 const LOST = { text: () => ['The tour is still on', ''], go: () => { location.hash = TOUR[tour.i].at(); } };  // they went to another page: it waits there, and leads back
 function tourStart(kept) {  // kept: what it had reached before a reload
@@ -999,9 +1001,14 @@ function tourFrame() {  // follows the lit part on every frame, so scrolling, re
   let step = TOUR[tour.i], el = null;
   if (page_() === step.at()) { tour.left = 0; el = step.on(); } else { tour.left ||= performance.now(); if (performance.now() - tour.left > 600) step = LOST; }  // not for the moment between two pages
   const box = $('#tour'), b = el && around(el, step.more?.()), here = !!b?.width, lost = step === LOST;
+  // The next picture is on its way: it stays dark for that moment, and does not flash
+  if (here || !step.go || lost) tour.wait = 0; else if (page_() === step.at()) tour.wait ||= performance.now();
+  const dark = !!tour.wait && performance.now() - tour.wait < 1000;
+  if (dark) { box.hidden = false; tour.shown = ''; [...box.children].forEach((x, i) => { x.hidden = i > 0; }); Object.assign(box.children[0].style, { left: 0, top: 0, width: '100%', height: '100%' }); return; }
   box.hidden = !here && !lost; tour.info = here && !!step.go; $('#app').inert = tour.info;  // while a tip only explains, Tab stays in it
   if (box.hidden) { tour.shown = ''; return; }
-  const tip = $('.tip', box), ring = $('.ring', box), W = innerWidth, H = innerHeight, g = 12, words = step.text(), last = step === TOUR.at(-1), says = `${tour.i} ${lost} ${words}`, size = `${W} ${H}`;
+  const tip = $('.tip', box), ring = $('.ring', box); tip.hidden = false;
+  const W = innerWidth, H = innerHeight, g = 12, words = step.text(), last = step === TOUR.at(-1), says = `${tour.i} ${lost} ${words}`, size = `${W} ${H}`;
   if (tour.shown !== says) {
     const same = tour.shown.startsWith(`${tour.i} ${lost} `); tour.shown = says;
     tip.innerHTML = `<p class="small subtle">${TOUR[tour.i].n} of ${TOUR.at(-1).n}</p><h2 id="tour-h">${esc(words[0])}</h2>${words[1] ? `<p>${esc(words[1])}</p>` : ''}<div>${last ? (DEMO ? '<span></span>' : '<button class="link" id="tour-lab">Connect your lab</button>') : '<button class="link" id="tour-x">Skip</button>'}${step.go ? `<button class="btn main" id="tour-n">${lost ? 'Go on' : last ? 'Finish' : 'Next'}</button>` : ''}</div>`;
@@ -1017,15 +1024,16 @@ function tourFrame() {  // follows the lit part on every frame, so scrolling, re
     // The ring: at the same distance on all sides, and 12 pixels from the edge of the window. 8 pixels in all, as the buttons stand that far apart
     const p = Math.max(-4, Math.min(4, Math.min(b.left, b.top, W - b.right, H - b.bottom) - 16)), set = (n, x, y, x2, y2) => Object.assign(n.style, { left: `${x}px`, top: `${y}px`, width: `${Math.max(0, x2 - x)}px`, height: `${Math.max(0, y2 - y)}px` });
     r = { left: b.left - p, top: b.top - p, right: b.right + p, bottom: b.bottom + p };
-    set(ring, r.left, r.top, r.right, r.bottom); set($('.cover', box), r.left, r.top, r.right, r.bottom); ring.style.borderRadius = `${Math.max(2, (parseFloat(getComputedStyle(el).borderTopLeftRadius) || 4) + p)}px`;
+    set(ring, r.left, r.top, r.right, r.bottom); set($('.cover', box), r.left, r.top, r.right, r.bottom); ring.style.borderRadius = `${Math.max(2, (parseFloat(getComputedStyle(el).borderTopLeftRadius) || 4) + p)}px`; ring.style.setProperty('--r', ring.style.borderRadius); const o = p > 0 ? 1 : 0; ring.style.setProperty('--o', `${o}px`);
     // Some steps need more than the thing they point at: to answer a question you must see the image
-    const l = step.lit ? $(step.lit).getBoundingClientRect() : r, [a, c, d, e] = box.children, air = step.lit ? 24 : 0;
+    const l = step.lit ? $(step.lit).getBoundingClientRect() : { left: r.left + o, top: r.top + o, right: r.right - o, bottom: r.bottom - o }, [a, c, d, e] = box.children, air = step.lit ? 24 : 0;  // where there is room, a pixel under the ring, or the light looks out at its round corners
     set(a, 0, 0, W, l.top); set(c, 0, l.bottom, W, H); set(d, 0, l.top, l.left - air, l.bottom); set(e, l.right + air, l.top, W, l.bottom);
   }
   // The tip covers nothing that they need now, and no line of text in part: that looks broken. On a phone there is no room for both, and the image comes first. On an image it is as wide as the panel beside it
   const side = !lost && W > 900 && $('.case .panel')?.getBoundingClientRect(); const wide = (x) => { tip.style.width = x ? `${x}px` : ''; tip.style.maxWidth = x ? 'none' : ''; };
   wide(side ? side.width - 24 : step.edge && tour.wide);
   let w = tip.offsetWidth, h = tip.offsetHeight; const all = units(), keep = step.keep ? [...document.querySelectorAll(step.keep)].map((x) => x.getBoundingClientRect()).filter((x) => x.width) : [];
+  if (step.lit && !side && W > 900) { const x = $(step.lit).getBoundingClientRect(); keep.push({ left: x.left - 21, top: x.top, right: x.right + 21, bottom: x.bottom }); }  // beside what is lit, 5 pixels from its edge: at 1280 there is no more room
   const sign = `${says} ${size} ${[...all, ...keep].map((x) => `${Math.round(x.left - r.left)} ${Math.round(x.top - r.top)}`)}`;
   if (tour.sign !== sign) {
     const same = tour.sign?.startsWith(`${says} ${size} `), meets = (x, y, k, m = 0) => Math.max(0, Math.min(x + w, k.right) - Math.max(x, k.left) + m) * Math.max(0, Math.min(y + h, k.bottom) - Math.max(y, k.top) + m);

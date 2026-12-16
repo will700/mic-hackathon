@@ -119,6 +119,9 @@ class Walk:
             if [int(x) for x in re.findall(r"\d+", said)] != want: self.wrong(f"T5: it says {said!r}, and the lists say {want}", s)
         if s["n"] == 7 and int(re.findall(r"\d+", said)[0]) != s["tabs"]["accept"]: self.wrong(f"T5: it says {said!r}, and the list says {s['tabs']['accept']}", s)
         if "Red" in said and not s["red"]: self.wrong("T5: it speaks of red, and the error map is not there", s)
+        if (more := self.page.evaluate("document.querySelector('.foot .main')?.textContent || ''")) and "still open" in said and ("places" not in more and "place" in more) != ("places" not in said): self.wrong(f"T5: it says {said!r}, and the button says {more!r}", s)
+        if hang := self.page.evaluate("(() => { const k = document.querySelector('.view .keys.at-image')?.getBoundingClientRect(), f = document.querySelector('.frame:not([hidden])')?.getBoundingClientRect(); return k?.width && f?.width ? Math.max(f.left - k.left, k.right - f.right, f.top - k.top, k.bottom - f.bottom) : 0; })()"):
+            if hang > 0: self.wrong(f"T2: the key of the colours hangs {hang:.0f} pixels out of the image", s)
         for word in ("Before", "Export"):
             if word in said and word not in s["words"]: self.wrong(f"T5: it names {word}, and there is no button of that name", s)
         if "A or B" in said and not self.page.locator("[data-ab]").count(): self.wrong("T5: it names A and B, and they are not there", s)
