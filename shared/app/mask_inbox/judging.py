@@ -8,6 +8,7 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
 from skimage.measure import find_contours
+from . import judge as judges
 from . import FORMAT, HERE, OBJECTS, SHARED, Problem, kinds, readers, say_utf8
 
 try:
@@ -39,19 +40,17 @@ def number(x):
 
 
 def load_judge(spec):
-    """"path/to/file.py:function", "built-in" or "sample" -> (function, what a results folder says about it)."""
+    """"path/to/file.py:function", the name of a judge that comes with the tool, "built-in" or "sample" -> (function, what a results folder says about it)."""
     marks = ""
-    if spec in ("built-in", "sample"):
-        from . import judge as ours
-        judge = ours.built_in_judge if spec == "built-in" else ours.without_models  # the sample is the same on every computer
-        name, files = judge.__name__, sorted(f for f in (HERE / "judge").iterdir() if f.suffix in (".py", ".json"))
-        if spec == "built-in":  # with a model file it judges differently, so that is another version
-            marks = "".join(found[1] for object in ours.models.FILES if (found := ours.models.file(object)))
+    if name := judges.shipped(spec):
+        judge, files = judges.load(name, spec != "sample"), judges.files(name)
+        if spec != "sample":  # with a model file it judges differently, so that is another version
+            marks = "".join(found[1] for object in judges.models.FILES if (found := judges.models.file(object)))
     else:
         path, _, name = spec.rpartition(":")
         path = pathlib.Path(path).expanduser().resolve()
         if not name or path.suffix != ".py" or not path.is_file():
-            raise Problem(f"There is no judge at {spec}. Write it as path/to/file.py:function.")
+            raise Problem(f"There is no judge at {spec}. Write it as path/to/file.py:function, or choose one that comes with the tool: {', '.join(judges.names())}.")
         sys.path.insert(0, str(path.parent))  # so it can import what lies beside it
         try:
             module = importlib.util.module_from_spec(where := importlib.util.spec_from_file_location("plugged_in_judge", path))
@@ -375,7 +374,9 @@ def judge_arrays(case, kind, judge, cuts, entry, seen):
         map = m.pop("map")  # pop: ten maps of a big volume fill a laptop
         map = np.zeros(image.shape, np.float16) if map is None else np.asarray(map)
         marks.append(map >= SUSPECT)
-        # The other masks are counted, not weighed as the judge may do, so that "sure" means what the page says: most of them disagree
+        # With three or more masks the judge's map says where the places are. How sure each place is comes from counting the other masks, also
+        # for a judge from outside: "sure" then means what the page says (most of them disagree), and the order of the places was measured
+        # with this count, not with a judge's own values (workspaces/yoel/review-order/EVAL.md, workspaces/yoel/adaptive-triage/README.md, test 4)
         warm.append(heat(cube(map), fz, f) if len(masks) < 3 else np.mean([small[len(warm)] != m for k, m in enumerate(small) if k != len(warm)], 0, dtype=np.float32))
         del map
     bad = np.stack([shrink(cube(m), fz, f, how).astype(bool) for m in marks])

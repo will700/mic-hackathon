@@ -1,4 +1,4 @@
-"""The reference models: for an image with one or two masks, a small network we trained draws a mask of its own to compare with. The
+"""The reference models: for an image with one or two masks, and for three or four of placenta, a small network we trained draws a mask of its own to compare with. The
 work of Will's day-run Claude: workspaces/will/dayrun/reference/reference_check.py. The maths is theirs, unchanged.
 
 They are optional. A model needs the package onnxruntime (in the normal install, but it does not exist for every computer, such as Macs with an Intel chip) and a file of about 30 MB, which is fetched once. Without
@@ -12,6 +12,8 @@ HOME = f"{REPOSITORY}/releases/download/judge-weights/"
 FILES = {"vesicle": ("ves_loop_u2d_s0.onnx", "541ded0a867f28648846cebcc9175d42167910cb1b116242c9a0e74aed9e0db3"),
          "placenta": ("pla_loop_u2d_s0.onnx", "648118d7052e82f802c3330743cbe449ddd870e546f4b5090c1b40e7510ec3c8"),
          "lamella": ("lam_l_s0.onnx", "de0da2de12b1a0793eb7bcab2429f55a52f607cd8d3ae53a3acd8fbfeebdb15f")}
+FEW = {"placenta": 5}  # with fewer masks than this a judge can use the file. For the others it is 3
+off = False  # while the sample is judged: as if there were no model files
 FOLDER = f"{NAME.upper()}_MODELS"  # the environment variable with a folder that holds the files. They are then used as they are
 
 
@@ -28,7 +30,7 @@ def digest(path, size, date):
 
 def file(object):
     """(path, digest) of the model for this kind of object, or None if it cannot be used here."""
-    if object not in FILES:
+    if off or object not in FILES:
         return None
     name, wanted = FILES[object]
     path = pathlib.Path(os.environ.get(FOLDER) or cache()) / name

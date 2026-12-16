@@ -19,49 +19,27 @@ The tool looks for signs that a mask is wrong. A wrong mask can look fine to it,
 
 On the images and masks of the hackathon, for which the right answer is known, in **Balanced** mode:
 
-| | Lamella, 3 masks each | Vesicles, 8 masks each | Placenta, 10 masks each |
-|---|---|---|---|
-| **Tested on** | 132 images | 5 volumes | 2 volumes |
-| **Accepted without a person** | 63% of the images | All 5 | Both |
-| **Bad masks among those** | About 4 in 100 | None | None |
-| **Order of the masks,** 0 is luck and 1 is perfect | See below | 0.89 | 0.93 |
-
-For lamellae, a mask counts as bad if it is worse than three quarters of the masks we had. That is strict: more than 0.4% of its pixels are wrong. For the order, we added a mask that a person had corrected to the three. The tool put that one first in 66% of the images. With luck it would be 25%.
+[How good the judge is](https://github.com/will700/mic-hackathon/tree/main/shared/app/mask_inbox/judge): the tool shows the numbers here, from the file `card.json` of the judge.
 
 **Expect it to do worse on your images:**
 
 - **The tests are small,** above all for volumes. The limits for lamellae were set on these same images.
 - **Masks from your own models are harder,** for lamellae and for vesicles. See [the next section](what-it-cannot-do.md#with-your-own-models).
 - **If all models make the same mistake, the tool cannot see it.**
-- **The size of a pixel matters.** It was tested on lamella images about 1,500 pixels wide. On the same images at half the size it settled 9 of 132 differently, and often put another mask first.
-- **16-bit lamella images:** of four masks, it found the best one in 1 of 3 images. With luck it would be 1 of 4.
+- **The size of a pixel matters.** It was tested on lamella images about 1,500 pixels wide. On smaller ones it can settle an image differently, or put another mask first.
 
 Try it on images for which you know the answer before you rely on it.
 
 ## With your own models
 
-We set the limits for an Accept on the masks we were given. Then we tried masks from models we trained ourselves. For lamellae and vesicles, **the limits did not hold.**
+We set the limits for an Accept on the masks we were given. Then we tried masks from models we trained ourselves.
 
-For lamellae, in Balanced mode, with three masks for each image:
+[The judge with other models](https://github.com/will700/mic-hackathon/tree/main/shared/app/mask_inbox/judge): the tool shows the numbers here, from the same file.
 
-| Lamella | On the masks we were given | On masks from our own models |
-|---|---|---|
-| **Accepted without a person** | 63 in 100 images | 11 in 100 |
-| **Bad masks among those** | 4 in 100 | 45 in 100 |
+- **Bad is meant strictly for lamellae:** a mask worse than three quarters of the ones we were given. For volumes, it is a mask that overlaps too little with what the given masks agree on.
+- **Other limits did not help.** We set new ones for a simpler goal, at most 1% of the pixels wrong. They did not hold on masks from our own models either.
 
-- **Bad is meant strictly here:** a mask worse than three quarters of the ones we were given. None of the accepted masks had more than 1% of its pixels wrong.
-- **Other limits did not help.** We set new ones for a simpler goal: at most 1% of the pixels wrong. On the given masks, 3 in 100 of the accepted ones missed that goal. On masks from our own models it was 26 to 43 in 100.
-
-For vesicles, in Balanced mode, on masks from eleven models of our own:
-
-| Vesicles | Accepted without a person | Bad masks among those |
-|---|---|---|
-| **One or two masks** | 83 to 94 in 100 | 36 to 39 in 100 |
-| **Three or more masks,** all from our own models | 80 to 100 in 100 | 21 to 25 in 100 |
-
-Bad means here that a mask overlaps with what the given masks agree on by less than 0.80. On the 47 volumes we were given, the tool accepted all. We know the answer for 5 of them, and there every accepted mask was good.
-
-So with your own models, look through some accepted images before you trust the rest. For placenta volumes the limits did hold: of the accepted masks, at most 7 in 100 were bad.
+So with your own models, look through some accepted images before you trust the rest.
 
 ## When you accept several at once
 
@@ -74,7 +52,7 @@ The screen with [images that look the same](checking-images.md#images-that-look-
 
 - **The person was simulated.** They saw 7 of 10 bad masks on this screen. If you see fewer, more bad ones get through: at 5 of 10 it was up to 11 in 100.
 - **It was one set of images:** 132 lamella images of 42 scenes, and eleven models one at a time. All images of a scene came at once, and not five at a time.
-- **Not measured:** other objects, two or more masks for each image, and real people.
+- **Not measured:** other objects, two or more masks for each image, real people, and the judge that the tool uses now. The scores came from an earlier one.
 
 ## When it says that images get worse
 
@@ -86,7 +64,7 @@ We tried [this message](checking-images.md#when-the-images-get-worse) on scores 
 | **Finds a drop that lasts** | 80 in 100 | 50 in 100 | 73 in 100 |
 | **Finds eight bad images in a row** | 72 in 100 | 67 in 100 | 82 in 100 |
 
-It takes 5 to 14 images to notice. No message does not mean that all is well. No real lab has tried it.
+It takes 5 to 14 images to notice. No message does not mean that all is well. No real lab has tried it, and the scores came from an earlier judge.
 
 ## One or two masks
 
@@ -96,7 +74,7 @@ The tool compares masks, so it needs three or more. With one or two, it compares
 
 ## Another object
 
-For an [object that is not a lamella, vesicle or placenta](your-folder.md#another-object), a person decides about every image. This is how well the tool finds the worst quarter of the masks there. 0.5 is luck and 1 is perfect:
+For an [object that is not a lamella, vesicle or placenta](your-folder.md#another-object), a person decides about every image. This is how well an earlier judge, v5, found the worst quarter of the masks there. 0.5 is luck and 1 is perfect:
 
 | | One mask | All 8 or 10 masks |
 |---|---|---|
@@ -125,7 +103,7 @@ A judge has no time limit. After a minute without news, the page and the termina
 ## Who can see what
 
 - **Your images and masks** stay on your computer. The tool sends them nowhere.
-- **One download:** for images with one or two masks, the tool fetches a model file from GitHub, once.
+- **One download:** for images with few masks, the tool fetches a model file from GitHub, once.
 - **The page** opens only on the same computer, or [through SSH](on-a-lab-computer.md#open-the-page-from-your-desk). Everyone who is logged in there while the tool runs can see it, decide, and change the lab's address.
 - **Decisions leave the computer only if you ask for it,** [with `--notify` or on the page "Connect your lab"](receiving-decisions.md). A message holds the image's name and the decision, and no picture.
 - **Other computers can send images only after you let them in,** on the page "Connect your lab" or with [`--listen`](sending-images.md#from-another-computer) and a password. They see no picture and no page.

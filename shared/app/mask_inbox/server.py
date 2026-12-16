@@ -1,6 +1,7 @@
 """The page's server. It listens on this computer only, and hands out three things: the page, the results folder that is open, and the
 list of what is inside a folder the person chose. For a lab it also takes in cases, here and, with a key, at a second address."""
 import hashlib, hmac, http.client, http.server, ipaddress, json, os, pathlib, re, secrets, shlex, shutil, socket, subprocess, sys, tempfile, threading, time, unicodedata, urllib.parse
+from . import judge as judges
 from . import FORMAT, HERE, NAME, OBJECTS, PASSWORD, SECRET, Problem, docs, exports, judging, kinds, lab, readers, upnext
 from .results import Busy, Lock, Runner, Store, now, place, same, use, used
 from . import models
@@ -611,7 +612,7 @@ class App:
             waiting = store.waits(said)
             free = store.free(waiting, said)
             store.scenes.look(all_)
-            ours = run.get("judge", {}).get("name") == "built_in_judge"
+            ours = bool(judges.shipped(run.get("judge", {}).get("name")))
             queue, why = upnext.choose(waiting, store.turn(), ours, lambda c: len(store.scenes.like(c, free)))
             series = store.series(free, said)
             judged = [c for c in all_ if c["status"] in ("done", "failed")]
@@ -810,7 +811,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         m = re.fullmatch(rf"/docs/([\w-]+\.({'|'.join(DOCS)}))?", path)
         if m and (f := HERE / "docs" / (m[1] or "index.html")).is_file():
             kind = DOCS[m[2] or "html"]
-            return self.send(f.read_bytes(), kind if kind.startswith("image") else f"{kind}; charset=utf-8")
+            return self.send(judges.page(f.read_text(encoding="utf-8"), (store and store.run.get("judge", {}).get("name")) or app.spec).encode() if m[2] == "md" else f.read_bytes(), kind if kind.startswith("image") else f"{kind}; charset=utf-8")
         if path == "/api/state":
             return self.send(app.state(int(ask.get("since", "0")) if ask.get("since", "0").isdigit() else 0, ask.get("boot")))
         if path == "/api/lab":

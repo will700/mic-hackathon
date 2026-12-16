@@ -1,0 +1,52 @@
+{
+ "name": "v6",
+ "date": "2026-12-16",
+ "how": "With three or more masks of a lamella, the one that fits the image best comes first, if its lamella is in one piece. The others follow by how much they agree. Masks of volumes are put in order by how much they agree with the others, and for placenta also with the image.",
+ "note": "Part of how it judges lamellae was chosen while looking at these same 132 images, so expect a little less on new ones.",
+ "before": "v5",
+ "holds": [],
+ "measured": {
+  "lamella": {
+   "images": 132,
+   "masks": 3,
+   "line": 0.4,
+   "accepted": 84,
+   "bad": 7,
+   "far": 0,
+   "back": 5,
+   "first": 93,
+   "first_16": [
+    13,
+    19
+   ]
+  },
+  "vesicle": {
+   "images": 5,
+   "masks": 8,
+   "line": 0.797,
+   "accepted": 3,
+   "bad": 0,
+   "back": 0,
+   "order": 0.976,
+   "given": [
+    41,
+    47
+   ],
+   "seconds": 1.2
+  },
+  "placenta": {
+   "images": 2,
+   "masks": 10,
+   "line": 0.835,
+   "accepted": 2,
+   "bad": 0,
+   "back": 0,
+   "order": 0.938,
+   "given": [
+    16,
+    20
+   ],
+   "seconds": 17.7
+  }
+ }
+}

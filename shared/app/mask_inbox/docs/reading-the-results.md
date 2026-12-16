@@ -202,8 +202,8 @@ The best mask of each image comes first.
 
 ```csv my-images/results/scores.csv
 case,rank,mask,source,rank_score,quality,places_to_check,placeholder_scores,image_fit,physics,disagreement
-img_0127,1,2,model_2,75.0,89.1,2,False,75.0,98.6,99.7
-img_0127,2,1,model_1,50.0,98.8,2,False,50.0,100.0,99.8
+img_0127,1,2,model_2,100.0,89.1,1,False,75.0,98.6,99.7
+img_0127,2,1,model_1,50.0,98.8,1,False,50.0,100.0,99.8
 img_0127,3,3,model_3,25.0,96.5,2,False,25.0,100.0,99.7
 ```
 
@@ -223,7 +223,7 @@ img_0127,3,3,model_3,25.0,96.5,2,False,25.0,100.0,99.7
 - **The best mask of one image:** use `rank`. The best mask can have a lower `quality` than the second, as in this example.
 - **The worst images:** sort the rows with rank 1 by `quality`, lowest first.
 
-For lamellae with three or more masks, the two come from different checks. Masks whose lamella is in one piece come first, and then the one that fits the image best where the masks differ. The quality says how much the mask agrees with the others: 80 means that of the masks we tested with that much agreement, 80 in 100 were good.
+The two come from different checks. The quality is about agreement: 80 means that of the masks we tested that agreed as much, 80 in 100 were good. [How the judge puts masks in order](what-it-cannot-do.md#how-good-it-is)
 
 The names of the reasons come from the judge and can change, so let your software read the columns by name. Today they are `image_fit` (fits the image), `physics` (right shape) and `disagreement`. A **high** `disagreement` means that the mask agrees with the others.
 

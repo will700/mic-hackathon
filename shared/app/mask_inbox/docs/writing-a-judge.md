@@ -50,7 +50,7 @@ maskcheck sample my-images
 maskcheck run my-images --object lamella --judge my_judge.py:my_judge
 ```
 
-`--judge` also works with `maskcheck`, `maskcheck serve` and `maskcheck view`, but not with `maskcheck demo`.
+`--judge` also works with `maskcheck`, `maskcheck serve` and `maskcheck view`, but not with `maskcheck demo`. It also takes the name of a judge that comes with the tool. `maskcheck --help` lists them, and the menu of the mode says which one is at work.
 
 ## What it gets
 

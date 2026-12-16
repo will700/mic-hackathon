@@ -12,6 +12,7 @@ import numpy as np
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from mask_inbox import SHARED, judging, models, readers  # noqa: E402
+from mask_inbox import judge as judges  # noqa: E402
 from mask_inbox.judge.models import FOLDER  # noqa: E402
 from mask_inbox.results import Runner, Store  # noqa: E402
 from mask_inbox.server import App  # noqa: E402
@@ -96,6 +97,8 @@ def site(out, results, picks=PICKS):
             shutil.rmtree(old) if old.is_dir() else old.unlink()
     shutil.copytree(web / "web", out, dirs_exist_ok=True)
     shutil.copytree(web / "docs", out / "docs")
+    for f in (out / "docs").glob("*.md"):
+        f.write_text(judges.page(f.read_text(encoding="utf-8")), encoding="utf-8")
     (out / "demo").mkdir()
     (out / "results/cases").mkdir(parents=True)
     page = (out / "index.html").read_text(encoding="utf-8")
@@ -171,7 +174,7 @@ def inside(out, work):
                     z.writestr(zipfile.ZipInfo(name), w.read(name), zipfile.ZIP_DEFLATED)
     app = HERE.parent / "mask_inbox"
     with zipfile.ZipFile(to / "tool.zip", "w", zipfile.ZIP_DEFLATED) as z:
-        for f in [*app.glob("*.py"), *(f for f in (app / "judge").iterdir() if f.suffix in (".py", ".json")), app / "web/colours.js"]:
+        for f in [*app.glob("*.py"), *(f for f in (app / "judge").rglob("*") if f.suffix in (".py", ".json")), app / "web/colours.js"]:
             z.write(f, f.relative_to(app.parent))
         z.write(SHARED / "interface/judgement.py", "mask_inbox/judgement.py")
         z.write(HERE / "inside.py", "inside.py")

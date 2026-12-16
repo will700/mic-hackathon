@@ -3,11 +3,11 @@
 # dependencies = ["numpy", "tifffile", "imagecodecs", "mrcfile>=1.5", "pillow", "scipy", "scikit-image", "onnxruntime; sys_platform != 'darwin' or (platform_machine == 'arm64' and platform_release >= '23')"]
 # ///
 """Checks the parts that can break: uv run shared/app/test_app.py   (about a minute, makes its own small images, needs no dataset. The last check needs uv, and a network the first time)"""
-import concurrent.futures, contextlib, csv, gzip, http.client, http.server, io, json, multiprocessing, os, pathlib, re, shutil, signal, socket, struct, subprocess, sys, tempfile, threading, time, tomllib, traceback, urllib.error, urllib.request, zipfile
+import collections, concurrent.futures, contextlib, csv, gzip, http.client, http.server, io, json, multiprocessing, os, pathlib, re, shutil, signal, socket, struct, subprocess, sys, tempfile, threading, time, tomllib, traceback, urllib.error, urllib.request, zipfile
 import numpy as np
 import tifffile
 from PIL import Image
-from mask_inbox import NAME, OBJECTS, PASSWORD, REPOSITORY, Problem, correct, judging, kinds, lab, readers, results
+from mask_inbox import NAME, OBJECTS, PASSWORD, REPOSITORY, Problem, correct, judge as judges, judging, kinds, lab, readers, results
 from mask_inbox.results import Runner, Store, add_lines, read_lines
 from mask_inbox.server import App, listen, serve
 
@@ -1128,57 +1128,102 @@ def test_says_so_for_other_models():
     app = App(); app.show(f / "results"); assert app.state(0, None)["run"]["other_models"] is True
     assert go(f, TMP / "r-theirs", spec=judge_file("theirs", "def judge(*a): return good(*a)\n")).run["other_models"] is False
     assert go(SAMPLE, TMP / "r-sample-others", spec="sample").run["other_models"] is False
-    for name, object, says in (("CryoET001", "vesicle", False), ("grid1", "vesicle", True), ("grid1", "placenta", False)):
+    for name, object, says in (("CryoET001", "vesicle", False), ("grid1", "vesicle", True), ("grid1", "placenta", "placenta" not in judges.card(judges.DEFAULT)["holds"])):  # the card of the judge says where its limits held
         g = TMP / f"set-{name}-{object}"; im, m = picture()
         save(g / f"image/{name}.tif", im); [save(g / f"segmentations/{name}_pred_{k}.tif", m) for k in range(3)]
         assert go(g, object=object).run["other_models"] is says, (name, object)
 
 
-def test_same_as_the_teams_judge():
-    """The judge in the package is a copy of Will's, with other sentences. This says when his has changed, and when ours is wrong.
-    With onnxruntime and the model files it also compares what happens with one or two masks: see README.md, "The judge"."""
-    from judge_numbers import WILL, numbers
-    from mask_inbox import judge as ours
-    if not WILL.is_dir():
-        return print("    skipped: Will's judge is not here")
-    kept = {k: v for k, v in ours.N.items() if k != "commit"}
-    assert json.loads(json.dumps(numbers())) == kept, "Will's numbers have changed. Run shared/app/judge_numbers.py"
-    weights = HERE.parents[1] / "data/_work/judge-weights"; os.environ["REF_WEIGHTS"] = str(weights)
-    sys.path[:0] = [str(WILL / "dayrun/reference")]
-    import judge_with_reference as theirs
-    rng, cases = np.random.default_rng(3), []
+def test_the_judges_that_come_along():
+    """One line names the judge of the tool. Its numbers are on its card, and the docs show them. With another judge, images are judged again and decisions stay."""
+    page = (DOCS / "what-it-cannot-do.md").read_text(encoding="utf-8"); marks = (judges.cards.HOW, judges.cards.OWN); assert all(page.count("\n" + m) == 1 for m in marks) and judges.DEFAULT in judges.names()
+    for name in judges.names():
+        card, out = judges.card(name), judges.page(page, name); m = card.get("measured", {}).get("lamella"); assert card["name"] == name and card["date"] and card["how"] and set(card["holds"]) <= set(OBJECTS) and not any(k in out for k in marks) and f"uses now, {name}" in out
+        assert not m or f"| {m['accepted']} of {m['images']} (" in out and f"{m['bad']} of {m['accepted']} (" in out, (name, m)
+    assert judges.page(page, "my_judge").count(judges.cards.THEIRS) == 2 and "Not measured" in judges.cards.how({"name": "x"})
+    f = folder("other-judge", 2); s = go(f, spec="v5"); assert s.run["judge"]["name"] == "v5" and not s.run["placeholder_scores"]
+    s.say([{"kind": "decision", "case": "c0", "files": s.cases["c0"]["files"], "judge": s.cases["c0"]["judge"], "outcome": "accept", "mask": 2}]); was = s.cases["c0"]["judge"]
+    s = go(f); assert s.run["judge"]["name"] == judges.DEFAULT and s.cases["c0"]["judge"] != was and s.said()["c0"]["outcome"] == "accept" and any("Before it was v5" in n for n in s.run["notes"]), s.run["notes"]
+    assert not any("Before it was" in n for n in go(f).run["notes"]), "said once"
+    out = subprocess.run([sys.executable, HERE / "run.py", "docs", "what-it-cannot-do"], capture_output=True, text=True, encoding="utf-8"); assert f"uses now, {judges.DEFAULT}" in out.stdout, out
+
+
+def judge_cases():
+    """Small images for comparing two judges, (object, image, masks), with one, two and more masks, and things that go wrong in real ones."""
+    rng = np.random.default_rng(3)
     im, m = picture(shape=(203, 301)); m[12:30, 200:290] = 4; m[95:99, 50:90] = 3; m[5:7, 5:8] = 2  # odd sizes, and every class
     def worse(m, k):  # shifted, with a hole and a loose piece, so every mask is wrong in its own way
         out = np.roll(m, k, 1); out[40 + 3 * k:50 + 4 * k, 60:60 + 9 * k] = 0; out[-8:-4, 9 * k:9 * k + 3] = m.max(); return out
-    flat = [worse(m, k) for k in range(4)]; flat[1][:10] = 0  # only this one has its lamella in one piece
-    assert [ours.checks.loose(x, 2) > ours.ONE_PIECE for x in flat] == [True, False, True, True]
+    flat = [worse(m, k) for k in range(5)]; flat[1][:10] = 0  # only this one has its lamella in one piece
+    flat[4][flat[4] == 3] = 2; alone = flat[3].copy(); alone[60:64, 70:110] = 3  # one without a crack, and one with a crack that no other mask has
     zz, yy, xx = np.mgrid[:21, :65, :78]; balls = sum((2 * (zz - z)) ** 2 + (yy - y) ** 2 + (xx - x) ** 2 < r * r for z, y, x, r in ((8, 20, 20, 13), (12, 45, 50, 15), (10, 15, 60, 8))) > 0
-    deep = [np.roll(balls, (k // 2, k, -k), (0, 1, 2)).astype(np.uint8) for k in range(5)]; deep[2][:, 30:34, 5:9] = 1; deep[4][12:] = 0
+    deep = [np.roll(balls, (k // 2, k, -k), (0, 1, 2)).astype(np.uint8) for k in range(7)]; deep[2][:, 30:34, 5:9] = 1; deep[4][12:] = 0; deep[6][:] = 1  # one that is all marked
     volume = rng.normal(90, 14, balls.shape) + 50 * balls
-    for object, image, masks, some in (("lamella", im, flat, (3, 4)), ("vesicle", volume, deep, (3, 5)), ("placenta", volume, deep, (3, 5))):
-        image = image.astype(np.float32 if object == "vesicle" else np.uint8)
-        cases += [(object, image, masks[:n], theirs.judge_with_reference_accept, ours.built_in_judge) for n in some]
-        cases += [(object, image, some_, theirs.O.overnight_judge, ours.without_models) for some_ in (masks[:1], masks[3:4], masks[1:3])]
-        with contextlib.suppress(ImportError):
-            import onnxruntime
-            if weights.is_dir():
-                cases += [(object, image, some_, theirs.judge_with_reference_accept, ours.built_in_judge) for some_ in (masks[:1], masks[3:4], masks[1:3])]
-    os.environ["MASKCHECK_MODELS"] = str(weights); keep = ours.NEVER_ACCEPT
-    safe = lambda *a: (setattr(ours, "NEVER_ACCEPT", ("vesicle",)), ours.built_in_judge(*a), setattr(ours, "NEVER_ACCEPT", keep))[1]; safe.__name__ = "never accept vesicles"
-    alike = [deep[0]] * 3; assert ours.built_in_judge(volume, alike, "vesicle")["verdict"]["balanced"] == "accept" or keep
-    cases.append(("vesicle", volume, alike, theirs.judge_with_reference_accept_safe, safe))
-    try:
-        for object, image, masks, a, b in cases:
-            a, b, what = a(image, [m.copy() for m in masks], object), judging.check(b(image, [m.copy() for m in masks], object), masks), f"{object}, {len(masks)} masks, {b.__name__}"
-            near = lambda x, y: (x is None) == (y is None) and (x is None or abs(x - y) < 1e-5)
-            assert a["verdict"] == b["verdict"], (what, a["verdict"], b["verdict"])
-            for x, y in zip(a["masks"], b["masks"]):
-                assert near(x["rank_score"], y["rank_score"]) and near(x["quality"], y["quality"]) and np.allclose(x["map"], y["map"], atol=1e-3), (what, x["rank_score"], y["rank_score"], x["quality"], y["quality"])
-                for k in x["pillars"]:
-                    assert near(*(p[k] and p[k]["score"] for p in (x["pillars"], y["pillars"]))), (what, k, x["pillars"][k], y["pillars"][k])
-    finally:
-        del os.environ["MASKCHECK_MODELS"]
-    print(f"    {len(cases)} cases are the same" + ("" if any(a is theirs.judge_with_reference_accept and len(m) < 3 for _, _, m, a, _ in cases) else ". Not compared: one or two masks with a model file"))
+    for object, image, masks in (("lamella", im, [*flat, alone]), ("vesicle", volume.astype(np.float32), deep), ("placenta", volume.clip(0, 255).astype(np.uint8), deep), ("other", im, [*flat, alone]), ("other", volume.astype(np.float32), deep)):
+        for some in (masks[:1], masks[3:4], masks[1:3], masks[:3], masks[2:6], masks[:5], masks, [masks[0]] * 3):
+            yield object, image, some
+    yield "lamella", im.astype(np.uint16) * 200, flat[:3]
+
+
+def compare(a, b, what, maps=True):
+    """Two judges gave the same: verdicts, scores, what the reasons score and, if asked, the maps. The sentences may differ."""
+    near = lambda x, y: (x is None) == (y is None) and (x is None or abs(x - y) < 1e-5)
+    assert a["verdict"] == b["verdict"], (what, a["verdict"], b["verdict"])
+    for x, y in zip(a["masks"], b["masks"], strict=True):
+        assert near(x["rank_score"], y["rank_score"]) and near(x["quality"], y["quality"]), (what, x["rank_score"], y["rank_score"], x["quality"], y["quality"])
+        assert not maps or np.allclose(x["map"], y["map"], atol=1e-3), (what, "the map")
+        for k in x["pillars"]:
+            assert near(*(p[k] and p[k]["score"] for p in (x["pillars"], y["pillars"]))), (what, k, x["pillars"][k], y["pillars"][k])
+
+
+@contextlib.contextmanager
+def with_files(folder):
+    """The judges find the model files there. None: they find none."""
+    from mask_inbox.judge import models
+    was, models.off = os.environ.get(models.FOLDER), folder is None; os.environ[models.FOLDER] = str(folder or "")
+    try: yield
+    finally: models.off = False; os.environ.pop(models.FOLDER) if was is None else os.environ.update({models.FOLDER: was})
+
+
+def test_same_as_the_teams_judge():
+    """The judges in the package are copies of the team's, with other sentences. This says when theirs have changed, and when ours are wrong.
+    With onnxruntime and the model files it also compares what happens with one or two masks and a model: see README.md, "The judge"."""
+    from judge_numbers import WILL, SOURCE, numbers
+    from mask_inbox.judge import v5, v6, models
+    if not WILL.is_dir():
+        return print("    skipped: the team's judges are not here")
+    assert json.loads(json.dumps(numbers())) == {k: v for k, v in v5.N.items() if k != "commit"}, "Will's numbers have changed. Run shared/app/judge_numbers.py"
+    weights = HERE.parents[1] / "data/_work/judge-weights"; os.environ["REF_WEIGHTS"] = str(weights); has = False
+    with contextlib.suppress(ImportError):
+        import onnxruntime
+        has = weights.is_dir()
+    sys.path[:0] = [str(WILL / "dayrun/reference"), str(SOURCE["v6"].parent)]
+    import judge_with_reference as will, judge_v6 as team
+    from mask_inbox.judge.v6 import general
+    from scipy import ndimage
+    n = collections.Counter()
+    for object, image, masks in judge_cases():
+        what, copies = f"{object}, {image.ndim}D, {len(masks)} masks", lambda: [m.copy() for m in masks]
+        for folder in (None, weights)[:1 + (has and len(masks) < models.FEW.get(object, 3))]:
+            with with_files(folder):
+                b = judging.check(v6.judge(image, copies(), object), masks); general_few = object == "other" and len(masks) < 3  # there our map goes one step further
+                compare(team.judge_v6(image, copies(), object), b, f"v6, {what}", maps=not general_few); n["v6"] += 1; n["with a model file"] += folder is not None
+                if general_few:
+                    lo, hi = np.percentile(np.float32(image), [1, 99]); grad = ndimage.gaussian_gradient_magnitude(np.clip((np.float32(image) - lo) / (hi - lo + 1e-9), 0, 1), 1.5); strong = np.percentile(grad, 90) + 1e-9
+                    for x, m in zip(team.judge_v6(image, copies(), object)["masks"], masks): assert np.allclose(x["map"], general.on_edges(m, grad, strong)[1], atol=2e-3), what
+                for x in [b["why"], *(p["reason"] for m in b["masks"] for p in m["pillars"].values() if p)]:
+                    assert not re.search(r"STAPLE|\bLOO\b|\bpure\b|consensus|truth|median|posterior|onnx|physics|\bpx\b|\bsoft|binary|fragment|calibrat", x, re.I) and x.endswith("."), f"not a plain sentence: {x}"
+                if object != "other" and len(masks) < 5 and not any(m.all() for m in masks):
+                    old = will.judge_with_reference_accept if len(masks) > 2 or folder else will.O.overnight_judge
+                    compare(old(image, copies(), object), judging.check(v5.judge(image, copies(), object), masks), f"v5, {what}"); n["v5"] += 1
+    for object, image, masks in judge_cases():
+        if object == "other" and len(masks) > 2:
+            step = (4., 2.) if image.ndim == 2 else (2., 1., 1.); compare(team.judge_v6(image, masks, object, step), judging.check(v6.judge(image, masks, object, step), masks), f"v6, {image.ndim}D with the size of a pixel")
+    whole, general.LARGE = general.LARGE, {2: 2e4, 3: 2e4}  # a big image of another object is made smaller first, and the maps come back at its size
+    for object, image, masks in judge_cases():
+        if object == "other": judging.check(v6.judge(image, masks, "other", np.array([1.] * image.ndim)), masks)
+    general.LARGE = whole
+    print("    the same: " + ", ".join(f"{v} {k}" for k, v in n.items()) + ("" if has else ". Not compared: one or two masks with a model file"))
 
 
 def test_connect_page():
@@ -1672,28 +1717,6 @@ def test_something_else():
     fails(lambda: go(f, TMP / "r-cells", object="other:Nuclei"), "your decisions about mitochondria"); assert go(f, TMP / "r-cells", object="other").said()["c0"]["outcome"] == "accept", "asked again what was said before"
     from mask_inbox import look; p, css = look.palette(), (HERE / "mask_inbox/web/style.css").read_text(); assert len(p["other"]) == kinds.MOST, "a colour for each name"
     assert [tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) for h in re.findall(r"--class-[1-4]: #(\w{6})", css)] == look.colours_of(OBJECTS["lamella"]["classes"]), "colours.js and style.css have other colours"
-    theirs = HERE.parents[1] / "workspaces/will/dayrun/reference"
-    if not theirs.is_dir():
-        return print("    not compared: Will's judge is not here")
-    sys.path[:0] = [str(theirs)]
-    from judge_general import judge_general
-    from mask_inbox.judge import built_in_judge
-    from mask_inbox.judge import general
-    from scipy import ndimage
-    flat = tifffile.imread(f / "images/c0.tif"), [tifffile.imread(f / f"masks/net_{k}/c0.tif").astype(np.uint8) for k in range(3)]
-    zz, yy, xx = np.mgrid[:20, :60, :70]; ball = np.hypot(np.hypot(2 * (zz - 9), yy - 30), xx - 30) < 15
-    deep = np.random.default_rng(1).normal(90, 9, ball.shape).astype(np.float32) + 40 * ball, [np.roll(ball, k, 2).astype(np.uint8) for k in range(4)]; deep[1][1][2:4, 2:4, 2:4] = 1
-    whole, general.LARGE = general.LARGE, {2: 2e4, 3: 2e4}  # a big image is made smaller first, and the maps come back at its size
-    for image, masks in (flat, deep): [judging.check(built_in_judge(image, some, "other"), some) for some in (masks[:1], masks)]
-    general.LARGE = whole
-    for (image, masks), spacing in ((flat, None), (flat, (4., 2.)), (deep, None), (deep, (2., 1., 1.))):
-        for some in (masks[:1], masks[1:2], masks[:2], masks):
-            a, b = judge_general(image, some, spacing=spacing), judging.check(built_in_judge(image, some, "other", spacing), some)
-            for x, y in zip(a["masks"], b["masks"]):
-                assert abs(x["rank_score"] - y["rank_score"]) < 1e-9 and (len(some) < 3 or np.allclose(x["map"], y["map"], atol=1e-3)) and all((p and p["score"]) == (q and q["score"]) or abs(p["score"] - q["score"]) < 1e-9 for p, q in zip(x["pillars"].values(), y["pillars"].values())), len(some)
-            if len(some) < 3:  # with few masks our map goes one step further than his
-                grad = ndimage.gaussian_gradient_magnitude(np.float32(image), 1.5 / (np.array(spacing or (1,) * image.ndim) / min(spacing or (1,)))); classes = np.unique(some)[1:]
-                for x, m in zip(a["masks"], some): assert np.allclose(x["map"], np.maximum(general.loose_pieces(m, classes)[2], general.on_edges(m, grad, np.percentile(grad, 90) + 1e-9)[1]), atol=1e-5)
 
 
 def best_flags(c):

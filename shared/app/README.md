@@ -42,20 +42,24 @@ uvx --from path/to/mic-hackathon/shared/app maskcheck      installed from a copy
 
 ## The judge
 
-- **It is Will's,** in `mask_inbox/judge/`: `judge_with_reference_accept` from `workspaces/will/dayrun/reference/judge_with_reference.py`, which builds on version 5 in `workspaces/will/overnight/judge/`.
-  The maths and the limits are the same. The sentences are ours, as his are written for colleagues. Do not tune it here.
-- **To bring in a new version** (some minutes):
-  1. `uv run shared/app/judge_numbers.py` takes over the new numbers, and shows what changed in his code since the last time, with the name of our file for it.
-  2. Make the same change in that file by hand. New sentences must make sense to someone who does not know our notes.
-  3. `uv run --with onnxruntime shared/app/test_app.py team` runs his judge and ours on 25 small cases. It fails when a number, a verdict or a map differs. Without `onnxruntime` and the model files it
-     compares 16 of them. A new version is judged again by itself in every results folder.
-- **Vesicles keep their Accept** (Yoel, 16 Dec; why: `AGENTS.md`, open questions). Will's `judge_with_reference_accept_safe` turns it off; in our copy that would be `NEVER_ACCEPT` in `judge/__init__.py`.
+- **Each judge that comes with the app is a folder** in `mask_inbox/judge/`, with a function `judge` (format: `shared/interface/judgement.py`) and a `card.json`: its date, how it decides, and what was
+  measured with it. `DEFAULT` in `mask_inbox/judge/__init__.py` names the one in use. **To swap it, change that line and nothing else.** `--judge v5` uses another one for one run. The page shows the name in
+  the menu of the mode, and the numbers in "What it cannot do" come from the card of the judge in use. A results folder that another judge made is judged again by itself, and decisions stay.
+- **To bring in a new version** (about 10 minutes, with the data in `data/`):
+  `uv run shared/app/judge_numbers.py take PATH.py:FUNCTION v7` copies it with the files it needs, checks it, measures it, and prints its numbers beside those of the default. Whoever runs it decides: the
+  tool does not refuse a judge for being worse. Read the sentences that it prints, as people will see them: they must make sense to someone who does not know our notes.
+  `measure v6` fills in a card again, and `compare v5 v6` prints the table from the cards.
+- **v6, the default,** is `judge_v6` from `workspaces/yoel/judge-audit/judge_v6.py`, and **v5** is Will's `judge_with_reference_accept` with the numbers in `workspaces/will/overnight/judge/`. Both were
+  written anew here with the same maths and plain sentences. Do not tune them here. `uv run --with onnxruntime shared/app/test_app.py team` runs the originals and ours on small cases, and fails when a number,
+  a verdict or a map differs. Without `onnxruntime` and the model files it compares only a part. The files: `gh release download judge-weights --dir data/_work/judge-weights`.
+- **v6 builds on v5:** it uses its checks, limits and numbers, so v5 stays. A judge from outside can do the same: `from mask_inbox.judge import checks, models, N`.
+- **Not measured:** v6 on masks from our own models. The docs show the numbers of v5 there, and say so. Put them into `own` of its card, and the objects whose limits held into `holds`.
+- **Vesicles keep their Accept** (Yoel, 16 Dec). To turn it off: `NEVER_ACCEPT` in `judge/v5/__init__.py`.
 - **The model files** for one or two masks are on the release [`judge-weights`](https://github.com/will700/mic-hackathon/releases/tag/judge-weights). `mask_inbox/judge/models.py` holds their address
-  and their digests. For the check above: `gh release download judge-weights --dir data/_work/judge-weights`. The package `onnxruntime` is in the normal install since 16 Dec, as without it the tool says nothing about where one
+  and their digests. The package `onnxruntime` is in the normal install since 16 Dec, as without it the tool says nothing about where one
   mask is wrong: 25 MB more to download, 82 MB more on disk (188 to 270). The line in `pyproject.toml` leaves it out on Macs with an Intel chip or macOS 13, where uv would find nothing to install. While this
   repository is private, the tool gets a 404 for the files, says so, and goes on without them.
-- **For anything else,** `judge/general.py` is a copy of his `judge_general` (`workspaces/will/dayrun/reference/judge_general.py`). `uv run shared/app/test_app.py something` compares the two.
-- **Where the limits are drawn:** only lamella images with three or more masks have limits on the score. For volumes the limit is on the overlap, so the page shows none (`cuts` in `judge/__init__.py`).
+- **Where the limits are drawn:** only lamella images with three or more masks have limits on the score. For volumes the limit is on the overlap, so the page shows none (`cuts` of each judge).
 
 ## Windows and Linux
 
@@ -96,7 +100,7 @@ Every text as it was, with the verdict and the number of words for each screen: 
 ## The sample and the tour
 
 - **20 small lamella images,** each with the masks of three models, in `mask_inbox/sample` (7 MB). All are from our dev set. The masks a person corrected are not in there.
-- **The judge accepts 12, asks about 6 and sends 2 back,** in balanced mode. That is close to the whole set: over all 132 dev images at this size it accepts 89, asks about 33 and sends 10 back. At full size: 83, 40 and 9.
+- **Judge v6 accepts 12, asks about 6 and sends 2 back,** in balanced mode. That is close to the whole set: `judge_numbers.py compare v6`.
 - **Half the size is not what the judge was measured on.** Against the full size, 9 of the 132 images go to another list, and in 99 another mask comes first, as the fit to the image is measured in
   pixels. So do not quote numbers from the sample.
 - **Credit and licence:** `mask_inbox/sample/CREDITS.txt`. We made them half as wide and half as high. `uv run shared/app/make_sample.py` makes them again from `data/fibsem`.

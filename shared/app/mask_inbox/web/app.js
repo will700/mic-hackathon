@@ -214,7 +214,7 @@ function queue() {
     <details class="menu modes"><summary class="btn quiet"><span>${MODES[mode][0]}<span class="hide-small"> mode</span></span>${icon('down')}</summary>
       <div class="sheet"><h2 id="mode-h">How often should it ask you?</h2>
         <div role="radiogroup" aria-labelledby="mode-h">${Object.entries(MODES).map(([k, [n, what]]) => `<button role="radio" data-mode="${k}" aria-checked="${k === mode}"><span><b>${n}</b>${what}</span><span class="num"></span></button>`).join('')}</div>
-        <p class="small subtle"><span id="alike"></span>Your own decisions never change.</p></div></details>
+        <p class="small subtle"><span id="alike"></span>Your own decisions never change. Judge ${esc(RUN.judge)}.</p></div></details>
     ${DEMO && !DEMO.own ? `<details class="menu" id="export"><summary class="btn quiet" aria-label="Export">${icon('export')}<span>Export</span></summary><div class="sheet"><h2>For your software</h2>${exportList()}</div></details>` : `<a class="btn quiet" id="export" href="#/export">${icon('export')}<span>Export</span></a>`}</div></header>
   <main class="queue">
     <div class="queue-head" id="head"></div>

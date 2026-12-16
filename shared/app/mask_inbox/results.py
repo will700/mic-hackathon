@@ -17,6 +17,7 @@
 import collections, contextlib, csv, datetime, io, itertools, json, multiprocessing, os, pathlib, sys, threading, time
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
 from concurrent.futures.process import BrokenProcessPool
+from . import judge as judges
 from . import FORMAT, NAME, OBJECTS, Problem, correct, home, judging, kinds, readers, upnext
 from .approved import Approved
 from .judging import MODES, insist, swap_in
@@ -615,7 +616,8 @@ class Runner:
     def __init__(self, store, folder, object, spec="built-in", workers=None, watch=False, on_case=None, door=None, change=False, numbers=None):
         self.kind = kinds.kind(object, numbers, store.run)  # with the name and numbers of an earlier run, if they are not given
         object = self.kind["object"]
-        self.kind["deep"] = OBJECTS[object].get("deep") if spec in ("built-in", "sample") else None  # a judge of their own may take both
+        self.ours = judges.shipped(spec) if spec != "sample" else None  # the name of a judge that comes with the tool
+        self.kind["deep"] = OBJECTS[object].get("deep") if judges.shipped(spec) else None  # a judge of their own may take both
         self.store, self.object, self.spec, self.watch, self.on_case = store, object, spec, watch or bool(door), on_case or (lambda c: None)
         self.folder, self.door = pathlib.Path(folder).expanduser().resolve(), door
         self.workers = min(60, workers or max(1, min(4, (os.cpu_count() or 2) - 1)))  # Windows cannot wait for more at once
@@ -623,16 +625,20 @@ class Runner:
         if before and not same(before, self.folder) and pathlib.Path(before).is_dir() and store.path.parent != self.folder:  # in the folder itself they came along with a copy of it, and what was decided is about what is in the files
             raise Problem(f"{store.path} holds the results of another folder, {before}. Choose another place for these.")
         name = store.run.get("judge", {}).get("name")
-        if spec == "built-in" and store.run.get("placeholder_scores") is False and name != "built_in_judge":
+        if self.ours and store.run.get("placeholder_scores") is False and not judges.shipped(name):
             raise Problem(f"{store.path} holds the results of another judge, {name}. Start the tool with that one, --judge FILE.py:{name}, or choose another place for these results.")
         was = store.run.get("object", object), store.run.get("called", self.kind["name"])  # with change, the person said so. Their decisions were about the other kind, so each comes back to them: see held()
         if not change and (was[0] != object or was[1].casefold() != self.kind["name"].casefold()) and any(s.get("outcome") for s in store.said().values()):
             raise Problem(f"{store.path} holds your decisions about {judging.as_word(was[1])}. Choose that kind, or another place for these results.")
         found = readers.scan(self.folder, empty=self.watch)  # says at once if the folder is no good
-        if spec == "built-in" and (self.watch or any(len(c["masks"]) < 3 for c in found["cases"])):
-            from .judge import models
-            models.fetch(object)
+        if self.ours and (self.watch or any(len(c["masks"]) < judges.models.FEW.get(object, 3) for c in found["cases"])):
+            judges.models.fetch(object)
         self.judge = judging.load_judge(spec)[1]
+        was, self.renewed = store.run.get("judge", {}), []
+        if store.judged() and was.get("version") != self.judge["version"]:  # nobody should wonder why the lists look different today
+            before, now_ = judges.shipped(was.get("name")) or was.get("name"), self.judge["name"]
+            self.renewed = [("The judge has changed since the last time" if before == now_ else f"The judge is another one: {now_}. Before it was {before}") + ". So all images are judged again. Your decisions stay. "
+                            "Answers about single places start again."]
         self.held, self.stopping, self.tried, self.alone, self.settling = Lock(store.path / ".lock"), threading.Event(), set(), set(), {}
         self.redo = set()  # on the list with their old result, and tried again now. So they do not count as done
         for f in [*(f for n in OURS for f in store.path.glob(f"{n}.*.tmp")), *(store.path / "cases").glob("*.tmp")]:
@@ -670,8 +676,8 @@ class Runner:
 
     def alone_note(self, found):
         """One or two masks need a model file (judge/models.py). Say so if it is not here, as the person may wonder why they see no error map, and why nothing is accepted."""
-        from .judge import models
-        if self.spec != "built-in" or self.object not in models.FILES or not (n := sum(0 < len(c["masks"]) < 3 for c in found["cases"])):
+        models = judges.models
+        if not self.ours or self.object not in models.FILES or not (n := sum(0 < len(c["masks"]) < 3 for c in found["cases"])):
             return []
         return [] if models.file(self.object) else [f"The extra file for one or two masks is missing, so the tool cannot say where they are wrong{'' if self.object == 'lamella' else ', and accepts none of them by itself'}. How to get it: Docs, Your folder, One or two masks."]
 
@@ -693,9 +699,9 @@ class Runner:
                 else:
                     gone.remove(id); del self.store.cases[id], self.store.revs[id]
         # The limits of our judge were set on the masks we had. People must know that when the tool accepts masks from models of their own
-        self.store.run["other_models"] = self.spec == "built-in" and not OBJECTS[self.object].get("holds") and not OBJECTS[self.object].get("free") and not found.get("ours")
+        self.store.run["other_models"] = bool(self.ours) and self.object not in judges.card(self.ours).get("holds", []) and not OBJECTS[self.object].get("free") and not found.get("ours")
         odd = kinds.unfit(self.kind["name"], self.kind["deep"], found["cases"])
-        self.store.run["notes"] = ([odd] if odd else []) + found["notes"] + self.person_note() + self.alone_note(found) + ([f"{len(gone)} image{'s are' if len(gone) > 1 else ' is'} no longer in the folder. The results are kept."] if gone else [])
+        self.store.run["notes"] = ([odd] if odd else []) + self.renewed + found["notes"] + self.person_note() + self.alone_note(found) + ([f"{len(gone)} image{'s are' if len(gone) > 1 else ' is'} no longer in the folder. The results are kept."] if gone else [])
         queued, came, touched = {case["id"] for case in self.todo} if not self.first else (), [], set()
         if self.first:
             every = [f for case in found["cases"] for f in readers.files_of(case)]

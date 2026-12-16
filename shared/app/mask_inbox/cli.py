@@ -1,5 +1,6 @@
 """The commands. maskcheck --help lists them, and the words for it are in main()."""
 import argparse, difflib, getpass, json, os, pathlib, re, shutil, signal, sys, threading, time, webbrowser
+from . import judge as judges
 from . import FORMAT, HERE, NAME, OBJECTS, PASSWORD, Problem, docs, kinds, say_utf8, version
 from .approved import quote, to_open
 
@@ -468,7 +469,7 @@ def show_docs(args):
     pages = {f.stem: f for f in sorted((HERE / "docs").glob("*.md"))}
     if args.page and args.page not in pages:
         raise Problem(f"There is no page called {args.page}. Choose one of {', '.join(pages)}.")
-    print(pages[args.page].read_text(encoding="utf-8") if args.page else docs(f"{HERE / 'docs'}{os.sep}"))
+    print(judges.page(pages[args.page].read_text(encoding="utf-8")) if args.page else docs(f"{HERE / 'docs'}{os.sep}"))
     return 0
 
 
@@ -541,7 +542,7 @@ def main():
     code = shared(("--exit-code", {"action": "store_true", "help": "end with 3 if images need a person"}))
     web = shared(("--no-browser", {"action": "store_true", "help": "do not open the browser"}), ("--port", {"type": int, "help": "port of the page"}))
     last = shared(("--workers", {"type": int, "metavar": "N", "help": "images judged at the same time (default: up to 4)"}),
-                  ("--judge", {"metavar": "FILE.py:FUNCTION", "help": "use a judge of your own"}))
+                  ("--judge", {"metavar": "FILE.py:FUNCTION", "help": f"use a judge of your own, or another of ours: {', '.join(judges.names())} (default: {judges.DEFAULT})"}))
     ap = Parser(prog=NAME, description=ABOUT, formatter_class=argparse.RawDescriptionHelpFormatter, usage=f"{NAME} [FOLDER] [options]\n       {NAME} COMMAND ...", parents=[work, web, waits, maps, code, last])
     ap.add_argument("--version", action="version", version=f"{NAME} {version()}")
     sub = ap.add_subparsers(dest="do", title="commands", metavar="COMMAND", parser_class=Parser)
