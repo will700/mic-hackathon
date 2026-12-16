@@ -25,7 +25,7 @@ Strictly paired protocol (across 3 seeds):
   6. Evaluates held-out REAL-LABEL 3D Dice & worst-quartile Dice on all 18 untouched `sealed` tomograms.
 
 Usage (workstation GPU, from repo root):
-  shared/overnight/launch -n n2-cl-syn -m 32 -t 3 -g 24 -- uv run workspaces/yoel/night2/closed_loop_synapsenet.py
+  shared/overnight/launch -n n2-cl-syn -m 32 -t 3 -g 24 -- uv run shared/night2/closed_loop_synapsenet.py
 """
 from __future__ import annotations
 
@@ -43,7 +43,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 HERE = pathlib.Path(__file__).resolve().parent
-REPO = HERE.parents[2]
+REPO = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(REPO / "workspaces/will/overnight/track1"))
 

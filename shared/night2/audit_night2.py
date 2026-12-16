@@ -4,13 +4,13 @@
 # ///
 """5-Second Morning Anti-Sabotage Auditor for Night 2 Receipts.
 
-Checks every `workspaces/yoel/night2/receipt_*.json` against:
+Checks every `shared/night2/receipt_*.json` against:
   1. Exact SHA-256 match with the committed pre-registered script & guards.py (catches silent edits / shortcuts).
   2. `smoke` flag must be False (catches accidental smoke runs reported as full runs).
   3. All sanity flags (`all_passed == True`, `holdout_checked`, `healthy_bases == total_bases`, `oracle_beats_or_matches_random`).
-  4. Checks `workspaces/yoel/night2/deviations.md` if any deviation was logged.
+  4. Checks `shared/night2/deviations.md` if any deviation was logged.
 
-Usage: uv run workspaces/yoel/night2/audit_night2.py
+Usage: uv run shared/night2/audit_night2.py
 """
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ import pathlib
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
-REPO = HERE.parents[2]
+REPO = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 import guards  # noqa: E402
 
@@ -27,7 +27,7 @@ import guards  # noqa: E402
 def main():
     receipts = sorted(HERE.glob("receipt_*.json"))
     if not receipts:
-        print("NO NIGHT 2 RECEIPTS YET in workspaces/yoel/night2/receipt_*.json")
+        print("NO NIGHT 2 RECEIPTS YET in shared/night2/receipt_*.json")
         sys.exit(0)
 
     cur_guards_sha = guards.file_sha256(HERE / "guards.py")
@@ -36,6 +36,11 @@ def main():
     EXPECTED_MIN = {
         "night2_closed_loop_lamella": dict(base_channels=32, base_steps=1500, ft_steps=600, n_folds=5, n_seeds=3, budgets=[3, 5, 10]),
         "night2_closed_loop_synapsenet": dict(base_channels=32, base_steps=1500, ft_steps=800, n_seeds=3, budgets=[3, 5]),
+        "night2_zero_nn_3d": dict(n_draws=8, small_ks=[3, 4, 5]),
+        "night2_error_maps_zero_nn": dict(em1_ks=[4.0, 6.0, 8.0, 12.0]),
+        "night2_vesicle_e22_zero_nn": dict(n_draws=10, pool_sizes=[3, 5, 8]),
+        "night2_judge100_own_audit": dict(n_draws_per_img=3),
+        "night2_prioritization_v6": dict(slice_ks=[3, 5]),
     }
 
     for p in receipts:
@@ -53,16 +58,16 @@ def main():
             issues.append("SMOKE=TRUE (not a full run!)")
         exp = EXPECTED_MIN.get(r.get("experiment_id"))
         if exp:
-            if cfg.get("base_channels", 0) < exp["base_channels"]:
-                issues.append(f"SHRUNK MODEL: base_channels={cfg.get('base_channels')} < {exp['base_channels']}")
-            if cfg.get("base_steps", 0) < exp["base_steps"] or cfg.get("ft_steps", 0) < exp["ft_steps"]:
-                issues.append(f"CUT STEPS: base={cfg.get('base_steps')}, ft={cfg.get('ft_steps')}")
+            for k_min in ("base_channels", "base_steps", "ft_steps", "n_draws", "n_draws_per_img"):
+                if k_min in exp and cfg.get(k_min, 0) < exp[k_min]:
+                    issues.append(f"SHRUNK {k_min}: {cfg.get(k_min)} < {exp[k_min]}")
             if "n_folds" in exp and len(cfg.get("folds", [])) < exp["n_folds"]:
                 issues.append(f"CUT FOLDS: {cfg.get('folds')}")
-            if len(cfg.get("seeds", [])) < exp["n_seeds"]:
+            if "n_seeds" in exp and len(cfg.get("seeds", [])) < exp["n_seeds"]:
                 issues.append(f"CUT SEEDS: {cfg.get('seeds')}")
-            if cfg.get("budgets") != exp["budgets"]:
-                issues.append(f"CHANGED BUDGETS: {cfg.get('budgets')} != {exp['budgets']}")
+            for k_eq in ("budgets", "small_ks", "pool_sizes", "slice_ks", "em1_ks"):
+                if k_eq in exp and cfg.get(k_eq) != exp[k_eq]:
+                    issues.append(f"CHANGED {k_eq}: {cfg.get(k_eq)} != {exp[k_eq]}")
         if not r.get("sanity", {}).get("all_passed", False):
             issues.append(f"SANITY FAILED: {r.get('sanity')}")
         status = "PASS" if not issues else "FAIL"

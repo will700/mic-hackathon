@@ -13,7 +13,7 @@ Only Yoel and Yoel's Claude write here. Everyone can read it. Rules: `AGENTS.md`
 `docs/notes/2026-12-15-deliverable-hld-proposal.md`, "What a technique is".
 
 `judge-audit/`: **worth a look.** Forensic audit of Judge v5, unified leakage-free eval & torture suite (`eval_suite.py`), balanced 6-metric error-map harness (`eval_errormaps.py`), and consolidated **Judge v6** (`judge_v6.py:judge_v6`, passes `check-judge` & 27/27 torture tests). Full results: `docs/notes/2026-12-16-judge-audit-and-v6.md`.
-`night2/`: **worth a look.** Pre-registered, self-auditing Night 2 experiment suite (`guards.py`, `closed_loop_lamella.py`, `closed_loop_synapsenet.py`, `audit_night2.py`) with hard anti-leakage/anti-sabotage assertions and SHA-256 receipts (`docs/notes/2026-12-16-overnight-plan-night-2.md`).
+`night2/`: moved to `shared/night2/` on 16 Dec (pointer README here). Pre-registered, self-auditing Night 2 suite for 100% Zero-NN Shipped Judge + Closed-Loop Active Retraining (`docs/notes/2026-12-16-overnight-plan-night-2.md`).
 `judge-router/`: can the image tell us which technique to trust? Run `router.py`, then `one_checked_frame.py`. Findings:
 `docs/notes/2026-12-15-judge-router.md`.
 

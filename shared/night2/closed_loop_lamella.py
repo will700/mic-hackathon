@@ -29,9 +29,9 @@ Strictly paired protocol (inside each fold f in 0..4 and seed s in 0..2):
      macro-IoU on foreground classes 1..4) and writes resumable per-run JSON + SHA-256 audit receipt.
 
 Usage (workstation GPU, from repo root):
-  shared/overnight/launch -n n2-cl-lam -m 32 -t 3 -g 24 -- uv run workspaces/yoel/night2/closed_loop_lamella.py
+  shared/overnight/launch -n n2-cl-lam -m 32 -t 3 -g 24 -- uv run shared/night2/closed_loop_lamella.py
 Local quick smoke check (CPU/MPS, 1 fold, tiny steps — marked smoke=True in receipt):
-  uv run workspaces/yoel/night2/closed_loop_lamella.py --smoke
+  uv run shared/night2/closed_loop_lamella.py --smoke
 """
 from __future__ import annotations
 
@@ -53,7 +53,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 HERE = pathlib.Path(__file__).resolve().parent
-REPO = HERE.parents[2]
+REPO = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(REPO / "shared/app"))
 sys.path.insert(0, str(REPO / "workspaces/yoel/judge-audit"))

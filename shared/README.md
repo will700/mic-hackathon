@@ -66,4 +66,8 @@ numbers, agreement between every pair of candidates and, where the answer exists
 it with `json.load` instead of recomputing. How the parts fit: `explorer/CONTRACT.md`.
 
 `overnight/`: `launch` starts a heavy job on the workstation with a memory cap and a time limit, and refuses it if the
-machine would run short. Used by `docs/notes/2026-12-15-overnight-plan.md`. `test.sh` checks it in Docker.
+machine would run short. Used by `docs/notes/2026-12-15-overnight-plan.md` and Night 2. `test.sh` checks it in Docker.
+
+### `night2/`: Night 2 pre-registered, self-auditing experiment suite
+
+Pre-built, immutable scripts (`guards.py`, `audit_night2.py`, `closed_loop_lamella.py`, `closed_loop_synapsenet.py`, `judge100_own_audit.py`, `zero_nn_3d.py`, `error_maps_zero_nn.py`, `vesicle_e22_zero_nn.py`, `prioritization_v6.py`) targeting a **100% Zero-NN Shipped Judge** and **GPU Closed-Loop Active Retraining Proof** with runtime anti-leakage/anti-sabotage assertions and SHA-256 receipts. Plan and verbatim commands: `night2/README.md` and `docs/notes/2026-12-16-overnight-plan-night-2.md`.

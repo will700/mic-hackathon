@@ -20,7 +20,7 @@ from typing import Iterable
 
 import numpy as np
 
-REPO = pathlib.Path(__file__).resolve().parents[3]
+REPO = pathlib.Path(__file__).resolve().parents[2]
 SPLIT_PATH = REPO / "shared/splits/lamella_split.json"
 
 LABELLED_VESICLE = frozenset({"CryoET008", "CryoET020", "CryoET024", "CryoET030", "CryoET042"})
