@@ -19,8 +19,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "../e1"))
 from sam_checks import volume, cases, REPO, W  # noqa: E402
 
-OUT = os.path.join(REPO, "data/_work/dayrun/e6"); BLOCK = {"vesicle": (5, 64, 64), "placenta": (32, 32, 32)}
-T1 = json.load(open(f"{W}/t1/split.json")); K = {"vesicle": 4, "placenta": 3}
+OWN = os.environ.get("OWN") == "1"   # E6b: our own model masks (real model mistakes); reference u2d_s0 (u2d_s1 for the u2d_s0 mask itself)
+OUT = os.path.join(REPO, "data/_work/dayrun/e6own" if OWN else "data/_work/dayrun/e6"); BLOCK = {"vesicle": (5, 64, 64), "placenta": (32, 32, 32), "synapse": (16, 64, 64)}
+T1 = json.load(open(f"{W}/t1/split.json")); K = {"vesicle": 4, "placenta": 3, "synapse": None}
 
 
 def border(m):
@@ -45,11 +46,12 @@ def run(args):
     if info["part"] not in ("loop", "sealed"): return c, "skipped"
     t0 = time.time(); img, masks = volume(c, ds); del img
     z = np.load(f"{W}/t1/cache/{c}.npz"); sh = tuple(z["shape"]); vote = np.unpackbits(z["vote"], axis=-1)[..., : sh[-1]] > 0
-    ref = masks[f"{c}/u2d_s0"][1] > 0
-    G = {k: m > 0 for k, (s, m) in masks.items() if s == "given"}; bs = BLOCK[ds]; n_vol = np.prod([s - s % b for s, b in zip(vote.shape, bs)])
+    ref0 = masks[f"{c}/u2d_s0"][1] > 0; ref1 = masks[f"{c}/u2d_s1"][1] > 0
+    G = {k: m > 0 for k, (s, m) in masks.items() if s == ("track1" if OWN else "given")}; bs = BLOCK[ds]; n_vol = np.prod([s - s % b for s, b in zip(vote.shape, bs)])
     bvox = np.prod(bs); rng = np.random.default_rng(0); res = {}
     for k, m in G.items():
-        others = np.sum([o for kk, o in G.items() if kk != k], 0) >= K[ds]
+        ref = ref1 if k.endswith("/u2d_s0") else ref0
+        others = np.sum([o for kk, o in G.items() if kk != k], 0) >= (K[ds] or (len(G) - 1) / 2)
         wrong = blocks(m != vote, bs); tot = wrong.sum()
         if tot == 0: continue
         cand = blocks(border(m) | border(ref), bs) > 0
@@ -69,7 +71,7 @@ def run(args):
 def report():
     import pandas as pd
     rows = [dict(case=d["case"], dataset=d["dataset"], mask=k, **v) for f in glob.glob(f"{OUT}/*.json") for d in [json.load(open(f))] for k, v in d["masks"].items()]
-    D = pd.DataFrame(rows); out = ["# E6: where to look with one given 3D mask (share of its wrong voxels found; truth = vote; volumes count once, 95% intervals)", ""]
+    D = pd.DataFrame(rows); out = ["# E6" + ("b (OUR model masks; SynapseNet truth = real label)" if OWN else "") + ": where to look with one given 3D mask (share of its wrong voxels found; truth = vote; volumes count once, 95% intervals)", ""]
     for ds, g in D.groupby("dataset"):
         V = g.drop(columns=["mask", "dataset"]).groupby("case").mean(); rng = np.random.default_rng(0)
         out += [f"## {ds} ({len(V)} volumes)", "", "| order | 5% | 10% | 20% |", "|---|---|---|---|"]
@@ -80,7 +82,7 @@ def report():
                 cells.append(f"{v.mean():.0%} ({np.quantile(b, .025):.0%} to {np.quantile(b, .975):.0%})")
             out.append(f"| {n} | " + " | ".join(cells) + " |")
         out.append("")
-    txt = "\n".join(out); open(os.path.join(HERE, "report_e6.md"), "w").write(txt); print(txt)
+    txt = "\n".join(out); open(os.path.join(HERE, "report_e6own.md" if OWN else "report_e6.md"), "w").write(txt); print(txt)
 
 
 if __name__ == "__main__":
