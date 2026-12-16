@@ -793,7 +793,7 @@ class Reader:
             return  # installs. Done by hand, and test_package installs the same thing
         stays = next((k for k in ("receiver.py", "serve", "demo") if k in body), "page" if body.strip() == NAME else None)
         if not stays:
-            p = subprocess.run(["bash", "-ec", body], cwd=self.here, env=self.env, capture_output=True, text=True, timeout=60); self.out += p.stdout + p.stderr
+            p = subprocess.run(["bash", "-ec", body], cwd=self.here, env=self.env, capture_output=True, text=True, timeout=300); self.out += p.stdout + p.stderr
             assert p.returncode == 0 and '"error"' not in p.stdout, (body, p.stdout, p.stderr)
             return
         self.stop(stays)

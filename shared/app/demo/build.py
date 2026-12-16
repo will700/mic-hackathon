@@ -75,8 +75,8 @@ def colours(store, c):
     """(grey picture, best mask, its error map) of a flat case, as the page has them."""
     W, H = c["size"]
     grey = np.asarray(Image.open(store / f"cases/{c['file']}.webp").convert("L")).astype(float)
-    packed = np.frombuffer(gzip.decompress((store / f"cases/{c['file']}.masks.gz").read_bytes()), np.uint8).reshape(-1, H, W)[c["order"][0]]
-    return np.repeat(grey[..., None], 3, 2), packed & 15, packed >> 7
+    packed = np.frombuffer(gzip.decompress((store / f"cases/{c['file']}.masks.gz").read_bytes()), "<u2").reshape(-1, H, W)[c["order"][0]]
+    return np.repeat(grey[..., None], 3, 2), packed & 15, packed >> 10 > 0
 
 
 def intro(store, c, to):
@@ -173,7 +173,7 @@ def check_corrected(data, out):
         slot = next(s for s in "ABCD" if who[c["id"]][s] == "proofread")
         W, H = c["size"]
         theirs = judging.shrink(np.atleast_3d(tifffile.imread(at / where[c["id"]][f"label_{slot}"])).transpose(2, 0, 1), 1, c["step"][0], "most")[0]
-        ours = np.frombuffer(gzip.decompress((out / f"results/cases/{c['file']}.masks.bin").read_bytes()), np.uint8).reshape(-1, H, W) & 15
+        ours = np.frombuffer(gzip.decompress((out / f"results/cases/{c['file']}.masks.bin").read_bytes()), "<u2").reshape(-1, H, W) & 15
         if any((m == theirs).all() for m in ours):
             raise SystemExit(f"NOT READY: a mask of {c['id']} is the same as the one a person corrected. Choose another image.")
 

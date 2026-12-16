@@ -47,7 +47,7 @@ window.DEMO = (() => {
   const called = (c, k) => c.classes[k];
   const inWords = (c, m, p, says) => {
     const f = c.masks[m].flags[p], here = called(c, f.says), there = f.others == null ? '' : called(c, f.others), [step, deep] = c.step;
-    return { slice: f.z * deep + 1, box: boxed(c, f), here, there, person: typeof says === 'number' ? called(c, says) : { mask: here, others: there || `not ${here}`, else: 'something else', unsure: 'not sure' }[says] };
+    return { slice: f.z * deep + 1, box: boxed(c, f), here, there, person: typeof says === 'number' ? called(c, says) : { mask: here, others: there || `not ${here}`, else: 'a mix, or something else', unsure: 'not sure' }[says] };
   };
   const boxed = (c, f) => f.box.map((v, i) => Math.min(v * c.step[0], c.raw[i % 2]));
   const content = (c, m) => c.files.split('-')[1].split('.')[m].slice(0, 12);  // two sources may have sent the same mask
@@ -95,7 +95,7 @@ window.DEMO = (() => {
       for (let i = 0; i < cuts.length; i += 2) for (let x = Math.max(0, Math.ceil(cuts[i])); x <= Math.min(W - 1, cuts[i + 1]); x++) inside.push(y * W + x);
     }
     if (inside.length < 4) return { error: 'That is too small. Zoom in and draw it again.' };
-    let all; try { all = new Uint8Array(await new Response((await masks(c.file)).body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); } catch { return { error: 'The masks of this image could not be loaded. Try again.' }; }
+    let all; try { all = new Uint16Array(await new Response((await masks(c.file)).body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); } catch { return { error: 'The masks of this image could not be loaded. Try again.' }; }
     const by = c.masks.map((_, m) => { const n = new Array(16).fill(0); inside.forEach((i) => { n[all[m * W * H + i] & 15] += 1; }); return n.indexOf(Math.max(...n)); });
     const ys = inside.map((i) => Math.floor(i / W)), xs = inside.map((i) => i % W), least = (a) => a.reduce((x, y) => Math.min(x, y)), most = (a) => a.reduce((x, y) => Math.max(x, y));
     return { z: 0, box: [least(xs), least(ys), most(xs) + 1, most(ys) + 1], size: inside.length, path: `M${path.map(([x, y]) => `${(x / f).toFixed(1)} ${(y / f).toFixed(1)}`).join('L')}Z`, by };
