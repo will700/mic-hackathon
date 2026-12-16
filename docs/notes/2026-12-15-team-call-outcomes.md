@@ -159,7 +159,7 @@ What follows for the mock-up (Claude's reading, not agreed):
   prize, so it is a good second step for the UI.
 - **Choose a different candidate per slice.** Rejected: a candidate is judged as a whole volume.
 - **Building the rest of the loop** (re-segment or re-acquire after Reject, or use our score to train better models).
-  Not built, but mention it in the summary and video. How the loop shapes the UI is in "The three outcomes are the
+  Not built, but mention it in the summary and video. _(16 Dec: there is now a canvas that shows the loop with the real tool in it and the rest replayed: `shared/app/README.md`, "The loop".)_ How the loop shapes the UI is in "The three outcomes are the
   routes of a closed loop" above.
 - **A fourth pillar: Claude with Valency MCP reading papers.** Not taken up. Valency is for our literature review.
 

@@ -114,6 +114,17 @@ Do not break these. Each has a check in `test_app.py`.
 **Size and speed** (8-core laptop with 16 GB, 16 Dec): a lamella image takes half a second and four run at once, so the 132 dev images take 20 s. A vesicle volume of 103 x 512 x 512 with 8 masks takes 6 s and
 2.9 GB. A placenta volume of 512 cubed with 10 masks takes 58 s and 5.1 GB. With a model file, one or two masks of a volume took 60 to 90 s on the same laptop while it was busy. Big volumes run one at a time.
 
+## The loop, for a talk or a video
+
+`uv run shared/app/loop/run.py` opens a canvas with the whole loop: microscope, segmentation, this tool, and the ways out of it. The tool in the middle is the real one, running: click it to go in, decide about an
+image, and "Back to the loop" shows your decision travel on. 20 images, about two minutes. `--check` runs it fast without a page and checks where each image ends.
+
+- **Real:** the tool, its judge, each decision, and the web calls between the tool and the rest (`POST /cases`, and the messages of `--notify`). `loop/run.py` is also an example of a lab's side of them.
+- **Replayed:** the microscope and the segmentation hand out the sample's files. Nothing is connected to an instrument and no model is trained, so do not say so in a talk. The dashed line to training is a next step, not built.
+- **Planted:** in the first try of 4 images we cut a piece out of each mask, so that a second try can be accepted. The canvas says so at that moment.
+- **The lab's rule, not the tool's:** sent back once, try again. Sent back twice, set it aside for training. This is for a reason: on the two really bad sample images (0034, 0084), removing loose pieces
+  did not help, and all 7 other dev frames that look like them were sent back too (16 Dec, half size, three masks). So trying again for ever is of no use there; the model has to learn them.
+
 ## Not built yet
 
 Pinch zoom on a phone, and masks in anything but TIFF.
