@@ -106,3 +106,13 @@ the web calls are described in OpenAPI, the server is a normal container with on
   one JSON object with what to do next; H's skill runs the circle: segment, check, ask the person, redo what was sent back, again. The agent never answers the review questions itself.
 - 15:42: **Yoel: vesicles keep their Accept.** Sending every volume to a person brings back the bottleneck the tool is there to remove, and the judge is the teammates' work. `NEVER_ACCEPT` stays empty. The page and the docs say that the
   limits did not hold for a lab's own models, with Will's corrected numbers.
+- 16:15 (K): **part 1 is on `main`: `results/approved/`.** The Export menu and the "You are done" screen open the folder, or save it as one zip file where no window can open (container, SSH).
+- 16:15 (K): **for agent H, the loop with a coding agent. Final names:** `maskcheck FOLDER --object lamella --wait --timeout 2h`. `--wait` is what `code --wait` calls it, and `--timeout` reads `90s`, `30m`, `2h` like the command `timeout`.
+  - It judges what is new, opens the page as soon as an image needs the person, and ends by itself 10 seconds after the last one has an outcome. The person can press "Not yet", or "Hand back now" to stop early. If no image needs a person, it ends without a page.
+    Without a screen (SSH, server) it prints the address and the `ssh -L` command. Closing the tab does not end it. An agent starts it in the background.
+  - stdout is one JSON object, as with `run --json`, and all else goes to stderr. Its final form (it replaces the one in the note of 15:40; what was there keeps its name):
+    `status` (`finished`; `stopped`: handed back early or Ctrl-C; `timeout`; `failed`, with `error`), the counts `images`, `accept`, `review`, `reject`, `failed`, `approved` (the folder), `accepted` (the files in it),
+    `sent_back` (`{"case", "next_step"}` each, `next_step` is `"image again"`, `"segment again"`, or `null` when the tool sent it back by itself), `waiting` (the images that still need a person), `problems` (`{"case", "why"}`: a file that could not be read, for
+    the agent to repair), `results`, `open` (the command that opens what waits, or `null`).
+  - Exit code 0 also when images wait, after "Hand back now" and after the time is up: read `status`. With `--exit-code` it is 3 if images still wait. 130 after Ctrl-C.
+  - The next round is the same command again: only what is new is judged and asked. `--object` is then not needed.
