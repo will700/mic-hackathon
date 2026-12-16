@@ -782,7 +782,7 @@ class Reader:
     def follow(self):
         try:
             for kind, label, body in FENCE.findall(self.text):
-                getattr(self, f"{kind}_")(label, self.ours(body))
+                getattr(self, f"{kind}_")(label, body if kind == "prompt" else self.ours(body))  # a prompt is read, not run
             return self
         except BaseException as e:
             self.stop()
