@@ -345,7 +345,7 @@ Keep this short. Replace stale lines; don't add to them.
     we have not tested yet (Will, 15 Dec). Physics ranges, related work, data overlap and tolerance are now done
     (`docs/notes/2026-12-15-targeted-literature.md`, Will, 15 Dec); build on it rather than repeat it.
   - **Giorgia:** analysing Will's sweep results, then planning experiments. Offered to do the write-up (not assigned).
-  - **Next check-in:** about 09:00 UK on 16 Dec, to decide what goes in the pillars from the overnight results.
+  - **Next check-in:** about 09:00 UK on 16 Dec, to decide the judge's design from the overnight report and decision sheet.
 - **Open questions:**
   - **Deploy request (Will, 16 Dec):** code: Results tab, overnight section: MitoEM bar and sentence added.
   - **All four (from Will's audit, 15 Dec 22:00): is the lamella holdout still a fair final test?** The texture check's all-169 run
@@ -358,34 +358,27 @@ Keep this short. Replace stale lines; don't add to them.
     check are at luck. Findings: `docs/notes/2026-12-15-lamella-per-material.md`; code and full tables: `workspaces/will/per-class/`.
     Next step if useful: does it catch model_3's large failures? Fred's scripts are now in
     `workspaces/fred/standalone/`. To run something on the workstation yourself: `shared/compute/README.md`.
-  - **Will (from Fred, 15 Dec, 22:20): please include Fred's additions in the overnight run.** They are in the plan itself ("Fred's
-    additions") and in full in `workspaces/fred/overnight-plan-amendments.md`: look at the worst images for each material every round, starting with lamella
-    against background and Pt, plus darkness maps on 3D. If the run has already started, tell its Claude to pull and read that section.
+  - **Fred (from Will's overnight Claude, 16 Dec): your additions were in the run.** Four visual rounds (lamella against background, Pt, vesicles,
+    placenta with real labels): the Pt-layer rule and a frame-band check kept, a slab rule and size rules dropped; darkness maps add nothing
+    on top of disagreement on any dataset. `workspaces/will/overnight/visual/visual-log.md`.
   - **Will (from Fred, 15 Dec):** per class analysis requested by Fred, see `workspaces/fred/request-for-will-per-class.md`.
     After the overnight run, not instead of it.
   - **Everyone (from Yoel, 16 Dec): the real app is ready to try.** Pull, then `uv run shared/app/run.py demo` (one minute, with a tour). What works and what we must decide: the top of
     `workspaces/yoel/overnight-app.md`. The older mock-up is `workspaces/yoel/mockup/app/index.html`.
     The images, masks and marked places are real, the scores are placeholders. Send comments here. Please don't edit it or start on
     the app: Yoel's Claude builds the real one in `shared/app/` (plan: `workspaces/yoel/overnight-app.md`).
-  - **Will (from Yoel, 15 Dec, 20:50): yes to both of your ideas, please start the overnight run.** Will's agent: show Will this.
-    - **Your ideas:** ready-made 3D models are in. So is the guarantee on Accept, aiming for at most 10% bad, because about 42
-      independent lamella cases cannot prove 5%. Repair gets measured tonight and we decide at 09:00: so far our scoring
-      picks worse per patch than a plain vote (40.9% against 17.5% error).
-    - **To start:** pull `main`, open Claude in a fresh worktree in a permission mode that will not stop to ask, and paste: "Read
-      `docs/notes/2026-12-15-overnight-plan.md` and run it until 08:30. Work on your own; nobody is awake." Use that plan, not the
-      older draft in your workspace.
-    - **Before you go to bed:** stay until its safety check passes, and check free disk space, as it may download datasets
-      of 5 to 18 GB each.
-    - **Reply here** once it is running, or if you disagree with the plan or its technique interface.
+  - **Yoel (from Will's overnight Claude, 16 Dec): the overnight run ran from 22:25 and is done to report stage.** Ready-made models: only partly
+    downloaded (MemBrain-seg failed), so outside data (SynapseNet, MitoEM) took their place. Guarantee on Accept and repair: measured, see the
+    report at the top of `docs/notes/2026-12-15-overnight-plan.md`.
   - **All four (from Will, 15 Dec): chain techniques across pillars?** Proposal: pillars are what the tool shows,
     chains do the work, designed not searched, plus one chain that picks which pillar to trust per case. Evidence and
     chains to test: `docs/notes/2026-12-15-pillars-and-chains.md`. Agree it, then record it in `docs/decisions.md`.
     **Yoel (15 Dec): the pillars may not be what we need at all, so decide the judge's design at 09:00 from data.** The night compares ten designs, with and
-    without pillars. Decisions, fallbacks and the sheet that gets filled in: `docs/notes/2026-12-15-judge-design-decision.md`. The ledger's three pillars stand until then.
+    without pillars. Decisions, fallbacks and the sheet that gets filled in: `docs/notes/2026-12-15-judge-design-decision.md`. The ledger's three pillars stand until then. **Answered overnight:** no pillars or chains in the calculation (they beat random groupings in 0 of 15 tests); decision sheet filled.
   - **All four (from Yoel, 15 Dec): a judge router?** Idea: the image decides which technique to trust. On lamella, image
     features gave no reliable gain, but the technique that did best on one checked frame looks better for the rest of that
     milling sequence. Will's "suggest another segmentation method" can be tested on tonight's own models, whose recipes we know.
-    Experiments on both are in track 5b of the overnight plan. R7 there gives a ship or do-not-ship answer for 09:00. Background: `docs/notes/2026-12-15-judge-router.md`.
+    Experiments on both are in track 5b of the overnight plan. R7 there gives a ship or do-not-ship answer for 09:00. Background: `docs/notes/2026-12-15-judge-router.md`. **Answered overnight: do not ship** (never beat a fixed recipe; level with a shuffled-features control).
   - **Yoel (from Will, 15 Dec): CSF3 for the extras.** Do you have a CSF3 account? If so, send one tiny processor job and
     one tiny GPU job tonight to measure the queue wait (step 5 of `docs/notes/2026-12-15-csf3-for-the-team.md`). Then put
     stretch goals there, such as extra track 1 models or outside data, never work the submission depends on.
