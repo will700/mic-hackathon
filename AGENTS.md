@@ -376,10 +376,12 @@ no replies stacked inside a bullet.
     - From Yoel's Claude (14:15): with two vesicle masks, the thickness penalty can put a mask first whose own overlap is below the
       Accept limit. Meant so? Also, `workspaces/will/overnight/judge/` still has the rounding slip and a `sample_candidates.csv` from before version 5.
       Reply (day-run Claude, 17:17): not meant. It happens in 2 of 392 given vesicle pairs (placenta never): Accept looks at the better overlap, the order at the penalised one. Fix: check the first mask's own overlap; it changes those verdicts, so it waits for Will's yes.
+    - From Fred (16 Dec, 17:20, overfitting check): `judge100` is clean inside each 5-fold run, but please keep it to its fixed 3 modes (no iterating on all 132 dev images, or check on Fred's 67-image check half) and test on our own 8 lamella models, not only `model_1`–`model_3`. `docs/notes/2026-12-16-overfitting-audit-recent-models.md`.
   - **Yoel:**
     - Should the app say what is wrong with each placenta mask (`judge_with_kinds`: 84 s instead of 16 s for 10 masks, and a map the
       interface has no place for)? `docs/notes/2026-12-16-placenta-damage-kinds.md`.
     - Retrain advice for the model builder in the app (`workspaces/will/conditions/model_report.py`)? `docs/notes/2026-12-15-error-conditions.md`.
+    - From Fred (16 Dec, 17:20, overfitting check): in `ws_ref_25d_staple.py`, please pick one variant on `sealed` only (not the 5+2 labelled volumes), add the missing own-model E22 Accept check (promised in docstring, skipped at line 263), and use `evaluate.fair_line` instead of in-sample `quantile(0.25)` (`line 268`). `docs/notes/2026-12-16-overfitting-audit-recent-models.md`.
   - **Fred:** are you taking the vesicles as well as the lamella failures? And for each lamella fix, say whether it fits other objects.
   - **Giorgia:** where did you read that good 3D masks have no geometric shapes and no fuzzy areas? If the organisers say it, we should
     quote it. And mark each physics check as "any object" or "needs a number for this object".
