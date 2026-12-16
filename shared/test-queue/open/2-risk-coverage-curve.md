@@ -5,5 +5,5 @@
 - **How:** Lamella: the 396 given model masks with the judge's cross-fitted scores (the data behind the threshold demo on the Explain tab). 3D: the E19 and E12 tables. One figure for the write-up and the Results tab; count lamella per sequence as well as per mask.
 - **Time:** 30 to 45 min
 - **Needs:** nothing
-- **Owner:** nobody yet
+- **Owner:** Will (day run), since 2026-12-16
 - **Source:** `docs/notes/2026-12-15-targeted-literature.md`, section 6
