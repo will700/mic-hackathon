@@ -46,3 +46,6 @@ docs page show whatever reasons it is given, in a list: any number, any names. W
 - 15 Dec, 23:40: started step 2.
 - 15 Dec, 23:57: step 2 is built: one command installs and starts the app, sample images come with it, and the tour runs on those and never on the person's own folder. Its checks pass.
   Next: a separate agent tests it. The code moved from `shared/app/engine` to `shared/app/mask_inbox`.
+- 16 Dec, 00:15: step 2 installed by the overseer from scratch in an empty folder: works. The first start was slow (about 20 s to the judged sample, now 10 s: one function loaded
+  half of SciPy). A separate agent tests step 2 while step 3 is built. Design of step 3: one command, `serve`, with the inbox, the watched folder and `POST /cases` together. A
+  posted case is saved into the watched folder, so there is one way in. Messages are worked out from the results folder, so none is lost when the tool stops.

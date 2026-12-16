@@ -7,7 +7,7 @@ import gzip, hashlib, importlib.util, io, json, os, pathlib, sys, threading, tim
 import numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
-from skimage import measure
+from skimage.measure import find_contours
 from . import FORMAT, HERE, OBJECTS, SHARED, Problem, readers
 
 try:
@@ -101,6 +101,24 @@ def shrink(v, fz, f, how):
     return np.stack(rows)
 
 
+def fewer_points(line, far):
+    """The same outline with fewer points, never more than `far` from the original (Douglas and Peucker). Like approximate_polygon in
+    scikit-image, which loads so much of SciPy that the first start after an install took ten seconds longer."""
+    keep, todo = {0, len(line) - 1}, [(0, len(line) - 1)]
+    while todo:
+        a, b = todo.pop()
+        p, along = line[a + 1:b], line[b] - line[a]
+        if not len(p):
+            continue
+        t = np.clip((p - line[a]) @ along / max(along @ along, 1e-12), 0, 1)  # the nearest point of the straight piece from a to b
+        off = np.hypot(*(p - line[a] - t[:, None] * along).T)
+        if off.max() > far:
+            k = a + 1 + int(off.argmax())
+            keep.add(k)
+            todo += [(a, k), (k, b)]
+    return line[sorted(keep)]
+
+
 def places(bad, masks, i, least):
     """The error map of mask i as a short list of places, biggest first. Each says what every mask has there."""
     lab, n = ndi.label(bad, np.ones((3, 3, 3)))
@@ -120,7 +138,7 @@ def places(bad, masks, i, least):
         others = by[:i] + by[i + 1:]
         most = max(others, key=others.count) if others else None
         fat = np.pad(ndi.binary_dilation(np.pad(region[z], 4), iterations=3), 1)
-        line = measure.approximate_polygon(max(measure.find_contours(fat.astype(float), 0.5), key=len) - 5, 0.8)
+        line = fewer_points(max(find_contours(fat.astype(float), 0.5), key=len) - 5, 0.8)
         found.append({"z": box[0].start + z, "box": [int(x0 + xs.min()), int(y0 + ys.min()), int(x0 + xs.max()) + 1, int(y0 + ys.max()) + 1], "size": int(sizes[k]),
                       "path": "M" + "L".join(f"{min(W, max(0, x + x0)):.0f} {min(H, max(0, y + y0)):.0f}" for y, x in line) + "Z",
                       "says": by[i], "others": most if others and most != by[i] and others.count(most) * 2 > len(others) else None, "by": by})
