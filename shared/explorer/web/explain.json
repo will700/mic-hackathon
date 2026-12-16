@@ -272,6 +272,281 @@
       ]
     },
     {
+      "id": "techniques",
+      "title": "Techniques in pictures",
+      "sub": "all of them, on one real image",
+      "intro": "A technique is a small calculation that looks at a mask and gives back one number: how good the mask looks. It never sees the answer. We also call it a check, or a signal. Everything the tool does is built from these.",
+      "parts": [
+        {
+          "io": true
+        },
+        "Every technique asks **one plain question** about the mask. Different techniques ask different questions, so they catch different mistakes, and each one is blind to some. Below is every technique in the judge's library, run on the same image.",
+        {
+          "h": "One example for all of them"
+        },
+        {
+          "imgs": [
+            {
+              "img": "tk_ex_image",
+              "cap": "**The image.** A lamella: the grey slab in the middle."
+            },
+            {
+              "img": "tk_ex_bad",
+              "cap": "**A bad mask,** from a model. It calls the top of the slab vacuum (yellow)."
+            },
+            {
+              "img": "tk_ex_good",
+              "cap": "**A good mask:** the one a person corrected. The whole slab is lamella (green)."
+            },
+            {
+              "img": "tk_ex_wrong",
+              "cap": "**Where the bad mask is wrong** (red): 5.3% of the image. No technique is shown this."
+            }
+          ],
+          "w": 230
+        },
+        "For each technique you see **what it looks at** in the bad mask and in the good mask, and **the sentence it gives back** for each. The coloured label says whether it told the two apart on this one image. The numbers under it say how often it is right over hundreds of masks (from models we trained, some weak on purpose).",
+        {
+          "h": "Family 1: does the mask match the picture?"
+        },
+        "These need one mask and the image. A picture offers three things to check a mask against:",
+        {
+          "imgs": [
+            {
+              "img": "tk_ex_image",
+              "cap": "**Brightness:** how light or dark each place is."
+            },
+            {
+              "img": "tk_ex_texture",
+              "cap": "**Texture:** how grainy each place is. White: busy. Black: smooth."
+            },
+            {
+              "img": "tk_ex_edges",
+              "cap": "**Edges:** where the brightness changes sharply."
+            }
+          ],
+          "w": 300
+        },
+        {
+          "techs": [
+            {
+              "id": "fit_fisher",
+              "name": "Brightness explained",
+              "needs": "one mask + the image",
+              "asks": "If every region of the mask were filled with one flat grey, how much of the picture would that explain?",
+              "read": "The image redrawn with one grey per region of the mask, like paint by numbers. The bad mask paints the top of the slab black, as if it were empty space; the picture shows grey slab there.",
+              "judge": "In the one-mask average."
+            },
+            {
+              "id": "fit_tex",
+              "name": "Texture explained",
+              "needs": "one mask + the image",
+              "asks": "The same question for texture: do the mask's regions differ in how grainy they are?",
+              "read": "The texture picture, one value per region. Slab and empty space are both smooth, so this technique cannot see the mistake: an example of a blind spot.",
+              "judge": "In the one-mask average."
+            },
+            {
+              "id": "fit_edge",
+              "name": "Borders on real edges",
+              "needs": "one mask + the image",
+              "asks": "Do the mask's borders run along edges you can see in the picture?",
+              "read": "White lines: edges in the picture. Green: border on a strong edge. Red: border through flat image. The bad mask draws a border across the slab, where the picture has no edge.",
+              "judge": "In the one-mask average. The best technique for choosing between two lamella masks (75% of pairs)."
+            },
+            {
+              "id": "fit_self",
+              "name": "Self-fit",
+              "needs": "one mask + the image",
+              "asks": "Teach a tiny classifier what each material looks like, using only this mask as the teacher. Can it then redraw the mask from the picture?",
+              "read": "Red: places the classifier would label differently from its own teacher. A mask that contradicts the picture is harder to learn from.",
+              "judge": "In the one-mask average. For placenta with two or three masks it is used alone."
+            },
+            {
+              "id": "cond_dark",
+              "name": "Borders in the dark",
+              "needs": "one mask + the image",
+              "asks": "How much of the mask's border runs through the darkest parts of the picture, where masks tend to lose things?",
+              "read": "Blue: the darkest 15% of the image. Red: border inside it. Here the good mask has slightly more border in the dark, so the technique points the wrong way. It warns about hard places more than about bad masks.",
+              "judge": "In the one-mask average. Adds nothing to an error map."
+            }
+          ]
+        },
+        {
+          "h": "Family 2: does the mask look like the object should?"
+        },
+        "These need one mask and nothing else. They use what we know about the object: a lamella is one solid slab with a platinum layer on its edge.",
+        {
+          "techs": [
+            {
+              "id": "shape_frag",
+              "name": "Loose pieces",
+              "needs": "one mask",
+              "asks": "How many small stray pieces does the mask have? A piece is loose when it is under 1% of the biggest piece of the same material.",
+              "read": "Red rings: loose pieces. They are small, so go by the count.",
+              "judge": "In the one-mask average. The best single one-mask technique on lamella."
+            },
+            {
+              "id": "shape_rough",
+              "name": "Border length for the size",
+              "needs": "one mask",
+              "two": true,
+              "asks": "Is the outline longer than it should be for an object this big? A ragged or broken-up object has a long outline.",
+              "read": "Orange: the outline of the lamella. The bad mask's lamella has a bite out of the top, so its outline is nearly twice as long for its size.",
+              "judge": "In the one-mask average."
+            },
+            {
+              "id": "shape_area",
+              "name": "Size",
+              "needs": "one mask",
+              "two": true,
+              "asks": "How much of the image does the object cover, against what is normal for this kind of object?",
+              "read": "Green: the lamella in each mask. The bad one is a quarter smaller.",
+              "judge": "In the one-mask average."
+            },
+            {
+              "id": "shape_thick",
+              "name": "Thickness",
+              "needs": "one mask",
+              "two": true,
+              "asks": "How thick is the object, measured out from its middle line?",
+              "read": "White: the middle line of the lamella. A ragged shape grows many side branches and measures as thin.",
+              "judge": "In the one-mask average."
+            },
+            {
+              "id": "shape_layer",
+              "name": "Platinum layer rule",
+              "needs": "one mask, lamella only",
+              "asks": "Does the platinum layer run across the full width of the lamella, as it does on a real one?",
+              "read": "Orange: platinum. Red: lamella with no platinum under it.",
+              "judge": "In the one-mask average for lamella."
+            },
+            {
+              "id": "shape_zjump",
+              "name": "Jumps between slices",
+              "needs": "one 3D mask",
+              "own": true,
+              "asks": "3D only. Does the mask change more from one slice to the next than it does within a slice? Models that work slice by slice jump.",
+              "pics": [
+                [
+                  "tk_shape_zjump_mask",
+                  "**Slice 11** of a vesicle mask."
+                ],
+                [
+                  "tk_shape_zjump_bad",
+                  "**Slice 12,** the next one."
+                ],
+                [
+                  "tk_shape_zjump_good",
+                  "**Red: what changed** between the two."
+                ]
+              ],
+              "read": "Made for masks from slice-by-slice models. The given masks were not made that way, and on them this technique is at luck or worse.",
+              "judge": "Only in some 3D one-mask situations."
+            },
+            {
+              "id": "shape_frame",
+              "name": "Mask along the frame",
+              "needs": "one 3D mask",
+              "own": true,
+              "asks": "3D only. Is the mask piled up along the outer frame of each slice, where there is little real structure?",
+              "pics": [
+                [
+                  "tk_shape_frame_bad",
+                  "**Blue: the outer frame** of a slice. Red: mask inside it. Here almost none, as it should be."
+                ]
+              ],
+              "read": "It caught one failure of our own vesicle models, which drew a band along the frame. The given masks do not do this.",
+              "judge": "In the one-mask average for 3D."
+            }
+          ]
+        },
+        {
+          "h": "Family 3: does the mask agree with the other masks?"
+        },
+        "These need three or more masks of the same image. Here the bad mask is compared with the other two model masks, and so is the best of the three.",
+        {
+          "techs": [
+            {
+              "id": "agree_median",
+              "name": "Agreement",
+              "needs": "three or more masks",
+              "asks": "How much does this mask overlap with each of the other masks? Take the middle value.",
+              "read": "Pink: pixels where this mask stands alone against all the others. The bad mask is pink over the whole top of the slab.",
+              "judge": "Orders vesicle masks. On lamella it gives the quality score and the verdict."
+            },
+            {
+              "id": "agree_vote",
+              "name": "Agreement with the vote",
+              "needs": "three or more masks",
+              "asks": "Make one mask from the others by vote. How close is this mask to it?",
+              "read": "Pink: where this mask differs from the vote of the others.",
+              "judge": "A close cousin of agreement. Not used alone."
+            },
+            {
+              "id": "agree_fitw",
+              "name": "Agreement with a weighted vote",
+              "needs": "three or more masks + the image",
+              "asks": "The same vote, but a mask that fits the picture better (by self-fit) gets a bigger say.",
+              "read": "Pink: where this mask differs from the weighted vote. The gap between bad and good is the widest of the family here.",
+              "judge": "Orders placenta masks."
+            },
+            {
+              "id": "agree_ds",
+              "name": "Reliability from the agreement table",
+              "needs": "three or more masks",
+              "table": true,
+              "asks": "Who agrees with whom? Trust each mask by how well it matches the group, rebuild the group's answer with that trust, and repeat a few times.",
+              "read": "The table of overlaps between the three model masks. Model 3 has the two lowest numbers: it is the odd one out.",
+              "judge": "Not in version 5: plain agreement orders vesicle masks better."
+            },
+            {
+              "id": "agree_size",
+              "name": "Size against the vote",
+              "needs": "three or more masks",
+              "two": true,
+              "asks": "Is the object bigger or smaller than in the vote of the others?",
+              "read": "Blue: lamella the vote has and this mask lacks. Red: lamella this mask has and the vote lacks.",
+              "judge": "Only in some 3D situations. It says whether a mask is too thick or too thin."
+            }
+          ]
+        },
+        {
+          "h": "Two more, built from these ideas"
+        },
+        "**Image fit** (it ranks the lamella masks) mixes family 1 and family 3: it learns each material's look from the pixels where all the masks agree. **The reference model** turns one mask into family 3: it supplies a second mask to agree with. Both are shown at work on [The judge and its four checks](#/explain/checks).",
+        {
+          "h": "How many did we test?"
+        },
+        "About 150 in all, on the three sets. The ones above are those that made it into the judge's library. All 150, each with its score, are on the [Results tab](#/results).",
+        {
+          "rule": "No single technique sees everything. The judge picks the one that works best for the number of masks it is given."
+        },
+        {
+          "id": "techniques.q1",
+          "q": "A technique gives the same sentence for a bad mask and for a good one. What have you learned?",
+          "options": [
+            {
+              "t": "This technique is blind to this kind of mistake. Another may see it",
+              "ok": true,
+              "why": "Texture explained says 4% for both masks above, because slab and empty space are equally smooth. Brightness and edges do see the mistake."
+            },
+            {
+              "t": "The bad mask is fine after all",
+              "why": "It is wrong on 5.3% of the image. One technique not seeing it does not make it right."
+            },
+            {
+              "t": "The technique is broken",
+              "why": "It works as built. It asks about texture, and this mistake does not change the texture."
+            },
+            {
+              "t": "The two masks are the same",
+              "why": "They differ over the whole top of the slab. The technique just does not measure that."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "checks",
       "title": "The judge and its four checks",
       "sub": "what goes in, what runs inside, what comes out",
@@ -2064,8 +2339,8 @@
               "How the given 3D masks were made: the answer, thinned, thickened, with chunks cut out or specks added."
             ],
             [
-              "Check",
-              "A small calculation that gives one mask one number, without the answer. Also: technique, signal. [The four checks](#/explain/checks)"
+              "Technique",
+              "A small calculation that gives one mask one number, without the answer. Also: check, signal. [Techniques in pictures](#/explain/techniques)"
             ],
             [
               "Agreement",
@@ -2399,5 +2674,39 @@
       "hidden: the organisers' test",
       "hidden"
     ]
-  ]
+  ],
+  "io": {
+    "in": [
+      [
+        "One mask",
+        "always"
+      ],
+      [
+        "The image",
+        "for some"
+      ],
+      [
+        "The other masks",
+        "for some"
+      ]
+    ],
+    "mid": [
+      "One plain question",
+      "worked out by a small calculation"
+    ],
+    "out": [
+      [
+        "One number",
+        "how good the mask looks"
+      ],
+      [
+        "A map",
+        "where it looks wrong"
+      ],
+      [
+        "A sentence",
+        "what it found"
+      ]
+    ]
+  }
 }

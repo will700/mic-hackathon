@@ -122,6 +122,30 @@ const CSS = `
 .xp .item.pic { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 4px 18px; align-items: start; }
 .xp .item.pic .well { grid-row: 1 / span 9; }
 .xp .item.pic > * { grid-column: 2; } .xp .item.pic > .well { grid-column: 1; }
+.xp .io { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.1fr) auto minmax(0, 1fr); gap: 12px; align-items: center; margin: 4px 0 16px; }
+.xp .io .col { display: grid; gap: 6px; }
+.xp .io .box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 9px 12px; font-size: 14px; }
+.xp .io .box b { display: block; } .xp .io .box span { color: var(--muted); font-size: 12px; }
+.xp .io .mid { border: 2px solid var(--ink); text-align: center; padding: 18px 12px; }
+.xp .io .mid b { font-size: 16px; }
+.xp .io .arrow { color: var(--muted); font-size: 20px; }
+.xp .tech { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin: 0 0 12px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 6px 20px; align-items: start; }
+.xp .tech h3 { font-size: 18px; margin: 0 0 2px; }
+.xp .tech .meta { font-size: 12px; color: var(--muted); margin: 0 0 10px; }
+.xp .tech .meta code { font-size: 12px; background: var(--bg); }
+.xp .tech .asks { font-size: 15px; font-weight: 500; margin: 0 0 10px; }
+.xp .tech .asks small, .xp .tech .lab { display: block; font-size: 11px; font-weight: 400; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-bottom: 2px; }
+.xp .tech p { margin: 0 0 10px; font-size: 14px; }
+.xp .tech .tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 99px; color: #fff; background: var(--good); box-shadow: none; }
+.xp .tech .tag.same { background: #8a9096; } .xp .tech .tag.fooled { background: var(--bad); } .xp .tech .tag.differs { background: #9a7b00; }
+.xp .tech .scores { font-size: 13px; color: var(--muted); margin: 0; }
+.xp .tech .scores b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.xp .tech .tp { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.xp .tech .tp.three { grid-template-columns: 1fr 1fr 1fr; } .xp .tech .tp.one { grid-template-columns: minmax(0, 260px); }
+.xp .tech .tp figcaption { font-size: 12.5px; }
+.xp .tech .tp .who { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; font-weight: 600; }
+.xp .tech .tp .who.b { color: var(--bad); } .xp .tech .tp .who.g { color: var(--good); }
+.xp .tech table { font-size: 13px; margin: 0 0 8px; } .xp .tech td, .xp .tech th { padding: 5px 10px 5px 0; } .xp .tech td.lo { color: var(--bad); font-weight: 600; }
 .xp .flow { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 2.1fr) auto minmax(0, 1.1fr); gap: 10px; align-items: center; margin: 4px 0 14px; }
 .xp .flow .box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; font-size: 14px; }
 .xp .flow .box.in, .xp .flow .box.outb { border-color: var(--ink); }
@@ -160,6 +184,8 @@ const CSS = `
   .xp .pics:not(.narrow):not(.one) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
   .xp .pics.solo { grid-template-columns: 1fr !important; }
   .xp .item.pic { display: block; } .xp .item.pic .well { max-width: 260px; margin-bottom: 8px; }
+  .xp .io { grid-template-columns: 1fr; } .xp .io .arrow { justify-self: center; transform: rotate(90deg); line-height: 1; }
+  .xp .tech { grid-template-columns: 1fr; padding: 12px; }
   .xp .flow { grid-template-columns: 1fr; } .xp .flow .arrow { justify-self: center; transform: rotate(90deg); line-height: 1; }
   .xp .flow .lane { grid-template-columns: 1fr; gap: 2px; }
   .xp .dice { grid-template-columns: 1fr; }
@@ -412,10 +438,12 @@ function metricCards(list) {
 }
 
 export async function mount(root, params = []) {
-  const [docR, realR] = await Promise.all([fetch('explain.json'), fetch('results/explain.json')]);
+  const [docR, realR, tkR, testsR] = await Promise.all([fetch('explain.json'), fetch('results/explain.json'), fetch('results/techniques_examples.json'), fetch('results/tests.json')]);
   if (!docR.ok) { root.append(h('div', { class: 'empty' }, h('h2', {}, 'The explanations are missing'), h('p', {}, 'web/explain.json could not be loaded.'))); return; }
   const doc = await docR.json();
   const real = realR.ok ? await realR.json() : null;
+  const TK = tkR.ok ? await tkR.json() : {};
+  const TESTS = testsR.ok ? Object.fromEntries((await testsR.json()).tests.filter((t) => t.ds === 'overnight').map((t) => [t.id, t])) : {};
   const sections = doc.sections;
   let st = { a: {} };
   try { st = { ...st, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { /* private mode: kept for this visit only */ }
@@ -450,6 +478,39 @@ export async function mount(root, params = []) {
         B.rows.flatMap((r) => [h('a', { class: 'rowh', href: `#/explain/${r.to}` }, h('b', {}, r.name), h('span', {}, r.metric)),
           ...r.cells.map(([cls, v, t]) => h('div', { class: `cell ${cls}` }, h('div', { class: 'v' }, v), h('div', { class: 't' }, t)))])),
       h('div', { class: 'legend' }, B.legend.map(([cls, t]) => h('span', {}, h('i', { style: { background: cls === 'win' ? 'var(--good)' : cls === 'weak' ? '#c9a227' : 'var(--muted)' } }), t))));
+  }
+  function io() {
+    const I = doc.io, box = ([t, x]) => h('div', { class: 'box' }, h('b', {}, t), h('span', {}, x));
+    return h('div', { class: 'io wide' }, h('div', { class: 'col' }, I.in.map(box)), h('div', { class: 'arrow' }, '→'),
+      h('div', { class: 'box mid' }, h('b', {}, I.mid[0]), h('span', {}, I.mid[1])), h('div', { class: 'arrow' }, '→'), h('div', { class: 'col' }, I.out.map(box)));
+  }
+  /** One technique: its question, what it looks at in a bad and a good mask of the same image, its own sentence for each, how often it works. */
+  function tech(t) {
+    const ex = TK[t.id] || {}, test = TESTS[t.id];
+    const pic = (img, who, cls, cap) => { const well = h('div', { class: 'well' }, h('img', { src: `results/${img}.webp`, alt: cap.replace(/\*\*/g, ''), loading: 'lazy' }));
+      return h('figure', {}, well, h('figcaption', {}, who && h('span', { class: `who ${cls}` }, who), rich(cap))); };
+    const cap = (x) => `It says: **${x.says}**.`;
+    const goodName = ex.good && ex.good.who === 'proofread' ? 'The corrected mask' : 'The best model mask';
+    let pics;
+    if (t.pics) pics = h('div', { class: `tp ${t.pics.length === 3 ? 'three' : 'one'}` }, t.pics.map(([img, c]) => pic(img, null, '', c)));
+    else if (t.table && ex.table) pics = h('div', {},
+      h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'Overlap between'), ex.table.names.map((n) => h('th', {}, n.replace('_', ' '))))),
+        h('tbody', {}, ex.table.rows.map((r, i) => h('tr', {}, h('td', {}, ex.table.names[i].replace('_', ' ')), r.map((v, j) => h('td', { class: i !== j && (ex.table.names[i] === ex.bad.who || ex.table.names[j] === ex.bad.who) ? 'lo' : null }, i === j ? '–' : v.toFixed(2))))))),
+      h('p', {}, h('span', { class: 'who b lab' }, 'The bad mask'), rich(cap(ex.bad))), h('p', {}, h('span', { class: 'who g lab' }, goodName), rich(cap(ex.good))));
+    else if (ex.bad) pics = h('div', { class: 'tp' }, pic(`tk_${t.id}_bad`, 'The bad mask', 'b', cap(ex.bad)), pic(`tk_${t.id}_good`, goodName, 'g', cap(ex.good)));
+    const TAG = { right: ['', 'Tells them apart here'], same: ['same', 'Sees no difference here'], fooled: ['fooled', 'Points the wrong way here'], differs: ['differs', 'Measures a clear difference'] };
+    const tag = !t.own && ex.tag && TAG[ex.tag];
+    const sc = test && test.detail.filter(([k, v]) => k.startsWith('Spot bad masks') && v !== 'n/a').map(([k, v]) => [k.split(', ')[1], v.replace('AUROC ', '')]);
+    return h('div', { class: 'tech wide' },
+      h('div', {},
+        h('h3', {}, t.name), h('p', { class: 'meta' }, 'Needs ', t.needs, '. In our code: ', h('code', {}, t.id)),
+        h('p', { class: 'asks' }, h('small', {}, 'It asks'), t.asks),
+        h('p', {}, h('span', { class: 'lab' }, 'How to read the pictures'), rich(t.read)),
+        t.two && h('p', {}, h('span', { class: 'lab' }, 'Careful'), 'Neither a high nor a low value is good by itself. The judge compares with what is normal for this kind of object.'),
+        tag && h('p', {}, h('span', { class: `tag ${tag[0]}` }, tag[1])),
+        sc && sc.length ? h('p', { class: 'scores' }, h('span', { class: 'lab' }, 'How often it spots a bad mask (0.5 = luck, 1 = always)'), sc.flatMap(([ds, v], i) => [i ? ' · ' : '', `${ds} `, h('b', {}, v)])) : null,
+        h('p', { class: 'scores', style: { marginTop: '8px' } }, h('span', { class: 'lab' }, 'In the judge'), t.judge)),
+      pics || h('div'));
   }
   function flow() {
     const F = doc.flow;
@@ -520,6 +581,8 @@ export async function mount(root, params = []) {
     if (b.list) return h('div', { class: 'wide' }, b.list.map((x) => h('div', { class: `item${x.img ? ' pic' : ''}` },
       x.img && h('div', { class: 'well' }, h('img', { src: `results/${x.img}.webp`, alt: '', loading: 'lazy' })), h('h3', {}, x.t), x.lines.map((s) => h('p', {}, rich(s))))));
     if (b.flow) return flow();
+    if (b.io) return io();
+    if (b.techs) return h('div', { class: 'wide' }, b.techs.map(tech));
     if (b.dice) return dice();
     if (b.databar) return h('div', { class: 'databar wide' }, doc.databar.map(([n, t, cls]) => h('div', { class: cls, style: { flex: `${n} 1 0` } }, h('b', {}, n), h('span', {}, t))));
     if (b.folds) return h('div', { class: 'demo' }, h('p', { class: 'cap' }, 'The 42 dev sequences in 5 folds'),

@@ -1,0 +1,292 @@
+{
+ "example": {
+  "image": "img_0155",
+  "bad": "model_3",
+  "bad_right": 94.71,
+  "best_model": "model_2",
+  "best_right": 99.22
+ },
+ "fit_fisher": {
+  "tag": "right",
+  "bad": {
+   "who": "model_3",
+   "value": 0.567,
+   "says": "the mask's classes explain 57% of the brightness",
+   "right": 94.71
+  },
+  "good": {
+   "who": "proofread",
+   "value": 0.612,
+   "says": "the mask's classes explain 61% of the brightness",
+   "right": 100.0
+  }
+ },
+ "fit_tex": {
+  "tag": "same",
+  "bad": {
+   "who": "model_3",
+   "value": 0.04,
+   "says": "the mask's classes explain 4% of the texture",
+   "right": 94.71
+  },
+  "good": {
+   "who": "proofread",
+   "value": 0.041,
+   "says": "the mask's classes explain 4% of the texture",
+   "right": 100.0
+  }
+ },
+ "fit_edge": {
+  "tag": "right",
+  "bad": {
+   "who": "model_3",
+   "value": 1.836,
+   "says": "borders sit on edges 1.84 as strong as the image's strong edges",
+   "right": 94.71
+  },
+  "good": {
+   "who": "proofread",
+   "value": 2.327,
+   "says": "borders sit on edges 2.33 as strong as the image's strong edges",
+   "right": 100.0
+  }
+ },
+ "fit_self": {
+  "tag": "right",
+  "bad": {
+   "who": "model_3",
+   "value": 0.793,
+   "says": "a classifier learned from this mask reproduces 79% of it",
+   "right": 94.71
+  },
+  "good": {
+   "who": "proofread",
+   "value": 0.821,
+   "says": "a classifier learned from this mask reproduces 82% of it",
+   "right": 100.0
+  }
+ },
+ "cond_dark": {
+  "tag": "fooled",
+  "bad": {
+   "who": "model_3",
+   "value": -0.332,
+   "says": "33% of the borders run through very dark image",
+   "right": 94.71
+  },
+  "good": {
+   "who": "proofread",
+   "value": -0.365,
+   "says": "36% of the borders run through very dark image",
+   "right": 100.0
+  }
+ },
+ "shape_frag": {
+  "tag": "right",
+  "bad": {
+   "who": "model_3",
+   "value": -0.546,
+   "says": "7 small loose pieces",
+   "right": 94.71
+  },
+  "good": {
+   "who": "proofread",
+   "value": -0.095,
+   "says": "1 small loose pieces",
+   "right": 100.0
+  }
+ },
+ "shape_rough": {
+  "tag": "differs",
+  "bad": {
+   "who": "model_3",
+   "value": 6.081,
+   "says": "border length 6.1 for the size",
+   "right": 94.71
+  },
+  "good": {
+   "who": "proofread",
+   "value": 3.259,
+   "says": "border length 3.3 for the size",
+   "right": 100.0
+  }
+ },
+ "shape_area": {
+  "tag": "differs",
+  "bad": {
+   "who": "model_3",
+   "value": 0.12,
+   "says": "covers 12.0% of the image",
+   "right": 94.71
+  },
+  "good": {
+   "who": "proofread",
+   "value": 0.162,
+   "says": "covers 16.2% of the image",
+   "right": 100.0
+  }
+ },
+ "shape_thick": {
+  "tag": "differs",
+  "bad": {
+   "who": "model_3",
+   "value": 46.519,
+   "says": "typical thickness 46.5 pixels",
+   "right": 94.71
+  },
+  "good": {
+   "who": "proofread",
+   "value": 130.0,
+   "says": "typical thickness 130.0 pixels",
+   "right": 100.0
+  }
+ },
+ "shape_layer": {
+  "tag": "right",
+  "bad": {
+   "who": "model_3",
+   "value": 0.904,
+   "says": "the layer covers 90% of the object's width",
+   "right": 94.71
+  },
+  "good": {
+   "who": "proofread",
+   "value": 0.991,
+   "says": "the layer covers 99% of the object's width",
+   "right": 100.0
+  }
+ },
+ "agree_median": {
+  "tag": "right",
+  "bad": {
+   "who": "model_3",
+   "value": 0.847,
+   "says": "median overlap 0.85 with 2 other masks",
+   "right": 94.71
+  },
+  "good": {
+   "who": "model_2",
+   "value": 0.864,
+   "says": "median overlap 0.86 with 2 other masks",
+   "right": 99.22
+  }
+ },
+ "agree_vote": {
+  "tag": "right",
+  "bad": {
+   "who": "model_3",
+   "value": 0.878,
+   "says": "overlap 0.88 with the vote of the others",
+   "right": 94.71
+  },
+  "good": {
+   "who": "model_2",
+   "value": 0.889,
+   "says": "overlap 0.89 with the vote of the others",
+   "right": 99.22
+  }
+ },
+ "agree_fitw": {
+  "tag": "right",
+  "bad": {
+   "who": "model_3",
+   "value": 0.821,
+   "says": "overlap 0.82 with the image-weighted vote of the others",
+   "right": 94.71
+  },
+  "good": {
+   "who": "model_2",
+   "value": 0.907,
+   "says": "overlap 0.91 with the image-weighted vote of the others",
+   "right": 99.22
+  }
+ },
+ "agree_ds": {
+  "tag": "right",
+  "bad": {
+   "who": "model_3",
+   "value": 0.888,
+   "says": "estimated reliability 0.89 from the agreement table",
+   "right": 94.71
+  },
+  "good": {
+   "who": "model_2",
+   "value": 0.92,
+   "says": "estimated reliability 0.92 from the agreement table",
+   "right": 99.22
+  },
+  "table": {
+   "names": [
+    "model_1",
+    "model_2",
+    "model_3"
+   ],
+   "rows": [
+    [
+     1.0,
+     0.91,
+     0.87
+    ],
+    [
+     0.91,
+     1.0,
+     0.82
+    ],
+    [
+     0.87,
+     0.82,
+     1.0
+    ]
+   ]
+  }
+ },
+ "agree_size": {
+  "tag": "differs",
+  "bad": {
+   "who": "model_3",
+   "value": -0.235,
+   "says": "the object is 23% smaller than in the vote of the others",
+   "right": 94.71
+  },
+  "good": {
+   "who": "model_2",
+   "value": 0.091,
+   "says": "the object is 9% bigger than in the vote of the others",
+   "right": 99.22
+  }
+ },
+ "shape_zjump": {
+  "image": "CryoET008",
+  "slices": [
+   11,
+   12
+  ],
+  "bad": {
+   "who": "pred_222",
+   "value": -0.89,
+   "says": "changes 0.9x more between slices than within one",
+   "dice": 0.824
+  },
+  "good": {
+   "who": "pred_318",
+   "value": -0.748,
+   "says": "changes 0.7x more between slices than within one",
+   "dice": 0.812
+  }
+ },
+ "shape_frame": {
+  "image": "CryoET008",
+  "bad": {
+   "who": "pred_293",
+   "value": -0.121,
+   "says": "the mask is 0.1x as dense in the frame of each slice as overall",
+   "dice": 0.888
+  },
+  "good": {
+   "who": "pred_094",
+   "value": -0.01,
+   "says": "the mask is 0.0x as dense in the frame of each slice as overall",
+   "dice": 0.865
+  }
+ }
+}
