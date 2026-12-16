@@ -130,7 +130,8 @@ const mistakes = (n) => (n < 2 ? 'a mistake' : `${n} mistakes`);
 const best = (c) => c.masks[c.order[0]];
 // How many places of a mask the tool asks about by itself. They are the first in its list: the sure ones, where most other masks say
 // something else. With fewer than two others nothing can be sure, and it asks about the biggest. Why: workspaces/yoel/review-order/EVAL.md
-const ROUND = 6, compared = (c) => c.masks.length > 2;
+const ROUND = 6, MOST = 24,  // MOST: the tool keeps no more than these (judging.py)
+  compared = (c) => c.masks.length > 2;
 const first = (c, m) => Math.min(ROUND, compared(c) ? m.flags.filter((f) => f.sure).length : m.flags.length);
 // For the order of the list: the area of the sure places, and after those the images without any
 const toCheck = (c) => {
@@ -459,7 +460,7 @@ function caseView(c, checking) {
     if (c.slices > 1) {
       const p = c.masks[sel()].profile, most = Math.max(...p, 1), f = flags()[st.flag];
       document.querySelectorAll('.bars i').forEach((el, i) => { el.style.height = `${100 * p[i] / most}%`; el.className = i === st.z ? 'on' : ''; });
-      $('.jump input').value = st.z; $('#z-now').textContent = `Slice ${Math.min(c.raw[2], st.z * c.step[1] + 1)} of ${c.raw[2]}`;
+      $('.jump input').value = st.z; $('#z-now').textContent = `Slice ${slice(st.z)} of ${c.raw[2]}`;
       $('#back-z').hidden = !(st.step === 'check' && f && f.z !== st.z); if (f) $('#back-z').textContent = `Back to place ${nth(st.flag)}`;
     }
     place();
@@ -578,19 +579,20 @@ function caseView(c, checking) {
   function against(f, j) {
     const n = c.masks.length - 1, count = {}, name = (k) => `${swatch(c.classes[k])}${c.classes[k]}`;
     f.by.forEach((k, m) => { if (m !== j && k !== f.by[j]) count[k] = (count[k] || 0) + 1; });
-    const l = Object.entries(count).sort((a, b) => b[1] - a[1]), it = `It says ${name(f.by[j])}`;
+    const l = Object.entries(count).sort((a, b) => b[1] - a[1]), it = `${c.slices > 1 ? `Slice ${slice(f.z)}: it` : 'It'} says ${name(f.by[j])}`;
     if (!n) return `${it}. The tool doubts that.`;
     if (!l.length) return `${it}. The others draw it a little differently.`;
     return `${it}, ${l.map(([k, m], i) => `${n === 1 ? 'the other' : m === n ? (n === 2 ? 'both others' : `all ${n} others`) : i ? m : `${m} of ${n} others`} ${name(k)}`).join(', ')}.`;
   }
+  const slice = (z) => Math.min(c.raw[2], z * c.step[1] + 1);
   const spotRow = (m, i, pin, text, back_ = '') => `<div class="spot"><button data-at="${m}:${i}">${pin}<span>${text}</span></button>${back_}</div>`;
   function spots() {  // the places of the result, one sentence each. Pointing at one lights it up in the image
     const j = sel(), n = c.masks[j].flags.length;
     if (told(c).length) return `<div class="part"><h3>Your answers</h3>${told(c).map((x) => { const v = verdict(x), here_ = c.classes[x.f.by[j]]; return spotRow(x.m, x.i, `<span class="pin ${v}">${mark(x)}</span>`, v === 'fixed' ? `Was ${norm(here_)}, now ${word(x.f, x.v)}.` : `You said ${word(x.f, x.v)}.${v === 'unsure' ? ' Nothing changed.' : ` Mask ${j + 1} says ${v === 'right' ? 'the same' : norm(here_)}.`}`, v === 'fixed' ? `<button class="link" data-back="${x.m}:${x.i}" aria-label="Put place ${count_(x)} back as it was">Put back</button>` : ''); }).join('')}</div>`;
     if (!n) return '';
-    const rows = doubts(j).map(({ f, i }, k) => spotRow(j, i, `<span class="pin">${k + 1}</span>`, against(f, j))).join(''), left = n - doubts(j).length;
-    if (r === 'review' && first(c, c.masks[j])) return `<div class="part"><h3>Where ${c.masks.length > 1 ? `mask ${j + 1}` : 'it'} ${compared(c) ? 'is likely' : 'may be'} wrong</h3>${rows}${left ? `<p class="small subtle">And ${plural(left, 'smaller doubt')}.</p>` : ''}</div>`;
-    return `<div class="part"><details id="doubts" ${st.doubts ? 'open' : ''}><summary>${r === 'review' ? plural(n, 'small doubt') : `${plural(n, 'doubt')} that did not change this`}${icon('down')}</summary>${rows}</details></div>`;
+    const many = (k, w) => (n < MOST ? plural(k, w) : `${k} or more ${w}s`), rows = doubts(j).map(({ f, i }, k) => spotRow(j, i, `<span class="pin">${k + 1}</span>`, against(f, j))).join(''), left = n - doubts(j).length;
+    if (r === 'review' && first(c, c.masks[j])) return `<div class="part"><h3>Where ${c.masks.length > 1 ? `mask ${j + 1}` : 'it'} ${compared(c) ? 'is likely' : 'may be'} wrong</h3>${rows}${left ? `<p class="small subtle">And ${many(left, 'smaller doubt')}.</p>` : ''}</div>`;
+    return `<div class="part"><details id="doubts" ${st.doubts ? 'open' : ''}><summary>${r === 'review' ? many(n, 'small doubt') : `${many(n, 'doubt')} that did not change this`}${icon('down')}</summary>${rows}</details></div>`;
   }
   function panel() {
     const had = document.activeElement?.closest('.panel'), n = flags().length;
@@ -620,7 +622,7 @@ function caseView(c, checking) {
       const accept = kept ? '' : fx.length ? `<button class="link plain" data-do="accept">Accept without my corrections</button>` : `<button class="btn tall ${open_ && t && !w.wrong && !left && !vague ? 'main' : ''}" data-do="accept">${icon('accept')}Accept mask ${on + 1}${w.wrong ? ' anyway' : ''}<kbd>A</kbd></button>`;
       const check = open_ && left ? `<button class="btn tall ${!stuck ? 'main' : ''}" id="again">${icon('flag')}Check ${plural(left, t ? 'more place' : 'place')}<kbd>C</kbd></button>` : '';
       // Asking about these gained little in our test, and cost something when the person was wrong. So it is there, and quiet
-      const n = open_ ? Math.min(ROUND, rest) : Math.min(ROUND, left + rest), calm = !check && n ? `<button class="btn quiet" id="again">${icon('flag')}Check ${n === 1 ? 'one' : n} ${c.masks[on].flags[unseen(on)[0]].sure ? `more ${n === 1 ? 'place' : 'places'}` : `small ${n === 1 ? 'doubt' : 'doubts'}`}<kbd>C</kbd></button>` : '';
+      const n = open_ ? Math.min(ROUND, rest) : Math.min(ROUND, left + rest), calm = !check && n ? `<button class="btn quiet" id="again">${icon('flag')}Check ${n === 1 ? 'one' : n} ${c.masks[on].flags[unseen(on)[0]].sure ? `${t ? 'more ' : ''}${n === 1 ? 'place' : 'places'}` : `small ${n === 1 ? 'doubt' : 'doubts'}`}<kbd>C</kbd></button>` : '';
       main = `<div class="part"><h2 class="head" tabindex="-1">${head}</h2><p>${esc(text)}</p>${st.last ? '<button class="link" id="undo">Undo last answer</button>' : ''}${said(c).outcome ? '<button class="link" id="reopen">Undo my decision</button>' : ''}${c.slices > 1 || check ? '' : `<button class="link" id="missed">Mark a mistake it missed</button>`}</div>${spots()}<div class="part">${ranking()}</div>`;
       foot = `${open_ && t && stuck ? '<p class="small">This is your call. The mask is wrong in places you checked.</p>' : ''}${check}${fix}${accept}${calm}<p class="small subtle or">${r === 'reject' ? 'What should happen next?' : 'Or send it back'}</p>${back}`;
     }
