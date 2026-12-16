@@ -43,6 +43,9 @@ jobs:
       - name: The first minutes and a folder, as a person does it
         if: "!cancelled()"
         run: uv run shared/app/test_flows_folder.py ${{ runner.os == 'Windows' && 'msedge' || 'chrome' }}
+      - name: Checking images and taking the results, as a person does it
+        if: "!cancelled()"
+        run: uv run shared/app/test_flows_checking.py ${{ runner.os == 'Windows' && 'msedge' || 'chrome' }}
       - uses: actions/upload-artifact@v7
         if: "!cancelled()"
         with:
