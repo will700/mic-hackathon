@@ -211,7 +211,7 @@ function queue() {
       <div class="sheet"><h2 id="mode-h">How often should it ask you?</h2>
         <div role="radiogroup" aria-labelledby="mode-h">${Object.entries(MODES).map(([k, [n, what]]) => `<button role="radio" data-mode="${k}" aria-checked="${k === mode}"><span><b>${n}</b>${what}</span><span class="num"></span></button>`).join('')}</div>
         <p class="small subtle"><span id="alike"></span>Your own decisions never change.</p></div></details>
-    <details class="menu" id="export"><summary class="btn quiet" aria-label="Export">${icon('export')}<span>Export</span></summary><div class="sheet"><h2>For your software</h2><div id="approved"></div>${RUN.approved ? saved('error-maps', 'Error maps', 'TIFF files, and tables of places and values') : ''}${exportList()}${RUN.approved ? `<h2>To look at</h2>${saved('pictures', 'Pictures', 'The mask in colour, beside its error map')}` : ''}${SAMPLE ? '' : `<p class="small subtle">Masks and tables are also in ${esc(RUN.results)}</p>`}</div></details></div></header>
+    <details class="menu" id="export"><summary class="btn quiet" aria-label="Export">${icon('export')}<span>Export</span></summary><div class="sheet"><h2>For your software</h2><div id="approved"></div>${RUN.approved ? saved('error-maps', 'Error maps', 'TIFF files, and tables of places and values') : ''}${exportList()}${RUN.approved ? `<h2>To look at</h2>${saved('pictures', 'Pictures', 'The mask in colour, beside its error map')}` : ''}${SAMPLE || DEMO ? '' : `<p class="small subtle">Masks and tables are also in ${esc(RUN.results)}</p>`}</div></details></div></header>
   <main class="queue">
     <div class="queue-head" id="head"></div>
     <div id="live"></div>

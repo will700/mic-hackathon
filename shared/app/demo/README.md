@@ -2,8 +2,10 @@
 
 _2026-12-16, Yoel with Claude. Status: built and tested on this laptop, **not published**. Yoel decides when and where._
 
-The app in a browser, with nothing to install: 19 lamella images, 3 vesicle volumes and 2 placenta volumes that our judge has judged beforehand. It is a folder of plain files. There is no server, no login and
-no database, and what a visitor answers stays in their own browser.
+The app in a browser, with nothing to install. It is a folder of plain files: no server, no login, no database. Two things in one:
+
+- **Samples that our judge has judged beforehand:** 19 lamella images, 6 of one scene with one mask each, 3 vesicle volumes and 2 placenta volumes. They are there at once.
+- **The visitor's own folder:** the tool's own Python runs inside their browser, with [Pyodide](https://pyodide.org). Nothing is uploaded. It takes the organisers' lamella folder as it comes.
 
 ## Build it and look at it
 
@@ -33,24 +35,39 @@ That puts it on the open internet. The first time it asks for the name of the si
 |---|---|
 | `build.py` | Judges the images with the app and the judge that comes with it, copies `mask_inbox/web` and `mask_inbox/docs` as they are, adds the results, checks the folder |
 | `demo.js` | Loaded before `app.js`. Answers the page's calls to the tool from the prepared files, keeps the visitor's answers, replays the run, and draws the first page |
-| `demo.css` | The strip at the top and the first page |
+| `own.js` | Comes first. For `?own`: opens the visitor's folder and passes the page's calls on to the worker. Also draws the first page |
+| `inside.mjs` | The worker: gets Python and our code (25 MB, only when somebody opens a folder), then answers calls and judges one image after the other |
+| `inside.py` | What a browser lacks: threads, processes, a folder window, LZW. All the rest is `mask_inbox` as it is |
+| `demo.css` | The strip at the top |
 
 - **The page is the app's own page.** A change in `mask_inbox/web` is in the demo after the next build. `app.js` knows about the demo in a few places only, all marked `DEMO`.
 - **If the page learns a new call to the tool,** `test_app.py demo` fails until `demo.js` knows it too. The same check gives the real tool and `demo.js` the same answers and compares what they say and the files they write.
-- **Which images:** `PICKS` in `build.py`. The lamella images are those of the app's own sample but one (its
-  question is too subtle to be the first that a visitor sees). One vesicle volume
-  comes with only one of its eight masks, as a lab with one model has it, so a visitor sees that too. Nothing the judge said was changed.
+- **Which images:** `PICKS` in `build.py`, with the reasons beside it. Nothing the judge said was changed.
+- **A change in `results.py`, `server.py` or `approved.py`** can break `inside.py`. `test_app.py demo_inside` runs it on your computer, without threads and without `imagecodecs`, and compares it with the tool.
+- **A new package in the tool** must also go in `PARTS` or `PURE` in `build.py`, if it exists for Pyodide. `PARTS` says which parts of SciPy and scikit-image go along.
 - **What the build refuses:** a path of this computer, an email address, a secret, an image that is not one of our 132 dev images, a mask that is not from one of the models, and a mask that is the same, pixel for
   pixel, as the one a person corrected.
 
 ## What is different from the tool
 
-- It cannot open a folder or connect to a lab. The first page says so and links to the quick start.
+With samples:
+
 - The run is a replay, faster than the real one.
 - "Where your models go wrong" was worked out beforehand, so answers do not change it. The page says so.
-- It does not hand out the approved masks, only the tables. A corrected mask is shown but not written to a file. `decisions.csv` names the file that the tool would have written.
-- "Take the tour" runs on the lamella images from the start. Who has answered something there gets a copy for the tour, and comes back to their own answers after it.
+- It hands out the tables, and not the approved masks.
+- The tour runs on the lamella images from the start. Who has answered something there gets a copy for it, and comes back to their own answers after it.
+
+With the visitor's own folder:
+
+- One image at a time. A lamella image takes 1.5 to 2 s, the organisers' 169 images about 6 minutes, a volume of 512 x 512 x 135 with 8 masks 40 s. The first images can be checked after 25 s.
+- Volumes up to about that size, as a page gets 4 GB of memory at most. A larger one goes to the person, with the reason.
+- No model file for one or two masks (there is an `onnxruntime` for browsers, not tried).
+- TIFF files compressed with JPEG or JPEG 2000 cannot be read, and the page names the compression.
+- The results are in the page only. It warns before it is closed, until the approved masks or a table are saved.
+- Of the organisers' lamella folder it shows all images, and the four masks as `pred_A` to `pred_D`. `key.csv`, which says which one a person corrected, is never opened.
+
+Measured on 16 Dec, on an 8-core laptop in Chrome. The results were the same as from the tool to the last bit on 20 lamella images, and in the engines of Safari and Firefox on 6 more.
 
 ## Rights
 
-Lamella: CC BY 4.0, credited on the page. Vesicles and placenta: CC0, credited all the same. Checked on 16 Dec in the registry where Zenodo files its records (`api.datacite.org`). The records are in `CREDITS` in `build.py`.
+Lamella: CC BY 4.0, credited on the page. Vesicles and placenta: CC0, credited all the same. Checked on 16 Dec in the registry where Zenodo files its records (`api.datacite.org`). The records are in `CREDITS` in `build.py`. Pyodide is MPL 2.0, and comes unchanged.

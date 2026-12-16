@@ -1,7 +1,7 @@
 """The tool inside a browser: the same Python as on a computer, run by Pyodide in a worker (inside.mjs), for somebody who opens their own
 folder in the demo. Only what a browser lacks is replaced here: threads, processes, a folder window and the codec for LZW. Everything else, from
 reading the files to the judge, the corrections and the zip, is mask_inbox as it is."""
-import concurrent.futures, csv, email.message, io, pathlib
+import concurrent.futures, csv, email.message, io, pathlib, re
 
 from mask_inbox import Problem, approved, judging, models, readers, results, server
 
@@ -88,6 +88,8 @@ def settle(self, look=False):
     self.go()
 
 
+_mark = approved.Approved.mark
+approved.Approved.mark = lambda self, text="": _mark(self, re.sub(r"To go on: .*", "To go on: the page in your browser.", text))  # and not a command
 approved.Approved.kick, approved.Approved.settle, approved.Approved.stop = kick, settle, lambda self: None
 
 

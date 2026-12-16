@@ -1451,7 +1451,7 @@ for name, where in (("mine", {str(f)!r}), ("theirs", {str(theirs)!r})):
     while inside.step(): seen.append(ask("/api/state?since=0")["run"])
     out.append([look["sources"], seen, ask("/api/state?since=0")])
 c = out[1][2]["cases"][0]; ask("/api/say", {{"lines": [{{"kind": "decision", "case": c["id"], "files": c["files"], "judge": c["judge"], "outcome": "accept", "mask": 1, "next_step": "", "saw": None}}]}})
-import io, zipfile; print(json.dumps([out, zipfile.ZipFile(io.BytesIO(ask("/results/approved.zip"))).namelist()]))"""
+import io, zipfile; print(json.dumps([out, zipfile.ZipFile(io.BytesIO(ask("/results/approved.zip"))).namelist()])); assert b"To go on: the page in your browser." in (inside.OUT / "mine/approved/NOT-COMPLETE.txt").read_bytes()"""
     got = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, encoding="utf-8"); assert got.returncode == 0, got.stderr[-3000:]
     ((sources, seen, mine), (slots, _, other)), names = json.loads(got.stdout.splitlines()[-1])
     strip = lambda c: {k: v for k, v in c.items() if k not in ("seconds", "said", "at")}

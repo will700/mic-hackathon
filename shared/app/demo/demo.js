@@ -150,7 +150,7 @@ window.DEMO ??= (() => {  // own.js is first, when somebody opens their own fold
     sample: () => {
       const theirs = COPY || load('lamella').lines.length;
       try { store.setItem(theirs ? 'demo-tour' : 'demo-lamella', JSON.stringify(fresh())); } catch { /* full */ }
-      history.replaceState(null, '', `?lamella${theirs ? '&tour' : ''}#/`); return { ok: true };
+      history.pushState(null, '', `?lamella${theirs ? '&tour' : ''}#/`); return { ok: true };
     },
   };
   for (const x of ['look', 'folders', 'numbers', 'open', 'choose', 'lab', 'connect', 'address', 'secret', 'test', 'folder', 'leave', 'handback', 'maps']) CALLS[x] = () => ({ error: OWN });  // not in a demo
@@ -170,7 +170,7 @@ window.DEMO ??= (() => {  // own.js is first, when somebody opens their own fold
   /* What only the demo shows: a strip above the inbox, the first page, and where the images come from */
   const NAMES = (k) => D.state.objects[k] || 'Same scene';
   const have = () => KINDS.filter((k) => D.counts[k]);
-  const bar = () => (D && !landing() && !/^#\/case\//.test(location.hash) ? `<div class="notice sample demo" id="demo-bar">${inside()}</div>` : '');
+  const bar = () => (D && !landing() && !/^#\/(case|series)\//.test(location.hash) ? `<div class="notice sample demo" id="demo-bar">${inside()}</div>` : '');
   const inside = () => (COPY ? '<span>The tour runs on a copy of the images. Your own answers are kept.</span><a href="?lamella#/">Back to them</a>' : `<nav aria-label="What is in the images">${have().map((k) => `<a href="?${k}#/" ${k === KIND ? 'aria-current="page"' : ''}>${NAMES(k)}</a>`).join('')}</nav>
     ${going() ? '<span>A replay of a real run, faster.</span><button class="link" data-demo="skip">Skip to the end</button>' : '<span>Demo with finished results. Answers stay in this browser.</span><span><button class="link" data-demo="again">Start again</button> <a href="#/start">About</a></span>'}`);
   function bar_() { const el = document.getElementById('demo-bar'), now = going(); if (el && el.dataset.going !== String(now)) { el.dataset.going = now; el.innerHTML = inside(); } }
@@ -179,16 +179,7 @@ window.DEMO ??= (() => {  // own.js is first, when somebody opens their own fold
   function start() {
     if (!D) return;  // the page asks again once the results are here
     const begun = KINDS.find((k) => load(k).lines.length);
-    document.getElementById('app').innerHTML = `<div class="notice sample demo"><span>Demo in your browser. Nothing is uploaded.</span></div>
-    <header class="top"><span class="grow"></span><div class="acts">${docsLink()}</div></header>
-    <main class="welcome">
-      ${WHAT}
-      ${begun ? `<div class="go-on"><div><b>${NAMES(begun)}</b><span>Your answers are still here</span></div><a class="btn main big" href="?${begun}#/">Go on${icon('next')}</a></div>` : ''}
-      <nav class="ways" aria-label="Start">${way('play', 'Try it on sample images', 'With a short tour', `data-demo="tour" ${begun ? '' : 'data-blue'}`)}
-        ${way('folder', 'Open your own folder', 'Your images stay on this computer', 'href="?own#/open"')}
-        ${way('link', 'Install the tool', 'For large volumes and your lab', 'href="docs/#quick-start" target="_blank"')}</nav>
-      <footer><p>Picture: ${link('https://doi.org/10.5281/zenodo.24786597', 'Berger and Darrow')}, ${link('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0')}, red added</p></footer>
-    </main>`;
+    firstPage('<div class="notice sample demo"><span>Demo in your browser. Nothing is uploaded.</span></div>', begun && [NAMES(begun), 'Your answers are still here', `?${begun}#/`], `data-demo="tour" ${begun ? '' : 'data-blue'}`);
   }
   addEventListener('click', async (e) => {
     const b = e.target.closest?.('[data-demo]'); if (!b) return;
@@ -197,6 +188,7 @@ window.DEMO ??= (() => {  // own.js is first, when somebody opens their own fold
     if (what === 'again' && (!S.lines.length || confirm('Forget your answers about these images and start again?'))) { S = { ...fresh(), build: D.build, t: Date.now() }; save(); history.replaceState(null, '', `?${KIND}#/`); location.reload(); }
     if (what === 'tour') { b.disabled = true; trySample(); }
   });
+  const at = location.search; addEventListener('popstate', () => { if (location.search !== at) location.reload(); });  // back from the tour to the first page, or to another set
   addEventListener('hashchange', () => { if (D) poll(); });  // from the first page into the inbox: the replay starts now
   if (!location.hash && !Object.values(KINDS).some((k) => load(k).t)) history.replaceState(null, '', '#/start');  // the first visit
   const tourEnd = () => COPY && (location.assign('?lamella#/'), true);

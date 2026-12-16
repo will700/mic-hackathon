@@ -1,5 +1,21 @@
 // The demo with a visitor's own folder (?own). The page is the tool's page with nothing left out, and its calls go to the tool's own Python, which
 // runs in a worker of this browser (inside.mjs, inside.py). This file opens the folder, passes the calls on, and says how far the download is.
+
+// The first page, in the demo and from here: that of the app (start.js), with what the web can offer. on: what they have begun with, [name, line, address]
+function firstPage(bar, on, samples) {
+  const link = (to, text) => `<a href="${to}" target="_blank" rel="noopener">${text}</a>`;
+  document.getElementById('app').innerHTML = `${bar}
+    <header class="top"><span class="grow"></span><div class="acts">${docsLink()}</div></header>
+    <main class="welcome">
+      ${WHAT}
+      ${on ? `<div class="go-on"><div><b>${esc(on[0])}</b><span>${on[1]}</span></div><a class="btn main big" href="${on[2]}">Go on${icon('next')}</a></div>` : ''}
+      <nav class="ways" aria-label="Start">${way('play', 'Try it on sample images', 'With a short tour', samples)}
+        ${way('folder', 'Open your own folder', 'Your images stay on this computer', 'href="?own#/open"')}
+        ${way('link', 'Install the tool', 'For large volumes and your lab', 'href="docs/#quick-start" target="_blank"')}</nav>
+      <footer><p>Picture: ${link('https://doi.org/10.5281/zenodo.24786597', 'Berger and Darrow')}, ${link('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0')}, red added</p></footer>
+    </main>`;
+}
+
 if (location.search === '?own') window.DEMO = (() => {
   const real = window.fetch.bind(window), worker = new Worker('demo/inside.mjs', { type: 'module' }), waiting = new Map(), pictures = new Map();
   document.documentElement.classList.add('own');
@@ -37,7 +53,7 @@ if (location.search === '?own') window.DEMO = (() => {
   const pick = () => new Promise((ok) => {  // for browsers without showDirectoryPicker
     const el = Object.assign(document.createElement('input'), { type: 'file', webkitdirectory: true, multiple: true, hidden: true, id: 'own-files' });
     document.getElementById('own-files')?.remove(); document.body.append(el);
-    el.onchange = () => { const files = [...el.files].map((f) => [f.webkitRelativePath, f]).filter(([p]) => keep(p)); ok(files.length ? { name: files[0][0].split('/')[0], files: inside(files) } : null); };
+    el.onchange = () => { const files = [...el.files].map((f) => [f.webkitRelativePath, f]).filter(([p]) => keep(p)); ok({ name: files[0]?.[0].split('/')[0] || 'folder', files: inside(files) }); };  // an empty one too: the tool says what is missing
     el.oncancel = () => ok(null); el.click();
   });
   async function choose() {
@@ -100,6 +116,11 @@ if (location.search === '?own') window.DEMO = (() => {
   addEventListener('click', (e) => { const to = ours(e.target.closest?.('a')); if (to) { e.preventDefault(); save(to); } }, true);
   addEventListener('beforeunload', (e) => { if (!taken) e.preventDefault(); });  // what they decided is only in this page
   if (!location.hash) history.replaceState(null, '', '#/open');
-  const start = () => { if (/^#\/start/.test(location.hash)) location.replace(RUN ? '#/' : './#/start'); };  // at #/ the images are about to come: the page asks a moment before they are known
+  function start() {
+    if (!/^#\/start/.test(location.hash)) return;  // at #/ the images are about to come: the page asks a moment before they are known
+    if (!RUN) return location.replace('./#/start');
+    const need = inRoute('review').length;
+    firstPage(bar(), [folderName(RUN.folder), running() ? `${RUN.done} of ${plural(RUN.total, 'image')} judged` : need ? `${plural(need, 'image')} need${need === 1 ? 's' : ''} you` : 'Nothing needs you', '#/'], 'href="./?lamella#/"');
+  }
   return { own: true, bar, picture, credit: () => '', start, tourEnd: () => false, hint: '<p>Or drop it on this page.</p><p class="small subtle">Volumes up to about 500 x 500 x 130. For larger ones, <a href="docs/#quick-start" target="_blank">install the tool</a>.</p>' };
 })();
