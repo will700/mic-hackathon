@@ -7,3 +7,4 @@
 - **Needs:** the workstation (reference scores)
 - **Owner:** Will (day run), since 2026-12-16
 - **Source:** workspaces/yoel/lab-learns/README.md
+- **Result:** 2026-12-16. Middle: vesicles n=5, 43% accepted / 0% bad (random 48% / 3.4%); with 20% wrong answers 40% / 0% (random 26% / 6%). Worst first never sets a usable limit. Placenta: random accepts more (50-56% vs 25-38%), both ~0% bad. Details: `workspaces/will/dayrun/e32/report_e32c.md`
