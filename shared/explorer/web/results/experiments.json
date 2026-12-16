@@ -967,6 +967,17 @@
 "result": "lamella 4 masks: corrected first 59% (was 32%); vesicles all masks 0.89 (was 0.72), placenta 0.93; 0 wrong rejects; lamella quality calibrated on given models (cross-fitted balanced 5.9% bad, 68% accepted). Labelled 3D volumes scored again (disclosed)",
 "status": "kept",
 "source": "workspaces/will/overnight/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "09:45",
+"who": "Will (day run)",
+"ds": "all",
+"name": "start",
+"why": "day run begins (fresh start, no STATE.md)",
+"result": "E1 jobs launched: day-e1-sam2, day-e1-microsam, day-base-given",
+"status": "started",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }
