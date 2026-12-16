@@ -4,7 +4,7 @@
 # ///
 """explanations.html: 12 loop cases (4 per dataset: a good mask, a bad one, an unclear one, a false alarm), each explained three
 ways: by kind of evidence (pillar), by mistake (label-free, from the vote of the other masks), by region (the 3 most suspicious
-places). The judge's score is the out-of-fold `by_job` spot score with all other masks. The truth is shown last, greyed: the
+places). The judge's score is the recommended one with all other masks (the single best check chosen on other folds; agreement on 3D). The truth is shown last, greyed: the
 judge never saw it. Writes design/explanations.html."""
 import base64, io, os, sys
 import numpy as np, pandas as pd, matplotlib
@@ -17,7 +17,7 @@ D = os.path.join(HERE, "design")
 C = pd.read_csv(f"{D}/cases.csv.gz"); M = pd.read_csv(f"{D}/masks.csv.gz").merge(C[["case", "dataset", "part"]], on="case")
 S = pd.read_csv(f"{D}/scores.csv.gz"); K = pd.read_csv(f"{D}/techniques.csv").set_index("technique")
 Dd = pd.read_csv(f"{D}/designs.csv.gz")
-sc = Dd[(Dd.design == "by_job") & (Dd.job == "spot") & (Dd.setting == "many")].set_index("mask_id").score
+sc = Dd[(Dd.design == "one_check") & (Dd.job == "spot") & (Dd.setting == "many")].set_index("mask_id").score
 M = M[(M.part == "loop") & M.mask_id.isin(sc.index)].copy(); M["score"] = M.mask_id.map(sc)
 mx = S.groupby("mask_id").n_others.transform("max"); Sm = S[(S.n_others == mx) & (S.status == "ok")]
 W = Sm.pivot_table(index="mask_id", columns="technique", values="value")
@@ -53,7 +53,7 @@ for ds in ("lamella", "vesicle", "placenta"):
         if len(c): picks.append((ds, lab, c.sample(1, random_state=3).iloc[0]))
 html = ["<!doctype html><meta charset=utf-8><title>Judge explanations</title><style>body{font:14px system-ui;max-width:1100px;margin:auto;padding:16px;color:#222;background:#fff}"
         ".case{border-top:1px solid #ccc;padding:12px 0}.g{color:#888}img{max-width:100%}td{vertical-align:top;padding:4px 10px}h3{margin:4px 0}</style>",
-        "<h1>How the judge explains itself: 12 cases</h1><p>Loop cases only (lamella dev, our own 3D model masks). Score: out-of-fold <code>by_job</code> spot score with all "
+        "<h1>How the judge explains itself: 12 cases</h1><p>Loop cases only (lamella dev, our own 3D model masks). Score: the recommended judge with all other masks (the single best check chosen on other folds; agreement on 3D), "
         "other masks, as a percentile among the dataset's masks (low = judged bad). Each case is explained three ways. Truth at the end, greyed: the judge never saw it. "
         "For the morning call: which of the three would a microscopist act on?</p>"]
 for ds, lab, r in picks:

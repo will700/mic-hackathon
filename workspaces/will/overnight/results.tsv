@@ -58,3 +58,4 @@ time	experiment	why	result	seconds	kept
 04:27	big pieces (per-object size, upper range; idea 3)	vesicle miss: rings on organelles	folds 3-4 (17 vols): 0.60 alone; with shape_frag 0.77 vs 0.78 alone. Dropped	240	no
 04:28	Q7 for the simple judge (cross-fitted, verdict.py)	the promise per object and number of masks	10% target: lamella 9.8% bad/29% reviewed (1 mask), 7.8%/39% (several); vesicles 4.7%/37% (several), 20%/60% one mask (fails); placenta 0% but 68-84% reviewed	60	yes
 04:28	judge params overnight-4	the promise fails for one vesicle mask	one or two 3D masks are never accepted (review only); lamella one mask can be; passes check-judge for all three	120	yes
+04:29	explanations.html regenerated with the recommended judge	question 11	12 cases, scored by the single best check with other masks (agreement on 3D)	120	yes
