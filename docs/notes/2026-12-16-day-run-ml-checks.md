@@ -9,30 +9,32 @@ on from `workspaces/will/dayrun/STATE.md`. **To stop it:** `touch data/_work/day
 
 ## Morning brief
 
-_Rewritten by the day-run Claude after every finished experiment and at least every 90 minutes. Last: 16 Dec 09:55 UK. Tables: `workspaces/will/dayrun/report.md`, `e5/report_e5.md`; trail `results.tsv`._
+_Rewritten by the day-run Claude after every finished experiment and at least every 90 minutes. Last: 16 Dec 10:20 UK. Tables: `workspaces/will/dayrun/report.md`
+(truth = vote), `report_final.md` (real labels, looked at once), `e5/report_e5.md`; trail `results.tsv`._
 
-**Lead so far: our own trained 3D models are the best check for one given 3D mask.** The overnight run trained 11 models per 3D dataset on the vote of
-the given masks of *other* volumes. Comparing a given mask with their majority (`ens_dice`, E3) needs no other given mask:
+**Lead: our own trained 3D models are the check for one given 3D mask, and it holds on real labels.** The overnight run trained 11 models per 3D dataset
+on the vote of the given masks of *other* volumes. Comparing a given mask with their majority (`ens_dice`, E3) needs no other given mask:
 
-| Given masks, one at a time (truth = vote of the given masks) | Our models' majority (E3) | Overnight one-mask average | Best overnight one-mask check |
+| One given mask at a time | Our models' majority (E3) | Overnight one-mask average | Judge v5 with one mask (Yoel) |
 |---|---|---|---|
-| Vesicles, 42 volumes: spot worst quarter | 0.72 (0.66 to 0.78); soft version 0.78 (0.74 to 0.83) | 0.54 | 0.60 (`shape_zjump`) |
-| Vesicles: order inside a volume | **0.72** (0.67 to 0.76) | 0.16 | 0.39 (`fit_fisher`) |
-| Placenta, 16 volumes: spot | **0.83** (0.70 to 0.93) | 0.69 | 0.75 (`fit_self`) |
-| Placenta: order inside a volume | **0.82** (0.65 to 0.95) | 0.44 | 0.81 (`fit_self`) |
+| Vesicles, order inside a volume, **real labels** (5 volumes) | **0.66** (0.53 to 0.75) | -0.09 | 0.27 |
+| Placenta, order inside a volume, **real labels** (2 volumes) | **0.82** (0.84, 0.80) | 0.38 | 0.10 |
+| Vesicles, order, truth = vote (42 volumes) | 0.72 (0.67 to 0.76) | 0.16 | |
+| Placenta, order, truth = vote (16 volumes) | 0.82 (0.65 to 0.95) | 0.44 | |
+| Vesicles / placenta, spot worst quarter, truth = vote | 0.72 (soft version 0.78) / 0.83 | 0.54 / 0.69 | |
 
-- **Two given masks** (agreement cannot tell them apart, it gives both the same number): our models' majority picks the better one, Dice lost 0.004 against 0.019 for a
-  random pick (vesicles) and 0.002 against 0.031 (placenta). **Three masks:** on placenta, adding our models as one more "other mask" spots better (+0.095, +0.048 to +0.142);
-  on vesicles it adds nothing. With all given masks, plain agreement stays best (vesicles 0.94).
-- **Caveats:** the truth here is the vote of the given masks, and our models learned to copy such votes, which flatters them. The real-label check on the 7
-  labelled volumes is next (once). Our models' weights were not saved overnight (only their masks), so putting this in the app means retraining 1 to 3
-  recipes with saved weights (about 15 minutes each on the GPU).
-- **Lamella, one given mask: nothing new beats loose pieces (0.84).** Our 8 fold models as reference 0.79 (0.62 to 0.91), SAM2 border match 0.78, feature
-  probes 0.72 to 0.73, reverse classification accuracy 0.47 to 0.53 (dead). **Corrected mask first among 4:** every new check 11 to 38% per sequence (luck 25%,
-  `energy_l1` 50%).
-- **Ready-made segmenters (SAM2, micro-sam) as references: no use on the given masks** (E1). They catch our own models' mistakes (SAM2 borders: placenta 0.94,
-  SynapseNet with real labels 0.88; prompted: SynapseNet 0.95 to 0.97) but not the given masks' (vesicles 0.40 to 0.60, placenta 0.69 to 0.71). MemBrain-seg not tried yet.
-- **Running:** pretrained feature probes on 3D (E2), micro-sam second try. **Next:** real-label look, then retrain a 3D reference with saved weights for the judge.
+- **Two given masks** (agreement gives both the same number, so it cannot order them): our models' majority picks the better one, Dice lost 0.004 against 0.020 for
+  a random pick (vesicles) and 0.002 against 0.031 (placenta). **Three:** on placenta adding our models as one more "other mask" spots better (+0.095, +0.048 to
+  +0.142); on vesicles no gain. **All given masks:** agreement stays best on vesicles (real labels 0.89 order); on placenta our models beat it (0.82 against 0.57, 2 volumes).
+- **Suggestion for the judge's owner:** for 3D with one or two masks, order and spot by Dice with our models' majority; for placenta also add it as an "other mask".
+  Needs model weights in the app: the overnight run saved only masks, so the day run is now retraining a small reference with saved weights and testing whether
+  1 or 3 models keep the gain.
+- **Lamella, one given mask: nothing new beats loose pieces (0.84).** Our 8 fold models as reference 0.79 (0.62 to 0.91), SAM2 border match 0.78, feature probes
+  0.72 to 0.73, reverse classification accuracy 0.47 to 0.53 (dead). **Corrected mask first among 4:** every new check 11 to 38% per sequence (luck 25%, `energy_l1` 50%).
+- **Ready-made segmenters (SAM2, micro-sam) and pretrained features (SAM2 encoder, DINOv2): no use on the given masks** (E1, E2: 0.39 to 0.71 on given 3D, real labels
+  0.07 to 0.60). They do catch our own models' real mistakes (placenta 0.94 to 0.97, SynapseNet with real labels 0.88 to 0.97), so they may matter for users' real
+  model output, which looks more like ours than like the given masks. MemBrain-seg not tried yet.
+- **Running:** micro-sam second try, small-reference test. **Next:** reference with saved weights for the app, error maps from the reference (E6).
 
 ## For the Claude running this
 
