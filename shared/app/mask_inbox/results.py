@@ -10,6 +10,7 @@
       pictures/        pictures to look at, the same way (pictures.py)
       scores.csv       one row per mask
       decisions.csv    one row per case: the tool's verdict and the person's, who wins
+      exports/         copies that never change, of a window that is written on them (exports.py)
       messages.jsonl   for a lab: what it is told (lab.py)
       seen.jsonl       which image each mask came with, and when. Lines are only ever added
 """
@@ -541,7 +542,7 @@ class Store:
         n = collections.Counter(k for k, _ in went)
         return {**{k: n[k] for k in ("accept", "review", "reject")}, "broken": sum(k == "review" and (c["status"] == "failed" or "problem" in c) for k, c in went)}
 
-    def table(self, name):
+    def table(self, name, cases=None):
         said, mode, pc = self.said(), self.mode(), lambda x: "" if x is None else round(100 * x, 1)
         if name == "decisions":
             rows = [["case", "outcome", "decided_by", "mask", "next_step", "tool_said", "mode", "placeholder_scores", "source", "corrected", "looks_like"]]
@@ -552,9 +553,10 @@ class Store:
                 rows.append([c["id"], *what, mode, c.get("placeholder_scores", self.run.get("placeholder_scores", True)), source, said.get(c["id"], {}).get("corrected", {}).get("file", ""), said.get(c["id"], {}).get("like", "")])
         elif name == "scores":
             # One column for each reason the judge gave, whatever they are called, after the columns that are always there
-            keys = list(dict.fromkeys(r["key"] for c in self.judged() for m in c["masks"] for r in m["reasons"]))
+            cases = self.judged() if cases is None else cases
+            keys = list(dict.fromkeys(r["key"] for c in cases for m in c["masks"] for r in m["reasons"]))
             rows = [["case", "rank", "mask", "source", "rank_score", "quality", "places_to_check", "placeholder_scores", *keys]]
-            for c in self.judged():
+            for c in cases:
                 for rank, i in enumerate(c["order"], 1):
                     m = c["masks"][i]
                     rows.append([c["id"], rank, i + 1, m["source"], pc(m["rank_score"]), pc(m["quality"]),

@@ -190,6 +190,32 @@ def save_maps(store, args):
                 print(f"The {name} could not be saved. {e if isinstance(e, Problem) else f'{e.strerror or e}.'}", file=sys.stderr)
 
 
+def export(args):
+    """maskcheck export FOLDER: the same as the button on the page. It also works while the page or a run is open."""
+    from . import exports
+    from .results import Store
+    folder, results, was = where(args)
+    if not (results / "run.json").is_file():
+        raise Problem(f"There are no results in {results} yet. To judge this folder: {NAME} {quote(args.folder)}")
+    if args.all and (args.since or args.until):
+        raise Usage("--all is every image, so it does not go with --since or --until.")
+    out, what = only_json() if args.json else None, args.what.replace(" ", "").split(",")
+    store, since = Store(results), "all" if args.all else args.since or "last"
+    cut = exports.Cut(store, what, since, args.until, args.checked)
+    why = cut.nothing()
+    if why:
+        print(why)
+        if out:
+            print(json.dumps({"export": None, "why": why, "images": 0}), file=out, flush=True)
+        return 0
+    line = exports.make(store, what, since, args.until, args.checked, args.to)
+    about = json.loads((pathlib.Path(line["path"]) / exports.ABOUT).read_text(encoding="utf-8"))
+    print(f"{(pathlib.Path(line['path']) / exports.README).read_text(encoding='utf-8')}\nThe export is in {line['path']}")
+    if out:
+        print(json.dumps({"export": line["path"], "why": None, **about}, indent=2), file=out, flush=True)
+    return 0
+
+
 def command(store, args):
     return to_open(store) + (f" --judge {quote(args.judge)}" if args.judge != "built-in" else "")
 
@@ -526,6 +552,15 @@ def main():
     r.add_argument("--json", action="store_true", help="print one JSON object on stdout, and all else on stderr")
     r.add_argument("--watch", action="store_true", help="keep going, and judge new images as they come")
     one("view", "open results, and judge nothing", web, last).add_argument("folder", help="the folder with your images, or the one with the results")
+    e = one("export", "copy what was decided to a folder that never changes", shared(("--results", {"metavar": "FOLDER", "help": "where the results are, if not in your folder"})))
+    e.add_argument("folder", help="the folder with your images, or the one with the results")
+    e.add_argument("--since", metavar="last|DAY", help="last (default): what is new or changed since the last export with the same things in it. Or a day, like 2026-12-16")
+    e.add_argument("--until", metavar="DAY", help="up to the end of this day")
+    e.add_argument("--all", action="store_true", help="every image with a decision")
+    e.add_argument("--checked", action="store_true", help="of the accepted masks, only those that a person accepted")
+    e.add_argument("--what", metavar="PART,...", default="masks,decisions", help="masks,decisions (default), ranking, error-maps, pictures, images")
+    e.add_argument("--to", metavar="FOLDER", help="a new folder for it (default: results/exports, inside your folder)")
+    e.add_argument("--json", action="store_true", help="print one JSON object on stdout, and all else on stderr")
     one("sample", "copy the sample images to a new folder").add_argument("folder")
     one("docs", "list the docs, or print one page").add_argument("page", nargs="?")
     s = one("serve", "for a lab: take images by web call or in a folder", work, web, last)
@@ -548,6 +583,8 @@ def main():
             raise Problem("--workers must be 1 or more.")
         if args.do == "run":
             return run(args)
+        if args.do == "export":
+            return export(args)
         if args.do == "sample":
             return copy_sample(args)
         if args.do == "check-folder":

@@ -93,14 +93,17 @@ def listed(folder, table):
         return []
 
 
-def write(store, which="best", what="error-maps"):
-    """Make them anew. Returns the folder and for how many masks there is something. Files that an earlier call made and that are not asked for now go away."""
+def write(store, which="best", what="error-maps", folder=None, cases=None):
+    """Make them anew. Returns the folder and for how many masks there is something. Files that an earlier call made and that are not asked for now go away.
+    folder, cases: for an export (exports.py), which has a folder of its own, and knows already what was decided about each case."""
     from . import pictures
-    with store.lock:
-        store.refresh()
-        said, mode = store.said(), store.mode()
-        cases = [(c, said.get(c["id"], {}), store.decision(c, said.get(c["id"], {}), mode)) for c in store.judged() if c.get("masks") and c["order"]]
-    maps, folder, table = what == "error-maps", store.path / what, f"{what}.csv"
+    if cases is None:
+        with store.lock:
+            store.refresh()
+            said, mode = store.said(), store.mode()
+            cases = [(c, said.get(c["id"], {}), store.decision(c, said.get(c["id"], {}), mode)) for c in store.judged()]
+    cases = [x for x in cases if x[0].get("masks") and x[0]["order"]]
+    maps, folder, table = what == "error-maps", folder or store.path / what, f"{what}.csv"
     ends = (".tif", ".csv.gz") if maps else (".png",)
     head, rows, todo, taken = ["file", *(["pixels"] if maps else []), "case", "mask", "source", "rank"], [], [], set()
     for c, mine, (outcome, _, mask, *_) in cases:

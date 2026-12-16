@@ -130,11 +130,11 @@ class Approved:
         """Is what we put there still the accepted one?"""
         return bool(x and w) and (x["digests"], x["source"], x["corrected"]) == (w["digests"], w["source"], w["corrected"])
 
-    def names(self, want={}):
+    def names(self, want={}, paths=None):
         """{case: the name of its file here}: that of the image, with the ending of the mask if that is of another type. On most disks A.tif and
         a.tif are one file, so the second gets another name."""
         out, taken = {}, set()
-        for id, case in self.paths.items():
+        for id, case in (self.paths if paths is None else paths).items():
             name, w = case["image"].name, want.get(id)
             if w and (file := pathlib.PurePath(w["corrected"] or dict(case["masks"]).get(w["source"], name))).suffix.lower() not in next(t for t in readers.ALIKE if case["image"].suffix.lower() in t):
                 name = readers.stem(case["image"]) + file.suffix

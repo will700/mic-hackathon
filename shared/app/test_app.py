@@ -2594,6 +2594,129 @@ def test_one_flat_mask_with_the_file():
     assert (all_ >> 10).any() and not (all_ >> 4 & 63).any(), "the red is there, and no place has a number"
 
 
+def taken(exports_):
+    """What somebody holds who takes over one export after the other, by what stands in "change": {case: (outcome, who, the mask)}."""
+    have = {}
+    for x in exports_:
+        d = pathlib.Path(x["path"]); rows = list(csv.DictReader(open(d / "decisions.csv", encoding="utf-8"))); assert len({r["case"] for r in rows}) == len(rows) == x["images"], "one state for each image"
+        assert {r["file"] for r in rows if r["file"]} == {f"masks/approved/{f.name}" for f in (d / "masks/approved").glob("*")}, "the table and the masks are of one moment"
+        for r in rows:
+            assert (r["change"] in ("taken back", "changed")) == (r["case"] in have) and r["change"] in ("new", "changed", "taken back"), (r, have.get(r["case"]))
+            assert r["change"] != "taken back" or have[r["case"]][0] == "accept" and not r["file"]
+            have[r["case"]] = r["outcome"], r["decided_by"], (d / r["file"]).read_bytes() if r["file"] else None
+    return {k: v for k, v in have.items() if v[0] != "review"}
+
+
+def holds(s):
+    """The same from the results folder: what is decided now."""
+    s.approved.settle(look=True); way = tifs(s.path / "approved"); rows = csv.DictReader(io.StringIO(s.table("decisions")))
+    return {r["case"]: (r["outcome"], r["decided_by"], way[f"{r['case']}.tif"] if r["outcome"] == "accept" else None) for r in rows if r["outcome"] in ("accept", "reject")}
+
+
+def test_exports():
+    """One after the other they hold what changed in between, each thing once. An old one never changes, and says what it is."""
+    from mask_inbox import exports
+    f, spec, s, say, way = approved_setup("exports"); both = ("masks", "decisions"); out = []
+    make = lambda what=both, **k: exports.make(s, what, **k); take = lambda **k: out.append(make(**k)) or pathlib.Path(out[-1]["path"])
+    a = take(); assert out[0]["window"] == "all" and out[0]["images"] == 3 and sorted(x.name for x in a.iterdir()) == ["README.txt", "decisions.csv", "export.json", "masks"] and taken(out) == holds(s)
+    assert "1 image without a decision" in (a / "README.txt").read_text() and "judge" in json.loads((a / "export.json").read_text()) and json.loads((a / "export.json").read_text())["decisions_after"] is None
+    assert "Nothing changed since the last export" in fails(make, "1 image waits"), "and nothing is written"; assert len(list((s.path / "exports").iterdir())) == 1
+    was = {p: p.read_bytes() for p in a.rglob("*") if p.is_file()}; changed = lambda n=-1: exports.listed(s, exports.Cut(s, both))[n]["changed"]
+    # decided, changed and taken back
+    say("c2", outcome="accept", mask=2); assert changed() == 0, "c2 was not in it"; say("c0", outcome="accept", mask=3); say("c1", outcome="reject", next_step="segment again"); assert changed() == 2
+    b = take(); assert {r["case"]: r["change"] for r in csv.DictReader(open(b / "decisions.csv"))} == {"c0": "changed", "c1": "taken back", "c2": "new"} and taken(out) == holds(s) and 'marked "taken back"' in (b / "README.txt").read_text()
+    say("c0", outcome="reject", next_step="image again"); say("c0", outcome=None); say("c2", outcome=None); now = exports.Cut(s, both); assert {r["case"]["id"]: r["change"] for r in now.rows} == {"c0": "changed", "c2": "taken back"}; take(); assert taken(out) == holds(s)
+    say("c2", outcome="accept", mask=1); take(); assert taken(out) == holds(s) and {p: p.read_bytes() for p in a.rglob("*") if p.is_file()} == was
+    # who took pictures only has no masks yet. All, and a person's own, and days
+    make(["pictures"]); assert exports.Cut(s, ["pictures"]).nothing() and exports.Cut(s, both).nothing() and exports.Cut(s, ["masks", "images"]).window == "all"
+    every = exports.Cut(s, both, "all"); assert len(every.rows) == len(holds(s)) and {r["change"] for r in every.rows} == {""}
+    assert [r["case"]["id"] for r in exports.Cut(s, both, "all", checked=True).rows] == [k for k, v in holds(s).items() if v[1] == "person"]
+    day = time.strftime("%Y-%m-%d"); assert len(exports.Cut(s, both, day, day).rows) == len(every.rows) and "in these days" in exports.Cut(s, both, "2020-01-01", "2020-01-02").nothing() and len(exports.Cut(s, both, "last", day).rows) == len(every.rows); fails(lambda: exports.Cut(s, both, "yesterday"), "is no date"); fails(lambda: exports.Cut(s, ["mask"]), "Choose what")
+    # deleting one breaks nothing, and what was given stays given. A folder of their own
+    shutil.rmtree(a); assert exports.Cut(s, both).nothing() and len(exports.listed(s, exports.Cut(s, both))) == 4
+    own = TMP / "handed on"; x = make(since="all", to=own); assert pathlib.Path(x["path"]) == own.resolve() and (own / "README.txt").is_file(); fails(lambda: make(since="all", to=own), "there already"); assert not list(TMP.glob(".*making"))
+    # all six, and this tool opens it
+    x = pathlib.Path(make(list(exports.PARTS), since="all", to=TMP / "to open")["path"]); t = go(x, spec=spec); n = len(tifs(way)); assert len(t.cases) == n == len(list((x / "images").iterdir())) and all(len(c["masks"]) == 1 for c in t.cases.values())
+    assert [(x / "images" / k).read_bytes() for k in tifs(way)] == [(f / "images" / k).read_bytes() for k in tifs(way)] and len(list((x / "pictures").glob("*.png"))) == len(holds(s)) == len(list((x / "error-maps").glob("*.tif")))
+    rank = (x / "ranking.csv").read_text().splitlines(); assert rank == ["file", *(f"{c['masks'][j]['source']}/{c['id']}.tif" for c in s.judged() for j in c["order"])] and len(rank) == 13, "each image, also the one that waits"
+    pred = TMP / "volumes"; im, m = picture(); save(pred / "image/v.tif", im); [save(pred / f"segmentations/v_pred_{k}.tif", m) for k in range(3)]; v = go(pred, spec=spec); x = exports.make(v, ["ranking"]); assert sorted(pathlib.Path(x["path"], "ranking.csv").read_text().splitlines()) == ["file", "v_pred_0.tif", "v_pred_1.tif", "v_pred_2.tif"]
+    # the lab took its files away. The copies we made are still there
+    s.approved.settle(); shutil.move(f / "images", f / "gone"); y = make(since="all"); assert len(list(pathlib.Path(y["path"], "masks/approved").iterdir())) == len(tifs(way)); fails(lambda: make(["masks", "images"], since="all"), "cannot be found"); shutil.move(f / "gone", f / "images")
+    with contextlib.closing(results.Lock(s.path / ".exports.lock")): fails(lambda: make(since="all"), "is being made")
+
+
+def test_exports_while_it_goes_on():
+    """Images come in, people decide and change their minds, and exports are made all the time. Nobody who takes them over loses or doubles anything."""
+    from mask_inbox import exports
+    f = folder("exports-stream", 4); spec = judge_file("stream", "def judge(image, masks, *a): return good(image, masks, None, v=('accept', 'review', 'reject')[int(image.sum()) % 3])\n"); s = Store(f / "results", create=True); s.approved.kick()
+    run = Runner(s, f, "lamella", spec, watch=True).start(); out, over, wrong = [], threading.Event(), []
+
+    def person():
+        rng, w = np.random.default_rng(0), Store(f / "results")
+        while not over.is_set():
+            time.sleep(.01); w.refresh(); c = [c for c in w.cases.values() if c["status"] == "done"]
+            if c:
+                c = c[rng.integers(len(c))]; say = {"kind": "decision", "case": c["id"], "files": c["files"], "judge": c["judge"]}; k = int(rng.integers(5))
+                try: w.say([{**say, **({"outcome": "accept", "mask": k} if 0 < k < 4 else {"outcome": "reject", "next_step": "image again"} if k else {"outcome": None})}])
+                except Problem: pass  # its files changed a moment ago
+                except Exception as e: wrong.append(e); return
+
+    def lab_():
+        for i in range(4, 30):
+            im, m = picture(i); [save(f / f"masks/model_{k}/c{i}.tif", m) for k in (1, 2, 3)]; save(f / f"images/c{i}.tif", im); time.sleep(.1)
+            if i % 5 == 0: save(f / f"images/c{i - 4}.tif", picture(i + 100)[0])  # an image is made again
+    people = [threading.Thread(target=t) for t in (person, lab_)]; [t.start() for t in people]; until = time.time() + 90
+    while people[1].is_alive() or len(out) < 12:
+        assert time.time() < until; mine = Store(f / "results")  # as from the command line, beside the page
+        try: out.append(exports.make(mine, ["masks", "decisions", *(["error-maps"] if len(out) < 4 else [])]))
+        except Problem as e: assert "Nothing" in str(e), e
+    over.set(); [t.join(60) for t in people]; assert not wrong, wrong
+    while len(s.judged()) < 30 or s.run["status"] != "watching": assert time.time() < until + 60; time.sleep(.2)
+    run.stop(); s.refresh()
+    try: out.append(exports.make(s, ["masks", "decisions"]))
+    except Problem as e: assert "Nothing changed" in str(e), e
+    assert taken(out) == holds(s) and len(out) > 8, len(out)
+    assert not list((f / "results/exports").glob(".*"))
+
+
+def test_exports_killed():
+    """Killed while it writes, or a full disk: there is no half export, and what was not given comes with the next one."""
+    from mask_inbox import exports
+    f, spec, s, say, way = approved_setup("exports-killed"); say("c2", outcome="accept", mask=2); home = s.path / "exports"; both = ["masks", "decisions", "error-maps"]
+    whole = lambda: [d for d in home.iterdir() if not d.name.startswith(".")] if home.is_dir() else []
+    real = {(x, k): getattr(x, k) for x, k in ((os, "rename"), (os, "replace"), (os, "fsync"), (shutil, "copyfile"), (shutil, "copyfileobj"), (results, "add_lines"))}
+    for stop in range(80):  # the disk is full at each step
+        left = [stop]
+
+        def full(act):
+            def do(*a, **k):
+                left[0] -= 1
+                if left[0] < 0: raise OSError(28, "No space left on device")
+                return act(*a, **k)
+            return do
+        for k, act in real.items(): setattr(*k, full(act))
+        try: x = exports.make(s, both)
+        except Problem as e: assert "Nothing was exported. The disk is full." == str(e); x = None
+        finally:
+            for k, act in real.items(): setattr(*k, act)
+        assert x or len(whole()) == 0 and not list(home.glob(".*")), (stop, whole())
+        if x: break
+    assert 5 < stop < 79 and len(whole()) == 1 and taken([x]) == holds(s); shutil.rmtree(home); (s.path / exports.LIST).unlink()
+    # really killed, at any moment. What is there is whole, and is known
+    code = f"import sys; sys.path.insert(0, {str(HERE)!r}); from mask_inbox import exports; from mask_inbox.results import Store; s = Store({str(s.path)!r}); print('go', flush=True); [exports.make(s, {both!r}, 'all') for _ in range(1000)]"
+    for n in range(12):
+        p = subprocess.Popen([sys.executable, "-c", code], stdout=subprocess.PIPE); p.stdout.readline(); time.sleep(.03 + .037 * n); p.kill(); p.wait(30); p.stdout.close()
+        known = {x["path"] for x in exports.history(Store(s.path))}; assert {str(d) for d in whole()} == known, (n, known)
+        for d in whole(): assert all((d / k).exists() for k in ("README.txt", "export.json", "decisions.csv", "error-maps/places.csv")) and len(list((d / "masks/approved").iterdir())) == 3
+    assert known; n = len(known); exports.make(s, both, "all"); assert len(whole()) == n + 1 and not list(home.glob(".*")), "the next one clears up"
+    # killed between the last two steps: in its place, and not written down as done
+    f_ = s.path / exports.LIST; lines = f_.read_text().splitlines(True); f_.write_text("".join(lines[:-1])); assert len(exports.history(s)) == n + 1 and exports.Cut(s, both).nothing() and f_.read_text().count('"done"') == n + 1
+    lines = [json.loads(x) for x in lines if '"export"' in x][-1]; add_lines(f_, [{**lines, "id": "never", "path": str(home / "never")}]); assert len(exports.history(s)) == n + 1, "noted, and never put in its place"
+    usage = shutil.disk_usage
+    try: shutil.disk_usage = lambda p: type("U", (), {"free": 10}); fails(lambda: exports.make(s, both, "all"), "Nothing was exported", "left")
+    finally: shutil.disk_usage = usage
+
+
 if __name__ == "__main__":
     if os.name == "nt" and not sys.flags.utf8_mode:  # for the files that these checks read themselves
         sys.exit(subprocess.run([sys.executable, "-X", "utf8", *sys.argv]).returncode)
