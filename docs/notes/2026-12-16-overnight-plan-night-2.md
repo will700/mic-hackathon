@@ -6,6 +6,27 @@ A rung-by-rung, memory-safe overnight experiment plan across Will's GPU/CPU work
 
 ---
 
+## FOR CLAUDE (OPUS) RUNNING NIGHT 2: STRICT ANTI-SABOTAGE OPERATOR CONTRACT
+
+_Read this section BEFORE running a single command. This plan was designed by Gemini + Yoel with pre-registered scripts and automated audit receipts (`workspaces/yoel/night2/guards.py`, `audit_night2.py`) so that results at 08:30 UK are 100% trustworthy and directly comparable._
+
+### The 10 Non-Negotiable Commandments
+1. **Run pre-built scripts VERBATIM — do NOT rewrite, simplify, or shrink them.** For Objective 4 (`workspaces/yoel/night2/closed_loop_lamella.py`, `closed_loop_synapsenet.py`), `eval_errormaps.py`, and `own_models.py`, execute the exact commands in Section 5. **NEVER** reduce `base_channels`, `base_steps`, `ft_steps`, `seeds`, `folds`, `budgets`, or `random_draws`, and **NEVER** report a `--smoke` run as a result.
+2. **Log EVERY deviation in `workspaces/yoel/night2/deviations.md`.** If a pre-built script genuinely crashes (missing package, path issue, OOM), apply the smallest possible bug-fix, commit with `fix(night2): ...`, and append the exact traceback + diff summary to `deviations.md`. If 0 deviations occurred, write `"0 deviations from Gemini spec"`. Any silent edit to hyperparameters trips `audit_night2.py` (SHA-256 mismatch).
+3. **NEVER declare a scientific hypothesis "failed" on a broken training run.** Every new training script you write MUST import `workspaces/yoel/night2/guards.py` and call `assert_no_holdout`, `assert_no_seq_leak`, `assert_no_labelled_3d`, `assert_training_healthy` (finite non-zero step-1 gradient, loss drops `>= 10%`, non-collapsed predictions), and `stamp_result`. In Objective 4, if `oracle` fails to beat/match `random`, treat it as a **harness bug** (`SANITY_FAIL`), NOT a negative scientific finding.
+4. **Strict paired comparability always.** In every comparative run (especially Objective 4: `base`, `random`, `arrival`, `mc_worst_1m`, `mc_diverse_1m`, `mc_diverse_patch`, `oracle`), every strategy MUST start from the **exact same saved base checkpoint**, use the **exact same fine-tuning steps/LR/batch size**, and evaluate on the **exact same untouched validation split**. Never drop the `mc_diverse_patch` (app-native quick-fix) or `oracle` arms.
+5. **No metric cherry-picking.**
+   - Every error-map claim MUST report all 6 `workspaces/yoel/judge-audit/eval_errormaps.py` metrics (`AP`, `AUROC`, `R@1/2/5/10%` + `OR5/10`, `Red>=0.5` Area/Prec/Rec/F1, `Top-3` hit rate, latency).
+   - Every ranking / closed-loop claim MUST report **cluster-grouped means** (per milling sequence or per volume) with **95% cluster-bootstrap CIs** via `guards.cluster_bootstrap_ci`.
+   - Every Accept claim MUST report **both coverage AND bad-among-accepted** (using fair leave-one-out bad lines).
+6. **Zero leakage & zero banned downloads.** NEVER open the 37 lamella holdout images (`shared/splits/lamella_split.json`); NEVER tune hyperparameters on the 5+2 labelled 3D volumes or Fred's 67-image `check` half; NEVER download `zenodo.21804785`, `zenodo.15322367`, or `S-BIAD4303` masks.
+7. **Do NOT touch shipped/teammate files.** NEVER edit `shared/app/`, `workspaces/yoel/judge-audit/judge_v6.py` (`113ece8b`), `workspaces/will/overnight/`, `workspaces/fred/`, `workspaces/giorgia/`, or existing lines of `docs/decisions.md`. Write Night 2 code/outputs strictly under `workspaces/yoel/night2/` (or `workspaces/will/night2/` if run as Will's session) and caches under `data/_work/night2/`.
+8. **Keep the RTX PRO 6000 GPU busy — never stall idle or refactor tangents.** Launch GPU jobs via `shared/overnight/launch` (hard memory/VRAM/time caps, `<= 4h` per job) within 5 minutes of starting; run CPU jobs (`EM-0..4`, `yoel-v6-own-models`, E22 physics, `judge_general`, prioritization) in parallel while GPU trains. Never end your turn while jobs are waiting (`WAIT=540 shared/overnight/launch --wait`).
+9. **Run `uv run workspaces/yoel/night2/audit_night2.py` and push to `main` every rung (<= 90 min).** Overwrite `## Morning brief` below, append every finished/failed run to `workspaces/yoel/night2/results.tsv`, update `STATE.md`, and push with `git pull --rebase --autostash origin main && git push origin HEAD:main`.
+10. **Hard freeze at 08:30 UK (17 Dec).** Stop launching new experiments at 08:00 UK; spend 08:00–08:30 running `audit_night2.py`, generating final figures, verifying any `judge_v7` candidate passes `maskcheck check-judge` + 27/27 torture, and pushing the final Morning Report.
+
+---
+
 ## Morning brief
 
 _To be overwritten (never appended) by the orchestrating Gemini session at the end of every rung and at least every 90 minutes, then pushed to `main`. Replaced at 08:30 UK by the final Night 2 Report._
@@ -222,13 +243,31 @@ Runs completely on CPU in parallel with GPU Tracks 1–3, directly upgrading Del
 
 Every rung ends with verified numbers pushed to `main` and a rewritten **Morning brief** at the top of this file. If a job overruns `2×` its expected time, park it cleanly in `results.tsv` and advance — **never skip the push at the end of a rung**.
 
-| Rung | Window (UK) | Will GPU (RTX PRO 6000, 96 GB) | Will CPU (128 cores, 251 GB) | Yoel Mac CPU (8 cores, 16 GB) | Pushed Output at Checkpoint |
+| Rung | Window (UK) | Will GPU (RTX PRO 6000, 96 GB) — **PRIORITY ORDER** | Will CPU (128 cores, 251 GB) — **IN PARALLEL** | Yoel Mac CPU (8 cores, 16 GB) | Pushed Output at Checkpoint |
 |---|---|---|---|---|---|
-| **0** | **21:30–22:30** | **0.4** `judge100` own-model audit (16G, 15m) → start **1A** `BorderCritic` fold-0 smoke + **2A** `Ref3D-Ens` data prep | **0.1** `yoel-v6-own-models.req` re-pinned to `113ece8b` (64G, 1h); **0.3 (`EM-0`)** full 6-metric error-map baseline via `eval_errormaps.py` + `one-mask` 3D/2m | **0.5** 2 untested Fred clues (`look` only, 5m); prep **4A** scripts | Complete `113ece8b` E22/E23 & 6-metric `EM-0` before-table + `judge100` audit verdict |
-| **1** | **22:30–01:00** | **1A** `BorderCritic` 5-fold CV (24G, 2h) **∥** **2A** `Ref3D-Ens` Vesicles & Placenta on `loop` (28G, 2.5h) | **`EM-1`** Placenta bite-aware map + **`EM-2`** 3D logit Z-smoothing/temp cal (32G, 45m); **`EM-3`/`EM-4`** Lamella maps + **5B** Vesicle ConvexHull/bilayer physics (32G, 1h) | **4A** Judge v6 (`113ece8b`) `review-order` + `adaptive-triage` re-benchmark; start **4B** | **Brief v1:** `EM-1..4` 6-metric error-map wins; `Ref3D-Ens` `sealed` 1-mask; `BorderCritic` OOF |
-| **2** | **01:00–03:30** | **1B** `ErrMapNet-Mix` LMFO (24G, 1.5h) **∥** **3A** Closed-Loop Lamella Retraining 5-fold + A/B patch loop (24G, 2h); **2B** SynapseNet ref if approved (16G, 45m) | **2C** Vesicle E22 Physics+Uncertainty Accept Rescue (48G, 1.5h) **∥** **4B** 3D Z-slice & 1-mask interior-core filter (32G, 1h) | **4C** Cross-modal Scene Overview (3D + multi-mask + drift/dark boost) | **Brief v2:** Closed-Loop Lamella Retraining curves; **Vesicle E22 Accept rescue** Risk-Coverage; `ErrMapNet-Mix` LMFO |
-| **3** | **03:30–06:00** | **3B** Closed-Loop SynapseNet 3D real-label Retraining (28G, 2h) **∥** **1C** Locked single `check`-half check of top finalist + **ONNX export/distill** (20G, 1h) | **5A** `judge_general` 4-modality + skewness guard (32G, 45m); **4D** RCPS 11-attack stress test (16G, 1h); fuse `EM-2` + `Ref3D-Ens` | Re-run **4A/4B** with winning `EM-1..4` + Track 1A/2A error maps | **Brief v3:** Closed-Loop 3D SynapseNet real-label proof; locked `check`-half & `sealed` winners; ONNX latency/size |
-| **4** | **06:00–08:30** | Final verification runs (`eval_suite.py`, `eval_errormaps.py`, `own_models.py` on `judge_v7` candidate) | Generate all publication figures, update `experiments.json`, build 1-command `eval_holdout_locked.py` (**DO NOT RUN**) | End-to-end CPU latency check on Mac (`< 2s/img`, `< 3s/vol`) + `maskcheck check-judge` | **Final 08:30 Morning Report**, `judge_v7` candidate + 6-metric before/after table + figures + holdout command pushed to `main` |
+| **0** | **21:30–22:30** | **★ PRIORITY #1A — START IMMEDIATELY:** `0.4` `judge100` own-model audit (16G, 15m) → **Objective 4A** `closed_loop_lamella.py` (24G, ~2.5h, pre-built!) **∥** **Objective 4B** `closed_loop_synapsenet.py` (24G, ~2h, pre-built!) | **0.1** `yoel-v6-own-models.req` re-pinned to `113ece8b` (64G, 1h); **0.3 (`EM-0`)** full 6-metric error-map baseline via `eval_errormaps.py` + `one-mask` 3D/2m | **0.5** 2 untested Fred clues (`look` only, 5m); **4A** Judge v6 (`113ece8b`) `review-order` + `adaptive-triage` | Complete `113ece8b` E22/E23 & `EM-0` 6-metric before-table + `judge100` audit + Objective 4A/4B underway |
+| **1** | **22:30–01:00** | **Objective 4A & 4B finish** (audit receipts + CIs!) → launch **2A** `Ref3D-Ens` Vesicles & Placenta on `loop` (28G, 2.5h, zero-GT!) | **`EM-1`** Placenta bite-aware map + **`EM-2`** 3D logit Z-smoothing/temp cal (32G, 45m); **`EM-3`/`EM-4`** Lamella maps + **5B** Vesicle ConvexHull/bilayer physics (32G, 1h) | **4B** `EVI-per-Second`, submodular 3D Z-slices, 1-mask interior-core filter | **Brief v1:** **Objective 4A/4B Closed-Loop Retraining results (Lamella + SynapseNet real GT!)** + `EM-1..4` 6-metric error-map wins |
+| **2** | **01:00–03:30** | **2A** `Ref3D-Ens` finishes (`sealed` lock) **∥** **1A** `BorderCritic` 5-fold CV (24G, 2h) **∥** **2B** SynapseNet external ref if Will approves install (16G, 45m) | **2C** **Vesicle E22 Physics+Uncertainty Accept Rescue** (48G, 1.5h) + fuse `EM-2` with `Ref3D-Ens` | **4C** Cross-modal Scene/Batch Overview (3D + multi-mask + drift/dark boost) | **Brief v2:** **Vesicle E22 Accept rescue** Risk-Coverage + `Ref3D-Ens` 1-mask/placenta wins + `BorderCritic` OOF |
+| **3** | **03:30–06:00** | **1B** `ErrMapNet-Mix` LMFO (24G, 1.5h) → **1C** Locked single `check`-half check of top finalist + **ONNX export/distill** (20G, 1h) | **5A** `judge_general` 4-modality + skewness guard (32G, 45m); **4D** RCPS 11-attack stress test (16G, 1h) | Re-run **4A/4B** with winning `EM-1..4` + Track 1A/2A error maps | **Brief v3:** Locked `check`-half & `sealed` winners + ONNX latency/size + 4-modality `judge_general` |
+| **4** | **06:00–08:30** | Final verification (`eval_suite.py`, `eval_errormaps.py`, `own_models.py` on `judge_v7` candidate) | Run `audit_night2.py`, generate all publication figures, update `experiments.json`, write 1-command `eval_holdout_locked.py` (**DO NOT RUN**) | End-to-end Mac CPU latency check (`< 2s/img`, `< 3s/vol`) + `maskcheck check-judge` | **Final 08:30 Morning Report**, `audit_night2.py` PASS, `judge_v7` candidate + figures + unrun holdout script on `main` |
+
+### Exact Verbatim Launch Commands (Rung 0 — Copy-Paste, Do Not Modify)
+```bash
+# 1. Objective 4A: Lamella Closed-Loop Active Retraining (5 folds x 3 seeds, full + A/B patch-fix, GPU)
+shared/overnight/launch -n n2-cl-lam -m 32 -t 3 -g 24 -- uv run workspaces/yoel/night2/closed_loop_lamella.py
+
+# 2. Objective 4B: 3D Cryo-ET SynapseNet REAL-GT Closed-Loop Active Retraining (3 seeds, GPU)
+shared/overnight/launch -n n2-cl-syn -m 32 -t 3 -g 24 -- uv run workspaces/yoel/night2/closed_loop_synapsenet.py
+
+# 3. Track 0.1: E22/E23 own-model Accept baseline on consolidated judge_v6 @ 113ece8b (CPU)
+shared/overnight/launch -n n2-v6-own -m 64 -t 3 -- bash -c 'uv run workspaces/yoel/judge-v6/own_models.py run lamella 12 && uv run workspaces/yoel/judge-v6/own_models.py run vesicle 8 && uv run workspaces/yoel/judge-v6/own_models.py run placenta 4 && uv run workspaces/yoel/judge-v6/own_models.py report'
+
+# 4. Track 0.3 (EM-0): Complete 6-metric error-map before-table (CPU)
+shared/overnight/launch -n n2-em0 -m 32 -t 1 -- bash -c 'MASKCHECK_MODELS=data/_work/judge-weights uv run workspaces/yoel/judge-audit/eval_errormaps.py --judge workspaces/yoel/judge-audit/judge_v6.py:judge_v6 --tasks lamella,vesicle,placenta --lam-split look --3d-split sealed'
+
+# 5. Mandatory audit before every push
+uv run workspaces/yoel/night2/audit_night2.py
+```
 
 *(Note: If Will also allocates any of the **three shared 48 GB RTX 6000 cards**, assign Track 2A Placenta, Track 3A seeds, and Track 3B SynapseNet to those cards — cutting Rungs 1–3 wall-clock time nearly in half and leaving Rung 4 with 2+ hours of reserve for extra seeds and failure galleries!)*
 
