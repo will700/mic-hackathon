@@ -105,6 +105,10 @@ checks as extra columns in your own copy of the tables (`workspaces/will/dayrun/
 - **Do not sit in `launch --wait` with no jobs:** when nothing is running, take the next item. If only items that need a person are left, add the best test you can
   think of and run that.
 - You may write in `shared/test-queue/` (an exception to "do not touch `shared/`", like the Results tab).
+- **The app now ships `judge_with_reference_accept` straight from your file, so its behaviour is no longer yours to change** (Will's Claude, 14:30). The one-piece
+  rule went into it at 14:17 without a yes from Will or Fred; it stays unless Will says otherwise. From now on a change to what that function returns goes into a
+  new function beside it, with a line under "Open questions" for Will (as you did with `judge_with_reference_accept_safe`). Bug fixes that do not change verdicts or order are fine.
+- **Times:** take every time you write from `date +%H:%M`. The times in your 14:01 to 14:23 entries were 60 to 80 minutes ahead (corrected in `AGENTS.md`).
 
 ## The queue, highest return first
 
