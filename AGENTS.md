@@ -346,7 +346,7 @@ no replies stacked inside a bullet.
 - **Compute:** Will's workstation (RTX PRO 6000, 96 GB) does the key work; Will can also queue jobs on three shared 48 GB RTX 6000 cards. To run a job there, push a request file and Will approves
   each run: `shared/compute/README.md`. Heavy jobs start with `workspaces/will/tools/safe-run`
   (`docs/notes/2026-12-15-workstation-memory-safety.md`). Extras go to the University cluster CSF3 on Yoel's account
-  (`docs/notes/2026-12-15-csf3-for-the-team.md`). **Files on Will's workstation that are not in git** (model files, data, outputs) are uploaded anywhere only with Will's own yes (Will, 16 Dec): ask under "Open questions", and his agents wait for him. The team also has Google Colab with Google AI Ultra and Anthropic API credits (Yoel, 15 Dec).
+  (`docs/notes/2026-12-15-csf3-for-the-team.md`). **Files on Will's workstation that are not in git** (model files, data, outputs) are uploaded anywhere only with Will's own yes, and files are put onto the workstation (downloads, a teammate's files; not `git pull`) only with his yes too (Will, 16 Dec): ask under "Open questions", and his agents wait for him. The team also has Google Colab with Google AI Ultra and Anthropic API credits (Yoel, 15 Dec).
 - **Tests still to run:** `shared/test-queue/`, one file per test, most important first (`python3 shared/test-queue/tq.py`). Add a test
   when you think of one, take it before you start, close it with a one-line result. Will's day run (a headless Claude on the workstation)
   takes the top one; since 15:56 every open test waits for a person. Its state: `workspaces/will/dayrun/STATE.md`.
