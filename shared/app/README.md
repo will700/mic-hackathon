@@ -27,6 +27,7 @@ uv run shared/app/test_app.py docs                         only the checks with 
 uv run workspaces/yoel/monkey/monkey.py                    a monkey clicks at random, and checks the files after every step (needs agent-browser)
 uv run shared/app/test_browser.py chrome shots             opens the sample in your Chrome (or msedge), answers a question, saves pictures in shots
 uv run shared/app/test_flows_folder.py                      the first minutes and a folder of their own, as a person does it, in your Chrome. Says the number of the flow that fails (40 s)
+uv run shared/app/test_flows_lab.py                         the command line, every link, every name in the docs, and a lab's own software, the same way (1 min)
 uv run shared/app/test_flows_checking.py                    the same for checking images and taking the results: the page, the tables and the saved masks must agree after each step (80 s)
 gh workflow run app.yml --ref BRANCH                       all of this on Windows and Linux, see below
 uv run shared/app/run.py FOLDER --object lamella --wait    what a coding agent runs: it ends when the person is done
