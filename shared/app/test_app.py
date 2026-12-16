@@ -1317,7 +1317,7 @@ def test_the_page_knows_the_lab():
     until(lambda: app.store.cases["sample-1"]["status"] == "done"); assert ask("/cases/sample-1", p=q, **good)[1]["event"] == "decided"; x = ends(); assert x["told"]["case"] == "sample-1" and x["told"]["outcome"] == "accept"
     # closed and started again without a folder
     app.note(); app.close(); server.shutdown(); server.server_close(); assert not listens(q); text = (lab.keeps("").parent / "last.json").read_text(); assert key not in text and app.way_in is None and "hash" not in text
-    app, server, port = begin_(); y = ends(); assert not y["on"] and y["was"] == {"folder": str(f.resolve()), "called": "Lamella", "since": x["since"], "contact": x["contact"]} and not listens(q) and post(port, m)[0] == 404, "nothing opens by itself"
+    app, server, port = begin_(); y = ends(); assert not y["on"] and y["was"] == {"folder": str(f.resolve()), "called": "Lamella", "since": x["since"], "contact": x["contact"]} and not listens(q) and post(port, m)[0] == 503, "nothing opens by itself, and the lab's software is told to try again"
     assert ask("/api/go-on", {})[0] == 200 and ask("/cases", p=q, **good)[0] == 200; y = ends(); assert y["on"] and all(y[k] == x[k] for k in ("folder", "numbers", "since", "told", "theirs"))
     # another folder: still connected since then. Disconnected: forgotten. A folder that is gone is not made anew
     assert ask("/api/connect", {"folder": str(TMP / "knows-2"), "object": "lamella"})[0] == 200 and ends()["since"] == x["since"]; assert ask("/api/leave", {})[0] == 200 and ends()["was"] is None
