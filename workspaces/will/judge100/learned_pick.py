@@ -10,6 +10,7 @@ Three inputs, to tell 'drawing style' from 'fits the image':
   mask    the mask alone (one-hot, 5 classes). If this works, the network has learned how a person's mask LOOKS, not which mask is right.
   img     the mask and the image.
   set     the mask, the image, and the share of the other three masks giving each class at each pixel (a learned version of image fit).
+  pool    as set but WITHOUT the image: a control. What it gets comes from the pattern of disagreement between the masks, not from the picture.
 Each mask gets one number (the network's output averaged over a band around its borders, and for 'set' the disputed places); the 4 numbers of an image
 are trained with a softmax so the corrected mask's is highest. Masks are scored one by one, so slot order cannot leak.
 
@@ -66,16 +67,16 @@ def feats(im, ms):
     w = F.max_pool2d(b[:, None].float(), 17, 1, 8)
     xs = [oh]
     if MODE in ("img", "set"): xs.append(im[None, None].expand(4, 1, -1, -1))
-    if MODE == "set":
+    if MODE in ("set", "pool"):
         xs.append((oh.sum(0, keepdim=True) - oh) / 3)
         dis = (ms != ms[:1]).any(0)[None, None].float()
         w = torch.maximum(w, F.max_pool2d(dis, 17, 1, 8).expand(4, 1, -1, -1))
     return torch.cat(xs, 1), w
 
 
-def run_fold(data, tr, te, seed):
+def run_fold(data, tr, te, seed, return_net=False):
     torch.manual_seed(seed); rng = np.random.default_rng(seed)
-    cin = {"mask": 5, "img": 6, "set": 11}[MODE]
+    cin = {"mask": 5, "img": 6, "set": 11, "pool": 10}[MODE]
     net = Net(cin).to(dev).to(memory_format=torch.channels_last)
     opt = torch.optim.AdamW(net.parameters(), 2e-3, weight_decay=1e-2)
     steps = EPOCHS * (len(tr) // 6 + 1); sched = torch.optim.lr_scheduler.OneCycleLR(opt, 2e-3, total_steps=steps)
@@ -96,6 +97,7 @@ def run_fold(data, tr, te, seed):
         loss = F.cross_entropy(s.float().view(-1, 4), torch.tensor(ys, device=dev))
         opt.zero_grad(set_to_none=True); loss.backward(); opt.step(); sched.step()
     net.eval(); out = {}
+    if return_net: return net
     with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16):
         for i in te:
             im, ms = gpu[i]; s = 0
