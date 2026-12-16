@@ -2,11 +2,11 @@
 // Once the lab's own software has sent an image and got a decision, the page says how it goes, and the steps are behind "Set-up". It uses $, esc, icon, ask
 // and others from app.js. The tool never sends the lab's whole address here, only its start, as the rest may hold a password. The signing secret and the key
 // for other computers come once, when somebody asks for them, and are gone when they leave.
-const lab = { timer: 0, says: null, moving: false, open: 0, how: 'curl', place: '', get: '', key: '', changing: false, tested: null, secret: '', renewed: false, setup: false, copy: false };
+const lab = { timer: 0, says: null, moving: false, open: 0, how: 'curl', place: '', get: '', key: '', changing: false, tested: null, secret: '', renewed: false, setup: false, copy: 0, given: null };  // copy: when they asked for the prompt, as they are connected first and the page is drawn anew. given: what was said then
 
 async function connect() {
   if (DEMO || SAMPLE) return location.replace(DEMO ? '#/start' : '/#/connect');  // the sample has nothing to connect. In the demo, the first page says what to do instead
-  Object.assign(lab, { says: null, moving: false, open: 0, changing: false, tested: null, secret: '', key: '', setup: false, copy: false });
+  Object.assign(lab, { says: null, moving: false, open: 0, changing: false, tested: null, secret: '', key: '', setup: false, given: null });
   $('#app').innerHTML = `${notice()}
   <header class="top">${brand()}${RUN ? `<a class="btn quiet" href="#/">${icon('back')}All images</a>` : ''}<span class="grow"></span>${docsLink('#sending-images')}</header>
   <main class="connect"><h1>Connect your lab</h1>
@@ -47,7 +47,7 @@ function labDraw(x) {
   lab.open ||= card && x.on ? -1 : !ready(x) ? 1 : !x.arrived ? 2 : 3;
   const setUp = `<ol class="steps">${STEPS.map((name, i) => { const n = i + 1, open = lab.open === n; return `<li class="${open ? 'open' : ''}"><h2><button type="button" data-step="${n}" aria-expanded="${open}" ${n > 1 && !ready(x) ? 'disabled' : ''}>
       <span class="n" data-done="${done[i]}">${done[i] ? icon('accept') : n}</span><span>${name}</span><span class="state" id="state-${n}"></span>${icon('down')}</button></h2>${open ? `<div class="in" id="step">${[stepOne, stepTwo, stepThree][i](x)}</div>` : ''}</li>`; }).join('')}</ol>
-    <section class="agent"><div><h2>Or let a coding agent set this up</h2><p id="agent-said" role="status">Paste the prompt into Claude Code, Cursor or a similar program, in the folder of your code.</p></div><button type="button" class="btn big" id="agent">${x.on ? 'Copy the prompt' : 'Connect and copy the prompt'}</button><div id="agent-text"></div></section>`;
+    <section class="agent"><div><h2>Or let a coding agent set this up</h2><p id="agent-said" role="status">${lab.given?.said || 'Paste the prompt into Claude Code, Cursor or a similar program, in the folder of your code.'}</p></div><button type="button" class="btn big" id="agent">${x.on ? 'Copy the prompt' : 'Connect and copy the prompt'}</button><div id="agent-text">${lab.given?.text ? code('prompt', lab.given.text) : ''}</div></section>`;
   $('#ends').innerHTML = `${card ? `${card}<details class="where" id="set-up" ${lab.setup ? 'open' : ''}><summary>Set-up${icon('down')}</summary><div>${setUp}</div></details>` : setUp}
     <div class="more">${x.on ? fold('What went through', '<ol class="went" id="log"></ol>') + fold('As a command, for next time', code('again', x.command)) : ''}
       ${x.loop ? '<p><button type="button" class="link" id="watch">Watch the loop</button></p>' : ''}</div>`;
@@ -60,14 +60,14 @@ function labDraw(x) {
     const b = e.target.closest('[data-copy]'); if (!b) return;
     await copyTo(b, $(`#${b.dataset.copy}`).textContent);
   };
-  $('#agent').onclick = () => { if (x.on) return copyPrompt(); lab.copy = true; if (!$('#turn-on')) { lab.open = 1; redraw(); } $('#turn-on').requestSubmit(); };  // first connected, as the prompt says to which folder and address
+  $('#agent').onclick = () => { if (x.on) return copyPrompt(); lab.copy = Date.now(); if (!$('#turn-on')) { lab.open = 1; redraw(); } $('#turn-on').requestSubmit(); };  // first connected, as the prompt says to which folder and address
   if ($('#go-on')) $('#go-on').onclick = async (e) => { const b = e.currentTarget; b.disabled = true; const r = await ask('go-on', {}); if (r.error) { if (b.isConnected) { b.disabled = false; $('#go-oops').innerHTML = oopsLine(r.error); } return; } await again(); };
   if ($('#lab-move')) $('#lab-move').onclick = () => labMove(lab.says);
   if ($('#watch')) $('#watch').onclick = async (e) => {  // the tab opens with the click, as a browser blocks one that comes later
     const b = e.currentTarget, tab = window.open('about:blank'); b.disabled = true; b.textContent = 'Starting the loop'; const r = await ask('loop', {}); if (!b.isConnected) return tab?.close();
     b.disabled = false; b.textContent = 'Watch the loop'; if (r.error) { tab?.close(); b.parentNode.insertAdjacentHTML('afterend', oopsLine(r.error)); } else if (tab) tab.location = r.address;
   };
-  if (lab.copy && x.on) { lab.copy = false; copyPrompt(); }
+  if (lab.copy && x.on) { const just = Date.now() - lab.copy < 30000; lab.copy = 0; if (just) copyPrompt(); }
   if (lab.open === 1) x.on ? wayIn(x) : turnOn(x);
   if (lab.open === 2 && $('#send-sample')) $('#send-sample').onclick = async (e) => {
     const b = e.currentTarget; b.disabled = true; b.textContent = 'Sending'; const r = await ask('send-sample', {}); if (!b.isConnected) return;
@@ -78,11 +78,11 @@ function labDraw(x) {
 }
 async function copyTo(b, text) { const was = b.textContent; try { await navigator.clipboard.writeText(text); b.textContent = 'Copied'; } catch { b.textContent = 'Not copied'; } setTimeout(() => { b.textContent = was; }, 2000); }
 async function copyPrompt() {
-  const r = await ask('prompt', { where: where(lab.says) }), said = (text) => { if ($('#agent-said')) $('#agent-said').textContent = text; };
+  const r = await ask('prompt', { where: where(lab.says) }), said = (words, text) => { lab.given = { said: esc(words), text }; if ($('#agent-said')) { $('#agent-said').textContent = words; $('#agent-text').innerHTML = text ? code('prompt', text) : ''; } };
   if (r.error) { if (lab.open !== 1) { lab.open = 1; labDraw(lab.says); labLive(lab.says); } return said(r.error); }
   const key = where(lab.says) === 'here' ? '' : ' Put the key into the environment yourself: the prompt names the variable.';
   try { await navigator.clipboard.writeText(r.prompt); said(`Copied. Paste it into your agent. While it works, the steps get their ticks here.${key}`); }
-  catch { said(`Copy this into your agent. While it works, the steps get their ticks here.${key}`); if ($('#agent-text')) $('#agent-text').innerHTML = code('prompt', r.prompt); }
+  catch { said(`Copy this into your agent. While it works, the steps get their ticks here.${key}`, r.prompt); }
 }
 const again = async () => { await poll(); if ($('.connect')) { Object.assign(lab, { says: null, open: 0, setup: false }); await labNews(); } };  // poll draws the page anew, if another folder is open now
 
@@ -107,7 +107,7 @@ const stepThree = (x) => `<div class="heard"><p id="heard-line"></p>${fold('Show
 
 /* Folder and kind of object: to connect, or to change them later */
 function wireFolder(x, done) {
-  const oops = (text) => { if (text) lab.copy = false; $('#lab-oops').innerHTML = text ? oopsLine(text) : ''; }, at = () => $('#lab-folder').value.trim();
+  const oops = (text) => { if (text) lab.copy = 0; $('#lab-oops').innerHTML = text ? oopsLine(text) : ''; }, at = () => $('#lab-folder').value.trim();
   let what = null, reading = false, sent = false, typed = 0;
   const sorted = (n) => JSON.stringify(Object.entries(n || {}).sort()), other = () => !!x.kind && !!what && at() === x.folder && (what.object.toLowerCase() !== x.kind.toLowerCase() || sorted(what.numbers) !== sorted(x.numbers));
   const kinds = () => { const folder = at(); kindAsk($('#kind'), { guess: $('[data-kind][aria-checked="true"]')?.dataset.kind || x.object, name: $('#kind-name')?.value, before: folder === x.folder && x.kind ? x : null, read: () => (folder ? ask('numbers', { folder }) : Promise.resolve({})), say: (y, busy) => { what = y; reading = busy; if ($('#again-note')) $('#again-note').hidden = !other(); if (sent && !busy) { sent = false; $('#turn-on').requestSubmit(); } } }); };

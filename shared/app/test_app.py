@@ -1299,10 +1299,10 @@ def test_the_page_knows_the_lab():
         h = http.client.HTTPConnection("127.0.0.1", p or port, timeout=40); h.request("GET" if body is None else "POST", path, None if body is None else json.dumps(body), {"Content-Type": "application/json", **headers}); a = h.getresponse(); return a.status, json.loads(a.read())
     lab.note(None); app, server, port = begin_(); ends = lambda: ask("/api/lab")[1]
     assert ends()["was"] is None and ask("/api/go-on", {})[0] == ask("/api/prompt", {"where": "here"})[0] == 400 and ask("/api/go-on", {}, Origin="http://evil.example")[0] == 403
-    assert ask("/api/connect", {"folder": str(f), "object": "lamella", "numbers": {"7": "Lamella"}})[0] == 200
+    assert ask("/api/connect", {"folder": str(f), "object": "lamella", "numbers": {"1": "Platinum", "2": "Lamella", "7": "Crack"}})[0] == 200
     # the prompt: the docs' own text, with the facts of this tool in it
     general = (HERE / "mask_inbox/docs/coding-agent.md").read_text(encoding="utf-8"); said = ask("/api/prompt", {"where": "here"})[1]["prompt"]
-    assert all(x in said for x in (f"http://127.0.0.1:{port} ", str(f.resolve()), "In the images: Lamella", "7 is Lamella", "It needs no key")) and all(part in general for part in said.split("\n\n") if not part.startswith("THE TOOL RUNS")) and said.count("THE TOOL RUNS ALREADY") == 1 and len(said) > 3000
+    assert all(x in said for x in (f"http://127.0.0.1:{port} ", str(f.resolve()), "In the images: Lamella", "7 is Crack", "It needs no key")) and all(part in general for part in said.split("\n\n") if not part.startswith("THE TOOL RUNS")) and said.count("THE TOOL RUNS ALREADY") == 1 and len(said) > 3000
     assert ask("/api/prompt", {"where": "network"})[0] == 400; key = ask("/api/let-in", {"where": "network"})[1]["key"]; q = app.second.server_address[1]; assert "Save" not in said and ask("/api/prompt", {"where": "else"})[0] == 400
     ask("/api/outer", {"address": "https://masks.lab.example"}); said = ask("/api/prompt", {"where": "else"})[1]["prompt"]; assert "https://masks.lab.example " in said and key[:8] in said and key not in said and f"{NAME.upper()}_KEY" in said and f":{q}" in ask("/api/prompt", {"where": "network"})[1]["prompt"]
     # whose image it was, and whether the lab's software got a decision
