@@ -1341,6 +1341,17 @@
 "result": "No, it hurts: agreement 0.93 (0.87-0.96, reproduces Yoel), reference alone 0.79, both 0.84; difference -0.086 (-0.232 to +0.003). Lamella with 3+ masks: agreement alone (spot) and energy_l1 (order), as judge v5 / Yoel. e5/report_lamella_several.md",
 "status": "dropped",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "10:59",
+"who": "Will (day run)",
+"ds": "all",
+"name": "judge_with_reference made lighter: 3D with 1-2 masks no longer runs v5 one-mask checks (they no longer order anything there); with 2 masks the disagreement reason shows their overlap",
+"why": "speed for the demo",
+"result": "Passes check-judge (vesicle, placenta, lamella, and the _accept variant). CryoET030 with 2 masks end to end in maskcheck run: 17 s (was 25 s); same order and reasons.",
+"status": "info",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }
