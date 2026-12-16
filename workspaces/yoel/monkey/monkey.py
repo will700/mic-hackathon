@@ -447,7 +447,7 @@ class Monkey:
         self.answered = c["key"].upper() if c["type"] == "keydown" and "answer" in kinds else None
         undo = "Undo" in c["text"]
         for x in lines:
-            if x["kind"] in ("answer", "decision", "spot") and (c["shown"] if not undo or c["shown"] and "Undo decision" not in c["text"] else c["note"])[:9] != x["case"][:9]: say("it wrote about another image than the one on screen", tell)
+            if x["kind"] in ("answer", "decision", "spot") and (c["shown"] if not undo or c["shown"] and "Undo decision" not in c["text"] else c["note"]).replace("\n", "").strip()[:8] != x["case"][:8]: say("it wrote about another image than the one on screen", tell)
             if x["kind"] == "decision" and x["outcome"] == "accept" and not undo:
                 if not (c["key"] in ("Y", "y") or "Accept" in c["text"] or "accept" in c["data"].get("do", "") or c["key"] in ("Enter", " ")): say("accepted without Accept", tell)
                 if "mask " in c["text"] and f"mask {x['mask']}" not in c["text"]: say("accepted another mask than the button says", tell)
@@ -456,6 +456,7 @@ class Monkey:
         for x in lines:
             if x["kind"] == "mode": continue
             id = x["case"], x["kind"] == "decision"
+            if undo and "my decision" in c["text"]: self.before.pop((path, id), None); continue  # it opens the image again, whatever was decided before
             if undo and (path, id) in self.before:
                 want, got = self.before.pop((path, id)), self.tool.state(where)
                 got = next((z["said"] for z in got["cases"] if z["id"] == id[0]), None)

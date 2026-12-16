@@ -1,0 +1,65 @@
+{
+"rule": "error in the browser",
+"what": "In the tour, after the answers: go back to the inbox. The tip stays and points at nothing",
+"on": "sample",
+"seed": 0,
+"size": [
+1280,
+800
+],
+"steps": [
+{
+"do": "click",
+"on": "button#tour-again|{}|Take the tour~0",
+"at": [
+0.5,
+0.5
+],
+"times": 1,
+"gap": 0,
+"think": 0.8
+},
+{
+"do": "click",
+"on": "button#tour-n|{}|~0",
+"at": [
+0.5,
+0.5
+],
+"times": 1,
+"gap": 0,
+"think": 2.5
+},
+{
+"do": "address",
+"to": "#/case/img_0147/check",
+"think": 1.5
+},
+{
+"do": "key",
+"keys": [
+"A"
+],
+"think": 0.8
+},
+{
+"do": "key",
+"keys": [
+"A"
+],
+"think": 0.8
+},
+{
+"do": "key",
+"keys": [
+"A"
+],
+"think": 0.8
+},
+{
+"do": "address",
+"to": "#/",
+"think": 1
+}
+]
+}
