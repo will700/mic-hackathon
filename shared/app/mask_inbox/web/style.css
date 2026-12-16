@@ -123,7 +123,7 @@ kbd { font: var(--regular) var(--t-12)/1 var(--font); color: var(--subtle); bord
 .halo { fill: none; stroke: var(--mark-edge); stroke-width: calc(5px / var(--k, 1)); vector-effect: non-scaling-stroke; }
 /* Spotlight: while a question is open, everything outside the outline goes darker.
    Not in "Image only", because an expert compares greys there. */
-.dark { fill: rgb(0 0 0 / .45); }
+.dark { fill: rgb(0 0 0 / .18); }
 .outline.lit { stroke-width: calc(3.5px / var(--k, 1)); }
 .outline.arrive { animation: arrive .7s cubic-bezier(.2, 0, 0, 1); }
 @keyframes arrive { from { stroke-width: calc(16px / var(--k, 1)); stroke-opacity: .2; } }
@@ -256,12 +256,6 @@ li:first-child .row { border-top: 0; }
 details > summary { display: flex; align-items: center; justify-content: space-between; min-height: var(--tap); cursor: pointer; list-style: none; font-weight: var(--medium); color: var(--ink); }
 details > summary::-webkit-details-marker { display: none; }
 details[open] > summary .icon { transform: rotate(180deg); }
-.rank { display: grid; gap: 2px; margin: 0 calc(-1 * var(--s-3)); }
-.rank > * { display: grid; grid-template-columns: minmax(0, 1fr) 48px; gap: var(--s-3); align-items: center; padding: 0 var(--s-3); text-align: left; }
-.rank.with > * { grid-template-columns: minmax(0, 1fr) 84px 48px; }
-.rank-head { font-size: var(--t-12); color: var(--subtle); padding-bottom: var(--s-1); }
-.rank > * > :last-child { text-align: right; }
-.rank button { min-height: 40px; border: 1px solid transparent; border-radius: var(--r-2); background: none; font-size: var(--t-13); }
 .rank button:hover { background: var(--fill); }
 .rank button[aria-checked="true"] { border-color: var(--ink); }
 .rank b { font-size: var(--t-14); font-weight: var(--medium); color: var(--ink); }
@@ -392,7 +386,6 @@ details[open] > summary .icon { transform: rotate(180deg); }
 .row .id, .row p, .sheet p, .rank small { overflow-wrap: anywhere; }
 .top .strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .top .btn, .top .route { flex: none; }
-.rank button > span { min-width: 0; padding-block: 4px; }
 .zones span { min-width: 0; }
 .zones span:last-child { display: flex; justify-content: flex-end; }  /* a narrow label grows to the left, not off the panel */
 .signs { display: flex; align-items: center; gap: var(--s-1); }
@@ -438,3 +431,19 @@ details[open] > summary .icon { transform: rotate(180deg); }
 .where .copy { margin-top: var(--s-2); }
 body:has(.connect) #lab { display: none; }  /* this page says it itself */
 @media (max-width: 900px) { .connect { padding: var(--s-5) var(--s-4); } .card { padding: var(--s-4); } }
+/* The result of one image: its score, its masks, and where the best one is likely wrong */
+.pin.done { background: var(--line); box-shadow: none; }
+.spot { display: flex; align-items: center; gap: var(--s-2); margin: 0 calc(-1 * var(--s-3)); border-radius: var(--r-2); }
+.spot:hover, .spot:focus-within { background: var(--fill); }
+.spot > button:first-child { flex: 1; display: flex; align-items: flex-start; gap: var(--s-3); padding: var(--s-2) var(--s-3); border: 0; background: none; text-align: left; font-size: var(--t-13); color: var(--ink); }
+.spot .link { margin-right: var(--s-3); font-size: var(--t-13); white-space: nowrap; }
+.part > h3 + .spot { margin-top: var(--s-1); }
+.spot button > span:last-child { padding-top: 2px; }
+.one-score { display: flex; align-items: baseline; gap: 6px; }
+.one-score b { font-size: var(--t-24); line-height: 1.2; font-weight: var(--medium); color: var(--ink); white-space: nowrap; }
+.one-score + h3, .scale + h3 { margin-top: var(--s-3); }
+.part .rank { display: flex; flex-wrap: wrap; gap: var(--s-2); margin: var(--s-2) 0; }
+.rank button { display: grid; align-content: center; min-height: 44px; padding: 4px 12px; border: 1px solid var(--line); border-radius: var(--r-2); background: none; font-size: var(--t-13); text-align: left; line-height: 1.35; }
+.spot .swatch { display: inline-block; width: 10px; height: 10px; margin-right: 4px; border-radius: 2px; }
+.key.striped::before { background: repeating-linear-gradient(135deg, var(--error) 0 2px, transparent 2px 4px); }
+.under .keys { flex: 1 0 100%; min-height: 18px; margin: 0; }  /* a row of its own, so the image never moves when the key gets longer */

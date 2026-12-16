@@ -18,7 +18,10 @@ except ImportError:
 
 FLAT, DEEP, SLICES, ROW = 768, 256, 64, 8  # longest side of a flat picture, of a slice, slices shown, slices in a row
 SUSPECT = 0.5                              # a pixel of the judge's map counts as likely wrong from here up
-LEAST, LEAST_ALONE, MOST = 60, 4, 6        # smallest place in display pixels (with one mask: smaller), and how many to ask about
+LEAST, LEAST_DEEP, LEAST_ALONE = 200, 60, 4 # smallest place in display pixels: in a flat image, in a volume, and with one mask. Chosen in workspaces/yoel/one-answer
+MOST = 24                                  # how many places to keep. 63 fit in the file. The page asks about a few of them
+DISK = np.hypot(*np.mgrid[-3:4, -3:4]) < 3.5  # a bridge thinner than this, in display pixels, does not join two places
+SURE = 0.75                                # a place is sure when the judge's map is above this on average, and there are two other masks or more. Tested: workspaces/yoel/review-order/EVAL.md
 
 
 # The only place that knows how a judge names its reasons. Everything after it, on screen and in the files, shows a list: any
@@ -132,18 +135,63 @@ def fewer_points(line, far):
     return line[sorted(keep)]
 
 
-def places(bad, masks, i, least):
-    """The error map of mask i as a short list of places, biggest first. Each says what every mask has there. Also a picture with the
-    number of the place in each of its pixels."""
-    lab, n = ndi.label(bad, np.ones((3, 3, 3)))
+def heat(v, fz, f):
+    """How strongly the judge marks each block of a map: the sum over its marked pixels, and how many there are."""
+    Z, Y, X = v.shape
+    h, w = -(-Y // f), -(-X // f)
+    total, count = [], []
+    for z in range(0, Z, fz):
+        s = np.pad(np.asarray(v[z:z + fz], np.float32), ((0, 0), (0, h * f - Y), (0, w * f - X)))
+        blocks, on = s.reshape(len(s), h, f, w, f), (s >= SUSPECT).reshape(len(s), h, f, w, f)
+        total.append((blocks * on).sum((0, 2, 4)))
+        count.append(on.sum((0, 2, 4)))
+    return np.stack(total), np.stack(count)
+
+
+def apart(bad, masks, i, least):
+    """The marked pixels of mask i cut into parts that each have one answer: in one part this mask says one thing, and so does each other
+    mask. Returns (the number of the part in each pixel, how many parts)."""
+    # With two classes the others can only say the opposite, so what this mask says is enough.
+    # ponytail: many masks of many classes would cut a place into crumbs, so from five masks on only this mask's class counts
+    key = masks[i].astype(np.int64) if masks.max() < 2 or len(masks) > 4 else sum(m.astype(np.int64) << 4 * k for k, m in enumerate(masks))
+    lab, n = np.zeros(bad.shape, np.int32), 0
+    for k in np.unique(key[bad]):
+        here = bad & (key == k)
+        if len(bad) > 1:
+            part, m = ndi.label(here, np.ones((3, 3, 3)))
+        else:  # a flat image: cut where two parts hang together by a thread. A long thin part is one of its own
+            core = ndi.binary_opening(here[0], DISK)
+            thin, t = ndi.label(here[0] & ~core, np.ones((3, 3)))
+            long = np.bincount(thin.ravel(), minlength=t + 1) >= least
+            long[0] = False
+            part, m = ndi.label(core)
+            more, t = ndi.label(long[thin], np.ones((3, 3)))
+            part[more > 0] = more[more > 0] + m
+            m += t
+            if m:  # the crumbs along an edge go with the part they touch
+                near = ndi.distance_transform_edt(part == 0, return_distances=False, return_indices=True)
+                whole, _ = ndi.label(here[0], np.ones((3, 3)))
+                owner = part[tuple(near)]
+                crumb = here[0] & (part == 0) & (whole == whole[tuple(near)])
+                part[crumb] = owner[crumb]
+            part = part[None]
+        lab[part > 0] = part[part > 0] + n
+        n += m
+    return lab, n
+
+
+def places(bad, masks, i, least, total, count):
+    """The error map of mask i as a short list of places: the sure ones first, the biggest first in each group. Each says what every
+    mask has there. Also a picture with the number of the place in each of its pixels. total and count: from heat()."""
+    lab, n = apart(bad, masks, i, least)
     number = np.zeros(bad.shape, np.uint8)
     if not n:
         return [], number
     sizes, boxes, found = np.bincount(lab.ravel())[1:], ndi.find_objects(lab), []
     H, W = bad.shape[1:]
-    for k in np.argsort(-sizes, kind="stable")[:MOST]:
-        if sizes[k] < least:
-            break
+    strong = np.bincount(lab.ravel(), total.ravel(), n + 1)[1:] / np.maximum(np.bincount(lab.ravel(), count.ravel(), n + 1)[1:], 1)
+    sure = (strong > SURE) & (len(masks) > 2)
+    for k in [k for k in np.lexsort((-sizes, ~sure)) if sizes[k] >= least][:MOST]:
         box = boxes[k]
         region = lab[box] == k + 1
         number[box][region] = len(found) + 1
@@ -155,7 +203,7 @@ def places(bad, masks, i, least):
         most = max(others, key=others.count) if others else None
         fat = np.pad(ndi.binary_dilation(np.pad(region[z], 4), iterations=3), 1)
         line = fewer_points(max(find_contours(fat.astype(float), 0.5), key=len) - 5, 0.8)
-        found.append({"z": box[0].start + z, "box": [int(x0 + xs.min()), int(y0 + ys.min()), int(x0 + xs.max()) + 1, int(y0 + ys.max()) + 1], "size": int(sizes[k]),
+        found.append({"z": box[0].start + z, "box": [int(x0 + xs.min()), int(y0 + ys.min()), int(x0 + xs.max()) + 1, int(y0 + ys.max()) + 1], "size": int(sizes[k]), "sure": bool(sure[k]), "strength": round(float(strong[k]), 2),
                       "path": "M" + "L".join(f"{min(W, max(0, x + x0)):.0f} {min(H, max(0, y + y0)):.0f}" for y, x in line) + "Z",
                       "says": by[i], "others": most if others and most != by[i] and others.count(most) * 2 > len(others) else None, "by": by})
     return found, number
@@ -277,7 +325,9 @@ def judge_arrays(case, object, judge, cuts, entry, seen):
     bad = np.stack([shrink(cube(m), fz, f, how).astype(bool) for m in marks])
 
     one = len(masks) == 1
-    found, numbers = zip(*(places(bad[i], small, i, LEAST_ALONE if one else LEAST) for i in range(len(masks))))
+    warm = [heat(cube(np.zeros(image.shape, bool) if m["map"] is None else np.asarray(m["map"])), fz, f) for m in said["masks"]]
+    found, numbers = zip(*(places(bad[i], small, i, LEAST_ALONE if one else LEAST_DEEP if deep else LEAST, *warm[i]) for i in range(len(masks))))
+    level = np.where(bad, np.clip(np.round([126 * (t / np.maximum(n, 1) - SUSPECT) for t, n in warm]), 1, 63), 0).astype(np.uint16)  # 1 to 63: from 0.5 to 1 in the judge's map
     for i, (m, source) in enumerate(zip(said["masks"], sources)):
         entry["masks"].append({"source": source, "rank_score": number(m["rank_score"]), "quality": number(m["quality"]),
                                "reasons": reasons(m), "flags": found[i], **({"profile": bad[i].sum((1, 2)).tolist()} if deep else {})})
@@ -300,7 +350,9 @@ def judge_arrays(case, object, judge, cuts, entry, seen):
         sheet[k // ROW * H:k // ROW * H + H, k % ROW * W:k % ROW * W + W] = grey[k]
     x, y, w, h = thumb
     little = np.asarray(Image.fromarray(grey[z, y:y + h, x:x + w]).resize((192, 128), Image.LANCZOS))
-    return {"webp": webp(sheet, 60), "thumb.webp": webp(little, 75), # One byte for each pixel of the page: the class in the low 4 bits, the number of the place in the next 3, and 1 bit for "likely wrong"
-            "masks.gz": gzip.compress((small | (np.stack(numbers) << 4) | (bad.astype(np.uint8) << 7)).tobytes(), 6, mtime=0),
+    return {"webp": webp(sheet, 60), "thumb.webp": webp(little, 75), 
+            # Two bytes for each pixel of the page, the low one first: the class in the low 4 bits, the number of the place in the next 6,
+            # and in the top 6 how strongly the judge doubts it (0: not marked)
+            "masks.gz": gzip.compress((small.astype("<u2") | (np.stack(numbers).astype("<u2") << 4) | (level << 10)).astype("<u2").tobytes(), 6, mtime=0),
             # The same marks at full size, to correct a mask as finely as it was drawn. Flat images only
             **({} if deep else {"marks.gz": gzip.compress(np.packbits(np.stack(marks)).tobytes(), 6, mtime=0)})}

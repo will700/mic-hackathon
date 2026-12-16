@@ -167,7 +167,7 @@ class Store:
 
     def said(self, only=None):
         """For each case: what the person said that still holds, and why the tool may not accept it ("held"). An answer is about one
-        place of one judge, so it holds while the files and the judge are the same. A decision holds while the files are the same."""
+        place, so it holds while the files are the same and the judge marks that place. A decision holds while the files are the same."""
         out, decided, found, spots = {}, {}, {}, {}
         for line in self.lines:
             c = self.cases.get(line.get("case"))
@@ -185,10 +185,10 @@ class Store:
                 d.pop(files, None)
                 d[files] = line
                 continue
-            found.setdefault(c["id"], {})[files, line.get("judge"), line.get("source"), line.get("place")] = line.get("says") in ("others", "else") or type(line.get("says")) is int and line.get("person_says") != line.get("mask_says")
+            found.setdefault(c["id"], {})[files, line.get("source"), line.get("slice"), *line.get("box", ())] = line.get("says") in ("others", "else") or type(line.get("says")) is int and line.get("person_says") != line.get("mask_says")
             m = self.which(c, line)
-            if files == c["files"] and m is not None and line.get("judge") == c.get("judge"):
-                key = f"{m}:{line['place'] - 1}"
+            if files == c["files"] and c.get("masks") and m is not None and (p := self.same_place(c, m, line)) is not None:
+                key = f"{m}:{p}"
                 s["flags"].pop(key, None)
                 if line.get("says") is not None:  # 0 is a class too: the background
                     s["flags"][key] = line["says"]
@@ -227,7 +227,7 @@ class Store:
                 return "sent back"
             if was == image and line.get("next_step") == "segment again" and best in old.values():
                 return "turned down"
-        for (files, _, source, _), wrong in found.items():
+        for (files, source, *_), wrong in found.items():
             if wrong and (readers.parts(files)[0], readers.content(files, source)) == (image, best):
                 return "mistake"
         for line in spots.values():
@@ -259,6 +259,13 @@ class Store:
                 new.append({"time": time_, "kind": "came", "case": id})
         if new:
             add_lines(self.path / "seen.jsonl", new)
+
+    def same_place(self, c, m, line):
+        """The number that the place of an answer has now, or None. An answer is about a spot in the image, so it stays with that spot when
+        the list gets another order, or another judge marks the same spot."""
+        words = {k: line.get(k) for k in ("slice", "box", "mask_says", "others_say")}
+        here = lambda p: {k: v for k, v in self.in_words(c, m, p, None).items() if k in words} == words
+        return next((p for p in range(len(c["masks"][m]["flags"])) if here(p)), None)
 
     @staticmethod
     def which(c, line):
@@ -334,7 +341,7 @@ class Store:
         f, names, (step, deep) = c["masks"][m]["flags"][p], c["classes"], c["step"]
         here, there = names[f["says"]], None if f["others"] is None else names[f["others"]]
         return {"slice": f["z"] * deep + 1, "box": [min(v * step, c["raw"][i % 2]) for i, v in enumerate(f["box"])], "mask_says": here, "others_say": there or "",
-                "person_says": {"mask": here, "others": there or f"not {here}", "else": "something else", "unsure": "not sure"}.get(says) if type(says) is not int else names[says]}
+                "person_says": {"mask": here, "others": there or f"not {here}", "else": "a mix, or something else", "unsure": "not sure"}.get(says) if type(says) is not int else names[says]}
 
     # Files for people and other programs
     def judged(self):

@@ -1,7 +1,7 @@
 """The page's server. It listens on this computer only, and hands out three things: the page, the results folder that is open, and the
 list of what is inside a folder the person chose. For a lab it also takes in cases, here and, with a password, at a second address."""
 import hmac, http.server, json, mimetypes, os, pathlib, re, secrets, shlex, socket, subprocess, sys, tempfile, threading, time, unicodedata, urllib.parse
-from . import HERE, NAME, OBJECTS, SECRET, Problem, judging, lab, readers
+from . import FORMAT, HERE, NAME, OBJECTS, SECRET, Problem, judging, lab, readers
 from .results import Lock, Runner, Store
 
 WEB = {"/": "index.html", "/app.js": "app.js", "/connect.js": "connect.js", "/style.css": "style.css"}
@@ -139,7 +139,10 @@ class App:
 
     def show(self, path):
         with self.lock:
-            self.store, self.runner, self.boot = Store(path), None, secrets.token_hex(4)
+            store = Store(path)
+            if store.run.get("format") != FORMAT:
+                raise Problem(f"These results were made by another version of the tool. Run it again on {store.run.get('folder')}. Your answers and decisions are kept.")
+            self.store, self.runner, self.boot = store, None, secrets.token_hex(4)
 
     def open(self, folder, object, results=None):
         with self.lock:

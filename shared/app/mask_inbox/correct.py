@@ -12,10 +12,10 @@ from .judging import swap_in
 
 
 def small(store, c):
-    """(masks, height, width) as the page has them: class | place << 4 | likely wrong << 7."""
+    """(masks, height, width) as the page has them: class | place << 4 | how likely wrong << 10."""
     W, H = c["size"]
     try:
-        return np.frombuffer(gzip.decompress((store.path / "cases" / f"{c['file']}.masks.gz").read_bytes()), np.uint8).reshape(len(c["masks"]), H, W)
+        return np.frombuffer(gzip.decompress((store.path / "cases" / f"{c['file']}.masks.gz").read_bytes()), "<u2").reshape(len(c["masks"]), H, W)
     except (OSError, ValueError, EOFError):
         raise Problem("The results of this image cannot be read any more. Run the tool again on this folder.")
 
@@ -83,7 +83,7 @@ def write(store, c, j, key):
         else:
             # The small copy says which place, and the marks at full size where exactly. One pixel of the copy further out, as it
             # rounds the edge away, but never into another place
-            number = page[int(a)] >> 4 & 7
+            number = page[int(a)] >> 4 & 63
             near = (number == int(b) + 1) | ndi.binary_dilation(number == int(b) + 1, np.ones((3, 3))) & (number == 0)
             region = np.repeat(np.repeat(near, f, 0), f, 1)[:Y, :X] & marks[int(a)]
         new[region] = k if on is None or not k else on[0][on[1].argmax()]
