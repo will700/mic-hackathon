@@ -103,7 +103,7 @@ If time is short, keep D1, D2, D6 and D7.
 | D5 | **First pass:** 2 to 3 checks per job | Forward selection on training folds, scored on left-out folds: the gain stops at 2 to 3 checks, more is flat or worse (lamella one mask 0.88 > 0.92 > 0.92 > 0.93 > ... 0.88 at 8). Lamella one-mask recipe identical on 5 of 5 folds: loose pieces, edges on real edges, Pt layer cover. 3D orders vary between folds | leaning |
 | D6 | **First pass:** yes on lamella and placenta, fragile on vesicles | One-mask spot: lamella 0.92, placenta 0.99, vesicles 0.94 but its best check falls to 0.78 without our one broken model. `image_average` control 0.77 | leaning |
 | D7 | **First pass:** do not name a mistake yet | Named reason = real main mistake in 0.00 to 0.53 of bad masks; always naming the commonest kind gets 0.59 to 0.68 | leaning |
-| D8 | _not run yet (SynapseNet training)_ | | |
+| D8 | **First pass:** one shared recipe for one mask; per-object recipes when there are other masks | Recipe chosen on the other two datasets, applied to the third (centre and scale from its own values, label-free). One mask: loose pieces + edges on real edges, lamella 0.92 (own 0.92), placenta 0.94 (own 0.99), vesicles 0.90 (own 0.94). Several masks: own recipe better by 0.03 to 0.09. SynapseNet (unseen, real labels) pending | leaning |
 | D9 | **First pass:** warning only | R6: wrong accepts at 10/20/30% reviewed unchanged on all three datasets | leaning |
 
 Then, below this table: the recommended design in five sentences, what would change our minds, and a **draft** entry for `docs/decisions.md`. Do not add it to the ledger.
