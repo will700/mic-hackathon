@@ -533,6 +533,19 @@ export async function mount(root) {
         ], { min: 0.4, max: 1, ref: 0.5, fmt: (v) => v.toFixed(2) }),
         h('p', { class: 'metric', style: { marginTop: '8px' } }, 'workspaces/will/dayrun/reference/judge_general.py; e27/report_e27.md, e30/report_e30.md. Nuclei: BBBC038 (Data Science Bowl 2018, CC0), 120 images, candidates from thresholds and Cellpose.'))),
 
+    // ---- day run, 16 Dec evening: judge v6 with a few 3D masks (workspaces/will/dayrun/e41, e44, e46, e47, e48)
+    h('h2', {}, 'Day run: judge v6 with a few 3D masks'),
+    h('p', { class: 'what' }, h('b', {}, 'Tested: '), 'judge v6 unchanged against Fred\'s rule for 3 to 5 masks (the average of a mask\'s rank by our reference model and by its median overlap with the others), on random draws from the given masks of 58 volumes; the same with our own models\' masks; STAPLE on real labels for two outside objects; a mask sent twice.'),
+    h('div', {},
+      h('div', {},
+        h('p', { class: 'verdict' }, 'With 3 to 5 masks, Fred\'s rule orders better; with 5 vesicle masks, much better.'),
+        h('p', {}, 'v6 switches vesicles to STAPLE at 5 masks. On the given masks, made by damaging the answer, STAPLE then orders worse than plain overlap; from 7 masks it is best, so our 8-mask submission is unaffected. On real model output STAPLE is right from 5 masks (SynapseNet and mitochondria, real labels), and Fred\'s rule is level with it there. Accept keeps its promise with either order (0 to 1.3% bad), and accepts more with Fred\'s. One trap: if a lab sends the same mask twice, STAPLE can put a bad mask first (18% of cases; twice: 49%); judging exact copies once removes it. v6\'s new error map finds wrong voxels as well as the old one.'),
+        h('p', { class: 'metric' }, 'Ordering 5 given vesicle masks (Spearman inside a draw, 42 volumes, truth = vote of the given masks left out)'),
+        bars([
+          ['Fred\'s rule (reference + overlap ranks)', 0.59], ['Reference model alone', 0.60], ['v6 now (STAPLE)', 0.13, true], ['Median overlap (v6 for 3 to 4 masks)', 0.57],
+        ], { min: 0, max: 1, fmt: (v) => v.toFixed(2) }),
+        h('p', { class: 'metric', style: { marginTop: '8px' } }, 'Real labels, 5 vesicle volumes: Fred\'s rule 0.72, v6 0.44. workspaces/will/dayrun/e41/report_e41.md, e44/, e46/, e47/, e48/.'))),
+
     // ---- product meaning
     h('h2', {}, 'What this means for the tool'),
     h('div', { class: 'jobs' },
