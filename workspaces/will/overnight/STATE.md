@@ -1,6 +1,6 @@
 # Overnight run, 15 to 16 Dec: state for whoever takes over
 
-_Updated 16 Dec 03:10 by the overnight Claude. Plan: `docs/notes/2026-12-15-overnight-plan.md` (morning brief at top).
+_Updated 16 Dec 04:25 by the overnight Claude. Plan: `docs/notes/2026-12-15-overnight-plan.md` (morning brief at top).
 Decision sheet: `docs/notes/2026-12-15-judge-design-decision.md`. Trail: `results.tsv`._
 
 ## Where things are
@@ -24,9 +24,8 @@ Decision sheet: `docs/notes/2026-12-15-judge-design-decision.md`. Trail: `result
   ledger entry, report written (03:15), `check_design_data.py --final` passes, explorer Results tab updated + deploy request in AGENTS.md.
 
 ## Running
-- t1-mito (MitoEM training, 8 recipes, cross-tissue), then a waiting shell launches `run_mito.sh` (tables -> design_mito/, designs,
-  compare_mito.md, d8_mito.md in design/out/). If the chain is lost: `shared/overnight/launch -n run-mito -m 60 -t 3 -- workspaces/will/overnight/run_mito.sh`.
+- nothing (04:25). MitoEM done (`design_mito/`, `design/out/compare_mito.md`).
 
 ## Next (reserve list, until 08:30)
-1. M2: can a mask show whether a 2D or 3D method made it (one-mask values, test on held-out recipe families)?
-2. Keep the report current; at 08:25 a last pass: re-run `check_design_data.py --final`, push.
+1. Cheap untested ideas from `docs/notes/2026-12-15-label-free-evaluation-techniques.md` aimed at the weak spots (one placenta mask; extra rings on vesicles).
+2. At about 08:00: tidy the report at the top of the plan to one page; re-run `check_design_data.py --final`; push.
