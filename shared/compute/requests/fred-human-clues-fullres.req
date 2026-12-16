@@ -5,4 +5,4 @@ memory: 32G
 gpu: 0
 hours: 1
 outputs: workspaces/fred/visual-puzzles/out_fullres
-status: pending
+status: withdrawn by Fred (16 Dec, 19:10): Yoel already tested these same ideas on the look half on top of judge v6 and every one made it worse (docs/notes/2026-12-16-judge-audit-and-v6.md, "Fred's ideas tested"). Please do not run.
