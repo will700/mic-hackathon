@@ -48,10 +48,10 @@ until_ 'grep -c "^far " /tmp/receiver.log' 1; echo "ok  told: $(grep '^far' /tmp
 
 say "Stop in the middle of a run"
 has "$(decide far)" '"ok":true' "a decision"
-for i in $(seq 30); do curl -s -o /dev/null $HERE_/cases -F case=r$i $(files "$SAMPLE" ${IMAGES[$((i % 6))]}) & (( i % 8 )) || wait $(jobs -p | tail -8); done; sleep .2
+for i in $(seq 30); do curl -s -o /dev/null --max-time 5 --retry 20 --retry-delay 1 --retry-all-errors $HERE_/cases -F case=r$i $(files "$SAMPLE" ${IMAGES[$((i % 6))]}) & (( i % 8 )) || wait $(jobs -p | tail -8); done; sleep .2
 before=$(state .run.done); SECONDS=0; docker compose stop 2> /dev/null; took=$SECONDS
 echo "stopped at $before of 33, in $took s"; [ "$before" -lt 33 ] || die "it was done before the stop"; is "$(docker inspect -f '{{.State.ExitCode}}' maskcheck-maskcheck-1)" 0 "a clean stop"; docker compose logs --tail 2
-docker compose start 2> /dev/null; until_ "state .run.done" 33; is "$(state '[.cases[] | select(.status == "done")] | length')" 33 "all judged after it"
+docker compose start 2> /dev/null; wait $(jobs -p | grep -v "^$RECEIVER$") || true; until_ "state .run.done" 33; is "$(state '[.cases[] | select(.status == "done")] | length')" 33 "all judged after it"; state '[.run.total, (.cases[] | select(.status != "done") | [.id, .status])] | tostring'
 for i in 1 2 3; do decide r$i > /dev/null; done; docker compose kill -s KILL 2> /dev/null; docker compose start 2> /dev/null; until_ "state .run.done" 33; is "$(decided)" 4 "nothing decided is lost by a kill"
 has "$(docker compose run --rm maskcheck 2>&1 || true)" "Another run" "a second one on the same folder"
 
