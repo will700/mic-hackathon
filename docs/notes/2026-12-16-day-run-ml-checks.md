@@ -9,7 +9,7 @@ on from `workspaces/will/dayrun/STATE.md`. **To stop it:** `touch data/_work/day
 
 ## Morning brief
 
-_Rewritten by the day-run Claude after every finished experiment and at least every 90 minutes. Last: 16 Dec 14:50 UK. Every number with its interval: `workspaces/will/dayrun/results.tsv`;
+_Rewritten by the day-run Claude after every finished experiment and at least every 90 minutes. Last: 16 Dec 14:53 UK. Every number with its interval: `workspaces/will/dayrun/results.tsv`;
 tables `report.md` (truth = vote), `report_final.md` (real labels, looked at once), `e5/` to `e9/`; the deliverable `reference/README.md`._
 
 **Answer: for one or two given 3D masks, compare each with a reference model we trained; it is built, tested and ready for the judge's owner.** A small 2D U-Net
@@ -27,6 +27,7 @@ trained on the vote of the given masks of *other* volumes; a mask's Dice with it
 - **16-bit lamella (E21):** no check finds the corrected mask there (best chosen in folds 14%, luck 25%): send to Review.
 - **A general judge for any object (E27):** `reference/judge_general.py`, no settings: from one real model mask it spots bad masks at 0.91 SynapseNet, 0.75 mitochondria (all masks 0.97, 0.83); at luck on one given 3D mask.
 - **The order carries to real model masks in 3D** (E33: first mask loses 0.00 to 0.03 Dice against the best, random 0.03 to 0.11). **Lamella model-only pools: order by agreement, not image fit** (E34: 0.4% of pixels lost against 2.1%; image fit only wins at finding a human-corrected mask). Proposal `judge_with_reference_accept_agree`.
+- **No Accept promise set on the given masks carries to model output, for any object but placenta:** not the vesicle limits (E22), not a second reference (E31), not the lamella strict line (E23) or an absolute 99% line (E35, 26 to 43% of accepts below it). A lab sets its own limits on its own checked images.
 - **A lab's own vesicle Accept limit** from 5 to 10 checked volumes holds on the median (6 to 7% bad) but not for every lab (E32). A second reference from another model family does not rescue the vesicle Accept (E31).
 - **The general judge also works on nuclei** (E30, Data Science Bowl 2018: spot 0.86 from one mask, 0.88 from all).
 - **Dropped:** counting near-duplicate placenta masks once (E28, worse on real labels); border roughness alone as a fuzzy-area grade (E29).
