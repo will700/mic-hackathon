@@ -7,3 +7,4 @@
 - **Needs:** the workstation (the outside masks are there)
 - **Owner:** nobody yet
 - **Source:** docs/notes/2026-12-16-judge-for-any-object.md
+- **Result:** 2026-12-16. One function (workspaces/will/dayrun/reference/judge_general.py, passes check-judge): spots the worst quarter of real model masks from one mask at 0.91 SynapseNet, 0.75 mitochondria (all masks 0.97, 0.83); on our three as unknown 0.88-0.91 (0.84-0.98 with all). On the given 3D masks one at a time it is at luck (0.49 vesicles, 0.65 placenta); given lamella 0.84. Details: `workspaces/will/dayrun/e27/report_e27.md`

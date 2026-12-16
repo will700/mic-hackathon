@@ -82,7 +82,9 @@ def load_checks():
         for s in subs:
             pre = os.path.basename(s.rstrip("/"))
             for f in glob.glob(f"{s}*.json"):
-                for k, v in json.load(open(f))["masks"].items():
+                j = json.load(open(f))
+                if not isinstance(j, dict) or "masks" not in j: continue   # other caches (e22 to e26: verdict runs, not per-mask checks)
+                for k, v in j["masks"].items():
                     rows += [(k, f"{pre}_{n}", x) for n, x in v.items() if isinstance(x, (int, float)) and np.isfinite(x)]
     X = pd.DataFrame(rows, columns=["mask_id", "check", "value"])
     S = pd.read_csv(f"{REPO}/workspaces/will/overnight/design/scores.csv.gz").query("n_others == 0 and technique in @ONE_SIDED and status == 'ok'")

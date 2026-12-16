@@ -1671,6 +1671,17 @@
 "result": "Given masks: balanced 62% accepted / 4% bad (lamella), 40% / 7% (vesicles), 62% / 3% (placenta). Own models: lamella 11% / 40% (strict line; none below 99% right), vesicles 81% / 42% (the break, E22), placenta 85% / 0%. Vesicle own masks are still ranked well (under 10% bad up to ~30% accepted): the cut, not the order, is the problem. Results tab section + day_risk.webp. e26/report_risk.md",
 "status": "info",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "14:29",
+"who": "Will (day run)",
+"ds": "all",
+"name": "E27 (test queue: general judge unchanged on outside data): one function, no object settings: 3+ masks median agreement; 1-2 masks mean of exp(shape_frag) and clip(fit_edge,0,1), fixed scales; always Review. Scored from the overnight check tables on SynapseNet (55 volumes), MitoEM (21), and our three as if unknown; then on the given masks",
+"why": "can the write-up claim objects we never designed for, and can the app offer Something else?",
+"result": "Yes for real model output, with one-mask limits stated. Spot (worst quarter) from one mask, real model masks: SynapseNet 0.91 (0.87-0.94), mitochondria 0.75 (0.63-0.86), lamella 0.88, placenta 0.89, vesicles 0.91 (our models, including broken recipes); with all masks 0.97, 0.83, 0.84, 0.98, 0.97. Batch-relative scaling (D8) adds 0.00-0.04. On the GIVEN masks one at a time: lamella 0.84, but 3D at luck (vesicles 0.49, placenta 0.65): their planted damage has clean shapes and borders. judge_general.py passes check-judge (all three objects), 1 s with 3 masks. e27/report_e27.md",
+"status": "kept",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }
