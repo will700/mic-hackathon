@@ -37,7 +37,7 @@ Pick three or four headlines for the two minutes; everything else is for the wri
 ## Not ready, so do not promise it
 
 - **Learning a limit from the person's first answers:** built, and five serious faults found in a test attack. Out until repaired (`workspaces/yoel/design-critics/attack-learn.md`).
-- **Opening your own folder in the online demo:** being tested.
+- **Opening your own folder in the online demo:** the judge runs inside the browser (20 of 20 lamella images give exactly the tool's result, about 1.6 s each, nothing is uploaded). The page for it is being built. If it lands it is a headline: an examiner can try their own data with one click.
 - **Real people:** nobody outside the team has used the tool, and every "expert" in our numbers is simulated.
 - **An online demo:** built, not published yet.
 
