@@ -11,7 +11,7 @@
 To use it from then on, change the line DEFAULT in mask_inbox/judge/__init__.py. Whoever does that decides: this only shows the numbers. Measuring
 takes about 10 minutes and needs the data (README.md at the top): the 132 dev images of lamellae, never the holdout, and all volumes. Nothing is tuned.
 The mask that a person corrected is used here to count, and never by the app."""
-import argparse, concurrent.futures, csv, datetime, json, pathlib, shutil, subprocess, sys, time
+import argparse, concurrent.futures, csv, datetime, json, pathlib, re, shutil, subprocess, sys, time
 import numpy as np
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -105,12 +105,16 @@ sys.addaudithook(lambda event, args: seen.add(str(args[0])) if event == "open" a
 sys.path[:0] = [str(repo / "shared/app"), str(path.parent)]
 import importlib.util, numpy as np, test_app
 spec = importlib.util.spec_from_file_location("plugged_in_judge", path); m = importlib.util.module_from_spec(spec); sys.modules["plugged_in_judge"] = m; spec.loader.exec_module(m)
-said = set()
+said, files = set(), {}
+from mask_inbox.judge import models
+was = models.file
 for object, image, masks in test_app.judge_cases():
+    def file(o, n=len({m.tobytes() for m in masks})): files[o] = max(files.get(o, 2), n); return was(o)  # up to how many different masks it asks for a model file
+    models.file = file
     r = getattr(m, name)(image, masks, object); said |= {r["why"], *(p["reason"] for x in r["masks"] for p in x["pillars"].values() if p)}
 seen |= {getattr(x, "__file__", None) or "" for x in list(sys.modules.values())}
 real = {pathlib.Path(os.path.realpath(f)) for f in seen if f and not f.endswith(".pyc")}
-print(json.dumps([sorted(str(f.relative_to(repo)) for f in real if f.is_file() and f.is_relative_to(repo)), sorted({re.sub(r"[0-9.]*[0-9]", "#", x): x for x in said}.values())]))  # one sentence of each kind
+print(json.dumps([sorted(str(f.relative_to(repo)) for f in real if f.is_file() and f.is_relative_to(repo)), sorted({re.sub(r"[0-9.]*[0-9]", "#", x): x for x in said}.values()), {o: n + 1 for o, n in files.items() if n > 2}]))  # one sentence of each kind
 """
 
 
@@ -120,21 +124,23 @@ def take(spec, name):
     to = judges.folder(name); assert to.name.isidentifier() and not to.exists(), f"{name}: choose a new name, such as v7. The judges that are here: {', '.join(judges.names())}"
     assert path.is_file() and path.is_relative_to(REPO), f"{path} is not a file in this repository"
     r = subprocess.run([sys.executable, "-c", TRACE, REPO, path, function], capture_output=True, text=True); assert r.returncode == 0, r.stderr[-2000:]
-    files, said = json.loads(r.stdout.splitlines()[-1]); files = [f for f in files if not f.startswith("shared/")]  # what is in shared/ the app has itself
+    files, said, few = json.loads(r.stdout.splitlines()[-1]); files = [f for f in files if not f.startswith("shared/")]  # what is in shared/ the app has itself
     big = [f for f in files if f.startswith("data/") or (REPO / f).stat().st_size > 3e6]; assert not big, f"The judge reads {big}. The app does not carry files like that: model files come from mask_inbox/judge/models.py"
     for f in files:  # at the same places below copy/, so that it finds what it looks for beside itself
         (to / "copy" / f).parent.mkdir(parents=True, exist_ok=True); shutil.copy(REPO / f, to / "copy" / f)
     (to / "__init__.py").write_text(f'''"""A copy of {path.relative_to(REPO)}, made by shared/app/judge_numbers.py. Do not change it here: change that file, and take it again under a new name."""
 import importlib.util, pathlib, sys
+from .. import plain
 
 path = pathlib.Path(__file__).resolve().parent / "copy/{path.relative_to(REPO).as_posix()}"
 sys.path.insert(0, str(path.parent))
 where = importlib.util.spec_from_file_location("{to.name}_copy", path); module = sys.modules["{to.name}_copy"] = importlib.util.module_from_spec(where); where.loader.exec_module(module)
-judge = module.{function}
-judge.placeholder = False
+judge = plain.judge(module.{function})
 ''', encoding="utf-8")
-    (to / "card.json").write_text(json.dumps({"name": name, "date": str(datetime.date.today()), "from": f"{path.relative_to(REPO).as_posix()}:{function}", "commit": subprocess.run(["git", "log", "-1", "--format=%h", "--", path], cwd=REPO, capture_output=True, text=True).stdout.strip(), "how": "", "before": judges.DEFAULT, "holds": []}, indent=1) + "\n", encoding="utf-8")
+    (to / "card.json").write_text(json.dumps({"name": name, "date": str(datetime.date.today()), "from": f"{path.relative_to(REPO).as_posix()}:{function}", "commit": subprocess.run(["git", "log", "-1", "--format=%h", "--", path], cwd=REPO, capture_output=True, text=True).stdout.strip(), "how": "", "before": judges.DEFAULT, "few": few, "holds": []}, indent=1) + "\n", encoding="utf-8")
+    said = sorted({judges.plain.say(x) for x in said}); odd = [x for x in said if re.search(judges.plain.ODD, x, re.I)]
     print(f"Copied {len(files)} files. These are the sentences that people will read:", *said, sep="\n  ")
+    print(*(["\nThese are not in plain words yet. Add them to mask_inbox/judge/plain.py:", *odd] if odd else []), sep="\n  ")
     for object in ("lamella", "vesicle", "placenta"):
         r = subprocess.run([sys.executable, HERE / "run.py", "check-judge", name, "--object", object]); assert r.returncode == 0, f"It does not fit the app. Delete {to} and try again when it is repaired"
     measure(name); compare(judges.DEFAULT, name)

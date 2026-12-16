@@ -74,7 +74,7 @@ def judge(image, masks, object, spacing=None):
     if object not in CFG:
         return general.any_object(image, masks, spacing)
     bits16, image = image.dtype == np.uint16 or image.max(initial=0) > 255, np.asarray(image, np.float32)
-    with_model = len(masks) < models.FEW.get(object, 3) and bool(models.file(object))
+    with_model = len(masks) < (volumes.ENOUGH if object == "placenta" else 3) and bool(models.file(object))
     if object == "lamella":
         return lamella.several(image, masks, bits16) if len(masks) > 2 else lamella.few(image, masks, with_model)
     masks = [(m > 0).astype(np.uint8) for m in masks]

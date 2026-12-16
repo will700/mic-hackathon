@@ -12,7 +12,6 @@ HOME = f"{REPOSITORY}/releases/download/judge-weights/"
 FILES = {"vesicle": ("ves_loop_u2d_s0.onnx", "541ded0a867f28648846cebcc9175d42167910cb1b116242c9a0e74aed9e0db3"),
          "placenta": ("pla_loop_u2d_s0.onnx", "648118d7052e82f802c3330743cbe449ddd870e546f4b5090c1b40e7510ec3c8"),
          "lamella": ("lam_l_s0.onnx", "de0da2de12b1a0793eb7bcab2429f55a52f607cd8d3ae53a3acd8fbfeebdb15f")}
-FEW = {"placenta": 5}  # with fewer masks than this a judge can use the file. For the others it is 3
 off = False  # while the sample is judged: as if there were no model files
 FOLDER = f"{NAME.upper()}_MODELS"  # the environment variable with a folder that holds the files. They are then used as they are
 

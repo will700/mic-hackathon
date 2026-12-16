@@ -631,7 +631,7 @@ class Runner:
         if not change and (was[0] != object or was[1].casefold() != self.kind["name"].casefold()) and any(s.get("outcome") for s in store.said().values()):
             raise Problem(f"{store.path} holds your decisions about {judging.as_word(was[1])}. Choose that kind, or another place for these results.")
         found = readers.scan(self.folder, empty=self.watch)  # says at once if the folder is no good
-        if self.ours and (self.watch or any(len(c["masks"]) < judges.models.FEW.get(object, 3) for c in found["cases"])):
+        if self.ours and (self.watch or any(len(c["masks"]) < judges.card(self.ours).get("few", {}).get(object, 3) for c in found["cases"])):
             judges.models.fetch(object)
         self.judge = judging.load_judge(spec)[1]
         was, self.renewed = store.run.get("judge", {}), []

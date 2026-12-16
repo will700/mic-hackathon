@@ -2,7 +2,7 @@
 card.json: its date, how it decides in a sentence, and what was measured with it. Nothing else in the app may hold words, limits or numbers
 of one judge. "--judge v5" uses another one than the default. A new version comes in with: uv run shared/app/judge_numbers.py take PATH:FUNCTION v7"""
 import importlib, json, pathlib
-from . import cards, models
+from . import cards, models, plain
 
 DEFAULT = "v6"  # the judge of the tool. To change it, change this line and nothing else
 
@@ -34,7 +34,7 @@ def page(text, spec="built-in"):
 
 def files(name):
     """What its answers depend on: its own files, and those of v5 and the model files, on which later ones build. Not the card."""
-    return sorted({HERE / "models.py", *(f for d in {name, "v5"} for f in folder(d).rglob("*") if f.suffix in (".py", ".json") and f.name != "card.json")})
+    return sorted({HERE / "models.py", HERE / "plain.py", *(f for d in {name, "v5"} for f in folder(d).rglob("*") if f.suffix in (".py", ".json") and f.name != "card.json")})
 
 
 def load(name, with_models=True):

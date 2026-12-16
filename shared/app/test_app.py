@@ -1140,6 +1140,9 @@ def test_the_judges_that_come_along():
     for name in judges.names():
         card, out = judges.card(name), judges.page(page, name); m = card.get("measured", {}).get("lamella"); assert card["name"] == name and card["date"] and card["how"] and set(card["holds"]) <= set(OBJECTS) and not any(k in out for k in marks) and f"uses now, {name}" in out
         assert not m or f"| {m['accepted']} of {m['images']} (" in out and f"{m['bad']} of {m['accepted']} (" in out, (name, m)
+        for object, image, masks in judge_cases():
+            r = judges.load(name)(image, [m.copy() for m in masks], object); odd = [x for x in (r["why"], *(p["reason"] for m in r["masks"] for p in m["pillars"].values() if p)) if re.search(judges.plain.ODD, x, re.I)]
+            assert not odd, f"{name} says what people do not understand: {odd[0]} Add it to judge/plain.py"
     assert judges.page(page, "my_judge").count(judges.cards.THEIRS) == 2 and "Not measured" in judges.cards.how({"name": "x"})
     f = folder("other-judge", 2); s = go(f, spec="v5"); assert s.run["judge"]["name"] == "v5" and not s.run["placeholder_scores"]
     s.say([{"kind": "decision", "case": "c0", "files": s.cases["c0"]["files"], "judge": s.cases["c0"]["judge"], "outcome": "accept", "mask": 2}]); was = s.cases["c0"]["judge"]
@@ -1209,7 +1212,7 @@ def test_same_as_the_teams_judge():
     n = collections.Counter()
     for object, image, masks in judge_cases():
         what, copies = f"{object}, {image.ndim}D, {len(masks)} masks", lambda: [m.copy() for m in masks]
-        for folder in (None, weights)[:1 + (has and len(masks) < models.FEW.get(object, 3))]:
+        for folder in (None, weights)[:1 + (has and len(masks) < card.get("few", {}).get(object, 3))]:
             with with_files(folder):
                 b = judging.check(v6.judge(image, copies(), object), masks); general_few = object == "other" and len(masks) < 3  # there our map goes one step further
                 compare(team.judge_v6(image, copies(), object), b, f"v6, {what}", maps=not general_few); n["v6"] += 1; n["with a model file"] += folder is not None
