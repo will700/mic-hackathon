@@ -2,25 +2,25 @@
 
 `judge_with_reference_accept` unchanged. Accepted = the verdict is accept; the accepted mask = the judge's top mask. Bad among accepted, each volume once (mean over volumes of the volume's bad share among its accepted draws, then over volumes that had an accept); 95% interval from redrawing volumes.
 
-## vesicle: 42 volumes (loop + sealed; one and two masks on sealed only); bad line (E12) = vote Dice below 0.815
+## vesicle: 42 volumes (loop + sealed; one and two masks on sealed only); bad line (E12) = vote Dice below 0.797
 
 | configuration | draws | mode | accepted | bad among accepted, E12 line | below 0.75 | below 0.70 |
 |---|---|---|---|---|---|---|
-| one | 154 (14 vol) | cautious (target 5%) | 83% | 48% (30% to 67%) | 24% (7% to 43%) | 8% (1% to 16%) |
-| one | 154 (14 vol) | balanced (target 10%) | 83% | 48% (30% to 67%) | 24% (7% to 43%) | 8% (1% to 16%) |
-| one | 154 (14 vol) | lenient (target 20%) | 84% | 48% (30% to 67%) | 24% (7% to 43%) | 8% (1% to 17%) |
-| two | 70 (14 vol) | cautious (target 5%) | 94% | 46% (27% to 66%) | 20% (4% to 40%) | 7% (1% to 14%) |
-| two | 70 (14 vol) | balanced (target 10%) | 94% | 46% (27% to 66%) | 20% (4% to 40%) | 7% (1% to 14%) |
-| two | 70 (14 vol) | lenient (target 20%) | 96% | 46% (27% to 66%) | 21% (4% to 41%) | 8% (1% to 16%) |
-| rand3 | 210 (42 vol) | cautious (target 5%) | 80% | 24% (14% to 37%) | 10% (3% to 19%) | 1% (0% to 2%) |
-| rand3 | 210 (42 vol) | balanced (target 10%) | 80% | 24% (14% to 37%) | 10% (3% to 19%) | 1% (0% to 2%) |
-| rand3 | 210 (42 vol) | lenient (target 20%) | 80% | 24% (14% to 37%) | 10% (3% to 19%) | 1% (0% to 2%) |
+| one | 154 (14 vol) | cautious (target 5%) | 83% | 39% (20% to 59%) | 24% (7% to 43%) | 8% (1% to 16%) |
+| one | 154 (14 vol) | balanced (target 10%) | 83% | 39% (20% to 59%) | 24% (7% to 43%) | 8% (1% to 16%) |
+| one | 154 (14 vol) | lenient (target 20%) | 84% | 39% (20% to 59%) | 24% (7% to 43%) | 8% (1% to 17%) |
+| two | 70 (14 vol) | cautious (target 5%) | 94% | 36% (16% to 57%) | 20% (4% to 40%) | 7% (1% to 14%) |
+| two | 70 (14 vol) | balanced (target 10%) | 94% | 36% (16% to 57%) | 20% (4% to 40%) | 7% (1% to 14%) |
+| two | 70 (14 vol) | lenient (target 20%) | 96% | 36% (16% to 57%) | 21% (4% to 41%) | 8% (1% to 16%) |
+| rand3 | 210 (42 vol) | cautious (target 5%) | 80% | 23% (12% to 36%) | 10% (3% to 19%) | 1% (0% to 2%) |
+| rand3 | 210 (42 vol) | balanced (target 10%) | 80% | 23% (12% to 36%) | 10% (3% to 19%) | 1% (0% to 2%) |
+| rand3 | 210 (42 vol) | lenient (target 20%) | 80% | 23% (12% to 36%) | 10% (3% to 19%) | 1% (0% to 2%) |
 | fam3 | 42 (42 vol) | cautious (target 5%) | 100% | 21% (10% to 33%) | 7% (0% to 17%) | 0% (0% to 0%) |
 | fam3 | 42 (42 vol) | balanced (target 10%) | 100% | 21% (10% to 33%) | 7% (0% to 17%) | 0% (0% to 0%) |
 | fam3 | 42 (42 vol) | lenient (target 20%) | 100% | 21% (10% to 33%) | 7% (0% to 17%) | 0% (0% to 0%) |
-| all11 | 42 (42 vol) | cautious (target 5%) | 95% | 30% (18% to 45%) | 12% (2% to 23%) | 2% (0% to 8%) |
-| all11 | 42 (42 vol) | balanced (target 10%) | 95% | 30% (18% to 45%) | 12% (2% to 23%) | 2% (0% to 8%) |
-| all11 | 42 (42 vol) | lenient (target 20%) | 95% | 30% (18% to 45%) | 12% (2% to 23%) | 2% (0% to 8%) |
+| all11 | 42 (42 vol) | cautious (target 5%) | 95% | 25% (12% to 40%) | 12% (2% to 23%) | 2% (0% to 8%) |
+| all11 | 42 (42 vol) | balanced (target 10%) | 95% | 25% (12% to 40%) | 12% (2% to 23%) | 2% (0% to 8%) |
+| all11 | 42 (42 vol) | lenient (target 20%) | 95% | 25% (12% to 40%) | 12% (2% to 23%) | 2% (0% to 8%) |
 | g2o1 | 126 (42 vol) | cautious (target 5%) | 41% | 0% (0% to 0%) | 0% (0% to 0%) | 0% (0% to 0%) |
 | g2o1 | 126 (42 vol) | balanced (target 10%) | 41% | 0% (0% to 0%) | 0% (0% to 0%) | 0% (0% to 0%) |
 | g2o1 | 126 (42 vol) | lenient (target 20%) | 41% | 0% (0% to 0%) | 0% (0% to 0%) | 0% (0% to 0%) |
@@ -63,7 +63,7 @@ Labelled volumes (5), real labels, nothing chosen from them:
 - rand3: 25 draws, balanced accepts 52%; accepted top real Dice min 0.768, median 0.857; not accepted median 0.784
 - two: 25 draws, balanced accepts 88%; accepted top real Dice min 0.680, median 0.811; not accepted median 0.608
 
-## placenta: 16 volumes (loop + sealed; one and two masks on sealed only); bad line (E12) = vote Dice below 0.832
+## placenta: 16 volumes (loop + sealed; one and two masks on sealed only); bad line (E12) = vote Dice below 0.835
 
 | configuration | draws | mode | accepted | bad among accepted, E12 line | below 0.75 | below 0.70 |
 |---|---|---|---|---|---|---|

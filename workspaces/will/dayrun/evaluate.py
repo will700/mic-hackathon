@@ -191,3 +191,16 @@ def main(prefixes):
 
 if __name__ == "__main__":
     main(sys.argv[1:])
+
+
+def loo_quality():
+    """given 3D masks: Dice with the vote of the OTHER given masks (audit, 16 Dec: the full vote includes the mask and flatters it by ~0.03 against masks
+    that are not in the vote, such as our own models'). From e22/loo_line.py."""
+    return {k: v["loo"] for k, v in json.load(open(f"{DW}/e22fix/loo.json")).items()}
+
+
+def fair_line(ds):
+    """the bad line for 3D: 25% quantile of the given masks' leave-one-out Dice (loop + sealed volumes)"""
+    Q = truth_table(); L = loo_quality()
+    ids = Q[(Q.dataset == ds) & (Q.source == "given") & Q.part.isin(["loop", "sealed"])].mask_id
+    return float(np.quantile([L[k] for k in ids if k in L], .25))

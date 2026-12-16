@@ -14,7 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.jo
 import evaluate as E  # noqa: E402
 CAL = float(os.environ.get("CAL", ".10")); Q = E.truth_table(); X = E.load_checks(); out = [f"# E32: a lab sets its own one-mask Accept limit from k checked volumes (cut set for {CAL:.0%} bad on them, promise 10%; truth = vote)", ""]
 for ds in ("vesicle", "placenta"):
-    line = Q[(Q.dataset == ds) & (Q.source == "given") & Q.part.isin(["loop", "sealed"])].quality.quantile(.25)
+    line = E.fair_line(ds)   # audit fix: leave-one-out line
     A = Q[(Q.dataset == ds) & (Q.source == "track1") & Q.part.isin(["loop", "sealed"])].merge(X[["e3sub_ens1_dice"]], left_on="mask_id", right_index=True).dropna()
     A = A.assign(s=A.e3sub_ens1_dice, bad=A.quality < line, recipe=A.mask_id.str.split("/").str[1])
     out += [f"## {ds}: {A.case.nunique()} volumes, {len(A)} model masks, {A.bad.mean():.0%} bad (vote Dice below {line:.3f})", "",

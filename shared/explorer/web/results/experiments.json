@@ -1836,6 +1836,17 @@
 "result": "No. At 99% the given masks are almost never bad (2%), so the cut accepts everything; on our models' pools 26-43% of accepted first masks are then below 99% (base rate 36-40%). At 99.5% (target 10%): given 93% / 13%, 3 own masks 34% / 68%. The earlier \"never below 99% right\" came from the strict cut rarely accepting. A lab needs limits set on its own checked images (as E32). e35/report_e35.md",
 "status": "dropped",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "15:05",
+"who": "Will (day run)",
+"ds": "all",
+"name": "Audit of the afternoon (independent agent, read-only) and corrections",
+"why": "check E21-E34 before the write-up uses them",
+"result": "One real problem: the 3D bad line scored given masks against a vote that includes them (flatters them ~0.02 vs our own masks, which are not in it). Fixed with a leave-one-out line (e22/loo_line.py; evaluate.fair_line): vesicles 0.796 (was 0.815), placenta 0.837 (0.834). Re-run: E22 vesicles, balanced, bad among accepted: one mask 39% (20-59%, was 48%), two 36%, 3 random 23%, one family 21%, all 11 25% (all still above 10%); placenta unchanged (0-7%). Fix: cuts that restore it on model masks still accept no given mask. E32: one model, 5 checked volumes: median 43% accepted, 0% bad, 8% of labs above 10%. Risk figure: vesicle model masks 31% bad (was 42%). fix.py now compares the shipped cut on plain Dice. Also: earlier rows quoting E22 numbers (14:23, 14:26) differed slightly from the report (per-draw vs per-volume); the report is right. E24, E27, E30, E33, E34 checked OK.",
+"status": "info",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }

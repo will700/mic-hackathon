@@ -54,7 +54,7 @@ def report():
                           shipped=r["verdict"]["balanced"] == "accept"))
     R = pd.DataFrame(R).dropna(subset=["s"]); out = ["# E22 fix: stricter Accept for vesicles, chosen inside volume folds (own model masks, truth = vote)", ""]
     for ds in ["vesicle", "placenta"]:
-        Gq = Q[(Q.dataset == ds) & (Q.source == "given") & Q.part.isin(["loop", "sealed"])]; line = Gq.quality.quantile(.25)
+        Gq = Q[(Q.dataset == ds) & (Q.source == "given") & Q.part.isin(["loop", "sealed"])]; line = E.fair_line(ds)   # audit fix: leave-one-out line
         for sit in ["1-2", "3+"]:
             D = R[(R.ds == ds) & (R.sit == sit)].copy(); D["bad"] = D.q < line
             vols = np.array(sorted(D.case.unique())); fold = dict(zip(vols, np.random.default_rng(0).permutation(len(vols)) % 5)); D["fold"] = D.case.map(fold)
@@ -73,7 +73,8 @@ def report():
                 H = pd.concat(held); call = pick(D)
                 if sit == "1-2": gv = np.array([max(v["order"][i] for i in [k]) for v in G.values() if v["ds"] == ds and "order" in v for k in range(len(v["order"]))])
                 else: gv = np.array([max(v["agree"]) for v in G.values() if v["ds"] == ds])
-                cost = f"{(gv >= call).mean():.0%} (shipped cut: {(gv >= (CUT1[ds][m] if sit == '1-2' else FLOOR[ds])).mean():.0%})"
+                gship = np.array([x for v in G.values() if v["ds"] == ds and "ref" in v for x in v["ref"]]) if sit == "1-2" else gv   # audit fix: the shipped cut is on plain Dice
+                cost = f"{(gv >= call).mean():.0%} (shipped cut: {(gship >= (CUT1[ds][m] if sit == '1-2' else FLOOR[ds])).mean():.0%})"
                 out.append(f"| {m} ({t:.0%}) | {', '.join(f'{c:.3f}' for c in cuts)} | {H.acc.mean():.0%} | {H.bad[H.acc].mean() if H.acc.any() else float('nan'):.0%} | {call:.3f} | {cost} |")
             out.append("")
     txt = "\n".join(out); open(os.path.join(HERE, "report_e22_fix.md"), "w").write(txt); print(txt)

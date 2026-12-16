@@ -18,7 +18,7 @@ trained on the vote of the given masks of *other* volumes; a mask's Dice with it
 
 **Since 13:50 (afternoon run, tests from `shared/test-queue`):**
 - **The app ships `judge_with_reference_accept`. Its promise holds on the given masks, and on real model masks for placenta and lamella, not for vesicles** (E22, E23, risk-coverage figure on the Results tab).
-  Our own models' vesicle masks agree with the reference and with each other far more than given masks do: one mask, balanced accepts 83% with 48% bad; no cut fixes it without accepting
+  Our own models' vesicle masks agree with the reference and with each other far more than given masks do: one mask, balanced accepts 83% with 39% bad (fair line, after the audit); no cut fixes it without accepting
   no given mask. Proposal for Will and Yoel: `judge_with_reference_accept_safe` (vesicles always Review). Placenta: 0 to 7% bad in every configuration. Lamella: rarely accepts our models' masks, never one below 99% right.
 - **End to end on all 67 given volumes (E26):** the shipped judge's order equals the draft submission CSV in 67 of 67; vesicles 47 of 47 accepted (labelled firsts within 0.014 Dice of the best);
   placenta 17 accepted, Review for WL006, WL007 (the disputed pair) and WL009.
@@ -28,7 +28,7 @@ trained on the vote of the given masks of *other* volumes; a mask's Dice with it
 - **A general judge for any object (E27):** `reference/judge_general.py`, no settings: from one real model mask it spots bad masks at 0.91 SynapseNet, 0.75 mitochondria (all masks 0.97, 0.83); at luck on one given 3D mask.
 - **The order carries to real model masks in 3D** (E33: first mask loses 0.00 to 0.03 Dice against the best, random 0.03 to 0.11). **Lamella model-only pools: order by agreement, not image fit** (E34: 0.4% of pixels lost against 2.1%; image fit only wins at finding a human-corrected mask). Proposal `judge_with_reference_accept_agree`.
 - **No Accept promise set on the given masks carries to model output, for any object but placenta:** not the vesicle limits (E22), not a second reference (E31), not the lamella strict line (E23) or an absolute 99% line (E35, 26 to 43% of accepts below it). A lab sets its own limits on its own checked images.
-- **A lab's own vesicle Accept limit** from 5 to 10 checked volumes holds on the median (6 to 7% bad) but not for every lab (E32). A second reference from another model family does not rescue the vesicle Accept (E31).
+- **A lab's own vesicle Accept limit** from about 5 checked volumes of one model's masks: median 43% accepted, 0% bad, 8% of labs above 10%; mixed models need about 10 (E32). A second reference from another model family does not rescue the vesicle Accept (E31).
 - **The general judge also works on nuclei** (E30, Data Science Bowl 2018: spot 0.86 from one mask, 0.88 from all).
 - **Dropped:** counting near-duplicate placenta masks once (E28, worse on real labels); border roughness alone as a fuzzy-area grade (E29).
 
@@ -39,7 +39,7 @@ trained on the vote of the given masks of *other* volumes; a mask's Dice with it
 | Vesicles, 1 mask | reference, with a small penalty for extra voxels (E25, now in `ref_agree`) | order 0.66 (0.53 to 0.75); vote, 42 volumes: 0.72. Penalty (w chosen in folds): vote 0.725 to 0.753 (+0.028, +0.008 to +0.050); real labels 0.61 to 0.71 (5 volumes, looked at once) | 0.27 / -0.09 |
 | Placenta, 1 mask | reference (self-fit is an equal fallback without weights) | real labels: order 0.95, 0.96 (2 volumes), mask size alone 0.90, 0.57; by vote (16 volumes): reference 0.81, self-fit 0.81, size 0.70; a combination chosen in folds gains nothing held out (0.82). Prefer the reference to size: a smooth blob in the wrong place lowers the reference's score in 98% of masks, size rewards it (E20) | 0.10 / 0.38 |
 | 3D, 2 masks | reference (agreement gives both the same number) | vote: Dice lost by the pick 0.004 vesicles, 0.002 placenta (random 0.020, 0.031) | |
-| 3D, 3+ masks: Accept? | placenta yes; vesicles no (E22: on real model masks 18% bad, no cut fixes it; proposal `judge_with_reference_accept_safe`); was: yes, the top mask by agreement when its agreement is at least the lowest seen (vesicles 0.748, placenta 0.792) | top is bad in 0 of 58 volumes with all masks (vote), 3-5% with 3 masks; real labels 7 of 7 good (E19) | always Review |
+| 3D, 3+ masks: Accept? | placenta yes; vesicles no (E22: on real model masks 16 to 25% bad, no cut fixes it without accepting no given mask; proposal `judge_with_reference_accept_safe`); was: yes, the top mask by agreement when its agreement is at least the lowest seen (vesicles 0.748, placenta 0.792) | top is bad in 0 of 58 volumes with all masks (vote), 3-5% with 3 masks; real labels 7 of 7 good (E19) | always Review |
 | Vesicles, 3+ masks | agreement | 0.88 order; adding the reference costs a little (vote: -0.019 spot) | |
 | Placenta, 3+ masks | agreement or the reference, level | real labels: reference 0.95 / 0.96, judge with all masks 0.89 / 0.96; vote: level | |
 | Lamella, 1 mask | loose pieces (unchanged) | nothing new beats 0.84: our fold models 0.79, SAM2 0.78, probes 0.72, RCA 0.5, combination +0.02 (-0.06 to +0.11) | |

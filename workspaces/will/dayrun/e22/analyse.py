@@ -36,7 +36,7 @@ def vol_rate(g, col, bad):
 
 
 for ds in ["vesicle", "placenta"]:
-    G = Q[(Q.dataset == ds) & (Q.source == "given") & Q.part.isin(["loop", "sealed"])]; line = G.quality.quantile(.25)
+    G = Q[(Q.dataset == ds) & (Q.source == "given") & Q.part.isin(["loop", "sealed"])]; line = E.fair_line(ds)   # audit fix: leave-one-out line (was the full-vote line, biased against own masks)
     D = R[(R.ds == ds) & (R.part != "labelled")]
     out += [f"## {ds}: {D.case.nunique()} volumes (loop + sealed; one and two masks on sealed only); bad line (E12) = vote Dice below {line:.3f}", "",
             "| configuration | draws | mode | accepted | bad among accepted, E12 line | below 0.75 | below 0.70 |", "|---|---|---|---|---|---|---|"]

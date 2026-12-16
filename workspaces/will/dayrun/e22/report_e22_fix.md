@@ -1,26 +1,26 @@
 # E22 fix: stricter Accept for vesicles, chosen inside volume folds (own model masks, truth = vote)
 
-## vesicle, 1-2 masks: 14 volumes, 224 draws; bad = vote Dice below 0.815
+## vesicle, 1-2 masks: 14 volumes, 224 draws; bad = vote Dice below 0.797
 
-Shipped (balanced): accepts 87%, bad among accepted 43%.
+Shipped (balanced): accepts 87%, bad among accepted 33%.
 
 | mode (target) | cuts chosen in folds | held-out accepted | held-out bad among accepted | one cut on all volumes | given masks still accepted at that cut |
 |---|---|---|---|---|---|
-| cautious (5%) | 0.910, 0.919, 0.914, 0.903, 0.914 | 32% | 8% | 0.914 | 0% (shipped cut: 36%) |
-| balanced (10%) | 0.887, 0.911, 0.887, 0.887, 0.903 | 36% | 12% | 0.899 | 0% (shipped cut: 38%) |
-| lenient (20%) | 0.842, 0.886, 0.847, 0.843, 0.861 | 56% | 21% | 0.854 | 0% (shipped cut: 43%) |
+| cautious (5%) | 0.904, 0.911, 0.910, 0.903, 0.910 | 32% | 6% | 0.910 | 0% (shipped cut: 38%) |
+| balanced (10%) | 0.872, 0.903, 0.886, 0.887, 0.899 | 39% | 14% | 0.887 | 0% (shipped cut: 40%) |
+| lenient (20%) | 0.791, 0.862, 0.809, 0.802, 0.830 | 67% | 21% | 0.812 | 0% (shipped cut: 49%) |
 
-## vesicle, 3+ masks: 42 volumes, 420 draws; bad = vote Dice below 0.815
+## vesicle, 3+ masks: 42 volumes, 420 draws; bad = vote Dice below 0.797
 
-Shipped (balanced): accepts 72%, bad among accepted 18%.
+Shipped (balanced): accepts 72%, bad among accepted 16%.
 
 | mode (target) | cuts chosen in folds | held-out accepted | held-out bad among accepted | one cut on all volumes | given masks still accepted at that cut |
 |---|---|---|---|---|---|
 | cautious (5%) | 0.940, 0.930, 0.940, 0.940, 0.930 | 10% | 5% | 0.930 | 0% (shipped cut: 100%) |
-| balanced (10%) | 0.850, 0.930, 0.840, 0.930, 0.930 | 22% | 13% | 0.930 | 0% (shipped cut: 100%) |
-| lenient (20%) | 0.310, 0.700, 0.310, 0.700, 0.700 | 91% | 20% | 0.460 | 100% (shipped cut: 100%) |
+| balanced (10%) | 0.830, 0.840, 0.820, 0.830, 0.830 | 46% | 9% | 0.830 | 0% (shipped cut: 100%) |
+| lenient (20%) | 0.310, 0.310, 0.310, 0.340, 0.310 | 100% | 17% | 0.310 | 100% (shipped cut: 100%) |
 
-## placenta, 1-2 masks: 5 volumes, 80 draws; bad = vote Dice below 0.832
+## placenta, 1-2 masks: 5 volumes, 80 draws; bad = vote Dice below 0.835
 
 Shipped (balanced): accepts 90%, bad among accepted 0%.
 
@@ -30,12 +30,12 @@ Shipped (balanced): accepts 90%, bad among accepted 0%.
 | balanced (10%) | 0.516, 0.456, 0.497, 0.497, 0.516 | 98% | 8% | 0.456 | 100% (shipped cut: 62%) |
 | lenient (20%) | 0.456, 0.456, 0.456, 0.456, 0.497 | 99% | 9% | 0.456 | 100% (shipped cut: 78%) |
 
-## placenta, 3+ masks: 16 volumes, 160 draws; bad = vote Dice below 0.832
+## placenta, 3+ masks: 16 volumes, 160 draws; bad = vote Dice below 0.835
 
 Shipped (balanced): accepts 74%, bad among accepted 2%.
 
 | mode (target) | cuts chosen in folds | held-out accepted | held-out bad among accepted | one cut on all volumes | given masks still accepted at that cut |
 |---|---|---|---|---|---|
-| cautious (5%) | 0.440, 0.580, 0.700, 0.690, 0.690 | 96% | 5% | 0.640 | 100% (shipped cut: 94%) |
-| balanced (10%) | 0.440, 0.420, 0.420, 0.420, 0.420 | 99% | 7% | 0.420 | 100% (shipped cut: 94%) |
-| lenient (20%) | 0.440, 0.420, 0.420, 0.420, 0.420 | 99% | 7% | 0.420 | 100% (shipped cut: 94%) |
+| cautious (5%) | 0.440, 0.640, 0.720, 0.720, 0.720 | 94% | 6% | 0.690 | 100% (shipped cut: 94%) |
+| balanced (10%) | 0.440, 0.420, 0.420, 0.420, 0.420 | 99% | 8% | 0.420 | 100% (shipped cut: 94%) |
+| lenient (20%) | 0.440, 0.420, 0.420, 0.420, 0.420 | 99% | 8% | 0.420 | 100% (shipped cut: 94%) |

@@ -514,7 +514,7 @@ export async function mount(root) {
     h('div', {},
       h('div', {},
         h('p', { class: 'verdict' }, 'Placenta and lamella keep it; vesicles do not.'),
-        h('p', {}, 'On the given masks every setting stays under its promise (balanced: 4% bad lamella, 7% vesicles, 3% placenta). On our own models\' placenta masks it accepts 85% with none bad. Lamella turns cautious with worse masks (11% accepted) and never accepts one below 99% of pixels right. Vesicle masks from real models agree with the reference far more than the given ones do, so the same limit accepts 81% with 42% bad; a limit that fixes this accepts none of the given masks. Proposal: vesicles always go to a person.'),
+        h('p', {}, 'On the given masks every setting stays under its promise (balanced: 4% bad lamella, 7% vesicles, 3% placenta). On our own models\' placenta masks it accepts 85% with none bad. Lamella turns cautious with worse masks (11% accepted) and never accepts one below 99% of pixels right. Vesicle masks from real models agree with the reference far more than the given ones do, so the same limit accepts 81% with 31% bad; a limit that fixes this accepts none of the given masks. Proposal: vesicles always go to a person.'),
         h('p', { class: 'metric', style: { marginTop: '8px' } }, 'Counted per mask; 14 vesicle and 5 placenta held-back volumes. workspaces/will/dayrun/e22/, e23/, e26/report_risk.md.'))),
 
     // ---- day run, 16 Dec: one judge for objects we never designed for (workspaces/will/dayrun/e27, e30)

@@ -5,7 +5,7 @@
 """Test queue item risk-coverage-curve: share accepted (coverage) against share bad among the accepted (risk), as Zenk 2025 plots it, for the judge's
 Accept score, on the masks we were GIVEN (blue) and on masks from our OWN trained models (orange: real model mistakes, E22/E23). Dots: the shipped
 balanced cut. Lamella: 3 masks, the first mask's agreement score (E23b cache, the judge as shipped at 14:25: given3 vs rand3). Vesicles, placenta: one mask, overlap with the @loop
-reference (sealed volumes only; given: e22fix cache, own: E22 'one' draws). Bad lines as E12 / E23. Counted per mask (not per sequence).
+reference (sealed volumes only; given: e22fix cache, own: E22 'one' draws). Bad lines: lamella as E23; 3D the leave-one-out line (given masks scored against the vote of the others; audit fix). Counted per mask (not per sequence).
 usage (repo root): uv run workspaces/will/dayrun/e26/risk_coverage.py  -> shared/explorer/web/results/day_risk.webp, e26/report_risk.md"""
 import glob, json, os, sys
 import numpy as np, pandas as pd
@@ -37,11 +37,11 @@ panels["Lamella, 3 masks (first mask)"] = {k: (g.s.values, (g.acc < line).values
 # 3D one mask
 G = json.load(open(f"{E.DW}/e22fix/given.json"))
 for ds in ("vesicle", "placenta"):
-    Gq = Q[(Q.dataset == ds) & (Q.source == "given") & Q.part.isin(["loop", "sealed"])]; ln = Gq.quality.quantile(.25)
+    ln = E.fair_line(ds); LOO = E.loo_quality()   # audit fix: given masks judged by the vote of the others, line from the same
     gs, gb = [], []
     for c, v in G.items():
         if v["ds"] == ds and "ref" in v:
-            for k, x in zip(v["ids"], v["ref"]): gs.append(x); gb.append(Q.quality[k] < ln)
+            for k, x in zip(v["ids"], v["ref"]): gs.append(x); gb.append(LOO[k] < ln)
     os_, ob = [], []
     for f in glob.glob(f"{E.DW}/e22/*.json"):
         d = json.load(open(f))

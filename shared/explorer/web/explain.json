@@ -582,7 +582,7 @@
               [
                 "16 Dec, afternoon",
                 "**The judge on masks with real model mistakes,** from models we trained",
-                "Accept breaks. Vesicles: 20 to 48% of accepted masks were bad, where we aim for 10%. Lamella: few accepted, 45% of those bad. Placenta holds"
+                "Accept breaks. Vesicles: 16 to 39% of accepted masks were bad, where we aim for 10%. Lamella: few accepted, 45% of those bad. Placenta holds"
               ],
               [
                 "16 Dec, afternoon",
@@ -650,7 +650,7 @@
               [
                 "3D Accept: **97%** and **92%**, none bad",
                 "**Weak**",
-                "\"Bad\" was judged against the vote, on the given masks. On masks from real vesicle models, 20 to 48% of accepted masks were bad"
+                "\"Bad\" was judged against the vote, on the given masks. On masks from real vesicle models, 16 to 39% of accepted masks were bad"
               ]
             ]
           }
