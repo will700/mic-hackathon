@@ -18,7 +18,7 @@ Pick three or four headlines for the two minutes; everything else is for the wri
 ## Also worth a sentence
 
 - **An error map for each mask,** on the screen and as files.
-- **Where your models go wrong:** the main mistake of each model and which images to correct first, without any labels. Right for 3 of 3 models, 14 of 15 images (`workspaces/yoel/model-page/README.md`). Not tested: whether retraining on them helps.
+- **Where your models go wrong:** the main mistake of each model and which images to correct first, without any labels. Right for 3 of 3 models, 14 of 15 images (`workspaces/yoel/model-page/README.md`). Whether retraining on them helps is not tested for this list; for a related way of choosing see "For people who train models" below.
 - **Corrected masks:** the answers change the mask. An expert can also draw around a mistake that the tool missed.
 - **The worst image first,** chosen again each time, also while new ones come in. A bad mask then waits about half as long (`workspaces/yoel/lab-learns/README.md`, section 4).
 - **Three objects, 2D and 3D,** and any other object: there it ranks and marks places, and a person always decides.
@@ -39,7 +39,8 @@ Pick three or four headlines for the two minutes; everything else is for the wri
 - **For people who train models, and for a closed loop:** every decision and every correction an expert makes is saved. So the same work that checks today's masks also gives the corrected masks to train the next model on, and the app already lists which images to correct first for each model.
   **What is there today** (each looked up in the output of a run on the 20 sample images, 16 Dec): `results/approved/` holds one mask for each accepted image, with the expert's corrections in it, ready as training masks; `correct-first.csv` names up to five images to correct first for each model, and what that model gets wrong there.
   `decisions.csv` says for each image accept, review or reject, who decided, and whether to take a new image or make new masks. A closed loop gets the same as a signed web message for each decision, or asks `GET /decisions`, and fetches a corrected mask with `GET /cases/NAME/corrected`.
-  "This could close the loop from the microscope back to the model" is safe to say. "It retrains the model" is not: no model was retrained.
+  "This could close the loop from the microscope back to the model" is safe to say. "It retrains the model" is not: the app retrains nothing.
+  **First retraining result (Will's workstation, 16 Dec, 23:43; not the app and not judge v6):** choosing which 3D volumes to train on by how much three models disagree, without labels, brought a vesicle model from Dice 0.63 to 0.76 with 5 volumes; 5 random volumes gave 0.67. Say with it that the whole gain is in 3 of 18 test volumes, where the model had failed, and that the difference to random just missed our own test (95% interval -0.000 to +0.187). Numbers and their home: `shared/night2/out_closed_loop_synapsenet.md`.
 - **Learning from the expert's answers:** with enough answers the tool could ask less and less. We built and tested this, and left it out on purpose: our own attack got masks accepted that nobody had seen (`workspaces/yoel/design-critics/attack-learn.md`). It is a good answer to "what would you do next?"
 
 ## Not ready, so do not promise it
