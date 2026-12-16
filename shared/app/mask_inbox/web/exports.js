@@ -43,7 +43,7 @@ function exportDraw() {
   const pick = (k, name, says, n) => `<label><input type="radio" name="window" data-ex="since:${k}" ${ex.since === k ? 'checked' : ''}><span><b>${name}</b>${says ? `<span>${says}</span>` : ''}</span><span class="num">${n == null ? '' : n.toLocaleString('en')}</span></label>`;
   const since = x.last ? `Since ${onDay(x.last.time)}${x.last.latest ? '' : `, the last export with ${partWords(ex.what)}`}${x.newer ? `. ${x.newer} changed` : ''}` : `You have not exported ${partWords(ex.what)} together yet, so this is all`;
   const day = (k, name) => `<span>${name} <input type="date" class="field" data-ex="${k}" aria-label="${name} this day" value="${ex[k]}"></span>`;
-  $('#ex-live').innerHTML = RUN.approved ? `Always up to date: <button class="link" data-approved>results/approved</button>` : '';
+  $('#ex-live').innerHTML = RUN.approved && !DEMO ? `Always up to date: <button class="link" data-approved>results/approved</button>` : '';
   $('#ex-now').innerHTML = `<div>
     <section><h2 id="ex-w">Which images</h2><div class="card opts" role="radiogroup" aria-labelledby="ex-w">
       ${x.earlier.length || x.last ? pick('last', 'New since the last export', ex.what.length ? since : '', x.new) : ''}

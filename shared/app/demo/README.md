@@ -27,6 +27,8 @@ Any host for plain files will do, also in a folder of a bigger site. For example
 vercel deploy data/_work/demo-site --prod
 ```
 
+**Is the repository public now?** Set `PUBLIC = True` in `build.py` and build again. Until then the first page and the docs say "The code will be public with our submission" where they would lead to it, and the build stops if a link to it is left.
+
 That puts it on the open internet. The first time it asks for the name of the site, and later builds keep it. **Ask Yoel first.** Build again right before, so it has the newest page and judge.
 
 ## How it works
@@ -35,8 +37,8 @@ That puts it on the open internet. The first time it asks for the name of the si
 |---|---|
 | `build.py` | Judges the images with the app and the judge that comes with it, copies `mask_inbox/web` and `mask_inbox/docs` as they are, adds the results, checks the folder |
 | `demo.js` | Loaded before `app.js`. Answers the page's calls to the tool from the prepared files, keeps the visitor's answers, replays the run, and draws the first page |
-| `own.js` | Comes first. For `?own`: opens the visitor's folder and passes the page's calls on to the worker. Also draws the first page |
-| `inside.mjs` | The worker: gets Python and our code (25 MB, only when somebody opens a folder), then answers calls and judges one image after the other |
+| `own.js` | Comes first. Starts the worker, saves files, draws the first page. For `?own`: opens the visitor's folder and passes the page's calls on to the worker |
+| `inside.mjs` | The worker: gets Python and our code (25 MB, only when somebody opens a folder or the page Export), then answers calls and judges one image after the other |
 | `inside.py` | What a browser lacks: threads, processes, a folder window, LZW. All the rest is `mask_inbox` as it is |
 | `demo.css` | The strip at the top |
 
@@ -54,7 +56,8 @@ With samples:
 
 - The run is a replay, faster than the real one.
 - "Where your models go wrong" was worked out beforehand, so answers do not change it. The page says so.
-- It hands out the tables, and not the approved masks.
+- **Export** is the tool's own: the worker gets the results of the samples, what the visitor said, and the files it needs, one by one (`samples()` in `inside.py`). It is ready after about 5 s and the 25 MB, and the replay ends then. Earlier exports are kept while the page is open.
+- The images of volumes and the masks of the placenta are too large for a free web host (100 MB for all), so Export has no such parts there and says so.
 - The tour runs on the lamella images from the start. Who has answered something there gets a copy for it, and comes back to their own answers after it.
 
 With the visitor's own folder:
@@ -63,7 +66,7 @@ With the visitor's own folder:
 - Volumes up to about that size, as a page gets 4 GB of memory at most. A larger one goes to the person, with the reason.
 - No model file for one or two masks (there is an `onnxruntime` for browsers, not tried).
 - TIFF files compressed with JPEG or JPEG 2000 cannot be read, and the page names the compression.
-- The results are in the page only. It warns before it is closed, until the approved masks or a table are saved.
+- The results are in the page only. It warns before it is closed, until an export, the approved masks or a table are saved.
 - Of the organisers' lamella folder it shows all images, and the four masks as `pred_A` to `pred_D`. `key.csv`, which says which one a person corrected, is never opened.
 
 Measured on 16 Dec, on an 8-core laptop in Chrome. The results were the same as from the tool to the last bit on 20 lamella images, and in the engines of Safari and Firefox on 6 more.
