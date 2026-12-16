@@ -267,8 +267,8 @@ class Monkey:
             pick = lambda: r.choices(things, weigh)[0]["k"]
             return {"do": kind, "on": pick() if kind != "burst" else [pick() for _ in range(r.randint(2, 6))], "at": [.3 + .4 * r.random(), .3 + .4 * r.random()], "times": r.choice((2, 2, 3)), "gap": r.choice((0, .05, .12, .2, .3))}
         if kind == "anywhere": return {"do": kind, "at": at(), "times": r.choice((1, 1, 2)), "gap": .15}
-        if kind == "key": return {"do": kind, "keys": [r.choice([*"ACDIMUEacim0123459+-/?x", *KEYS]) for _ in range(r.choice((1, 1, 1, 3, 8)))]}
-        if kind == "hold": return {"do": kind, "key": r.choice([*"ACMIU12E", "Enter", "ArrowRight", "+", " "]), "n": r.randint(5, 40)}
+        if kind == "key": return {"do": kind, "keys": [r.choice([*"ABCDIMUEYacimy0123459+-/?x", *KEYS]) for _ in range(r.choice((1, 1, 1, 3, 8)))]}
+        if kind == "hold": return {"do": kind, "key": r.choice([*"ACMIUY12E", "Enter", "ArrowRight", "+", " "]), "n": r.randint(5, 40)}
         if kind == "drag": return {"do": kind, "from": at(), "to": at(), "n": r.randint(1, 12)}
         if kind == "outline": return {"do": kind, "shape": r.choice(("small", "small", "huge", "line", "dot", "out", "eight")), "at": [.25 + .5 * r.random(), .25 + .5 * r.random()], "say": r.random() < .8}
         if kind == "wheel": return {"do": kind, "at": at(), "by": r.choice((-900, -200, 120, 600, 3000)), "ctrl": r.random() < .3, "n": r.randint(1, 6)}
@@ -445,7 +445,7 @@ class Monkey:
         for x in lines:
             if x["kind"] in ("answer", "decision", "spot") and (c["shown"] if not undo or c["shown"] and "Undo decision" not in c["text"] else c["note"])[:len(x["case"])] != x["case"]: say("it wrote about another image than the one on screen", tell)
             if x["kind"] == "decision" and x["outcome"] == "accept" and not undo:
-                if not (c["key"] in ("A", "a") or "Accept" in c["text"] or "accept" in c["data"].get("do", "") or c["key"] in ("Enter", " ")): say("accepted without Accept", tell)
+                if not (c["key"] in ("Y", "y") or "Accept" in c["text"] or "accept" in c["data"].get("do", "") or c["key"] in ("Enter", " ")): say("accepted without Accept", tell)
                 if "mask " in c["text"] and f"mask {x['mask']}" not in c["text"]: say("accepted another mask than the button says", tell)
             if x["kind"] == "decision" and x["outcome"] == "reject" and not undo and not (c["key"] in (*"IiMm", "Enter", " ") or c["data"].get("do") == x["next_step"]): say("sent back without Send back", tell)
         # Undo must bring back what was

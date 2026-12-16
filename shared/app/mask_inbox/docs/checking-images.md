@@ -108,7 +108,7 @@ A change of mode never changes your own decisions. It can move images that only 
 | "What is inside" | `0` to `4` | The class with that number. The number stands beside each answer |
 | "What is inside" | `E`, `X`, `U` | Something else or back, a mix, not sure |
 | Result | `C` | Check the places, or look at an open one again |
-| Result | `A` | Accept the mask, corrected if you changed something |
+| Result | `Y` | Accept the mask, corrected if you changed something |
 | Result | `D` | Draw around a mistake. `Esc` stops |
 | Result | `I`, `M` | Retake the image, redo the masks |
 | Image | `+`, `-` | Zoom. Drag to move |

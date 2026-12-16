@@ -310,13 +310,13 @@ async function download(name) {  // the tool makes these files, so the page and 
 /* Case */
 // An answer or a decision counts only if the question or result it is about has been on the screen for a moment, and the press began on
 // it. Else a double click or a held key also settles the next image, which nobody has seen. The one rule for mouse, touch and keys
-const press = { at: 0, held: false, shown: 0, slow: false, twice: false };  // shown: when the panel last changed. slow: to a result right after a question, where the same key means something else
+const press = { at: 0, held: false, shown: 0, twice: false };  // shown: when the panel last changed.
 addEventListener('pointerdown', () => { press.at = performance.now(); press.held = press.twice = false; }, true);
 addEventListener('mousedown', (e) => { press.twice = e.detail > 1; }, true);  // the second of a double click, however slow the person has set it
 addEventListener('keydown', (e) => { press.held = e.repeat; press.twice = false; if (!e.repeat) press.at = performance.now(); }, true);
 addEventListener('keyup', (e) => { press.held = false; ups?.(e); }, true);
 addEventListener('blur', () => ups?.({ key: 'P' }));
-const meant = () => { const t = performance.now(), from = t - press.at < 1000 ? press.at : t; return !press.held && !press.twice && from - press.shown > (press.slow ? 1000 : 400); };  // a click without a press comes from a screen reader
+const meant = () => { const t = performance.now(), from = t - press.at < 1000 ? press.at : t; return !press.held && !press.twice && from - press.shown > 400; };  // a click without a press comes from a screen reader
 let shown = null, loaded = {};  // loaded: the masks of the case on screen. One case at a time, as a volume takes tens of megabytes here
 function unpack(c) {
   const from = picture(c, 'masks.gz');
@@ -326,6 +326,10 @@ function unpack(c) {
   return loaded[from];
 }
 const LOOKS = { mask: 'Mask', before: 'Before', error: 'Error map', none: 'Image only' };
+// A key that answers a question never decides about an image: who taps through the questions would accept the last one unseen. So these two
+// have no letter in common, and no digit decides, as digits name a material. test_app.py holds them against each other
+const ANSWERS = { A: 'A', B: 'B', name: 'E', more: 'E', less: 'E', pair: 'E', else: 'X', unsure: 'U', draw: 'D', plain: 'P' };
+const DECIDES = { accept: 'Y', 'image again': 'I', 'segment again': 'M' };
 let keys = null, ups = null;  // what the screen does when a key goes down, and up
 const norm = (v) => v.toLowerCase();
 function caseView(c, checking) {
@@ -374,7 +378,7 @@ function caseView(c, checking) {
     $('.view').innerHTML = `<p class="nothing">There is no image to show.</p>`; $('.under').remove();
     $('.panel').innerHTML = `<div class="scroll"><div class="part"><h2>${esc(c.why)}</h2><p>${esc(c.error)}</p><p>${esc(c.fix)}</p></div></div><div class="foot">${back}</div>`;
     press.shown = performance.now();
-    keys = (e) => { const what = { I: 'image again', M: 'segment again' }[e.key.toUpperCase()]; if (what && !e.metaKey && !e.ctrlKey && !e.altKey) settle(what); };
+    keys = (e) => { const what = Object.keys(STEP).find((k) => DECIDES[k] === e.key.toUpperCase()); if (what && !e.metaKey && !e.ctrlKey && !e.altKey) settle(what); };
     return wire();
   }
 
@@ -626,7 +630,7 @@ function caseView(c, checking) {
   const answerButtons = (list, now) => list.map(([name, v]) => `<button class="answer" data-say="${v}" aria-pressed="${now === v}">${swatch(name)}<span><b>${name}</b>${CLASS_NOTE[name] || (v === 'else' ? 'more than one of these' : '')}</span><kbd>${keyOf(name, v)}</kbd></button>`).join('');
   const value = (v) => (/^\d+$/.test(v) ? +v : v);
   // The same key always means the same thing, whatever order the answers are in.
-  const keyOf = (name, v) => ({ more: 'E', less: 'E', pair: 'E', unsure: 'U', else: 'X' }[v] || Math.max(0, c.classes.indexOf(name)));
+  const keyOf = (name, v) => (ANSWERS[v] || Math.max(0, c.classes.indexOf(name)));
   const swatch = (name) => { const k = c.classes.indexOf(name); return `<i class="swatch" style="${k > 0 ? `background:var(--class-${c.classes.length > 2 ? k : 'single'})` : ''}"></i>`; };
   const extra = (f) => [...(pairs(f) ? [['Back to A and B', 'pair']] : st.more ? [['Back', 'less']] : c.classes.length < 3 ? [] : one(f) ? [['A mix', 'else']] : [['Something else', 'more']]), ['Not sure', 'unsure']];
   const same = (i) => due(st.mask).filter((j) => j !== i && flags()[j].by.join() === flags()[i].by.join());
@@ -641,7 +645,7 @@ function caseView(c, checking) {
     const before = Object.fromEntries(list.map((i) => [fkey(i), got(i) ?? null]));
     if (!await tell(answerLines(c, Object.fromEntries(list.map((i) => [fkey(i), v])))) || !here_()) return;
     st.last = { list, v, before, by: st.naming ? '' : letter(flags()[list[0]], v) };
-    open() >= 0 ? pick(open()) : result(); press.slow = st.step === 'result';
+    open() >= 0 ? pick(open()) : result();
   }
   /* A mistake the tool did not ask about: draw around it, say what it is */
   const spotLine = (id, path, says) => ({ kind: 'spot', ...about(c), spot: id ?? null, path: path || null, says });
@@ -750,9 +754,9 @@ function caseView(c, checking) {
       const [head, text] = conclusion(), t = asked(), on = sel(), w = tally(c, on), left = due(on).length, rest = unseen(on).length - left;
       const open_ = r === 'review', again_ = told(c).filter((x) => vague_(x) && (x.f.sure || !compared(c))), vague = again_.length, fx = fixes(c, on), stuck = w.wrong - fx.length;  // stuck: wrong, and they could not say what it is
       const same_ = r === 'accept' && on === (said(c).mask ?? c.order[0]), kept = same_ && !said(c).corrected, keptFix = same_ && said(c).corrected?.key === fixKey(c, on);
-      const fix = fx.length && !keptFix ? `<button class="btn tall ${!stuck && !vague && (!left || !open_) ? 'main' : ''}" data-do="corrected">${icon('accept')}Accept mask ${on + 1} with my corrections<kbd>A</kbd></button>` : '';
+      const fix = fx.length && !keptFix ? `<button class="btn tall ${!stuck && !vague && (!left || !open_) ? 'main' : ''}" data-do="corrected">${icon('accept')}Accept mask ${on + 1} with my corrections<kbd>${DECIDES.accept}</kbd></button>` : '';
       // One filled button: the next sensible step. Accept only earns it from the person's own answers.
-      const accept = kept ? '' : fx.length ? `<button class="link plain" data-do="accept">Accept without my corrections</button>` : `<button class="btn tall ${open_ && t && !w.wrong && !left && !vague ? 'main' : ''}" data-do="accept">${icon('accept')}Accept mask ${on + 1}${w.wrong ? ' anyway' : ''}<kbd>A</kbd></button>`;
+      const accept = kept ? '' : fx.length ? `<button class="link plain" data-do="accept">Accept without my corrections</button>` : `<button class="btn tall ${open_ && t && !w.wrong && !left && !vague ? 'main' : ''}" data-do="accept">${icon('accept')}Accept mask ${on + 1}${w.wrong ? ' anyway' : ''}<kbd>${DECIDES.accept}</kbd></button>`;
       const check = open_ && left ? `<button class="btn tall ${!stuck ? 'main' : ''}" id="again">${icon('flag')}Check ${plural(left, t ? 'more place' : 'place')}<kbd>C</kbd></button>` : '';
       const reask = open_ && !left && vague ? `<button class="btn tall main" id="reask">${icon('flag')}Look again at ${vague === 1 ? 'the open place' : `the ${vague} open places`}<kbd>C</kbd></button>` : '';
       // Asking about these gained little in our test, and cost something when the person was wrong. So it is there, and quiet
@@ -786,7 +790,7 @@ function caseView(c, checking) {
     if ($('#undo')) $('#undo').onclick = async () => { if (st.last.spot) { const { spot, was } = st.last; const { before, list } = st.last; if (await tell([spotLine(spot, was?.path, was?.says ?? null), ...(before ? answerLines(c, before) : [])]) && here_()) { st.last = null; if (before) { st.mask = +Object.keys(before)[0].split(':')[0]; pick(list[0]); } else result(); } return; } if (!await tell(answerLines(c, st.last.before)) || !here_()) return; const i = st.last.list[0]; st.mask = +Object.keys(st.last.before)[0].split(':')[0]; st.last = null; pick(i); };
     if ($('#more')) $('#more').onclick = () => answer([...same(st.last.list[0])], st.last.v);
     wire();
-    press.shown = performance.now(); press.slow = false;
+    press.shown = performance.now();
     if (had) $('.panel h2').focus({ preventScroll: true });  // a keyboard user carries on where they were
   }
   keys = (e) => {
@@ -795,10 +799,10 @@ function caseView(c, checking) {
     const k = e.key.toUpperCase(), digit = /^\d$/.test(k) && c.classes.length > 2 && +k < c.classes.length ? +k : null;
     if (st.step === 'draw' || st.step === 'name') { if (k === 'ESCAPE') { e.preventDefault(); leave(); } else if (st.step === 'name' && digit != null) { e.preventDefault(); spotIs(digit); } else if (e.key === '+' || e.key === '=') $('#in').click(); else if (e.key === '-') $('#out').click(); return; }
     // A number always works, also for a material that is not among the two
-    if (ab() && k === 'P') { plain(true); return e.preventDefault(); }
-    if (ab() && k === 'D' && $('#own')) { drawing(); return e.preventDefault(); }
-    const say = ab() ? { A: 'A', B: 'B', E: c.classes.length > 2 ? 'name' : null, U: 'unsure' }[k] ?? null : st.step === 'check' ? digit ?? [...choices(flags()[st.flag]), ...extra(flags()[st.flag])].find(([n, v]) => String(keyOf(n, v)) === k)?.[1] : null;
-    const way = st.step === 'result' && { A: $('[data-do="corrected"]') ? '[data-do="corrected"]' : '[data-do="accept"]', C: $('#reask') ? '#reask' : '#again', D: '#missed', I: '[data-do="image again"]', M: '[data-do="segment again"]' }[k];
+    if (ab() && k === ANSWERS.plain) { plain(true); return e.preventDefault(); }
+    if (ab() && k === ANSWERS.draw && $('#own')) { drawing(); return e.preventDefault(); }
+    const say = ab() ? ['A', 'B', 'unsure', ...(c.classes.length > 2 ? ['name'] : [])].find((v) => ANSWERS[v] === k) ?? null : st.step === 'check' ? digit ?? [...choices(flags()[st.flag]), ...extra(flags()[st.flag])].find(([n, v]) => String(keyOf(n, v)) === k)?.[1] : null;
+    const way = st.step === 'result' && { [DECIDES.accept]: $('[data-do="corrected"]') ? '[data-do="corrected"]' : '[data-do="accept"]', C: $('#reask') ? '#reask' : '#again', D: '#missed', [DECIDES['image again']]: '[data-do="image again"]', [DECIDES['segment again']]: '[data-do="segment again"]' }[k];
     if (say != null) answer([st.flag], say).then(() => $('.panel h2')?.focus({ preventScroll: true }));
     else if (way && $(way)) $(way).click();
     else if (e.key === '+' || e.key === '=') $('#in').click(); else if (e.key === '-') $('#out').click();
@@ -806,7 +810,7 @@ function caseView(c, checking) {
     else return;
     e.preventDefault();
   };
-  ups = (e) => { if (e.key.toUpperCase() === 'P') plain(false); };
+  ups = (e) => { if (e.key.toUpperCase() === ANSWERS.plain) plain(false); };
   st.z = flags()[0]?.z ?? Math.floor(c.slices / 2);
   checking && r === 'review' && open() >= 0 ? pick(open()) : result();
   const img = new Image(); img.onload = () => { st.img = img; if ($('.frame') === frame) draw(); }; img.onerror = () => { if ($('.frame') === frame) $('.under').insertAdjacentHTML('afterbegin', '<span>The image could not be loaded. Reload the page to try again.</span>'); }; img.src = picture(c, 'webp');

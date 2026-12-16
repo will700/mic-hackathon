@@ -101,6 +101,7 @@ Do not break these. Each has a check in `test_app.py`.
 - **One place, one answer.** A place ends where this mask or another one changes its answer (flat images, up to four masks). At a clear place where the others agree, the page shows it twice, as A and B. The order comes from the place (`mineIsA()` in `app.js`), and nothing on the page says whose is whose. Else the question offers every answer any mask gives there, in a fixed order.
 - **"Not sure" and "A mix" count as open.** Accept is the blue button only after the person's own answers, and not while a clear place is open.
 - **What was accepted is what is on the screen.** After a decision the answers are locked, until the decision is undone. Its file in `corrected/` goes at that moment.
+- **No key that answers a question decides about an image.** `ANSWERS` and `DECIDES` in `app.js`.
 - **A press counts only on a screen that has been there for 400 ms.** So a double click or a held key settles nothing that nobody has seen (`meant()` in `app.js`).
 - **The tool never touches a file it did not make.** It refuses a results folder that holds someone else's `scores.csv`. Only an upload to `serve` moves files, to `replaced/`. A file in `approved/` that somebody changed or put there under
   a name we need is moved to `not-approved/`, never overwritten.

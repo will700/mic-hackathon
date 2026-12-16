@@ -1374,6 +1374,18 @@ def test_one_place_one_answer():
     assert set(np.unique(v[20:80, 20:120] >> 4 & 63)) == {1} and [p["sure"] for p in s.cases["a"]["masks"][0]["flags"]] == [True, True, False, False, False]
 
 
+def test_no_key_answers_and_decides():
+    """Whoever taps through the questions must not accept the image with the next tap. The page reads its keys from these two tables only."""
+    page = (HERE / "mask_inbox/web/app.js").read_text(encoding="utf-8")
+    table = lambda name: dict(re.findall(r"'?(\w[\w ]*)'?: '(.)'", re.search(rf"const {name} = {{(.+)}};", page)[1]))
+    answers, decides = table("ANSWERS"), table("DECIDES")
+    digits = {str(k) for o in OBJECTS.values() for k in range(len(o["classes"]))}  # each names a material
+    assert {"A", "B", "name", "more", "else", "unsure", "draw"} <= set(answers) and set(decides) == {"accept", "image again", "segment again"}, (answers, decides)
+    assert not {*answers.values(), *digits, *"0123456789"} & set(decides.values()) and len(set(decides.values())) == 3 and all(k.isalpha() for k in decides.values()), (answers, decides)
+    for key in (*answers.values(), *decides.values()): assert f"`{key}`" in (DOCS / "checking-images.md").read_text(encoding="utf-8").split("## Keys")[1], f"{key} is not in the docs"
+    assert "<kbd>A</kbd>" not in page and not re.search(r"\b[A-Z]: (?:\$\()?'\[data-do", page), "a key that is written beside the tables"
+
+
 def test_answers_stay_with_their_place():
     """Another order of the places, or another judge that marks the same spot: an answer stays where it was given, and never moves to another place."""
     f = folder("places", 1); spec = judge_file("marks-1", "def judge(image, masks, *a):\n    r = good(image, masks, None, v='review')\n    for x in r['masks']: x['map'] = np.zeros(image.shape); x['map'][95:115, 5:30] = 1; x['map'][5:25, 120:150] = 1\n    return r\n")
