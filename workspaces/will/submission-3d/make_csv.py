@@ -45,8 +45,8 @@ if __name__ == "__main__":
         for c in p.imap_unordered(run, jobs): print(c, flush=True)
     for ds in DS:
         with open(f"{HERE}/{ds}_ranking_draft.csv", "w", newline="") as fh:
-            w = csv.writer(fh); w.writerow(["file"])
+            w = csv.writer(fh, lineterminator="\n"); w.writerow(["file"])
             for c in volumes(ds):
                 r = json.load(open(f"{W}/{c}.json"))
-                for i in sorted(range(len(r["files"])), key=lambda i: (-r["judge"][i], r["files"][i])): w.writerow([r["files"][i]])
+                for i in sorted(range(len(r["files"])), key=lambda i: (-r["judge"][i], -r["vote3"][i], r["files"][i])): w.writerow([r["files"][i]])
         print("wrote", f"{ds}_ranking_draft.csv")

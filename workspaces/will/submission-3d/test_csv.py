@@ -43,7 +43,7 @@ def main():
     loop = set(json.load(open(f"{REPO}/workspaces/will/dayrun/reference/calibration_loop.json"))["placenta"]["trained_on"])
     REF = json.load(open(f"{WK}/reference.json")) if os.path.exists(f"{WK}/reference.json") else {}
     for ds in DS:
-        path = f"{HERE}/{ds}_ranking_draft.csv"; rows = list(csv.reader(open(path))); names = [r[0] for r in rows[1:]]
+        path = f"{HERE}/{ds}_ranking_draft.csv"; raw = open(path, "rb").read(); rows = list(csv.reader(open(path))); names = [r[0] for r in rows[1:]]
         root, pre = DS[ds]; given = {os.path.basename(f) for c in volumes(ds) for f in files(ds, c)}
         vol = lambda n: n.split("_pred_")[0]; seq = [vol(n) for n in names]; blocks = [v for i, v in enumerate(seq) if i == 0 or seq[i - 1] != v]
         md5 = {n: hashlib.md5(open(f"{root}/segmentations/{n}", "rb").read()).hexdigest() for n in given}
@@ -51,6 +51,7 @@ def main():
         for n, h in md5.items(): dup.setdefault(h, []).append(n)
         dups = [sorted(v, key=pos.get) for v in dup.values() if len(v) > 1]; apart = [v for v in dups if pos[v[-1]] - pos[v[0]] != len(v) - 1]
         checks = [("header is exactly `file`, one column", rows[0] == ["file"] and all(len(r) == 1 for r in rows)),
+                  ("Unix LF line endings (no CRLF)", b"\r" not in raw),
                   (f"every given mask file exactly once ({len(given)} files)", sorted(names) == sorted(given)),
                   (f"each volume's rows are together ({len(set(seq))} volumes)", len(blocks) == len(set(seq))),
                   (f"byte-identical masks sit next to each other ({len(dups)} pairs)", not apart)]

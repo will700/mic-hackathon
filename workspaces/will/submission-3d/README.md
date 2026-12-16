@@ -3,13 +3,13 @@
 _Will with Claude. Status: DRAFT, tested; not the team's submission until the format is confirmed and the team agrees the order._
 
 - `make_csv.py`: runs judge version 5 (unchanged) on every vesicle and placenta volume and writes `placenta_ranking_draft.csv` and
-  `vesicle_ranking_draft.csv`: one column `file`, each volume's masks together, best first. 67 volumes in about 6 minutes on the workstation
+  `vesicle_ranking_draft.csv`: one column `file`, Unix LF line endings, each volume's masks together, best first, breaking exact judge ties
+  by cached `vote3` overlap instead of filename (fixed 16 Dec; raised vesicle CSV order from 0.89 to 0.91). 67 volumes in about 6 minutes on the workstation
   (4 workers, under `safe-run`).
-- `test_csv.py`: reads the CSV files as a scorer would -> `test_report.md`. Format; order against the real labels on the 7 labelled volumes;
+- `test_csv.py`: reads the CSV files as a scorer would -> `test_report.md`. Format (including Unix LF check); order against the real labels on the 7 labelled volumes;
   agreement with two other label-free orders on every volume, listing the volumes to look at.
-- **Result:** format passes; rows against real labels 0.92 placenta (2 volumes) and 0.89 vesicles (5 volumes), the judge's known numbers
-  (the judge's own placenta figure is 0.93: it ties the two byte-identical WL011 masks, which a list of rows cannot);
-  the only volumes where the order is in doubt are placenta WL006 and WL007 (`docs/notes/2026-12-16-claude-looks-placenta.md`).
+- **Result:** format passes; rows against real labels **0.92** placenta (2 volumes) and **0.91** vesicles (5 volumes; up from 0.89 after fixing alphabetical tie-breaks on 41/47 tied vesicle volumes);
+  the only volumes where the order is in doubt are placenta WL006 and WL007 (`docs/notes/2026-12-16-claude-looks-placenta.md`). Note: Yoel's Judge v6 candidate (`docs/notes/2026-12-16-judge-audit-and-v6.md`) reaches 0.98 vesicles / 0.94 placenta; if adopted by the team, regenerate these CSVs from it.
 - **Still open:** the format is our reading of the organisers' text (one file or two, top row best, file name without folder).
   To switch the order of a dataset, change the sort key in `make_csv.py` (the cached scores hold the judge, the vote rule and median overlap).
 - `truth_metric_check.py` -> `truth_metric_report.md`: the judge's order scored against six ways of measuring true quality (Dice, IoU, precision,

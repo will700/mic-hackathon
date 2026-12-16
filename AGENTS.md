@@ -333,14 +333,11 @@ no replies stacked inside a bullet.
     `workspaces/will/dayrun/reference/judge_with_reference.py:judge_with_reference_accept`, which builds on version 5
     (`workspaces/will/overnight/judge/`). Yoel's agents bring in a newer version with `uv run shared/app/judge_numbers.py`. A change to what
     that function returns needs Will's yes and goes in a new function. Model files: release `judge-weights` (`gh release download judge-weights`).
-  - **Known limit:** the vesicle Accept does not hold on masks from our own models (one mask: 39% of what it accepts is bad; three or
-    more: 16 to 25%; the target is 10%). Placenta holds; lamella does not either (on our models' masks it rarely accepts, but 45% of those are below the strict line; E23, E35). Yoel decided that the app keeps it, says so in its docs, and can learn
-    a lab's own limit from the first checked volumes (`docs/decisions.md`, 16 Dec; `workspaces/will/dayrun/e22/report_e22.md`,
-    `workspaces/will/dayrun/e32/report_e32b.md`).
+  - **Known limit:** Accept cut-offs set on given masks do **not** hold on masks from our own models for vesicles (one mask: 36–39% bad; three or more: 16–25%; target 10%) **or** lamella (rarely accepts, 45% bad by the strict line; 26–43% bad even on a 1% pixel-error line; `shared/app/mask_inbox/docs/what-it-cannot-do.md`, E22/E23/E35). Only placenta holds (≤7% bad). Yoel decided that the app keeps Accept, states this prominently in its docs, and can learn a lab's own limit from the first checked cases (`docs/decisions.md`, 16 Dec; `workspaces/will/dayrun/e22/report_e22.md`, `workspaces/will/dayrun/e32/report_e32b.md`).
   - **Ready, not in the app** (all pass `check-judge`): in `workspaces/will/dayrun/reference/`, `judge_with_reference_accept_safe`
     (vesicles always to Review; Yoel said no), `judge_with_reference_accept_agree` (see the questions for Will) and
     `judge_general.py:judge_general` (any object; in the app since 16 Dec, 16:45, as `--object other:Nucleus`: a person decides about every image); `workspaces/will/damage-kinds/judge_with_kinds.py` (says what is wrong with a placenta mask).
-  - **The 3D CSVs:** a tested draft in `workspaces/will/submission-3d/`. The task is scored on the order of masks inside each volume, so
+  - **The 3D CSVs:** a tested draft in `workspaces/will/submission-3d/` (Unix LF, ties broken by `vote3`: **0.91** vesicles, **0.92** placenta on labelled volumes). The task is scored on the order of masks inside each volume, so
     our "order" numbers count for 3D ("What we submit for the 3D sets" in the brief note).
   - **Also working:** `shared/explorer/`, live at https://seg-explorer.vercel.app (ramp-up, Explain and Results tabs). `shared/splits/`:
     lamella 132 dev / 37 holdout. `shared/bench/`: scores many lamella experiments in parallel on the dev images.

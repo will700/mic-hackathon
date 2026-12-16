@@ -17,8 +17,12 @@ folder and the commands: `docs/notes/2026-12-15-product-system-design.md`, "The 
 
 ### `app/`: the product
 
-Open a folder of images and masks, watch it judge, answer its questions, keep the decisions on disk: `uv run shared/app/run.py`. Works on
-all three raw datasets. **The judge in it is a placeholder, so every score is invented.** How to run it and plug in a judge: `app/README.md`.
+Open a folder of images and masks, watch it judge, answer its questions, keep the decisions on disk: `uv run shared/app/run.py` (or `uv run shared/app/run.py demo`). Works on
+all three raw datasets plus any other object (`--object other:NAME`). Ships the real built-in judge in `shared/app/mask_inbox/judge/` (based on `judge_with_reference_accept`, with Fred's one-piece lamella rule, 3D Accept, and optional ONNX reference models). How to run it and plug in another judge: `app/README.md`.
+
+### `compute/`: workstation job queue
+
+Request files (`compute/requests/*.req`) and published outputs (`compute/results/`) for heavy GPU/CPU runs on Will's workstation. How to submit a job: `compute/README.md`.
 
 ### `test-queue/`: what still needs testing
 
@@ -37,7 +41,7 @@ A prototype that anyone may change. How to run it and write an experiment: `benc
 A web app that shows every image beside all of its candidate segmentations, with the numbers that might tell good
 candidates from bad ones without the answer, plus a list of techniques borrowed from other fields.
 
-**State (15 Dec):** tabs: Learn (start here: a 26-minute question-first path that assumes no background), Task and
+**State (16 Dec):** tabs: Learn (start here: a 26-minute question-first path that assumes no background), Explain (our methods, metrics and numbers in pictures), Results (logged experiments), Task and
 Samples (the challenge and the three samples in pictures, by Will), Lamella, Vesicles, Placenta, Techniques. Anyone
 can edit: one file per tab in `explorer/web/views/`; the Learn lessons are data in `explorer/web/learn.json`, and the Explain tab's words and numbers in `explorer/web/explain.json`.
 
