@@ -1,15 +1,14 @@
 # Day run, 16 Dec: machine-learning checks, especially for one mask
 
 _2026-12-16, 09:20 UK, Will with Claude. Source: Will asked whether we test CNNs and other ML techniques; the overnight run tested only one learned
-judge (a small 3D CNN, no better than the simple checks) and never used the ready-made models it downloaded. Status: **running on Will's
-workstation, continuously, until Will says stop.** Code and trail: `workspaces/will/dayrun/`._
+judge (a small 3D CNN, no better than the simple checks) and never used the ready-made models it downloaded. Status: **stopped 16 Dec 23:25 UK (STOP file; Night 2 runner took over the workstation).** Code and trail: `workspaces/will/dayrun/`._
 
 One headless Claude runs this plan on the workstation. A timer restarts it if it stops (usage limit, crash, or it ends its turn), and it carries
 on from `workspaces/will/dayrun/STATE.md`. **To stop it:** `touch data/_work/dayrun/STOP` in the main checkout (stops new work and the timer).
 
 ## Morning brief
 
-_Rewritten by the day-run Claude after every finished experiment and at least every 90 minutes. Last: 16 Dec 20:10 UK. Every number with its interval: `workspaces/will/dayrun/results.tsv`;
+_Rewritten by the day-run Claude after every finished experiment and at least every 90 minutes. Last: 16 Dec 23:25 UK. Every number with its interval: `workspaces/will/dayrun/results.tsv`;
 tables `report.md` (truth = vote), `report_final.md` (real labels, looked at once), `e5/` to `e9/`; the deliverable `reference/README.md`._
 
 **Answer: for one or two given 3D masks, compare each with a reference model we trained; it is built, tested and ready for the judge's owner.** A small 2D U-Net

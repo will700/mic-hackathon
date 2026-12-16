@@ -351,7 +351,7 @@ no replies stacked inside a bullet.
   takes the top one; since 15:56 every open test waits for a person. Its state: `workspaces/will/dayrun/STATE.md`.
 - **In progress** (one line per person):
   - **Yoel:** the app, day two, several agents at once (`workspaces/yoel/app-day-two.md`); consolidated **Judge v6** (`113ece8b`, `workspaces/yoel/judge-audit/judge_v6.py`); **Night 2 pre-built anti-sabotage suite** in `shared/night2/` targeting a **100% Zero-NN Shipped Judge + GPU Closed-Loop Active Retraining Proof** (`docs/notes/2026-12-16-overnight-plan-night-2.md`, ready to launch on Will's workstation).
-  - **Will:** with Giorgia, the write-up, the video and the Explain tab. The day run goes on beside it
+  - **Will:** with Giorgia, the write-up, the video and the Explain tab. The day run stopped at 23:24 for Night 2
     (`docs/notes/2026-12-16-day-run-ml-checks.md`). Done 20:20 (a second Claude with Will): a small network that learns to pick the
     corrected lamella mask of the 4 finds it in 83% per sequence (judge v6 60%); for that question only: `workspaces/will/judge100/README.md`.
   - **Fred:** why the corrected lamella mask is not first, and fixes for it: `docs/notes/2026-12-16-fred-lamella-failures.md`. Completed 12/12 blind review on Judge v6 misses (**8/10 = 80% on 8-bit**, 0/2 on 16-bit `c20`: `docs/notes/2026-12-16-human-vs-ai-lamella-puzzles.md`) `fred-gpu-ttt-lamella` ran on Will's workstation: a small network per image does not beat v6 on the look half, dropped; withdrew `fred-human-clues-fullres.req` (Yoel tested those clue rules on top of v6: all worse). Also confirming the CSV format with the organisers.
