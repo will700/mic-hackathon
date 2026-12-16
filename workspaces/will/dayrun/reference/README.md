@@ -1,0 +1,15 @@
+# A reference model for one 3D mask (day run, 16 Dec)
+
+_Will's day-run Claude. Status: tested, ready for the judge's owner to try; not in the judge (the day run does not touch `workspaces/will/overnight/`)._
+
+`reference_check.ref_agree(image, mask, ctx, object="vesicle"|"placenta")` returns `dict(value, map, reason)` in the overnight technique format:
+the Dice of the mask with our own trained 2D U-Net (overnight recipe `u2d_s0`), a map of where they differ, and a sentence.
+
+- **Why:** with one or two given 3D masks the judge has nothing good (Yoel's check: order 0.27 vesicles, 0.10 placenta). This orders one given mask far better
+  (E3 in `../results.tsv`, `../report_final.md`).
+- **Pipeline check** (`validate.py`, full resolution, raw files, the 7 labelled volumes it never trained on, real labels; `validate.csv`): order inside a volume
+  placenta 0.95 and 0.96, vesicles 0.64, 0.71, 0.79, 0.81, 0.33 (mean 0.66). Picks the best mask in 3 of 7, at most 0.034 Dice below it.
+  Under 3 s per volume on the workstation GPU (reference computed once per image, then shared by every mask).
+- **Weights:** `data/_work/dayrun/reference/{ves,pla}_u2d_s0.pt` on Will's workstation (31 MB each, not in git). Rebuild: `uv run train_reference.py ves` and `pla` (80 s each
+  on the GPU, trained on the vote of the given masks of all 63 non-labelled volumes, never the labelled ones).
+- **Limits:** trained on votes of the given masks, so it copies their style; on a new kind of 3D data it needs retraining. Lamella: no gain (0.79 against loose pieces 0.84).
