@@ -35,3 +35,22 @@ The organisers give 4 masks per image, three from models and one corrected by a 
 - **The overnight judge is close to luck at the organisers' lamella question,** and it accepts all 132 images. It was built to spot the worst quarter of masks in a pool of 11, which is a different job.
 - **Agreement is the wrong choice here.** It finds a bad model mask among the three (`../pillar-combos/given_models_check.py`), but the corrected mask is the one that differs because it is right.
 - **For this question use `energy_l1`.** Fred's "lamella in one piece first" may add to it (`docs/notes/2026-12-15-fred-smallest-set-and-standalone.md`). It was picked on these same images, so expect a bit less on new ones.
+
+## Where `energy_l1` misses, and what to test next (16 Dec, proposal, not agreed)
+
+`lamella_misses.py`, same 132 images. It misses 52.
+
+- **It fails by sequence, not at random:** all right in 15 of 42 milling sequences, all wrong in 17, mixed in 10.
+- **16-bit images are the weak spot:** 32% of 19, against 65% of 113 8-bit images. The 19 come from few sequences.
+- **Its misses cost little:** a wrong pick has 0.3% of its pixels wrong (median). So "find the corrected mask" is hard partly because the masks are nearly the same.
+- **A smooth border is right on 44% of its misses,** more than any other saved score. That is per image; 34% counting sequences once.
+
+Every test below uses the 4 given masks, folds by sequence, each sequence counted once, against `energy_l1` (61% per image, 50% per sequence). With 42 sequences only a gain of several points can be told from luck.
+
+1. **Look at the 17 sequences it always gets wrong** and write down why, before building anything.
+2. **Fred's "one piece first",** repeated over random seeds, as `energy_l1` itself moves by about 4 points with the seed.
+3. **A checker that learns from the corrected masks.** Will's overnight run trained lamella models on the corrected masks of four folds. Use their prediction on the fifth as a second opinion: which of the 4 masks does it match
+   best, only where the 4 disagree? Not tested yet. The predictions are on Will's workstation.
+4. **Image fit plus smooth border,** with the 16-bit images reported apart. Earlier mixes gained nothing reliable, so one try.
+
+3D: keep comparing the masks. With 7 labelled volumes a better method could not be told from luck. Then reset quality and limits on the given masks.
