@@ -148,7 +148,7 @@ def judge_with_reference_accept_safe(image, masks, object, spacing=None):
     Why (E22): on masks from our own 11 trained vesicle models (real model mistakes), the shipped vesicle Accept breaks its promise: one or two masks,
     balanced accepts 87% with 33% bad (target 10%; fair line after the audit); three or more, 72% with 16% bad. A cut that restores it on model masks (reference 0.89, agreement 0.83,
     chosen in volume folds) accepts none of the given masks: model masks agree with the reference and with each other far more than given masks do, so
-    no single cut serves both. Placenta and lamella hold (E22, E23) and are unchanged."""
+    no single cut serves both. Placenta holds (E22). Lamella does not hold either on model masks (E23: rarely accepts, but 45% of what it accepts is below the strict line; E35), yet it is left unchanged here: this function only switches vesicles off."""
     out = judge_with_reference_accept(image, masks, object, spacing)
     if object == "vesicle" and any(v == "accept" for v in out["verdict"].values()):
         out["verdict"] = {m: ("review" if v == "accept" else v) for m, v in out["verdict"].items()}

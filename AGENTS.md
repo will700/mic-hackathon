@@ -334,7 +334,7 @@ no replies stacked inside a bullet.
     (`workspaces/will/overnight/judge/`). Yoel's agents bring in a newer version with `uv run shared/app/judge_numbers.py`. A change to what
     that function returns needs Will's yes and goes in a new function. Model files: release `judge-weights` (`gh release download judge-weights`).
   - **Known limit:** the vesicle Accept does not hold on masks from our own models (one mask: 39% of what it accepts is bad; three or
-    more: 16 to 25%; the target is 10%). Placenta and lamella hold. Yoel decided that the app keeps it, says so in its docs, and can learn
+    more: 16 to 25%; the target is 10%). Placenta holds; lamella does not either (on our models' masks it rarely accepts, but 45% of those are below the strict line; E23, E35). Yoel decided that the app keeps it, says so in its docs, and can learn
     a lab's own limit from the first checked volumes (`docs/decisions.md`, 16 Dec; `workspaces/will/dayrun/e22/report_e22.md`,
     `workspaces/will/dayrun/e32/report_e32b.md`).
   - **Ready, not in the app** (all pass `check-judge`): in `workspaces/will/dayrun/reference/`, `judge_with_reference_accept_safe`
