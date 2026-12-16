@@ -37,8 +37,8 @@ That puts it on the open internet. **Ask Yoel first.** Build again right before,
 
 - **The page is the app's own page.** A change in `mask_inbox/web` is in the demo after the next build. `app.js` knows about the demo in a few places only, all marked `DEMO`.
 - **If the page learns a new call to the tool,** `test_app.py demo` fails until `demo.js` knows it too. The same check gives the real tool and `demo.js` the same answers and compares what they say and the files they write.
-- **Which images:** `PICKS` in `build.py`. The lamella images are those of the app's own sample. One vesicle volume has only one of its eight masks and one placenta volume only three of its ten, so that
-  a visitor also sees images that need a person. Nothing the judge said was changed.
+- **Which images:** `PICKS` in `build.py`. The lamella images are those of the app's own sample. One vesicle volume
+  comes with only one of its eight masks, as a lab with one model has it, so a visitor sees that too. Nothing the judge said was changed.
 - **What the build refuses:** a path of this computer, an email address, a secret, an image that is not one of our 132 dev images, a mask that is not from one of the models, and a mask that is the same, pixel for
   pixel, as the one a person corrected.
 

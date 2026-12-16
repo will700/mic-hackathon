@@ -19,11 +19,11 @@ from mask_inbox.server import App  # noqa: E402
 
 REPO = SHARED.parent
 # What is in the demo. The lamella images are those of the app's own sample, here at full size. For the volumes: which of their masks came in (None:
-# all of them). With fewer masks the judge is less sure, so a visitor sees that too. Nothing the judge said was changed.
+# all of them). One volume came with a single mask, as a lab with one model has it. Nothing the judge said was changed.
 PICKS = {
     "lamella": sorted(f.stem for f in (HERE.parent / "mask_inbox/sample/images").glob("*.tif")),
     "vesicle": {"CryoET010": None, "CryoET009": [1], "CryoET045": None},
-    "placenta": {"WL001": None, "WL012": [16, 31, 47]},
+    "placenta": {"WL001": None, "WL009": None},
 }
 DATA = {"lamella": "fibsem", "vesicle": "cryoet/CryoET_Synaptic_Vesicle", "placenta": "placenta/Hackathon"}
 INTRO = "img_0084"  # the picture on the first page

@@ -1255,9 +1255,11 @@ def test_demo():
         app.store.say(lines)
         rows = {t: [r for r in csv.reader(io.StringIO(app.store.table(t))) if not r[2].startswith("drawn")] for t in ("decisions", "answers", "scores")}
         want.append([seen(app.state(0, "")), app.state(0, "")["mode"], rows])
+    lock = [say("decision", "c1", outcome="accept", mask=1, next_step="", saw=None), say("answer", "c1", mask=a, place=1, says=0)]
+    app.store.say(lock[:1]); no = fails(lambda: app.store.say(lock[1:]), "Undo that first")  # answers are locked after a decision, there and here
     (TMP / "demo.mjs").write_text("""
 import fs from 'node:fs'; import vm from 'node:vm';
-const [site, steps] = [process.argv[2], JSON.parse(fs.readFileSync(0, 'utf8'))], kept = {};
+const [site, [steps, LOCK]] = [process.argv[2], JSON.parse(fs.readFileSync(0, 'utf8'))], kept = {};
 const store = { getItem: (k) => kept[k] ?? null, setItem: (k, v) => { kept[k] = v; }, removeItem: (k) => { delete kept[k]; } };
 Object.assign(globalThis, { window: globalThis, localStorage: store, sessionStorage: store, location: { search: '', hash: '#/case/c0' }, history: { replaceState() {} }, addEventListener() {}, document: { getElementById: () => null },
   fetch: async (f) => new Response(fs.readFileSync(`${site}/${f}`)) });
@@ -1269,10 +1271,11 @@ for (const lines of steps) {
   for (const t of ['decisions', 'answers', 'scores']) files[t] = await (await fetch(`results/${t}.csv`)).text();
   out.push([s.cases, s.mode, files, s.run]);
 }
-console.log(JSON.stringify({ out, calls: DEMO.calls, small: await ask('say', { lines: [{ ...steps[5][0], path: [[1, 1], [2, 1], [2, 2]] }] }), other: await ask('nothing', {}) }));""", encoding="utf-8")
+await ask('say', { lines: LOCK.slice(0, 1) }); const locked = await ask('say', { lines: LOCK.slice(1) });
+console.log(JSON.stringify({ out, locked, calls: DEMO.calls, small: await ask('say', { lines: [{ ...steps[5][0], path: [[1, 1], [2, 1], [2, 2]] }] }), other: await ask('nothing', {}) }));""", encoding="utf-8")
     if not (node := shutil.which("node")):
         return print("    no Node.js here, so the script itself was not run")
-    got = subprocess.run([node, TMP / "demo.mjs", site], input=json.dumps(steps), capture_output=True, text=True, encoding="utf-8"); assert got.returncode == 0, got.stderr
+    got = subprocess.run([node, TMP / "demo.mjs", site], input=json.dumps([steps, lock]), capture_output=True, text=True, encoding="utf-8"); assert got.returncode == 0, got.stderr
     got = json.loads(got.stdout)
     drop = lambda said: {id: {k: {x: v[x] for x in ("file", "places", "key")} if k == "corrected" else v for k, v in s.items()} for id, s in said.items()}
     for lines, (cases, mode, rows), (cases_, mode_, files, run) in zip(steps, want, got["out"]):
@@ -1280,7 +1283,7 @@ console.log(JSON.stringify({ out, calls: DEMO.calls, small: await ask('say', { l
         for t in rows:
             assert rows[t] == [r for r in csv.reader(io.StringIO(files[t].lstrip("\ufeff"))) if not r[2].startswith("drawn")], (t, lines)
         assert run["folder"] == run["results"] == "" and (run["status"], run["done"]) == ("finished", 4)
-    assert "too small" in got["small"]["error"] and "demo" in got["other"]["error"]
+    assert got["locked"]["error"] == no and "too small" in got["small"]["error"] and "demo" in got["other"]["error"]
     asked = {w for p in (HERE / "mask_inbox/web").glob("*.js") for w in re.findall(r"\bask\(['`]([a-z]\w*)", p.read_text(encoding="utf-8"))}
     assert {"state", "say", "open"} <= asked <= set(got["calls"]), f"the page makes calls that demo/demo.js does not know: {asked - set(got['calls'])}"
 

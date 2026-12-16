@@ -73,12 +73,14 @@ window.DEMO = (() => {
     return out;
   }
   async function heard(lines) {
-    const done = [];
+    const done = [], open = {}, words = said();
     for (const l of lines) {
       if (l.kind === 'mode') { S.mode = l.mode; continue; }
       const c = D.cases.find((x) => x.id === l.case);
       if (!c) return { error: 'This image is not in the demo.' };
       if (l.kind !== 'decision' && said()[c.id]?.outcome) return { error: 'You decided about this image. Undo that first, then change your answers.' };
+      if (l.kind === 'decision') open[c.id] = !l.outcome;
+      else if (!(open[c.id] ?? !words[c.id]?.outcome)) return { error: 'You decided about this image. Undo that first, then change your answers.' };
       if (l.kind === 'spot' && l.says != null) {
         const shape = await outline(c, l.path); if (shape.error) return shape;
         done.push({ kind: 'spot', case: c.id, says: l.says, shape, spot: l.spot ?? 1 + Math.max(0, ...S.lines.filter((x) => x.kind === 'spot' && x.case === c.id).map((x) => x.spot)) });
