@@ -19,7 +19,7 @@ trained on the vote of the given masks of *other* volumes; a mask's Dice with it
 **Since 13:50 (afternoon run, tests from `shared/test-queue`):**
 - **The app ships `judge_with_reference_accept`. Its promise holds on the given masks, and on real model masks for placenta and lamella, not for vesicles** (E22, E23, risk-coverage figure on the Results tab).
   Our own models' vesicle masks agree with the reference and with each other far more than given masks do: one mask, balanced accepts 83% with 39% bad (fair line, after the audit); no cut fixes it without accepting
-  no given mask. Proposal for Will and Yoel: `judge_with_reference_accept_safe` (vesicles always Review). Placenta: 0 to 7% bad in every configuration. Lamella: rarely accepts our models' masks, never one below 99% right.
+  no given mask. Proposal for Will and Yoel: `judge_with_reference_accept_safe` (vesicles always Review). Yoel (15:43): the app keeps the vesicle Accept and warns in its docs that limits set on the given masks are no promise for a lab's own models. Placenta: 0 to 7% bad in every configuration. Lamella: rarely accepts our models' masks, never one below 99% right.
 - **End to end on all 67 given volumes (E26):** the shipped judge's order equals the draft submission CSV in 67 of 67; vesicles 47 of 47 accepted (labelled firsts within 0.014 Dice of the best);
   placenta 17 accepted, Review for WL006, WL007 (the disputed pair) and WL009.
 - **Lamella first place: Fred's one-piece rule is in the shipped judge** (E24: +5.6 points per sequence over 20 seeds, never worse; end to end 65.9% / 55.8% against 59.1% / 50.1%). The lamella reject step
