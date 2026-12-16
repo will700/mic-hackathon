@@ -1704,6 +1704,17 @@
 "result": "No gain. Only 6 of 18 volumes have near-duplicates (at 0.98). Order against the vote (16 volumes): plain median agreement 0.655, deduplicated 0.634 / 0.683 / 0.665 (the +0.03 is two volumes); real labels (WL011, WL019, once): plain 0.57, deduplicated 0.32 to 0.40, worse. Keep agreement as it is. e28/report_e28.md",
 "status": "dropped",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "14:36",
+"who": "Will (day run)",
+"ds": "all",
+"name": "E29 (test queue rough-borders-alone): border roughness (shape_rough) alone against planted fuzzy patches (1 or 3 balls of radius 12 on the border, flips within 2 voxels) and on the given 3D masks against the vote",
+"why": "Giorgia: good 3D masks have no fuzzy areas; can we name that mistake with roughness?",
+"result": "Only as a before/after on the same mask, not as a grade. A fuzzy copy is always rougher (100% of 496 masks) but by 0.1 to 1.8% (median), far below the spread between masks. Alone on the given masks: placenta spot 0.69 (0.62-0.77), order 0.39; vesicles 0.46 (0.41-0.51), order -0.35 (rougher given vesicle masks are better). Do not claim roughness finds fuzzy areas; the reference map or the disagreement map shows where. e29/report_e29.md",
+"status": "dropped",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }
