@@ -185,3 +185,32 @@ def judge_with_reference_accept_agree(image, masks, object, spacing=None):
 
 judge_with_reference_accept_agree.cuts_by = judge_with_reference.cuts_by
 judge_with_reference_accept_agree.placeholder = True
+
+
+# ---- proposal after E36 (and Fred's fewer-masks test): with 3 to 5 3D masks, order by each mask's own score (the reference), not agreement.
+SMALL_MAX = 5
+
+
+def judge_with_reference_accept_small(image, masks, object, spacing=None):
+    """judge_with_reference_accept, except vesicles and placenta with 3 to 5 masks: ordered by each mask's overlap with the reference model (as with
+    1 or 2 masks), and the Accept check (E19 floor on agreement) is made for that first mask. Why (E36, 58 loop and sealed volumes, truth = vote of the given masks
+    left out): with 3 masks the reference orders at 0.55 vesicles / 0.61 placenta against agreement 0.38 / 0.46; with 5, first is best 40% / 49% against
+    22% / 30%. Fred found the same on the 7 labelled volumes. With 6 or more masks agreement is kept (all 8 vesicle masks: agreement 0.88 against 0.73)."""
+    if object not in ("vesicle", "placenta") or not 3 <= len(masks) <= SMALL_MAX:
+        return judge_with_reference_accept(image, masks, object, spacing)
+    out = judge_with_reference_accept(image, masks, object, spacing)
+    ref, _ = _reference_only(image, masks, object, with_dice=True)
+    c = _CAL[object]["several"]; ms = [np.asarray(m) > 0 for m in masks]
+    if object == "placenta": ms = [m[::2, ::2, ::2] for m in ms]
+    ag = [float(np.median([_dice(a, b) for j, b in enumerate(ms) if j != i])) for i, a in enumerate(ms)]
+    for r, rr in zip(out["masks"], ref["masks"]):
+        r["rank_score"] = rr["rank_score"]; r["pillars"]["image_fit"] = rr["pillars"]["image_fit"]
+    top = int(np.argmax([r["rank_score"] for r in out["masks"]])); ok = ag[top] >= c["accept_floor"]
+    out["verdict"] = {m: ("accept" if ok else "review") for m in ("cautious", "balanced", "lenient")}
+    out["why"] = (f"{len(masks)} masks: ordered by overlap with our trained reference model (better than agreement with few masks); the first one agrees with the others at {ag[top]:.2f}, "
+                  + ("at least the lowest seen for a good first mask, so accepted." if ok else f"below the lowest seen for a good first mask ({c['accept_floor']}), so a person decides."))
+    return out
+
+
+judge_with_reference_accept_small.cuts_by = judge_with_reference.cuts_by
+judge_with_reference_accept_small.placeholder = True

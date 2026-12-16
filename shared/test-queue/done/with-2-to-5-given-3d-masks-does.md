@@ -7,3 +7,4 @@
 - **Needs:** the workstation
 - **Owner:** Will (day run), since 2026-12-16
 - **Source:** workspaces/fred/fewer-masks/; docs/notes/2026-12-16-fred-lamella-failures.md (Proposal)
+- **Result:** 2026-12-16. Yes: on 58 volumes against a leave-out vote, the reference orders 3-5 given masks better than agreement (vesicles 3 masks 0.55 vs 0.38; 5 masks first best 40% vs 22%; placenta 3 masks 0.61 vs 0.46). New function judge_with_reference_accept_small. Details: `workspaces/will/dayrun/e36/report_e36.md`

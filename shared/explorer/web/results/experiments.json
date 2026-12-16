@@ -1880,6 +1880,17 @@
 "result": "Vesicles: middle as good as random or better and safer: n = 5, answers right, middle 43% accepted with 0.0% bad (median over models) vs random 48% with 3.4%; with 20% wrong answers middle 40% / 0.0% vs random 26% / 6.2%; 2 of 11 models above 10% bad under wrong answers for both. Worst first never sets a usable limit (0% accepted; with wrong answers 24-28% bad). Placenta (most masks good): random accepts more (n = 3: 56% vs 38%; n = 5: 50% vs 25%), both about 0% bad. Say: start in the middle; worst first is the wrong start. e32/report_e32c.md",
 "status": "kept",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "17:16",
+"who": "Will (day run)",
+"ds": "all",
+"name": "E36 (test queue, after Fred's fewer-masks test): ordering 2 to 5 given 3D masks by agreement inside the subset, by each mask's own score (cross-half reference), or the average of ranks; truth = Dice with the vote of the given masks LEFT OUT of the subset (never contains the ranked masks); 42 vesicle + 16 placenta loop/sealed volumes, up to 30 subsets per size",
+"why": "the shipped judge orders 3+ masks by agreement; Fred saw it collapse with few masks on the 7 labelled volumes",
+"result": "Confirmed on 58 volumes: the reference orders small sets better. Vesicles, order: 3 masks 0.55 vs agreement 0.38; 5 masks 0.59 vs 0.55, first is best 40% (35-44%) vs 22% (18-27%). Placenta: 3 masks 0.61 vs 0.46; 5: first best 49% vs 30%. 2 masks: reference picks the better 70-76% (agreement 50-54%). Average of ranks in between. With all masks agreement stays best (E5; Fred). New function judge_with_reference_accept_small (3-5 masks ordered by the reference, Accept check on the new first mask; passes check-judge; CryoET030 with 3 masks puts the best, real Dice 0.90, first). e36/report_e36.md",
+"status": "kept",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }
