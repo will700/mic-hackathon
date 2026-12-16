@@ -40,7 +40,7 @@ Dice lost = true Dice of the best mask minus that of the method's pick; a random
 - **One tomogram at random (CryoET008):** the best mask is `pred_293` (true Dice 0.888). `vote` and `reference` pick it; `agreement` and `bounds` pick `pred_356` (0.881);
   judge version 5 given one mask picks `pred_222` (0.824; average 0.847). Per-mask scores: `pick_best_CryoET008.csv`.
 
-## Do the two no-difference leads hold elsewhere? On given masks yes, on real model masks no (16 Dec, 14:00)
+## Do the two no-difference leads hold elsewhere? On given masks yes, on real model masks no (16 Dec, 13:29)
 
 `unseen_check.py`: the two leads (`fit_fisher`, `shape_thickness_cv`) fixed before the run, one run, the 5 labelled tomograms not used. Each volume once, 95% intervals.
 

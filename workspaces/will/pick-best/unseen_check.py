@@ -4,7 +4,7 @@
 # ///
 """Do the two no-difference leads from compare_methods.py hold on data that was not looked at when they were spotted?
 
-Fixed before running (16 Dec 13:50): the two methods are fit_fisher (how much of the image brightness the mask explains) and
+Fixed before running (16 Dec, about 13:20): the two methods are fit_fisher (how much of the image brightness the mask explains) and
 shape_thickness_cv (even membrane thickness); one run; nothing chosen from the result. The 5 labelled tomograms are not used.
 Data, vesicles, the 42 unlabelled tomograms:
   given    the 8 given masks                 truth = Dice with the vote of the given masks (the vote contains the mask itself)

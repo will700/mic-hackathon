@@ -1509,6 +1509,17 @@
 },
 {
 "date": "2026-12-16",
+"time": "13:07",
+"who": "Will",
+"ds": "vesicles",
+"name": "Picking the best of the 8 given vesicle masks: 58 saved label-free methods side by side, grouped by what they compare the mask with (other masks, a reference mask, nothing)",
+"why": "Which methods work without a difference from other masks or a reference?",
+"result": "5 labelled tomograms, real labels, nothing tuned. Order inside a volume: vote of the others 0.92, nesting bounds 0.92, median overlap 0.89; our reference U-Net 0.66 (its own mask is no better than the masks it grades: Dice 0.76 to 0.91); with no difference at all the best are brightness explained by the mask (fit_fisher) 0.50 and even membrane thickness 0.44, then a CNN error predictor 0.34 and judge v5 with one mask 0.27. Best of 33 no-difference methods by luck: 0.29 typical, 0.46 at the top 5%. SAM2, micro-sam and DINOv2: no use. workspaces/will/pick-best/README.md",
+"status": "info",
+"source": "workspaces/will/pick-best/compare_methods.csv"
+},
+{
+"date": "2026-12-16",
 "time": "13:13",
 "who": "Will",
 "ds": "3D",
@@ -1531,18 +1542,7 @@
 },
 {
 "date": "2026-12-16",
-"time": "13:30",
-"who": "Will",
-"ds": "vesicles",
-"name": "Picking the best of the 8 given vesicle masks: 58 saved label-free methods side by side, grouped by what they compare the mask with (other masks, a reference mask, nothing)",
-"why": "Which methods work without a difference from other masks or a reference?",
-"result": "5 labelled tomograms, real labels, nothing tuned. Order inside a volume: vote of the others 0.92, nesting bounds 0.92, median overlap 0.89; our reference U-Net 0.66 (its own mask is no better than the masks it grades: Dice 0.76 to 0.91); with no difference at all the best are brightness explained by the mask (fit_fisher) 0.50 and even membrane thickness 0.44, then a CNN error predictor 0.34 and judge v5 with one mask 0.27. Best of 33 no-difference methods by luck: 0.29 typical, 0.46 at the top 5%. SAM2, micro-sam and DINOv2: no use. workspaces/will/pick-best/README.md",
-"status": "info",
-"source": "workspaces/will/pick-best/compare_methods.csv"
-},
-{
-"date": "2026-12-16",
-"time": "14:00",
+"time": "13:29",
 "who": "Will",
 "ds": "vesicles",
 "name": "Do the two no-difference leads (brightness explained by the mask, even membrane thickness) hold on data not looked at before? 42 unlabelled tomograms, given masks and masks from our own models; SynapseNet",
