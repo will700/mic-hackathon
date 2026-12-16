@@ -9,7 +9,7 @@ on from `workspaces/will/dayrun/STATE.md`. **To stop it:** `touch data/_work/day
 
 ## Morning brief
 
-_Rewritten by the day-run Claude after every finished experiment and at least every 90 minutes. Last: 16 Dec 10:36 UK. Every number with its interval: `workspaces/will/dayrun/results.tsv`;
+_Rewritten by the day-run Claude after every finished experiment and at least every 90 minutes. Last: 16 Dec 10:45 UK. Every number with its interval: `workspaces/will/dayrun/results.tsv`;
 tables `report.md` (truth = vote), `report_final.md` (real labels, looked at once), `e5/` to `e9/`; the deliverable `reference/README.md`._
 
 **Answer: for one or two given 3D masks, compare each with a reference model we trained; it is built, tested and ready for the judge's owner.** A small 2D U-Net
@@ -29,14 +29,20 @@ trained on the vote of the given masks of *other* volumes; a mask's Dice with it
 | Lamella, corrected first | `energy_l1` (unchanged) | every new check 11 to 38% per sequence (luck 25%, `energy_l1` 50%) | |
 | New 3D data, 1 mask | train a reference on the lab's own multi-mask volumes | SynapseNet, no labels used: spot 0.96 (0.92 without broken models); ours transferred 0.90, SAM2 0.85 | |
 
-- **Where to look, one mask:** blocks where the mask differs from the reference hold 75% of a vesicle mask's wrong voxels in the first 10% of the volume (all-mask
-  disagreement 80%, random 33%); placenta 20% (26%, 11%). Picture on the Results tab.
+- **Try it in the app:** `workspaces/will/dayrun/reference/judge_with_reference.py:judge_with_reference` = judge v5 unchanged, except vesicles and placenta with
+  one or two masks are ordered, explained and mapped by the reference. Passes `check-judge`; runs without torch on `onnxruntime` (2 s a vesicle volume on CPU).
+- **Where to look, one mask:** blocks where the mask differs from the reference hold 75% of a vesicle mask's wrong voxels in the first 10% of the volume
+  (all-mask disagreement 80%, random 33%); placenta 20% (26%, 11%). Picture on the Results tab.
+- **Reason, one mask:** the main kind of difference from the reference (missed objects, extra, too thick, too thin) is right for 88 to 91% of given vesicle masks
+  (base rate 55 to 65%); for placenta no better than always saying "too thin".
+- **A promise with one 3D mask is possible** (E12, cross-fitted by volume, truth = vote): cautious mode would accept 43% of vesicle and 50% of placenta masks with 5 to 6%
+  bad among them (25% bad overall). Cut-offs in `e12/report_e12.md`; not switched on (the team decides promises).
 - **Trust:** stable over training seeds (within 0.02); strong noise or blur lowers vesicle order from 0.76 to 0.60 (still far above 0.16). Given vesicle masks come in two
-  quality tiers; the reference separates the tiers but orders masks inside a tier by noise (its worst volume, 0.33).
+  quality tiers; the reference separates the tiers but orders masks inside a tier by noise (its worst volume, 0.33). Nothing added to it helps (self-fit, edges, SAM2: level).
 - **Ready-made segmenters (SAM2, micro-sam, two tries) and pretrained features (SAM2 encoder, DINOv2): no use on the given masks** (0.39 to 0.71), though they catch our own
-  models' real mistakes (0.88 to 0.97). Reverse classification accuracy: dead. MemBrain-seg skipped: it marks all membranes, not the vesicle labels, and its training data may
-  overlap the vesicle data.
-- **For the team:** open question in `AGENTS.md` for the judge's owner (how the app ships the weights); Results tab has a day-run section (deploy requested).
+  models' real mistakes (0.88 to 0.97). SAM2 features in `energy_l1` lower the corrected-lamella hit rate (-7 points per sequence). Reverse classification accuracy: dead.
+  MemBrain-seg skipped: it marks all membranes, not the vesicle labels, and its training data may overlap the vesicle data.
+- **For the team:** open question in `AGENTS.md` for the judge's owner (how the app ships 30 MB of weights per object); Results tab has a day-run section (deploy requested).
 
 ## For the Claude running this
 
