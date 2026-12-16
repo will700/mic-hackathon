@@ -1404,8 +1404,8 @@
 "ds": "all",
 "name": "E9c self-built reference on a structure we never designed for: MitoEM mitochondria; trained on the majority of our model masks on 9 volumes, scoring the 8 model masks of 12 other volumes (real labels)",
 "why": "does the self-built reference carry to new structures (question 10 with one mask)?",
-"result": "Yes. Spot worst quarter 0.96 (0.87-1.00) and order 0.56 (0.05-0.85) with one mask, against the overnight one-mask average 0.72 (0.57-0.83) / 0.35 and even agreement among all the other masks 0.92 / 0.36. The reference itself matches the label at 0.20-0.82 Dice per volume. 12 volumes, 6 tissues: wide intervals. CAVEAT (indirect leak): the models that made its training masks were trained on the labels of the test volumes (half 0), though the reference never saw those images and trained on other tissues; the SynapseNet design (E9) has no such path, so treat this as supporting, E9 as the clean result. e9/report_e9_mito.md",
-"status": "kept",
+"result": "WITHDRAWN (see E9d, clean split: no gain). Yes. Spot worst quarter 0.96 (0.87-1.00) and order 0.56 (0.05-0.85) with one mask, against the overnight one-mask average 0.72 (0.57-0.83) / 0.35 and even agreement among all the other masks 0.92 / 0.36. The reference itself matches the label at 0.20-0.82 Dice per volume. 12 volumes, 6 tissues: wide intervals. CAVEAT (indirect leak): the models that made its training masks were trained on the labels of the test volumes (half 0), though the reference never saw those images and trained on other tissues; the SynapseNet design (E9) has no such path, so treat this as supporting, E9 as the clean result. e9/report_e9_mito.md",
+"status": "dropped",
 "source": "workspaces/will/dayrun/results.tsv"
 },
 {
