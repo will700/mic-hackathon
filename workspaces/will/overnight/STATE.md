@@ -24,7 +24,8 @@ Decision sheet: `docs/notes/2026-12-15-judge-design-decision.md`. Trail: `result
   ledger entry, report written (03:15), `check_design_data.py --final` passes, explorer Results tab updated + deploy request in AGENTS.md.
 
 ## Running
-- t1-syn2: three more SynapseNet recipes (GPU), only for a loop-only robustness check (do NOT rescore SynapseNet sealed: already looked at).
+- t1-mito (MitoEM training, 8 recipes, cross-tissue), then a waiting shell launches `run_mito.sh` (tables -> design_mito/, designs,
+  compare_mito.md, d8_mito.md in design/out/). If the chain is lost: `shared/overnight/launch -n run-mito -m 60 -t 3 -- workspaces/will/overnight/run_mito.sh`.
 
 ## Next (reserve list, until 08:30)
 1. M2: can a mask show whether a 2D or 3D method made it (one-mask values, test on held-out recipe families)?

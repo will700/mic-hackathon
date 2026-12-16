@@ -79,7 +79,7 @@ if len(sys.argv) > 1:  # outside data
     out = []
     for setting in ("zero", "many"):
         allW = {ds: mats(S, M, ds, setting) for ds in datasets}
-        Wo, qo, co = mats(So, Mo, "synapse", setting)
+        Wo, qo, co = mats(So, Mo, Mo.dataset.iloc[0], setting)
         cols = sorted(set.intersection(*[set(W.columns[W.notna().mean() > .5]) for W, *_ in allW.values()]) & set(Wo.columns[Wo.notna().mean() > .5]))
         for job in (("spot", "pick") if setting == "many" else ("spot",)):
             sign, use = recipe_from(list(allW.values()), job, cols)
@@ -88,5 +88,5 @@ if len(sys.argv) > 1:  # outside data
             best = max(per, key=per.get) if job == "spot" else min(per, key=per.get)
             out.append(dict(setting=setting, job=job, recipe=" + ".join(cols[j] for j in use), score=metric(s, qo, co, job, np.quantile(qo, .25)),
                             best_single_in_hindsight=f"{best} {per[best]:.3f}", n_masks=len(qo), n_volumes=len(set(co))))
-    print("\n### Outside data (SynapseNet, real labels): the recipe chosen on all three datasets, applied unchanged\n")
+    print(f"\n### Outside data ({Mo.dataset.iloc[0]}, real labels): the recipe chosen on all three datasets, applied unchanged\n")
     print(pd.DataFrame(out).round(4).to_markdown(index=False))

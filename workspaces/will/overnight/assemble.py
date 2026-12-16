@@ -14,7 +14,8 @@ import techniques as T  # noqa: E402
 
 REPO = os.path.abspath(os.path.join(HERE, "../../.."))
 TAB = os.path.join(REPO, "data/_work/overnight/tab")
-OUT = os.path.join(HERE, "design_outside" if os.environ.get("OUTSIDE") == "1" else "design"); os.makedirs(OUT, exist_ok=True)
+_O = os.environ.get("OUTSIDE", "")
+OUT = os.path.join(HERE, {"1": "design_outside", "mito": "design_mito"}.get(_O, "design")); os.makedirs(OUT, exist_ok=True)
 FINAL = os.environ.get("FINAL") == "1"
 
 
@@ -25,8 +26,8 @@ def main():
         C.append(o["case"]); M += o["masks"]; S += o["scores"]; G += o["regions"]
     C, M, S, G = pd.DataFrame(C), pd.DataFrame(M), pd.DataFrame(S), pd.DataFrame(G)
     # outside data (SynapseNet) goes to its own folder: it is the test of a dataset the judge never saw (question 10)
-    OUTS = os.environ.get("OUTSIDE") == "1"
-    keep = C.dataset.isin(["synapse"]) if OUTS else ~C.dataset.isin(["synapse"])
+    OUTS = _O in ("1", "mito"); outside_ds = {"1": ["synapse"], "mito": ["mito"]}.get(_O, [])
+    keep = C.dataset.isin(outside_ds) if OUTS else ~C.dataset.isin(["synapse", "mito"])
     C = C[keep]; M = M[M.case.isin(C.case)]; S = S[S.mask_id.isin(M.mask_id)]; G = G[G.mask_id.isin(M.mask_id)]
     part = C.set_index("case").part
     shut = M.case.map(part) != "loop"
@@ -58,7 +59,7 @@ def main():
         if f"t_{t}" not in G: G[f"t_{t}"] = float("nan")  # technique gives no map
     for c in G.select_dtypes("float").columns:
         G[c] = G[c].round(5)
-    G.to_csv(os.path.join(REPO, "data/_work/overnight", "regions_full" + ("_outside" if OUTS else "") + ".csv.gz"), index=False)  # full, off git
+    G.to_csv(os.path.join(REPO, "data/_work/overnight", "regions_full" + ({"1": "_outside", "mito": "_mito"}.get(_O, "")) + ".csv.gz"), index=False)  # full, off git
     # the git copy keeps every lamella region and a fixed 25% sample of 3D regions (size limit 25 MB); 'where' scores use the full table
     ds_of = G.mask_id.map(M.set_index("mask_id").case).map(C.set_index("case").dataset)
     keep = (ds_of == "lamella") | ((pd.util.hash_pandas_object(G.mask_id + "/" + G.region.astype(str), index=False) % 4) == 0)
