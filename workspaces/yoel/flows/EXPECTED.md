@@ -77,6 +77,16 @@ Yoel: "We don't want to keep on catching little bugs like this." Two such bugs h
 | D4 | Opens the tables in Excel, also while the tool is at work | Readable. Nothing lost when it is closed |
 | D5 | Gives the folder to a colleague | The colleague opens it and sees the same |
 
+_Added after Yoel's question about exports in a stream (`workspaces/yoel/export/DESIGN.md`), before it was built:_
+
+| | The person | Expected |
+|---|---|---|
+| D6 | Exports for the first time, works on, exports again | The second holds only what is new, changed or taken back. Both together give today's state, with nothing lost and nothing doubled |
+| D7 | Changes a decision that was exported | The earlier export says that something changed since. The next one has the image, marked as changed or taken back |
+| D8 | Opens an export a month later | Finds in it what it holds, from when to when, which judge, and what was left out |
+| D9 | Exports while images come in and decisions are made | One clean cut: what is not in this export is in the next |
+| D10 | Opens an export made "To train a model" with this tool | It works as a folder of images and masks |
+
 ## E. A lab
 
 | | The person | Expected |

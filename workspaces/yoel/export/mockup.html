@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Export, a picture of the idea</title>
+<style>
+@font-face{font-family:Inter;src:url(../../../shared/app/mask_inbox/web/inter.woff2);font-weight:100 900}
+*{box-sizing:border-box;margin:0}body{font:14px/1.5 Inter,system-ui,sans-serif;color:#1d1d1f;background:#fafafa}
+header{height:56px;background:#fff;border-bottom:1px solid #e4e4e4;display:flex;align-items:center;justify-content:space-between;padding:0 24px;font-weight:500}
+main{width:1080px;margin:48px auto 0;display:grid;grid-template-columns:1fr 360px;gap:32px;align-items:start}
+h1{font-size:32px;letter-spacing:-.02em;font-weight:500;line-height:1.2;grid-column:1/-1;margin-bottom:-4px}
+h2{font-size:15px;font-weight:600;margin-bottom:12px}.card{background:#fff;border:1px solid #e4e4e4;border-radius:12px}
+section+section{margin-top:32px}
+.opts label{display:grid;grid-template-columns:20px 1fr auto;gap:12px;align-items:center;padding:14px 20px;border-top:1px solid #eee}.opts label:first-child{border-top:0}
+.opts b{font-weight:500;display:block}.s{color:#6b6b6b;font-size:13px}.n{font-variant-numeric:tabular-nums;color:#6b6b6b;font-size:13px}
+input{width:18px;height:18px;accent-color:#1d1d1f}.chips{display:flex;gap:8px;margin-bottom:12px}
+.chip{padding:9px 16px;border:1px solid #d9d9d9;border-radius:8px;background:#fff;font-weight:500}.chip.on{border:2px solid #1d1d1f;padding:8px 15px}
+.side{padding:24px;position:sticky;top:24px}.big{font-size:24px;font-weight:500;letter-spacing:-.02em}
+dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:16px 0}dt{color:#6b6b6b}dd{text-align:right;font-variant-numeric:tabular-nums}
+.btn{display:block;width:100%;background:#1f5fe0;color:#fff;border:0;border-radius:10px;padding:14px;font:500 15px Inter;text-align:center;margin-top:20px}
+.past{grid-column:1/-1}.past div.row{display:grid;grid-template-columns:150px 1fr 1.3fr auto;gap:16px;padding:14px 20px;border-top:1px solid #eee;align-items:center}.past .row:first-child{border-top:0}
+a{color:inherit;text-underline-offset:3px}.warn{font-weight:500}
+</style>
+<header><span>Segmentation check</span><span>Docs</span></header>
+<main><h1>Export</h1>
+<div>
+<section><h2>Which images</h2><div class="card opts">
+<label><input type="radio" name="w" checked><span><b>New since the last export</b><span class="s">Since today, 14:02. Includes 2 decisions that changed</span></span><span class="n">37</span></label>
+<label><input type="radio" name="w"><span><b>All</b></span><span class="n">1,204</span></label>
+<label><input type="radio" name="w"><span><b>From a day to a day</b></span><span class="n"></span></label></div></section>
+<section><h2>What</h2><div class="chips"><span class="chip on">For my software</span><span class="chip">To train a model</span><span class="chip">To look at</span></div><div class="card opts">
+<label><input type="checkbox" checked><span><b>Approved masks</b><span class="s">In your file type, with your class numbers</span></span><span class="n">29 files</span></label>
+<label><input type="checkbox" checked><span><b>Decisions</b><span class="s">CSV, one row for each image</span></span><span class="n">37 rows</span></label>
+<label><input type="checkbox"><span><b>Ranking and scores</b><span class="s">CSV, best mask first for each image</span></span><span class="n">111 rows</span></label>
+<label><input type="checkbox"><span><b>Error maps</b><span class="s">TIFF, and CSV with position and doubt from 0 to 1</span></span><span class="n">37 files</span></label>
+<label><input type="checkbox"><span><b>Pictures</b><span class="s">PNG in colour, opens anywhere</span></span><span class="n">37 files</span></label>
+<label><input type="checkbox"><span><b>Images</b><span class="s">Your own files, beside their masks</span></span><span class="n">37 files</span></label></div></section>
+</div>
+<aside class="card side"><div class="big">37 images</div><dl><dt>Accepted</dt><dd>29</dd><dt>Sent back</dt><dd>8</dd><dt>Taken back since</dt><dd>1</dd><dt>Size</dt><dd>84 MB</dd></dl><p class="s">6 images still need you and are left out. They come with the next export.</p><button class="btn">Export</button></aside>
+<section class="past"><h2>Earlier exports</h2><div class="card">
+<div class="row"><span>Today, 14:02</span><span>112 images, new since 10:15</span><span class="warn">2 decisions changed since</span><a href="#">Open</a></div>
+<div class="row"><span>Today, 10:15</span><span>1,055 images, all</span><span class="s">Masks, decisions, ranking</span><a href="#">Open</a></div></div></section>
+</main></html>
