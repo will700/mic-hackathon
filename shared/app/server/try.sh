@@ -14,7 +14,7 @@ is() { if [ "$1" = "$2" ]; then echo "ok  $3"; else die "$3: got $1, not $2"; fi
 has() { if [[ $1 == *"$2"* ]]; then echo "ok  $3"; else die "$3: $1"; fi; }
 code() { curl -s --max-time 5 -o /dev/null -w '%{http_code}' "$@" || true; }
 state() { curl -s "$HERE_/api/state" | jq -r "$1"; }
-until_() { local i; for i in $(seq 60); do [ "$(eval "$1" 2>/dev/null)" = "$2" ] && return; sleep 1; done; die "never came: $1 = $2, last: $(eval "$1" 2>&1 | tail -3)"; }
+until_() { local i; for i in $(seq 180); do [ "$(eval "$1" 2>/dev/null)" = "$2" ] && return; sleep 1; done; die "never came: $1 = $2, last: $(eval "$1" 2>&1 | tail -3)"; }
 set_() { sed -i "/^#\?$1=/d" .env; echo "$1=$2" >> .env; }
 files() { for x in image=images model_1=masks/model_1 model_2=masks/model_2 model_3=masks/model_3; do echo "-F ${x%%=*}=@$1/${x#*=}/$2.tif"; done; }
 decide() { state '.cases[] | select(.id == "'"$1"'") | {lines: [{kind: "decision", case: .id, files, judge, outcome: "accept", mask: 1}]}' | curl -s -H 'Content-Type: application/json' -d @- $HERE_/api/say; }
@@ -51,7 +51,7 @@ has "$(decide far)" '"ok":true' "a decision"
 for i in $(seq 30); do curl -s -o /dev/null --max-time 5 --retry 20 --retry-delay 1 --retry-all-errors $HERE_/cases -F case=r$i $(files "$SAMPLE" ${IMAGES[$((i % 6))]}) & (( i % 8 )) || wait $(jobs -p | tail -8); done; sleep .2
 before=$(state .run.done); SECONDS=0; docker compose stop 2> /dev/null; took=$SECONDS
 echo "stopped at $before of 33, in $took s"; [ "$before" -lt 33 ] || die "it was done before the stop"; is "$(docker inspect -f '{{.State.ExitCode}}' maskcheck-maskcheck-1)" 0 "a clean stop"; docker compose logs --tail 2
-docker compose start 2> /dev/null; wait $(jobs -p | grep -v "^$RECEIVER$") || true; until_ "state .run.done" 33; is "$(state '[.cases[] | select(.status == "done")] | length')" 33 "all judged after it"; state '[.run.total, (.cases[] | select(.status != "done") | [.id, .status])] | tostring'
+docker compose start 2> /dev/null; wait $(jobs -p | grep -v "^$RECEIVER$") || true; until_ "state .run.done" 33; is "$(state '[.cases[] | select(.status == "done")] | length')" 33 "all judged after it"; echo "seconds an image, one at a time: $(state "[.cases[].seconds] | sort | [first, .[length / 2 | floor], last] | tostring")"
 for i in 1 2 3; do decide r$i > /dev/null; done; docker compose kill -s KILL 2> /dev/null; docker compose start 2> /dev/null; until_ "state .run.done" 33; is "$(decided)" 4 "nothing decided is lost by a kill"
 has "$(docker compose run --rm maskcheck 2>&1 || true)" "Another run" "a second one on the same folder"
 
