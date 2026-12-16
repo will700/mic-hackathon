@@ -1,0 +1,42 @@
+{
+ "c09": {
+  "rank": "E>F>G>H>C>B>J>I>A>D",
+  "confidence": "medium; majority looked wrong against the scan"
+ },
+ "c05": {
+  "rank": "B>A>E>G>C>D>H>I=J>F",
+  "confidence": "medium; majority mostly right inside, slightly too tight at the edges"
+ },
+ "c10": {
+  "rank": "B>J>F>C>A>D>H>I>G>E",
+  "confidence": "low; could not settle whether the block is mostly tissue"
+ },
+ "c02": {
+  "rank": "A>J>C>E>F>I>G>B=D>H",
+  "confidence": "medium-low; majority right on the band between the big ovals, wrong at the villus rims"
+ },
+ "c06": {
+  "rank": "G>D>E>B>C>H>J>A=I>F",
+  "confidence": "low to medium; majority slightly shrunk at the small villi"
+ },
+ "c07": {
+  "rank": "I>E>B>C>A=F>J>D>G>H",
+  "confidence": "medium-low; majority slightly under-marked at tissue edges"
+ },
+ "c04": {
+  "rank": "F>C>E>D>I>G>A>H>B>J",
+  "confidence": "medium-low; majority right on large structures, under-marks the villus rim"
+ },
+ "c08": {
+  "rank": "B>H>F>I>C>D=G>E>J>A",
+  "confidence": "low to medium; majority wrong at the villus edges"
+ },
+ "c03": {
+  "rank": "D>B>J>A>G>E>C>F>H>I",
+  "confidence": "medium; majority looked right on the big disputed areas"
+ },
+ "c01": {
+  "rank": "B>A>F>I>D>G>C=H>E>J",
+  "confidence": "low to medium; majority sits slightly inside the real tissue edge"
+ }
+}

@@ -10,6 +10,10 @@ trained reference model both pick it; plain agreement and the nesting bounds pic
 picks `pred_222` (0.824, below the 0.847 average). Order against true quality: vote and bounds 0.95, agreement 0.89, reference 0.64, one mask 0.50.
 One tomogram, top two masks 0.007 apart: it agrees with the 5-volume numbers in `workspaces/yoel/given-masks/README.md` and adds nothing to them.
 
+## `claude-look/`: can Claude rank placenta masks by looking? (16 Dec, done)
+
+Ten blind Claude agents on shuffled pictures, scored against the real labels: finds the best mask, orders worse than the judge. `claude-look/README.md`.
+
 ## `damage-kinds/`: what is wrong with a placenta mask, in words (16 Dec, proposal)
 
 Names six kinds of damage from the vote of the other masks; judge version 5 with the sentence added. `damage-kinds/README.md`.

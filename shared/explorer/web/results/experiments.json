@@ -1484,6 +1484,17 @@
 "result": "Works for missing tissue. WL011 and WL019, real labels: main kind named right for 19 of 20 masks (always naming the commonest: 16 of 20); amount of each kind against the real label 0.98 chunks missing, 0.92 thinner at the edges, 0.82 small holes; the three extra kinds barely occur (0.58 to 0.68). WL014 by eye: matches. Judge v5's own order on WL014 already matches the pick by eye (160, then 049). Adds 7 s a mask. docs/notes/2026-12-16-placenta-damage-kinds.md",
 "status": "info",
 "source": "workspaces/will/damage-kinds/report.md"
+},
+{
+"date": "2026-12-16",
+"time": "12:55",
+"who": "Will",
+"ds": "placenta",
+"name": "Claude looks: a blind Claude agent ranks the 10 given placenta masks from pictures (disagreement colours, zoomed outlines), with and without label-free numbers",
+"why": "Claude picked the best WL014 mask by eye; does that find the right answer where we have one?",
+"result": "Good at the top, poor in the middle. WL011 and WL019, real labels, 2 slice sets each: with numbers it picks the truly best mask in 4 of 4 rankings (judge v5: 1 of 2 volumes) but orders the list at 0.80 against 0.93 for the judge and 0.98 for overlap with 'at least 3 of the others'; pictures only 0.60 and 2 of 4. Its rankings of one volume agree with each other at only 0.55 to 0.75. WL006 and WL007 (no label): judge v5 puts the two big masks first, the vote rules put them last; Claude sided with the judge on WL006 and against it, with low confidence, on WL007. Not a ranker; possible second opinion on first place. docs/notes/2026-12-16-claude-looks-placenta.md",
+"status": "dropped",
+"source": "workspaces/will/claude-look/report.md"
 }
 ]
 }
