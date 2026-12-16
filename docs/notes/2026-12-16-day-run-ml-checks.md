@@ -9,7 +9,7 @@ on from `workspaces/will/dayrun/STATE.md`. **To stop it:** `touch data/_work/day
 
 ## Morning brief
 
-_Rewritten by the day-run Claude after every finished experiment and at least every 90 minutes. Last: 16 Dec 14:53 UK. Every number with its interval: `workspaces/will/dayrun/results.tsv`;
+_Rewritten by the day-run Claude after every finished experiment and at least every 90 minutes. Last: 16 Dec 17:17 UK. Every number with its interval: `workspaces/will/dayrun/results.tsv`;
 tables `report.md` (truth = vote), `report_final.md` (real labels, looked at once), `e5/` to `e9/`; the deliverable `reference/README.md`._
 
 **Answer: for one or two given 3D masks, compare each with a reference model we trained; it is built, tested and ready for the judge's owner.** A small 2D U-Net
@@ -29,6 +29,9 @@ trained on the vote of the given masks of *other* volumes; a mask's Dice with it
 - **The order carries to real model masks in 3D** (E33: first mask loses 0.00 to 0.03 Dice against the best, random 0.03 to 0.11). **Lamella model-only pools: order by agreement, not image fit** (E34: 0.4% of pixels lost against 2.1%; image fit only wins at finding a human-corrected mask). Proposal `judge_with_reference_accept_agree`.
 - **No Accept promise set on the given masks carries to model output, for any object but placenta:** not the vesicle limits (E22), not a second reference (E31), not the lamella strict line (E23) or an absolute 99% line (E35, 26 to 43% of accepts below it). A lab sets its own limits on its own checked images.
 - **A lab's own vesicle Accept limit** from about 5 checked volumes of one model's masks: median 43% accepted, 0% bad, 8% of labs above 10%; mixed models need about 10 (E32). A second reference from another model family does not rescue the vesicle Accept (E31).
+- **With 3 to 5 given 3D masks, order by the reference, not agreement** (E36, 58 volumes, truth = vote of the masks left out; confirms Fred): 3 masks 0.55 / 0.61 against 0.38 / 0.46. Proposal `judge_with_reference_accept_small`.
+- **A lab's own limit from good / not-good answers works for most models** (E32b: 3 to 5 checked volumes, about half accepted, median under 10% bad for 11 of 11 vesicle models); check from the middle first (E32c).
+- **The 3D bad line was biased against model masks** (audit): now leave-one-out; vesicle Accept on model masks 16 to 39% bad (was 20 to 48%).
 - **The general judge also works on nuclei** (E30, Data Science Bowl 2018: spot 0.86 from one mask, 0.88 from all).
 - **Dropped:** counting near-duplicate placenta masks once (E28, worse on real labels); border roughness alone as a fuzzy-area grade (E29).
 
