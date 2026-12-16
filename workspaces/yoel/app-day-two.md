@@ -23,6 +23,7 @@ Background: `shared/app/README.md` (how the app works and what it promises) and 
 | F | A page on where each model goes wrong | `mask_inbox/models.py`, `web/models.js` (new), one link in the page |
 | G | The "Connect your lab" page | `web/connect.js` (new), `lab.py`, the web addresses for it in `server.py`, `sending-images.md`, `receiving-decisions.md` |
 | H | Running it on a lab's own computer, for one person, and ready prompts for a developer's coding agent | `shared/app/server/` (new: container, compose file, its docs page), the few lines in `server.py` and `cli.py` it needs |
+| K | The command line and the way out, as a stranger meets them (found by the overseer, list in the log). **Starts when B has landed** | `cli.py`, `quick-start.md`, `reading-the-results.md`, the Export menu |
 | N | "A or B" at a sure place, with every finer option kept (decided by Yoel, last entry of `docs/decisions.md`). **Starts when B has landed** and the monkey's replays pass | the question part of `web/app.js` |
 | M | The monkey in the porcelain shop: misuses the app all afternoon, by script and as a person, and reports what breaks | `workspaces/yoel/monkey/` (new) |
 | I | Fitting into the tools a lab already has (starts when there is room) | `readers.py`, `your-folder.md`, an examples folder |
@@ -73,3 +74,10 @@ the web calls are described in OpenAPI, the server is a normal container with on
 - 15:00: Yoel said yes to "A or B" in the review-order thread, if naming the material, drawing and "Not sure" stay. Added as job N, after B.
 - 15:00: Will's day run (E22, E31, E35): no Accept limit set on the given masks holds for masks from other models, except for placenta. So for a lab's own models an Accept is not a promise. The app says so where accepted
   images are listed (A). Whether vesicles go off Accept is Yoel's to decide.
+- 15:03: Yoel asked whether anybody had looked at the command line as a user. The overseer walked through it from nothing. It installs in seconds and its answers are clear, but:
+  1. **The way out is missing.** To use the accepted masks, a person must run a Python script from the docs (`accepted.py`). Wanted: the accepted masks, corrected ones included, as files in one folder, kept up to date, and the same in the Export menu.
+  2. **`maskcheck run` ends with "6 need a person" and does not say what to do.** Print the command that opens them.
+  3. **`maskcheck my-images` should open that folder.** Today it prints two other commands to type.
+  4. No `--version`. "lamela" gets no "did you mean". `--object` should not be needed again for a folder that has results.
+  5. A pipeline cannot see from the exit code that images wait for a person, and there is no output for programs (agent I looks at this for its examples: one answer for both).
+  6. **Strangers cannot install it:** the repository is private and the name is not on PyPI. With a public repository it is one command. Waits for the team's decisions on name, licence and repository.
