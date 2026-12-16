@@ -54,15 +54,15 @@ def report():
         d = json.load(open(f))
         for r in d["rows"]:
             t = np.array(r["truth"])
-            for name in ("staple", "median", "ref"):
-                s = np.array(r[name])
+            for name in ("staple", "median", "ref", "avg"):
+                s = np.array(r[name]) if name != "avg" else pd.Series(r["ref"]).rank().values + pd.Series(r["median"]).rank().values
                 if np.isnan(s).any(): continue
                 s2 = s + 1e-9 * np.arange(len(s))
                 R.append(dict(ds=d["ds"], case=d["case"], kind=r["kind"], k=r["k"], rule=name, rho=spearmanr(s2, t)[0],
                               best=t[np.argmax(s2)] >= t.max() - 1e-12, lost=t.max() - t[np.argmax(s2)]))
     R = pd.DataFrame(R); rng = np.random.default_rng(0)
     out = ["# E41b: LOO-STAPLE (judge v6 from 5 masks) against median Dice and the reference", "",
-           "staple = v6 as it is for 5+ binary masks; median = v6's own 3-4 mask score; ref = the cross-half reference. Order = Spearman inside a draw, averaged per volume.", ""]
+           "staple = v6 as it is for 5+ binary masks; median = v6's own 3-4 mask score; ref = the cross-half reference; avg = average of the ref and median ranks (Fred's rule). Order = Spearman inside a draw, averaged per volume.", ""]
     for (ds, kind), D in R.groupby(["ds", "kind"]):
         out += [f"## {ds}, {kind} masks: {D.case.nunique()} volumes", "", "| masks | rule | order | first is the best | Dice lost |", "|---|---|---|---|---|"]
         for (k, rule), g in D.groupby(["k", "rule"]):
@@ -71,7 +71,7 @@ def report():
         out += ["", "Order, difference from staple (95% interval from redrawing volumes):", ""]
         for k, g in D.groupby("k"):
             p = g.groupby(["case", "rule"]).rho.mean().unstack()
-            for rule in ("median", "ref"):
+            for rule in ("median", "ref", "avg"):
                 if rule not in p: continue
                 d = (p[rule] - p["staple"]).dropna().values
                 if len(d) == 0 or np.isnan(d).all(): continue
