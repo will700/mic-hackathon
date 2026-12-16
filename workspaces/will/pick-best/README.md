@@ -31,6 +31,10 @@ Dice lost = true Dice of the best mask minus that of the method's pick; a random
   So they are probably real and certainly weak. Neither was chosen before this look.
 - **Even membrane thickness picks nearly as well as agreement** (0.004 against 0.005 Dice lost) although it orders the rest poorly: it sees the masks with specks and thickened
   membranes, which are never the best ones. Not checked on masks from real models.
+- **How good is the reference model's own mask?** About as good as the masks it grades, no better (`reference_accuracy.py`, real labels): Dice 0.80, 0.89, 0.91, 0.86, 0.76 on
+  CryoET008, 020, 024, 030, 042, against 0.79 to 0.90 for the given masks. It draws too much (precision 0.64 to 0.91, recall 0.89 to 0.95), which fits the day run's finding that it
+  is too kind to masks that are too thick. Its order is worst where it is least accurate (CryoET042: Dice 0.76, order 0.33). So it can flag a mask that is far off; it cannot
+  certify one that is better than itself.
 - **Caveats:** the given masks are copies of the answer with planted damage in two severity levels, which favours comparing them with each other
   (`docs/notes/2026-12-15-findings-audit.md`). These 5 volumes have now been scored many times: a check, not a test.
 - **One tomogram at random (CryoET008):** the best mask is `pred_293` (true Dice 0.888). `vote` and `reference` pick it; `agreement` and `bounds` pick `pred_356` (0.881);
