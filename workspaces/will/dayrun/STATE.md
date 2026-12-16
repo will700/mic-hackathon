@@ -6,6 +6,7 @@ _Updated 16 Dec 09:45._ Plan: `docs/notes/2026-12-16-day-run-ml-checks.md`. Trai
 - Worktree `/home/will/code/mic-hackathon-dayrun` (branch will/dayrun). Jobs via `shared/overnight/launch` (logs in `data/_work/overnight/day-*.log`).
 - E1 code: `e1/sam_checks.py MODEL DATASET` (SAM2 / micro-sam; per-case cache `data/_work/dayrun/e1/{model}/{case}.json`, rerun skips done cases).
   `e1/baseline_given.py` = overnight one-mask checks + agreement on the GIVEN 3D masks (`data/_work/dayrun/base/`).
+- **Launch jobs from the repo root with the script path (`uv run workspaces/will/dayrun/...`), never `cd` into a subfolder: a git rebase can recreate the folder and the job dies with "Current directory does not exist" (happened twice).**
 - Memory: sam_checks ~2.5 GB RSS, ~3 GB GPU; baseline_given ~2.2 GB per worker (placenta 42 s per volume).
 - Notes: DINOv2 for lamella top-1 is already a dead end (15 Dec sweep, `docs/notes/2026-12-15-lamella-signal-sweep.md`), so E2 on lamella tests spotting bad given model masks only, and 3D.
 
