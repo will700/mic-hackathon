@@ -26,3 +26,5 @@ a spot check only. The holdout stays shut.
 - They are not specialists, so their error rate is not a person's. What counts is whether the winner changes when the expert makes mistakes.
 
 **Known weakness.** The 75% line was noticed on these same images (it is the middle of the two levels that three masks allow). So other lines, 60 to 90%, are shown too. A last agent gets all of this and tries to break the conclusion.
+
+_Correction, 16 Dec, after the run: the experts could partly tell how sure the judge is, from how many materials a question offered. See "The check" in `EVAL.md`._

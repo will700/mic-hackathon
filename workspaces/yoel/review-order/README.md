@@ -1,7 +1,7 @@
 # What should an expert check first? Facts about the places judge version 5 marks
 
 _2026-12-16, Yoel with Claude. Source: `places.py` and `facts.py` here: judge version 5, unchanged, through the app's own place-finding, checked against the true labels. 132 lamella dev images (42 milling
-sequences), 5 vesicle and 2 placenta volumes. Status: facts only. **No order has been compared or chosen:** Yoel first says what "better" means. The app is unchanged._
+sequences), 5 vesicle and 2 placenta volumes. Status: facts only. **The orders are compared in `EVAL.md`** (same day, later). The app is unchanged._
 
 How sure the judge is tells us whether a place is a real mistake. Its size does not on lamella, but size tells how many wrong pixels are at stake. The app sorts by size only.
 

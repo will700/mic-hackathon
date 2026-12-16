@@ -52,13 +52,15 @@ def table(d, who, ns=(1, 2, 3)):
     for k, v in w.items(): rows[k] = [pct(S(v[n][0]).mean()) for n in ns] + [pct(S(v[n][1]).mean()) for n in ns]
     for k in (TRIAL, "surest first", "sureness times size"): rows[f"{k.split(' (')[0]}, minus today"] = [diff(w[k][n][j], base[n][j], rng) for j in (0, 1) for n in ns]
     print(pd.DataFrame(rows, index=cols).T.to_markdown()); n_can, n_real = len(base[ns[0]][0]), len(base[ns[0]][1])
-    print(f"({d.case.nunique()} images; {n_can} with something to fix, {n_real} with a real mistake; each milling sequence or volume counts once; columns: after that many places)\n")
+    print(f"({d.case.nunique()} images; {n_can} with something to fix, {n_real} with a real mistake; the intervals rest on {len(S(base[ns[0]][0]))} milling sequences or volumes for fixed and {len(S(base[ns[0]][1]))} for found, each counts once; columns: after that many places)\n")
+
+shown = lambda d: d.sort_values("size", ascending=False).groupby("case").head(6).groupby("case")["size"].sum()   # what app.js toCheck adds up
 
 def queue(d, who, parts=(.1, .2, .5, 1)):
     """The whole Review list: the expert works through the images, at most 6 places each, and stops after a share of all answers."""
     d = d.copy(); one = d.groupby("case").first(); cases = one.index.values; rng = np.random.default_rng(0); out = {}
     bad = (1 - one.wrong / one.pixels) < CUT
-    images = {"today: most marked first": one.marked, "lowest chance of being fine first": -one.quality, "nearly fine first": one.quality,
+    images = {"today: most marked first": shown(d) / one.pixels, "lowest chance of being fine first": -one.quality, "nearly fine first": one.quality,
               "most surely-marked first": d[d.sure > line(d)].groupby("case")["size"].sum().reindex(cases).fillna(0)}
     for pn, pf in ((TODAY, ORDERS[TODAY]), (TRIAL, sure_then_big)):
         s = d.assign(_s=pf(d)).sort_values(["case", "_s"], ascending=[True, False]); s = s[s.groupby("case").cumcount() < 6]
@@ -73,7 +75,7 @@ def queue(d, who, parts=(.1, .2, .5, 1)):
                     row += [(fine & bad).sum() - (~fine & ~bad).sum(), g.sum() / one.wrong.sum()]
                 runs.append(row)
             m = np.mean(runs, 0); out[f"{name} | {pn.split(' (')[0]}"] = [f"{m[2 * i]:.0f}, {pct(m[2 * i + 1])}" for i in range(len(parts))]
-    print(pd.DataFrame(out, index=[f"after {pct(p)} of answers" for p in parts]).T.to_markdown()); print(f"(masks made fine, of {bad.sum()} bad ones among {len(cases)}; then share of all wrong pixels fixed; {len(d)} places)\n")
+    print(pd.DataFrame(out, index=[f"after {pct(p)} of answers" for p in parts]).T.to_markdown()); print(f"(masks made fine minus fine ones spoiled, {bad.sum()} of {len(cases)} are bad at the start; then share of all wrong pixels fixed; {len(d)} places)\n")
 
 if __name__ == "__main__":
     d = load(); L = d[d.object == "lamella"]; V = L[L.verdict == "review"]; who = [c[6:] for c in d if c.startswith("found_")]
@@ -108,10 +110,31 @@ if __name__ == "__main__":
         c = t.groupby("id").agg(wrong=("wrong", "first"), pixels=("pixels", "first"), key=(key, "sum" if key == "surely" else "first")); sign = {"surely": -1, "marked": -1, "quality": 1}[key]
         c = c.assign(o=sign * c.key).sort_values("o", kind="stable"); t = t.assign(r=t.id.map({i: r for r, i in enumerate(c.index)})).sort_values("r", kind="stable")
         g = t.iloc[:round(p * len(t))].groupby("id")[w].sum().reindex(c.index).fillna(0); b = (1 - c.wrong / c.pixels) < CUT; f = (1 - (c.wrong - g) / c.pixels) >= CUT; return (f & b).sum() - (~f & ~b).sum()
-    V2["surely"] = V2["size"] * (V2.sure > .75); V2["id"] = V2.case; by = {s: g for s, g in V2.groupby("seq")}; rng = np.random.default_rng(0)
+    V2["surely"] = V2["size"] * (V2.sure > .75); V2["marked"] = V2.case.map(shown(V) / one.pixels); V2["id"] = V2.case; by = {s: g for s, g in V2.groupby("seq")}; rng = np.random.default_rng(0)
     draws = [pd.concat([by[s].assign(id=by[s].case + f"_{j}") for j, s in enumerate(rng.choice(names, len(names)))]) for _ in range(400)]
     for w in who:
         for other, n in (("marked", "today's list"), ("quality", "lowest chance of being fine first")):
             out = [f"after {pct(p)}: {net(V2, 'surely', w, p) - net(V2, other, w, p):+d} ({np.quantile(z := [net(t, 'surely', w, p) - net(t, other, w, p) for t in draws], .025):+.0f} to {np.quantile(z, .975):+.0f})" for p in (.1, .2, .5)]
             print(f"- {w}, against {n}: " + "; ".join(out))
     print("\nReview images with no sure place:", (no := ~one.index.isin(V[V.sure > .75].case)).sum(), "of", len(one), "| bad masks among them:", (bad & no).sum(), "| with a real mistake:", (V.groupby("case").real.any() & no).sum())
+
+    # ---- Added after the independent check (EVAL.md, "The check") ----
+    print("\n\n# Added after the independent check\n"); V = V.copy(); rng = np.random.default_rng(0)
+    b, a = [walk(V, f(V), "perfect", "found_perfect", (1,))[1] for f in (ORDERS[TODAY], sure_then_big)]
+    for j, n in enumerate(("fixed", "found")):
+        x = S(a[j] - b[j]).values; flips = np.abs((rng.choice([-1, 1], (20000, len(x))) * x).mean(1)); t = np.sort(x)[::-1]
+        print(f"- {n} after 1 place, perfect expert: {100 * x.mean():+.0f} over {len(x)} sequences ({(x > 0).sum()} better, {(x == 0).sum()} same, {(x < 0).sum()} worse), sign-flip p = {(flips >= abs(x.mean()) - 1e-12).mean():.2f}; without the best 1, 2, 3 sequences: {', '.join(f'{100 * t[k:].mean():+.0f}' for k in (1, 2, 3))}")
+    V["nobody"] = np.where(V.others >= 0, V[G].values[np.arange(len(V)), V.others.clip(0)], 0); sure = V[V.sure > .75]
+    print(f"- Nobody asked, sure places filled with what the other masks say: {judged(sure, 'nobody')[0]}; the other masks name the true main material in {pct((sure.others == sure.true).mean())} of the sure places ({', '.join(w + ' ' + pct((sure['k_' + w] == sure.true).mean()) for w in who[1:])})")
+    print(f"- The other masks agree on one answer (no line needed): {judged(V[V.others >= 0], 'perfect')[0]}")
+    print(f"- Two materials offered: {pct((sure.others >= 0).mean())} of sure places, {pct((V[V.sure <= .75].others >= 0).mean())} of the rest")
+    V2 = V2[V2.sure > .75]; draws = [t[t.sure > .75] for t in draws]
+    for w in who: print(f"- {w}, only sure places asked, 'most surely-marked first' minus today's list, masks made fine after 50% of answers: {net(V2, 'surely', w, .5)} against {net(V2, 'marked', w, .5)}, difference {np.quantile(z := [net(t, 'surely', w, .5) - net(t, 'marked', w, .5) for t in draws], .025):+.0f} to {np.quantile(z, .975):+.0f}")
+    low = V[V.sure <= .75]
+    for e in (0, .02, .05, .1, .2): 
+        r = np.random.default_rng(1); sims = []
+        for _ in range(200):
+            g = low.perfect.values.copy()
+            for w in [who[1:][r.integers(3)]]: m = r.random(len(low)) < e / max((low["k_" + w] != low.true).mean(), 1e-9); g = np.where(m, low[w], g)
+            sims.append(g.sum())
+        print(f"  an expert who is wrong on {pct(e)} of the unsure places, with the agents' mistakes: those places add {100 * np.mean(sims) / wrong.sum():+.0f} points to the share of wrong pixels fixed")
