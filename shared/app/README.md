@@ -150,6 +150,10 @@ Do not break these. Each has a check in `test_app.py`.
 - **Other computers get in only after a person at this computer lets them,** on the page "Connect your lab" or with `--listen`. They need a key, and reach a second address that takes cases and tells decisions: never the page, a picture or an answer.
   The key is random, shown once and kept as a hash. It stays on after a restart, and the inbox says so.
 - **A lab can be disconnected, or moved to another folder or kind of object, on the page.** What came in stays, a decision about another kind goes back to the person, and the version numbers go on, or the lab's software would take new decisions for old ones.
+- **"Connected" means the lab's own software:** it sent an image and got a decision. A sample that the page sent itself does not count, and is called a sample.
+- **After a restart nothing opens by itself when no folder is given.** The first page offers to go on with the lab of before, and that click, or the command `serve`, is what lets other computers in again. `last.json` in `~/.config/maskcheck` remembers which lab, without any secret.
+- **The prompt for a coding agent never holds the key,** only how it begins.
+- **Decisions that waited go out in the order they were made,** once the lab's address answers again.
 - **Software that asks misses nothing:** `GET /decisions?after=` gives every newest decision once or more, and none that is out of date.
 - **The page about the models says nothing it cannot know.** Too few images, two models without answers, or masks that only have numbers: it says so, and nothing else.
 - **A message to the lab can come twice, and never not at all.** It is in `messages.jsonl` before it is sent.
@@ -188,13 +192,13 @@ With a model file, one or two masks of a volume took 60 to 90 s on the same lapt
 
 ## The loop, for a talk or a video
 
-`uv run shared/app/loop/run.py` opens a canvas with the whole loop: microscope, segmentation, this tool, and the ways out of it. The tool in the middle is the real one, running: click it to go in, decide about an
-image, and "Back to the loop" shows your decision travel on. 20 images, about two minutes. `--check` runs it fast without a page and checks where each image ends.
+`uv run shared/app/loop/run.py` opens a canvas with the whole loop: microscope, segmentation, this tool, and the ways out of it. "Watch the loop" on the page "Connect your lab" opens the same (only from the repository). The tool in the
+middle is the real one, running: click it to go in, decide about an image, and "Back to the loop" shows your decision travel on. 24 images, all `dev`, about two minutes. `--check` runs it fast without a page and checks where each image ends.
 
-**"Show a check"** plays one check by itself: a pointer opens an image from the tool's list, shows the red, asks for new masks and goes back, and says at each step what it does. It presses the real buttons, and the rest
-of the loop waits meanwhile. Touch a key or the mouse to take over. The address `/loop/#show` starts it as soon as an image waits for a person, for a recording. To film it:
-`node shared/app/loop/record.mjs OUT.mp4` (about 8 minutes for 60 seconds at 60 pictures a second). It plays the page slowly (`run.py --slow 8`) and speeds the film up, so nothing stutters. Do not use
-`agent-browser record`: it leaves out the moments where nothing moves, and everything seems to jump.
+**Show a check** plays a person, with a large pointer: the error map, an Accept, the images that look the same, A or B, and back to the loop. Touch a key or the mouse to take over. The address `/loop/#show` starts it as soon as enough images wait.
+
+To film that: `node shared/app/loop/record.mjs OUT.mp4`. 1920 x 1080, about 1 minute 45 seconds, and it ends by itself. It plays the page slowly (`run.py --slow 8`) and speeds the film up, so nothing stutters: allow 15 minutes, and nothing else heavy beside
+it. If the story does not play to its end, the command says so and fails.
 
 - **Real:** the tool, its judge, each decision, and the web calls between the tool and the rest (`POST /cases`, and the messages of `--notify`). `loop/run.py` is also an example of a lab's side of them.
 - **Replayed:** the microscope and the segmentation hand out the sample's files. Nothing is connected to an instrument and no model is trained, so do not say so in a talk. The dashed line to training is a next step, not built.

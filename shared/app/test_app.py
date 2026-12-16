@@ -1285,6 +1285,7 @@ def test_send_a_sample():
         if kind == "lamella" and not numbers: [ask("/api/send-sample", {}) for _ in range(2)]; until(lambda: len(app.outbox.since(0)["decisions"]) == 3, 60); assert app.outbox.last["sample-3"]["message"]["outcome"] == "reject"
         app.close(); server.shutdown(); server.server_close()
     was, web.LOOP = web.LOOP, TMP / "no loop"; app = App("built-in"); assert app.ends(1)["loop"] is False; fails(app.play, "not here"); web.LOOP = was
+    at = app.play(); assert at == app.play() and b"<canvas" in (page := urllib.request.urlopen(at, timeout=20).read()) or b"<svg" in page; app.close(); until(lambda: app.loop[0].poll() is not None)
 
 
 def test_the_page_knows_the_lab():

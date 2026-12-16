@@ -413,12 +413,12 @@ class App:
                 p = subprocess.Popen([sys.executable, str(LOOP), "--no-browser", "--port", "0"], stdout=subprocess.PIPE, text=True)
                 late = threading.Timer(30, p.kill)
                 late.start()
-                found = re.search(r"http://\S+", p.stdout.readline())  # one line, or the end if it could not start
+                found = next(filter(None, (re.search(r"runs at (http://\S+)", line) for line in p.stdout)), None)  # None: it ended without a word of where
                 late.cancel()
                 if not found:
                     p.kill()
                     raise Problem("The loop could not start. The terminal says why.")
-                self.loop = p, found[0]
+                self.loop = p, found[1]
             return self.loop[1]
 
     def close(self):
@@ -514,6 +514,8 @@ class App:
     def numbers(self, folder):
         """What is in the masks of this folder, for the question what their numbers mean. Reading them can take some seconds."""
         folder = pasted(folder)
+        if folder.is_absolute() and not folder.exists():  # a new one, for a lab
+            return {"numbers": [], "before": None}
         was = kinds.before(self.place(folder))
         return {**kinds.survey(folder, was["failed"] if was else ()), "before": self.before(folder)}
 

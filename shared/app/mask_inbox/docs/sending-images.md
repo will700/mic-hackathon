@@ -21,7 +21,7 @@ maskcheck serve cases --object lamella --port 8321
 
 This opens the inbox and waits for images. It keeps them in the folder `cases`, which must be new, empty, or hold the folders `images` and `masks`. Leave it running, and open a second terminal. On a computer without a screen, add `--no-browser`.
 
-You can also start the tool without `serve`, and click **Connect your lab** on the page.
+You can also start the tool without `serve`, and click **Connect your lab** on the page. It shows what came in and what your software got. Close the tool and start it again: one click on the first page goes on with the same folder, address and key.
 
 ## Send a case
 
@@ -157,7 +157,7 @@ Without the page and the web call, `maskcheck run cases --object lamella --watch
 
 ## From another computer
 
-On the page, open **Connect your lab**, choose **On another computer in our network**, and click **Let other computers send images**. You get a key, shown once, and examples with the right address.
+On the page, open **Connect your lab**, choose **In our network**, and click **Let other computers send images**. You get a key, shown once, and examples with the right address.
 
 On the other computer, try the address first. `lab-computer` is the number or name that the page shows:
 
@@ -196,7 +196,7 @@ maskcheck serve cases --object lamella --port 8321 --listen 0.0.0.0:8400
 
 ## From somewhere else
 
-A cluster or a cloud usually cannot reach a computer in your lab. On the page, choose **Somewhere else** and click **Let other computers send images**. Then one of these programs lets the calls in, encrypted:
+A cluster or a cloud usually cannot reach a computer in your lab. On the page, choose **Somewhere else, like a cluster** and click **Let other computers send images**. Then one of these programs lets the calls in, encrypted:
 
 - **[Tailscale](https://tailscale.com/docs/reference/tailscale-cli/serve)** joins computers in a private network. Both sides need it. This prints the address to use:
 
@@ -210,6 +210,6 @@ tailscale serve --bg 8400
 caddy reverse-proxy --from masks.your-lab.example --to 127.0.0.1:8400
 ```
 
-Put the address into **Address others use** on the page, and the examples show it. If your web server runs on another computer, choose **On another computer in our network** and let it call that address.
+Put the address into **The address others then use** on the page, and the examples show it. If your web server runs on another computer, choose **In our network** and let it call that address.
 
 The tool usually cannot call a cluster back, so [let your software ask](receiving-decisions.md#ask-instead) for the decisions.

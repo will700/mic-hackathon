@@ -116,6 +116,8 @@ TELL ME AT THE END
 
 For code of yours that makes masks. Start the agent in the folder of that code.
 
+If the tool runs already, click **Connect your lab** on its page and copy the prompt there: it also holds the address and the folder, and the page shows how far the agent is.
+
 ```prompt
 Connect the tool maskcheck to my pipeline. Each new image goes to the tool with its masks, and what was decided comes back to my code.
 

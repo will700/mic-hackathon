@@ -45,8 +45,8 @@ function labDraw(x) {
   if (lab.moving) return labMove(x);
   const done = steps(x), card = allDone(x) ? connected(x) : !x.on && x.was ? wasConnected(x) : '';
   lab.open ||= card && x.on ? -1 : !ready(x) ? 1 : !x.arrived ? 2 : 3;
-  const setUp = `<ol class="steps">${STEPS.map((name, i) => { const n = i + 1, open = lab.open === n; return `<li class="${open ? 'open' : ''}"><h2><button type="button" data-step="${n}" aria-expanded="${open}" ${n > 1 && !ready(x) ? 'disabled' : ''}>
-      <span class="n" data-done="${done[i]}">${done[i] ? icon('accept') : n}</span><span>${name}</span><span class="state" id="state-${n}"></span>${icon('down')}</button></h2>${open ? `<div class="in" id="step">${[stepOne, stepTwo, stepThree][i](x)}</div>` : ''}</li>`; }).join('')}</ol>
+  const setUp = `<ol class="steps">${STEPS.map((name, i) => { const n = i + 1, open = lab.open === n; return `<li class="${open ? 'open' : ''}"><h2><button type="button" data-step="${n}" aria-expanded="${open}" ${n > 1 && !x.on ? 'disabled' : ''}>
+      <span class="n" data-done="${done[i]}">${done[i] ? icon('accept') : n}</span><span>${name}</span><span class="state" id="state-${n}">${n > 1 && !x.on ? 'First connect' : ''}</span>${icon('down')}</button></h2>${open ? `<div class="in" id="step">${[stepOne, stepTwo, stepThree][i](x)}</div>` : ''}</li>`; }).join('')}</ol>
     <section class="agent"><div><h2>Or let a coding agent set this up</h2><p id="agent-said" role="status">${lab.given?.said || 'Paste the prompt into Claude Code, Cursor or a similar program, in the folder of your code.'}</p></div><button type="button" class="btn big" id="agent">${x.on ? 'Copy the prompt' : 'Connect and copy the prompt'}</button><div id="agent-text">${lab.given?.text ? code('prompt', lab.given.text) : ''}</div></section>`;
   $('#ends').innerHTML = `${card ? `${card}<details class="where" id="set-up" ${lab.setup ? 'open' : ''}><summary>Set-up${icon('down')}</summary><div>${setUp}</div></details>` : setUp}
     <div class="more">${x.on ? fold('What went through', '<ol class="went" id="log"></ol>') + fold('As a command, for next time', code('again', x.command)) : ''}
@@ -54,7 +54,8 @@ function labDraw(x) {
   if (card) $('#set-up').ontoggle = (e) => { lab.setup = e.currentTarget.open; };
   const redraw = () => { labDraw(lab.says); labLive(lab.says); };
   const pick = (name, act) => document.querySelectorAll(`[data-${name}]`).forEach((b) => (b.onclick = () => { act(b.dataset[name]); redraw(); $(`[data-${name}="${b.dataset[name]}"]`)?.focus(); }));
-  pick('step', (k) => { lab.open = lab.open === +k ? -1 : +k; lab.changing = false; }); pick('how', (k) => { lab.how = k; }); pick('get', (k) => { lab.get = k; lab.changing = false; });
+  pick('step', (k) => { if (+k > 1 && !ready(lab.says)) lab.place = '';  // they only looked at another place, and let nobody in from there
+    lab.open = lab.open === +k ? -1 : +k; lab.changing = false; }); pick('how', (k) => { lab.how = k; }); pick('get', (k) => { lab.get = k; lab.changing = false; });
   if (x.on) pick('place', (k) => { lab.place = k; });
   $('.connect').onclick = async (e) => {
     const b = e.target.closest('[data-copy]'); if (!b) return;
