@@ -7,7 +7,7 @@ import concurrent.futures, contextlib, csv, gzip, http.client, http.server, io, 
 import numpy as np
 import tifffile
 from PIL import Image
-from mask_inbox import NAME, OBJECTS, PASSWORD, Problem, correct, judging, lab, readers
+from mask_inbox import NAME, OBJECTS, PASSWORD, Problem, correct, judging, lab, readers, results
 from mask_inbox.results import Runner, Store, read_lines
 from mask_inbox.server import App, listen, serve
 
@@ -483,6 +483,27 @@ def test_cases_come_in():
     (TMP / "full/data").mkdir(parents=True); fails(lambda: lab.ready(TMP / "full"), "other things"); assert not (TMP / "full/images").exists()
 
 
+def test_full_disk():
+    """Not saved means not saved: what the page was told could not be kept does not count later. And a table is never a reason to say so."""
+    f = folder("full_disk", 1); s = go(f); c = s.cases["c0"]; book = f / "results/answers.jsonl"; row = lambda: next(csv.DictReader(open(f / "results/decisions.csv")))["decided_by"]
+    yes = lambda m: {"kind": "decision", "case": "c0", "files": c["files"], "judge": c["judge"], "outcome": "accept", "mask": m, "next_step": ""}; full = OSError(28, "No space left on device")
+    s.say([yes(1)]); before = book.read_bytes(); real, swap = os.fsync, results.swap_in
+
+    def no(*_): raise full
+    try:
+        os.fsync = no  # the lines are written, and then the disk says no
+        for _ in range(2):
+            try: s.say([yes(2)] * 60)
+            except OSError: pass
+            else: raise AssertionError("said to be saved")
+        assert book.read_bytes() == before and s.said()["c0"]["mask"] == 0 == Store(f / "results").said()["c0"]["mask"]
+        os.fsync, results.swap_in = real, no
+        s.say([yes(3)]); assert s.said()["c0"]["mask"] == 2 and "No space left" in s.warning and "decisions.csv" in s.warning
+    finally:
+        os.fsync, results.swap_in = real, swap
+    s.tables(); assert s.warning is None and row() == "person" and not list((f / "results").glob("*.tmp"))
+
+
 def test_killed_while_moving():
     """Stopped at any point of putting a new image in place of an old one: the next start ends up with all of the new and none of the old."""
     rename, body = os.rename, lambda fields: b"".join(f'\r\n--e\r\nContent-Disposition: form-data; name="{n}"; filename="{f}"\r\n\r\n'.encode() + d for n, f, d in fields) + b"\r\n--e--"
@@ -623,8 +644,8 @@ def test_killed_while_telling():
         p.stdout.readline(); return p
     lines = lambda kind: [x for x in read_lines(f / "results/messages.jsonl") if x["kind"] == kind]
     p = start(); until(lambda: len(lines("message")) == 3); p.kill(); p.wait(); assert not lines("delivered")   # made, not sent
-    r.then = lambda: p.kill() if len(r.got) == 2 else None                  # the second is sent, and not written down
-    r.up(); p = start(); p.wait(20); assert len(r.got) == 2 and len(lines("delivered")) == 1
+    r.then = lambda: (p.kill(), p.wait()) if len(r.got) == 2 else None      # the second is sent, and not written down. Gone before it gets an answer
+    r.up(); p = start(); p.wait(20); assert len(r.got) == 2 and len(lines("delivered")) == 1, (r.got, lines("delivered"))
     one, two = r.got[0]["case"], r.got[1]["case"]; three, = {"c0", "c1", "c2"} - {one, two}             # in the order they were judged
     s = Store(f / "results"); c = s.cases[one]; s.say([{"kind": "decision", "case": one, "files": c["files"], "judge": c["judge"], "outcome": "reject", "next_step": "image again"}])  # while the tool is off
     save(f / f"masks/model_2/{three}.tif", picture()[1])                    # what was made about this one is out of date, so it is never sent

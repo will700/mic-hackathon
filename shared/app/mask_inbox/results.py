@@ -26,16 +26,23 @@ def now():
 
 
 def add_lines(f, lines):
-    """Add to a file of lines. Returns only once they are on disk."""
+    """Add to a file of lines. Returns only once they are on disk. If that fails, none of them is in the file."""
     text = "".join(json.dumps(x, ensure_ascii=False) + "\n" for x in lines).encode()
-    with open(f, "ab+") as out:
-        if out.tell():
+    with open(f, "ab+", buffering=0) as out:  # no buffer: closing the file would try to write the rest after all
+        end = out.seek(0, os.SEEK_END)
+        if end:
             out.seek(-1, os.SEEK_END)
             if out.read(1) != b"\n":
                 text = b"\n" + text
-        out.write(text)
-        out.flush()
-        os.fsync(out.fileno())
+        done = 0
+        try:
+            while done < len(text):  # a full disk may take a part
+                done += out.write(text[done:])
+            os.fsync(out.fileno())
+        except BaseException:
+            if os.fstat(out.fileno()).st_size == end + done:  # not if another process has added its own since
+                out.truncate(end)
+            raise
 
 
 def read_lines(f):
@@ -398,12 +405,13 @@ class Store:
     def tables(self, scores=True):
         with self.lock:
             self.listen()  # the person may be deciding in another process, on the page
+            self.warning = None
             for name in ("decisions", "scores")[:2 if scores else 1]:
                 try:
                     swap_in(self.path / f"{name}.csv", self.table(name).encode())
-                    self.warning = None
-                except PermissionError:  # on Windows a spreadsheet has it open. It is made from the other files, so nothing is lost
-                    self.warning = f"{name}.csv could not be updated. " + ("It is open in another program. Close it there." if os.name == "nt" else f"This account may not write in {self.path}.")
+                except OSError as e:  # never an error for the person: it is made from the other files, so nothing is lost
+                    why = f"{e.strerror or e}." if not isinstance(e, PermissionError) else "It is open in another program. Close it there." if os.name == "nt" else f"This account may not write in {self.path}."
+                    self.warning = f"{name}.csv could not be updated. {why}"
 
     def write(self, force=True):
         """run.json and the two tables. They hold every case, so during a run they are written once a second at most."""

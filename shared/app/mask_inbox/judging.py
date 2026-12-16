@@ -224,8 +224,12 @@ def question(flags, names, one):
 def swap_in(path, data):
     """Write beside, then rename: a reader sees the old file or the new one, never half of one."""
     tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
-    with open(tmp, "wb") as f:
-        f.write(data)
+    try:
+        with open(tmp, "wb") as f:
+            f.write(data)
+    except OSError:  # a full disk: half a file would only take up more of it
+        tmp.unlink(missing_ok=True)
+        raise
     for wait in (.05, .2, 1, None):
         try:
             return os.replace(tmp, path)
