@@ -35,7 +35,7 @@ models on 55 SynapseNet tomograms (another microscope, **real labels**). 16 labe
 | 1 Techniques per kind of evidence | Agreement wins with several masks on all datasets, also on real 3D model mistakes (vesicles 0.99, placenta 0.91 to 0.95, SynapseNet 0.97). One mask: small loose pieces and borders on real edges carry over between objects; self-learned image fit is strong on placenta against the vote (0.98) but not against the real label |
 | 2 Do they cover different mistakes? | Every kind of mistake is caught by some check (0.7 or more) on lamella and placenta; on vesicles merged vesicles (0.62) and too-thick membranes (0.70) are gaps |
 | 3 Which to trust, when | Only the number of masks matters (R1, R7, D3) |
-| 4 When they disagree | Not settled as its own test; the designs that combine them never beat agreement alone with several masks |
+| 4 When they disagree | **Not a reason to review:** masks on which the kinds of evidence disagree are less often bad than average (AUROC 0.25 to 0.36 for "spread means bad"); bad masks are flagged by all of them. When they do disagree, trust agreement with the other masks (vesicles: right 75% when it says bad and image fit says good); elsewhere neither side beats the base rate. `design/q4.py` |
 | 5 Into one score | The simplest: one check or a plain average. `pillars` beat random groupings in 0 of 15 tests |
 | 6 What the score means | Calibrated chance the mask is not in the worst quarter (isotonic, on our masks) |
 | 7 Accept / review / reject | Conformal cut-offs per sequence: about 10% bad among accepted costs 30 to 40% reviewed (lamella), 25 to 35% (vesicles) |
