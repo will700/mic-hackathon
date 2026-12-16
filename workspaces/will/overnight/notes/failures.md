@@ -22,3 +22,8 @@ judge's rank and the true rank, per dataset, for the recommended judge (one mask
 against the other clusters; idea 5 of `docs/notes/2026-12-15-label-free-evaluation-techniques.md`). It spots bad masks worse everywhere
 (placenta 0.81 against 0.99, vesicles 0.94 against 0.96) and picks better only on vesicles. Plain agreement stays; the tool should warn
 instead (`../clustered_agree.py`).
+
+**Tried and dropped (16 Dec, 04:33): normal ranges per mask source** (each one-mask check scaled by the same model's values on other
+folds), to stop flagging a good model with an unusual drawing style. Much worse (spot with one mask: lamella 0.75 against 0.89, vesicles 0.63
+against 0.83): judging a model only against itself hides that the whole model is bad. Keep shared ranges; a lab's history with one model
+needs the expert's accepted masks, not the model's own (`../design/per_source.py`).
