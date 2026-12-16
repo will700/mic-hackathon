@@ -1374,6 +1374,17 @@
 "result": "Works end to end (61 s training, ONNX, onnxruntime scoring). Order inside a volume 0.44 (0.26 / 0.60 / 0.31 / 0.57 / 0.48) from only 2 volumes: below our full reference (0.66 from 63 volumes) but above judge v5 one mask (0.27) and the one-mask average (-0.09). reference/train_own.py, reference/own_eval.py",
 "status": "kept",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "11:14",
+"who": "Will (day run)",
+"ds": "all",
+"name": "E15 learning curve: reference trained on 2, 5, 10, all (14 / 6) multi-mask volumes of one half, scoring given masks on the other half (truth = vote)",
+"why": "how many multi-mask volumes does a lab need for its own reference?",
+"result": "About 5. Vesicles, order inside a volume: 2 volumes 0.59 (0.50-0.66), 5: 0.73 (0.69-0.77), 10: 0.75, 14: 0.72; spot 0.65 / 0.70 / 0.73 / 0.70. Placenta: 2 volumes 0.92, 5: 0.98, 6: 0.97 (5 held-out volumes). One seed per size. e15/report_e15.md",
+"status": "kept",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }
