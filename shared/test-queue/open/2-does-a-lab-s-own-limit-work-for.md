@@ -5,5 +5,5 @@
 - **How:** Extend workspaces/will/dayrun/e32/lab_calib.py, vesicles and placenta: (1) each of the 11 models alone, not only u3d_s0; (2) the checked volumes give only good or not good, with 0, 10 and 20% of the answers wrong; (3) compare with the shipped limit and with accepting everything. Report share accepted and share bad together, the spread over draws, and for how many models it ends above 10% bad.
 - **Time:** 1 to 2 hours
 - **Needs:** the workstation (the masks of our own models are there)
-- **Owner:** nobody yet
+- **Owner:** Will (day run), since 2026-12-16
 - **Source:** docs/notes/2026-12-16-learnings-from-the-vesicle-accept.md
