@@ -4,7 +4,7 @@
 # ///
 """The whole loop on one canvas, for showing what the tool is for: uv run shared/app/loop/run.py
 
-Real: the tool (the same page, judge and web calls as "maskcheck serve"), the sample images, the masks of three models, and each decision.
+Real: the tool (the same page, judge and web calls as "maskcheck serve"), the images, the masks of three models, and each decision.
 Replayed: the microscope and the segmentation. They hand out files we already have. In the first try of the images in SPOILED we plant a
 mistake in each mask, so that a second try can be better. The page says so. Nothing here touches the tool's own files or a folder of yours."""
 import argparse, base64, http.client, io, json, pathlib, random, re, secrets, sys, tempfile, threading, time, webbrowser
@@ -17,12 +17,15 @@ from scipy import ndimage
 from mask_inbox import HERE, OBJECTS, Problem, readers, server
 
 PAGE = pathlib.Path(__file__).with_name("loop.html")
-# What is in the sample, in this order, so that each way out is seen early. Two that no model gets right (0034, 0084), and six that the tool asks about.
+# The sample, in this order, so that each way out is seen early: accepted, sent back and better (SPOILED), a person decides, and never good (0034).
+# SCENE is one place seen four times, as in real milling. The person looks at one, and the tool then offers the others together.
 # An image that is new in the sample comes in the middle
-FIRST, LAST = "0004 0007 0022 0018 0034 0044 0054".split(), "0060 0102 0067 0059 0084 0127 0129 0096 0157 0147 0159 0169".split()
+SCENE, MORE = [f"img_{n}" for n in "0019 0020 0115 0149".split()], PAGE.with_name("scene")
+FIRST, LAST = "0004 0007 0022 0034".split(), "0018 0044 0054 0060 0102 0067 0059 0084 0127 0129 0096 0157 0147 0159 0169".split()
 ORDER = sorted((f.stem for f in (HERE / "sample/images").glob("*.tif")), key=lambda i: (FIRST + [None] + LAST).index(i[4:] if i[4:] in FIRST + LAST else None))
+ORDER[3:3] = SCENE
 SPOILED = {"img_0007", "img_0044", "img_0102", "img_0129"}
-PACE, WORK = 5.5, 2  # seconds between two images, and for a segmentation
+PACE, QUICK, WORK = 5.5, 2.4, 2  # seconds between two images, between two of one scene, and for a segmentation
 SLOW = 1     # --slow 4: everything at a quarter of the speed. A recording of that, played four times as fast, has no missing frames
 TRIES = 2            # times the tool may send a case back before it goes on the pile for training. A person may as often as they like
 COLOURS = np.array([[0, 0, 0], [0xf5, 0xa6, 0x23], [0x2e, 0x9e, 0x4f], [0xe5, 0x38, 0x3b], [0xf2, 0xd2, 0x1b]])  # --class-1 to 4 in style.css
@@ -59,6 +62,10 @@ def small(image, mask=None):
     return out.getvalue()
 
 
+def home(case):
+    return MORE if case in SCENE else HERE / "sample"
+
+
 class Loop:
     """The lab around the tool. It knows the tool only by its web calls: cases go to POST /cases, decisions come to /loop/decisions."""
     def __init__(self, port):
@@ -92,8 +99,9 @@ class Loop:
                 due = [x for x in self.later if x[0] <= self.clock]
                 self.later = [x for x in self.later if x[0] > self.clock]
                 if self.todo and self.clock >= self.next:
-                    due.append((0, self.image, self.todo.pop(0)))
-                    self.next = self.clock + PACE
+                    case = self.todo.pop(0)
+                    due.append((0, self.image, case))
+                    self.next = self.clock + (QUICK if case in SCENE[:-1] else PACE)
             for _, act, *what in due:
                 try:
                     act(*what)
@@ -107,7 +115,7 @@ class Loop:
     def image(self, case, again=False):
         """The microscope. It has one picture of each place, so a new one is that picture with fresh noise."""
         self.tries[case] = self.tries.get(case, 0) + 1
-        path = HERE / "sample/images" / f"{case}.tif"
+        path = home(case) / "images" / f"{case}.tif"
         image, size = readers.image(path)
         if again:
             top = np.iinfo(image.dtype).max
@@ -122,7 +130,7 @@ class Loop:
         if how:
             self.tries[case] += 1
         image, size = self.have[case]
-        got = {f"model_{k + 1}": tifffile.imread(HERE / f"sample/masks/model_{k + 1}/{case}.tif") for k in range(3)}
+        got = {f"model_{k + 1}": tifffile.imread(home(case) / f"masks/model_{k + 1}/{case}.tif") for k in range(3)}
         planted = case in SPOILED and self.tries[case] == 1
         if planted:
             got = {name: spoil(m, k) for k, (name, m) in enumerate(got.items())}
@@ -234,9 +242,10 @@ def start(port=8330):
 
 
 def check():
-    """The judge does what the page says: planted mistakes are sent back and the second try is accepted, the two bad ones end on the pile, six wait."""
-    global PACE, WORK
-    PACE, WORK = .2, .1
+    """The judge does what the page says: planted mistakes are sent back and the second try is better, one is never good and is set aside, and the images the
+    film needs wait for a person. Not more than that, as the judge may change."""
+    global PACE, QUICK, WORK
+    PACE, QUICK, WORK = .2, .2, .1
     s, bound = start(0)
     loop, until = bound.loop, time.monotonic() + 120
     def last():
@@ -245,9 +254,17 @@ def check():
         time.sleep(.2)
     ends = {k: [c for c, e in last().items() if e["to"] == k] for k in ("accept", "review", "pile", "masks")}
     first = {e["case"]: e["to"] for e in reversed(loop.events) if e["kind"] == "decision"}
-    print(ends, [e for e in loop.events if e["kind"] == "trouble"])
-    assert sorted(ends["pile"]) == ["img_0034", "img_0084"] and len(ends["review"]) == 6 and len(ends["accept"]) == 12
-    assert {c for c, to in first.items() if to == "masks"} == SPOILED | {"img_0034", "img_0084"}
+    trouble = [e for e in loop.events if e["kind"] == "trouble"]; print(ends, trouble)
+    assert not trouble and not ends["masks"] and sum(map(len, ends.values())) == len(ORDER) and "img_0034" in ends["pile"] and len(ends["accept"]) >= 10
+    assert {c for c, to in first.items() if to == "masks"} >= SPOILED and not SPOILED & set(ends["pile"]) and {"img_0022", *SCENE} <= set(ends["review"])
+    # what the film shows: a clear place in 0022, and after one of the scene is accepted, the tool offers the other three
+    cases = loop.app.store.cases; assert any(p["sure"] for p in cases["img_0022"]["masks"][cases["img_0022"]["order"][0]]["flags"]), "no A or B in img_0022"
+    c = cases[SCENE[0]]; loop.app.store.say([{"kind": "decision", "case": c["id"], "files": c["files"], "judge": c["judge"], "outcome": "accept", "mask": c["order"][0] + 1}]); until = time.monotonic() + 20
+    while time.monotonic() < until and (last()[SCENE[0]]["to"] != "accept" or not loop.app.state(0, None)["run"]["series"]):
+        time.sleep(.2)
+    offered = loop.app.state(0, None)["run"]["series"]
+    assert offered and set(offered["like"]) == set(SCENE[1:]), offered
+    ends["review"] = [c for c in ends["review"] if c not in SCENE]
     # A person sends one back for new masks and one for a new image: both must come round and wait for them again
     for case, step in zip(ends["review"], ("segment again", "image again")):
         c, seen = loop.app.store.cases[case], len(loop.events)
