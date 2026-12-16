@@ -42,6 +42,8 @@ volumes, 8 masks each. Placenta: 2 labelled volumes, 10 masks each. Brackets are
 - **3D rests on 7 labelled volumes,** and we have looked at them several times. Treat 0.89 and 0.93 as a check, not a test: roughly ±0.1 on vesicles, and two volumes on placenta.
 - **The given 3D masks are copies of the answer with planted damage,** so their mistakes cancel in a vote and agreement wins partly by construction. The vesicle 0.89 mostly separates mild
   damage from severe (0.54 inside one level). Masks from real models can share a mistake (`2026-12-15-findings-audit.md`).
+- **Accept does not carry over to masks from real models** (day run E22, E23, `workspaces/will/dayrun/results.tsv`). On masks from models we trained, 20 to 48% of accepted vesicle masks were bad (aim: 10%), and on lamella few were accepted and 45% of those were bad. Placenta held. So the 3D Accept numbers (97%, 92%, none bad) describe the given masks only.
+- **How far to trust each number, in one table:** the Explain tab, "What we did and tested". Lamella corrected mask first: solid. Other lamella numbers: fair. Every 3D number: shaky or weak.
 - **"Truth = vote" numbers are optimistic.** Where both exist, quote the real-label number first.
 - **Lamella choices were made on the dev images,** so expect a little less on new ones. The 37 holdout images are still shut, and the organisers test on 169 images we do not have.
 - **Placenta, one mask:** the reference model is not proven better than "the bigger mask is better" on labels. It does see a misplaced blob, which size rewards.

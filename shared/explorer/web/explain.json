@@ -11,6 +11,28 @@
           "rule": "With several masks, compare them with each other. With one mask, compare it with the picture, or with a model we trained. Simple checks beat every complicated mix we tried."
         },
         {
+          "h": "What we did"
+        },
+        {
+          "table": {
+            "rows": [
+              [
+                "**Built**",
+                "A judge that scores, orders, maps and sorts masks with no answer in sight. An app on top of it. The ranking files for the 3D task."
+              ],
+              [
+                "**Tested**",
+                "About 150 logged experiments on the three datasets, and on two outside datasets with real answers."
+              ],
+              [
+                "**Tried to break it**",
+                "We re-ran our own findings from the raw data, ran the judge on masks it was not built on, and wrote down where it failed."
+              ]
+            ]
+          }
+        },
+        "The whole story, and how far to trust each number: [What we did and tested](#/explain/tested).",
+        {
           "h": "The whole tool in one picture"
         },
         {
@@ -204,6 +226,280 @@
             {
               "t": "The Dice of our masks",
               "why": "We make no masks. We grade the ones we were given."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tested",
+      "title": "What we did and tested",
+      "sub": "the work, and how far to trust it",
+      "intro": "Three days and about 150 logged experiments, each with its result on the [Results tab](#/results). This page says what we built and tested. The pages after it say how each result is measured.",
+      "parts": [
+        {
+          "rule": "One question for three days: can a tool grade a mask when nobody has the answer? We built the tool, then tried to break it."
+        },
+        {
+          "h": "What we built"
+        },
+        {
+          "table": {
+            "rows": [
+              [
+                "**The judge**",
+                "One function. Give it an image and its masks; it returns a score, an order, an error map and Accept, Review or Reject. Four small checks inside ([The four checks](#/explain/checks)). Version 5"
+              ],
+              [
+                "**The app**",
+                "An inbox on top of the judge: cases sorted by doubt, one question at a time, and drawing round a mistake it missed. Installs with one command"
+              ],
+              [
+                "**The 3D ranking files**",
+                "The given masks of all 67 volumes, best first, in the organisers' format. A tested draft, not handed in yet"
+              ],
+              [
+                "**This site**",
+                "The data, every experiment with its result, and this explanation"
+              ]
+            ]
+          }
+        },
+        {
+          "h": "What we tested, in order"
+        },
+        {
+          "table": {
+            "head": [
+              "When",
+              "What",
+              "What came out"
+            ],
+            "rows": [
+              [
+                "15 Dec",
+                "**Sweeps.** 38 checks on lamella, 34 on vesicles, 38 on placenta, one at a time",
+                "Image fit finds the corrected lamella mask. Agreement orders 3D masks. No shape rule works on placenta"
+              ],
+              [
+                "15 Dec, night",
+                "**Audit.** Four independent re-runs of every finding from the raw data",
+                "Numbers hold. Several wins were smaller than written. The 3D masks turned out to be planted damage"
+              ],
+              [
+                "Overnight",
+                "**16 checks, 10 ways to combine them,** on 2,167 masks from models we trained, plus two outside datasets with real answers",
+                "The simplest recipe wins: one check, chosen by the number of masks"
+              ],
+              [
+                "16 Dec, morning",
+                "**The judge on the masks we were given**",
+                "It failed: 32% on lamella, near luck with one 3D mask. Version 5 fixed both"
+              ],
+              [
+                "16 Dec, day",
+                "**Machine learning for one mask:** SAM2, micro-sam, DINOv2, reverse classification accuracy, our own reference model",
+                "Only the reference model helps"
+              ],
+              [
+                "16 Dec",
+                "**Claude looking at pictures,** blind, on placenta",
+                "Finds the best mask 4 times of 4, but orders the list worse than the judge (0.80 against 0.93)"
+              ],
+              [
+                "16 Dec",
+                "**What is wrong with a placenta mask, in words:** six kinds of damage, named from the other masks",
+                "The main kind is named right for 19 of 20 masks. A proposal, not in the judge"
+              ],
+              [
+                "16 Dec",
+                "**The 3D ranking files,** tested as files on all 67 volumes",
+                "Format passes and the files score what the judge scores. Only WL006 and WL007 are in doubt"
+              ],
+              [
+                "16 Dec",
+                "**Is the true order safe?** Each mask's true quality measured six ways",
+                "Holds for overlap (0.89, 0.93). Not for placenta borders (0.34) or for counting whole objects (about 0.1)"
+              ],
+              [
+                "16 Dec, afternoon",
+                "**The judge on masks with real model mistakes,** from models we trained",
+                "Accept breaks. Vesicles: 20 to 48% of accepted masks were bad, where we aim for 10%. Lamella: few accepted, 45% of those bad. Placenta holds"
+              ],
+              [
+                "16 Dec, afternoon",
+                "**Fred's rule for lamella:** drop masks whose lamella is not in one piece, then image fit",
+                "Corrected mask first rises from 59% to 66% per image, 50% to 56% per sequence"
+              ],
+              [
+                "16 Dec, afternoon",
+                "**16-bit lamella images,** every check we have",
+                "Nothing is reliably above luck there: 19 images, 6 sequences"
+              ]
+            ]
+          }
+        },
+        {
+          "rule": "We failed in public three times: the audit shrank our first wins, version 4 failed on the given masks, and Accept broke on masks from real models. Each made the result more honest. Say so."
+        },
+        {
+          "h": "How far to trust each number"
+        },
+        "Not all our numbers are equally good. Lamella has a real answer for every image. The 3D numbers stand on 7 volumes, on masks with planted damage, or on a vote in place of the answer.",
+        {
+          "table": {
+            "head": [
+              "Number",
+              "Trust",
+              "Why"
+            ],
+            "rows": [
+              [
+                "Lamella, corrected mask first: **60%**",
+                "**Solid**",
+                "A real answer and nothing to argue about: the pick is the corrected mask or it is not. 132 images from 42 sequences. The check was chosen on these images, so expect a little less on new ones"
+              ],
+              [
+                "Lamella quality score **0.93** and Accept (**68%**, 5.9% bad)",
+                "**Fair**",
+                "Real answers, and limits set on other images. But \"bad\" means the worst quarter, under 99.6% of pixels right: a small flaw, not a failure. The Accept promise does not carry to worse models"
+              ],
+              [
+                "Lamella error map: **63%**",
+                "**Fair**",
+                "Real mistakes of models we trained, against real answers. One fixed budget: the first 10% of the area"
+              ],
+              [
+                "3D order: **0.89** and **0.93**",
+                "**Shaky**",
+                "7 volumes, looked at many times. The given masks are the answer with planted damage, which flatters a vote. Holds only if the organisers measure quality by overlap"
+              ],
+              [
+                "One 3D mask with the reference model: **0.66** and **0.95**",
+                "**Shaky**",
+                "Vesicles: a real gain. Placenta: \"the bigger mask is better\" does nearly as well"
+              ],
+              [
+                "3D quality score: **0.94 to 0.98**",
+                "**Shaky**",
+                "No real answer: the vote of the given masks stands in for it. Measured on masks from our own models"
+              ],
+              [
+                "3D error maps: **58%** and **23%**",
+                "**Shaky**",
+                "Masks from our own models. Placenta is barely twice random"
+              ],
+              [
+                "3D Accept: **97%** and **92%**, none bad",
+                "**Weak**",
+                "\"Bad\" was judged against the vote, on the given masks. On masks from real vesicle models, 20 to 48% of accepted masks were bad"
+              ]
+            ]
+          }
+        },
+        "So the claim we can stand behind is the lamella one. The 3D numbers say the idea works on these masks; they do not yet say it works on masks from real models.",
+        {
+          "h": "Tried and dropped"
+        },
+        {
+          "table": {
+            "head": [
+              "Idea",
+              "Why we dropped it"
+            ],
+            "rows": [
+              [
+                "Pillars inside the calculation",
+                "No better than random groups of the same checks: 0 of 15 tests"
+              ],
+              [
+                "A router that picks the check from the image",
+                "Never beat one fixed recipe; level with shuffled features"
+              ],
+              [
+                "A trained mix of lamella checks (64%)",
+                "Not better than image fit alone: +3.8 points, somewhere between -9 and +18"
+              ],
+              [
+                "A 3D network that judges image and mask together",
+                "No better than the simple checks"
+              ],
+              [
+                "A small network trained on corrected lamella masks",
+                "0.57, against 0.84 for loose pieces"
+              ],
+              [
+                "SAM2, micro-sam, DINOv2, reverse classification accuracy",
+                "0.39 to 0.71 on the given masks. DINOv2 is below luck on lamella"
+              ],
+              [
+                "Agreement for finding the corrected lamella mask",
+                "30%: the models outvote the correction"
+              ],
+              [
+                "Shape rules for placenta (flat faces, parts of balls, size ranges)",
+                "About 0 for ordering masks"
+              ],
+              [
+                "Counting near-identical placenta masks once in the vote",
+                "No gain: order against real answers fell from 0.57 to 0.40"
+              ],
+              [
+                "Border roughness as a grade on its own",
+                "A fuzzy copy is rougher by 0.1 to 1.8%, far less than masks differ from each other"
+              ]
+            ]
+          }
+        },
+        {
+          "h": "Not done yet"
+        },
+        {
+          "table": {
+            "rows": [
+              [
+                "**The CSV we hand in for 3D**",
+                "One `file` column, best first in each volume. A tested draft exists for all 67 volumes, from judge version 5. Not handed in yet"
+              ],
+              [
+                "**The lamella holdout**",
+                "37 images, still shut. Not a clean test for image fit any more"
+              ],
+              [
+                "**Placenta WL006 and WL007**",
+                "Our two best rules order them opposite ways, and there is no answer. The reference model sides with judge version 5"
+              ],
+              [
+                "**16-bit lamella images**",
+                "32% against 65%. No check is reliably above luck there. What to do with these images is open"
+              ],
+              [
+                "**Which place an expert sees first**",
+                "By size today. By how sure the judge is: not compared"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "tested.q1",
+          "q": "Why did version 4 of the judge fail on the masks we were given?",
+          "options": [
+            {
+              "t": "It was tuned on masks from our own models, which look different",
+              "ok": true,
+              "why": "Its limits and its choice of checks came from a pool of 11 masks per case, 8 of them ours and some weak on purpose. The given masks are nearly all good, a different job."
+            },
+            {
+              "t": "It used pillars",
+              "why": "Pillars were already out of the calculation in version 4."
+            },
+            {
+              "t": "It used too few checks",
+              "why": "More checks never helped. The trouble was what it was tuned on."
+            },
+            {
+              "t": "The given masks have no answer",
+              "why": "They do, for 132 lamella images and 7 volumes. That is how the failure was found."
             }
           ]
         }
@@ -1432,155 +1728,6 @@
             {
               "t": "Enough to call the check proven",
               "why": "One sequence of 42. The interval on the per-sequence number runs from 37% to 63%."
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "tested",
-      "title": "What we tested",
-      "sub": "and what we dropped",
-      "intro": "137 experiments, each logged with its result on the [Results tab](#/results). The story in six steps:",
-      "parts": [
-        {
-          "table": {
-            "head": [
-              "When",
-              "What",
-              "What came out"
-            ],
-            "rows": [
-              [
-                "15 Dec",
-                "**Sweeps.** 38 checks on lamella, 34 on vesicles, 38 on placenta, one at a time",
-                "Image fit finds the corrected lamella mask. Agreement orders 3D masks. No shape rule works on placenta"
-              ],
-              [
-                "15 Dec, night",
-                "**Audit.** Four independent re-runs of every finding from the raw data",
-                "Numbers hold. Several wins were smaller than written. The 3D masks turned out to be planted damage"
-              ],
-              [
-                "Overnight",
-                "**16 checks, 10 ways to combine them,** on 2,167 masks from models we trained, plus two outside datasets with real answers",
-                "The simplest recipe wins: one check, chosen by the number of masks"
-              ],
-              [
-                "16 Dec, morning",
-                "**The judge on the masks we were given**",
-                "It failed: 32% on lamella, near luck with one 3D mask. Version 5 fixed both"
-              ],
-              [
-                "16 Dec, day",
-                "**Machine learning for one mask:** SAM2, micro-sam, DINOv2, reverse classification accuracy, our own reference model",
-                "Only the reference model helps. Accepting the top 3D mask is safe"
-              ],
-              [
-                "16 Dec",
-                "**Claude looking at pictures,** blind, on placenta",
-                "Finds the best mask 4 times of 4, but orders the list worse than the judge (0.80 against 0.93)"
-              ]
-            ]
-          }
-        },
-        {
-          "rule": "We failed in public twice: the audit shrank our first wins, and version 4 failed on the given masks. Both made the result more honest. Say so."
-        },
-        {
-          "h": "Tried and dropped"
-        },
-        {
-          "table": {
-            "head": [
-              "Idea",
-              "Why we dropped it"
-            ],
-            "rows": [
-              [
-                "Pillars inside the calculation",
-                "No better than random groups of the same checks: 0 of 15 tests"
-              ],
-              [
-                "A router that picks the check from the image",
-                "Never beat one fixed recipe; level with shuffled features"
-              ],
-              [
-                "A trained mix of lamella checks (64%)",
-                "Not better than image fit alone: +3.8 points, somewhere between -9 and +18"
-              ],
-              [
-                "A 3D network that judges image and mask together",
-                "No better than the simple checks"
-              ],
-              [
-                "A small network trained on corrected lamella masks",
-                "0.57, against 0.84 for loose pieces"
-              ],
-              [
-                "SAM2, micro-sam, DINOv2, reverse classification accuracy",
-                "0.39 to 0.71 on the given masks. DINOv2 is below luck on lamella"
-              ],
-              [
-                "Agreement for finding the corrected lamella mask",
-                "30%: the models outvote the correction"
-              ],
-              [
-                "Shape rules for placenta (flat faces, parts of balls, size ranges)",
-                "About 0 for ordering masks"
-              ]
-            ]
-          }
-        },
-        {
-          "h": "Not done yet"
-        },
-        {
-          "table": {
-            "rows": [
-              [
-                "**The CSV we hand in for 3D**",
-                "One `file` column, best first in each volume. A tested draft exists for all 67 volumes, from judge version 5. Not handed in yet"
-              ],
-              [
-                "**The lamella holdout**",
-                "37 images, still shut. Not a clean test for image fit any more"
-              ],
-              [
-                "**Placenta WL006 and WL007**",
-                "Our two best rules order them opposite ways, and there is no answer. The reference model sides with judge version 5"
-              ],
-              [
-                "**16-bit lamella images**",
-                "32% against 65%. Which rule to use there is open"
-              ],
-              [
-                "**Which place an expert sees first**",
-                "By size today. By how sure the judge is: not compared"
-              ]
-            ]
-          }
-        },
-        {
-          "id": "tested.q1",
-          "q": "Why did version 4 of the judge fail on the masks we were given?",
-          "options": [
-            {
-              "t": "It was tuned on masks from our own models, which look different",
-              "ok": true,
-              "why": "Its limits and its choice of checks came from a pool of 11 masks per case, 8 of them ours and some weak on purpose. The given masks are nearly all good, a different job."
-            },
-            {
-              "t": "It used pillars",
-              "why": "Pillars were already out of the calculation in version 4."
-            },
-            {
-              "t": "It used too few checks",
-              "why": "More checks never helped. The trouble was what it was tuned on."
-            },
-            {
-              "t": "The given masks have no answer",
-              "why": "They do, for 132 lamella images and 7 volumes. That is how the failure was found."
             }
           ]
         }
