@@ -18,10 +18,11 @@ from mask_inbox.results import Runner, Store  # noqa: E402
 from mask_inbox.server import App  # noqa: E402
 
 REPO = SHARED.parent
-# What is in the demo. The lamella images are those of the app's own sample, here at full size. For the volumes: which of their masks came in (None:
+FIRST, UNCLEAR = ("img_0004", "img_0147"), "img_0022"  # these arrive first: one that is accepted, then a clear question. And one left out, as it would open the list with a question that a newcomer cannot see
+# What is in the demo. The lamella images are those of the app's own sample but one, here at full size. For the volumes: which of their masks came in (None:
 # all of them). One volume came with a single mask, as a lab with one model has it. Nothing the judge said was changed.
 PICKS = {
-    "lamella": sorted(f.stem for f in (HERE.parent / "mask_inbox/sample/images").glob("*.tif")),
+    "lamella": sorted((f.stem for f in (HERE.parent / "mask_inbox/sample/images").glob("*.tif") if f.stem != UNCLEAR), key=lambda id: (id not in FIRST, id)),
     "vesicle": {"CryoET010": None, "CryoET009": [1], "CryoET045": None},
     "placenta": {"WL001": None, "WL009": None},
 }
