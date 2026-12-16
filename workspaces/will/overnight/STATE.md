@@ -1,6 +1,6 @@
 # Overnight run, 15 to 16 Dec: state for whoever takes over
 
-_Updated 15 Dec ~23:50 by the overnight Claude. Plan: `docs/notes/2026-12-15-overnight-plan.md` (morning brief at top).
+_Updated 16 Dec 03:10 by the overnight Claude. Plan: `docs/notes/2026-12-15-overnight-plan.md` (morning brief at top).
 Decision sheet: `docs/notes/2026-12-15-judge-design-decision.md`. Trail: `results.tsv`._
 
 ## Where things are

@@ -5,7 +5,7 @@
 _Will's overnight Claude, 22:25 to 08:30 UK. Decision sheet with every answer and a draft ledger entry: **`2026-12-15-judge-design-decision.md`**.
 Trail: `workspaces/will/overnight/results.tsv`, `STATE.md`; final look: `workspaces/will/overnight/notes/final_look.md`. Every number rebuilds
 from `workspaces/will/overnight/design/` in minutes (`run_all.sh`). 'Spot' = AUROC for the worst quarter of masks; 'pick' = quality lost
-against the best mask. Intervals 95%, redrawing sequences or volumes; datasets weigh the same. Report first written 03:15; updated below if later work changed it._
+against the best mask. Intervals 95%, redrawing sequences or volumes; datasets weigh the same. Report first written about 03:00; updated below if later work changed it._
 
 **What failed first.** Our 2D-in-three-directions vesicle model (Dice 0.18: the volumes are 25 slices deep) and SynapseNet's half-resolution
 model (0.44); both kept as real failed models. Table builds ran out of memory twice (relaunched with fewer workers). An R7 tie-break bug made
