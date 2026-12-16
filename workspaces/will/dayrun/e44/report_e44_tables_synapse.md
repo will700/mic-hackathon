@@ -1,4 +1,4 @@
-# E44: STAPLE (judge_general from 5 masks) against median overlap, SynapseNet with real labels, our own models' masks
+# E44: STAPLE (judge_general from 5 masks) against median overlap, SynapseNet vesicles with real labels, our own models' masks
 
 55 volumes. Order = Spearman inside a draw, averaged per volume; interval from redrawing volumes.
 
