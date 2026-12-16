@@ -7,3 +7,4 @@
 - **Needs:** the workstation
 - **Owner:** Will (day run), since 2026-12-16
 - **Source:** docs/notes/2026-12-16-expert-review.md (P0)
+- **Result:** 2026-12-16. No tie-break beats file name: 44 tied pairs, near-equal masks (gap 0.021); file name 62%, mean overlap 57%, reference 50% (luck); whole order 0.89 either way. Harmless; mean overlap is a content-based alternative at no cost. Details: `workspaces/will/dayrun/e39/report_e39.md`
