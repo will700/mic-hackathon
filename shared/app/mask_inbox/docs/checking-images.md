@@ -33,13 +33,19 @@ The list beside the image says what is wrong: "It says Lamella, both others Back
 
 ## Answering a question
 
-![One question about an outlined place in the image](question.webp)
+![The same place twice, as A and as B, with the buttons beside them](question.webp)
 
-The tool outlines a place and asks what is inside. You see the plain image. The buttons are all the materials that any mask has there, and the page does not say which mask says what.
+**Which one fits the image better, A or B?** You see one place twice, with the same view. One is the mask under review, the other is what the other masks have there. The page does not say which is which, and the order is random. The two differ only between the white corners.
 
-- **Something else** shows the other materials, and **A mix** for a place that holds more than one.
-- If you cannot tell, choose **Not sure**. That is a good answer. The place then stays open.
+- Zoom or drag in one, and the other follows. Hold **Hold to see the plain image**, or the key `P`, to see the image without any colour.
+- **Neither, name the material** lets you choose from all materials. **A mix** is for a place that holds more than one.
+- **Draw it myself** is for when you want the edge somewhere else. Draw around the part, say what is inside, and the questions go on.
+- If you cannot tell, choose **Not sure**. That is a good answer. The place then stays open, and the blue button of the result takes you back to it.
 - You can undo each answer, and stop at any time with **Stop and see the result**.
+
+**Sometimes it asks "What is inside the outline?" instead:** with one or two masks, and where the other masks do not agree on one answer. Then you see the plain image, and the buttons are the materials that the masks have there.
+
+In a volume, both pictures show the same slice, and the bar under them moves through the slices.
 
 **It asks about the clear places only,** the ones where most of the other masks disagree. The small doubts wait behind the button **Check small doubts**. If no place is clear, it asks nothing and you look for yourself. That does not mean the mask is right, as all masks can share a mistake.
 
@@ -47,7 +53,7 @@ The tool outlines a place and asks what is inside. You see the plain image. The 
 
 ## The corrected mask
 
-Where a mask does not match your answer, the tool fills that place with the material you named. You see the result at once, with the changed places brighter and marked with a pencil. **Put back** undoes one change. **Before** under the image shows the mask without the changes.
+Where a mask does not match your answer, the tool fills that place with what you chose. You see the result at once, with the changed places brighter and marked with a pencil. **Put back** undoes one change. **Before** under the image shows the mask without the changes.
 
 **Accept with my corrections** saves a copy with your corrections. The original file is never changed.
 
@@ -74,7 +80,7 @@ Everything inside your line gets that material. To change or remove it, click it
 
 Your decision always counts more than the tool's. You can also open an image that the tool accepted or sent back, and decide otherwise. If you find a mistake in a mask that the tool accepted, the image moves to **Needs you**.
 
-**Undo my decision** stays on every image you decided. Everything is saved at once.
+**After a decision your answers are locked,** so that what you accepted is what you see. **Undo my decision** stays on every such image, and opens them again. Everything is saved at once.
 
 The lists **Accepted** and **Sent back** start with the images the tool was least sure about, and the arrows at the top take you through them.
 
@@ -96,9 +102,12 @@ A change of mode never changes your own decisions. It can move images that only 
 
 | Where | Key | Does |
 |---|---|---|
-| Question | `0` to `4` | The class with that number. The number stands beside each answer |
-| Question | `E`, `X`, `U` | Something else, a mix, not sure |
-| Result | `C` | Check the places |
+| Question | `A`, `B` | That one fits better |
+| Question | `P` | Hold it to see the plain image |
+| Question | `E`, `D`, `U` | Neither and name the material, draw it, not sure |
+| "What is inside" | `0` to `4` | The class with that number. The number stands beside each answer |
+| "What is inside" | `E`, `X`, `U` | Something else or back, a mix, not sure |
+| Result | `C` | Check the places, or look at an open one again |
 | Result | `A` | Accept the mask, corrected if you changed something |
 | Result | `D` | Draw around a mistake. `Esc` stops |
 | Result | `I`, `M` | Retake the image, redo the masks |

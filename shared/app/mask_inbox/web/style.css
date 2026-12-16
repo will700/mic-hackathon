@@ -449,3 +449,26 @@ body:has(.connect) #lab { display: none; }  /* this page says it itself */
 .under .keys { flex: 1 0 100%; min-height: 18px; margin: 0; }  /* a row of its own, so the image never moves when the key gets longer */
 .wrong-area.less { opacity: .4; }
 .reasons { padding-inline: 0; }
+
+/* A or B: the same place twice. One above the other on a phone */
+.view.both { display: block; }
+.pair { position: absolute; inset: var(--s-4); display: grid; grid-template: minmax(0, 1fr) / 1fr 1fr; gap: var(--s-3); }
+.pair figure { position: relative; margin: 0; overflow: hidden; border-radius: var(--r-1); }
+.pair canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+.pair figcaption { position: absolute; top: var(--s-2); left: var(--s-2); display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--paper); color: var(--ink); font-size: var(--t-16); font-weight: var(--medium); pointer-events: none; }
+.under { position: relative; }
+.under .map { top: 12px; width: 92px; }
+#plain { user-select: none; -webkit-user-select: none; touch-action: none; }
+.on-stage kbd { background: none; color: var(--stage-subtle); border-color: var(--stage-line); }
+.question + p { margin-top: var(--s-1); }
+.answers.pick { grid-template-columns: 1fr 1fr; }
+.answers.pick .answer { justify-content: space-between; min-height: 72px; }
+.answers.pick b { font-size: var(--t-24); }
+.others.finer { grid-auto-flow: row; }
+@media (max-width: 900px) {
+  .pair { inset: 0; grid-template: 1fr 1fr / minmax(0, 1fr); gap: 4px; }
+  .view.both { height: min(96vw, 50vh); }
+  .view.both ~ .under .map { display: none; }
+  .answers.pick .answer { min-height: 56px; }
+  .part:has(.pick) .question { margin-top: var(--s-3); }
+}

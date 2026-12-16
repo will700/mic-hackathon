@@ -1350,8 +1350,13 @@ def test_one_place_one_answer():
     assert [(p["by"], p["sure"], p["strength"]) for p in found[:3]] == [([0, 2, 2], True, 1), ([0, 4, 4], True, 1), ([0, 2, 0], False, .5)], found
     assert [p["size"] for p in found[:3]] == [6000, 6000, 11200] and len(found) == 5 and {tuple(p["by"]) for p in found[3:]} == {(2, 0, 2)}, found
     for k, p in enumerate(found, 1):
-        for m in masks:
-            assert len(np.unique(m[number == k])) == 1, "a place with two answers"
+        for m, by in zip(masks, p["by"]):  # all but the small gaps that were closed
+            assert (m[number == k] == by).mean() > .97, "a place with two answers"
+        assert (masks[0][number == k] == p["says"]).all(), "a correction would change what this mask has beside the place"
+    apart_ = np.zeros((1, 300, 400), np.uint8); apart_[0, 50:150, 50:250] = 2; apart_[0, 156:162, 100:110] = 2; gone = np.stack([apart_, apart_ * 0, apart_ * 0]); gone[1:, 0, 156:162, 100:110] = 2; part = np.mean([m != gone[0] for m in gone[1:]], 0)
+    p, number = judging.places(part >= .5, gone, 0, least, part); assert len(p) == 1 and not number[0, 156:162, 100:110].any(), "a small piece that all masks agree on was taken along"
+    holed = np.zeros((1, 300, 400), np.uint8); holed[0, 50:150, 50:250] = 2; holed[0, 90:96, 90:96] = 0; other = np.stack([holed * 0, holed, holed]); part = np.mean([m != other[0] for m in other[1:]], 0)
+    p, number = judging.places(part >= .5, other, 0, least, part); assert len(p) == 1 and (number[0, 50:150, 50:250] == 1).all() and (number > 0).sum() == 20000 == p[0]["size"], "a hole that shows which picture was filled in"
     two = judging.places(bad, masks[:2], 0, least, share * bad)[0]; assert not any(p["sure"] for p in two), "one other mask cannot make a place sure"
     assert judging.places(bad & False, masks, 0, least, share * 0)[0] == []
     many = np.zeros((1, 400, 800), np.uint8); [many.__setitem__((0, slice(y, y + 20), slice(x, x + 20)), 2) for y in range(0, 400, 50) for x in range(0, 800, 50)]

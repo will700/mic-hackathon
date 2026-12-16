@@ -183,6 +183,20 @@ def apart(bad, masks, i, least):
     return lab, n
 
 
+def smooth(region, own, taken, big, least):
+    """A flat place without its small holes and gaps, and with the scraps around it that it cuts off from the rest of its material (own).
+    Else the place, filled with another answer, shows islands and slivers that no mask has. taken: pixels of places that were found
+    before, big: of others that will be."""
+    out = region | ndi.binary_closing(np.pad(region, 4), DISK)[4:-4, 4:-4] & own & ~taken & ~big
+    thin = lambda x: x & ~ndi.binary_opening(np.pad(x, 2, "edge"), np.ones((3, 3)))[2:-2, 2:-2]
+    out |= thin(own & ~out) & ~thin(own) & ndi.binary_dilation(out, iterations=3) & ~taken  # a thread that only the filling makes
+    scraps, n = ndi.label(own & ~out)
+    small = np.bincount(scraps.ravel(), minlength=n + 1) < least
+    small &= np.isin(np.arange(n + 1), scraps[ndi.binary_dilation(out, np.ones((3, 3)))])  # only what touches it
+    small[np.concatenate([[0], scraps[0], scraps[-1], scraps[:, 0], scraps[:, -1]])] = False  # it goes on outside this window
+    return out | small[scraps] & ~taken
+
+
 def places(bad, masks, i, least, doubt):
     """The error map of mask i as a short list of places: the sure ones first, the biggest first in each group. Each says what every
     mask has there. Also a picture with the number of the place in each of its pixels. doubt: how strong the
@@ -196,18 +210,24 @@ def places(bad, masks, i, least, doubt):
     strong = np.bincount(lab.ravel(), doubt.ravel(), n + 1)[1:] / np.maximum(sizes, 1)
     sure = (strong > SURE) & (len(masks) > 2)
     for k in [k for k in np.lexsort((-sizes, ~sure)) if sizes[k] >= least][:MOST]:
-        box = boxes[k]
-        region = lab[box] == k + 1
-        number[box][region] = len(found) + 1
+        box = boxes[k] if len(bad) > 1 else (boxes[k][0], *(slice(max(0, b.start - 4), b.stop + 4) for b in boxes[k][1:]))
+        region = (lab[box] == k + 1) & (number[box] == 0)
+        if region.sum() < least:  # the one beside it took the rest
+            continue
         z = int(region.sum((1, 2)).argmax())
         ys, xs = np.nonzero(region[z])
         y0, x0 = box[1].start, box[2].start
         by = [int(np.bincount(m[box][region]).argmax()) for m in masks]
+        if len(bad) == 1:
+            big = (lab[box] > 0) & (np.concatenate([[0], sizes])[lab[box]] >= least) & ~region
+            region[0] = smooth(region[0], masks[i][box][0] == by[i], number[box][0] > 0, big[0], least)
+            ys, xs = np.nonzero(region[0])
+        number[box][region] = len(found) + 1
         others = by[:i] + by[i + 1:]
         most = max(others, key=others.count) if others else None
         fat = np.pad(ndi.binary_dilation(np.pad(region[z], 4), iterations=3), 1)
         line = fewer_points(max(find_contours(fat.astype(float), 0.5), key=len) - 5, 0.8)
-        found.append({"z": box[0].start + z, "box": [int(x0 + xs.min()), int(y0 + ys.min()), int(x0 + xs.max()) + 1, int(y0 + ys.max()) + 1], "size": int(sizes[k]), "sure": bool(sure[k]), "strength": round(float(strong[k]), 2),
+        found.append({"z": box[0].start + z, "box": [int(x0 + xs.min()), int(y0 + ys.min()), int(x0 + xs.max()) + 1, int(y0 + ys.max()) + 1], "size": int(region.sum()), "sure": bool(sure[k]), "strength": round(float(strong[k]), 2),
                       "path": "M" + "L".join(f"{min(W, max(0, x + x0)):.0f} {min(H, max(0, y + y0)):.0f}" for y, x in line) + "Z",
                       "says": by[i], "others": most if others and most != by[i] and others.count(most) * 2 > len(others) else None, "by": by})
     return found, number

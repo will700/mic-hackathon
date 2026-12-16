@@ -2,7 +2,8 @@
 # requires-python = ">=3.11"
 # dependencies = ["numpy", "tifffile", "imagecodecs", "pillow", "scipy", "scikit-image"]
 # ///
-"""Someone who always answers with the truth, or "a mix" where no material covers 70% of the outline, works through images in the app and then does what the blue button says. What do they accept?
+"""Someone who always answers with the truth works through images in the app and then does what the blue button says. What do they accept?
+Asked A or B, they take the one that has more of the place right, or name the material if it is neither. Else they name it, or say "a mix" where none covers 70%.
 The app never sees the corrected mask: this script turns it into a list of answers, walk.js clicks them in the page, and this script scores what was accepted.
     uv run workspaces/yoel/one-answer/walk.py answers RESULTS > answers.json     (then walk.js in the open page, see README.md)
     uv run workspaces/yoel/one-answer/walk.py score RESULTS"""
@@ -26,7 +27,10 @@ if sys.argv[1] == "answers":
         for j, m in enumerate(c["masks"]):
             for i, f in enumerate(m["flags"]):
                 n = np.bincount(t[(page[j] >> 4 & 63) == i + 1], minlength=5)
-                out[f"{id}|{f['path']}"] = int(n.argmax()) if n.max() >= .7 * n.sum() else "else"
+                clear = int(n.argmax()) if n.max() >= .7 * n.sum() else "else"
+                if f["sure"] and f["others"] is not None and clear not in set(range(5)) - {f["says"], f["others"]}:  # asked as A or B: the one that has more of the place right
+                    clear = "unsure" if n[f["says"]] == n[f["others"]] else "mask" if n[f["says"]] > n[f["others"]] else "others"
+                out[f"{id}|{f['path']}"] = clear
     print(json.dumps(out))
 else:
     cut = json.loads((R / "workspaces/will/overnight/judge/params_lamella.json").read_text())["bad_below_accuracy"]

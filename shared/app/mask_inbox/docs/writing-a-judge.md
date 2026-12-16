@@ -86,7 +86,7 @@ Each mask has exactly these four keys:
 
 **The map** decides what a person is asked. The tool joins pixels of 0.5 or more into places, and drops the very small ones. One place holds one disagreement: where a mask or another one changes its answer, a new place starts.
 
-With three masks or more, a place is clear when your map is above 0.75 there on average. The tool asks about the clear ones first, six at a time, and the rest waits behind a button. With one or two masks it asks about the largest. Without a map, it asks about no places.
+With three masks or more, a place is clear when over 75% of the other masks say something else there, on average. The tool counts them itself, so here your map only says where to look. The tool asks about the clear ones first, six at a time, and the rest waits behind a button. With one or two masks it asks about the largest. Without a map, it asks about no places.
 
 ## Rules that are easy to miss
 

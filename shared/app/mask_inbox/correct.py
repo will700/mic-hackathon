@@ -85,7 +85,8 @@ def write(store, c, j, key):
             # rounds the edge away, but never into another place
             number = page[int(a)] >> 4 & 63
             near = (number == int(b) + 1) | ndi.binary_dilation(number == int(b) + 1, np.ones((3, 3))) & (number == 0)
-            region = np.repeat(np.repeat(near, f, 0), f, 1)[:Y, :X] & marks[int(a)]
+            grow = lambda x: np.repeat(np.repeat(x, f, 0), f, 1)[:Y, :X]
+            region = grow(near) & marks[int(a)] | grow((number == int(b) + 1) & (page[int(a)] >> 10 == 0))  # the last: small holes that places() closed
         new[region] = k if on is None or not k else on[0][on[1].argmax()]
         changes |= region
     to = store.path / "corrected" / source / file.name

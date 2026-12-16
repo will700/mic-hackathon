@@ -13,7 +13,7 @@ from scipy import ndimage as ndi
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "review-order"))
 import places as P
 from places import DEEP, FLAT, OBJECTS, R, SLICES, SUSPECT, overnight_judge, readers, shrink
-from mask_inbox.judging import apart
+from mask_inbox.judging import apart, smooth
 import eval as E
 LOW = 30  # smallest place looked at here. The app's own limit is chosen from the table
 
@@ -27,7 +27,7 @@ def one(job):
     how = "any" if OBJECTS[object].get("thin") else "most"; i = int(np.argmax([m["rank_score"] for m in said["masks"]]))
     mp = cube(np.asarray(said["masks"][i]["map"])); raw = mp >= SUSPECT; m, t = cube(ms[i]), cube(t)
     bad, small = shrink(raw, fz, f, how).astype(bool), np.stack([shrink(cube(a), fz, f, how) for a in ms]); rows = []
-    for least in (("before", 60), ("after", 60), ("after", 100), ("after", 150), ("after", 200), ("after", 300)):
+    for least in (("before", 60), ("after", 60), ("after", 100), ("after", 150), ("after", 200), ("after", 300), ("smooth", 200))[-1 if "--smooth" in sys.argv else 0:]:
         lab, n = ndi.label(bad, np.ones((3, 3, 3))) if least[0] == "before" else apart(bad, small, i, least[1])
         sizes = np.bincount(lab.ravel(), minlength=n + 1)
         for k, box in enumerate(ndi.find_objects(lab), 1):
@@ -37,6 +37,11 @@ def one(job):
             at = tuple(slice(s.start * q, min(e, s.stop * q)) for s, q, e in zip(box, (fz, f, f), (Z, Y, X)))
             grow = lambda a: a.repeat(fz, 0).repeat(f, 1).repeat(f, 2)[:at[0].stop - at[0].start, :at[1].stop - at[1].start, :at[2].stop - at[2].start]
             region, core = grow(near) & raw[at], grow(here) & raw[at]
+            if least[0] == "smooth" and img.ndim == 2:  # as places() does now, after it has found them
+                wide = tuple(slice(max(0, s.start - 4), s.stop + 4) for s in box[1:]); own = int(np.bincount(small[i][box][here]).argmax()); big = (lab[0][wide] > 0) & (sizes[lab[0][wide]] >= least[1]) & (lab[0][wide] != k)
+                full = np.zeros(bad.shape[1:], bool); full[wide] = smooth(lab[0][wide] == k, small[i][0][wide] == own, np.zeros_like(big), big, least[1])
+                box, here = (slice(0, 1), *(slice(max(0, s.start - 5), s.stop + 5) for s in box[1:])), None; at = tuple(slice(s.start * q, min(e, s.stop * q)) for s, q, e in zip(box, (fz, f, f), (Z, Y, X))); part = full[None][box]
+                ring = part | ndi.binary_dilation(part, np.ones((1, 3, 3))) & (lab[box] == 0); core = grow(part) & raw[at]; region = grow(ring) & raw[at] | grow(part & ~bad[box]); here = part
             b, a = t[at][region], m[at][region]; true, before = np.bincount(b, minlength=K), int((a != b).sum())
             by = [int(np.bincount(s[box][here]).argmax()) for s in small]; others = by[:i] + by[i + 1:]; most = max(others, key=others.count)
             agree = most if most != by[i] and others.count(most) * 2 > len(others) else by[i]

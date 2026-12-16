@@ -97,8 +97,9 @@ Do not break these. Each has a check in `test_app.py`.
 - **The person wins.** Their lines in `answers.jsonl` are only added to. A decision holds while the content of the image and masks is the same (for files over 64 MB: size and
   date). An answer stays with its place in the image: it holds when the list gets another order, and with another judge that marks the same place. It never moves to another place.
 - **A changed file never undoes a decision in silence.** The case goes back to the person and says why. The exception is a change they asked for.
-- **One place, one answer.** A place ends where this mask or another one changes its answer (flat images, up to four masks). The question offers every answer any mask gives there, in a fixed order, and never says whose it is.
+- **One place, one answer.** A place ends where this mask or another one changes its answer (flat images, up to four masks). At a clear place where the others agree, the page shows it twice, as A and B. The order comes from the place (`mineIsA()` in `app.js`), and nothing on the page says whose is whose. Else the question offers every answer any mask gives there, in a fixed order.
 - **"Not sure" and "A mix" count as open.** Accept is the blue button only after the person's own answers, and not while a clear place is open.
+- **What was accepted is what is on the screen.** After a decision the answers are locked, until the decision is undone. Its file in `corrected/` goes at that moment.
 - **A press counts only on a screen that has been there for 400 ms.** So a double click or a held key settles nothing that nobody has seen (`meant()` in `app.js`).
 - **The tool never touches a file it did not make.** It refuses a results folder that holds someone else's `scores.csv`. Only an upload to `serve` moves files, to `replaced/`. A file in `approved/` that somebody changed or put there under
   a name we need is moved to `not-approved/`, never overwritten.
