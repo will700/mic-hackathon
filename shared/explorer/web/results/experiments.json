@@ -1385,6 +1385,17 @@
 "result": "About 5. Vesicles, order inside a volume: 2 volumes 0.59 (0.50-0.66), 5: 0.73 (0.69-0.77), 10: 0.75, 14: 0.72; spot 0.65 / 0.70 / 0.73 / 0.70. Placenta: 2 volumes 0.92, 5: 0.98, 6: 0.97 (5 held-out volumes). One seed per size. e15/report_e15.md",
 "status": "kept",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "11:15",
+"who": "Will (day run)",
+"ds": "lamella",
+"name": "E12b Accept with ONE given lamella model mask (cut chosen on 4 dev folds, applied to the 5th): loose pieces, our fold-model reference, or their rank average",
+"why": "can the judge promise anything with one lamella mask?",
+"result": "The reference holds its promise better than loose pieces. Bad = worst quarter of given model masks (pixel agreement below 99.56%, a strict line). Cautious (target 5% bad): reference accepts 52% with 7% bad; loose pieces 14% with 17% (its cut does not carry across folds); average 44% with 7%. Balanced (10%): 69 / 70 / 77% accepted with 11-13% bad. Lenient (20%): 82-93% with 19-21%. Lamella promises would need the reference weights (train_lamella.py has them). e12/report_e12_lamella.md",
+"status": "info",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }
