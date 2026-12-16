@@ -146,7 +146,7 @@ Our findings are in the report at the top of `2026-12-15-overnight-plan.md` and 
 | A plain average is as good as any structured combination | **Agrees** (Zenk: simple aggregation is hard to beat). Nothing found on whether disagreement between kinds of evidence marks a bad mask | opened by agent |
 | About 10% bad among accepted costs 25 to 40% sent to review | Nothing found that reports this trade-off for segmentation, so the number is ours to state. Luo and Zhou ([arXiv 2504.07611](https://arxiv.org/abs/2504.07611)) warn that an average guarantee can hide a bad tail of images, which is why we count per sequence | opened by agent |
 
-**What to take from it:**
+**What to take from it** (the follow-ups worth running are queued in `shared/test-queue/`, 16 Dec):
 - **Nothing here is a reason to change the judge.** No published method was found that we have not tried and that fits masks-only input.
 - **One scoring point, already met:** Joham et al. say pooling all cases into one ranking "rewards ordering sites by
   difficulty". We order inside a case and count each sequence or volume once.

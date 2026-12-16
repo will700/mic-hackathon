@@ -20,6 +20,11 @@ folder and the commands: `docs/notes/2026-12-15-product-system-design.md`, "The 
 Open a folder of images and masks, watch it judge, answer its questions, keep the decisions on disk: `uv run shared/app/run.py`. Works on
 all three raw datasets. **The judge in it is a placeholder, so every score is invented.** How to run it and plug in a judge: `app/README.md`.
 
+### `test-queue/`: what still needs testing
+
+One file per test, most important first. Anyone adds, takes and closes items: `python3 shared/test-queue/tq.py`,
+rules in `test-queue/README.md`.
+
 ### `bench/`: run many lamella experiments in parallel
 
 Scores any number of experiment files on the lamella dev images across all cores and prints one ranked table.

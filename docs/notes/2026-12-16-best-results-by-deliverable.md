@@ -73,6 +73,8 @@ volumes, 8 masks each. Placenta: 2 labelled volumes, 10 masks each. Brackets are
 
 ## Not tested or not built yet
 
+Tests that somebody should still run are queued, most important first, in `shared/test-queue/`.
+
 - **The CSV we submit for 3D** (one `file` column, best first in each volume): a tested draft from judge version 5 exists for all 67 volumes (`workspaces/will/submission-3d/`). Not handed in; the format questions for the organisers are open. Read as files, its rows score 0.92 on placenta and 0.89 on vesicles on the labelled volumes (the judge's 0.93 ties two identical masks, which a list cannot), and -0.92 and -0.89 upside down. These are rank correlations on 2 and 5 volumes, not percentages; the organisers score the hidden 18 and 42. A rule that gets 0.98 on the two placenta volumes is not used, because it turns WL006 and WL007 the other way (`2026-12-16-claude-looks-placenta.md`).
 - **The lamella holdout** (37 images): shut. It is not a clean test for image fit (`2026-12-15-findings-audit.md`).
 - **Placenta WL006 and WL007:** our two best rules order them opposite ways and there is no label. The reference model sides with judge version 5 (`2026-12-16-claude-looks-placenta.md`).

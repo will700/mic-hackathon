@@ -143,6 +143,7 @@ We also talk in **#b4** on the hackathon Slack (channel ID `[channel id removed]
 | A decision | `docs/decisions.md`, the decisions ledger: append an entry in the format below |
 | A finding, research, how-to, data description or dead end | `docs/notes/YYYY-MM-DD-<topic>.md`, one topic per file |
 | Who is on what, what works, what's blocked, open questions | "Current state" at the bottom of this file (`AGENTS.md`) |
+| A test somebody should run, but nobody is running yet | `shared/test-queue/`, one file per test, most important first (`python3 shared/test-queue/tq.py`) |
 | Source material worth keeping as it is (organisers' text and so on) | `docs/reference/` |
 | Code, experiments and drafts | your workspace, then `shared/` (see "Workspaces") |
 
@@ -335,6 +336,9 @@ Keep this short. Replace stale lines; don't add to them.
   so an LLM or vision-model step is affordable if we want one. On the workstation, start heavy jobs with
   `workspaces/will/tools/safe-run` (memory cap per job; a watchdog stops the largest job before memory runs out):
   `docs/notes/2026-12-15-workstation-memory-safety.md`.
+- **Tests still to run (16 Dec, Will): `shared/test-queue/`.** One file per test, most important first; `python3 shared/test-queue/tq.py` lists them.
+  Add a test there when you think of one, take one before you start it, and close it with a one-line result (`shared/test-queue/README.md`).
+  Seeded with nine from the notes; the two that could change what we hand in: the judge with the 3D Accept limits on all 67 volumes, and placenta WL006 and WL007 by eye.
 - **In progress** (one line per person):
   - **Yoel:** the app, day two (from 13:55, several agents at once): the real judge goes in as our teammates make it, error map, sure places first, public demo, Windows and Linux, a page per model, a lab page. Plan and log: `workspaces/yoel/app-day-two.md`. Order of places: tested with simulated experts, Yoel decides: places where the other masks clearly disagree first, then stop (`workspaces/yoel/review-order/EVAL.md`). (Tried and dropped 16 Dec: a small network trained on corrected lamella masks as a second opinion on one mask, 0.57 against 0.84 for loose pieces, `workspaces/yoel/second-opinion/README.md`. **Claim released:** Will's day run may use lamella in E3.) The mock-up in `workspaces/yoel/mockup/` is on its second version (inbox with a live run, one question at
     a time). The real app is in `shared/app/` (15 Dec, night): real readers, results folder, commands and live inbox, with a **placeholder judge**. Installs with one command and has sample images with a tour. A lab can send cases and get decisions by web call (`maskcheck serve`, 16 Dec). **Docs for users, labs and judge writers: `shared/app/mask_inbox/docs/README.md`**, also in the app. Log: `workspaces/yoel/overnight-app.md`. The
