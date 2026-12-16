@@ -13,7 +13,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 #world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 #world.fly { will-change: transform; }  /* moved as one picture. Drawn again, and sharp, once it stands still */
 /* On the way in, everything but the tool steps back, so it is clear where we are going */
-.node:not(#tool), #lines { transition: opacity calc(.45s * var(--slow, 1)); }
+.node:not(#tool), #lines { transition: opacity calc(.8s * var(--slow, 1)); }
 .inside .node:not(#tool), .inside #lines, .inside .trip { opacity: .12 !important; }
 #lines { position: absolute; overflow: visible; width: 1px; height: 1px; }
 #lines path { fill: none; stroke: #bdbdbd; stroke-width: 2.5; transition: stroke .3s; }
@@ -87,26 +87,24 @@ const pic = (c, t, what) => `/loop/${c}-${t}-${what}.webp?${ID}`;
 const W = 640;  // how wide the tool is on the canvas. Its page is as wide as the window, so at full zoom it is sharp and fills it
 let ID = '', cam = { x: 0, y: 0, z: 1 }, H = 400, LINES = {}, inside = false, seen = 0, place = new Map(), chains = new Map(), missed = [], state = {};
 
-/* How things move: springs, as in Remotion. One curve for all that glides, one with a little bounce for what lands */
+/* How things move: calmly. Everything starts and stops softly, and nothing bounces. A spring was tried: it starts at nearly full speed and feels rushed */
 let SLOW = 1;  // run.py --slow 4 plays everything at a quarter of the speed, for a recording
 const ms = (t) => t * SLOW;
-const glide = (t, speed) => 1 - (1 + speed * t) * Math.exp(-speed * t);  // t in seconds. No overshoot
-const bounce = (t) => 1 - Math.exp(-11 * t) * (Math.cos(15 * t) + 11 / 15 * Math.sin(15 * t));
-const curve = (f, secs) => `linear(${Array.from({ length: 41 }, (_, i) => (i === 40 ? 1 : f(i / 40 * secs)).toFixed(4)).join()})`;
-const GLIDE = curve((t) => glide(t, 7), 1), LAND = curve(bounce, .5);
+const soft = (t) => t * t * t * (t * (6 * t - 15) + 10);  // 0 to 1, at rest at both ends
+const GLIDE = `linear(${Array.from({ length: 41 }, (_, i) => soft(i / 40).toFixed(4)).join()})`, LAND = 'cubic-bezier(.25, .6, .25, 1)';
 const move = (el, frames, secs, easing = GLIDE) => (still || !el ? null : el.animate(frames, { duration: ms(secs * 1000), easing }));
-const land = (el, from = .9) => move(el, [{ scale: from }, { scale: 1 }], .5, LAND);
+const land = (el, from = .9) => move(el, [{ scale: from }, { scale: 1 }], .7, LAND);
 // Calls draw(0 to 1) on each frame. The answer is true when it got there, and false when cancelled() said so on the way
-const run = (speed, draw, cancelled) => new Promise((ok) => {
+const run = (secs, draw, cancelled) => new Promise((ok) => {
   if (still) { draw(1); return ok(true); }
   let began, there = false;
   const frame = (now) => {
     if (cancelled()) return there || ok(false);
     began ??= now;
-    const p = glide((now - began) / 1000 / SLOW, speed);
-    draw(p > .9995 ? 1 : p);
-    if (p > .985 && !there) { there = true; ok(true); }  // near enough to go on with the next thing, while this one settles
-    if (p <= .9995) requestAnimationFrame(frame);
+    const t = Math.min(1, (now - began) / ms(secs * 1000)), p = soft(t);
+    draw(p);
+    if (p > .99 && !there) { there = true; ok(true); }  // near enough to go on with the next thing, while this one settles
+    if (t < 1) requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
 });
@@ -144,10 +142,10 @@ function draw() {
 }
 function show() { flight += 1; world.classList.remove('fly'); draw(); }  // at once, for the hand on the canvas
 // Straight to a view. The zoom grows by the same share each moment, and one point of the canvas stays still: anything else looks like stop and go
-async function fly(to, speed = 5) {
+async function fly(to, secs = 2.2) {
   const me = flight += 1, from = cam, same = Math.abs(to.z / from.z - 1) < .01;
   world.classList.add('fly');
-  return run(speed, (p) => {
+  return run(secs, (p) => {
     const z = from.z * (to.z / from.z) ** p, q = same ? p : (z - from.z) / (to.z - from.z);
     cam = p === 1 ? to : { z, x: from.x + (to.x - from.x) * q, y: from.y + (to.y - from.y) * q };
     draw();
@@ -171,13 +169,19 @@ async function open(id) {
   const row = rowOf(id);
   if (!row) { frame.contentWindow.location.hash = `#/case/${id}`; return; }
   row.style.cssText = 'outline: 4px solid var(--go); outline-offset: -4px; background: #eef4ff';
-  move(row, [{ scale: 1 }, { scale: .98 }, { scale: 1 }], .25, 'ease-out');
-  await wait(240);
-  (rowOf(id) || row).click();
-  await wait(30);
-  appear();
+  move(row, [{ scale: 1 }, { scale: .98 }, { scale: 1 }], .45, 'ease-in-out');
+  await wait(450);
+  await blend(() => (rowOf(id) || row).click());
 }
-const appear = () => move(page().querySelector('#app'), [{ opacity: 0, scale: .985 }, { opacity: 1, scale: 1 }], .45);  // a new screen of the tool comes up, it is not just there
+// One screen of the tool turns into the next, without a blank moment in between. Done when the next one is there, while it still blends
+async function blend(act) {
+  const d = page(), was = d.location.hash, next = async () => { act(); for (let i = 0; i < 40 && d.location.hash === was; i += 1) await new Promise((ok) => setTimeout(ok, 25)); await new Promise((ok) => setTimeout(ok, 60)); };
+  if (still || !d.startViewTransition) return next();  // an older browser changes at once
+  if (!d.getElementById('blend')) d.head.insertAdjacentHTML('beforeend', `<style id="blend">::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: ${ms(700)}ms; animation-timing-function: ease-in-out; }</style>`);
+  const t = d.startViewTransition(next);
+  t.ready.catch(() => {}); t.finished.catch(() => {});
+  await t.updateCallbackDone;
+}
 const near = () => ({ z: innerWidth / W, x: 0, y: 56 });
 async function enter(id) {
   const me = going = {};
@@ -185,9 +189,9 @@ async function enter(id) {
   document.body.classList.add('inside');
   freeze(true);
   buttons(); frame.focus({ preventScroll: true });
-  if (id) { await open(id); await wait(420); }  // seen on the canvas first, so it is clear what we go to
+  if (id) { await open(id); await wait(700); }  // seen on the canvas first, so it is clear what we go to
   if (going !== me) return;  // they went back before it began
-  await fly(near(), 4.6);
+  await fly(near(), 2.6);
 }
 async function leave() {
   going = null;
@@ -215,7 +219,7 @@ function spot(el) {  // where something is on the screen. Inside the tool: where
 function put(p) { at = p; hand.style.transform = `translate(${p.x}px, ${p.y}px)`; }
 function glideTo(to) {  // a slight bow, as a hand does, and longer ways take a little longer
   const me = trip += 1, from = at, dx = to.x - from.x, dy = to.y - from.y, far = Math.hypot(dx, dy);
-  return run(far > 700 ? 7.5 : 9, (p) => { const bow = Math.sin(Math.PI * p) * .07; put({ x: from.x + dx * p + dy * bow, y: from.y + dy * p - dx * bow }); }, () => me !== trip);
+  return run(Math.min(1.6, .9 + far / 1500), (p) => { const bow = Math.sin(Math.PI * p) * .07; put({ x: from.x + dx * p + dy * bow, y: from.y + dy * p - dx * bow }); }, () => me !== trip);
 }
 function say(text) {
   const b = $('b', hand);
@@ -223,7 +227,7 @@ function say(text) {
   if (!text) return;
   hand.classList.toggle('left', at.x > innerWidth - 400);
   hand.classList.toggle('up', at.y > innerHeight - 130);
-  move(b, [{ opacity: 0, scale: .8 }, { opacity: 1, scale: 1 }], .4, LAND);
+  move(b, [{ opacity: 0, scale: .95 }, { opacity: 1, scale: 1 }], .45, LAND);
 }
 async function point(find, text, read = 1500) {  // go there, say why, and give people time to read it
   const el = find();
@@ -235,10 +239,10 @@ async function point(find, text, read = 1500) {  // go there, say why, and give 
   if (!acting) throw 0;
 }
 async function press(el) {
-  move($('svg', hand), [{ scale: 1 }, { scale: .75 }, { scale: 1 }], .3, 'ease-in-out');
-  move($('i', hand), [{ opacity: 1, scale: .2 }, { opacity: 0, scale: 1.5 }], .55, 'ease-out');
-  move(el, [{ scale: 1 }, { scale: .94 }, { scale: 1 }], .3, 'ease-in-out');
-  await wait(170);
+  move($('svg', hand), [{ scale: 1 }, { scale: .8 }, { scale: 1 }], .45, 'ease-in-out');
+  move($('i', hand), [{ opacity: 1, scale: .2 }, { opacity: 0, scale: 1.5 }], .8, 'ease-out');
+  move(el, [{ scale: 1 }, { scale: .96 }, { scale: 1 }], .45, 'ease-in-out');
+  await wait(320);
 }
 const button = (text) => () => [...page().querySelectorAll('button, a')].find((b) => b.textContent.includes(text));
 async function demo() {
@@ -253,22 +257,21 @@ async function demo() {
   buttons();
   try {
     await whole();
-    await point(() => $(`#tray [data-case="${id}"]`), 'The tool is not sure about this image, so it waits for a person.', 2300);
-    await point(() => rowOf(id), 'The person opens it from the list in the tool.', 1500);
+    await point(() => $(`#tray [data-case="${id}"]`), 'The tool is not sure about this image, so it waits for a person.', 3000);
+    await point(() => rowOf(id), 'The person opens it from the list in the tool.', 2300);
     await press();
     say('');
     await enter(id);
-    await point(() => page().querySelector('.frame .pin'), 'Red is where this mask is likely wrong.', 1900);
+    await point(() => page().querySelector('.frame .pin'), 'Red is where this mask is likely wrong.', 2800);
     const redo = button('Redo the masks');
-    await point(redo, 'The person agrees, and asks for new masks.', 1500);
-    await press(redo()); redo().click();
-    await wait(120);
-    appear();
-    await wait(250);
+    await point(redo, 'The person agrees, and asks for new masks.', 2400);
+    await press(redo());
+    await blend(() => redo().click());
+    await wait(700);
     const left = page().querySelector('.case');  // it shows the next image if one is waiting, else the list
     say(left ? 'Saved. The tool moves on to the next image.' : 'Saved. Nothing else waits, so the tool shows its list again.');
-    await wait(2000);
-    await point(() => $('#out'), 'Back to the loop, to see where the image goes.', 1300);
+    await wait(2800);
+    await point(() => $('#out'), 'Back to the loop, to see where the image goes.', 2000);
     await press($('#out'));
     say('');
     hand.style.opacity = 0;
@@ -317,8 +320,8 @@ async function travel(line, src, label, seconds = 1.5) {
   card.style.offsetPath = `path("${LINES[line][0]}")`;
   world.append(card);
   path.classList.add('on');
-  card.animate([{ opacity: 0, scale: .7 }, { opacity: 1, scale: 1, offset: .14 }, { opacity: 1, scale: 1, offset: .86 }, { opacity: 0, scale: .75 }], { duration: ms(seconds * 1000), fill: 'both' });
-  await card.animate([{ offsetDistance: '0%' }, { offsetDistance: '100%' }], { duration: ms(seconds * 1000), easing: 'cubic-bezier(.5, 0, .2, 1)', fill: 'both' }).finished.catch(() => {});
+  card.animate([{ opacity: 0, scale: .85 }, { opacity: 1, scale: 1, offset: .14 }, { opacity: 1, scale: 1, offset: .86 }, { opacity: 0, scale: .88 }], { duration: ms(seconds * 1000), fill: 'both' });
+  await card.animate([{ offsetDistance: '0%' }, { offsetDistance: '100%' }], { duration: ms(seconds * 1000), easing: 'cubic-bezier(.45, 0, .35, 1)', fill: 'both' }).finished.catch(() => {});
   card.remove();
   if (![...document.querySelectorAll('.trip')].some((c) => c.style.offsetPath === card.style.offsetPath)) path.classList.remove('on');
 }
@@ -336,25 +339,25 @@ async function step(e, seen) {
   if (e.kind === 'trouble') return says('seg', `${c}: ${e.why}`);
   if (e.kind === 'image') {
     says('scope', `${c}${e.again ? ', taken again' : ''}`, image);
-    await go('image', image, '', .9);
+    await go('image', image, '', 1.4);
     if (!seen) return;
     return says('seg', t > 1 ? `${c}, new image` : `Drawing masks for ${c}`, image);
   }
   if (e.kind === 'masks') {
     says('seg', e.planted ? `${c}: we planted a mistake in this first try` : t > 1 ? `${c}, try ${t}` : `3 masks for ${c}`, masks);
-    return go('masks', masks, t > 1 ? `Try ${t}` : '', 1);
+    return go('masks', masks, t > 1 ? `Try ${t}` : '', 1.5);
   }
   const was = place.get(c);
   if (was) { place.delete(c); lists(); }
   if (e.to === 'masks' || e.to === 'image') {
     const line = e.to === 'masks' ? 'segment' : 'again', node = e.to === 'masks' ? 'seg' : 'scope';
-    await go(line, masks, e.person ? 'A person sent it back' : 'Sent back', 1.7);
+    await go(line, masks, e.person ? 'A person sent it back' : 'Sent back', 2.6);
     return says(node, `${c} came back. ${e.why}`, e.to === 'masks' ? masks : image);
   }
-  await go(e.to, masks, e.to === 'accept' && e.person ? (e.corrected ? 'Corrected by a person' : 'Accepted by a person') : '', e.to === 'review' ? .7 : 1.05);
+  await go(e.to, masks, e.to === 'accept' && e.person ? (e.corrected ? 'Corrected by a person' : 'Accepted by a person') : '', e.to === 'review' ? 1.1 : 1.6);
   place.set(c, { to: e.to, src: masks });
   lists();
-  if (seen) { const id = { review: 'tray', accept: 'accept', pile: 'pile' }[e.to]; land($(`#${id} .big`), 1.35); land($(`#${id} .grid`).lastElementChild, .5); }
+  if (seen) { const id = { review: 'tray', accept: 'accept', pile: 'pile' }[e.to]; land($(`#${id} .big`), 1.15); land($(`#${id} .grid`).lastElementChild, .8); }
 }
 function lists() {
   for (const [id, to] of [['tray', 'review'], ['accept', 'accept'], ['pile', 'pile']]) {

@@ -145,7 +145,7 @@ image, and "Back to the loop" shows your decision travel on. 20 images, about tw
 
 **"Show a check"** plays one check by itself: a pointer opens an image from the tool's list, shows the red, asks for new masks and goes back, and says at each step what it does. It presses the real buttons, and the rest
 of the loop waits meanwhile. Touch a key or the mouse to take over. The address `/loop/#show` starts it as soon as an image waits for a person, for a recording. To film it:
-`node shared/app/loop/record.mjs OUT.mp4` (about 3 minutes for 46 seconds at 60 pictures a second). It plays the page slowly (`run.py --slow 4`) and speeds the film up, so nothing stutters. Do not use
+`node shared/app/loop/record.mjs OUT.mp4` (about 8 minutes for 60 seconds at 60 pictures a second). It plays the page slowly (`run.py --slow 8`) and speeds the film up, so nothing stutters. Do not use
 `agent-browser record`: it leaves out the moments where nothing moves, and everything seems to jump.
 
 - **Real:** the tool, its judge, each decision, and the web calls between the tool and the rest (`POST /cases`, and the messages of `--notify`). `loop/run.py` is also an example of a lab's side of them.

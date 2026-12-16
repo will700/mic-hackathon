@@ -1,12 +1,12 @@
-// Films the loop, with one check played by the pointer: node shared/app/loop/record.mjs OUT.mp4 [seconds]
-// Needs uv, ffmpeg, agent-browser and Node 22. The page plays at a quarter of its speed, and for each 1/60 s of the film we take the picture
-// that was on the screen then. So the film is smooth also on a slow computer. 46 seconds take about 3 minutes.
+// Films the loop, with one check played by the pointer: node shared/app/loop/record.mjs OUT.mp4 [seconds] [how many times slower, 8]
+// Needs uv, ffmpeg, agent-browser and Node 22. The page plays 8 times slower, and for each 1/60 s of the film we take the picture
+// that was on the screen then. So the film is smooth also on a slow computer. 60 seconds take about 8 minutes.
 import { spawn, execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const [, , out, seconds = '46'] = process.argv, SLOW = 4, PORT = 8339, [WIDE, HIGH] = [1440, 810];
-if (!out) { console.error('Say where the film goes: node record.mjs OUT.mp4 [seconds]'); process.exit(2); }
+const [, , out, seconds = '60', slow = '8'] = process.argv, SLOW = Number(slow), PORT = 8339, [WIDE, HIGH] = [1440, 810];
+if (!out) { console.error('Say where the film goes: node record.mjs OUT.mp4 [seconds] [slower]'); process.exit(2); }
 const browser = (...a) => execFileSync('agent-browser', a, { encoding: 'utf8' }).trim(), wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const loop = spawn('uv', ['run', join(dirname(fileURLToPath(import.meta.url)), 'run.py'), '--no-browser', '--port', PORT, '--slow', SLOW], { stdio: ['ignore', 'pipe', 'inherit'] });
 try {
