@@ -1198,6 +1198,17 @@
 "result": "Passes the app check-judge for vesicle, placenta and lamella. ONNX equals torch to 1e-3 (same mask on every voxel tested); a vesicle volume in 2 s on CPU with onnxruntime. Reason moved under image_fit because the interface requires disagreement = None with one mask. reference/README.md",
 "status": "kept",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "10:44",
+"who": "Will (day run)",
+"ds": "lamella",
+"name": "E11 (one try) lamella corrected mask first: energy_l1 with SAM2 fine encoder features (8 PCA dims) added to its brightness and contrast description",
+"why": "the organisers question; DINOv2 failed at it on 15 Dec because its patches are coarse",
+"result": "No gain. Same images and code path: base 56.8% per image / 49.0% per sequence; SAM2 alone 46.2% / 46.5% (far better than DINOv2 15-19%, but below base); base + SAM2 48.5% / 41.8%, -7.2 points per sequence (-18.4 to +3.7). energy_l1 stays. (Base here 57% not 61%: the sweep cache image and the judge normalise slightly differently.) e11/report_e11.md",
+"status": "dropped",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }
