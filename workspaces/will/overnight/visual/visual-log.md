@@ -38,3 +38,8 @@ One material per round. Look at the worst masks on folds 0-2 only, say what is p
 - **Why one mask fails here:** the worst mask paints big smooth blobs, including a whole bright cell (WL019). Smooth, large regions that follow
   image brightness look fine to every one-mask check (image fit, pieces, edges). Only comparison with other masks shows it. With 22 masks in
   2 volumes this is a warning, not a measurement: say "one placenta mask: review only".
+
+## Follow-up to round 3, 16 Dec ~04:30: big pieces
+- Idea: rings on organelles are bigger than vesicles, so flag the share of a mask in pieces above the 99th percentile of piece size (folds 0-2).
+- Folds 3-4 (17 volumes): 0.60 alone; with loose pieces 0.77, against 0.78 alone. **Dropped.** The extra rings are vesicle-sized membranes
+  on round organelles, not big blobs. Nothing tried tonight catches them with one mask.

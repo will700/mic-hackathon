@@ -18,7 +18,7 @@ judge's rank and the true rank, per dataset, for the recommended judge (one mask
 - **Extra pieces go unnoticed on vesicles:** 14 of 25 misses, mostly `u3d_few` drawing rings on organelles (visual round 3). No one-mask check
   catches a plausible-looking ring in the wrong place.
 
-**Tried and dropped (16 Dec, 04:35): agreement that lets near-copies vote once** (masks linked at Dice 0.9 or 0.95, each mask scored only
+**Tried and dropped (16 Dec, 04:26): agreement that lets near-copies vote once** (masks linked at Dice 0.9 or 0.95, each mask scored only
 against the other clusters; idea 5 of `docs/notes/2026-12-15-label-free-evaluation-techniques.md`). It spots bad masks worse everywhere
 (placenta 0.81 against 0.99, vesicles 0.94 against 0.96) and picks better only on vesicles. Plain agreement stays; the tool should warn
 instead (`../clustered_agree.py`).
