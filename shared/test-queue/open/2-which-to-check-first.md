@@ -5,5 +5,5 @@
 - **How:** lab_calib_models.py (E32b) with the checked volumes chosen in three orders instead of at random only: lowest score first, random, and next to the point halfway between good and bad answers so far (function play in workspaces/yoel/lab-learns/learns.py). k = 3, 5, 10; answers wrong 0, 10, 20%. Report accepted share of the whole list and bad among those.
 - **Time:** 30 min
 - **Needs:** the workstation (reference scores)
-- **Owner:** nobody yet
+- **Owner:** Will (day run), since 2026-12-16
 - **Source:** workspaces/yoel/lab-learns/README.md
