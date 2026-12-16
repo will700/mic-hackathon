@@ -1253,6 +1253,17 @@
 "result": "Not a reliable gain. Vesicles: folds choose 0.7-0.8, held-out order +0.021 (-0.000 to +0.040) over 0.5 (0.72 to 0.75); placenta: folds keep 0.5 (stricter is worse, 0.81 to 0.76). Keep 0.5, one setting for both objects. e14/report_e14.md",
 "status": "dropped",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "10:48",
+"who": "Will (day run)",
+"ds": "lamella",
+"name": "Lamella with two given model masks: which one-mask check picks the better? (all 396 pairs of the 3 given models, 132 dev images)",
+"why": "agreement gives two masks the same number; the judge needs a rule for 2 lamella masks",
+"result": "Borders on real edges (fit_edge) 75% (67-82%) of pairs, our fold models 70% (61-79%), loose pieces 68% (60-75%), SAM2 66-68%, self-fit 59%, Pt layer 52%; luck 50%. Quality lost 0.0006 vs 0.0019 random (pixel share). Best of 7 on the same images, so slightly optimistic; the top three overlap. Suggest fit_edge or the one-mask average for 2 lamella masks. e5/report_lamella_two.md",
+"status": "info",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }
