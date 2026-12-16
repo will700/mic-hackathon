@@ -6,5 +6,5 @@
 .notice.demo nav a[aria-current] { background: var(--paper); color: var(--ink); box-shadow: 0 0 0 1px var(--line); }
 .notice.demo .link { font: inherit; font-weight: var(--medium); margin-right: var(--s-2); }
 /* With a visitor's own folder (own.js): no typing of paths, no place for results, and no tour, as that would leave their images */
-.own .typing, .own .halves > div > h2, .own #there, .own .where-is, .own #place, .own #tour-again { display: none !important; }
+.own .typing, .own .halves > div > h2, .own .folders, .own .where-is, .own #place, .own #tour-again { display: none !important; }
 @media (max-width: 900px) { .notice.demo { padding: var(--s-1) var(--s-4); } }

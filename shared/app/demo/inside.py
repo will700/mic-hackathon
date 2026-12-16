@@ -136,6 +136,7 @@ def tif(path, what, *more):
 
 
 readers._tif = tif
+readers.as_file = lambda path, size: size > 3e8  # a large file is told apart by its bytes, not by its pixels, as those would fill the page's memory
 readers.memory = lambda: None  # what it says about the computer is not true here. Instead:
 _arrays = judging.judge_arrays
 
@@ -193,12 +194,12 @@ class Ask(server.Handler):
         make(self.wfile)
 
 
-APP = server.App(sample=False)
+APP, OUT = server.App(sample=False), pathlib.Path("/out")
 
 
 def opened(name):
     """The page has put a folder at /in/NAME. Its results stay beside it, so the same folder opens with its answers while this page is open."""
-    APP.results = pathlib.Path("/out") / name
+    APP.results = OUT / name
 
 
 def ask(method, path, body=""):

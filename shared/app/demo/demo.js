@@ -2,7 +2,7 @@
 // would make to server.py, from files that build.py made beforehand. What the visitor says stays in their browser.
 // said(), heard() and tables() do the same as Store in mask_inbox/results.py. test_app.py ("demo") compares the two.
 window.DEMO ??= (() => {  // own.js is first, when somebody opens their own folder
-  const KINDS = ['lamella', 'vesicle', 'placenta'], STEP = { lamella: 450, vesicle: 1500, placenta: 1500 };  // how long one image takes in the replay
+  const KINDS = ['lamella', 'series', 'vesicle', 'placenta'], STEP = { lamella: 450, series: 450, vesicle: 1500, placenta: 1500 };  // how long one image takes in the replay
   const asked = location.search.slice(1).split('&')[0], KIND = KINDS.includes(asked) ? asked : 'lamella';
   const COPY = location.search.endsWith('&tour');  // the tour of somebody who has answers already: it runs on a set of its own, so theirs stay as they are
 
@@ -37,11 +37,21 @@ window.DEMO ??= (() => {  // own.js is first, when somebody opens their own fold
     if (!S.t && !landing()) { S.t = Date.now(); save(); }
     const n = arrived(), all = D.cases.length, here = D.cases.slice(0, n), words = said();
     here.forEach((c) => { revs[c.id] ??= ++rev; });
+    const series = alike(here, words);
     if (theirs !== boot) since = 0;
     bar_();
     return { ...D.state, open: true, boot, rev, mode: S.mode,
-      run: { ...D.state.run, mine: true, total: all, done: n, status: S.held != null && n < all ? 'paused' : n < all ? 'running' : 'finished', current: n < all && S.t ? [D.cases[n].id] : [], seconds_left: n < all ? Math.ceil((all - n) * STEP[KIND] / 1000) : null },
+      run: { ...D.state.run, mine: true, series, total: all, done: n, status: S.held != null && n < all ? 'paused' : n < all ? 'running' : 'finished', current: n < all && S.t ? [D.cases[n].id] : [], seconds_left: n < all ? Math.ceil((all - n) * STEP[KIND] / 1000) : null },
       cases: here.filter((c) => revs[c.id] > since).map((c) => ({ ...c, said: words[c.id] || {} })) };
+  }
+
+  // The image they accepted last, and those of the same scene that nobody has begun with: series() in results.py and leads() in upnext.py. Which ones look the same was worked out beforehand
+  const decided = (c, s) => (s.outcome ? s.outcome : s.held ? 'review' : c.verdict[S.mode]);
+  function alike(here, words) {
+    const l = S.lines.findLast((x) => x.kind === 'decision' && x.outcome && !x.like), c = l && here.find((x) => x.id === l.case), s = c && words[c.id];
+    if (!c || s.outcome !== 'accept' || s.corrected || s.like || s.mask !== c.order[0]) return null;
+    const begun = new Set(S.lines.map((x) => x.case)), like = here.filter((x) => D.like[c.id]?.includes(x.id) && !begun.has(x.id) && decided(x, words[x.id] || {}) === 'review').sort((a, b) => a.masks[a.order[0]].rank_score - b.masks[b.order[0]].rank_score);
+    return like.length ? { case: c.id, like: like.map((x) => x.id) } : null;
   }
 
   /* What the person said, as Store.said() in results.py. Simpler, as the files and the judge never change here */
@@ -67,7 +77,7 @@ window.DEMO ??= (() => {  // own.js is first, when somebody opens their own fold
       const c = D.cases.find((x) => x.id === id), first = c.order?.[0], { last } = s; delete s.last;
       if (s.spots && !Object.keys(s.spots).length) delete s.spots;
       if (last?.outcome) {
-        Object.assign(s, { outcome: last.outcome, next: last.next_step || '' }, last.mask == null ? {} : { mask: last.mask - 1 });
+        Object.assign(s, { outcome: last.outcome, next: last.next_step || '' }, last.mask == null ? {} : { mask: last.mask - 1 }, last.like ? { like: last.like } : {});
         if (last.corrected) s.corrected = { file: `corrected/${c.masks[last.mask - 1].source}/${id}.tif`, places: last.corrected.split(';').length, key: last.corrected };
       } else if (Object.entries(found[id] || {}).some(([at, wrong]) => wrong && content(c, +at.split(':')[0]) === content(c, first)) || Object.values(s.spots || {}).some((f) => f.by[first] !== f.says)) s.held = 'mistake';
     }
@@ -79,13 +89,12 @@ window.DEMO ??= (() => {  // own.js is first, when somebody opens their own fold
       if (l.kind === 'mode') { S.mode = l.mode; continue; }
       const c = D.cases.find((x) => x.id === l.case);
       if (!c) return { error: 'This image is not in the demo.' };
-      if (l.kind !== 'decision' && said()[c.id]?.outcome) return { error: 'You decided about this image. Undo that first, then change your answers.' };
       if (l.kind === 'decision') open[c.id] = !l.outcome;
       else if (!(open[c.id] ?? !words[c.id]?.outcome)) return { error: 'You decided about this image. Undo that first, then change your answers.' };
       if (l.kind === 'spot' && l.says != null) {
         const shape = await outline(c, l.path); if (shape.error) return shape;
         done.push({ kind: 'spot', case: c.id, says: l.says, shape, spot: l.spot ?? 1 + Math.max(0, ...S.lines.filter((x) => x.kind === 'spot' && x.case === c.id).map((x) => x.spot)) });
-      } else if (l.kind === 'spot' || l.kind === 'answer' || l.kind === 'decision') { const { kind, mask, place, spot, says, outcome, next_step, corrected } = l; done.push({ kind, case: c.id, mask, place, spot, says, outcome, next_step, corrected }); } else return { error: 'The demo does not know this.' };
+      } else if (l.kind === 'spot' || l.kind === 'answer' || l.kind === 'decision') { const { kind, mask, place, spot, says, outcome, next_step, corrected, like } = l; done.push({ kind, case: c.id, mask, place, spot, says, outcome, next_step, corrected, like }); } else return { error: 'The demo does not know this.' };
     }
     S.lines.push(...done); save();
     done.forEach((l) => { revs[l.case] = ++rev; });
@@ -116,7 +125,7 @@ window.DEMO ??= (() => {  // own.js is first, when somebody opens their own fold
       for (const c of D.cases.slice(0, arrived())) {
         const s = words[c.id] || {}, tool = c.verdict[S.mode];
         const what = s.outcome ? [s.outcome, 'person', s.mask == null ? '' : s.mask + 1, s.next, tool] : s.held && tool === 'accept' ? ['review', '', '', '', tool] : [tool, tool === 'review' ? '' : 'tool', tool === 'accept' ? c.order[0] + 1 : '', '', tool];
-        rows.push([c.id, ...what, S.mode, yes(c.placeholder_scores), what[2] && c.masks.length ? c.masks[what[2] - 1].source : '', s.corrected?.file || '', '']);
+        rows.push([c.id, ...what, S.mode, yes(c.placeholder_scores), what[2] && c.masks.length ? c.masks[what[2] - 1].source : '', s.corrected?.file || '', s.like || '']);
       }
     } else {
       rows = [['case', 'mask', 'place', 'slice', 'box_x0_y0_x1_y1', 'mask_says', 'others_say', 'person_says', 'placeholder_scores']];
@@ -159,9 +168,10 @@ window.DEMO ??= (() => {  // own.js is first, when somebody opens their own fold
   addEventListener('storage', (e) => { if (e.key === key(KIND)) { S = load(KIND); boot = Math.random().toString(36).slice(2); } });  // they answered in another tab
 
   /* What only the demo shows: a strip above the inbox, the first page, and where the images come from */
+  const NAMES = (k) => D.state.objects[k] || 'Same scene';
   const have = () => KINDS.filter((k) => D.counts[k]);
   const bar = () => (D && !landing() && !/^#\/case\//.test(location.hash) ? `<div class="notice sample demo" id="demo-bar">${inside()}</div>` : '');
-  const inside = () => (COPY ? '<span>The tour runs on a copy of the images. Your own answers are kept.</span><a href="?lamella#/">Back to them</a>' : `<nav aria-label="What is in the images">${have().map((k) => `<a href="?${k}#/" ${k === KIND ? 'aria-current="page"' : ''}>${D.state.objects[k]}</a>`).join('')}</nav>
+  const inside = () => (COPY ? '<span>The tour runs on a copy of the images. Your own answers are kept.</span><a href="?lamella#/">Back to them</a>' : `<nav aria-label="What is in the images">${have().map((k) => `<a href="?${k}#/" ${k === KIND ? 'aria-current="page"' : ''}>${NAMES(k)}</a>`).join('')}</nav>
     ${going() ? '<span>A replay of a real run, faster.</span><button class="link" data-demo="skip">Skip to the end</button>' : '<span>Demo with finished results. Answers stay in this browser.</span><span><button class="link" data-demo="again">Start again</button> <a href="#/start">About</a></span>'}`);
   function bar_() { const el = document.getElementById('demo-bar'), now = going(); if (el && el.dataset.going !== String(now)) { el.dataset.going = now; el.innerHTML = inside(); } }
   const link = (to, text) => `<a href="${to}" target="_blank" rel="noopener">${text}</a>`;
@@ -173,10 +183,10 @@ window.DEMO ??= (() => {  // own.js is first, when somebody opens their own fold
     <header class="top"><span class="grow"></span><div class="acts">${docsLink()}</div></header>
     <main class="welcome">
       ${WHAT}
-      ${begun ? `<div class="go-on"><div><b>${D.state.objects[begun]}</b><span>Your answers are still here</span></div><a class="btn main big" href="?${begun}#/">Go on${icon('next')}</a></div>` : ''}
+      ${begun ? `<div class="go-on"><div><b>${NAMES(begun)}</b><span>Your answers are still here</span></div><a class="btn main big" href="?${begun}#/">Go on${icon('next')}</a></div>` : ''}
       <nav class="ways" aria-label="Start">${way('play', 'Try it on sample images', 'With a short tour', `data-demo="tour" ${begun ? '' : 'data-blue'}`)}
         ${way('folder', 'Open your own folder', 'Your images stay on this computer', 'href="?own#/open"')}
-        ${way('link', 'Install the tool', 'For volumes, many images and your lab', 'href="docs/#quick-start" target="_blank"')}</nav>
+        ${way('link', 'Install the tool', 'For large volumes and your lab', 'href="docs/#quick-start" target="_blank"')}</nav>
       <footer><p>Picture: ${link('https://doi.org/10.5281/zenodo.24786597', 'Berger and Darrow')}, ${link('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0')}, red added</p></footer>
     </main>`;
   }

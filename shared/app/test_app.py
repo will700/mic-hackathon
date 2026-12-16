@@ -1354,13 +1354,15 @@ def test_demo():
     """The public demo: its script gives the page the same answers as the real tool, and it knows every call the page makes."""
     sys.path.insert(0, str(HERE / "demo"))
     import build
-    f = folder("for the demo", 4)
+    f = folder("for the demo", 6)
+    for c in ("c4", "c5"):  # with one mask a person decides, and then the same scene comes in one overview
+        (f / f"masks/model_2/{c}.tif").unlink(); (f / f"masks/model_3/{c}.tif").unlink()
     store = go(f)
     site = TMP / "demo site"
     build.site(site, {"lamella": store.path}, picks=None)
     build.check(site, dev=None)
     text = (site / "demo/lamella.json").read_text(encoding="utf-8")
-    assert str(TMP) not in text and json.loads(text)["counts"] == {"lamella": 4}
+    assert str(TMP) not in text and json.loads(text)["counts"] == {"lamella": 6}
     (site / "results/cases/c0.masks.bin").rename(TMP / "elsewhere")
     fails_with(lambda: build.check(site, dev=None), "results/cases")
     (TMP / "elsewhere").rename(site / "results/cases/c0.masks.bin")
@@ -1378,16 +1380,19 @@ def test_demo():
              [say("answer", "c1", mask=a, place=1, says="else")], [{"kind": "mode", "mode": "lenient"}],
              [say("spot", "c2", spot=None, path=[[20, 20], [60, 20], [60, 60], [20, 60]], says=3)], [say("spot", "c2", spot=None, path=[[90, 70], [110, 70], [110, 80]], says=0)], [say("spot", "c2", spot=1, path=None, says=None)],
              [say("decision", "c0", outcome="accept", mask=2, next_step="", saw=None)], [say("decision", "c3", outcome="reject", mask=None, next_step="image again", saw=None)],
-             [say("decision", "c0", outcome=None, mask=None, next_step="", saw="accept")], [say("decision", "c0", outcome="reject", mask=None, next_step="segment again", saw=None)]]
+             [say("decision", "c0", outcome=None, mask=None, next_step="", saw="accept")], [say("decision", "c0", outcome="reject", mask=None, next_step="segment again", saw=None)],
+             [{"kind": "mode", "mode": "cautious"}], [say("decision", "c4", outcome="accept", mask=c["c4"]["order"][0] + 1, next_step="", saw=None)],  # c5 looks the same, so it is offered, and taken
+             [say("decision", "c5", outcome="accept", mask=c["c5"]["order"][0] + 1, next_step="", saw=None, like="c4")]]
     def seen(s):  # an outline covers the pixels it touches here, and those whose middle is inside there: the same but for its edge
         return {x["id"]: {**x["said"], "spots": {str(k): [v["says"], v["by"], v["path"]] for k, v in x["said"].get("spots", {}).items()}} for x in s["cases"]}
     want = []
     for lines in steps:
         app.store.say(lines)
         rows = {t: [r for r in csv.reader(io.StringIO(app.store.table(t))) if not r[2].startswith("drawn")] for t in ("decisions", "answers", "scores")}
-        want.append([seen(app.state(0, "")), app.state(0, "")["mode"], rows])
+        want.append([seen(app.state(0, "")), app.state(0, "")["mode"], rows, app.state(0, "")["run"]["series"]])
     lock = [say("decision", "c1", outcome="accept", mask=1, next_step="", saw=None), say("answer", "c1", mask=a, place=1, says=0)]
     app.store.say(lock[:1]); no = fails(lambda: app.store.say(lock[1:]), "Undo that first")  # answers are locked after a decision, there and here
+    assert [x[3] for x in want][-2:] == [{"case": "c4", "like": ["c5"]}, None], [x[3] for x in want]
     (TMP / "demo.mjs").write_text("""
 import fs from 'node:fs'; import vm from 'node:vm';
 const [site, [steps, LOCK]] = [process.argv[2], JSON.parse(fs.readFileSync(0, 'utf8'))], kept = {};
@@ -1409,15 +1414,56 @@ console.log(JSON.stringify({ out, locked, calls: DEMO.calls, models: await ask('
     got = subprocess.run([node, TMP / "demo.mjs", site], input=json.dumps([steps, lock]), capture_output=True, text=True, encoding="utf-8"); assert got.returncode == 0, got.stderr
     got = json.loads(got.stdout)
     drop = lambda said: {id: {k: {x: v[x] for x in ("file", "places", "key")} if k == "corrected" else v for k, v in s.items()} for id, s in said.items()}
-    for lines, (cases, mode, rows), (cases_, mode_, files, run) in zip(steps, want, got["out"]):
+    for lines, (cases, mode, rows, series), (cases_, mode_, files, run) in zip(steps, want, got["out"]):
         assert drop(cases) == drop(seen({"cases": cases_})) and mode == mode_, (lines, cases, seen({"cases": cases_}))
+        assert (series and (series["case"], sorted(series["like"]))) == ((x := run["series"]) and (x["case"], sorted(x["like"]))), (lines, series, x)
         for t in rows:
             assert rows[t] == [r for r in csv.reader(io.StringIO(files[t].lstrip("\ufeff"))) if not r[2].startswith("drawn")], (t, lines)
-        assert run["folder"] == run["results"] == "" and (run["status"], run["done"]) == ("finished", 4)
+        assert run["folder"] == run["results"] == "" and (run["status"], run["done"]) == ("finished", 6)
     from mask_inbox import models
     assert got["models"] == json.loads(json.dumps(models.report(store))) and got["locked"]["error"] == no and "too small" in got["small"]["error"] and "installed tool" in got["other"]["error"]
     asked = {w for p in (HERE / "mask_inbox/web").glob("*.js") for w in re.findall(r"\bask\(['`]([a-z]\w*)", p.read_text(encoding="utf-8"))}
     assert {"state", "say", "open"} <= asked <= set(got["calls"]), f"the page makes calls that demo/demo.js does not know: {asked - set(got['calls'])}"
+
+
+def test_demo_inside():
+    """The demo with a visitor's own folder runs the tool's Python in their browser. Here the same files run on this computer, and must give what the tool gives."""
+    f = folder("for a browser", 3)
+    with tifffile.TiffWriter(f / "images/c1.tif") as t:  # LZW in short strips, with and without a predictor, as microscopes write it
+        t.write(picture(1)[0], compression="lzw", rowsperstrip=50)
+    tifffile.imwrite(f / "images/c2.tif", picture(2)[0].astype(np.uint16) * 200, compression="lzw", predictor=True)
+    tifffile.imwrite(f / "images/c9.tif", picture(1)[0], compression="jpeg2000"); save(f / "masks/model_1/c9.tif", picture(1)[1])
+    s = go(f, TMP / "r-not-in-a-browser")
+    theirs = TMP / "organisers"; (theirs / "data").mkdir(parents=True)
+    im, m = picture(5); save(theirs / "data/i.tif", im); [save(theirs / f"data/{x}.tif", np.roll(m, k, 1)) for k, x in enumerate("ABCD")]
+    (theirs / "data.csv").write_text("image_id,image,label_A,label_B,label_C,label_D\nimg_0001,data/i.tif,data/A.tif,data/B.tif,data/C.tif,data/D.tif\n"); (theirs / "key.csv").mkdir()  # nobody can read this, so nobody does
+    code = f"""
+import json, sys, pathlib; sys.path[:0] = [{str(HERE)!r}, {str(HERE / "demo")!r}]
+import threading; threading.Thread.start = lambda *a: 1 / 0  # a browser has none
+import inside; inside.OUT = pathlib.Path({str(TMP / "browser")!r});
+import tifffile; from tifffile import _imagecodecs; tifffile.tifffile.imagecodecs = _imagecodecs  # what it uses when the package is not there, as in a browser
+def ask(path, body=None):
+    status, kind, out = inside.ask("GET" if body is None else "POST", path, json.dumps(body) if body is not None else ""); assert status == 200, (path, out)
+    return out if kind.startswith(("application/zip", "text", "image")) else json.loads(out)
+out = []
+for name, where in (("mine", {str(f)!r}), ("theirs", {str(theirs)!r})):
+    inside.opened(name); look = ask("/api/look", {{"folder": where}}); ask("/api/open", {{"folder": where, "object": "lamella"}}); seen = []
+    while inside.step(): seen.append(ask("/api/state?since=0")["run"])
+    out.append([look["sources"], seen, ask("/api/state?since=0")])
+c = out[1][2]["cases"][0]; ask("/api/say", {{"lines": [{{"kind": "decision", "case": c["id"], "files": c["files"], "judge": c["judge"], "outcome": "accept", "mask": 1, "next_step": "", "saw": None}}]}})
+import io, zipfile; print(json.dumps([out, zipfile.ZipFile(io.BytesIO(ask("/results/approved.zip"))).namelist()]))"""
+    got = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, encoding="utf-8"); assert got.returncode == 0, got.stderr[-3000:]
+    ((sources, seen, mine), (slots, _, other)), names = json.loads(got.stdout.splitlines()[-1])
+    strip = lambda c: {k: v for k, v in c.items() if k not in ("seconds", "said", "at")}
+    here, there = ({c["id"]: strip(c) for c in x} for x in (mine["cases"], json.loads(json.dumps(list(s.cases.values())))))
+    for id in ("c0", "c1", "c2"):
+        assert here[id] == there[id], (id, {k: (here[id].get(k), v) for k, v in there[id].items() if here[id].get(k) != v})
+    assert sources == ["model_1", "model_2", "model_3"]
+    for x in ("webp", "thumb.webp", "masks.gz", "marks.gz"):
+        assert (TMP / f"browser/mine/cases/c1.{x}").read_bytes() == (TMP / f"r-not-in-a-browser/cases/c1.{x}").read_bytes(), x
+    assert "JPEG2000" in here["c9"]["why"] and "installed tool can" in here["c9"]["why"], here["c9"]
+    assert any(r["status"] == "running" and r["current"] == ["c1"] for r in seen) and mine["run"]["status"] == "finished"
+    assert slots == ["pred_A", "pred_B", "pred_C", "pred_D"] and len(other["cases"][0]["masks"]) == 4 and other["cases"][0]["status"] == "done" and "approved/i.tif" in names, names
 
 
 def test_first_page():

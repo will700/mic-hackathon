@@ -101,5 +101,5 @@ if (location.search === '?own') window.DEMO = (() => {
   addEventListener('beforeunload', (e) => { if (!taken) e.preventDefault(); });  // what they decided is only in this page
   if (!location.hash) history.replaceState(null, '', '#/open');
   const start = () => { if (/^#\/start/.test(location.hash)) location.replace(RUN ? '#/' : './#/start'); };  // at #/ the images are about to come: the page asks a moment before they are known
-  return { own: true, bar, picture, credit: () => '', start, tourEnd: () => false, hint: '<p>Or drop it on this page.</p>' };
+  return { own: true, bar, picture, credit: () => '', start, tourEnd: () => false, hint: '<p>Or drop it on this page.</p><p class="small subtle">Volumes up to about 500 x 500 x 130. For larger ones, <a href="docs/#quick-start" target="_blank">install the tool</a>.</p>' };
 })();
