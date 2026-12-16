@@ -352,7 +352,6 @@ Keep this short. Replace stale lines; don't add to them.
   - **Giorgia:** with Will, the write-up, video and explanation page, about two of the four deliverables each (call, 16 Dec). Also looked into the 16-bit images. Now working out which physics checks exist and what each does (second call).
   - **Next check-in:** when the explanation page exists, about 13:30 UK on 16 Dec.
 - **Open questions:**
-  - **Deploy request (Will, 16 Dec):** code: new Explain tab (`views/explain.js`, `explain.json`, `results/explain.json`, three `results/kinds_*.webp` pictures, one line in `app.js`).
   - **All four (from the second call, 16 Dec): pick the best placenta masks by eye, to check our ranking?** Giorgia's idea; Fred and Will warned that we are not specialists. Suggestion: two people, separately,
     before seeing the judge's order, starting with WL006 and WL007, to check the order Will now suggests there. Steps: the last section of `docs/notes/2026-12-16-team-call-roles-and-next-steps.md`.
   - **Fred (from the second call, 16 Dec): are you taking the vesicles as well as the lamella failures?** The recording is unclear.
