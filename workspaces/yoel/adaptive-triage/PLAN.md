@@ -36,3 +36,13 @@ We test four concrete prioritization upgrades beyond plain `worst-first` on real
 - **Orders:** `random`, `biggest`, `sure_then_big` (`strong > 0.75`, then size), `expected_error` (`size * strong`).
 - **Metrics:** Precision@K (share of voxels in top-K regions that are genuinely wrong vs GT) and Error Capture@K (share of all capturable disputed error voxels covered by top-K regions) for K = 1, 3, 5, 10, both for all masks and specifically for the judge's top-1 mask (the mask a user actually reviews).
 - **Success bar:** Top-5 regions capture ≥50% of capturable disputed error voxels with ≥70% precision on vesicles; report honest placenta numbers alongside.
+
+## Test 5: Scene Overview After Accept (Human-in-the-loop alternative to blind scene auto-accept)
+_Added 2026-12-16 before running `test_overview.py`, requested by the UI thread so nobody accepts unseen masks._
+- **Mechanism:** Keep `worst-first` as the queue order (not largest-scene-first). Whenever the person accepts an image in full review and ≥1 other waiting image shares the same scene (`ALIKE = 0.85`), show those waiting same-scene images side-by-side with their masks, all pre-ticked; the person unticks any wrong ones and confirms with one press.
+  - Person catches a truly bad mask in the overview with probability `p_catch ∈ {0.50, 0.70, 0.90}`, and mistakenly unticks a truly good mask with probability `0.05`.
+  - Ticked masks are accepted (and do not feed `cut_of`, which uses only full reviews). Unticked masks stay in the waiting queue for full review and are never pre-ticked in an overview again.
+- **Data:** Lamella 132 dev images (42 scenes), 3 given models alone and 8 own models alone, under `random` and `series_burst` arrivals, 1 full review per 4 arrivals, 10% full-review error, 100 scene-bootstrapped draws.
+- **Compared with:** `worst` alone and `canary_1_floor`.
+- **Reported:** avg live waiting queue (`avg_q`), full reviews needed (`full_rev`), looks at an overview (`overviews`), bad among accepted (`bad_acc`, with 95% CI), and bad-mask wait time (`bad_wait`).
+- **Success bar:** At `p_catch = 0.70`, cuts `full_rev` or `avg_q` vs `worst` (95% CI off 0 on at least one), keeps `bad_acc ≤ 10%` on the 3 given models (or clearly below `worst`'s 12%), and keeps `bad_wait` within +3 pp of `worst`.

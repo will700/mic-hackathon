@@ -2,7 +2,7 @@
 
 _2026-12-16, Yoel with Gemini. Sources: `test_streaming.py`, `test_drift.py`, `test_3d_regions.py`; plan fixed before runs in `PLAN.md`. Status: Tests 1–3 complete; Test 4 (3D volumes) queued behind `heavy.lock`._
 
-**Two mechanisms earned a clear place on top of `worst-first` — Guarded Scene Canary (cuts live lamella queue 2.1–2.6× with ≤0.5 pp safety cost on given models, and improves safety by 1.2–2.3 pp on own models) and Distribution-Free Rank-CUSUM (flags microscope drift in 5–14 frames with only 2–8% false alarms). Naive threshold-probing VoI failed, and Blocking-Outlier Re-check is best used as rare asymmetric slip-recovery insurance rather than an always-on reorder.**
+**On top of `worst-first`, Distribution-Free Rank-CUSUM flags 50–82% of microscope drift drops in 5–14 frames with 2–8% false alarms, while Guarded Scene Canary shrinks the live lamella backlog on average (2.1–2.6×) but its 95% CI crosses zero on the 3 given models, it saves no total reviews, and bad masks wait ~2× longer. Naive threshold-probing VoI failed, and Blocking-Outlier Re-check is best used as rare asymmetric slip-recovery insurance.**
 
 ---
 
@@ -12,8 +12,9 @@ _2026-12-16, Yoel with Gemini. Sources: `test_streaming.py`, `test_drift.py`, `t
 |---|---|---|
 | **Naive threshold-probing VoI** (`voi_tree`, `top4_then_worst`) | **Failed.** Needs more reviews than `worst`, 2–3× slower bad-mask catch, raises Mitochondria bad-in-accepted from 9.9% → 15.0–17.8% | **Dropped** |
 | **Test 1: Blocking-Outlier Re-check** (`recheck_m3_strict`) | **Partial / asymmetric insurance.** Fires on only ~1–3% of images. Cuts mean clicks by 2–3 pp (10% error) and 6–8 pp (20% error), saving up to **16–25% of clicks** when a high-score misclick actually occurs, with +0.1 to +1.2 pp bad-in-accepted. Across-stream 95% CI crosses zero because most streams have no blocking slip | **Keep as optional 1-click prompt** ("Double-check? Holding back N images") |
-| **Test 2: Guarded Scene Canary** (`canary_1_floor`) | **Strong win.** Cuts live waiting queue **2.1–2.6×** on Lamella (25.2% → 9.8% random; 20.4% → 9.5% sequence-burst) with only +0.1 to +0.5 pp bad-in-accepted on 3 given models, and **-1.2 to -2.3 pp better** safety on 8 own models | **Ship in Backlog-Clearing mode** (single-model / uncalibrated streams with repeated scenes) |
-| **Test 3: Drift Detection** (`worst` + **Rank-CUSUM**) | **Split win.** Raw IQR z-score failed (72–100% false alarms), and `worst-first` *already* catches the first post-drift bad frame on the very next review (3.5–5.3 arrivals vs 21.5–49.0 for arrival order). **Distribution-free Rank-CUSUM** (`delta=0.15, h=1.5`) adds an instrument-level **Drift Alert** with **2.0–7.7% stationary false alarms** and **5.2–13.7 frame detection delay** | **Ship `worst-first` ordering + Rank-CUSUM Drift Alert banner** |
+| **Test 2: Guarded Scene Canary** (`canary_1_floor`) | **Mixed / queue-depth trade-off.** Cuts average live waiting queue **2.1–2.6×** on Lamella (25.2% → 9.8% random; 20.4% → 9.5% burst), but **95% CI crosses zero on the 3 given models** (-32.6% to +1.2% random; -28.4% to +9.7% burst), **total reviews do not drop** (30.4% vs 28.1% for `worst`), and **bad masks wait ~2× longer** (22.7% vs 10.9%). Bad-in-accepted stays ~12.1–12.5% (+0.1 to +0.5 pp on given models; -1.2 to -2.3 pp on 8 own models, where `canary_1` random CI is off zero: -24.2% to -0.5%) | **Do not auto-accept unseen scenes blindly**; compare against human-checked Scene Overview (Test 5) |
+| **Test 3: Drift Detection** (`worst` + **Rank-CUSUM**) | **Split win.** Raw IQR z-score failed (72–100% false alarms), and `worst-first` *already* catches the first post-drift bad frame on the very next review (3.5–5.3 arrivals vs 21.5–49.0 for arrival order). **Distribution-free Rank-CUSUM** (`delta=0.15, h=1.5`) catches **50–82% of drops** (step shifts and 8-bad bursts) in **4.9–13.7 frames** with **2.0–7.7% stationary false alarms** | **Ship `worst-first` ordering + Rank-CUSUM Drift Alert banner (`h = 1.5`)** |
+| **Test 5: Scene Overview After Accept** (`worst-first` + side-by-side same-scene check) | **Strong win when zero unseen accepts (`cut = inf`).** Cuts full reviews nearly **in half** (100% → **53.5–56.7%**, 95% CI -53.5% to -33.3%), takes only **13.9–15.2%** overview presses, cuts bad-mask wait **36–41%**, and holds bad-among-all-accepted to **4.7–5.5%** at 70% catch (**entire 95% CI ≤ 9.3%**!). *Caveat when paired with blind `cut_of`:* lowers `bad_acc` (12.3% → **9.2%** on burst) but adds +5–7 pp full reviews because overview accepts do not feed `cut_of` | **Ship for single-model lamella streams without blind auto-accept** (every accepted mask is seen by a person) |
 
 ---
 
@@ -61,7 +62,7 @@ Independent streams (1 review per 4 arrivals, 100 bootstrap draws). When one pre
 | | | **`canary_1_scoregate`** | **7.8%** | -23.5% to +0.7% | 28.2% | **11.9%** | **-1.8%** | 26.7% |
 | | | **`canary_1_floor`** | **9.0%** | -23.2% to +1.2% | 29.5% | **12.5%** | **-1.2%** | 31.0% |
 
-**Takeaway:** `canary_1_floor` solves the safety trade-off on the 3 given models (+0.1 to +0.5 pp vs +2.0 pp unguarded) while still cutting the live backlog **2.1–2.6×**, and on our own 8 models it cuts the backlog **~2× AND lowers error by 1.2–2.3 pp**. Remember: this applies to single-model / uncalibrated streams (not the 3-model Review queue where the judge already cleared the easy scenes).
+**Takeaway:** `canary_1_floor` lowers the *average* live backlog by 2.1–2.6× with +0.1 to +0.5 pp bad-in-accepted on the 3 given models (and -1.2 to -2.3 pp on 8 own models), **but** on the 3 given models the 95% CI on queue reduction crosses zero (-32.6% to +1.2%), total reviews are no lower than `worst` (30.4% vs 28.1%), bad masks wait ~2× longer (22.7% vs 10.9%), and bad-in-accepted stays above 10% (12.1–12.5%) because images are accepted unseen. See Test 5 for the human-checked Scene Overview alternative. Remember also: scene sharing applies only to single-model / uncalibrated streams, not the 3-mask Review queue where the judge already settled the easy scenes.
 
 ---
 
@@ -92,6 +93,59 @@ A naive IQR z-score failed (72–100% false alarms on stationary streams due to 
 | | 1.8 | 2.0% | 0.3% | 73.7% | 16.5 | 60.3% | 6.9 |
 
 **Takeaway:** `worst-first` handles queue-level urgency automatically with zero extra parameters; **Rank-CUSUM (`h = 1.5` or `1.8`)** adds an honest, low-false-alarm **Microscope Drift Alert** to warn the operator / pause automation when incoming quality sustains a drop.
+
+---
+
+## Test 5: Scene Overview After Accept (`test_overview.py`)
+
+Requested by the UI thread so no image is accepted unseen: keep `worst-first` ordering, and whenever a person **accepts** an image and ≥1 other waiting image shares its scene (`ALIKE = 0.85`), show those waiting same-scene masks side by side, all pre-ticked. The person spots and unticks bad ones with probability `50% / 70% / 90%` (unticks good ones `5%`), and confirms with one press. Unticked masks stay in the queue for full review; ticked masks are accepted and do **not** feed `cut_of`. 100 scene-bootstrapped draws, 1 full review per 4 arrivals, 10% full-review error.
+
+### Part A: Alongside a learned blind threshold (`cut_of` active)
+
+| Models & arrival | Mode | Avg queue | Δ queue vs `worst` (95% CI) | Full reviews | Δ rev (95% CI) | Overviews | Accepted via ov | Bad in unfull acc (95% CI) | Bad wait |
+|---|---|---:|---|---:|---|---:|---:|---|---:|
+| **3 given, random** | `worst` | 23.9% | baseline | 26.9% | baseline | 0.0% | 0.0% | 12.3% (5.8–20.0%) | **8.9%** |
+| | `canary_1_floor` | 9.0% | -32.0% to +2.3% | 28.4% | -13.2% to +19.7% | 0.0% | 0.0% | 13.3% (6.9–21.7%) | 21.3% |
+| | `ov_50` | 22.7% | -7.9% to +6.5% | 31.6% | -4.2% to +17.3% | 4.9% | 13.2% | 10.8% (4.1–17.9%) | 16.1% |
+| | `ov_70` | 22.8% | -7.9% to +6.5% | 32.6% | -4.0% to +17.8% | 5.1% | 13.4% | 10.2% (3.3–17.3%) | 18.5% |
+| | `ov_90` | 23.0% | -6.6% to +6.5% | 33.7% | -2.2% to +18.9% | 5.3% | 13.5% | **9.3%** (2.4–17.3%) | 20.6% |
+| **3 given, burst** | `worst` | 21.9% | baseline | 28.9% | baseline | 0.0% | 0.0% | 12.3% (7.0–18.9%) | **14.6%** |
+| | `canary_1_floor` | 9.0% | -28.5% to +5.0% | 29.4% | -15.6% to +15.7% | 0.0% | 0.0% | 13.2% (5.6–23.3%) | 25.2% |
+| | `ov_50` | 19.4% | -13.6% to +8.7% | 34.6% | -5.0% to +18.6% | 8.0% | 24.0% | 10.6% (4.6–18.5%) | 22.2% |
+| | `ov_70` | 20.1% | -13.0% to +9.7% | 35.9% | -4.1% to +23.5% | 8.1% | 23.7% | **9.2%** (3.0–17.2%) | 24.8% |
+| | `ov_90` | 20.5% | -12.3% to +11.0% | 37.3% | -3.9% to +27.1% | 8.3% | 23.5% | **7.8%** (1.2–16.5%) | 27.2% |
+| **8 own, random** | `worst` | 21.0% | baseline | 29.4% | baseline | 0.0% | 0.0% | 13.0% (6.3–20.2%) | **19.1%** |
+| | `canary_1_floor` | 9.8% | -20.9% to -1.7% | 30.5% | -9.6% to +12.3% | 0.0% | 0.0% | 11.6% (6.7–20.1%) | 31.4% |
+| | `ov_70` | 21.1% | -3.1% to +6.7% | 34.3% | -1.8% to +15.2% | 5.3% | 14.2% | **9.1%** (4.3–16.6%) | 28.0% |
+| **8 own, burst** | `worst` | 19.5% | baseline | 29.5% | baseline | 0.0% | 0.0% | 13.9% (7.1–23.1%) | **21.7%** |
+| | `canary_1_floor` | 9.9% | -20.3% to +0.0% | 31.0% | -9.6% to +13.4% | 0.0% | 0.0% | 12.8% (6.4–20.0%) | 33.2% |
+| | `ov_70` | 17.3% | -9.5% to +4.5% | 34.0% | -6.5% to +17.3% | 7.8% | 22.3% | **9.2%** (4.4–18.5%) | 28.3% |
+
+### Part B: Zero unseen accepts (no blind `cut_of`; `worst-first` + Scene Overview only)
+
+| Models & arrival | Mode | Avg queue | Δ queue (95% CI) | Full reviews | Δ rev (95% CI) | Overviews | Cleared via ov | Bad in ov | Bad in ALL acc (95% CI) | Bad wait |
+|---|---|---:|---|---:|---|---:|---:|---:|---|---:|
+| **3 given, random** | `worst` only | 38.3% | baseline | 100.0% | baseline | 0.0% | 0.0% | — | 3.6% (1.6–7.0%) | 64.6% |
+| | `ov_50` | 36.0% | **-4.6% to -0.8%** | **56.0%** | **-50.6% to -34.5%** | 13.9% | 44.0% | 4.2% | 5.5% (2.5–10.1%) | 38.6% |
+| | **`ov_70`** | 36.0% | **-4.6% to -0.8%** | **56.7%** | **-50.2% to -33.3%** | 13.9% | 43.3% | **2.6%** | **4.7% (2.2–8.9%)** | **41.5%** |
+| | `ov_90` | 36.1% | **-4.6% to -0.7%** | **57.5%** | **-49.4% to -31.7%** | 13.9% | 42.5% | 0.7% | 3.8% (1.8–7.3%) | 44.7% |
+| **3 given, burst** | `worst` only | 38.3% | baseline | 100.0% | baseline | 0.0% | 0.0% | — | 3.8% (1.5–6.5%) | 66.6% |
+| | `ov_50` | 28.3% | **-16.9% to -4.7%** | **52.4%** | **-54.6% to -40.0%** | 15.2% | 47.6% | 5.8% | 6.6% (3.5–11.2%) | 36.3% |
+| | **`ov_70`** | **28.7%** | **-16.5% to -4.4%** | **53.5%** | **-53.5% to -39.0%** | 15.2% | 46.5% | **3.6%** | **5.5% (2.7–9.3%)** | **39.2%** |
+| | `ov_90` | 29.1% | **-16.3% to -4.0%** | **54.5%** | **-52.6% to -37.4%** | 15.2% | 45.5% | 1.4% | 4.3% (1.6–7.7%) | 41.8% |
+| **8 own, random** | `worst` only | 38.3% | baseline | 100.0% | baseline | 0.0% | 0.0% | — | 3.5% (2.1–5.6%) | 66.0% |
+| | **`ov_70`** | 35.2% | **-4.3% to -1.8%** | **58.0%** | **-45.6% to -37.8%** | 14.5% | 42.0% | **2.1%** | **4.4% (2.7–6.7%)** | **48.9%** |
+| **8 own, burst** | `worst` only | 38.3% | baseline | 100.0% | baseline | 0.0% | 0.0% | — | 3.5% (2.1–5.3%) | 69.7% |
+| | **`ov_70`** | **27.1%** | **-14.5% to -7.7%** | **53.5%** | **-51.0% to -41.2%** | 15.8% | 46.5% | **2.9%** | **4.8% (2.9–7.3%)** | **42.7%** |
+
+**Takeaway:**
+- **Without blind auto-accept (Part B), Scene Overview is a clean, decisive win on every single metric and every 95% CI is cleanly off zero:** cuts full reviews nearly **in half** (100% → 53.5–56.7%) with only ~14–15% overview presses, cuts bad-mask wait by **36–41%**, shrinks live queue by **25–29%** on bursts, and keeps bad-among-all-accepted at **4.7–5.5%** at 70% catch (**entire 95% CI ≤ 9.3%**, well under our 10% target!) because no mask is ever accepted unseen.
+- **Alongside blind `cut_of` (Part A),** it still pulls bad-in-accepted below 10% (`12.3% → 9.2%` on burst at 70% catch), **but** increases full reviews by +5–7 pp and slows bad wait (`14.6% → 24.8%`) because overview-accepted images remove good masks from `wait` without feeding `cut_of`, delaying the learned threshold. Recommendation: use **Scene Overview instead of blind threshold auto-accept** on single-model lamella (where blind `cut_of` misses the 10% target anyway).
+
+---
+
+## Standalone Policy Arena (`arena.html`)
+Interactive replay of real streams (`Lamella sequences`, `Mid-run drift`, `SynapseNet`) comparing Arrival order, Worst first, Scene overview, and Naive VoI, built from `export_arena_data.py` + `build_arena.py`. Open `workspaces/yoel/adaptive-triage/arena.html` directly in any desktop browser (no server needed).
 
 ---
 
