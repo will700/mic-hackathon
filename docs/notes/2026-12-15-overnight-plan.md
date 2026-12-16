@@ -41,7 +41,7 @@ models on 55 SynapseNet tomograms (another microscope, **real labels**). 16 labe
 | 7 Accept / review / reject | Conformal cut-offs per sequence: about 10% bad among accepted costs 30 to 40% reviewed (lamella), 25 to 35% (vesicles) |
 | 8 Where to look | All maps together, 10% of the area: lamella 63%, vesicles 58%, placenta 23% of wrong pixels (random near borders 15 / 17 / 10%); on 3D disagreement alone is as good; darkness adds nothing |
 | 9 Is the reason true? | From the vote of the other masks: mostly yes (above); from the weakest check: no (17 to 53%) |
-| 10 A new dataset | One-mask recipe chosen on the other objects carries over (lamella 0.92, placenta 0.94, vesicles 0.90, SynapseNet 0.95 / 0.88 without its broken model) |
+| 10 A new dataset | One-mask recipe chosen on the other objects carries over (lamella 0.92, placenta 0.94, vesicles 0.90, SynapseNet 0.95 / 0.88 without its broken model); weaker on a structure we never designed for (MitoEM mitochondria 0.79; 0.85 to 0.88 when tuned on it) |
 | 11 Do we believe it? | `workspaces/will/overnight/design/explanations.html` (11 cases explained three ways) and four visual rounds in `visual/visual-log.md` |
 | 12 Judge router (R7) | **Do not ship** (below) |
 | 13 Design of the judge | No pillars in the calculation; the simplest recipe by number of masks (D1 to D9 in the decision sheet) |
@@ -71,6 +71,13 @@ Staying simple costs nothing we can measure. `workspaces/will/overnight/neural_y
 **Track 4, with the real judge and one mask:** image changes barely move its quality (rank correlation with the original 0.93 to 1.00 for noise,
 blur, low contrast, brightness; 0.85 for blur on vesicles). A good-looking mask in the wrong place is caught: shifted by 8% of the width,
 AUROC 0.94 (lamella) and 0.75 (vesicles); taken from another image, 0.91 and 0.90. `workspaces/will/overnight/track4.py`.
+
+**A second outside dataset, a structure we never designed for (MitoEM 2.0: mitochondria in FIB-SEM, 21 volumes of 6 tissues, real labels;
+our models trained on 3 tissues and run on the other 3, Dice 0.04 to 0.90):** harder. The one-mask recipe chosen on our three datasets, applied
+unchanged, spots the worst quarter at 0.79 (0.80 with other masks); the plain one-mask average 0.76, barely above the image-only control
+(0.75), because whole tissues fail together. Recipes tuned on MitoEM itself reach 0.85 to 0.88, and agreement is weaker when every model fails
+on an unseen tissue in the same places. Reasons from the vote still beat the baseline (69% against 60%). **So: on a new structure, expect about
+0.8, and tune on a few labelled volumes if you have them.** `workspaces/will/overnight/design/out/compare_mito.md`, `d8_mito.md`.
 
 **Known failure modes** (`workspaces/will/overnight/notes/failures.md`): agreement distrusts the odd one out when most masks come from one
 kind of model, even when the odd one is right (placenta WL018); blocky masks with wrong classes inside regions slip through on lamella; with
