@@ -4,13 +4,13 @@
     r = ref_agree(image, mask, ctx, object="vesicle")   # or "placenta";  -> dict(value, map, reason), like workspaces/will/overnight/techniques.py
 value  : Dice of the mask with the reference model's mask (higher = better)
 map    : 1 where the mask and the reference disagree (where to look), else 0
-reason : one sentence
+reason : one sentence naming the main kind of difference (also as 'kind': missed objects, extra objects, too thick, too thin)
 The reference is computed once per image and kept in ctx["ref_<object>"], so many masks of one image share it.
 
 Weights: data/_work/dayrun/reference/{ves|pla}_u2d_s0.pt (train_reference.py; 2D U-Net slice by slice, trained on the vote of the given masks
 of every non-labelled volume). Image preprocessing as in training: placenta is averaged 2x2x2 first and the answer brought back to full size;
 both are scaled by their 1st and 99th percentiles. Needs torch; uses the GPU if there is one (a vesicle volume: about a second; CPU: slower).
-Evidence (given masks, one at a time; real labels on the 7 labelled volumes): order inside a volume 0.66 vesicles, 0.82 placenta, against -0.09 and 0.38
+Evidence (given masks, one at a time; real labels on the 7 labelled volumes): order inside a volume 0.66 vesicles, 0.95 and 0.96 placenta (this deployed model; 0.82 for the half-trained one at half size), against -0.09 and 0.38
 for the overnight one-mask checks. Two masks: picks the better one (Dice lost 0.004 vesicles, 0.002 placenta; random 0.020, 0.031).
 """
 import os, sys
@@ -63,8 +63,19 @@ def ref_agree(image, mask, ctx=None, object="vesicle", **k):
     if key not in ctx: ctx[key] = reference(image, object)
     ref = ctx[key]; m = np.asarray(mask) > 0
     s = m.sum() + ref.sum(); d = float(2 * (m & ref).sum() / s) if s else 1.0
-    diff = m ^ ref
-    more = (m & ~ref).sum(); less = (ref & ~m).sum()
-    reason = (f"Overlap {d:.2f} with our trained reference model; the mask has {'more' if more >= less else 'less'} object than the reference "
-              f"({100 * diff.sum() / max(ref.sum(), 1):.0f}% of the reference's size differs).")
-    return dict(value=d, map=diff.astype(np.float32), reason=reason)
+    diff = m ^ ref; k = kinds(m, ref); main = int(np.argmax(k))
+    reason = (f"Overlap {d:.2f} with our trained reference model. Main difference: {KINDS[main]} "
+              f"({100 * k[main] / max(sum(k), 1):.0f}% of the differing voxels; {100 * diff.sum() / max(ref.sum(), 1):.0f}% of the reference's size differs).")
+    return dict(value=d, map=diff.astype(np.float32), reason=reason, kind=KINDS[main])
+
+
+KINDS = ["missed objects", "extra objects", "too thick", "too thin"]
+
+
+def kinds(m, o):
+    """voxel counts of the four kinds of difference of mask m against o (day run E10: the main kind is right for 88 to 91% of given vesicle masks;
+    for placenta no better than always saying 'too thin')"""
+    import scipy.ndimage as ndi
+    lo, _ = ndi.label(o); missed = (lo > 0) & ~np.isin(lo, np.unique(lo[m & (lo > 0)]))
+    lm, _ = ndi.label(m); extra = (lm > 0) & ~np.isin(lm, np.unique(lm[o & (lm > 0)]))
+    return [int(missed.sum()), int(extra.sum()), int((m & ~o & ~extra).sum()), int((o & ~m & ~missed).sum())]

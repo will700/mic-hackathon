@@ -12,4 +12,6 @@ the Dice of the mask with our own trained 2D U-Net (overnight recipe `u2d_s0`), 
   Under 3 s per volume on the workstation GPU (reference computed once per image, then shared by every mask).
 - **Weights:** `data/_work/dayrun/reference/{ves,pla}_u2d_s0.pt` on Will's workstation (31 MB each, not in git). Rebuild: `uv run train_reference.py ves` and `pla` (80 s each
   on the GPU, trained on the vote of the given masks of all 63 non-labelled volumes, never the labelled ones).
+- **Reason** (`kind`, and named in `reason`): the main kind of difference from the reference (missed objects, extra objects, too thick, too thin). Right for 88 to 91% of
+  given vesicle masks (base rate 55 to 65%); for placenta no better than always saying "too thin" (E10). A vesicle volume, reference plus reason: 3 s.
 - **Limits:** trained on votes of the given masks, so it copies their style; on a new kind of 3D data it needs retraining. Lamella: no gain (0.79 against loose pieces 0.84).
