@@ -330,7 +330,7 @@ Keep this short. Replace stale lines; don't add to them.
   `workspaces/will/tools/safe-run` (memory cap per job; a watchdog stops the largest job before memory runs out):
   `docs/notes/2026-12-15-workstation-memory-safety.md`.
 - **In progress** (one line per person):
-  - **Yoel:** testing a lamella score that needs no other masks (16 Dec, 08:35): a small network trained on the corrected masks of other sequences gives a second opinion, `workspaces/yoel/second-opinion/`. Also the app. The mock-up in `workspaces/yoel/mockup/` is on its second version (inbox with a live run, one question at
+  - **Yoel:** the app. (Tried and dropped 16 Dec: a small network trained on corrected lamella masks as a second opinion on one mask, 0.57 against 0.84 for loose pieces, `workspaces/yoel/second-opinion/README.md`. **Claim released:** Will's day run may use lamella in E3.) The mock-up in `workspaces/yoel/mockup/` is on its second version (inbox with a live run, one question at
     a time). The real app is in `shared/app/` (15 Dec, night): real readers, results folder, commands and live inbox, with a **placeholder judge**. Installs with one command and has sample images with a tour. A lab can send cases and get decisions by web call (`maskcheck serve`, 16 Dec). **Docs for users, labs and judge writers: `shared/app/mask_inbox/docs/README.md`**, also in the app. Log: `workspaces/yoel/overnight-app.md`. The
     ramp-up site https://seg-explorer.vercel.app is finished for now (source in `shared/explorer/`, see
     `shared/README.md`).

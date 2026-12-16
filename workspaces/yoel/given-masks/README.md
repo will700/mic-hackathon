@@ -50,7 +50,7 @@ Every test below uses the 4 given masks, folds by sequence, each sequence counte
 1. **Look at the 17 sequences it always gets wrong** and write down why, before building anything.
 2. **Fred's "one piece first",** repeated over random seeds, as `energy_l1` itself moves by about 4 points with the seed.
 3. **A checker that learns from the corrected masks.** Will's overnight run trained lamella models on the corrected masks of four folds. Use their prediction on the fifth as a second opinion: which of the 4 masks does it match
-   best, only where the 4 disagree? Not tested yet. The predictions are on Will's workstation.
+   best, only where the 4 disagree? **Tried with a small network of our own, failed:** `../second-opinion/README.md`. Will's stronger predictions are untested.
 4. **Image fit plus smooth border,** with the 16-bit images reported apart. Earlier mixes gained nothing reliable, so one try.
 
 3D: keep comparing the masks. With 7 labelled volumes a better method could not be told from luck. Then reset quality and limits on the given masks.
