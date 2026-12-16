@@ -8,7 +8,7 @@ Judge version 5's order for all 67 volumes in the organisers' format, checked as
 
 ## `explain-figs/`: real numbers behind the Explain tab's demos (16 Dec)
 
-`make_technique_figs.py` runs every technique of the judge's library on one lamella image (img_0155: a bad model mask and a good mask) and draws what each looks at, for the page "Techniques in pictures"
+`make_technique_videos.py` renders a short looping clip per technique for that page (`results/tkv_*.mp4`: the picture, two masks, what the technique looks at, its number; needs ffmpeg, 2 minutes). `make_technique_figs.py` runs every technique of the judge's library on one lamella image (img_0155: a bad model mask and a good mask) and draws what each looks at, for the page "Techniques in pictures"
 (`results/tk_*.webp`, `results/techniques_examples.json` with each technique's own sentence). `make_explain_figs.py` writes the tab's pictures (`shared/explorer/web/results/xp_*.webp`: agreement, image fit step by step, loose pieces, best and worst mask, error map, verdicts, a milling
 sequence, the reference model) and prints the numbers their captions quote. `make_explain_data.py` writes `shared/explorer/web/results/explain.json`: agreement and true accuracy of the 396 given lamella model masks (reproduces the 0.93), and the
 scores of the 8 given masks of CryoET008 from `pick-best/`. 10 s, label files only. The tab itself is `shared/explorer/web/views/explain.js` with its words in `explain.json`.
