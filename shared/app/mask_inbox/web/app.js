@@ -450,7 +450,7 @@ function caseView(c, checking) {
     st.k = Math.min(2.5, Math.max(1, .3 / Math.max(w, h))); st.x = (f.box[0] + f.box[2]) / 2 / W - .5 / st.k; st.y = (f.box[1] + f.box[3]) / 2 / H - .5 / st.k;
     panel(); draw();
   }
-  function result() { st.step = 'result'; st.pick = null; st.view = null; st.k = 1; glide(); const p = places()[0]; if (p) st.z = p.f.z; panel(); draw(); glow(); }
+  function result(_, keep = null) { st.step = 'result'; st.pick = keep; st.view = null; st.k = 1; glide(); const p = places()[0]; if (p) st.z = p.f.z; panel(); draw(); glow(); }
   // What was corrected lights up and settles, so the eye finds it
   function glow() {
     if (!fixed().length) return;
@@ -484,14 +484,14 @@ function caseView(c, checking) {
   /* A mistake the tool did not ask about: draw around it, say what it is */
   const spotLine = (id, path, says) => ({ kind: 'spot', ...about(c), spot: id ?? null, path: path || null, says });
   const raw = ([x, y]) => [Math.min(c.raw[0], x * c.step[0]), Math.min(c.raw[1], y * c.step[0])];
-  function drawing() { st.step = 'draw'; st.line = {}; st.last = null; st.view = null; panel(); draw(); }
-  function name_(id) { const f = said(c).spots[id]; st.step = 'name'; st.line = { id, says: f.says, points: f.path.slice(1, -1).split('L').map((p) => p.split(' ').map(Number)) }; panel(); draw(); }
+  function drawing() { st.step = 'draw'; st.line = { on_: sel() }; st.last = null; st.view = null; panel(); draw(); }
+  function name_(id) { const f = said(c).spots[id]; st.step = 'name'; st.line = { id, on_: sel(), says: f.says, points: f.path.slice(1, -1).split('L').map((p) => p.split(' ').map(Number)) }; panel(); draw(); }
   async function spotIs(k) {
-    const { id, points } = st.line, old = id && said(c).spots?.[id], before = new Set(Object.keys(said(c).spots || {}));
+    const { id, points, on_ } = st.line, old = id && said(c).spots?.[id], before = new Set(Object.keys(said(c).spots || {}));
     if (!await tell([spotLine(id, points?.map(raw), k)])) return;
     const now_ = id ?? +Object.keys(said(c).spots || {}).find((x) => !before.has(x));
     st.last = { spot: now_, was: old ? { path: old.path.slice(1, -1).split('L').map((p) => raw(p.split(' ').map(Number))), says: old.says } : null };
-    result();
+    result(null, on_);  // they drew on this mask, so this is the one they want to see
   }
   const nth = (i) => places().findIndex((x) => x.i === i) + 1;
   const listed = (l) => l.map((j) => places().findIndex((x) => x.i === j) + 1).join(', ').replace(/, (\d+)$/, ' and $1');
@@ -504,17 +504,18 @@ function caseView(c, checking) {
   }
   /* Result: what the tool found, changed by what the person said. One conclusion, then the ranking it rests on */
   function conclusion() {
-    const t = asked(), top = ranked()[0], w = tally(c, top), n = w.right + w.wrong, q = best(c).quality, one = c.masks.length === 1, name = `Mask ${top + 1}`;
+    const t = asked(), first = ranked()[0], top = t ? sel() : first, w = tally(c, top), n = w.right + w.wrong, q = best(c).quality, one = c.masks.length === 1, name = `Mask ${top + 1}`;
     const all = n === 1 ? 'your answer' : n === 2 ? 'both of your answers' : `all ${n} of your answers`;
     const rest = unseen(top).length, yet = rest ? ` It has ${plural(rest, 'place')} you have not checked yet.` : '';
-    const was = top !== c.order[0] ? ` The tool had ranked mask ${c.order[0] + 1} first.` : '';
+    const ready = top !== first && !tally(c, first).wrong ? ` Mask ${first + 1} fits without changes.` : '';
+    const was = top === first && top !== c.order[0] ? ` The tool had ranked mask ${c.order[0] + 1} first.` : '';
     const fx = fixes(c, top), all_fixed = fx.length && fx.length === w.wrong;
     if (said(c).outcome === 'accept') return [`You accepted ${said(c).corrected ? 'corrected ' : ''}mask ${said(c).mask + 1}`, 'You can still change this.'];
     if (said(c).outcome) return ['You sent this back', `Next step: ${said(c).next}. You can still change this.`];
-    if (t && all_fixed) return [`${name}, corrected to what you saw`, `${fx.length === 1 ? 'One place' : `${fx.length} places`} changed, shown brighter in the image.${one ? '' : was}${yet}`];
-    if (t && !w.right) return [one ? 'This mask does not fit what you saw' : 'No mask fits what you saw', one ? `It is wrong in ${n === 1 ? 'the place' : `all ${n} places`} you checked.` : 'Every mask is wrong in the places you checked.'];
+    if (t && all_fixed) return [`${name}, corrected to what you saw`, `${fx.length === 1 ? 'One place' : `${fx.length} places`} changed, shown brighter in the image.${one ? '' : was}${ready || yet}`];
+    if (t && !w.right) return [one || top !== first ? 'This mask does not fit what you saw' : 'No mask fits what you saw', one ? `It is wrong in ${n === 1 ? 'the place' : `all ${n} places`} you checked.` : top === first ? 'Every mask is wrong in the places you checked.' : `It is wrong in the places you checked.${ready}`];
     if (t && !w.wrong) return [`${name} fits what you saw`, `It agrees with ${all}.${was}${yet}`];
-    if (t) return [`${name} comes closest to what you saw`, `It agrees with ${w.right} of your ${n} answers.${was}${yet}`];
+    if (t) return [top === first ? `${name} comes closest to what you saw` : `${name} fits part of what you saw`, `It agrees with ${w.right} of your ${n} answers.${was}${ready || yet}`];
     if (held(c)) return [said(c).held === 'changed' ? 'This image or its masks changed' : 'The tool leaves this one to you', held(c)];
     if (r === 'accept') return [`The tool accepted mask ${top + 1}`, `It scores ${pc(q)}${one ? '' : `, the best of ${c.masks.length}`}.`];
     if (r === 'reject') return ['The tool sent this back', `The highest score is ${pc(q)}. No mask is good enough to use.`];
@@ -575,8 +576,8 @@ function caseView(c, checking) {
     if ($('#now')) $('#now').onclick = result;
     if ($('#again')) $('#again').onclick = () => { const j = sel(), next = asked() ? unseen(j)[0] : 0; st.mask = j; st.last = null; pick(asked() ? next : Math.max(0, open())); };
     if ($('#missed')) $('#missed').onclick = drawing;
-    if ($('#stop')) $('#stop').onclick = result;
-    if ($('#redraw')) $('#redraw').onclick = () => { const { id } = st.line; drawing(); st.line = { id }; };
+    if ($('#stop')) $('#stop').onclick = () => result(null, st.line.on_);
+    if ($('#redraw')) $('#redraw').onclick = () => { const { id } = st.line; drawing(); st.line.id = id; };
     if ($('#remove')) $('#remove').onclick = () => spotIs(null);
     if ($('#undo')) $('#undo').onclick = async () => { if (st.last.spot) { const { spot, was } = st.last; if (await tell([spotLine(spot, was?.path, was?.says ?? null)])) { st.last = null; result(); } return; } if (!await tell(answerLines(c, st.last.before))) return; const i = st.last.list[0]; st.mask = +Object.keys(st.last.before)[0].split(':')[0]; st.last = null; pick(i); };
     if ($('#more')) $('#more').onclick = () => answer([...same(st.last.list[0])], st.last.v);
@@ -587,7 +588,7 @@ function caseView(c, checking) {
     if (tour.on && tour.info) return;  // a tip is open and covers the screen
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key.toUpperCase(), digit = /^\d$/.test(k) && c.classes.length > 2 && +k < c.classes.length ? +k : null;
-    if (st.step === 'draw' || st.step === 'name') { if (k === 'ESCAPE') { e.preventDefault(); result(); } else if (st.step === 'name' && digit != null) { e.preventDefault(); spotIs(digit); } else if (e.key === '+' || e.key === '=') $('#in').click(); else if (e.key === '-') $('#out').click(); return; }
+    if (st.step === 'draw' || st.step === 'name') { if (k === 'ESCAPE') { e.preventDefault(); result(null, st.line.on_); } else if (st.step === 'name' && digit != null) { e.preventDefault(); spotIs(digit); } else if (e.key === '+' || e.key === '=') $('#in').click(); else if (e.key === '-') $('#out').click(); return; }
     // A number always works, also for a material that is not among the two
     const say = st.step === 'check' ? digit ?? [...choices(flags()[st.flag]), ...extra(flags()[st.flag])].find(([n, v]) => String(keyOf(n, v)) === k)?.[1] : null;
     const way = st.step === 'result' && { A: $('[data-do="corrected"]') ? '[data-do="corrected"]' : '[data-do="accept"]', C: '#again', D: '#missed', I: '[data-do="image again"]', M: '[data-do="segment again"]' }[k];
