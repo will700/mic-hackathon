@@ -35,6 +35,9 @@ const CLASS_NOTE = { Lamella: 'the thin slab', Platinum: 'protective layer on it
 const DEMO = window.DEMO;  // the public demo, shared/app/demo: this same page with finished results, and a script in the place of the tool
 const SAMPLE = !!DEMO || location.pathname.startsWith('/sample/');
 const CLASS_RGB = [null, ...COLOURS.classes], SINGLE = COLOURS.one, RED = COLOURS.doubt.at(-1);  // colours.js
+// To a colour-blind person a crack looks like the lamella, and platinum like vacuum. So a crack also has dots, and platinum has level lines. Wherever a whole mask is drawn
+const signed = (c) => CLASSES[c.object]?.length > 2;  // our own materials. Those a person named have better colours
+const dotted = (c, k, x, y) => { const fat = Math.max(1, Math.round(c.size[0] / 500)); return signed(c) && (k === 3 ? x % (4 * fat) < fat && y % (4 * fat) < fat : k === 1 && y % (5 * fat) < fat); };
 
 
 /* Talking to the tool. It holds the truth: this page asks for news and sends what the person says. Nothing is kept here. */
@@ -443,7 +446,7 @@ function caseView(c, checking) {
   const pairs = (f) => compared(c) && f.sure && f.others != null;
   const ab = () => st.step === 'check' && !st.naming && pairs(flags()[st.flag]);
   const mineIsA = (f) => { let h = 2166136261; for (const ch of `${c.id}|${c.masks[st.mask].source}|${f.z}|${f.box}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return (h >>> 15 & 1) === 1; };
-  const signs = CLASSES[c.object]?.length > 2, word_ = (k) => c.classes[k].toLowerCase();  // signs: our own materials, which need more than a colour. Those a person named have better colours
+  const signs = signed(c), word_ = (k) => c.classes[k].toLowerCase();  // signs: our own materials, which need more than a colour. Those a person named have better colours
   const sizeOf = () => [views[0].clientWidth, views[0].clientHeight];
   function near(f) {  // the place fills both pictures, with some of what is around it
     const [w, h] = sizeOf(), room = 36, [x, y] = [f.box[2] - f.box[0], f.box[3] - f.box[1]], all = Math.min(w / (x + room), h / (y + room)), thin = 14 / (f.size / Math.max(x, y));
@@ -610,7 +613,7 @@ function caseView(c, checking) {
     frame.hidden = two_; $('.pair').hidden = $('#plain').hidden = !two_; $('.view').classList.toggle('both', two_);
     (two_ ? $('.under') : $('.view')).append($('.map'));  // beside the pictures it would hide a part of one of them
     if (st.data && view !== 'none') {
-      const fix = view !== 'before' && fixed().length ? corrected(sel()) : null, v = fix ? fix.out : st.data[sel()], o = st.z * W * H, px = new ImageData(W, H), many = c.classes.length > 2, fat = Math.max(1, Math.round(W / 500));
+      const fix = view !== 'before' && fixed().length ? corrected(sel()) : null, v = fix ? fix.out : st.data[sel()], o = st.z * W * H, px = new ImageData(W, H), many = c.classes.length > 2;
       const error = view === 'error', checked = c.masks[sel()].flags.map((f, i) => answers()[`${sel()}:${i}`] != null);  // they looked there, so it is not in doubt any more
       const put = (i, [r, g, b], a) => { px.data[i * 4] = r; px.data[i * 4 + 1] = g; px.data[i * 4 + 2] = b; px.data[i * 4 + 3] = a; };
       for (let i = 0; i < W * H; i++) {
@@ -619,9 +622,7 @@ function caseView(c, checking) {
         if (!k) continue;
         const edge = (i % W < W - 1 && (v[o + i + 1] & 15) !== k) || (i + W < W * H && (v[o + i + W] & 15) !== k);
         if (error) { if (edge) put(i, [215, 215, 215], 150); continue; }  // only where the mask has its borders. Red is the one colour here, or a crack would look like a mistake
-        // To a colour-blind person a crack looks like the lamella, and platinum like vacuum. So a crack also has dots, and platinum has level lines
-        const x = i % W, y = (i - x) / W, marked = signs && (k === 3 ? x % (4 * fat) < fat && y % (4 * fat) < fat : k === 1 && y % (5 * fat) < fat);
-        put(i, many ? CLASS_RGB[k] : SINGLE, edge ? 255 : marked ? 210 : fix?.changed[i] ? st.glow : 96);
+        put(i, many ? CLASS_RGB[k] : SINGLE, edge ? 255 : dotted(c, k, i % W, Math.floor(i / W)) ? 210 : fix?.changed[i] ? st.glow : 96);
       }
       const t = new OffscreenCanvas(W, H); t.getContext('2d').putImageData(px, 0, 0); g.drawImage(t, 0, 0);
     }

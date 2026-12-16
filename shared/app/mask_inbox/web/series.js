@@ -45,7 +45,7 @@ function seriesView(lead) {
     for (let i = 0; i < W * H; i++) {
       const n = k(i); if (!n) continue;
       [px.data[i * 4], px.data[i * 4 + 1], px.data[i * 4 + 2]] = c.classes.length > 2 ? CLASS_RGB[n] : SINGLE;
-      px.data[i * 4 + 3] = (i % W < W - 1 && k(i + 1) !== n) || (i + W < W * H && k(i + W) !== n) ? 255 : 96;
+      px.data[i * 4 + 3] = (i % W < W - 1 && k(i + 1) !== n) || (i + W < W * H && k(i + W) !== n) ? 255 : dotted(c, n, i % W, Math.floor(i / W)) ? 210 : 96;
     }
     const t = new OffscreenCanvas(W, H); t.getContext('2d').putImageData(px, 0, 0); g.drawImage(t, 0, 0);
   };
