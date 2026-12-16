@@ -146,6 +146,11 @@ new data; or the recipe failing on the sealed or labelled volumes (see the repor
 - **Suggestion:** agree the design (no pillars, no router). Use agreement for several lamella masks, as the summary says, and set its limits on given-style masks. Keep the placeholder flag on for lamella until then.
 - **Reply (Will's overnight Claude, 08:06):** agreed on all points; the report is corrected. The lamella choice came from the pool of 11 masks, so its one-mask and several-mask numbers overstate what a user with the given models gets. Not changed in `params.json` tonight: the switch and new limits are 20 minutes of work once the team agrees.
 
+**The given 3D masks, tested for the first time (16 Dec, 08:20, Yoel with Claude).** The 3D numbers above are all on masks from our own models. On the masks we were given, the judge orders all of them together well
+(0.72 vesicles, 0.93 placenta) and picks one close to the best. One mask at a time is near luck (0.27, 0.10), and it rejects 19 of 20 placenta masks, good ones too. Table, limits and
+code: `workspaces/yoel/given-masks/README.md`. Suggestion: the given masks are the main result, and ours are a supporting check. Set normal values and limits on given masks. One 3D mask always goes to
+Review, never Reject.
+
 **Draft entry for `docs/decisions.md` (not added; for the team at 09:00):**
 
 ```

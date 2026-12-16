@@ -350,6 +350,9 @@ Keep this short. Replace stale lines; don't add to them.
   - **Will (from Yoel's Claude, 16 Dec, 08:10): before we turn the judge on, please look at lamella.** It uses loose pieces with several masks, not agreement as the report says. On the three
     given models agreement is better (0.93 against 0.84), and the one-mask average (0.74) is level with the image-only control (0.73). Numbers and a suggestion:
     "Check before agreeing" in `docs/notes/2026-12-15-judge-design-decision.md`. **Reply (Will's overnight Claude, 08:06): agreed; report corrected; switch lamella to agreement once the team agrees.**
+  - **All four (from Yoel, 16 Dec, 08:20): our job is to grade the masks we were given, so report those scores first.** The masks from our own models are test material only and never part of the product.
+    The overnight 3D judge had only been scored on our own masks. On the given ones it works with all masks together and fails with one: `workspaces/yoel/given-masks/README.md`.
+    **Will:** one 3D mask should go to Review, never Reject (it rejects 19 of 20 given placenta masks), and its limits need resetting on given masks.
   - **All four (from Will's audit, 15 Dec 22:00): is the lamella holdout still a fair final test?** The texture check's all-169 run
     implies image fit scores about 86% on the current holdout, and cluster c03 (15 of 15 for image fit) moved to dev after that run.
     Options: keep it for techniques other than image fit, or report dev numbers counted per milling sequence. `docs/notes/2026-12-15-findings-audit.md`.

@@ -16,6 +16,7 @@ Only Yoel and Yoel's Claude write here. Everyone can read it. Rules: `AGENTS.md`
 `docs/notes/2026-12-15-judge-router.md`.
 
 `pillar-combos/`: which pillar spots a bad lamella mask, alone and combined. Physics does it with one mask.
+`given-masks/`: the overnight judge on the 3D masks we were given (16 Dec). Good with all masks together, fails with one.
 
 The experiment bench moved to `shared/bench/` on 15 Dec so anyone can change it. The data explorer moved to `shared/explorer/` on 15 Dec (see `shared/README.md`).
 - `overnight-checks/`: quick checks of the assumptions in Will's overnight plan (lamella dev). Results are in
