@@ -2042,7 +2042,10 @@ def test_wait_for_the_person():
         def decide(self, id, **d):
             c = next(c for c in self.ask("state")["cases"] if c["id"] == id); return self.ask("say", {"lines": [{"kind": "decision", "case": id, "files": c["files"], "judge": c["judge"], **d}]})
         def left(self): return self.ask("state")["run"]["wait"]["left"]
-        def end(self): out = self.p.stdout.read(); return self.p.wait(60), json.loads(out)
+        def end(self):  # never without a limit: a check that hangs holds the lock, and with it everybody else
+            try: code = self.p.wait(90)
+            except subprocess.TimeoutExpired: self.p.kill(); raise AssertionError(f"it did not end: {self.said}")
+            return code, json.loads(self.p.stdout.read())
     a = Agent("--object", "lamella").page(); assert a.left() is None and "waits for your decisions" in a.ask("open", {"folder": str(f), "object": "lamella"})["error"]
     assert a.decide("c2", outcome="reject", next_step="segment again") == {"ok": True}; until(lambda: a.left() is not None); assert a.p.poll() is None
     a.decide("c2", outcome=None); time.sleep(4); assert a.p.poll() is None and a.left() is None, "they took it back, so it must go on waiting"
@@ -2057,11 +2060,11 @@ def test_wait_for_the_person():
     assert tifs(way)["c2.tif"] == (f / "masks/model_2/c2.tif").read_bytes() and tifs(way)["c3.tif"] == (f / "masks/model_1/c3.tif").read_bytes()
     # nothing waits: it ends at once, without a page
     a = Agent(); code, x = a.end(); assert code == 0 and x["status"] == "finished" and not any("http" in line for line in a.said)
-    # handed back early, the time is up, and Ctrl-C: each says what still waits
+    # handed back early, the time is up, and stopped from outside (not with Ctrl-C, which a job in the background ignores): each says what still waits
     save(f / "masks/model_1/c2.tif", np.roll(picture()[1], 9, 1))
     a = Agent().page(); a.ask("handback", {"now": True}); code, x = a.end(); assert code == 0 and (x["status"], x["waiting"]) == ("stopped", ["c2"]) and x["open"]
     a = Agent("--timeout", "4s", "--exit-code"); code, x = a.end(); assert code == 3 and (x["status"], x["waiting"]) == ("timeout", ["c2"])
-    if os.name != "nt": a = Agent().page(); a.p.send_signal(signal.SIGINT); code, x = a.end(); assert code == 130 and (x["status"], x["waiting"]) == ("stopped", ["c2"])
+    if os.name != "nt": a = Agent().page(); a.p.send_signal(signal.SIGTERM); code, x = a.end(); assert code == 130 and (x["status"], x["waiting"]) == ("stopped", ["c2"])
 
 
 def test_the_look_comes_along():
