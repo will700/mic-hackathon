@@ -15,7 +15,7 @@ function kindsFrom(s) {  // each time the tool reports. A run is about one kind,
   return s.run?.called ? { ...KINDS, [s.run.object]: esc(s.run.called) } : KINDS;
 }
 // Draws the question into el. say(answer) is called each time the answer changes: { object, numbers }, or null while something is missing.
-function kindAsk(el, { guess, before, most, read, say }) {
+function kindAsk(el, { guess, before, read, say }) {
   const st = { kind: before?.object || guess || '', name: before?.called || '', mean: {}, seen: null, open: false, at: null };  // at: the number whose row they are on
   const free = () => CLASSES[st.kind]?.length === 0, names = () => CLASSES[st.kind] || [], marked = () => numbers().filter((n) => n > 0);
   const many = () => names().length > 2, odd = () => many() && marked().some((n) => n >= names().length);
@@ -34,18 +34,18 @@ function kindAsk(el, { guess, before, most, read, say }) {
     if (asks() && Object.keys(st.mean).some((n) => !is(n))) return null;
     return { object: free() ? `${st.kind}:${st.name.trim()}` : st.kind, numbers: own ? Object.fromEntries(Object.keys(st.mean).map((n) => [n, is(n)])) : {} };
   };
-  const hint = () => (!free() ? '' : `<p class="small" id="by-hand">You decide about every image. The tool has no limits for this object, so it only puts the masks in order and marks places to look at.${most && most < 3 ? ' With one or two masks it finds loose pieces and borders in odd places, and can miss other mistakes.' : ''}</p>`);
+  const hint = () => (!free() ? '' : `<p class="small" id="by-hand">You decide about every image. The tool only ranks the masks and marks places.</p>`);
   const rows = () => Object.keys(st.mean).map((n) => `<div><label for="n-${n}" class="num">${n}</label><i class="swatch" data-n="${n}"></i>${free()
     ? `<input class="field" id="n-${n}" aria-label="What number ${n} means" data-mean="${n}" autocomplete="off" maxlength="40" placeholder="${+n ? 'The same' : ''}" value="${esc(st.mean[n])}">`
     : `<select class="field" id="n-${n}" aria-label="What number ${n} means" data-mean="${n}"><option value="">Choose</option>${names().map((x) => `<option ${x === st.mean[n] ? 'selected' : ''}>${x}</option>`).join('')}</select>`}</div>`).join('');
-  const table = (ask = true) => { const p = st.seen; return `<div class="meaning">${p.at ? `<figure><canvas width="${p.size[0]}" height="${p.size[1]}" role="img" aria-label="The image with the mask in colour"></canvas><figcaption class="small subtle">${esc(p.case)}, mask from ${esc(p.source)}</figcaption></figure>` : ''}${ask ? `<div class="rows">${rows()}</div>` : `<p class="small">If it is upside down, save the masks as MRC files too. <a href="docs/#your-folder/file-types" target="_blank" title="Opens in a new tab">More about this</a></p>`}</div>`; };
-  const says = () => (many() ? names().slice(1).map((x, i) => `${i + 1} is ${x.toLowerCase()}`).join(', ') : `Every number above 0 is ${names()[1].toLowerCase()}`);
+  const table = (ask = true) => { const p = st.seen; return `<div class="meaning">${p.at ? `<figure><canvas width="${p.size[0]}" height="${p.size[1]}" role="img" aria-label="The image with the mask in colour"></canvas><figcaption class="small subtle">${esc(p.case)}, ${esc(p.source)}</figcaption></figure>` : ''}${ask ? `<div class="rows">${rows()}</div>` : `<p class="small">If it is upside down, save the masks as MRC files too. <a href="docs/#your-folder/file-types" target="_blank" title="Opens in a new tab">More about this</a></p>`}</div>`; };
+  const says = () => (many() ? names().slice(1).map((x, i) => `${i + 1} ${x.toLowerCase()}`).join(', ') : `Every number above 0 is ${names()[1].toLowerCase()}`);
   function draw() {
-    el.innerHTML = `<h3 id="kind-h">What is in the images?</h3>${st.kind ? '' : '<p class="small">Pick one to start.</p>'}
+    el.innerHTML = `<h3 id="kind-h">What is in the images?</h3>
       <div class="choice" role="radiogroup" aria-labelledby="kind-h">${Object.entries(KINDS).map(([k, n]) => `<button type="button" role="radio" data-kind="${k}" aria-checked="${k === st.kind}">${n}</button>`).join('')}</div>
-      ${free() ? `<div class="path"><label for="kind-name">What is its name?</label><input class="field" id="kind-name" autocomplete="off" maxlength="40" placeholder="For example: Nucleus" value="${esc(st.name)}"></div>${hint()}` : ''}
-      ${!st.kind ? '' : !st.seen ? '<p class="small" role="status">Reading the first masks</p>' : !asks() ? (st.seen.mixed && st.seen.at ? `<h3>Is the mask the right way up?</h3>${table(false)}` : '') : free() || odd()
-    ? `<h3>${free() ? 'What is each number in your masks?' : 'Your masks use other numbers. What does each one mean?'}</h3><p class="small">${free() ? `Leave a number empty if it is the same thing. ` : ''}Check in the image that each colour is in the right place.</p>${table()}`
+      ${free() ? `<div class="path"><label for="kind-name">Its name</label><input class="field" id="kind-name" autocomplete="off" maxlength="40" placeholder="For example: Nucleus" value="${esc(st.name)}"></div>${hint()}` : ''}
+      ${!st.kind ? '' : !st.seen ? '' : !asks() ? (st.seen.mixed && st.seen.at ? `<h3>Is the mask the right way up?</h3>${table(false)}` : '') : free() || odd()
+    ? `<h3>What does each number mean?</h3><p class="small">Check the colours in the image.</p>${table()}`
     : `<details class="where" ${st.open ? 'open' : ''}><summary>${says()}. Not right?${icon('down')}</summary>${table()}</details>`}`;
     el.querySelectorAll('[data-kind]').forEach((b) => (b.onclick = () => { if (st.kind !== b.dataset.kind) { st.kind = b.dataset.kind; fill(); } draw(); $(free() ? '#kind-name' : `[data-kind="${st.kind}"]`, el).focus(); }));
     if ($('#kind-name', el)) $('#kind-name', el).oninput = (e) => { st.name = e.target.value; paint(); };

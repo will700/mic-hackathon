@@ -3,12 +3,12 @@ import argparse, difflib, getpass, json, os, pathlib, re, shutil, signal, sys, t
 from . import FORMAT, HERE, NAME, OBJECTS, PASSWORD, Problem, docs, kinds, say_utf8, version
 from .approved import quote, to_open
 
-ABOUT = f"""Judges the masks that models drew on microscope images. It accepts the good ones, sends back the bad ones, and asks you about the rest.
+ABOUT = f"""Judges masks that models drew on microscope images: accepts the good ones, sends back the bad ones, asks you about the rest.
 
 Examples:
   {NAME} demo                               try it on sample images
   {NAME} my-images                          judge a folder, in your browser
-  {NAME} run my-images --object lamella     the same in the terminal, without a page
+  {NAME} run my-images --object lamella     the same without a page
 
 The masks to use are then in my-images/results/approved."""
 
@@ -53,9 +53,9 @@ def open_page(app, args):
         raise
     port = server.server_address[1]
     address = f"http://127.0.0.1:{port}/{'sample/' if args.do == 'demo' else ''}"
-    print(f"The inbox is open at {address}\nLeave this window open while you work. Press Ctrl-C to stop.", flush=True)
+    print(f"The inbox is open at {address}\nKeep this window open. Press Ctrl-C to stop.", flush=True)
     if far := os.environ.get("SSH_CONNECTION", "").split()[2:3]:
-        print(f"To see it on your own computer, type this there, and then open the address: ssh -L {port}:127.0.0.1:{port} {getpass.getuser()}@{far[0]}", flush=True)
+        print(f"To open it from your own computer, type this there first: ssh -L {port}:127.0.0.1:{port} {getpass.getuser()}@{far[0]}", flush=True)
     if app.door:
         print(f"Cases come in at {address}cases, and in the folder {app.door.folder}.", flush=True)
     if app.outbox and app.outbox.to:
@@ -84,7 +84,7 @@ def page(app, args):
 
 def placeholder_note(judge):
     if judge["placeholder"]:
-        print(f"PLACEHOLDER SCORES. Do not use them: this judge does not say that it is real. When it is, its file says: {judge['name']}.placeholder = False", flush=True)
+        print(f"PLACEHOLDER SCORES. Do not use them. When this judge is tested, add to its file: {judge['name']}.placeholder = False", flush=True)
 
 
 def lasts(folder):
@@ -170,7 +170,7 @@ def save_maps(store, args):
         if which:
             try:
                 args.maps[what], n = errormaps.write(store, which, what)
-                print(f"{n} {name} are in {args.maps[what]}")
+                print(f"{n} {name}: {args.maps[what]}")
             except (Problem, OSError) as e:
                 print(f"The {name} could not be saved. {e if isinstance(e, Problem) else f'{e.strerror or e}.'}", file=sys.stderr)
 
@@ -347,7 +347,7 @@ def run(args):
         print(note)
     before = len(store.judged())
     if before:
-        print(f"{before} of {len(store.cases)} cases were already judged.")
+        print(f"{before} of {len(store.cases)} images were judged before.")
     runner.start()
     try:
         told = None
@@ -362,17 +362,17 @@ def run(args):
     n, status = store.count(), store.run["status"]
     broken = f" ({n['broken']} of them could not be read or judged in full)" if n["broken"] else ""
     left = store.approved.left
-    print(f"{n['accept'] - len(left)} accepted, {n['review']} need a person{broken}, {n['reject']} sent back.{f' {len(left)} more held back.' if left else ''}")
+    print(f"{n['accept'] - len(left)} accepted, {n['review']} need{'s' * (n['review'] == 1)} a person{broken}, {n['reject']} sent back.{f' {len(left)} more held back.' if left else ''}")
     for id, why in list(left.items())[:10]:
         print(f"{id} is held back: it was accepted, but its mask is not in the folder of approved masks. {why}")
     if n["accept"] and store.run.get("other_models"):
         print("The limits for accepting were set on other models' masks. Look through some of the accepted images first.")
-    print(f"The approved masks are in {store.approved.folder}")
+    print(f"Approved masks: {store.approved.folder}")
     if store.approved.trouble:
         print(store.approved.trouble)
-    print(f"The scores and decisions are in {store.path}")
+    print(f"Scores and decisions: {store.path}")
     if n["review"]:
-        print(f"To open the {n['review']} image{'s' if n['review'] > 1 else ''} that need{'' if n['review'] > 1 else 's'} you: {command(store, args)}")
+        print(f"To check {f"these {n['review']} images" if n['review'] > 1 else 'this image'}: {command(store, args)}")
     save_maps(store, args)
     if out:
         tell(out, store, {"failed": "failed", "paused": "stopped"}.get(status, "finished"), args)
@@ -478,44 +478,44 @@ def main():
         for name, more in some:
             p.add_argument(name, **{"default": argparse.SUPPRESS, **more})
         return p
-    images = (("--object", {"type": one_object, "metavar": f"{{{','.join(CHOICES)}}}", "help": "what is in the images. Needed once for each folder. For example other:Nucleus"}),
-              ("--numbers", {"metavar": "N=NAME,...", "help": "what the numbers in your masks mean, if they are not ours: 10=lamella,20=platinum. Also needed once"}))
+    images = (("--object", {"type": one_object, "metavar": f"{{{','.join(CHOICES)}}}", "help": "what is in the images. Needed once for each folder"}),
+              ("--numbers", {"metavar": "N=NAME,...", "help": "what other class numbers mean: 10=lamella,20=platinum"}))
     work = shared(*images,
-                  ("--mode", {"choices": ["cautious", "balanced", "lenient"], "help": "how often it asks you (balanced, unless you chose another)"}),
-                  ("--results", {"metavar": "FOLDER", "help": "where results go (default: a folder called results inside the one you open)"}))
-    waits = shared(("--wait", {"action": "store_true", "help": "for scripts and coding agents: end when no image needs a person any more, and print what happened as JSON"}),
-                   ("--timeout", {"type": duration, "metavar": "TIME", "help": "with --wait: the longest to wait, such as 30m or 2h"}))
-    maps = shared(("--error-maps", {"choices": ["best", "all"], "help": "also save where each mask may be wrong, as TIFF files and as tables: of the best mask of each image, or of all masks"}),
-                  ("--pictures", {"choices": ["best", "all"], "help": "also save pictures to look at: each image with its mask in colour, and with its error map"}))
-    code = shared(("--exit-code", {"action": "store_true", "help": "end with 3 if images still need a person, instead of 0"}))
-    web = shared(("--no-browser", {"action": "store_true", "help": "do not open the browser"}), ("--port", {"type": int, "help": "the number at the end of the page's address"}))
-    last = shared(("--workers", {"type": int, "metavar": "N", "help": "images judged at the same time (default: up to 4). Big volumes always run one by one"}),
-                  ("--judge", {"metavar": "FILE.py:FUNCTION", "help": "a judge of your own, in place of the one that comes with the tool"}))
+                  ("--mode", {"choices": ["cautious", "balanced", "lenient"], "help": "how often it asks you (default: balanced)"}),
+                  ("--results", {"metavar": "FOLDER", "help": "where results go (default: results, inside your folder)"}))
+    waits = shared(("--wait", {"action": "store_true", "help": "for scripts and agents: end when no image needs a person, and print JSON"}),
+                   ("--timeout", {"type": duration, "metavar": "TIME", "help": "with --wait: wait at most this long, such as 30m or 2h"}))
+    maps = shared(("--error-maps", {"choices": ["best", "all"], "help": "also save error maps, of the best mask of each image or of all"}),
+                  ("--pictures", {"choices": ["best", "all"], "help": "also save pictures of the masks in colour, beside their error maps"}))
+    code = shared(("--exit-code", {"action": "store_true", "help": "end with 3 if images need a person"}))
+    web = shared(("--no-browser", {"action": "store_true", "help": "do not open the browser"}), ("--port", {"type": int, "help": "port of the page"}))
+    last = shared(("--workers", {"type": int, "metavar": "N", "help": "images judged at the same time (default: up to 4)"}),
+                  ("--judge", {"metavar": "FILE.py:FUNCTION", "help": "use a judge of your own"}))
     ap = Parser(prog=NAME, description=ABOUT, formatter_class=argparse.RawDescriptionHelpFormatter, usage=f"{NAME} [FOLDER] [options]\n       {NAME} COMMAND ...", parents=[work, web, waits, maps, code, last])
     ap.add_argument("--version", action="version", version=f"{NAME} {version()}")
     sub = ap.add_subparsers(dest="do", title="commands", metavar="COMMAND", parser_class=Parser)
     one = lambda name, help, *parents: sub.add_parser(name, help=help, description=f"{help[0].upper()}{help[1:].rstrip('?')}{'?' if help.endswith('?') else '.'}", parents=parents)
     sub.add_parser("open", prog=NAME, parents=[work, web, waits, maps, code, last]).add_argument("folder", nargs="?")  # what it does without a command. Not listed
-    one("demo", "open the inbox on sample images that come with the tool", web)
-    r = one("run", "judge a folder without opening a page", work, maps, code, last)
+    one("demo", "try it on sample images", web)
+    r = one("run", "judge a folder without a page", work, maps, code, last)
     r.add_argument("folder", help="the folder with your images and masks")
-    r.add_argument("--json", action="store_true", help="print what happened as one JSON object, and everything else on stderr")
-    r.add_argument("--watch", action="store_true", help="keep going and judge new images as they land")
-    one("view", "open the inbox on results you already have, and judge nothing", web, last).add_argument("folder", help="the folder with your images, or the one with the results")
-    one("sample", "copy the sample images to a new folder, to try things on").add_argument("folder")
-    one("docs", "the docs as plain text. Without a name: the list of pages").add_argument("page", nargs="?")
-    s = one("serve", "for a lab: the inbox, a watched folder, and cases by web call", work, web, last)
+    r.add_argument("--json", action="store_true", help="print one JSON object on stdout, and all else on stderr")
+    r.add_argument("--watch", action="store_true", help="keep going, and judge new images as they come")
+    one("view", "open results, and judge nothing", web, last).add_argument("folder", help="the folder with your images, or the one with the results")
+    one("sample", "copy the sample images to a new folder").add_argument("folder")
+    one("docs", "list the docs, or print one page").add_argument("page", nargs="?")
+    s = one("serve", "for a lab: take images by web call or in a folder", work, web, last)
     s.add_argument("folder")
-    s.add_argument("--notify", metavar="URL", help="your own address, which is told each decision")
-    s.add_argument("--listen", metavar="HOST:PORT", help=f"a second address that takes cases from other computers. Needs a password in {PASSWORD}")
-    c = one("check-judge", "check that a judge of your own returns what the tool needs")
+    s.add_argument("--notify", metavar="URL", help="send each decision to this address")
+    s.add_argument("--listen", metavar="HOST:PORT", help=f"let other computers send images to this address. Needs {PASSWORD}")
+    c = one("check-judge", "check a judge of your own")
     c.add_argument("judge_file", metavar="FILE.py:FUNCTION")
-    c.add_argument("--object", default="lamella", choices=list(OBJECTS), help="what to call it on: the sample image for lamella (the default), or a small made-up volume")
-    f = one("check-folder", "before a run: did every image find its masks, and what do the class numbers mean?")
+    c.add_argument("--object", default="lamella", choices=list(OBJECTS), help="lamella (default): a sample image. Else: a small made-up volume")
+    f = one("check-folder", "check the files and the class numbers, and judge nothing")
     f.add_argument("folder")
     [f.add_argument(name, **more) for name, more in images]
-    f.add_argument("--picture", metavar="FILE.png", help="save a picture of some images with each class in a colour, to look at")
-    one("skill", "save the skill for coding agents in a folder, for example ~/.claude/skills").add_argument("folder")
+    f.add_argument("--picture", metavar="FILE.png", help="save some images with their classes in colour")
+    one("skill", "save the skill for coding agents in a folder").add_argument("folder")
     ap.others = list(sub.choices.values())
     ap._action_groups.append(ap._action_groups.pop(1))  # in the help the commands come first, and then the options
     args = argparse.Namespace(**{"judge": "built-in", "workers": None, "port": None, "no_browser": False, "results": None, "object": None, "numbers": None, "mode": None, "wait": False, "timeout": None, "exit_code": False, "error_maps": None, "pictures": None, **vars(ap.parse_args(with_env(ap, sub)))})
@@ -538,7 +538,7 @@ def main():
         if args.do == "open" and not args.folder and (args.wait or args.object or args.mode):
             raise Usage(f"Say which folder: {NAME} my-images")
         if (args.timeout or args.exit_code or args.error_maps or args.pictures) and not args.wait:
-            raise Usage(f"--timeout, --exit-code, --error-maps and --pictures need --wait here. On the page, the error maps and pictures are under Export. Without a page: {NAME} run {quote(args.folder or 'my-images')} --error-maps best")
+            raise Usage(f"--timeout, --exit-code, --error-maps and --pictures need --wait here. Without a page: {NAME} run {quote(args.folder or 'my-images')} --error-maps best")
         from .server import App, Wait
         from .judging import load_judge
         out = only_json() if args.wait else None

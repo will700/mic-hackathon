@@ -183,7 +183,7 @@ class Store:
 
     def gone(self):
         """A sentence if the whole folder is away, as with a stick that was pulled out."""
-        return None if self.path.is_dir() else f"The results folder {self.path} cannot be found. Was a disk or a stick taken out? Put it back, as nothing can be saved until then."
+        return None if self.path.is_dir() else f"The results folder {self.path} cannot be found, so nothing can be saved. Was a disk or a stick taken out?"
 
     def refresh(self):
         """Pick up what another process did: a run without a page, or a second page."""
@@ -607,11 +607,11 @@ class Runner:
         from .judge import models
         if self.spec != "built-in" or self.object not in models.FILES or not (n := sum(0 < len(c["masks"]) < 3 for c in found["cases"])):
             return []
-        return [] if models.file(self.object) else [f"{n} image{'s have' if n > 1 else ' has'} only one or two masks, and the extra file for those is not here. So the tool cannot say where they are wrong{'' if self.object == 'lamella' else ', and accepts none of them by itself'}. How to get the file: Docs, Your folder, One or two masks."]
+        return [] if models.file(self.object) else [f"The extra file for one or two masks is missing, so the tool cannot say where they are wrong{'' if self.object == 'lamella' else ', and accepts none of them by itself'}. How to get it: Docs, Your folder, One or two masks."]
 
     def person_note(self):
         free = OBJECTS[self.object].get("free")
-        return [f"You decide about every image. The tool has no limits for this object, so it only puts the masks in order and marks places to look at."] if free else []
+        return ["You decide about every image. The tool only ranks the masks and marks places."] if free else []
 
     def plan(self, found, busy):
         """The cases still to judge. A case is done when the same files were judged by the same judge. One that failed gets another

@@ -51,14 +51,14 @@ def check(folder, object, picture=None, numbers=None, say=print):
     for line in [*([odd] if odd else []), *found["notes"], *lacks, *wrong]:
         say(f"- {line}")
     if n:
-        say("How much of the images each class covers, on average:")
+        say("How much of an image each class covers:")
         for c, name in enumerate(classes):
             say(f"  {c} {name.lower()}: {100 * share[c] / n:.1f}%{'' if share[c] else '  (never used. Is that right?)'}")
     if picture and rows:
         save(picture, rows, classes, colours)
-        say(f"The picture is in {picture}. Look at it: does each colour lie on the right thing? The tool cannot know that.")
+        say(f"Look at {picture}: is each colour on the right thing? The tool cannot know that.")
     elif n:
-        say("Nobody has looked yet whether the numbers mean the right things. Add --picture check.png, and look at it.")
+        say("Do the numbers mean the right things? Add --picture check.png, and look at it.")
     say(("Every image has a mask from every model, and the tool can read them all." if not odd else "The files are fine, but not for this object.") if not (lacks or wrong) else f"Images that lack a mask: {len(lacks)}. Files that cannot be used: {len(wrong)}. The tool sends such images to a person.")
     return not (lacks or wrong or odd)
 

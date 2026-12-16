@@ -40,7 +40,7 @@ If the terminal does not know `maskcheck` afterwards, type `uv tool update-shell
 maskcheck demo
 ```
 
-Your browser opens with 20 images. **Take the tour** shows you one of them. Nothing you do on the sample is kept.
+Your browser opens with 20 images. **Tour** shows you around. Nothing you do on the sample is kept.
 
 To stop the tool, press Ctrl-C in the terminal.
 
@@ -72,7 +72,7 @@ Results are saved all the time, in `my-images/results`. Open the same folder aga
 
 ## 4. Use the masks
 
-They are in `my-images/results/approved`, one for each accepted image. On the page: **Export**, then **approved masks, ready to use**.
+They are in `my-images/results/approved`, one for each accepted image. On the page: **Export**, then **approved masks**.
 
 As long as the folder holds `NOT-COMPLETE.txt`, some images need you or are not judged yet. [More about the results](reading-the-results.md)
 

@@ -139,7 +139,7 @@ If one of several masks is bad, the others are still judged, but a person decide
 
 ## Where results go
 
-Into `results` inside your folder. To choose another place, open **Results are saved in** before you start, or use `--results`:
+Into `results` inside your folder. To choose another place, open **Results go into** before you start, or use `--results`:
 
 ```sh
 maskcheck run my-images --object lamella --results elsewhere

@@ -89,7 +89,7 @@ def plain(folder):
     sources = {d.name: {f.name: f for f in pictures(d)} for d in sorted((folder / "masks").iterdir(), key=lambda d: natural(d.name)) if d.is_dir() and not d.name.startswith(".") and is_text(d.name)}
     notes, used = [], set()
     if not sources and images:
-        notes.append("There are no folders inside masks. Put each model's masks in a folder of its own." if pictures(folder / "masks") else "The masks folder is empty.")
+        notes.append("Put each model's masks in a folder of its own, inside masks." if pictures(folder / "masks") else "The masks folder is empty.")
     cases = []
     for at, f in enumerate(images):
         alone, masks = stems.index(stem(f)) == at, []  # with a.tif and a.png the first one keeps the name, so the case does not change when the second comes
@@ -100,17 +100,17 @@ def plain(folder):
         cases.append({"id": stem(f) if alone else f.name, "image": f, "masks": masks})
     lost = [f"{s}/{f.name}" for s, files in sources.items() for f in files.values() if f not in used]
     if lost:
-        notes.append(f"{len(lost)} mask{'s have' if len(lost) > 1 else ' has'} no image with the same name, so {'they were' if len(lost) > 1 else 'it was'} left out: {', '.join(lost[:3])}{' and more' if len(lost) > 3 else ''}.")
+        notes.append(f"Left out, as they have no image: {', '.join(lost[:3])}{f' and {len(lost) - 3} more' if len(lost) > 3 else ''}.")
     places = folder / "images", *(folder / "masks" / s for s in sources)
     unnamed = [f"{d.name}/{f.name.encode(errors='replace').decode()}" for d in (*places, folder / "masks") for f in d.iterdir() if not is_text(f.name)]
     if unnamed:
-        notes.append(f"{len(unnamed)} name{'s are' if len(unnamed) > 1 else ' is'} not UTF-8 text, so left out. Rename {'them' if len(unnamed) > 1 else 'it'}: {', '.join(sorted(unnamed)[:3])}{' and more' if len(unnamed) > 3 else ''}.")
+        notes.append(f"Left out, as their names are not UTF-8 text: {', '.join(sorted(unnamed)[:3])}{f' and {len(unnamed) - 3} more' if len(unnamed) > 3 else ''}. Rename them.")
     other = [f"{d.name}/{f.name}" for d in places for f in d.iterdir()
              if is_text(f.name) and not f.name.startswith(".") and not (f.is_file() and f.suffix.lower() in TYPES)]
     if other:
-        notes.append(f"{len(other)} other thing{'s are' if len(other) > 1 else ' is'} in these folders and not a TIFF, MRC or PNG file, so left out: {', '.join(sorted(other)[:3])}{' and more' if len(other) > 3 else ''}.")
+        notes.append(f"Left out, as not TIFF, MRC or PNG: {', '.join(sorted(other)[:3])}{f' and {len(other) - 3} more' if len(other) > 3 else ''}.")
     if mixed(cases):
-        notes.append("Some images are MRC files and their masks are not, or the other way round. Some programs turn a picture upside down between the two. Check on the first image that the mask is the right way up.")
+        notes.append("Some images are MRC files and their masks are not, or the other way round. Check on the first image that the mask is the right way up.")
     return {"cases": cases, "guess": None, "notes": notes}
 
 

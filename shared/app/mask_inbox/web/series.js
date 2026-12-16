@@ -22,17 +22,17 @@ function seriesView(lead) {
   const tiles = all.length + 1, cols = tiles === 4 ? 2 : Math.min(tiles, 3);
   const colours = `<div class="colours">${lead.classes.slice(1).map((n, i) => `<span class="key" style="--c:var(--class-${lead.classes.length > 2 ? i + 1 : 'single'})">${esc(n)}</span>`).join('')}</div>`;
   const tile = (c, i) => `<li data-n="${i}"><button class="enlarge" aria-label="Enlarge ${esc(c.id)}"><canvas width="${c.size[0]}" height="${c.size[1]}" style="aspect-ratio:${c.size[0]} / ${c.size[1]}"></canvas></button>
-    ${i < 0 ? `<p><b>${named(c.id)}</b><span>You accepted this one</span></p>` : `<label><input type="checkbox" ${all[i].on ? 'checked' : ''} disabled><b>${named(c.id)}</b><span></span></label>`}</li>`;
+    ${i < 0 ? `<p><b>${named(c.id)}</b><span>Accepted</span></p>` : `<label><input type="checkbox" ${all[i].on ? 'checked' : ''} disabled><b>${named(c.id)}</b><span></span></label>`}</li>`;
   $('#app').innerHTML = `${notice()}
   <header class="top">${brand()}<a class="btn quiet" href="#/">${icon('back')}All images</a><span class="grow">${noteHtml()}</span><span class="hide-small">${docsLink('#checking-images/images-that-look-the-same')}</span></header>
   <main class="series" style="--cols:${cols};--rows:${Math.ceil(tiles / cols)};--ar:${lead.size[0] / lead.size[1]}">
-    <div class="queue-head"><div><h1>${same(s.like.length)}</h1><p>${s.like.length === 1 ? 'Look at its mask, and untick it if it looks wrong. You check it by itself later.' : 'Look at each mask and untick the ones that look wrong. You check those one by one later.'}${s.like.length > all.length ? ` These are the first ${all.length}.` : ''}</p></div></div>
+    <div class="queue-head"><div><h1>${same(s.like.length)}</h1><p>Untick ${s.like.length === 1 ? 'it if the mask looks' : 'the masks that look'} wrong. You check ${s.like.length === 1 ? 'it' : 'those'} later.${s.like.length > all.length ? ` These are the first ${all.length}.` : ''}</p></div></div>
     <ol>${[lead, ...all.map((x) => x.c)].map((c, i) => tile(c, i - 1)).join('')}</ol>
-    <div class="series-foot"><button class="btn main big" id="take" disabled></button><button class="btn big" id="bare">Hold to see the plain images <kbd>P</kbd></button><button class="btn quiet big" id="not-now">Not now <kbd>N</kbd></button>${colours}</div>
+    <div class="series-foot"><button class="btn main big" id="take" disabled></button><button class="btn big" id="bare">Hold for the plain images <kbd>P</kbd></button><button class="btn quiet big" id="not-now">Not now <kbd>N</kbd></button>${colours}</div>
   </main><dialog id="large"><canvas></canvas><div><label><input type="checkbox"><b></b><span></span></label><p></p>${colours}<button class="btn" id="smaller">Close <kbd>Esc</kbd></button></div></dialog>`;
   let seen = false;  // all of them are on the screen
   const large = $('#large'), kept = new Map(), here = () => beside === mine && $('#take'), box = (i) => $(`[data-n="${i}"] input`);
-  const says = (x) => (x.bad ? 'Could not be loaded' : x.on ? 'Accept' : 'Check it later');
+  const says = (x) => (x.bad ? 'Could not be loaded' : x.on ? '' : 'Check it later');
   function ticks() {
     const n = all.filter((x) => x.on).length;
     all.forEach((x, i) => { box(i).checked = x.on; box(i).disabled = !x.drawn || !seen; $(`[data-n="${i}"] label > span`).textContent = says(x); });
@@ -62,7 +62,7 @@ function seriesView(lead) {
   document.querySelectorAll('.enlarge').forEach((b) => (b.onclick = () => {
     const i = +b.closest('li').dataset.n, k = kept.get(i); if (!k || !seen || !meant()) return;  // the second click of a double click on Accept lands here
     large.dataset.n = i; Object.assign($('canvas', large), { width: k.c.size[0], height: k.c.size[1] }).style.setProperty('--ar', k.c.size[0] / k.c.size[1]); paint($('canvas', large), k);
-    $('b', large).innerHTML = named(k.c.id); $('label', large).hidden = i < 0; $('p', large).innerHTML = i < 0 ? `<b>${named(k.c.id)}</b> You accepted this one` : ''; ticks(); large.showModal();
+    $('b', large).innerHTML = named(k.c.id); $('label', large).hidden = i < 0; $('p', large).innerHTML = i < 0 ? `<b>${named(k.c.id)}</b> Accepted` : ''; ticks(); large.showModal();
   }));
   $('input', large).onchange = (e) => { all[large.dataset.n].on = e.target.checked; ticks(); };
   large.onclick = (e) => { if (e.target === large || e.target.closest('canvas, #smaller')) large.close(); };

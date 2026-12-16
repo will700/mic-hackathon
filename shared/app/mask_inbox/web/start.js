@@ -2,8 +2,8 @@
 // It uses $, esc, icon, ask and others from app.js. The demo (shared/app/demo) shows WHAT on its own first page.
 const ONE_LINE = 'Accepts the good masks, sends back the bad ones and asks you about the rest.';
 const WHAT = `<div class="hero"><div><h1>Segmentation check</h1><p>${ONE_LINE}</p><p>No right answer needed.</p></div>
-    <figure><div><img src="start-image.webp" width="520" height="390" alt="A microscope image of a thin slab. There is a small dark hole in it."><span>Image</span></div>
-      <div><img src="start-mask.webp" width="520" height="390" alt="The same image with the mask on it. The slab is green, also over the hole. The hole is marked red."><span>Mask of a model</span><em>Likely wrong</em></div></figure></div>`;
+    <figure><div><img src="start-image.webp" width="520" height="390" alt="A microscope image of a thin slab. There is a small dark hole in it."></div>
+      <div><img src="start-mask.webp" width="520" height="390" alt="The same image with the mask on it. The slab is green, also over the hole. The hole is marked red."><span>Mask</span><em>Likely wrong</em></div></figure></div>`;
 const SIGN = { play: '<path d="M7 5L18 12L7 19Z"/>', folder: '<path d="M3 7C3 5.9 3.9 5 5 5H9L11.5 7.5H19C20.1 7.5 21 8.4 21 9.5V17C21 18.1 20.1 19 19 19H5C3.9 19 3 18.1 3 17Z"/>', link: '<path d="M8 8L4 12L8 16M16 8L20 12L16 16M13.5 6L10.5 18"/>' };
 const way = (sign, title, line, rest) => `<${/href/.test(rest) ? 'a' : 'button'} class="way ${/data-blue/.test(rest) ? 'main' : ''}" ${rest}><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SIGN[sign]}</svg><b>${title}</b><span>${line}</span></${/href/.test(rest) ? 'a' : 'button'}>`;
 const folderName = (path) => path.split(/[\\/]/).filter(Boolean).at(-1) || path;
@@ -41,7 +41,7 @@ function opening(typed = '', oops = '') {  // which folder
     <div class="halves"><div>
       <button class="btn main big large" id="choose">Choose a folder${icon('next')}</button>${DEMO?.hint || ''}
       ${last.length ? `<h2>Used before</h2><div class="folders">${last.map((f) => `<button data-used="${esc(f)}"><b>${esc(folderName(f))}</b><span><bdi>${esc(f)}</bdi></span>${icon('next', 18)}</button>`).join('')}</div>` : ''}
-      <h2><label for="folder">Or type where it is</label></h2>
+      <h2><label for="folder">Or type its path</label></h2>
       <form class="typing"><input class="field" id="folder" autocomplete="off" spellcheck="false" placeholder="/" value="${esc(typed)}"><button class="btn big" id="look">Open</button></form>
       <p class="warn" role="alert" id="oops" hidden></p>
       <div class="folders" id="there" hidden></div></div>
@@ -50,7 +50,7 @@ function opening(typed = '', oops = '') {  // which folder
   masks
     model_1    <span>a.tif  b.tif</span>
     model_2    <span>a.tif  b.tif</span></pre>
-      <p>One folder for each model. A mask has the name of its image.</p><p><a href="docs/#your-folder" target="_blank" title="Opens in a new tab">More about the folder</a></p></aside></div>`);
+      <p>A mask has the name of its image.</p></aside></div>`);
   warn(oops);
   const field = $('#folder'); let at = 0;
   async function there() {  // the folders that begin with what was typed. Names only, from this computer
@@ -73,22 +73,21 @@ function opening(typed = '', oops = '') {  // which folder
     const r = await ask('choose', {});
     if (!b.isConnected) return;
     b.disabled = false; b.innerHTML = was;
-    if (r.folder) look(r.folder); else if (r.none) { warn('This computer has no folder window for the tool to open. Type where the folder is.'); field.focus(); } else if (r.error) warn(r.error);
+    if (r.folder) look(r.folder); else if (r.none) { warn('This computer cannot open a folder window. Type the path.'); field.focus(); } else if (r.error) warn(r.error);
   };
 }
 
 async function look(folder) {  // what is in it
-  if (!folder.trim()) return warn('Choose a folder, or type where it is.');
+  if (!folder.trim()) return warn('Choose a folder, or type its path.');
   const f = await ask('look', { folder });
   if (!/^#\/(open|start)/.test(location.hash) && RUN) return;  // they went on
   if (f.error) return $('#folder') ? warn(f.error) : opening(folder, f.error);
   const last = f.sources.length - 1, from = f.sources.length > f.most ? '' : f.sources.length > 4 ? `${f.sources.length} models` : f.sources.map((s, i) => `${i ? (i === last ? ' and ' : ', ') : ''}${s}`).join('');
   const inside = ['/', '\\'].some((s) => f.results.startsWith(f.folder + s));
-  frameOf(`<h1 tabindex="-1">${plural(f.images, 'image')} in ${esc(folderName(f.folder))}</h1>
-    <p class="where-is">${esc(f.folder)}</p>
-    <p>${!f.sources.length ? 'No masks.' : from ? `Masks from ${esc(from)}.` : `Up to ${plural(f.most, 'mask')} each.`}${f.bare ? ` ${plural(f.bare, 'image')} without a mask: the tool will ask you about ${f.bare === 1 ? 'it' : 'them'}.` : ''}${f.notes.map((n) => ` ${esc(n)}`).join('')}</p>
+  frameOf(`<h1 tabindex="-1" title="${esc(f.folder)}">${plural(f.images, 'image')} in ${esc(folderName(f.folder))}</h1>
+    <p>${!f.sources.length ? 'No masks.' : from ? `Masks from ${esc(from)}.` : `Up to ${plural(f.most, 'mask')} each.`}${f.bare ? ` ${plural(f.bare, 'image')} without a mask will need you.` : ''}${f.notes.map((n) => ` ${esc(n)}`).join('')}</p>
     <div id="kind"></div>
-    <details class="where" id="place"><summary>Results are saved in ${inside ? `a folder called ${esc(folderName(f.results))} inside it` : esc(f.results)}${icon('down')}</summary><label class="small" for="results">Save them here</label><input class="field" id="results" autocomplete="off" spellcheck="false" value="${esc(f.results)}"></details>
+    <details class="where" id="place"><summary>Results go into ${inside ? `its folder ${esc(folderName(f.results))}` : esc(f.results)}${icon('down')}</summary><input class="field" id="results" aria-label="Where results go" autocomplete="off" spellcheck="false" value="${esc(f.results)}"></details>
     ${RUN && RUN.status === 'running' && RUN.mine ? `<p class="warn">${icon('alert')}<span>The images that are being judged now will wait. Open their folder again to carry on.</span></p>` : ''}
     <p class="warn" role="alert" id="oops" hidden></p>
     <div class="end"><button class="btn big large" id="begin" disabled></button><button class="btn quiet big" id="another">Another folder</button></div>`);

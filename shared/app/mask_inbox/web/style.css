@@ -222,7 +222,6 @@ i.spin { width: 20px; height: 20px; flex: none; border: 2.5px solid var(--line);
 .routes b .sr { font-size: 1px; }
 .routes .name { display: flex; align-items: center; gap: 6px; font-size: var(--t-16); font-weight: var(--medium); color: var(--ink); }
 .routes .formal { font-size: var(--t-12); font-weight: var(--regular); color: var(--subtle); }
-.routes small { grid-column: 2; font-size: var(--t-13); }
 .routes :focus-visible { outline-offset: -4px; }
 #caution:not(:empty), #fresh:not(:empty), #same:not(:empty), #drop:not(:empty) { margin: var(--s-4) 0 0; }
 .list { list-style: none; margin: var(--s-4) 0 0; padding: 0; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-2); overflow: hidden; }
@@ -260,7 +259,6 @@ li:first-child .row { border-top: 0; }
 .under { display: flex; align-items: center; gap: var(--s-2) var(--s-4); flex-wrap: wrap; padding: var(--s-3) var(--s-4); border-top: 1px solid var(--stage-line); }
 
 .jump { flex: 1 0 100%; display: grid; grid-template-columns: 104px minmax(0, 1fr) 124px; gap: var(--s-3); align-items: center; font-size: var(--t-13); }
-.jump small { display: block; font-size: var(--t-12); color: var(--stage-subtle); line-height: 1.3; }
 .jump .bars { cursor: pointer; }
 .jump .track { position: relative; height: 44px; }
 .jump .bars { position: absolute; inset: 0 8px 14px; display: flex; align-items: flex-end; gap: 1px; }
@@ -296,9 +294,7 @@ li:first-child .row { border-top: 0; }
 .btn.main kbd { background: none; color: #fff; border-color: rgb(255 255 255 / .5); }
 .or { text-align: center; }
 .back { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); }
-.btn.two { justify-content: flex-start; padding: 8px 10px; white-space: normal; text-align: left; font-weight: var(--regular); font-size: var(--t-12); color: var(--subtle); line-height: 1.35; }
-.btn.two b { display: block; font-size: var(--t-13); font-weight: var(--medium); color: var(--ink); }
-.btn.two .icon { color: var(--ink); }
+.back .btn { padding-inline: 8px; white-space: nowrap; }
 .part .head { font-size: var(--t-24); line-height: 1.25; letter-spacing: -0.02em; }
 details > summary { display: flex; align-items: center; justify-content: space-between; min-height: var(--tap); cursor: pointer; list-style: none; font-weight: var(--medium); color: var(--ink); }
 details > summary::-webkit-details-marker { display: none; }
@@ -352,7 +348,6 @@ details[open]:not(#export) > summary .icon { transform: rotate(180deg); }
 .opening { max-width: 1080px; margin: 0 auto; padding: var(--s-7) 60px; display: grid; gap: var(--s-4); font-size: var(--t-16); justify-items: start; }
 .opening h1 { font-size: 1.75rem; }
 .opening h1:focus { outline: none; }
-.opening .where-is { color: var(--subtle); font-size: var(--t-14); overflow-wrap: anywhere; margin-top: -8px; display: block; }
 .opening .where, .opening #kind { max-width: 640px; }
 .opening h3 { font-size: var(--t-16); color: var(--ink); }
 .opening #kind .choice button { min-height: 44px; padding: 0 18px; font-size: var(--t-16); }
@@ -389,7 +384,6 @@ details[open]:not(#export) > summary .icon { transform: rotate(180deg); }
   .queue { padding: var(--s-5) var(--s-4); }
   .routes { grid-template-columns: 1fr 1fr 1fr; }
   .routes button { grid-template-columns: 1fr; padding: var(--s-3); align-content: start; }
-  .routes small { display: none; }
   .routes .name { font-size: var(--t-13); }
   .row { grid-template-columns: 84px minmax(0, 1fr); gap: var(--s-1) var(--s-3); align-items: start; }
   .row .thumb { width: 84px; }

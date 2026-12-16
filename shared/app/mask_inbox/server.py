@@ -371,7 +371,7 @@ class App:
             if self.wait:
                 raise Problem(f"A program waits for your decisions about {self.store.run.get('folder')}. To check another folder, start {NAME} once more.")
             if self.door:
-                raise Problem(f"This window works for your lab, on {self.door.folder}. To check another folder, start {NAME} once more, or disconnect your lab first.")
+                raise Problem(f"This window works for your lab. To check another folder, start {NAME} once more, or disconnect your lab.")
             folder = pathlib.Path(folder).expanduser().resolve()
             readers.scan(folder)  # before anything is written
             if results and not pathlib.Path(results).expanduser().is_absolute():
@@ -760,7 +760,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     app.runner.check(id)
             with app.store.lock:  # or the program could be told that all is done in the middle of this
                 if app.wait and app.wait.over:
-                    raise Problem("Your agent has carried on already. To change something, open the folder again.")
+                    raise Problem("Your agent has carried on already. Open the folder again to change something.")
                 app.store.say(lines)
             return self.send({"ok": True})
         return self.send({"error": "There is nothing here."}, code=404)

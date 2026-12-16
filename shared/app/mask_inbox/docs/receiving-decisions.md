@@ -92,7 +92,7 @@ img_0022 version 1 review
 img_0159 version 1 accept model_1
 ```
 
-You can also set the address while the tool runs: click **Connect your lab** in the inbox. The tool then makes a secret, and shows it once.
+You can also set the address while the tool runs: click the name at the top left, and then **Connect your lab**. The tool then makes a secret, and shows it once.
 
 ## The message
 

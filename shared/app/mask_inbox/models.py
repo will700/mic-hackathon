@@ -92,11 +92,11 @@ def report(store):
         volumes = any(c.get("slices", 1) > 1 for c in store.cases.values())
     names = {m["source"] for c in cases for m in c["masks"]}
     if volumes and not cases:
-        return {"nothing": "This page compares models on flat images. It does not work for volumes yet."}
+        return {"nothing": "This does not work for volumes yet."}
     if len(names) < 2 or any(map(nameless, names)):
-        return {"nothing": "This page compares models, so it needs masks of two or more, each in a folder with the model's name."}
+        return {"nothing": "This needs the masks of two or more models, each in a folder with its name."}
     if len(cases) < IMAGES:
-        return {"nothing": f"There are too few images to say where a model goes wrong. It takes {IMAGES} or more."}
+        return {"nothing": f"This needs {IMAGES} images or more."}
     kept = store.__dict__.setdefault("looked", {})  # worked out once, until the files, the judge or the answers change
 
     def once(c):
@@ -117,7 +117,7 @@ def report(store):
     group = connected_components(small @ small.T >= ALIKE)[1]
     models = [about(name, [(c, x[1].get(name), g) for (c, x), g in zip(seen, group)], len(seen)) for name in names]
     if not any(m["wrong"] for m in models):
-        return {"nothing": "With two models, nobody can tell which one is wrong. Answer questions in the inbox, then look here again." if len(names) == 2 else "The masks are nearly the same everywhere, so there is nothing to compare."}
+        return {"nothing": "With two models, nobody can tell which one is wrong. Answer questions first, then look here again." if len(names) == 2 else "The masks are nearly the same everywhere, so there is nothing to compare."}
     models.sort(key=lambda m: (-m["wrong"], m["model"]))
     for i, m in enumerate(models):
         if m["says"].startswith("Too few") and any(x["first"] for x in models[i + 1:]):  # it stands above one that has a pattern, so its area is the larger

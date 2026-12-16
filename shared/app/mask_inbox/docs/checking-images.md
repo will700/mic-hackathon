@@ -1,6 +1,6 @@
 # Checking images
 
-Answer the questions about the images that need you, then accept a mask or send the image back. To try it first: `maskcheck demo`, and **Take the tour**.
+Answer the questions about the images that need you, then accept a mask or send the image back. To try it first: `maskcheck demo`, and click **Tour**.
 
 > Pictures: [Zenodo 24786597](https://doi.org/10.5281/zenodo.24786597), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), made smaller.
 
@@ -48,7 +48,7 @@ Beside the image it says what is wrong. Point at a line to light up its place, o
 
 **"What is inside the outline?"** comes instead if you have one or two masks, or if the others do not agree.
 
-The less clear places wait behind a button. If no place is clear, look for yourself as well: all masks can share a mistake.
+The less clear places wait behind a button. If none is clear, look for yourself as well: all masks can share a mistake.
 
 **One answer counts for every mask.** The mask that fits your answers best moves to first place.
 

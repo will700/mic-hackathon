@@ -305,11 +305,11 @@ def work(case, kind, spec, out):
         pictures = judge_files(case, kind, judge, about["cuts"], entry)
     except Problem as e:
         why, *more = e.args
-        entry.update(status="failed", why=why, error=more[0] if more else "", fix=more[1] if len(more) > 1 else "Fix the file and run the tool again. The image then comes back here by itself.")
+        entry.update(status="failed", why=why, error=more[0] if more else "", fix=more[1] if len(more) > 1 else "Fix the file and run the tool again.")
         pictures = {}
     except Exception as e:  # a file or a judge did something nobody thought of. It may cost this case, never the run
         traceback.print_exc()
-        entry.update(status="failed", why="This image could not be judged.", error=f"{type(e).__name__}: {e}"[:400], fix="Look at the files of this image and run the tool again.",
+        entry.update(status="failed", why="This image could not be judged.", error=f"{type(e).__name__}: {e}"[:400], fix="Check its files and run the tool again.",
                      masks=[], order=[], verdict=dict.fromkeys(MODES, "review"))
         pictures = {}
     entry.update(seconds=round(time.monotonic() - began, 2), at=round(time.time(), 1))  # at: since when it waits for a person

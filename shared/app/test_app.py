@@ -254,7 +254,7 @@ def test_resume():
     with open(TMP / "killed/cases/c9.json.1.tmp", "w") as t:
         t.write("{half")
     out = subprocess.run(args, capture_output=True, text=True)
-    assert out.returncode == 0 and f"{n} of 14 cases were already judged" in out.stdout, out.stdout + out.stderr
+    assert out.returncode == 0 and f"{n} of 14 images were judged before" in out.stdout, out.stdout + out.stderr
     assert out.stdout.count("\n[") == 14 - n, "it judged a finished case again"
     same(TMP / "whole", TMP / "killed"); assert not list((TMP / "killed").rglob("*.tmp"))
     # nothing changed: nothing is judged. One mask changed: one case is judged. Another judge: all of them
@@ -856,7 +856,7 @@ def test_where_models_go_wrong():
         j = next(j for j, m in enumerate(c["masks"]) if m["source"] == "dark")
         two.say([{"kind": "answer", "case": c["id"], "files": c["files"], "judge": c["judge"], "mask": j + 1, "place": 1, "says": "others"}])
     r = models.report(two); assert r["models"][0]["says"].startswith("Marks Crack where you say Lamella") and "In 6 of 12" in r["models"][0]["more"] and {x["from"] for x in r["models"][0]["first"]} == {"your answers"}, r
-    for name, sources, n, word in (("one model", ("dark",), 12, "two or more"), ("numbers", ("pred_1", "pred_2", "pred_3"), 12, "two or more"), ("a few", ("dark", "fine", "spill"), 4, "too few")):
+    for name, sources, n, word in (("one model", ("dark",), 12, "two or more"), ("numbers", ("pred_1", "pred_2", "pred_3"), 12, "two or more"), ("a few", ("dark", "fine", "spill"), 4, "images or more")):
         s = make(name, sources, n); r = models.report(s); assert list(r) == ["nothing"] and word in r["nothing"] and len(models.table(s)) == 1, r
 
 
@@ -1107,7 +1107,7 @@ def test_model_files():
     with mock.patch.object(models, "fetch", lambda object: None):
         s = go(f, object="vesicle")
     if not models.file("vesicle"):
-        assert any("2 images have only one or two masks" in n and "cannot say where" in n for n in s.run["notes"]) and all(set(c["verdict"].values()) == {"review"} and c["limit"] for c in s.cases.values()), s.run["notes"]
+        assert any("extra file for one or two masks is missing" in n and "cannot say where" in n for n in s.run["notes"]) and all(set(c["verdict"].values()) == {"review"} and c["limit"] for c in s.cases.values()), s.run["notes"]
 
 
 def test_limits():
@@ -2060,9 +2060,9 @@ def test_command_line():
         out = command(*args); assert out.returncode == 2 and want in out.stderr and not out.stdout, (args, out)
     assert not (never / "results").exists() and command("run", never / "nothing", "--object", "lamella").returncode == 1
     # what to do now, in a command that works as printed. The same folder for all, and --object only once
-    out = command("run", f, *judge); assert out.returncode == 0 and str(way.resolve()) in out.stdout and f"To open the 1 image that needs you: {NAME} " in out.stdout, out
+    out = command("run", f, *judge); assert out.returncode == 0 and str(way.resolve()) in out.stdout and f"To check this image: {NAME} " in out.stdout, out
     for given in (f, f / "results"):
-        out = command("run", given, "--json", "--exit-code", *judge); x = json.loads(out.stdout); assert out.returncode == 3 and "needs a person" not in out.stdout and "1 need a person" in out.stderr, out
+        out = command("run", given, "--json", "--exit-code", *judge); x = json.loads(out.stdout); assert out.returncode == 3 and "person" not in out.stdout and "1 needs a person" in out.stderr, out
         assert (x["status"], x["images"], x["accept"], x["review"], x["reject"], x["unjudged"], x["failed"], x["waiting"], x["sent_back"], x["accepted"], x["problems"]) == ("finished", 4, 2, 1, 1, 0, 0, ["c2"], [{"case": "c3", "next_step": None, "unchanged": True}], ["c0.tif", "c1.tif"], [])
         assert pathlib.Path(x["approved"]) == way.resolve() and x["open"].startswith(f"{NAME} ") and str(f.resolve()) in x["open"] and not (f / "results/results").exists()
     loud = judge_file("loud", "def judge(*a): print('the judge talks'); return good(*a)\n"); out = command("run", f, "--results", TMP / "loud", "--json", "--object", "lamella", "--judge", loud); assert json.loads(out.stdout)["accept"] == 4 and "the judge talks" in out.stderr
@@ -2155,7 +2155,7 @@ def test_a_copy_of_the_folder():
     for given in (copy, copy / "results"):
         out = command("run", given, *judge); assert out.returncode == 1 and "may be a copy" in out.stderr and f"Rename or move {f.resolve()}" in out.stderr and "--results" not in out.stderr and "another place" not in out.stderr, out
     out = command("run", copy, "--results", f / "results", *judge); assert "another folder" in out.stderr and "Add --results" in out.stderr, "this is no copy"
-    f.rename(TMP / "first, renamed"); out = command("run", copy, "--json", *judge); x = json.loads(out.stdout); assert out.returncode == 0 and x["accepted"] == ["c0.tif", "c1.tif", "c2.tif"] and "4 of 4 cases were already judged" in out.stderr, out
+    f.rename(TMP / "first, renamed"); out = command("run", copy, "--json", *judge); x = json.loads(out.stdout); assert out.returncode == 0 and x["accepted"] == ["c0.tif", "c1.tif", "c2.tif"] and "4 of 4 images were judged before" in out.stderr, out
 
 
 def test_the_terminal_says_when_the_lab_is_away():

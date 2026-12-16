@@ -63,7 +63,7 @@ try:
         page.goto(address.replace("sample/", "#/open")); page.locator("#choose").click(trial=True, timeout=5000); page.locator("#folder").click(); page.wait_for_selector("#there button", timeout=5000); ruler("open"); page.screenshot(path=f"{out}/open.png")
         page.locator("#folder").fill(str(pathlib.Path(__file__).resolve().parent / "mask_inbox/sample")); page.locator("#look").click(); page.locator(".opening h1", has_text="20 images in sample").wait_for(timeout=15000)
         page.locator("[data-kind=lamella]").click(); page.locator("#begin.main", has_text="Judge 20 images").wait_for(timeout=15000); ruler("folder found"); page.screenshot(path=f"{out}/found.png")
-        fold = page.locator("#place > summary").inner_text().strip(); assert fold == "Results are saved in a folder called results inside it", fold
+        fold = page.locator("#place > summary").inner_text().strip(); assert fold == "Results go into its folder results", fold
         page.locator(".brand").click(); page.locator(".hero h1").wait_for(timeout=5000)  # the name leads to the first page
         page.goto(address.replace("sample/", "#/connect")); page.locator("[data-place=network]").click(timeout=5000); page.locator("#turn-on .main").click(trial=True, timeout=5000); page.screenshot(path=f"{out}/connect.png"); page.locator("[data-place=else]").click(); ruler("lab page")
         page.goto(address.replace("sample/", "docs/")); page.wait_for_selector("#page h1"); page.screenshot(path=f"{out}/docs.png")
