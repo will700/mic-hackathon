@@ -1726,6 +1726,17 @@
 "result": "Yes. Spot (worst quarter, Dice < 0.65): one mask 0.86 (0.82-0.90), all 10 masks 0.88 (0.81-0.95); order inside an image 0.56 (0.51-0.61) and 0.74 (0.68-0.79); picks a mask within 0.02 Dice of the best in 65% (one-mask score) / 48% (agreement: near-identical thresholds vouch for each other). Caveat: candidates are mostly thresholds, not trained models; Cellpose nuclei trained on data including this set. Data in data/outside/bbbc038/. e30/report_e30.md",
 "status": "kept",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "14:43",
+"who": "Will (day run)",
+"ds": "all",
+"name": "E31: a second reference from another model family (min of Dice with u2d_s0 and with u3d_long, cut set on given masks in volume folds) for the Accept, tested on our other 9 models' masks",
+"why": "can anything restore the vesicle Accept on real model masks (E22 broke it)?",
+"result": "No. Vesicles, balanced: shipped-style (one reference) given 49% accepted / 10% bad, model masks 80% / 42%; with two references given 35% / 9%, model masks 80% / 42%. Placenta fine either way (model masks 4% bad). Our models agree with any reference trained on the vote far more than with the vote itself: a shared bias of learned models, not of one family. Vesicle Accept stays off for real model output (proposal judge_with_reference_accept_safe). e31/report_e31.md",
+"status": "dropped",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }
