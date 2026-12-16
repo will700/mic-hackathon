@@ -330,7 +330,7 @@ details[open]:not(#export) > summary .icon { transform: rotate(180deg); }
 .shown figcaption { grid-column: 1 / -1; display: grid; gap: 2px; }
 .shown figcaption p { padding-left: 15px; text-indent: -15px; }  /* a second line starts under the words, not under the square */
 .shown em { font-style: normal; font-weight: var(--medium); color: var(--ink); }
-.shown p::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 5px; border-radius: 2px; background: var(--c); }
+.shown em::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 5px; border-radius: 2px; background: var(--c); }
 
 @media (max-width: 900px) {
   .top { padding: 0 var(--s-4); gap: var(--s-2); }

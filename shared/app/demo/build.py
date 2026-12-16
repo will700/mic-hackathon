@@ -1,6 +1,6 @@
 # /// script
-# requires-python = ">=3.11"
-# dependencies = ["numpy", "tifffile", "imagecodecs", "pillow", "scipy", "scikit-image", "onnxruntime"]
+# requires-python = ">=3.11,<3.15"
+# dependencies = ["numpy", "tifffile", "imagecodecs", "mrcfile>=1.5", "pillow", "scipy", "scikit-image", "onnxruntime"]
 # ///
 """Makes the public demo, a folder of plain files that any web host can serve: uv run shared/app/demo/build.py
 

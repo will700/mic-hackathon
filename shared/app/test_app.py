@@ -996,8 +996,9 @@ def test_package():
     """What gets installed is complete, has nothing in it that should stay here, and works far from the repository."""
     about = tomllib.loads((HERE / "pyproject.toml").read_text())["project"]
     assert about["name"] == NAME and list(about["scripts"]) == [NAME], "the working name is not the same everywhere"
-    for script in ("run.py", "test_app.py"):
-        assert json.loads(re.search(r"# dependencies = (.*)", (HERE / script).read_text())[1]) == about["dependencies"] and f'# requires-python = "{about["requires-python"]}"' in (HERE / script).read_text(), script
+    for script, more in (("run.py", []), ("test_app.py", []), ("make_sample.py", []), ("demo/build.py", about["optional-dependencies"]["models"])):
+        head = (HERE / script).read_text(encoding="utf-8")
+        assert json.loads(re.search(r"# dependencies = (.*)", head)[1]) == about["dependencies"] + more and f'# requires-python = "{about["requires-python"]}"' in head, script
     if not shutil.which("uv"):
         return print("    skipped the rest: uv is not here")
     opened = lambda p: next(line for line in p.stdout if "open at" in line).split()[-1]
@@ -1388,6 +1389,15 @@ console.log(JSON.stringify({ out, locked, calls: DEMO.calls, models: await ask('
     assert got["models"] == json.loads(json.dumps(models.report(store))) and got["locked"]["error"] == no and "too small" in got["small"]["error"] and "demo" in got["other"]["error"]
     asked = {w for p in (HERE / "mask_inbox/web").glob("*.js") for w in re.findall(r"\bask\(['`]([a-z]\w*)", p.read_text(encoding="utf-8"))}
     assert {"state", "say", "open"} <= asked <= set(got["calls"]), f"the page makes calls that demo/demo.js does not know: {asked - set(got['calls'])}"
+
+
+def test_first_page_numbers():
+    """What the first page says about how good the tool is, is what the docs say."""
+    page, = re.findall(r"const HOW_GOOD = `(.*?)`;", (HERE / "mask_inbox/web/app.js").read_text(encoding="utf-8")); doc = (HERE / "mask_inbox/docs/what-it-cannot-do.md").read_text(encoding="utf-8")
+    row = lambda name: re.search(rf"^\| \*\*{name}.*?\| (.*?) \|", doc, re.M)[1]
+    told = re.search(r"on (\d+) .* for (\d+) in 100 .* about (\d+) in 100", page).groups()
+    assert told == tuple(re.search(r"\d+", row(x))[0] for x in ("Tested on", "Accepted without a person", "Bad masks among those")), told
+    assert "## How good it is" in doc
 
 
 def fails_with(act, word):

@@ -280,7 +280,7 @@ const columns = () => `<div class="row heads" aria-hidden="true"><span>Error map
 const empty = () => {
   const early = RUN.done < RUN.total || !RUN.total, done = tab === 'review' && !early;
   return `<div class="list empty"><h2>${early ? 'Nothing here yet' : done ? 'You are done' : 'No images here'}</h2>
-  <p>${early ? 'Images appear here as the tool judges them.' : done ? `All ${ALL.length} images have an outcome. <span id="ready">${howMany()}</span> Decisions, scores and your answers are under Export.` : 'Images appear here once you or the tool decide on them.'}</p>
+  <p>${early ? 'Images appear here as the tool judges them.' : done ? `All ${ALL.length} images have an outcome. <span id="ready">${howMany()}</span>${DEMO ? ' In the real tool they are now in a folder, ready to use.' : ''} Decisions, scores and your answers are under Export.` : 'Images appear here once you or the tool decide on them.'}</p>
   ${!done || RUN.wait ? '' : RUN.approved && inRoute('accept').length ? `<button class="btn main big" data-approved>${RUN.approved.open ? `Open the approved masks${icon('next')}` : `${icon('export')}Download the approved masks`}</button>` : `<button class="btn main big" data-export="decisions">${icon('export')}Export decisions</button>`}</div>`;
 };
 
@@ -847,10 +847,12 @@ function showNote() { const el = $('.top .grow'); if (el) { el.innerHTML = noteH
 /* Start: choose a folder, say what is in it, go */
 let asked = '';  // maskcheck FOLDER: the folder that came with the command. Only what is in the images is still to say
 // What the tool is for, in two pictures. The demo begins with the same
-const WHAT = `<div><h1>Find the bad masks without the right answer</h1><p class="lead">A model looks at a microscope image and draws a mask: what is where. Some masks are wrong. This tool accepts the good ones, sends back the bad ones and asks you about the rest.</p></div>
+const WHAT = `<div><h1>Find the bad masks without the right answer</h1><p class="lead">A model looks at a microscope image and draws a mask: what is where. Some masks are wrong. This tool accepts the masks that look good, sends back the bad ones and asks you about the rest. It compares the masks with each other and with the image.</p></div>
     <figure class="shown"><div><img src="start-image.webp" width="520" height="390" alt="A microscope image of a thin slab. There is a small dark hole in it."><span>The image</span></div>
       <div><img src="start-mask.webp" width="520" height="390" alt="The same image with the mask on it. The slab is green. The hole, and a piece below the slab, are red."><span>The mask a model drew</span></div>
-      <figcaption><p style="--c:var(--class-2)"><em>Green</em>: where the model saw the slab, also over the hole.</p><p style="--c:var(--error)"><em>Red</em>: likely wrong, says the tool.</p></figcaption></figure>`;
+      <figcaption><p><em style="--c:var(--class-2)">Green</em>: where the model saw the slab, also over the hole.</p><p><em style="--c:var(--error)">Red</em>: likely wrong, says the tool.</p><p><em style="--c:var(--class-4)">Yellow</em>: empty space. <em style="--c:var(--class-1)">Orange</em>: a protective layer.</p></figcaption></figure>`;
+// The numbers are those of docs/what-it-cannot-do.md, and a check compares them
+const HOW_GOOD = `<p class="small">Tested on 132 lamella images with a known answer: it accepted a mask for 63 in 100 of them, and about 4 in 100 of those were bad. With masks from other models it does worse. <a href="docs/#what-it-cannot-do/how-good-it-is" target="_blank" title="Opens in a new tab">How good it is</a></p>`;
 function start() {
   if (DEMO) return DEMO.start();
   const fresh = !RUN && !remembered(), more = (to, text) => `<a href="${to}" target="_blank" rel="noopener">${text}</a>`;  // somebody new sees the sample first. Who has used the tool opens a folder
@@ -859,6 +861,7 @@ function start() {
   <main class="start">
     ${WHAT}
     <button class="btn big ${fresh ? 'main' : ''}" id="try">Try it on sample images${icon('next')}</button>
+    ${HOW_GOOD}
     <section><h2>Open your own folder</h2><p>It needs a folder called images, and a folder called masks with one folder for each model. A mask has the same file name as its image. Your images stay on this computer. <a href="docs/#your-folder" target="_blank" title="Opens in a new tab">More about the folder</a></p>
       <button class="btn big" id="choose">Choose a folder</button>
       <details class="where" id="paste"><summary>Or paste where it is${icon('down')}</summary><form class="path"><div><input class="field" id="folder" aria-label="Where the folder is" autocomplete="off" spellcheck="false" value="${esc(remembered())}"><button class="btn big" id="look">Open</button></div></form></details>
@@ -948,7 +951,7 @@ const TOUR = [  // one short line each, true whatever they answered. If a tip ne
         : $('.foot .main') ? ['Some places are still open', 'Click blue to go on.'] : ['No mask is clearly right', 'Accept one anyway, or send the image back.'];
     }, until: settled },
   { on: '.routes', text: ['That image is off your list', 'You can open it again and change your mind.'] },
-  { on: '#export', text: ['Take the results with you', DEMO ? 'Your decisions and all scores.' : 'The approved masks, your decisions and all scores.'] },
+  { on: '#export', text: ['Take the results with you', DEMO ? 'Your decisions and all scores. The real tool also puts the approved masks in a folder.' : 'The approved masks, your decisions and all scores.'] },
 ];
 // The rest of the tour is about one case. Right after the install the first run takes some seconds longer
 const WAIT = { on: '#live', text: ['One moment', 'The tool is still judging the images.'], wait: true };
@@ -959,6 +962,7 @@ function tourStart() {
   tour.shown = null; requestAnimationFrame(tourFrame);
 }
 function tourEnd(skipped) {
+  if (DEMO?.tourEnd()) return;
   // Back to their own images if they have any open. If not, they stay on the sample: it is all they have
   if (!down && (skipped ? memory('was')?.stay === false : memory('own'))) return location.assign(home());
   tour.on = tour.info = false; $('#tour')?.remove(); if (!location.hash || location.hash === '#/') queue();

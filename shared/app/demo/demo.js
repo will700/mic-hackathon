@@ -4,13 +4,14 @@
 window.DEMO = (() => {
   const KINDS = ['lamella', 'vesicle', 'placenta'], STEP = { lamella: 450, vesicle: 1500, placenta: 1500 };  // how long one image takes in the replay
   const asked = location.search.slice(1).split('&')[0], KIND = KINDS.includes(asked) ? asked : 'lamella';
+  const COPY = location.search.endsWith('&tour');  // the tour of somebody who has answers already: it runs on a set of its own, so theirs stay as they are
 
   /* Where things are kept. With storage blocked, the name of the window does it: that lasts as long as the tab */
   const spare = () => { try { return JSON.parse(window.name) || {}; } catch { return {}; } };
   const tab_ = { getItem: (k) => spare()[k] ?? null, setItem: (k, v) => { window.name = JSON.stringify({ ...spare(), [k]: String(v) }); }, removeItem: (k) => { const all = spare(); delete all[k]; window.name = JSON.stringify(all); } };
   const works = (name) => { try { const s = window[name]; s.setItem('demo-test', '1'); s.removeItem('demo-test'); return s; } catch { Object.defineProperty(window, name, { value: tab_, configurable: true }); return tab_; } };
   const store = works('localStorage'); works('sessionStorage');  // app.js uses this one, to start the tour after a reload
-  const key = (kind) => `demo-${kind}`;
+  const key = (kind) => `demo-${kind === KIND && COPY ? 'tour' : kind}`;
   // t: when the replay began, 0 for not yet. held: how far it was when it was paused, in ms. lines: what they said, oldest first
   const fresh = () => ({ build: '', t: 0, held: null, mode: 'balanced', lines: [] });
   const load = (kind) => { try { return { ...fresh(), ...JSON.parse(store.getItem(key(kind))) }; } catch { return fresh(); } };
@@ -137,7 +138,11 @@ window.DEMO = (() => {
     continue: () => { S.t = Date.now() - S.held; S.held = null; save(); return { ok: true }; },
     models: () => D.models,  // worked out beforehand, so answers do not change it. The page says so
     // The tour: the lamella images from the start, as its questions are about those. The page reloads right after this
-    sample: () => { if (KIND === 'lamella') S = { ...fresh(), build: D.build, t: Date.now() }; save('lamella', KIND === 'lamella' ? S : fresh()); history.replaceState(null, '', '?lamella#/'); return { ok: true }; },
+    sample: () => {
+      const theirs = COPY || load('lamella').lines.length;
+      try { store.setItem(theirs ? 'demo-tour' : 'demo-lamella', JSON.stringify(fresh())); } catch { /* full */ }
+      history.replaceState(null, '', `?lamella${theirs ? '&tour' : ''}#/`); return { ok: true };
+    },
   };
   for (const x of ['look', 'numbers', 'open', 'choose', 'lab', 'connect', 'address', 'secret', 'test', 'folder', 'leave', 'handback', 'maps']) CALLS[x] = () => ({ error: OWN });  // not in a demo
   window.fetch = async (what, how) => {
@@ -162,8 +167,8 @@ window.DEMO = (() => {
   const have = () => KINDS.filter((k) => D.counts[k]);
   const count = (k) => `${D.counts[k]} ${ABOUT[k][0]}${D.counts[k] === 1 ? '' : 's'}`;
   const bar = () => (D && !landing() && !/^#\/case\//.test(location.hash) ? `<div class="notice sample demo" id="demo-bar">${inside()}</div>` : '');
-  const inside = () => `<nav aria-label="What is in the images">${have().map((k) => `<a href="?${k}#/" ${k === KIND ? 'aria-current="page"' : ''}>${D.state.objects[k]}</a>`).join('')}</nav>
-    ${going() ? '<span>A replay of a real run, faster.</span><button class="link" data-demo="skip">Skip to the end</button>' : '<span>Demo with finished results. Answers stay in this browser.</span><span><button class="link" data-demo="again">Start again</button> <a href="#/start">About</a></span>'}`;
+  const inside = () => (COPY ? '<span>The tour runs on a copy of the images. Your own answers are kept.</span><a href="?lamella#/">Back to them</a>' : `<nav aria-label="What is in the images">${have().map((k) => `<a href="?${k}#/" ${k === KIND ? 'aria-current="page"' : ''}>${D.state.objects[k]}</a>`).join('')}</nav>
+    ${going() ? '<span>A replay of a real run, faster.</span><button class="link" data-demo="skip">Skip to the end</button>' : '<span>Demo with finished results. Answers stay in this browser.</span><span><button class="link" data-demo="again">Start again</button> <a href="#/start">About</a></span>'}`);
   function bar_() { const el = document.getElementById('demo-bar'), now = going(); if (el && el.dataset.going !== String(now)) { el.dataset.going = now; el.innerHTML = inside(); } }
   const link = (to, text) => `<a href="${to}" target="_blank" rel="noopener">${text}</a>`;
   const credit = () => `<p class="small subtle">${D.credits[KIND].text} ${link(D.credits[KIND].url, D.credits[KIND].where)}, ${link(D.credits[KIND].terms, D.credits[KIND].licence)}. We made them smaller.</p>`;
@@ -175,6 +180,7 @@ window.DEMO = (() => {
     <main class="start demo-start">
       ${WHAT}
       <div class="pair">${KIND === 'lamella' || !D.counts.lamella ? `<a class="btn main big" href="?${KIND}#/">${begun ? 'Go on' : `Watch it judge ${count(KIND)}`}${icon('next')}</a>` : `<a class="btn main big" href="?lamella#/">Watch it judge ${count('lamella')}${icon('next')}</a>`}<button class="btn big" data-demo="tour">${icon('info')}Take the tour</button></div>
+      ${HOW_GOOD}
       <section><h2>What is in the images?</h2><ul class="demo-kinds">${have().map((k) => `<li><a href="?${k}#/"><img src="demo/${k}.webp" width="192" height="128" alt=""><span><b>${D.state.objects[k]}, ${count(k)}</b>${ABOUT[k][1]}</span>${icon('next', 18)}</a></li>`).join('')}</ul></section>
       <section><h2>On your own images</h2><p>This demo shows finished results and cannot open your files or connect to a lab. The tool does both, on your own computer, and your images stay there. ${link('docs/#quick-start', 'How to install it')}</p></section>
       <div class="small subtle">${have().map((k) => `<p>${D.state.objects[k]}: ${D.credits[k].text} ${link(D.credits[k].url, D.credits[k].where)}, ${link(D.credits[k].terms, D.credits[k].licence)}.</p>`).join('')}<p>We made the pictures smaller, and added the red. What you answer here stays in this browser. Icons: ${link('https://runeicons.com', 'Rune Icons')}, Apache 2.0.</p></div>
@@ -189,5 +195,6 @@ window.DEMO = (() => {
   });
   addEventListener('hashchange', () => { if (D) poll(); });  // from the first page into the inbox: the replay starts now
   if (!location.hash && !Object.values(KINDS).some((k) => load(k).t)) history.replaceState(null, '', '#/start');  // the first visit
-  return { bar, credit, start, calls: Object.keys(CALLS) };
+  const tourEnd = () => COPY && (location.assign('?lamella#/'), true);
+  return { bar, credit, start, tourEnd, calls: Object.keys(CALLS) };
 })();
