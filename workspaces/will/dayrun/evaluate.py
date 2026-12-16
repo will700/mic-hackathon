@@ -34,7 +34,7 @@ def truth_table():
     from sam_checks import lamella, volume, cases  # noqa
     old = pd.read_csv(TRUTH_CACHE) if os.path.exists(TRUTH_CACHE) else pd.DataFrame(columns=["case"])
     T1 = json.load(open(f"{OW}/t1/split.json")); rows = []
-    for ds in ["lamella", "vesicle", "placenta", "synapse"]:
+    for ds in os.environ.get("DATASETS", "lamella vesicle placenta synapse").split():
         for c in cases(ds):
             if c in set(old.case): continue
             if ds == "lamella":

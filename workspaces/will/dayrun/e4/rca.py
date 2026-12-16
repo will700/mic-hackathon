@@ -61,9 +61,9 @@ def run(i):
     sub = [rng.choice(len(Xr), 60000, replace=False) for Xr, _ in R]
     res = {}
     for k, (s, m) in masks.items():
-        y = m[idx]
+        y = m[idx]; cl, n = np.unique(y, return_counts=True); ok = np.isin(y, cl[n >= 20]); y = y[ok]
         if len(np.unique(y)) < 2: res[k] = dict(source=s, rca_max=float("nan"), rca_mean=float("nan")); continue
-        clf = HGB(max_iter=60, random_state=0).fit(X[idx], y)
+        clf = HGB(max_iter=60, early_stopping=False, random_state=0).fit(X[idx][ok], y)
         sc = [miou(clf.predict(Xr[q]), lr[q]) for (Xr, lr), q in zip(R, sub)]
         res[k] = dict(source="track1" if s.startswith("l_") else s, rca_max=float(max(sc)), rca_mean=float(np.mean(sc)))
     os.makedirs(OUT, exist_ok=True)

@@ -90,7 +90,10 @@ class Seg:
             m = sam_model_registry["vit_b"]()
             m.load_state_dict(torch.load(f"{MOD}/micro-sam/vit_b_em_organelles_v1.pth", map_location="cpu")); m.cuda().eval()
             self.pred = SamPredictor(m)
-            self.amg = SamAutomaticMaskGenerator(m, points_per_side=32, pred_iou_thresh=0.7, stability_score_thresh=0.9, min_mask_region_area=20)
+            # micro-sam's decoder scores its own answers low on these images: at 0.7 / 0.9 it keeps no automatic segment at all (16 Dec),
+            # so the second try ('microsam_lo') uses 0.4 / 0.7, fixed before looking at any score
+            lo = os.environ.get("MICROSAM_LO") == "1"; self.name = "microsam_lo" if lo else name
+            self.amg = SamAutomaticMaskGenerator(m, points_per_side=32, pred_iou_thresh=0.4 if lo else 0.7, stability_score_thresh=0.7 if lo else 0.9, min_mask_region_area=20)
 
     @torch.inference_mode()
     def set(self, rgb):
