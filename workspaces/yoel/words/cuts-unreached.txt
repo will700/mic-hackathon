@@ -52,6 +52,9 @@ You found a mistake in the mask the tool ranks first.
 The image changed after its masks came, so they may not belong to it.
 The tool leaves this one to you (as the heading over one of these lines) => (the line itself is the heading)
 ## one image (app.js)
+This mask may be wrong in N places, shown in red. => This mask may be wrong in N places
+Where it may be wrong => May be wrong
+It says Background. The tool doubts that. => Background
 Look for yourself
 With one mask, the tool cannot say where it is wrong.
 Nothing stands out, so look for yourself. Nowhere do most of the other masks disagree with mask N. They can all share a mistake. => Nothing stands out, so look for yourself. All masks can share a mistake.

@@ -7,9 +7,9 @@ import json, os, pathlib, subprocess, sys, time
 REPO, WORK, OUT = pathlib.Path(__file__).resolve().parents[3], pathlib.Path(sys.argv[1]).resolve(), pathlib.Path(sys.argv[2])
 ENV = {**os.environ, "XDG_CONFIG_HOME": str(WORK / "config")}  # not the settings of whoever runs this
 SEEN = """(() => {  // a list counts with its first three rows. What only a screen reader hears does not count
-  const extra = [...document.querySelectorAll('#list li:nth-child(n+4), .folders button:nth-child(n+4), .spots .pin:nth-child(n+4)'), ...[...document.querySelectorAll('body *')].filter((x) => x.offsetWidth === 1 && getComputedStyle(x).position === 'absolute')], was = extra.map((x) => x.style.display);
+  const extra = [...document.querySelectorAll('#list li:nth-child(n+4), .folders button:nth-child(n+4), .spots .pin:nth-child(n+4)'), ...[...document.querySelectorAll('body *')].filter((x) => x.offsetWidth === 1 && getComputedStyle(x).position === 'absolute'), ...document.querySelectorAll('select')], was = extra.map((x) => x.style.display);
   extra.forEach((x) => (x.style.display = 'none'));
-  const open = document.querySelector('dialog[open]'), tip = document.querySelector('#tour .tip'), fields = [...document.querySelectorAll('input[placeholder]')].filter((x) => x.getClientRects().length).map((x) => x.placeholder);
+  const open = document.querySelector('dialog[open]'), tip = document.querySelector('#tour .tip'), fields = [...document.querySelectorAll('input[placeholder]')].filter((x) => x.getClientRects().length).map((x) => x.placeholder).concat([...document.querySelectorAll('select')].filter((x) => x.getClientRects().length).map((x) => x.selectedOptions[0].text));
   const text = (open || document.body).innerText; extra.forEach((x, i) => (x.style.display = was[i]));
   return JSON.stringify([...text.split('\\n'), ...fields].map((x) => x.replace(/\\s+/g, ' ').trim()).filter((x) => /[A-Za-z]/.test(x))); })()"""
 screens, running = {}, []
@@ -71,10 +71,11 @@ def first_pages(at):
 
 def sample(at):
     go(at + "sample/"); until("RUN && RUN.status === 'finished'", most=120); time.sleep(1); js("sync.watched = false; queue()"); shot("Inbox")
+    js("clearTimeout(sync.timer); poll = async () => {}")  # no news from here on, as the next ones are made up
     js("RUN = { ...RUN, status: 'running', done: 3, total: 20, current: ['img_0022'], quiet: 0, mine: true, seconds_left: 12 }; strip(); counts()", .1); shot("Inbox: judging")
     for status, more in (("running", "quiet: 80"), ("paused", "quiet: 0"), ("stopped", "quiet: 0"), ("failed", "error: 'The disk is full.'")):
         js(f"RUN = {{ ...RUN, status: '{status}', done: 3, total: 20, current: ['img_0022'], mine: true, {more} }}; strip()", .1); shot(f"Inbox: {'no progress' if 'quiet: 80' in more else status}")
-    go(at + "sample/"); until("$('#list li')"); js("sync.watched = true; strip()", .1); shot("Inbox: just finished")
+    go(at + "sample/"); until("$('#list li')"); js("clearTimeout(sync.timer); poll = async () => {}; sync.watched = true; strip()", .1); shot("Inbox: just finished")
     js("$('.menu.modes').open = true", .3); shot("Inbox: menu of the modes")
     js("$('.menu.modes').open = false; $('#export').open = true", .3); shot("Inbox: Export")
     js("$('#export').open = false"); click('[data-tab="accept"]'); shot("Inbox: Accepted"); click('[data-tab="reject"]'); shot("Inbox: Sent back"); click('[data-tab="review"]')

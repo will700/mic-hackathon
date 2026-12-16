@@ -79,7 +79,7 @@ for line in (HERE / "cuts-unreached.txt").read_text().splitlines():
     elif line and line[0] != "#": old, arrow, new = line.partition(" =>"); unreached[-1][1].append((old, verdict(old, new.strip() if arrow else None)))
 head = (HERE / "head.md").read_text()
 docs = json.loads((HERE / "docs.json").read_text())
-body = head.replace("{screens}", numbers(page)).replace("{terminal}", numbers(term)).replace("{docs}", "| Page | Words before | Words now | Left |\n|---|---|---|---|\n" + "\n".join(f"| {k} | {a} | {b} | {100 * b / a:.0f}% |" for k, (a, b) in docs.items()))
+body = head.replace("{left}", f"{100 - 100 * sum(b for *_, b in page) / sum(a for _, a, _ in page):.0f}%").replace("{screens}", numbers(page)).replace("{terminal}", numbers(term)).replace("{docs}", "| Page | Words before | Words now | Left |\n|---|---|---|---|\n" + "\n".join(f"| {k} | {a} | {b} | {100 * b / a:.0f}% |" for k, (a, b) in docs.items()))
 body += "\n## Every text: the screens\n\nEach text stands under the first screen that shows it. `N` is any number, `IMAGE` the name of an image, `PATH` a folder.\n"
 for name, rows in parts.items(): body += f"\n### {name}\n\n{table(rows)}\n"
 body += "\n## Every text: the page, in rare states\n"
