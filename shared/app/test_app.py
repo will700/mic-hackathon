@@ -1474,6 +1474,9 @@ def test_no_key_answers_and_decides():
     assert {"A", "B", "name", "more", "else", "unsure", "draw"} <= set(answers) and set(decides) == {"accept", "image again", "segment again"}, (answers, decides)
     assert not {*answers.values(), *digits, *"0123456789"} & set(decides.values()) and len(set(decides.values())) == 3 and all(k.isalpha() for k in decides.values()), (answers, decides)
     for key in (*answers.values(), *decides.values()): assert f"`{key}`" in (DOCS / "checking-images.md").read_text(encoding="utf-8").split("## Keys")[1], f"{key} is not in the docs"
+    # the screen for a series opens by itself after an Accept, so there no key accepts, and the one that goes on means nothing anywhere else
+    series = (HERE / "mask_inbox/web/series.js").read_text(encoding="utf-8"); later = re.search(r"const LATER = '(.)'", series)[1]; assert later not in {*answers.values(), *decides.values(), "C", *digits} and "DECIDES" not in series
+    keys = re.search(r"  keys = \(e\) => \{(.+)\};", series)[1]; assert "take" not in keys and "#not-now" in keys and series.count("$('#take').onclick") == 1 and "if (!meant() || moved()) return;" in series
     assert "<kbd>A</kbd>" not in page and not re.search(r"\b[A-Z]: (?:\$\()?'\[data-do", page), "a key that is written beside the tables"
 
 
@@ -1567,7 +1570,7 @@ def test_numbers():
     s = go(theirs); assert all(c["status"] == "failed" and "unless you say what your numbers mean" in c["why"] for c in s.cases.values())
     a, b = go(ours).cases, go(theirs, numbers={"500": "platinum", "10": "Lamella"}).cases
     for k in a:  # the same result to the last number, only the files and the run are others
-        assert {x: v for x, v in a[k].items() if x not in ("seconds", "files")} == {x: v for x, v in b[k].items() if x not in ("seconds", "files")}
+        assert {x: v for x, v in a[k].items() if x not in ("seconds", "at", "files")} == {x: v for x, v in b[k].items() if x not in ("seconds", "at", "files")}
         assert all((ours / f"results/cases/{k}.{e}").read_bytes() == (theirs / f"results/cases/{k}.{e}").read_bytes() for e in ("masks.gz", "marks.gz", "webp"))
     s = go(theirs); assert s.cases["c0"]["files"] == b["c0"]["files"] and s.run["numbers"] == {"0": "Background", "10": "Lamella", "500": "Platinum"}, "not remembered"
     # a corrected mask is written in their numbers
@@ -1640,7 +1643,7 @@ def test_file_types():
         p.save(png / f"{to}.png"); mrc(f / f"{to}.mrc", a.astype(np.int16 if "masks" in to.parts else np.float32), voxel=20.)
     results = [go(x).cases for x in (tif, png, f)]
     for k in ("c0", "c1"):  # the same pixels, so the same numbers and the same fingerprint: a decision holds when only the type of the file changed
-        a, b, c = ({x: v for x, v in r[k].items() if x != "seconds"} for r in results); assert a["status"] == "done" and a == b == c, (a, c)
+        a, b, c = ({x: v for x, v in r[k].items() if x not in ("seconds", "at")} for r in results); assert a["status"] == "done" and a == b == c, (a, c)
     assert readers.image(f / "images/c0.mrc")[1] == (2., 2.) and not Store(f / "results").run["notes"]
     # a volume with a different thing in every corner: nothing is turned or mirrored, whatever the order of the axes and bytes
     v = np.zeros((6, 50, 70), np.int16); v[0, 2:9, 3:12] = 1; v[5, 40:47, 5:9] = 2; v[2:4, 5:20, 50:66] = 3; T = TMP / "axes"

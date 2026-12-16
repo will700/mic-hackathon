@@ -99,7 +99,7 @@ The lists **Accepted** and **Sent back** start with the images the tool was leas
 
 ## Images that look the same
 
-Many images can show the same place, for example in a milling series. When you accept one, the tool offers the others: **See 5 more like it**. The inbox offers them too.
+Many images can show the same place, for example in a milling series. When you accept one, the others of the same scene open on one screen.
 
 ![Six images of one series side by side. Five of them have a tick](same.webp)
 
@@ -107,9 +107,11 @@ Many images can show the same place, for example in a milling series. When you a
 2. Untick what looks wrong. It stays under **Needs you**, and you check it like any other image.
 3. Press the blue button. It says how many masks you accept, and waits until all images are on the screen.
 
+**Not now** (`N`) takes you on to the next image. The tool does not open this screen again for the same scene. Until your next decision, the inbox still has a link to it.
+
 - **Nothing is accepted that was not on your screen.** At most five come at once, then the next ones.
 - **Each one is your decision.** You can undo it like any other. The result files name the image that led to it.
-- **A bad answer never spreads.** The offer only comes after you accept the mask the tool put first, without corrections. Images you have begun with are not in it.
+- **A bad answer never spreads.** The screen only comes after you accept the mask the tool put first, without corrections. Images you have begun with are not in it.
 - **Look properly.** In our test this halved the work, but only if a person sees most of the bad masks: [What we measured](what-it-cannot-do.md#when-you-accept-several-at-once).
 
 Not for volumes, as one slice does not show the whole mask.
@@ -145,6 +147,7 @@ A change of mode never changes your own decisions. It can move images that only 
 | Result | `I`, `M` | Retake the image, redo the masks |
 | Image | `+`, `-` | Zoom |
 | Image, zoomed in | `←`, `→`, `↑`, `↓` | Move it. Dragging does the same |
+| Images that look the same | `P`, `N` | Hold it to see the plain images, not now. No key accepts them |
 | Volume | `←`, `→` | One slice back or on. With `Shift`, the arrows move the image |
 
 ## Saving your results

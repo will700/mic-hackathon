@@ -1,20 +1,26 @@
-// One overview for images that look the same, at #/series/IMAGE: offered after the person accepted that image. The tool says which ones belong to it
+// One overview for images that look the same, at #/series/IMAGE: it opens by itself after the person accepted that image. The tool says which ones belong to it
 // (upnext.py), and takes them only together with it. Each is shown with its best mask and a tick, and only what was on the screen is accepted
 const AT_ONCE = 5;  // beside the accepted one. So each mask is large enough to judge on a laptop. The next ones come after the button
+const LATER = 'N';  // not a letter that answers or decides anywhere (test_app.py)
 let beside = null;  // the images on the screen, as they were when it was drawn: {lead, all: [{c, files, judge, on, drawn}]}
 
 const offer = () => { const s = RUN?.series; return s && CASES[s.case] && s.like.every((id) => CASES[id]) ? s : null; };
+// "Not now" holds for the scene: no other image of it opens this screen again. A line in the inbox still leads to it
+const later = () => memory(`later ${RUN.results}`) || [];
+const opens = (c) => { const s = offer(); return s?.case === c.id && ![c.id, ...s.like].some((id) => later().includes(id)); };
 const same = (n) => (n === 1 ? '1 more image looks the same' : `${n} more images look the same`);
 const seriesLink = (id) => `#/series/${encodeURIComponent(id)}`;
 // Something about them is not as it was on the screen: then it is drawn again
 const moved = () => !beside || said(beside.lead).outcome !== 'accept' || beside.all.some((x) => x.files !== x.c.files || x.judge !== x.c.judge || said(x.c).outcome);
 
 function seriesView(lead) {
+  press.shown = performance.now();
   const s = offer(), go = () => { const next = nextUp(); location.hash = next ? `#/case/${encodeURIComponent(next.id)}/check` : '#/'; };
   if (!lead || s?.case !== lead.id) { beside = null; return location.replace('#/'); }
   const off = new Set((beside?.lead === lead ? beside.all : []).filter((x) => !x.on).map((x) => x.c.id));
   const all = s.like.slice(0, AT_ONCE).map((id) => CASES[id]).map((c) => ({ c, files: c.files, judge: c.judge, on: !off.has(c.id), drawn: false })), mine = beside = { lead, all };
   const tiles = all.length + 1, cols = tiles === 4 ? 2 : Math.min(tiles, 3);
+  const colours = `<div class="colours">${lead.classes.slice(1).map((n, i) => `<span class="key" style="--c:var(--class-${lead.classes.length > 2 ? i + 1 : 'single'})">${esc(n)}</span>`).join('')}</div>`;
   const tile = (c, i) => `<li data-n="${i}"><button class="enlarge" aria-label="Enlarge ${esc(c.id)}"><canvas width="${c.size[0]}" height="${c.size[1]}" style="aspect-ratio:${c.size[0]} / ${c.size[1]}"></canvas></button>
     ${i < 0 ? `<p><b>${named(c.id)}</b><span>You accepted this one</span></p>` : `<label><input type="checkbox" ${all[i].on ? 'checked' : ''} disabled><b>${named(c.id)}</b><span></span></label>`}</li>`;
   $('#app').innerHTML = `${notice()}
@@ -22,14 +28,14 @@ function seriesView(lead) {
   <main class="series" style="--cols:${cols};--rows:${Math.ceil(tiles / cols)};--ar:${lead.size[0] / lead.size[1]}">
     <div class="queue-head"><div><h1>${same(s.like.length)}</h1><p>${s.like.length === 1 ? 'Look at its mask, and untick it if it looks wrong. You check it by itself later.' : 'Look at each mask and untick the ones that look wrong. You check those one by one later.'}${s.like.length > all.length ? ` These are the first ${all.length}.` : ''}</p></div></div>
     <ol>${[lead, ...all.map((x) => x.c)].map((c, i) => tile(c, i - 1)).join('')}</ol>
-    <div class="series-foot"><button class="btn main big" id="take" disabled></button><button class="btn big" id="bare">Hold to see the plain images <kbd>P</kbd></button><a class="btn quiet big" id="not-now" href="#/">Not now</a></div>
-  </main><dialog id="large"><canvas></canvas><div><label><input type="checkbox"><b></b><span></span></label><p></p><button class="btn" id="smaller">Close <kbd>Esc</kbd></button></div></dialog>`;
+    <div class="series-foot"><button class="btn main big" id="take" disabled></button><button class="btn big" id="bare">Hold to see the plain images <kbd>P</kbd></button><button class="btn quiet big" id="not-now">Not now <kbd>N</kbd></button>${colours}</div>
+  </main><dialog id="large"><canvas></canvas><div><label><input type="checkbox"><b></b><span></span></label><p></p>${colours}<button class="btn" id="smaller">Close <kbd>Esc</kbd></button></div></dialog>`;
   let seen = false;  // all of them are on the screen
   const large = $('#large'), kept = new Map(), here = () => beside === mine && $('#take'), box = (i) => $(`[data-n="${i}"] input`);
   const says = (x) => (x.bad ? 'Could not be loaded' : x.on ? 'Accept' : 'Check it later');
   function ticks() {
     const n = all.filter((x) => x.on).length;
-    all.forEach((x, i) => { box(i).checked = x.on; box(i).disabled = !x.drawn; $(`[data-n="${i}"] label > span`).textContent = says(x); });
+    all.forEach((x, i) => { box(i).checked = x.on; box(i).disabled = !x.drawn || !seen; $(`[data-n="${i}"] label > span`).textContent = says(x); });
     $('#take').textContent = n ? `Accept ${n === 1 ? 'this one' : `these ${n}`}` : 'Check them one by one'; $('#take').disabled = !seen;
     const x = all[large.dataset.n]; if (x) { $('input', large).checked = x.on; $('label > span', large).textContent = says(x); }
   }
@@ -52,17 +58,18 @@ function seriesView(lead) {
   })).then(() => requestAnimationFrame(() => requestAnimationFrame(() => {  // the second one comes when the first picture of it all is on the screen. On a slow computer that can be long after the drawing
     if (here()) { seen = true; press.shown = performance.now(); ticks(); }
   })));
-  all.forEach((x, i) => (box(i).onchange = (e) => { x.on = e.target.checked; ticks(); }));
+  all.forEach((x, i) => (box(i).onchange = (e) => { if (meant()) x.on = e.target.checked; ticks(); }));
   document.querySelectorAll('.enlarge').forEach((b) => (b.onclick = () => {
-    const i = +b.closest('li').dataset.n, k = kept.get(i); if (!k) return;
+    const i = +b.closest('li').dataset.n, k = kept.get(i); if (!k || !seen || !meant()) return;  // the second click of a double click on Accept lands here
     large.dataset.n = i; Object.assign($('canvas', large), { width: k.c.size[0], height: k.c.size[1] }).style.setProperty('--ar', k.c.size[0] / k.c.size[1]); paint($('canvas', large), k);
     $('b', large).innerHTML = named(k.c.id); $('label', large).hidden = i < 0; $('p', large).innerHTML = i < 0 ? `<b>${named(k.c.id)}</b> You accepted this one` : ''; ticks(); large.showModal();
   }));
   $('input', large).onchange = (e) => { all[large.dataset.n].on = e.target.checked; ticks(); };
   large.onclick = (e) => { if (e.target === large || e.target.closest('canvas, #smaller')) large.close(); };
-  $('#not-now').onclick = (e) => { e.preventDefault(); go(); };
+  $('#not-now').onclick = () => { if (!meant()) return; memory(`later ${RUN.results}`, [...new Set([...later(), lead.id, ...s.like])]); go(); };
   Object.assign($('#bare'), { onpointerdown: () => bare(true), onpointerup: () => bare(false), onpointerleave: () => bare(false) });
-  keys = (e) => { if (e.key.toUpperCase() === ANSWERS.plain && !e.repeat && !e.metaKey && !e.ctrlKey) bare(true); };
+  // No key accepts here: whoever goes through the images with Y, Y, Y would take a whole series unseen
+  keys = (e) => { const k = e.key.toUpperCase(); if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return; if (k === ANSWERS.plain) bare(true); else if (k === LATER && !large.open) $('#not-now').click(); };
   ups = (e) => { if (e.key.toUpperCase() === ANSWERS.plain) bare(false); };
   $('#take').onclick = async () => {
     if (!meant() || moved()) return;

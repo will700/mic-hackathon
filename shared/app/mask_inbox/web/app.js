@@ -231,7 +231,7 @@ function counts() {
   $('#alike').textContent = !running() && ALL.length && ALL.every((c) => new Set(Object.values(c.verdict)).size < 2) ? 'For the images in this folder, all three give the same result. ' : '';
   const begun = mine || need.some((c) => Object.keys(said(c).flags || {}).length);
   $('#head').innerHTML = `<div><h1>${need.length ? `${plural(need.length, 'image')} need${need.length === 1 ? 's' : ''} you` : RUN.done < RUN.total || !RUN.total ? 'Nothing needs you yet' : 'Nothing needs you'}</h1>
-      <p>${RUN.done < RUN.total ? `${RUN.done} of ${plural(RUN.total, 'image')} judged.` : !RUN.total ? 'No images have come in so far.' : `The tool judged ${plural(ALL.length, 'image')} and settled ${ALL.length - mine - need.length} on its own.`}${mine ? ` You settled ${mine}.` : ''} ${window.modelsLink?.() ?? ''}</p></div>
+      <p>${RUN.done < RUN.total ? `${RUN.done} of ${plural(RUN.total, 'image')} judged.` : !RUN.total ? 'No images have come in so far.' : `The tool judged ${plural(ALL.length, 'image')}${ALL.length - mine - need.length ? ` and settled ${ALL.length - mine - need.length} on its own` : ''}.`}${mine ? ` You settled ${mine}.` : ''} ${window.modelsLink?.() ?? ''}</p></div>
     ${need.length ? `<a class="btn main big" href="#/case/${encodeURIComponent((tour.on && need.find((c) => c.id === tour.id) || need[0]).id)}/check">${begun ? 'Continue' : 'Start checking'}${icon('next')}</a>` : ''}`;
   // In our tests the limits did not hold for masks from other models. So before they trust the accepted ones, they look at some
   const sure = tab === 'accept' && RUN.other_models && inRoute('accept').filter((c) => !said(c).outcome).sort((a, b) => best(a).quality - best(b).quality)[0];  // the least certain one
@@ -398,13 +398,13 @@ function caseView(c, checking) {
     if (!meant()) return;
     const before = { ...said(c) }, { files } = c, list = inRoute('review'), at = list.indexOf(c), yes = what === 'accept' || what === 'corrected', m = yes ? sel() : 0;
     if (!await tell([decisionLine(c, yes ? { outcome: 'accept', mask: m, corrected: what === 'corrected' && { key: fixKey(c, m) } } : { outcome: 'reject', next: what })])) return;
-    const alike = yes && offer()?.case === c.id ? offer() : null;
-    note = { of: c.id, text: alike ? 'accepted.' : yes ? `mask ${m + 1} accepted${what === 'corrected' ? ', with your corrections' : ''}.` : `sent back. Next step: ${STEP[what]}.`, same: alike, label: alike ? 'Undo' : 'Undo decision', act: async () => {
+    note = { of: c.id, text: yes ? `mask ${m + 1} accepted${what === 'corrected' ? ', with your corrections' : ''}.` : `sent back. Next step: ${STEP[what]}.`, label: 'Undo decision', act: async () => {
       if (!await tell([{ ...decisionLine(c, before), files }])) return;  // refused if a lab has sent new files since
       const back = `#/case/${encodeURIComponent(c.id)}`; location.hash === back ? render() : (location.hash = back);
     } };
     if (tour.on) { location.hash = '#/'; return; }
     const next = nextUp(c);
+    if (at >= 0 && opens(c)) { location.hash = seriesLink(c.id); return; }
     location.hash = at >= 0 && next ? link(next) : '#/';
   }
   const back = `<div class="back"><button class="btn two" data-do="image again">${icon('camera')}<span><b>Retake the image</b>The image is bad</span></button>
@@ -880,7 +880,7 @@ const checks = (m) => { const l = m.reasons.filter((r) => !dull(r.key)); return 
 
 // The last decision, with its undo. It sits in the header, so it covers nothing and needs no timer.
 let note = null;
-const noteHtml = () => (note ? `<span class="note" role="status"><span>${note.of ? `${named(note.of)}: ` : ''}${esc(note.text)}</span>${note.same && location.hash !== seriesLink(note.same.case) ? `<a class="btn" href="${seriesLink(note.same.case)}">See ${note.same.like.length} more like it</a>` : ''}<button class="link" id="note-do">${note.label}</button><button class="btn quiet icon-only" id="note-x" aria-label="Close this message">${icon('x')}</button></span>` : '');
+const noteHtml = () => (note ? `<span class="note" role="status"><span>${note.of ? `${named(note.of)}: ` : ''}${esc(note.text)}</span><button class="link" id="note-do">${note.label}</button><button class="btn quiet icon-only" id="note-x" aria-label="Close this message">${icon('x')}</button></span>` : '');
 function wireNote() {
   if ($('#note-do')) $('#note-do').onclick = () => { const f = note.act; note = null; $('.note').remove(); f(); };
   if ($('#note-x')) $('#note-x').onclick = () => { note = null; $('.note').remove(); };
