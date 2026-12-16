@@ -1924,6 +1924,17 @@
 "result": "No tie-break is better than file name: tied masks are near-equal (median truth gap 0.021); better mask picked by file name 62%, mean overlap 57%, reference 50% (40 pairs, all within luck); whole order 0.890 / 0.887 / 0.884 (vote) and 0.890 / 0.876 / 0.895 (real labels). File name is harmless; mean overlap is a content-based alternative that costs nothing measurable. e39/report_e39.md",
 "status": "info",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "17:31",
+"who": "Will (day run)",
+"ds": "all",
+"name": "E40 (expert review P0): placenta volumes with byte-identical given masks (WL010 2 copies, WL011 1, WL019 1): the shipped judge with each exact copy kept once (copies share its score) vs as shipped",
+"why": "copies vote twice in the image-weighted vote",
+"result": "Collapsing copies helps where they exist: WL011 (real label) order 0.890 -> 0.951 and its best mask comes first (0.912 instead of 0.888); WL010 (vote) 0.779 -> 0.816; WL019 unchanged (0.963). Only 3 volumes, WL011's label already looked at: thin evidence for a principled fix (a copy should not vote twice). It would change the placenta submission rows of those 3 volumes: Will's call. e40/report_e40.md",
+"status": "info",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }
