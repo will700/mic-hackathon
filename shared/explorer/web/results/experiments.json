@@ -1462,6 +1462,17 @@
 "result": "u2d_s0 is fine: any well-trained 2D model does as well. Vesicles: 2D seeds 0.73-0.74, 3D models worse (0.42-0.60), 2D-in-three-directions broken (0.26); fold choice (u2d_s1/s2) +0.007 (-0.037 to +0.046). Placenta: all 0.78-0.83 except low resolution (0.64); fold choice (2D three directions) +0.018 (-0.005 to +0.044). Keep u2d_s0. e18/report_e18.md",
 "status": "dropped",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "12:02",
+"who": "Will (day run)",
+"ds": "all",
+"name": "E19 (Yoel, after the 16 Dec call): Accept with three or more given 3D masks? Verdict on the top mask by agreement (judge v5 order), cut on its agreement or reference overlap set inside volume folds",
+"why": "3D with 3+ masks always goes to Review today",
+"result": "Yes, Accept looks safe. Bad = the top mask in the worst quarter of given masks. By vote: the agreement top is bad in 5% (vesicles) / 3% (placenta) of 3-mask draws and 0% with all masks; cross-fitted cut-offs accept 92-100% with 0-5% bad. Real labels (7 labelled volumes, Yoel table, nothing chosen): 7 of 7 tops above the bad line, at most 0.048 Dice below the best mask. Suggest a floor rather than a tuned cut: Accept the top when its median Dice with the others is at least the lowest seen on given masks (vesicles 0.748, placenta 0.792), else Review (outside what we have seen). Caveat: the given masks look like damaged copies of the truth, which makes their vote unusually good; real model outputs can agree on a shared mistake (overnight: placenta WL018). e19/report_e19.md",
+"status": "kept",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }
