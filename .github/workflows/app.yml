@@ -40,6 +40,9 @@ jobs:
       - name: In a real browser
         if: "!cancelled()"
         run: uv run shared/app/test_browser.py ${{ runner.os == 'Windows' && 'msedge' || 'chrome' }} shots
+      - name: The first minutes and a folder, as a person does it
+        if: "!cancelled()"
+        run: uv run shared/app/test_flows_folder.py ${{ runner.os == 'Windows' && 'msedge' || 'chrome' }}
       - uses: actions/upload-artifact@v7
         if: "!cancelled()"
         with:
