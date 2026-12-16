@@ -37,7 +37,7 @@ Of 19 flows, 9 were as expected and 10 are repaired. None is open. The check tha
 
 - **The folder window of the computer was never pressed.** Neither on a Mac nor on Windows: a stand-in answered in its place.
 - **Windows:** the code was read for it, and the net is in `app.yml`, but nothing was run there. Opening the browser was checked with a stand-in too.
-- **A full disk in the middle of a run** was read in the code, not done for real. The full disk before a run and at an Accept was done on a small disk image.
+- **B12, a full disk in the middle of a run** offers no other place, as that would tear the results in two. It stops at once, says why, and "Try again" goes on when there is room (5 of 20 images, then all 20).
 - **On the command line, another `--object` is still refused when there are decisions,** so a wrong word in a script changes nothing. On the page the person sees what they choose.
 - **Changed there and back with new decisions in between:** the last decision counts, so an image they decided again under the wrong object is asked again.
 - **For G:** "Connect your lab" for a folder whose results are in another place still takes `results` in the folder (`connect()` in `server.py`). `place()` in `results.py` knows better. On the first page the lab is blue if it was the last thing open, else the last folder is.
