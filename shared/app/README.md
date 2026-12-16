@@ -24,6 +24,7 @@ who work **on** the tool.
 uv run shared/app/run.py                                   the same as maskcheck, without installing
 uv run shared/app/test_app.py                              all checks, a bit over a minute
 uv run shared/app/test_app.py docs                         only the checks with "docs" in their name
+uv run workspaces/yoel/monkey/monkey.py                    a monkey clicks at random, and checks the files after every step (needs agent-browser)
 uv run shared/app/test_browser.py chrome shots             opens the sample in your Chrome (or msedge), answers a question, saves pictures in shots
 gh workflow run app.yml --ref BRANCH                       all of this on Windows and Linux, see below
 uv run shared/app/run.py FOLDER --object lamella --wait    what a coding agent runs: it ends when the person is done
