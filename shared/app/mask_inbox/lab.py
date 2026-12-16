@@ -421,10 +421,11 @@ def send(case, files):
     return call("/cases", body + b"--edge-of-file--\\r\\n", "multipart/form-data; boundary=edge-of-file")
 
 '''
+    every = f'{curl} "{base}/decisions?after=0"'
     return {"try": " ".join([curl, f"{base}/cases", *head]),
             "send": {"curl": line.join([f"{curl} {base}/cases", *head, "-F case=my-image", "-F image=@image.tif", "-F model_1=@mask.tif"]),
                      "python": first + 'print(send("my-image", {"image": "image.tif", "model_1": "mask.tif"}))'},
-            "ask": {"curl": f"# One image\n{line.join([f'{curl} {base}/cases/my-image', *head])}\n\n# All decisions. Next time, put the answer's \"next\" in place of 0\n{line.join([f'{curl} "{base}/decisions?after=0"', *head])}",
+            "ask": {"curl": f"# One image\n{line.join([f'{curl} {base}/cases/my-image', *head])}\n\n# All decisions. Next time, put the answer's \"next\" in place of 0\n{line.join([every, *head])}",
                     "python": first + '''# Send all images, and remember which files each decision must be about
 waiting = {}
 for case in ["my-image"]:

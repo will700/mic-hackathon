@@ -1600,6 +1600,10 @@ def test_every_system():
     """What Windows and Linux do in another way than a Mac. The tool itself must not count on the letters of the system, so it is called from outside."""
     for f in (HERE / "mask_inbox").rglob("*.py"):
         odd = re.search(r"""(read_text|write_text)\((?!.*encoding)|(?<!def )(?<![.\w])open\((?!.*(encoding|"[rwa]b\+?"))|text=True""", f.read_text()); assert not odd, (f.name, odd)
+    if shutil.which("uv"):  # the oldest Python we promise must be able to read all of it. We write on a newer one, where a mistake does not show
+        oldest = re.search(r'requires-python = ">=([\d.]+)', (HERE / "pyproject.toml").read_text())[1]
+        out = subprocess.run(["uv", "run", "--no-project", "--python", oldest, "python", "-c", "import pathlib, sys; [compile(f.read_text(encoding='utf-8'), str(f), 'exec') for d in sys.argv[1:] for f in pathlib.Path(d).rglob('*.py')]", HERE / "mask_inbox", HERE.parent / "interface"], capture_output=True, text=True)
+        assert out.returncode == 0, out.stderr[-600:]
     # two windows that save answers at the same moment
     f = TMP / "together.jsonl"; many = [multiprocessing.get_context("spawn").Process(target=add_many, args=(f, who)) for who in range(4)]
     [p.start() for p in many]; [p.join() for p in many]; assert {(x["who"], x["k"]) for x in read_lines(f)} == {(w, k) for w in range(4) for k in range(100)}, "an answer was lost"
