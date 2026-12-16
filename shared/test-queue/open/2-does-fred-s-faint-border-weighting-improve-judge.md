@@ -5,5 +5,5 @@
 - **How:** Apply the edge-visibility pixel weight from workspaces/fred/failures/lines/weights_test.py (all by seen) to disputed pixels in judge_v6._energy_v6 on Fred's look half (workspaces/fred/failures/split.csv, n=65, 21 seqs; never touch the 37 holdout images); report Top-1 per image and per sequence (8-bit and 16-bit) vs Judge v6.
 - **Time:** 10 min
 - **Needs:** CPU (Will day run or Yoel)
-- **Owner:** nobody yet
+- **Owner:** Will (day run), since 2026-12-16
 - **Source:** workspaces/fred/failures/lines/weights_test.py; docs/notes/2026-12-16-fred-lamella-failures.md
