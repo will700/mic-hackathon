@@ -274,13 +274,12 @@
     {
       "id": "techniques",
       "title": "Techniques in pictures",
-      "sub": "all of them, on one real image",
-      "intro": "A technique is a small calculation that looks at a mask and gives back one number: how good the mask looks. It never sees the answer. We also call it a check, or a signal. Everything the tool does is built from these.",
+      "sub": "all of them, as short clips",
+      "intro": "A technique is a small calculation. It looks at a mask and gives back one number: how good the mask looks. It never sees the answer. Also called a check.",
       "parts": [
         {
           "io": true
         },
-        "Every technique asks **one plain question** about the mask. Different techniques ask different questions, so they catch different mistakes, and each one is blind to some. Below is every technique in the judge's library, run on the same image.",
         {
           "h": "One example for all of them"
         },
@@ -305,11 +304,11 @@
           ],
           "w": 230
         },
-        "For each technique you see **what it looks at** in the bad mask and in the good mask, and **the sentence it gives back** for each. The coloured label says whether it told the two apart on this one image. The numbers under it say how often it is right over hundreds of masks (from models we trained, some weak on purpose).",
+        "**Each clip:** the picture, two masks, what the technique looks at, the number it gives. Tap a clip to pause it.",
         {
           "h": "Family 1: does the mask match the picture?"
         },
-        "These need one mask and the image. A picture offers three things to check a mask against:",
+        "Needs one mask and the picture. A picture offers three things to check against:",
         {
           "imgs": [
             {
@@ -374,7 +373,7 @@
         {
           "h": "Family 2: does the mask look like the object should?"
         },
-        "These need one mask and nothing else. They use what we know about the object: a lamella is one solid slab with a platinum layer on its edge.",
+        "Needs one mask and nothing else.",
         {
           "techs": [
             {
@@ -426,20 +425,6 @@
               "needs": "one 3D mask",
               "own": true,
               "asks": "3D only. Does the mask change more from one slice to the next than it does within a slice? Models that work slice by slice jump.",
-              "pics": [
-                [
-                  "tk_shape_zjump_mask",
-                  "**Slice 11** of a vesicle mask."
-                ],
-                [
-                  "tk_shape_zjump_bad",
-                  "**Slice 12,** the next one."
-                ],
-                [
-                  "tk_shape_zjump_good",
-                  "**Red: what changed** between the two."
-                ]
-              ],
               "read": "Made for masks from slice-by-slice models. The given masks were not made that way, and on them this technique is at luck or worse.",
               "judge": "Only in some 3D one-mask situations."
             },
@@ -449,12 +434,6 @@
               "needs": "one 3D mask",
               "own": true,
               "asks": "3D only. Is the mask piled up along the outer frame of each slice, where there is little real structure?",
-              "pics": [
-                [
-                  "tk_shape_frame_bad",
-                  "**Blue: the outer frame** of a slice. Red: mask inside it. Here almost none, as it should be."
-                ]
-              ],
               "read": "It caught one failure of our own vesicle models, which drew a band along the frame. The given masks do not do this.",
               "judge": "In the one-mask average for 3D."
             }
@@ -463,7 +442,7 @@
         {
           "h": "Family 3: does the mask agree with the other masks?"
         },
-        "These need three or more masks of the same image. Here the bad mask is compared with the other two model masks, and so is the best of the three.",
+        "Needs three or more masks of the same picture.",
         {
           "techs": [
             {
@@ -513,11 +492,11 @@
         {
           "h": "Two more, built from these ideas"
         },
-        "**Image fit** (it ranks the lamella masks) mixes family 1 and family 3: it learns each material's look from the pixels where all the masks agree. **The reference model** turns one mask into family 3: it supplies a second mask to agree with. Both are shown at work on [The judge and its four checks](#/explain/checks).",
+        "**Image fit** and **the reference model** mix these families. Both are shown on [The judge and its four checks](#/explain/checks).",
         {
           "h": "How many did we test?"
         },
-        "About 150 in all, on the three sets. The ones above are those that made it into the judge's library. All 150, each with its score, are on the [Results tab](#/results).",
+        "About 150. These made it into the judge. All of them, with scores: [Results tab](#/results).",
         {
           "rule": "No single technique sees everything. The judge picks the one that works best for the number of masks it is given."
         },

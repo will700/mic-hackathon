@@ -8,7 +8,8 @@ Every technique in workspaces/will/overnight/techniques.py (the judge's library)
 (img_0155): on a clearly bad model mask (model_3, which calls the top of the slab vacuum) and on a good mask
 (one-mask techniques: the corrected mask; techniques that compare masks: the best of the three model masks).
 For each it draws what the technique looks at and saves the technique's own sentence. Nothing is tuned or chosen here.
-Writes shared/explorer/web/results/tk_<technique>_{bad,good}.webp, tk_ex_*.webp and results/techniques_examples.json.
+Writes shared/explorer/web/results/tk_ex_*.webp (the example) and results/techniques_examples.json (each technique's sentence and value).
+The moving pictures come from make_technique_videos.py, which imports this file.
 The two 3D-only techniques use the given masks of vesicle tomogram CryoET008. The key is read only to name the masks.
 Run from the repo root: uv run workspaces/will/explain-figs/make_technique_figs.py      (about a minute)"""
 import csv, json, sys
@@ -30,6 +31,7 @@ CFG = dict(fg=[2], frag=[1, 2, 3, 4], layer=(1, 2), spacing=(1, 1))
 
 
 def save(name, rgb, width=420):
+    if not name.startswith("ex_") and "stills" not in sys.argv: return      # the page shows clips now (make_technique_videos.py); pass "stills" for the old pictures
     im = Image.fromarray(rgb); im = im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
     im.save(OUT / f"tk_{name}.webp", quality=78)
 
