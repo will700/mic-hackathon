@@ -7,3 +7,4 @@
 - **Needs:** workstation (day run)
 - **Owner:** Will (day run)
 - **Source:** none
+- **Result:** 2026-12-16. Yes: under STAPLE one copy of a bad vesicle mask puts it first in 18% of cases, two in 49% (median overlap: 0%); v6 should judge byte-identical masks once Details: `workspaces/will/dayrun/e47/report_e47.md`
