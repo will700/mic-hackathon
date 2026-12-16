@@ -2225,7 +2225,7 @@ def test_counts_are_the_files():
     f, spec, s, say, way = approved_setup("counts"); from mask_inbox import cli
     import argparse
     def told(store, **args):
-        out = io.StringIO(); cli.tell(out, store, "finished", argparse.Namespace(**{"judge": "built-in", "before": {}, "maps": None, "exit_code": False, **args})); return json.loads(out.getvalue())
+        out = io.StringIO(); cli.tell(out, store, "finished", argparse.Namespace(**{"judge": "built-in", "before": {}, "maps": {}, "exit_code": False, **args})); return json.loads(out.getvalue())
     say("c2", outcome="accept", mask=2); s.approved.settle(); x = told(s); assert (x["accept"], x["held_back"], x["problems"], x["mode"], x["open"]) == (3, 0, [], "balanced", None) and x["accept"] == len(x["accepted"]) == len(tifs(way))
     save(f / "masks/model_2/c2.tif", np.roll(picture()[1], 6, 1)); save(way / "mine.tif", picture()[1])  # they changed the mask after they accepted it, and put one of their own there
     app = App(); app.show(f / "results"); app.store.approved.settle(); run = app.state(0, None)["run"]["approved"]; assert (run["ready"], run["left"]) == (2, 1) and "changed" in run["why"]

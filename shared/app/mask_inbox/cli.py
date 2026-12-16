@@ -372,7 +372,7 @@ def run(args):
         print(store.approved.trouble)
     print(f"Scores and decisions: {store.path}")
     if n["review"]:
-        print(f"To check {f"these {n['review']} images" if n['review'] > 1 else 'this image'}: {command(store, args)}")
+        print(f"To check {'this image' if n['review'] == 1 else 'these ' + str(n['review']) + ' images'}: {command(store, args)}")
     save_maps(store, args)
     if out:
         tell(out, store, {"failed": "failed", "paused": "stopped"}.get(status, "finished"), args)
@@ -538,7 +538,7 @@ def main():
         if args.do == "open" and not args.folder and (args.wait or args.object or args.mode):
             raise Usage(f"Say which folder: {NAME} my-images")
         if (args.timeout or args.exit_code or args.error_maps or args.pictures) and not args.wait:
-            raise Usage(f"--timeout, --exit-code, --error-maps and --pictures need --wait here. Without a page: {NAME} run {quote(args.folder or 'my-images')} --error-maps best")
+            raise Usage(f"--timeout, --exit-code, --error-maps and --pictures need --wait here. On the page, the last two are under Export. Without a page: {NAME} run {quote(args.folder or 'my-images')} --error-maps best")
         from .server import App, Wait
         from .judging import load_judge
         out = only_json() if args.wait else None

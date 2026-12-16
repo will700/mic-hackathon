@@ -43,4 +43,4 @@ You decide about every image. The tool has no limits for this object, so it only
 Nobody has looked yet whether the numbers mean the right things. Add --picture check.png, and look at it. => Do the numbers mean the right things? Add --picture check.png, and look at it.
 The picture is in check.png. Look at it: does each colour lie on the right thing? The tool cannot know that. => Look at check.png: is each colour on the right thing? The tool cannot know that.
 How much of the images each class covers, on average: => How much of an image each class covers:
---timeout, --exit-code, --error-maps and --pictures need --wait here. On the page, the error maps and pictures are under Export. Without a page: => These options need --wait here. Without a page:
+--timeout, --exit-code, --error-maps and --pictures need --wait here. On the page, the error maps and pictures are under Export. Without a page: => --timeout, --exit-code, --error-maps and --pictures need --wait here. On the page, the last two are under Export. Without a page:
