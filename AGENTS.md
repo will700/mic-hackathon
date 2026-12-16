@@ -347,6 +347,7 @@ Keep this short. Replace stale lines; don't add to them.
   - **Giorgia:** analysing Will's sweep results, then planning experiments. Offered to do the write-up (not assigned).
   - **Next check-in:** about 09:00 UK on 16 Dec, to decide what goes in the pillars from the overnight results.
 - **Open questions:**
+  - **Deploy request (Will, 16 Dec):** code: Results tab, new section "Overnight: how should the judge combine its checks?" with 3 pictures; the pillars proposal and Next updated.
   - **All four (from Will's audit, 15 Dec 22:00): is the lamella holdout still a fair final test?** The texture check's all-169 run
     implies image fit scores about 86% on the current holdout, and cluster c03 (15 of 15 for image fit) moved to dev after that run.
     Options: keep it for techniques other than image fit, or report dev numbers counted per milling sequence. `docs/notes/2026-12-15-findings-audit.md`.

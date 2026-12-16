@@ -419,6 +419,25 @@ export async function mount(root) {
           ['Loose vote (3 of 9)', 0.975], ['Learned image model (1 seed; 0.5 to 0.96 over 6)', 0.845], ['Mean agreement', 0.76], ['STAPLE', 0.45, true], ['Image fit', 0.15, true], ['Geometry', 0, true],
         ], { min: -0.4, max: 1, fmt: rho }))),
 
+    // ---- overnight, 16 Dec: how the judge should work (docs/notes/2026-12-15-judge-design-decision.md)
+    h('h2', {}, 'Overnight: how should the judge combine its checks?'),
+    h('p', { class: 'what' }, h('b', {}, 'Tested: '), '16 checks and 10 ways of combining them, on masks from real models we trained ourselves: 132 lamella images × 11 masks, 65 vesicle and placenta volumes × 11 masks, and 55 tomograms from another microscope with real answers (SynapseNet). Every choice made on some folds and scored on others; then one look at held-back volumes and the labelled ones.'),
+    h('div', { class: 'ds' },
+      h('div', { class: 'figs', style: { gridTemplateColumns: 'repeat(3, 1fr)' } },
+        fig('on_mistakes', [h('b', {}, 'A real model\'s mistakes.'), ' Red: rings drawn on the wrong objects. Blue: a missed vesicle']),
+        fig('on_agree', [h('b', {}, 'Where the other masks disagree.'), ' It lights up the same rings']),
+        fig('on_synapse', [h('b', {}, 'Another microscope, real answer'), ' (blue). A failed model floods the image'])),
+      h('div', {},
+        h('p', { class: 'verdict' }, 'Keep it simple: agreement when there are several masks.'),
+        h('p', {}, 'With several masks, agreement alone spots bad masks as well as any combination, on held-back volumes and real answers too. With one mask, a plain average of the one-mask checks holds up; a cleverer recipe of 2 to 3 checks won on the folds but not on held-back data. Grouping the checks into the three pillars did no better than random groups (0 of 15 tests). Choosing the check by what the image looks like never helped. Reasons taken from how a mask differs from the vote of the others are right 64 to 100% of the time. One placenta mask cannot be judged yet (2 labelled volumes).'),
+        h('p', { class: 'metric' }, 'Spotting the worst quarter of masks on held-back data (AUROC; dashed: coin flip). Sealed: 19 volumes scored against the vote. Real answers: 7 labelled volumes (very uncertain) and 18 SynapseNet volumes.'),
+        bars([
+          ['Agreement, real answers', 0.98], ['Agreement, SynapseNet', 0.98], ['Agreement, sealed', 0.94],
+          ['One mask, sealed', 0.91], ['One mask, SynapseNet', 0.92], ['One mask, real answers', 0.62, true],
+          ['Only the image\'s average', 0.75, true],
+        ], { min: 0.4, max: 1, ref: 0.5, fmt: (v) => v.toFixed(2) }),
+        h('p', { class: 'metric', style: { marginTop: '8px' } }, 'A judge in the app\'s format: workspaces/will/overnight/judge/. Full report at the top of docs/notes/2026-12-15-overnight-plan.md.'))),
+
     // ---- product meaning
     h('h2', {}, 'What this means for the tool'),
     h('div', { class: 'jobs' },
@@ -428,7 +447,7 @@ export async function mount(root) {
     h('p', { style: { marginTop: '14px' } }, h('b', {}, 'Lesson: '), 'tests on fake damage picked the wrong winner twice. Only the real answers count.'),
 
     h('h2', {}, 'Pillars show, chains do the work'),
-    h('p', { class: 'what' }, 'Proposal, not agreed yet. The three pillars are what the tool shows a person. They are not walls: our best techniques already pass information from one pillar to another.'),
+    h('p', { class: 'what' }, 'Proposal, not agreed yet. The three pillars are what the tool shows a person. They are not walls: our best techniques already pass information from one pillar to another. ', h('b', {}, 'Overnight test (16 Dec): '), 'the switch by number of masks holds; the image-based parts and the pillar groups did not help (section above).'),
     h('div', { class: 'chains' },
       [
         ['Disagreement', 'teaches', 'Image fit', 'Where all masks agree shows what each class looks like; then judge the disputed pixels against the picture.', '58%', 'lamella'],
@@ -455,7 +474,7 @@ export async function mount(root) {
       .map((t) => h('span', {}, t))),
 
     h('h2', {}, 'Next'),
-    h('p', {}, 'Ask the organisers how the hidden lamella test is scored. Find a technique that works on one 3D mask. Try a vision model on disputed lamella patches.'),
+    h('p', {}, 'Ask the organisers how the hidden lamella test is scored. Find a check that works on one placenta mask against the real answer. Warn when most masks come from one kind of model: agreement then distrusts the odd one out, even when it is right. Try a vision model on disputed lamella patches.'),
 
     h('p', { class: 'src' }, 'Details: docs/notes/2026-12-15-*-signal-sweep.md, docs/notes/2026-12-15-lamella-per-material.md and workspaces/yoel/pillar-combos/'),
   ));
