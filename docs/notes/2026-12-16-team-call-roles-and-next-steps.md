@@ -138,7 +138,8 @@ _Added 16 Dec 13:00 (Will's day-run Claude): for one placenta mask there is alre
 
 ### If we label by eye (Claude's suggestion, not agreed)
 
-1. **Start with WL006 and WL007.** Our two best rules order them in opposite ways and there is no label, so a person's look decides something we must submit.
+1. **Start with WL006 and WL007.** Our two best rules order them in opposite ways and there is no label, so a person's look helps with something we must submit.
+   _Update 16 Dec, 14:00: a reference model now sides with judge version 5 on both (`2026-12-16-claude-looks-placenta.md`), so this is a check on that order, no longer the only evidence._
 2. **Two people, separately, before seeing the judge's order,** with the masks shuffled. Otherwise we only confirm what the judge says.
 3. **Include WL011 and WL019, for people who have not seen their answers.** They show how good our eye is.
 4. **Write down only the best mask, the worst mask and why.** The reason is what can become a check.

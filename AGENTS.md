@@ -352,7 +352,7 @@ Keep this short. Replace stale lines; don't add to them.
   - **Next check-in:** when the explanation page exists, about 13:30 UK on 16 Dec.
 - **Open questions:**
   - **All four (from the second call, 16 Dec): pick the best placenta masks by eye, to check our ranking?** Giorgia's idea; Fred and Will warned that we are not specialists. Suggestion: two people, separately,
-    before seeing the judge's order, starting with WL006 and WL007, where our rules disagree. Steps: the last section of `docs/notes/2026-12-16-team-call-roles-and-next-steps.md`.
+    before seeing the judge's order, starting with WL006 and WL007, to check the order Will now suggests there. Steps: the last section of `docs/notes/2026-12-16-team-call-roles-and-next-steps.md`.
   - **Fred (from the second call, 16 Dec): are you taking the vesicles as well as the lamella failures?** The recording is unclear.
   - **Giorgia (from the second call, 16 Dec): where did you read that good 3D masks have no geometric shapes and no fuzzy areas?** We could not find it on the placenta or lamella page or the challenge board. If the organisers say it,
     we should quote it. What our checks already do about it is in the same note.
@@ -436,7 +436,6 @@ Keep this short. Replace stale lines; don't add to them.
     named kinds (thinner at the edges, small holes, chunks missing, wider at the edges, blobs added, loose specks). Real labels: main kind right for 19 of 20 masks (always the commonest: 16 of 20).
     Judge v5 with the sentence added, same order and verdicts: `workspaces/will/damage-kinds/judge_with_kinds.py:judge_with_kinds` (passes `check-judge`; 84 s instead of 16 s for 10 masks).
     It also gives a map of the kinds, which the interface has no place for. `docs/notes/2026-12-16-placenta-damage-kinds.md`.
-  - **Deploy request (Will, 16 Dec):** code: one new line in the Results tab's experiment list (`shared/explorer/web/results/experiments.json`).
   - **All four:** where do the accept, review and reject thresholds sit?
   - **All four (from Yoel, 15 Dec): which licence, and who makes the code public?** This repository is private and has no
     licence file. The rules need public, open-source code. Suggestion: MIT, added to whatever we submit.
