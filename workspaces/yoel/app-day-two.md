@@ -22,6 +22,11 @@ Background: `shared/app/README.md` (how the app works and what it promises) and 
 | E | Windows and Linux | `.github/workflows/`, and small portability fixes anywhere in `mask_inbox/*.py` |
 | F | A page on where each model goes wrong | `mask_inbox/models.py`, `web/models.js` (new), one link in the page |
 | G | The "Connect your lab" page | `web/connect.js` (new), `lab.py`, the web addresses for it in `server.py`, `sending-images.md`, `receiving-decisions.md` |
+| H | Running it on a lab's own server | `shared/app/server/` (new: container, compose file, its docs page), the few lines in `server.py` and `cli.py` it needs |
+| I | Fitting into the tools a lab already has (starts when there is room) | `readers.py`, `your-folder.md`, an examples folder |
+
+**Yoel, 16 Dec: do not invent anything here. Follow what already exists.** So: messages to the lab follow the [Standard Webhooks](https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md) spec,
+the web calls are described in OpenAPI, the server is a normal container with one folder to keep, sign-in and HTTPS are left to a normal web server in front, and settings come from environment variables.
 
 ## Rules for every agent
 
@@ -46,3 +51,4 @@ Background: `shared/app/README.md` (how the app works and what it promises) and 
 - 13:56: Yoel asked for adversarial design critics from different angles. Round one, on a frozen copy of the app as it was when the work started, with the real judge: a senior product designer, a human-factors specialist (where does the screen
   lead to a wrong decision?) and a ruthless editor (what should go?). Their findings brief agent C. Round two, with fresh critics on the finished app, follows when all parts are in.
 - 13:56: images with no sure place do not open with questions (correction from the review-order test). Will released the judge's model files as `judge-weights`.
+- 14:05: Yoel asked for easy self-hosting and a good fit with a lab's own workflow, by existing standards only. Added H and I; G's messages follow Standard Webhooks.
