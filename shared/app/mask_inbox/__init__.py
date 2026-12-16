@@ -1,5 +1,5 @@
 """The app around the judge. Formats: docs/notes/2026-12-15-product-system-design.md, "The interface"."""
-import pathlib, sys
+import os, pathlib, sys
 
 NAME = "maskcheck"  # a working name. The real one is not chosen. It is written here and in pyproject.toml
 REPOSITORY = "https://github.com/will700/mic-hackathon"  # where strangers get the code and the model files. Also written in the docs. To move: README.md, "Moving to another repository"
@@ -27,6 +27,11 @@ def docs(base):
     import re
     head, text, rest = (HERE / "docs/README.md").read_text(encoding="utf-8").split("\n\n", 2)
     return f"# {NAME}\n\n> {text}\n\n" + re.sub(r"\]\((?=[\w-]+\.md)", lambda m: f"]({base}", rest.partition("\n## Credits")[0])  # a function, as the \\U in C:\\Users would mean something
+
+
+def home():
+    """Where this user's own settings are. RuntimeError if the account has no home folder."""
+    return pathlib.Path(os.environ.get("APPDATA" if os.name == "nt" else "XDG_CONFIG_HOME") or pathlib.Path.home() / ".config") / NAME
 
 
 def version():

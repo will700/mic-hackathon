@@ -126,6 +126,7 @@ Do not break these. Each has a check in `test_app.py`.
 - **Stopping loses nothing.** A case counts once its own file is written. A run continues where it stopped, and tries failed cases again.
 - **The person wins.** Their lines in `answers.jsonl` are only added to. A decision holds while the content of the image and masks is the same (for files over 64 MB: size and
   date). An answer stays with its place in the image: it holds when the list gets another order, and with another judge that marks the same place. It never moves to another place.
+- **One folder, one place for its results.** `place()` in `results.py` is the only answer to where they are, for the page and the command line: the place of the command, of the last time, or in the folder. The last ones are in `~/.config/maskcheck/folders.json`, and not in the browser, which forgets them with another port.
 - **A changed file never undoes a decision in silence.** The case goes back to the person and says why. The exception is a change they asked for.
 - **One place, one answer.** A place ends where this mask or another one changes its answer (flat images, up to four masks). At a clear place where the others agree, the page shows it twice, as A and B. The order comes from the place (`mineIsA()` in `app.js`), and nothing on the page says whose is whose. Else the question offers every answer any mask gives there, in a fixed order.
 - **"Not sure" and "A mix" count as open.** Accept is the blue button only after the person's own answers, and not while a clear place is open.

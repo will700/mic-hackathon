@@ -45,6 +45,7 @@ const KEY = 'image';  // where the key of the colours is: 'image' (on its corner
 
 
 /* Talking to the tool. It holds the truth: this page asks for news and sends what the person says. Nothing is kept here. */
+let RECENT = [];  // the last folders they opened, for the first page
 let RUN = null, OBJECT = {}, CASES = {}, ALL = [], mode = 'balanced', down = false;  // ALL: the judged cases, in the order they arrived
 const sync = { boot: '', rev: 0, timer: 0, sending: false, watched: false };  // watched: this page saw the run going
 const isJudged = (c) => c.status === 'done' || c.status === 'failed';
@@ -90,9 +91,9 @@ async function poll() {
   clearTimeout(sync.timer); sync.timer = setTimeout(poll, RUN?.status === 'running' || RUN?.wait?.left != null ? 700 : 2000);
 }
 function take(s) {
-  OBJECT = kindsFrom(s);
+  OBJECT = kindsFrom(s); RECENT = s.recent || [];
   if (SAMPLE && !s.open) return location.replace('/');  // the tool was started again, so this sample is gone
-  if (!s.open) { asked = s.asks; const had = RUN; RUN = null; CASES = {}; ALL = []; sync.boot = ''; sync.rev = 0; if (had || !sync.ready) { sync.ready = true; render(); } return; }
+  if (!s.open) { if (!sync.ready && /^(#\/)?$/.test(location.hash)) asked = s.asks || ''; const had = RUN; RUN = null; CASES = {}; ALL = []; sync.boot = ''; sync.rev = 0; if (had || !sync.ready) { sync.ready = true; render(); } return; }
   const fresh = s.boot !== sync.boot || !sync.ready;  // another folder, or the tool was started again
   if (!fresh && s.rev < sync.rev) return;             // an older answer that arrived late
   if (fresh) { CASES = {}; ALL = []; }
@@ -148,9 +149,9 @@ const fixes = (c, j) => (c.slices > 1 ? [] : told(c).filter(({ f, v }) => means(
 const fixKey = (c, j) => fixes(c, j).map((t) => `${t.m}:${t.i}=${t.to}`).join(';');
 const tally = (c, j) => told(c).reduce((t, { f, v }) => { const a = agrees(f, v, j); if (a != null) t[a ? 'right' : 'wrong'] += 1; return t; }, { right: 0, wrong: 0 });
 // Why the tool may not accept this one by itself, whatever its score. The server works it out from everything the person ever said
-const WHY = { answers: () => 'You changed your answers after you accepted this mask. Decide again.', changed: (c) => `You ${said(c).earlier === 'accept' ? 'accepted a mask' : 'sent this back'} before. Its files have changed since, so decide again.`, 'sent back': () => 'You sent this same image back before.',
+const WHY = { answers: () => 'You changed your answers after you accepted this mask. Decide again.', kind: (c) => `You ${said(c).earlier === 'accept' ? 'accepted a mask' : 'sent this back'} before. Now you have said something else about what is in the images, so decide again.`, changed: (c) => `You ${said(c).earlier === 'accept' ? 'accepted a mask' : 'sent this back'} before. Its files have changed since, so decide again.`, 'sent back': () => 'You sent this same image back before.',
   'turned down': () => 'The best mask is one you turned down before.', mistake: (c) => `You found ${mistakes(tally(c, c.order[0]).wrong)} in the mask the tool ranks first.`, 'old masks': () => 'The image changed after its masks came, so they may not belong to it.' };
-const held = (c, m = mode) => { const h = said(c).held; return h && (h === 'changed' || h === 'answers' || c.verdict[m] === 'accept') ? WHY[h](c) : ''; };
+const held = (c, m = mode) => { const h = said(c).held; return h && (h === 'changed' || h === 'kind' || h === 'answers' || c.verdict[m] === 'accept') ? WHY[h](c) : ''; };
 const ruling = (c, m = mode) => (held(c, m) ? 'review' : c.verdict[m]);
 const route = (c) => said(c).outcome || ruling(c);
 const STEP = { 'image again': 'Retake the image', 'segment again': 'Redo the masks' };  // the words on the buttons. The files keep the others
@@ -788,7 +789,7 @@ function caseView(c, checking) {
     if (t && one) return [`${name} is wrong in ${w.wrong} of the ${n} places you checked`, ''];
     if (t) return [top === lead ? `${name} comes closest to what you saw` : `${name} fits part of what you saw`, why];
     if (vague) return ['You were not sure', 'Look at the whole image and decide.'];
-    if (held(c)) return [said(c).held === 'changed' ? 'This image or its masks changed' : said(c).held === 'answers' ? 'Your answers changed' : 'The tool leaves this one to you', held(c)];
+    if (held(c)) return [said(c).held === 'changed' ? 'This image or its masks changed' : said(c).held === 'kind' ? 'Another object, or other numbers' : said(c).held === 'answers' ? 'Your answers changed' : 'The tool leaves this one to you', held(c)];
     if (r === 'accept') return [`The tool accepted mask ${top + 1}`, ''];
     if (r === 'reject') return ['The tool sent this back', 'No mask is good enough.'];
     if (best(c).blind) return ['Look for yourself', c.why.replace(/ Look for yourself\.$/, '')];
@@ -946,7 +947,7 @@ function showNote() { const el = $('.top .grow'); if (el) { el.innerHTML = noteH
 
 /* Sample: a page of its own, so leaving it brings back what the person had open. This tab remembers where that was */
 function memory(k, v) { try { if (v === undefined) return JSON.parse(sessionStorage.getItem(k)); sessionStorage.setItem(k, JSON.stringify(v)); } catch { return null; } }
-const home = () => `/${memory('was')?.hash || ''}`;
+const home = () => (memory('own') ? `/${(memory('was')?.hash || '').replace(/^#\/(start|open).*/, '') || '#/'}` : '/#/open');
 async function trySample(stay = false) {  // stay: they had no images of their own open, so skipping the tour leaves them on the sample
   const r = await ask('sample', {}); if (r.error) return r.error;
   memory('tour', true);
@@ -968,9 +969,9 @@ const tourMask = () => +($('.rank [aria-checked="true"]')?.dataset.mask ?? 0);
 const TOUR = [  // one short line each, true whatever they answered. If a tip needs more words, fix the screen instead
   { on: '[data-tab="review"]', text: ['The tool is not sure about these', 'Your answers correct their masks.'] },
   { on: '#head .main', text: ['Blue is your next step', ''], until: () => /\/check$/.test(location.hash) },
-  { on: '.answers', lit: '.case', beside: '.panel .part', text: ['Look, then click your answer', 'It goes into the mask.'], until: () => settled() || answered() > 0 && !$('[data-pick]') },  // until there are no more places
+  { back: () => !!$('#head'), on: '.answers', lit: '.case', beside: '.panel .part', text: ['Look, then click your answer', 'It goes into the mask.'], until: () => settled() || answered() > 0 && !$('[data-pick]') },  // until there are no more places
   { // the image stays light, as what they corrected lights up in it. On a phone the box of the buttons has no size of its own
-    back: () => !!$('[data-pick]'), get on() { return !$('.panel .head') ? '' : $('.foot .main') ? '.foot .main' : $('.foot')?.offsetWidth ? '.foot' : '.foot .btn'; }, lit: '.case', get beside() { return innerWidth > 900 && '.foot'; },
+    back: () => !!$('[data-pick]') || !!$('#head') && !settled(), get on() { return !$('.panel .head') ? '' : $('.foot .main') ? '.foot .main' : $('.foot')?.offsetWidth ? '.foot' : '.foot .btn'; }, lit: '.case', get beside() { return innerWidth > 900 && '.foot'; },
     get text() {
       const c = CASES[tour.id], blue = $('.foot .main')?.dataset.do, m = tourMask();
       return blue === 'corrected' ? ['Your answers corrected the mask', 'Accept it to finish.']
@@ -1038,7 +1039,7 @@ function render() {
   let name = ''; try { name = decodeURIComponent(id || ''); } catch { /* a broken link opens the inbox */ }
   const c = page === 'case' && CASES[name];
   if (from && c && from !== c && route(from) === 'review') left.add(from.id);
-  c && isJudged(c) ? caseView(c, step === 'check') : page === 'series' && RUN ? seriesView(CASES[name]) : page === 'connect' ? connect() : page === 'open' || asked ? opening() : page === 'start' || !RUN ? start() : page === 'models' ? modelsPage() : queue();
+  c && isJudged(c) ? caseView(c, step === 'check') : page === 'series' && RUN ? seriesView(CASES[name]) : page === 'connect' ? connect() : page === 'open' && name ? (opening(name), look(name)) : page === 'open' || asked ? opening() : page === 'start' || !RUN ? start() : page === 'models' ? modelsPage() : queue();
   document.title = `${page === 'case' && shown ? `${name}, ` : page === 'connect' ? 'Connect your lab, ' : ''}Segmentation check`;
   const list = $('#list'); scrollTo(0, sync.y || (list ? place : 0)); if (sync.ready) sync.y = 0;
   const row_ = list && from && [...document.querySelectorAll('#list li')].find((x) => x.dataset.id === from.id);  // back from an image: the list is where it was, and so is the keyboard

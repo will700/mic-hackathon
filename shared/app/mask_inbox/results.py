@@ -16,7 +16,7 @@
 import collections, contextlib, csv, datetime, io, itertools, json, multiprocessing, os, pathlib, sys, threading, time
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
 from concurrent.futures.process import BrokenProcessPool
-from . import FORMAT, NAME, OBJECTS, Problem, correct, judging, kinds, readers, upnext
+from . import FORMAT, NAME, OBJECTS, Problem, correct, home, judging, kinds, readers, upnext
 from .approved import Approved
 from .judging import MODES, insist, swap_in
 
@@ -85,6 +85,39 @@ def read_lines(f):
         except (ValueError, KeyError, TypeError):
             pass  # the end of a line that was being written when the power went
     return out
+
+
+def same(a, b):
+    """Is this the same folder, also if it was typed with other capitals, or through a link?"""
+    try:
+        return str(a) == str(b) or os.path.samefile(a, b)
+    except OSError:
+        return False
+
+
+# The folders that were opened on the page, the last one first: {"folder", "results"}. In a file of this user, as a browser forgets them with another port
+def used():
+    try:
+        return [x for x in json.loads((home() / "folders.json").read_text(encoding="utf-8")) if isinstance(x["folder"], str) and isinstance(x["results"], str)]
+    except (OSError, ValueError, KeyError, TypeError, RuntimeError):
+        return []
+
+
+def use(folder, results):
+    try:
+        f, new = home() / "folders.json", {"folder": str(folder), "results": str(results)}
+        f.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        swap_in(f, json.dumps([new, *(x for x in used() if x["folder"] != new["folder"])][:100], ensure_ascii=False).encode())
+    except (OSError, RuntimeError):
+        pass  # then it is not offered the next time. Nothing else is lost
+
+
+def place(folder, wish=None):
+    """Where the results of this folder are. wish: the place that came with the command, unless it holds those of another folder. Else where they were the last time, or in the folder itself."""
+    if wish and (not (was := kinds.before(wish)) or same(was["folder"], folder)):
+        return pathlib.Path(wish)
+    last = next((x["results"] for x in used() if x["folder"] == str(folder)), None)
+    return pathlib.Path(last if last and (was := kinds.before(last)) and same(was["folder"], folder) else pathlib.Path(folder, "results"))
 
 
 class Busy(Problem):
@@ -293,7 +326,7 @@ class Store:
                     out[id]["corrected"] = {k: line["corrected"][k] for k in ("file", "places", "pixels", "key", "digest") if k in line["corrected"]}
             elif held := "answers" if (id, c.get("files")) in reopened else self.held(c, stand, found.get(id, {}), spots.get(id, {})):
                 out.setdefault(id, {"flags": {}})["held"] = held
-                if held == "changed":
+                if held in ("changed", "kind"):
                     out[id]["earlier"] = stand[-1]["outcome"]
             mine = {n: line for n, line in sorted(spots.get(id, {}).items()) if line["files"] == c["files"]}  # by their numbers, as the page can only have them in that order: the later one is on top. About other masks it only counts in held()
             if mine and c.get("masks"):
@@ -308,6 +341,8 @@ class Store:
             last = stand[-1]
             was, old = readers.parts(last.get("files"))
             came = was and (image != was if last.get("next_step") == "image again" else set(masks.values()) - set(old.values()))
+            if was == image and old == masks:
+                return "kind"  # the same files. They said something else about what is in them
             if last["outcome"] == "accept" or not came:
                 return "changed"  # since they decided, and not in the way they asked for
         if not c.get("order"):
@@ -471,7 +506,7 @@ class Store:
         tool = c.get("verdict", {}).get(mode, "")  # none yet: it is waiting to be judged again
         if said.get("outcome"):
             return said["outcome"], "person", "" if said.get("mask") is None else said["mask"] + 1, said.get("next", ""), tool
-        if said.get("held") in ("changed", "answers") or said.get("held") and tool == "accept":
+        if said.get("held") in ("changed", "kind", "answers") or said.get("held") and tool == "accept":
             return "review", "", "", "", tool
         return tool, "" if tool == "review" else "tool", c["order"][0] + 1 if tool == "accept" else "", "", tool
 
@@ -559,9 +594,7 @@ class Runner:
         self.folder, self.door = pathlib.Path(folder).expanduser().resolve(), door
         self.workers = min(60, workers or max(1, min(4, (os.cpu_count() or 2) - 1)))  # Windows cannot wait for more at once
         before = store.run.get("folder")
-        if before and before != str(self.folder) and pathlib.Path(before).is_dir():
-            if store.path.parent == self.folder:  # they came along with the folder
-                raise Problem(f"The results in this folder were made for {before}, which is still there. So this may be a copy. Rename or move {before}, and this folder opens with all decisions.")
+        if before and not same(before, self.folder) and pathlib.Path(before).is_dir() and store.path.parent != self.folder:  # in the folder itself they came along with a copy of it, and what was decided is about what is in the files
             raise Problem(f"{store.path} holds the results of another folder, {before}. Choose another place for these.")
         name = store.run.get("judge", {}).get("name")
         if spec == "built-in" and store.run.get("placeholder_scores") is False and name != "built_in_judge":

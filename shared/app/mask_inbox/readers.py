@@ -25,15 +25,13 @@ def scan(folder, empty=False):
     if not is_text(str(folder)):
         raise Problem("The path of this folder has letters in it that are not UTF-8 text. Rename it.")
     try:
-        kinds = ((("images", "masks"), plain), (("data.csv", "key.csv"), lamella_set), (("image", "segmentations"), volume_set))
-        match = lambda d: next((read for names, read in kinds if all((d / n).exists() for n in names)), None)
         here = [folder] if match(folder) else [d for d in folder.iterdir() if d.is_dir() and match(d)]  # a download often adds one folder around the data
         if len(here) > 1:
             raise Problem(f"There are several sets of images in this folder. Open one of them: {', '.join(sorted(d.name for d in here)[:4])}.")
         if here:
             found = match(here[0])(here[0])
             if not found["cases"] and not empty:
-                raise Problem(f"There are no images to check in {here[0]}.")
+                raise Problem(" ".join([f"There are no images to check in {here[0]}.", *found["notes"]]))
             found["sources"] = sorted({s for c in found["cases"] for s, _ in c["masks"]}, key=natural)
             return found
     except OSError as e:
@@ -41,7 +39,33 @@ def scan(folder, empty=False):
     around = next((d for d in folder.resolve().parents[:2] if match(d)), None)  # they chose images, masks, one model or the results
     if around:
         raise Problem(f"This is only a part of a set of images. Open the folder around it: {around}.")
-    raise Problem("This folder needs two folders inside it: images, and masks with one folder for each model.")
+    raise Problem(f"{lacks(folder)} It needs two folders inside it: images, and masks with one folder for each model.")
+
+
+def match(d):
+    """How to read this folder, or None if it is not a set of images."""
+    kinds = ((("images", "masks"), plain), (("data.csv", "key.csv"), lamella_set), (("image", "segmentations"), volume_set))
+    return next((read for names, read in kinds if all((d / n).exists() for n in names)), None)
+
+
+def lacks(folder):
+    """What somebody finds who looks into a folder that is no set of images."""
+    there = [f.name for f in folder.iterdir() if not f.name.startswith(".")]
+    half = next((n for n in ("images", "masks") if (folder / n).is_dir()), None)
+    return ("This folder is empty." if not there else f"This folder has {half}, and no folder {'masks' if half == 'images' else 'images'}." if half
+            else "The images are in this folder itself." if pictures(folder) else "This folder has neither images nor masks.")
+
+
+def root(folder):
+    """The folder that holds the images, if somebody chose the one around it. So the results are in one place, whichever of the two was opened."""
+    folder = pathlib.Path(folder).expanduser().resolve()
+    try:
+        if match(folder) or (folder / "results/run.json").is_file():
+            return folder
+        here = [d for d in folder.iterdir() if d.is_dir() and match(d)]
+        return here[0].resolve() if len(here) == 1 else folder
+    except OSError:
+        return folder  # scan() says what is wrong with it
 
 
 def missing(folder):
@@ -100,7 +124,7 @@ def plain(folder):
         cases.append({"id": stem(f) if alone else f.name, "image": f, "masks": masks})
     lost = [f"{s}/{f.name}" for s, files in sources.items() for f in files.values() if f not in used]
     if lost:
-        notes.append(f"Left out, as they have no image: {', '.join(lost[:3])}{f' and {len(lost) - 3} more' if len(lost) > 3 else ''}.")
+        notes.append(f"Left out, as they have no image: {', '.join(lost[:3])}{f' and {len(lost) - 3} more' if len(lost) > 3 else ''}.{'' if used else ' A mask needs the name of its image.'}")
     places = folder / "images", *(folder / "masks" / s for s in sources)
     unnamed = [f"{d.name}/{f.name.encode(errors='replace').decode()}" for d in (*places, folder / "masks") for f in d.iterdir() if not is_text(f.name)]
     if unnamed:

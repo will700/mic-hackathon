@@ -10,7 +10,7 @@
 import base64, collections, contextlib, email, email.utils, hashlib, hmac, http.client, io, json, math, os, pathlib, random, re, secrets, shutil, socket, ssl, sys, tempfile, threading, time, unicodedata, urllib.parse
 import numpy as np
 import tifffile
-from . import HERE, NAME, PASSWORD, SECRET, Problem, readers
+from . import HERE, NAME, PASSWORD, SECRET, Problem, home, readers
 from .judging import insist
 from .results import Lock, add_lines, now, read_lines
 
@@ -234,7 +234,7 @@ class Door:
             shutil.rmtree(new)
 
 
-HELD = {"answers": "A person accepted a corrected mask and changed the answers after that.", "changed": "A person decided about this image before, and the files have changed since.", "sent back": "A person sent this same image back before.",
+HELD = {"answers": "A person accepted a corrected mask and changed the answers after that.", "changed": "A person decided about this image before, and the files have changed since.", "kind": "A person decided about this image before, as another object or with other numbers.", "sent back": "A person sent this same image back before.",
         "turned down": "The best mask is one that a person turned down before.", "mistake": "A person found a mistake in the mask the tool ranks first.",
         "old masks": "The image changed after its masks came, so they may not belong to it."}
 
@@ -244,7 +244,7 @@ def message(store, c, said, mode):
     outcome, by, mask, step, tool = store.decision(c, said, mode)
     if by == "person":
         why = ("A person corrected it and accepted it." if said.get("corrected") else "A person accepted it.") if outcome == "accept" else f"A person asked for {'a new image' if step == 'image again' else 'new masks'}."
-    elif outcome == "review" and said.get("held") in HELD and (tool == "accept" or said["held"] in ("changed", "answers")):
+    elif outcome == "review" and said.get("held") in HELD and (tool == "accept" or said["held"] in ("changed", "kind", "answers")):
         why = HELD[said["held"]]
     else:
         why = c["why"] if outcome != "accept" else "The best mask scores above the limit of this mode."  # the judge's sentence can be a question
@@ -294,10 +294,10 @@ def keeps(results):
     """The file with the lab's address for one results folder. Not in that folder, as people share it. One file for each, so two windows
     never write the same one."""
     try:
-        home = pathlib.Path(os.environ.get("APPDATA" if os.name == "nt" else "XDG_CONFIG_HOME") or pathlib.Path.home() / ".config")
+        own = home()
     except RuntimeError:
         raise Problem("This account has no home folder, so the lab's address cannot be kept. Give it with --notify.")
-    return home / NAME / f"lab-{hashlib.sha256(str(results).encode()).hexdigest()[:16]}.json"
+    return own / f"lab-{hashlib.sha256(str(results).encode()).hexdigest()[:16]}.json"
 
 
 def kept(results):

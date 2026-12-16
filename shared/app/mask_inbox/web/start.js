@@ -1,4 +1,4 @@
-// The first page, #/start: what the tool is, and the three ways in. And #/open, where a person opens a folder of their own, one step at a time.
+// The first page, #/start: what the tool is, and the three ways in. And #/open, where a person opens a folder of their own, one step at a time: which one, then #/open/<folder>.
 // It uses $, esc, icon, ask and others from app.js. The demo (shared/app/demo) shows WHAT on its own first page.
 const ONE_LINE = 'Accepts the good masks, sends back the bad ones and asks you about the rest.';
 const WHAT = `<div class="hero"><div><h1>Segmentation check</h1><p>${ONE_LINE}</p><p>No right answer needed.</p></div>
@@ -10,13 +10,13 @@ const folderName = (path) => path.split(/[\\/]/).filter(Boolean).at(-1) || path;
 
 function start() {
   if (DEMO) return DEMO.start();
-  const need = RUN ? inRoute('review').length : 0;
+  const need = RUN ? inRoute('review').length : 0, last = !RUN && RECENT[0];
   $('#app').innerHTML = `${notice()}
   <header class="top"><span class="grow"></span><div class="acts">${docsLink()}</div></header>
   <main class="welcome">
     ${WHAT}
-    ${RUN ? `<div class="go-on"><div><b>${esc(folderName(RUN.folder))}</b><span>${running() ? `${RUN.done} of ${plural(RUN.total, 'image')} judged` : need ? `${plural(need, 'image')} need${need === 1 ? 's' : ''} you` : 'Nothing needs you'}</span></div><a class="btn main big" href="#/">Go on${icon('next')}</a></div>` : ''}
-    <nav class="ways" aria-label="Start">${way('play', 'Try it on sample images', 'With a short tour', `id="try" ${RUN ? '' : 'data-blue'}`)}
+    ${RUN ? `<div class="go-on"><div><b>${esc(folderName(RUN.folder))}</b><span>${running() ? `${RUN.done} of ${plural(RUN.total, 'image')} judged` : need ? `${plural(need, 'image')} need${need === 1 ? 's' : ''} you` : 'Nothing needs you'}</span></div><a class="btn main big" href="#/">Go on${icon('next')}</a></div>` : last ? `<div class="go-on"><div><b>${esc(folderName(last))}</b><span>${esc(last)}</span></div><button class="btn main big" id="last">Go on${icon('next')}</button></div>` : ''}
+    <nav class="ways" aria-label="Start">${way('play', 'Try it on sample images', 'With a short tour', `id="try" ${RUN || last ? '' : 'data-blue'}`)}
       ${way('folder', 'Open your own folder', 'Your images stay on this computer', 'href="#/open"')}
       ${way('link', 'Connect your lab', 'New images come in by themselves', 'href="#/connect"')}</nav>
     <p class="warn" role="alert" id="oops" hidden></p>
@@ -24,16 +24,17 @@ function start() {
   </main>`;
   if (RUN?.serves || !RUN) ask('lab').then((x) => {  // a lab that is connected, or was before the tool was closed
     const b = $('.ways [href="#/connect"]'); if (!b || x.error || !x.on && !x.was) return;
-    $('span', b).textContent = x.on ? (x.theirs ? 'Connected' : 'Waits for the first image') : 'Was connected. Go on'; if (!x.on) { b.classList.add('main'); $('#try').classList.remove('main'); }  // blue is the next step
-    if (!x.on) b.onclick = async (e) => { e.preventDefault(); const r = await ask('go-on', {}); if (r.error) { $('#oops').hidden = false; $('#oops').innerHTML = `${icon('alert')}<span>${esc(r.error)}</span>`; return; } await poll(); location.hash = '#/connect'; };
+    $('span', b).textContent = x.on ? (x.theirs ? 'Connected' : 'Waits for the first image') : 'Was connected. Go on';
+    if (!x.on && (!last || last === x.was.folder)) { $('.go-on')?.remove(); b.classList.add('main'); $('#try').classList.remove('main'); }  // blue is the next step: the lab, if that was the last thing open
+    if (!x.on) b.onclick = async (e) => { e.preventDefault(); const r = await ask('go-on', {}); if (r.error) return warn(r.error); await poll(); location.hash = '#/connect'; };
   });
-  $('#try').onclick = async (e) => { const b = e.currentTarget; b.disabled = true; const x = await trySample(true); if (x && b.isConnected) { b.disabled = false; $('#oops').hidden = false; $('#oops').innerHTML = `${icon('alert')}<span>${esc(x)}</span>`; } };
+  $('#try').onclick = async (e) => { const b = e.currentTarget; b.disabled = true; const x = await trySample(true); if (x && b.isConnected) { b.disabled = false; warn(x); } };
+  if (last) $('#last').onclick = async (e) => { const b = e.currentTarget, was = b.innerHTML; b.disabled = true; b.innerHTML = `<i class="spin" aria-hidden="true"></i>Opening`; const x = await ask('open', { folder: last }); if (!x.error) return enter(); if (b.isConnected) { b.disabled = false; b.innerHTML = was; warn(x.error); } };
 }
+async function enter() { tab = 'review'; note = null; sync.watched = true; await poll(); location.hash = '#/'; }  // into the folder that was opened. First the news, or the first page shows for a moment
 
 /* Opening a folder: first which one, then what is in it. Each is a page of its own, so nothing appears below what can be seen */
 let asked = '';  // maskcheck FOLDER: the folder that came with the command. Only what is in the images is still to say
-const used = () => { try { return [...new Set([...JSON.parse(localStorage.getItem('folders') || '[]'), localStorage.getItem('folder')].filter(Boolean))].slice(0, 3); } catch { return []; } };
-const remember = (folder) => { try { localStorage.setItem('folders', JSON.stringify([folder, ...used().filter((x) => x !== folder)].slice(0, 3))); } catch { /* then it is not in the list next time */ } };
 const warn = (text) => { const el = $('#oops'); if (!el) return; el.hidden = !text; el.innerHTML = text ? `${icon('alert')}<span>${esc(text)}</span>` : ''; };
 const frameOf = (inside) => { $('#app').innerHTML = `${notice()}
   <header class="top">${brand()}<span class="grow"></span><div class="acts">${docsLink('#your-folder')}</div></header><main class="opening">${inside}</main>`; };
@@ -41,7 +42,7 @@ const frameOf = (inside) => { $('#app').innerHTML = `${notice()}
 function opening(typed = '', oops = '') {  // which folder
   if (DEMO && !DEMO.own) return location.replace('?own#/open');
   if (asked) { const f = asked; asked = ''; document.documentElement.dataset.pointer = ''; return look(f); }
-  const last = used();
+  const last = RECENT;
   frameOf(`<h1>Open your own folder</h1>
     <div class="halves"><div>
       <button class="btn main big large" id="choose">Choose a folder${icon('next')}</button>${DEMO?.hint || ''}
@@ -82,27 +83,32 @@ function opening(typed = '', oops = '') {  // which folder
   };
 }
 
+const step2 = (folder) => `#/open/${encodeURIComponent(folder)}`;
 async function look(folder) {  // what is in it
   if (!folder.trim()) return warn('Choose a folder, or type its path.');
+  const b1 = $('#look'), from = location.hash; if (b1) { b1.disabled = true; b1.textContent = 'Opening'; }  // a network drive can take seconds
   const f = await ask('look', { folder });
-  if (!/^#\/(open|start)/.test(location.hash) && RUN) return;  // they went on
+  if (location.hash !== from) return;  // they went on
+  if (b1) { b1.disabled = false; b1.textContent = 'Open'; }
   if (f.error) return $('#folder') ? warn(f.error) : opening(folder, f.error);
-  const last = f.sources.length - 1, from = f.sources.length > f.most ? '' : f.sources.length > 4 ? `${f.sources.length} models` : f.sources.map((s, i) => `${i ? (i === last ? ' and ' : ', ') : ''}${s}`).join('');
+  if (!DEMO && from !== step2(f.folder)) history[from.startsWith('#/open/') ? 'replaceState' : 'pushState'](null, '', step2(f.folder));  // so a reload stays here, and Back leads to the first step
+  const last = f.sources.length - 1, by = f.sources.length > f.most ? '' : f.sources.length > 4 ? `${f.sources.length} models` : f.sources.map((s, i) => `${i ? (i === last ? ' and ' : ', ') : ''}${s}`).join('');
   const inside = ['/', '\\'].some((s) => f.results.startsWith(f.folder + s));
   frameOf(`<h1 tabindex="-1" title="${esc(f.folder)}">${plural(f.images, 'image')} in ${esc(folderName(f.folder))}</h1>
-    <p>${!f.sources.length ? 'No masks.' : from ? `Masks from ${esc(from)}.` : `Up to ${plural(f.most, 'mask')} each.`}${f.bare ? ` ${plural(f.bare, 'image')} without a mask will need you.` : ''}${f.notes.map((n) => ` ${esc(n)}`).join('')}</p>
+    <p>${!f.sources.length ? 'No masks.' : by ? `Masks from ${esc(by)}.` : `Up to ${plural(f.most, 'mask')} each.`}${f.bare ? ` ${plural(f.bare, 'image')} without a mask will need you.` : ''}${f.notes.map((n) => ` ${esc(n)}`).join('')}</p>
     <div id="kind"></div>
     <details class="where" id="place"><summary>Results go into ${inside ? `its folder ${esc(folderName(f.results))}` : esc(f.results)}${icon('down')}</summary><input class="field" id="results" aria-label="Where results go" autocomplete="off" spellcheck="false" value="${esc(f.results)}"></details>
     ${RUN && RUN.status === 'running' && RUN.mine ? `<p class="warn">${icon('alert')}<span>The images that are being judged now will wait. Open their folder again to carry on.</span></p>` : ''}
     <p class="warn" role="alert" id="oops" hidden></p>
     <div class="end"><button class="btn big large" id="begin" disabled></button><button class="btn quiet big" id="another">Another folder</button></div>`);
-  const b = $('#begin'), label = `Judge ${plural(f.images, 'image')}${icon('next')}`; let what = null;
+  const b = $('#begin'), judge = `Judge ${plural(f.images, 'image')}${icon('next')}`; let what = null, label = judge;
+  const asBefore = (x) => x && f.before && x.object === (CLASSES[f.before.object]?.length ? f.before.object : `${f.before.object}:${f.before.called}`) && JSON.stringify(x.numbers) === JSON.stringify(f.before.numbers);  // then only what is new is judged
   b.innerHTML = label;
   kindAsk($('#kind'), { ...f, read: () => ask('numbers', { folder: f.folder }), say: (x, reading) => {  // reading: some seconds, if the masks are large
-    what = x; b.disabled = !x; b.classList.toggle('main', !!x); b.innerHTML = reading ? '<i class="spin" aria-hidden="true"></i>Reading the first masks' : label;
+    what = x; label = asBefore(x) ? `Open${icon('next')}` : judge; b.disabled = !x; b.classList.toggle('main', !!x); b.innerHTML = reading ? '<i class="spin" aria-hidden="true"></i>Reading the first masks' : label;
   } });
   $('.opening h1').focus({ preventScroll: true });
-  $('#another').onclick = () => opening();
+  $('#another').onclick = () => (location.hash === '#/open' ? opening() : (location.hash = '#/open'));
   b.onclick = async () => {
     b.disabled = true; b.innerHTML = '<i class="spin" aria-hidden="true"></i>Reading the files'; warn('');  // half a minute for 10 GB
     const x = await ask('open', { folder: f.folder, ...what, results: $('#results').value });
@@ -111,6 +117,6 @@ async function look(folder) {  // what is in it
       if (/another place/.test(x.error)) { $('#place').open = true; $('#results').focus(); }
       return;
     }
-    remember(f.folder); tab = 'review'; note = null; sync.watched = true; location.hash = '#/'; await poll();
+    await enter();
   };
 }

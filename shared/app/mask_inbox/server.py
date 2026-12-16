@@ -1,8 +1,8 @@
 """The page's server. It listens on this computer only, and hands out three things: the page, the results folder that is open, and the
 list of what is inside a folder the person chose. For a lab it also takes in cases, here and, with a key, at a second address."""
-import hashlib, hmac, http.server, ipaddress, json, os, pathlib, re, secrets, shlex, shutil, socket, subprocess, sys, tempfile, threading, time, unicodedata, urllib.parse
+import hashlib, hmac, http.client, http.server, ipaddress, json, os, pathlib, re, secrets, shlex, shutil, socket, subprocess, sys, tempfile, threading, time, unicodedata, urllib.parse
 from . import FORMAT, HERE, NAME, OBJECTS, PASSWORD, SECRET, Problem, docs, errormaps, judging, kinds, lab, readers, upnext
-from .results import Lock, Runner, Store, now
+from .results import Busy, Lock, Runner, Store, now, place, same, use, used
 from . import models
 
 WEB = {"/": "index.html", **{f"/{x}": x for x in ("app.js", "connect.js", "kinds.js", "colours.js", "style.css", "inter.woff2", "start-image.webp", "start-mask.webp")}}
@@ -13,6 +13,7 @@ PICTURE = re.compile(r"/results/cases/([A-Za-z0-9_-]+\.(?:webp|thumb\.webp|masks
 FROM = {"network": "0.0.0.0", "else": "127.0.0.1"}  # who reaches the second address: the network, or only what runs here and passes calls on, such as Tailscale or a web server
 BOXED = bool(os.environ.get(f"{NAME.upper()}_HOST"))  # in a container. It does not know the address others use, and what opens a port is in its settings
 LOOP = HERE.parent / "loop/run.py"
+USUAL = 8321  # the port of the page, if it is free
 QUIET = 60  # seconds without news before the page says so, or five times the slowest case so far if that is longer
 
 
@@ -58,8 +59,34 @@ class Chunks:
 
 def pasted(text):
     """The path a person pasted. Quotes around it are common, and so is a first slash that was not copied."""
-    path = pathlib.Path(text.strip().strip("'\"")).expanduser()
-    return pathlib.Path("/", path) if os.name != "nt" and not path.is_absolute() and path.parts and pathlib.Path("/", path).is_dir() else path
+    text = text.strip().strip("'\"“”‘’")
+    for text in (text, re.sub(r"\\(.)", r"\1", text)):  # a terminal writes "my\ images"
+        try:
+            path = pathlib.Path(text).expanduser()
+        except RuntimeError:  # ~somebody, and there is no such user
+            path = pathlib.Path(text)
+        if os.name == "nt" or path.exists():
+            break
+    return pathlib.Path("/", path) if os.name != "nt" and not path.is_absolute() and path.parts and pathlib.Path("/", path.parts[0]).is_dir() else path
+
+
+def whose():
+    """A short word for this user. It tells two people on one computer apart, and does not say who they are."""
+    return hashlib.sha256(os.path.expanduser("~").encode()).hexdigest()[:12]
+
+
+def running():
+    """The address of the page, if this user has the tool open already. Only looks at the usual port."""
+    if BOXED:
+        return None
+    h = http.client.HTTPConnection("127.0.0.1", USUAL, timeout=1)
+    try:
+        h.request("GET", "/healthz")
+        return f"http://127.0.0.1:{USUAL}/" if h.getresponse().getheader(f"X-{NAME}") == whose() else None
+    except (OSError, http.client.HTTPException):
+        return None
+    finally:
+        h.close()
 
 
 class App:
@@ -72,8 +99,18 @@ class App:
         self.store, self.runner, self.boot, self.lock, self.choosing = None, None, "", threading.RLock(), threading.Lock()
         self.wait, self.asks = None, None  # wait: a program waits for the person. asks: a folder that came with the command, and of which nobody said what is in it
         self.door, self.outbox, self.given, self.address = None, None, False, None  # only for a lab. given: the address came with the command
+        self.recent = self.lately()  # the last folders, for the first page
         self.second, self.by_command, self.way_in, self.shut, self.knocks, self.loop = None, False, None, None, {}, None  # for other computers: the second address, whether the command opened it, what was saved, why it is not open, and who came
         self.since, self.contact, self.told, self.noted, self.refused = "", None, None, 0, None  # refused: the last upload, if it could not be taken. since when a lab is connected, when its software called last, the last decision it fetched, and when that was written down
+
+    def lately(self):
+        return [x["folder"] for x in used() if pathlib.Path(x["folder"]).is_dir() and pathlib.Path(x["results"], "run.json").is_file()][:3] if self.sample else []
+
+    def opened(self):
+        """So that it is offered the next time. Not the sample."""
+        if self.sample:
+            use(self.store.run["folder"], self.store.path)
+            self.recent = self.lately()
 
     def try_sample(self):
         """The images that come with the tool, fresh each time, with results in a temporary folder."""
@@ -120,6 +157,7 @@ class App:
         self.since, self.contact, self.told = x.get("since") or now(), x.get("contact"), x.get("told")
         self.note()
         outbox.start()  # not before the run has looked at the folder: it knows which results are out of date
+        self.opened()
 
     def note(self):
         """For the next start without a folder. Only of a lab that was connected at the page: what came with a command comes with it again."""
@@ -448,24 +486,34 @@ class App:
                 raise Problem(f"These results were made by another version of the tool. Run it again on {store.run.get('folder')}. Your answers and decisions are kept.")
             self.store, self.runner, self.boot = store, None, secrets.token_hex(4)
             store.approved.kick()
+            self.opened()
 
-    def open(self, folder, object, results=None, numbers=None):
+    def open(self, folder, object, results=None, numbers=None, change=False):
+        """Without an object: as the last time. change: the person sees what they chose, so it may be another object than before."""
         with self.lock:
             if self.wait:
                 raise Problem(f"A program waits for your decisions about {self.store.run.get('folder')}. To check another folder, start {NAME} once more.")
             if self.door:
                 raise Problem(f"This window works for your lab. To check another folder, start {NAME} once more, or disconnect your lab.")
-            folder = pathlib.Path(folder).expanduser().resolve()
+            folder = readers.root(folder)
             readers.scan(folder)  # before anything is written
             if results and not pathlib.Path(results).expanduser().is_absolute():
                 raise Problem("Paste the whole path of the place for the results, from the start.")
-            place = pathlib.Path(results or self.results or folder / "results").expanduser()
-            kinds.kind(object, numbers, kinds.before(place))
-            if self.runner:
-                self.runner.stop()
-            store = Store(place, create=True)
-            runner = Runner(store, folder, object, self.spec, self.workers, numbers=numbers)
+            to = pathlib.Path(results).expanduser() if results else self.place(folder)
+            was = kinds.before(to)
+            if not object and not was:
+                raise Problem("Say what is in the images.")
+            object = object or kinds.said(was)[0]
+            kinds.kind(object, numbers, was)
+            old, here = self.runner, bool(self.store) and same(self.store.path, to)
+            if old and here:
+                old.stop()
+            store = Store(to, create=True)
+            runner = Runner(store, folder, object, self.spec, self.workers, numbers=numbers, change=change)
+            if old and not here:
+                old.stop()  # not before the new one can begin, or a place that cannot be used would also stop what is at work
             self.store, self.runner, self.boot = store, runner.start(), secrets.token_hex(4)
+            self.opened()
 
     def go_on(self):
         """Carry on with a run that was paused, stopped or failed."""
@@ -481,9 +529,9 @@ class App:
         folder = pasted(folder)
         if not folder.is_absolute():
             raise Problem("Paste the whole path of the folder, from the start.")
-        found = readers.scan(folder)
-        return {"folder": str(folder.resolve()), "images": len(found["cases"]), "most": max(len(c["masks"]) for c in found["cases"]), "sources": found["sources"], "guess": found["guess"], "notes": found["notes"],
-                "results": str(pathlib.Path(self.results or folder.resolve() / "results")), "before": self.before(folder), "bare": sum(not c["masks"] for c in found["cases"])}
+        found, folder = readers.scan(folder), readers.root(folder)
+        return {"folder": str(folder), "images": len(found["cases"]), "most": max(len(c["masks"]) for c in found["cases"]), "sources": found["sources"], "guess": found["guess"], "notes": found["notes"],
+                "results": str(self.place(folder)), "before": self.before(folder), "bare": sum(not c["masks"] for c in found["cases"])}
 
     def folders(self, typed):
         """The folders that begin with what somebody typed, for the list under the field. Only names, and only what this user can see anyway."""
@@ -503,8 +551,8 @@ class App:
         return {"kind": kinds.said(run)[0], "called": run.get("called"), "numbers": run.get("numbers") or {}} if run.get("object") else {}
 
     def place(self, folder):
-        """Where the results of this folder are, as far as this window knows."""
-        return self.store.path if self.store and self.store.run.get("folder") == str(folder.resolve()) else self.results or folder.resolve() / "results"
+        """Where the results of this folder are, as far as this computer knows."""
+        return self.store.path if self.store and self.store.run.get("folder") == str(folder) else place(folder, self.results)
 
     def before(self, folder):
         """What the person said about this folder the last time, so the page does not ask twice."""
@@ -516,11 +564,12 @@ class App:
         folder = pasted(folder)
         if folder.is_absolute() and not folder.exists():  # a new one, for a lab
             return {"numbers": [], "before": None}
+        folder = readers.root(folder)
         was = kinds.before(self.place(folder))
         return {**kinds.survey(folder, was["failed"] if was else ()), "before": self.before(folder)}
 
     def state(self, since, boot):
-        base = {"name": NAME, "objects": {k: o["name"] for k, o in OBJECTS.items()}, "classes": {k: [] if o.get("free") else o["classes"] for k, o in OBJECTS.items()}}
+        base = {"name": NAME, "recent": self.recent, "objects": {k: o["name"] for k, o in OBJECTS.items()}, "classes": {k: [] if o.get("free") else o["classes"] for k, o in OBJECTS.items()}}
         with self.lock:
             store, runner = self.store, self.runner
         if not store:
@@ -617,7 +666,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/healthz":  # for Docker, and programs that watch servers. It says nothing about the images
             ok = not (self.app.store and self.app.store.run.get("status") == "failed")
-            return self.send({"ok": ok}, code=200 if ok else 503)
+            return self.send({"ok": ok}, code=200 if ok else 503, **{f"X_{NAME}": whose()})  # see running()
         self.answer(self.tell if self.app.door and (self.cases() is not None or self.news()) else self.get)
 
     def do_POST(self):
@@ -796,7 +845,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if path == "/api/numbers":
             return self.send(app.numbers(ask.get("folder") or ""))
         if path == "/api/open":
-            app.open(app.look(ask.get("folder") or "")["folder"], ask.get("object") or "", ask.get("results"), numbers)
+            folder, results = pathlib.Path(app.look(ask.get("folder") or "")["folder"]), pasted(ask["results"]) if ask.get("results") else None
+            try:
+                app.open(folder, ask.get("object") or "", results, numbers, change=True)
+            except Busy:  # another window or a command is at work there. This page shows the same results, as maskcheck FOLDER does
+                app.show(results or app.place(folder))
             return self.send({"ok": True})
         if path == "/api/loop":
             return self.send({"address": app.play()})
@@ -978,7 +1031,7 @@ def serve(app, port=None):
     """A server that is ready to run. Without a port it takes the usual one, or any free one if that is taken."""
     handler = type("Bound", (Handler,), {"app": app})
     host = os.environ.get(f"{NAME.upper()}_HOST") or "127.0.0.1"  # only for the inside of a container, which nobody can reach unless Docker passes it on. So it is no option
-    for p in (8321, 0) if port is None else (port,):
+    for p in (USUAL, 0) if port is None else (port,):
         try:
             return Server((host, p), handler)
         except (OSError, OverflowError):

@@ -719,7 +719,7 @@ def test_server():
     # What stopped us in front of the team: a place for the results given as a path from here, and a pasted path without its first slash
     if os.name != "nt":
         assert app.look(str(f.resolve())[1:])["folder"] == str(f.resolve())
-    short = App(results=os.path.relpath(f.parent / "short results")); seen = short.look(str(f)); assert pathlib.Path(seen["results"]).is_absolute()
+    short = App(results=os.path.relpath(f.parent / "short results")); seen = short.look(str(folder("short", 1))); assert pathlib.Path(seen["results"]).is_absolute()
     short.open(seen["folder"], "lamella", seen["results"]); short.runner.thread.join(); assert (f.parent / "short results/decisions.csv").is_file()
     secret = f / "secret.txt"; secret.write_text("secret")
     assert json.loads(ask("/api/state")[1])["open"] is False
@@ -2267,12 +2267,45 @@ def test_pipelines():
 
 
 def test_a_copy_of_the_folder():
-    """Somebody opens a copy of a folder with decisions, for example a backup. They must not be led to start again without those."""
+    """Somebody opens a copy of a folder with decisions, for example a backup. All decisions are there, and from then on the two are apart."""
     f, spec, s, say, way = approved_setup("first"); say("c2", outcome="accept", mask=2); s.approved.settle(); copy = TMP / "backup"; shutil.copytree(f, copy); judge = ("--judge", spec)
     for given in (copy, copy / "results"):
-        out = command("run", given, *judge); assert out.returncode == 1 and "may be a copy" in out.stderr and f"Rename or move {f.resolve()}" in out.stderr and "--results" not in out.stderr and "another place" not in out.stderr, out
+        out = command("run", given, "--json", *judge); x = json.loads(out.stdout); assert out.returncode == 0 and x["accepted"] == ["c0.tif", "c1.tif", "c2.tif"] and "4 of 4 images were judged before" in out.stderr and x["results"] == str((copy / "results").resolve()), out
     out = command("run", copy, "--results", f / "results", *judge); assert "another folder" in out.stderr and "Add --results" in out.stderr, "this is no copy"
-    f.rename(TMP / "first, renamed"); out = command("run", copy, "--json", *judge); x = json.loads(out.stdout); assert out.returncode == 0 and x["accepted"] == ["c0.tif", "c1.tif", "c2.tif"] and "4 of 4 images were judged before" in out.stderr, out
+    theirs = Store(copy / "results"); c = theirs.cases["c2"]; theirs.say([{"kind": "decision", "case": "c2", "files": c["files"], "judge": c["judge"], "outcome": None, "mask": None}]); theirs.approved.stop()
+    assert "outcome" not in theirs.said()["c2"] and Store(f / "results").said()["c2"]["outcome"] == "accept"
+
+
+def test_the_last_folder():
+    """What the tool knows about the folders of before: which was the last, where its results are, and the same for the folder around it. Also after a start at another port, so it is not for the browser to know."""
+    from mask_inbox import server
+    spec = judge_file("last", "def judge(*a): return good(*a, v='review')\njudge.placeholder = False\n"); f, g = folder("last one", 2).resolve(), folder("last around/set", 1).resolve(); app = App(spec); done = lambda: app.runner.thread.join()
+    app.open(f, "lamella", TMP / "far away"); done(); c = app.store.cases["c0"]; say = lambda **d: app.store.say([{"case": "c0", "files": c["files"], "judge": c["judge"], "kind": "decision", "mask": None, **d}]); say(outcome="accept", mask=2)
+    app.open(g.parent, "lamella"); done(); assert app.store.path == g / "results", "the folder around it is the same folder"
+    new = App(spec); assert new.recent == [str(g), str(f)] == new.state(0, None)["recent"] and new.sample.recent == [], "the sample is not remembered, and not offered a folder"
+    assert pathlib.Path(new.look(str(f))["results"]) == (TMP / "far away").resolve() and new.look(str(f))["before"]["object"] == "lamella"
+    new.open(f, ""); new.runner.thread.join(); assert new.store.said()["c0"]["outcome"] == "accept" and new.store.path == (TMP / "far away").resolve() and new.recent[0] == str(f); fails(lambda: new.open(folder("last, new", 1), ""), "Say what is in the images")
+    # a place that came with the command is taken by the first folder. The next one goes into its own
+    one = App(spec, results=TMP / "one place"); h = folder("last h", 1).resolve(); one.open(h, "lamella"); one.runner.thread.join(); k = folder("last k", 1).resolve(); assert pathlib.Path(one.look(str(k))["results"]) == k / "results"; one.open(k, "lamella"); one.runner.thread.join(); assert pathlib.Path(one.look(str(h))["results"]) == (TMP / "one place").resolve()
+    # another object: decided again, and the page knows that it was not the files. Back again, it holds again. A command does not do this by accident
+    fails(lambda: app.open(f, "other:Nucleus"), "your decisions about lamella"); app.open(f, "other:Nucleus", change=True); done(); s = app.store.said()["c0"]; assert (s["held"], s["earlier"]) == ("kind", "accept") and not list((app.store.path / "approved").glob("*.tif")), s
+    app.open(f, "lamella", change=True); done(); app.store.approved.settle(); assert app.store.said()["c0"]["outcome"] == "accept" and [x.name for x in (app.store.path / "approved").glob("*.tif")] == ["c0.tif"]
+    # a place that cannot be used does not stop what is at work
+    runner = app.runner; fails(lambda: app.open(h, "lamella", g / "masks"), "Choose another place"); assert app.runner is runner and not runner.stopping.is_set()
+    # what people paste
+    if os.name != "nt":
+        for x in (f"“{f}”", str(f).replace(" ", "\\ "), f"{f}/", str(f)[1:]):
+            assert app.look(x)["folder"] == str(f), x
+        assert app.folders("~nobody-has-this-name")["names"] == []; fails(lambda: app.look("~nobody-has-this-name/x"), "whole path")
+    # what is found, what is missing
+    e = TMP / "half"; e.mkdir(); fails(lambda: app.look(str(e)), "is empty", "images, and masks"); save(e / "a.tif", picture()[0]); fails(lambda: app.look(str(e)), "in this folder itself", "images, and masks"); (e / "images").mkdir(); fails(lambda: app.look(str(e)), "has images, and no folder masks"); (e / "masks/m").mkdir(parents=True); (e / "images/a.jpg").write_bytes(b"x"); fails(lambda: app.look(str(e)), "no images to check", "not TIFF, MRC or PNG: images/a.jpg")
+    save(e / "images/b.tif", picture()[0]); save(e / "masks/m/b_mask.tif", picture()[1]); assert "A mask needs the name of its image." in app.look(str(e))["notes"][0]
+    # the tool was started already, by this user: the usual port says so. Another program there, or another user, is not it
+    was, whose = server.USUAL, server.whose; s = serve(app, 0); server.USUAL = s.server_address[1]; threading.Thread(target=s.serve_forever, daemon=True).start()
+    try:
+        assert server.running() == f"http://127.0.0.1:{server.USUAL}/"; real = whose(); server.whose = lambda n=iter(("somebody", real)): next(n); assert server.running() is None
+    finally:
+        server.USUAL, server.whose = was, whose; s.shutdown(); s.server_close(); [a.close() for a in (app, new, one)]
 
 
 def test_the_terminal_says_when_the_lab_is_away():

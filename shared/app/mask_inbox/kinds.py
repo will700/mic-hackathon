@@ -107,7 +107,7 @@ def before(results):
     """What was said about the images of this results folder, and which cases went wrong. None if it is new."""
     try:
         run = json.loads((pathlib.Path(results) / "run.json").read_text(encoding="utf-8"))
-        return {"object": run["object"], "called": run.get("called") or "", "numbers": run.get("numbers") or {}, "failed": [c["id"] for c in run["cases"] if c["status"] == "failed" or "problem" in c]}
+        return {"folder": run["folder"], "object": run["object"], "called": run.get("called") or "", "numbers": run.get("numbers") or {}, "failed": [c["id"] for c in run["cases"] if c["status"] == "failed" or "problem" in c]}
     except (OSError, ValueError, KeyError, TypeError):
         return None
 

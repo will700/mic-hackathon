@@ -194,7 +194,7 @@ SHOW ME THAT IT WORKS, with what each step prints:
 2. Through ssh, the page answers here. Without ssh, the address of that computer does not answer on that port.
 3. A sample image is judged. Use a trial folder for this and the next two steps, and not the one for my images.
 4. The tool is restarted, and the result is still there.
-5. A backup is made and opened again, with the same results. Put it in the place of the trial folder, and rename that one first: the tool refuses a copy while the first folder is still at its old place.
+5. A backup is made and opened again, with the same results.
 Then switch to the real folder.
 
 GIVE ME AT THE END, on half a page: the command that opens the page from here, how to stop, start and update the tool, where everything is, and a line that makes the backups. Do not turn that last one on before I say yes.

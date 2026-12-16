@@ -47,7 +47,15 @@ def browse(address):
 
 
 def open_page(app, args):
-    from .server import has_screen, serve
+    from .server import has_screen, running, serve
+    there = running() if args.port is None else None
+    if there and args.do == "open" and not args.folder and not args.results and args.judge == "built-in":
+        print(f"The tool is running already, at {there}")
+        if not args.no_browser and has_screen():
+            browse(there)
+        return None
+    if there:
+        print(f"The tool is running already, at {there} This is a second one.", flush=True)
     try:
         server = serve(app, args.port)
     except Problem:
@@ -75,6 +83,8 @@ def stop_cleanly():
 
 def page(app, args):
     server = open_page(app, args)
+    if not server:  # the first one shows its page
+        return app.close()
     stop_cleanly()
     try:
         server.serve_forever()
@@ -101,9 +111,13 @@ def lasts(folder):
 
 def where(args):
     """(the folder with the images, the folder with the results, what run.json says). People may give either folder."""
+    from . import readers
+    from .results import place
     given = pathlib.Path(args.folder).expanduser().resolve()
     inside = not args.results and (given / "run.json").is_file() and (given / "cases").is_dir()
-    results = given if inside else pathlib.Path(args.results or given / "results").expanduser().resolve()
+    if not inside and args.do != "serve":  # a lab names the folder to watch, and nobody looks for another
+        given = readers.root(given)
+    results = given if inside else pathlib.Path(args.results or (given / "results" if args.do == "serve" else place(given))).expanduser().resolve()
     try:
         was = json.loads((results / "run.json").read_text(encoding="utf-8"))
         was = {"folder": str(was["folder"]), "object": was["object"], "called": was.get("called"), "numbers": was.get("numbers") or {}}
@@ -111,7 +125,6 @@ def where(args):
         was = {}  # never judged, or damaged: then it is made again from the cases
     folder = given
     if inside:  # the whole folder may have moved since, or is a copy
-        from . import readers
         try:
             readers.scan(given.parent, empty=True)
             folder = given.parent
@@ -531,7 +544,7 @@ def main():
             return copy_sample(args)
         if args.do == "check-folder":
             from .look import check
-            return 0 if check(args.folder, what(args, where(args)[2]), args.picture, args.numbers) else 1
+            return 0 if check(where(args)[0], what(args, where(args)[2]), args.picture, args.numbers) else 1
         if args.do == "skill":
             return write_skill(args)
         if args.do == "docs":
