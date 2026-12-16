@@ -1161,7 +1161,8 @@ def test_connect_page():
     for cmd in ([sys.executable, "send.py"], *([["bash", "-ec", x["curl"]]] if os.name != "nt" and shutil.which("curl") else [])):
         seen = len(read_lines(f / "results/seen.jsonl")); out = subprocess.run(cmd, cwd=here, capture_output=True, text=True); assert json.loads(out.stdout)["judging"], out
         assert ends()["arrived"]["case"] == "my-image" and len(read_lines(f / "results/seen.jsonl")) > seen
-    until(lambda: (ends()["sent"] or {}).get("case") == "my-image"); log = ends()["log"]; assert len(log) == 8 and [x["way"] for x in log if x["case"] == "my-image"] == ["out", "in"] and log == sorted(log, key=lambda x: x["time"], reverse=True), log
+    until(lambda: (ends()["sent"] or {}).get("case") == "my-image"); log = ends()["log"]; ways = [x["way"] for x in log if x["case"] == "my-image"]  # it was sent twice: one line, or two if a second passed between them
+    assert len(log) == 8 and ways.count("out") == 1 and ways[-1] == "in" and log == sorted(log, key=lambda x: x["time"], reverse=True), log
     # nowhere but in that one file
     assert "HIDDEN" not in json.dumps([ends(), app.state(0, None)]) + "".join(p.read_text(errors="replace") for p in f.rglob("*") if p.is_file() and p.stat().st_size)
     app.close(); app.door = None; file.write_text("{"); fails(lambda: app.serve(f, "lamella"), "cannot be read"); assert not app.door; file.unlink(); app.serve(f, "lamella", notify=b.url); app.close()
