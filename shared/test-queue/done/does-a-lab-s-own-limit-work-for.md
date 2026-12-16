@@ -7,3 +7,4 @@
 - **Needs:** the workstation (the masks of our own models are there)
 - **Owner:** Will (day run), since 2026-12-16
 - **Source:** docs/notes/2026-12-16-learnings-from-the-vesicle-accept.md
+- **Result:** 2026-12-16. Yes for most models: one model, 3-5 checked volumes, good/not-good answers: vesicles median lab under 10% bad for 11 of 11 models (accepting 46-54% vs the shipped limit's 88-100% with 19-43% bad); 20% wrong answers lower accepts to 32-36% and push 2 bad models above 10%; placenta 69% accepted, 0% bad. Details: `workspaces/will/dayrun/e32/report_e32b.md`
