@@ -1,11 +1,18 @@
 # Night 2: state for whoever takes over
 
-_16 Dec 23:30 UK. Run by a headless Claude (`night2-worker-*`), restarted by the `night2-keepalive` timer until 08:30 UK.
+_16 Dec 23:50 UK. Run by a headless Claude (`night2-worker-*`), restarted by the `night2-keepalive` timer until 08:30 UK.
 To stop it: `touch data/_work/night2/STOP` in the main checkout._
 
-## Running
-- Started 23:18–23:21 from Will's T3 Code chat: `n2-j100-audit`, `n2-cl-lam`, `n2-cl-syn` (GPU), `n2-z3d` (CPU). Logs in `data/_work/overnight/`.
-- `n2-v6-own` = Yoel's request `yoel-v6-own-models`: Will said yes at 23:25; his chat starts it with `team-run` once its 64 GB cap fits.
+Jobs started 23:18 from Will's T3 worktree (`~/.t3/worktrees/mic-hackathon/t3-df7fee48-...`) write their `out_*.md` and `receipt_*.json`
+into THAT worktree's `shared/night2/`; copy them here before auditing. Jobs started by this runner write here. Caches: `data/_work/night2/`.
 
-## Waiting
-- `n2-em0`, `n2-em-zero`, `n2-e22-zero`, `n2-prio-gen` (the launcher allows 4 jobs at once).
+## Running
+- `n2-cl-lam` (GPU, cap 3 h from 23:18; ~12 min per fold×seed × 15 → may time out; rerun the same command to resume from `rows.jsonl`).
+- `n2-j100-audit` (GPU/CPU), `n2-z3d` (CPU), `n2-em0` (CPU, started 23:46 by this runner).
+- `n2-v6-own` = Yoel's request `yoel-v6-own-models`: Will said yes; his chat starts it with `team-run`. Not started at 23:50. Not ours.
+
+## Finished
+- `n2-cl-syn` (4B), exit 0, 23:43, audit PASS. Gate missed just (CI lower bound −0.014 / −0.000). See Morning brief in the plan note.
+
+## Waiting (launcher allows 4 jobs)
+- `n2-em-zero` (32 GB), `n2-prio-gen` (32 GB), `n2-e22-zero` (48 GB: only once team-yoel-v6-own-models runs or has finished).

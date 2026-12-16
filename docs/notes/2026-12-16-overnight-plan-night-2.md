@@ -29,9 +29,10 @@ _Read this BEFORE running a single command. All primary Night 2 experiments are 
 
 ## Morning brief
 
-_To be overwritten (never appended) by the orchestrator at the end of every rung and at least every 90 minutes, then pushed to `main`. Replaced at 08:30 UK by the final Night 2 Report._
+_Overwritten by the Night 2 runner (headless Claude on Will's workstation) at each rung. Last: 16 Dec 23:50 UK. Live state: `shared/night2/STATE.md`._
 
-- **Status (21:55 UTC):** All 7 primary Night 2 scripts pre-built, smoke-verified, and pushed to `shared/night2/`. Ready for immediate launch on Will's workstation (starting from consolidated `judge_v6 @ 113ece8b`). **Nothing launched on Will's workstation yet.**
+- **Running:** `n2-cl-lam` (4A, ~12 min per fold×seed, 15 of them: may hit its 3 h cap; it caches per fold/seed, so a relaunch resumes), `n2-j100-audit` (0.4, running 30 min, estimate was 15), `n2-z3d` (Z1/Z2), `n2-em0` (EM-0 baseline). `n2-v6-own` is Yoel's request, started by Will's own chat, not by this runner; not started yet.
+- **4B closed loop, SynapseNet (done, audit PASS):** fine-tuning on the 3 or 5 stream tomograms where 3 base models agree least (label-free) lifts sealed real-GT Dice from 0.63 to 0.743 (K=3) and 0.760 (K=5); random picks give 0.651 and 0.668. Difference vs random +0.092 (95% CI over volumes −0.014 to +0.203) and +0.092 (−0.000 to +0.187). **Gate (CI > 0): missed, just.** The agreement pick equals the oracle (true-worst) pick. The whole gain is 3 of 18 sealed volumes (`syn_tr000/001/004`) where the base model fails (Dice 0.04 → 0.74); on the other 15 it is level with random (0.744 vs 0.759 at K=3, 0.764 vs 0.764 at K=5). Plain reading: the score finds the tomograms the model cannot do at all, and training on those fixes that kind; it does not help where the model already works. The score is mean pairwise Dice of 3 models, not judge v6. Report `shared/night2/out_closed_loop_synapsenet.md`.
 
 ---
 
