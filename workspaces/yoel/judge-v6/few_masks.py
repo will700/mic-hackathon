@@ -2,7 +2,7 @@
 # requires-python = ">=3.11"
 # dependencies = ["numpy", "scipy", "scikit-image", "tifffile", "imagecodecs", "onnxruntime", "pillow", "mrcfile"]
 # ///
-"""Judges v5 and v6 of the app on few masks and on other objects, against the right answer: uv run workspaces/yoel/judge-v6/few_masks.py
+"""Judges v5, v6 and v6.1 of the app on few masks and on other objects, against the right answer: uv run workspaces/yoel/judge-v6/few_masks.py
 
 One mask at a time: how well the score finds the worst quarter of the lamella masks, and how well it orders the masks of one volume. Two masks: the
 score of a mask does not depend on the other one, so a pair is right if the better mask has the higher score. 132 dev images, 5 and 2 labelled
@@ -14,7 +14,7 @@ REPO = pathlib.Path(__file__).resolve().parents[3]; sys.path.insert(0, str(REPO 
 from judge_numbers import VOLUMES  # noqa: E402
 from mask_inbox import judge as judges  # noqa: E402
 
-NAMES = ("v5", "v6"); rank = lambda r: [m["rank_score"] for m in r["masks"]]
+NAMES = ("v5", "v6", "v6.1"); rank = lambda r: [m["rank_score"] for m in r["masks"]]
 dice = lambda a, b: float(2 * (a & b).sum() / (a.sum() + b.sum()))
 
 
@@ -44,7 +44,7 @@ def main():
         D = []
         for g in sorted((REPO / where / "sample_groundtruth").iterdir()):
             id = g.name.split("_gt")[0]; gt = tifffile.imread(g) > 0; image = tifffile.imread(next((REPO / where / "image").glob(f"{id}.*"))); masks = [(tifffile.imread(m) > 0).astype(np.uint8) for m in sorted((REPO / where / "segmentations").glob(f"{id}_pred_*"))]
-            d = {"right": [dice(m > 0, gt) for m in masks]}; draws = [(k, sorted(np.random.default_rng(100 * k + j).choice(len(masks), k, replace=False))) for k in (3, 4) for j in range(3)]
+            d = {"right": [dice(m > 0, gt) for m in masks]}; draws = [(k, sorted(np.random.default_rng(100 * k + j).choice(len(masks), k, replace=False))) for k in (3, 4, 5) for j in range(3)]
             for n in NAMES:
                 judge = judges.load(n)
                 for o in (object, "other")[:1 + (object == "vesicle")]:
@@ -57,7 +57,7 @@ def main():
             for n in NAMES:
                 k = f"{n} {o}"; yes = [x for d in D for x, y in zip(d["right"], d[f"{k} yes"]) if y]
                 print(f"{object} as {o}, {n}: one mask: order {np.mean([spearmanr(d[k], d['right'])[0] for d in D]):.3f}, accepted {len(yes)} of {sum(len(d[k]) for d in D)}, bad among them {sum(x < line for x in yes)}; two masks right {pairs(D, k)}; "
-                      + "; ".join(f"{m} masks: order {np.mean([a for d in D for a, _ in d[f'{k} {m}']]):.3f}, overlap lost {np.mean([b for d in D for _, b in d[f'{k} {m}']]):.4f}" for m in (3, 4) if f"{k} {m}" in D[0]) + f"; all masks: order {np.mean([d[f'{k} all'] for d in D]):.3f}", flush=True)
+                      + "; ".join(f"{m} masks: order {np.mean([a for d in D for a, _ in d[f'{k} {m}']]):.3f}, overlap lost {np.mean([b for d in D for _, b in d[f'{k} {m}']]):.4f}" for m in (3, 4, 5) if f"{k} {m}" in D[0]) + f"; all masks: order {np.mean([d[f'{k} all'] for d in D]):.3f}", flush=True)
 
 
 if __name__ == "__main__":

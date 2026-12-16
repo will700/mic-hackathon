@@ -20,6 +20,8 @@ WORDS = [(re.compile(a), b) for a, b in (
     (rf"The best mask overlaps the others by {X} \(median\)\. The tool accepts from {X}\.", lambda m: f"The best mask overlaps {pc(m[1])} with the others. The tool accepts from {pc(m[2])}."),
     (rf"The (top-ranked )?mask overlaps by {X} with our trained reference model\. The tool accepts from {X} \(cautious\), {X} \(balanced\), {X} \(lenient\)\.", lambda m: f"The mask {'put first ' if m[1] else ''}overlaps {pc(m[2], 1)} with the one our own model drew. The tool accepts from {pc(m[3], 1)} (cautious), {pc(m[4], 1)} (balanced), {pc(m[5], 1)} (lenient)."),
     (rf"A simple classifier learned from this mask reproduced {X}% of it from the scan\.", lambda m: f"A simple program learned from this mask what each material looks like. From the image alone it could draw {m[1]}% of the mask again."),
+    (rf"A balanced classifier learned from this mask alone reproduced {X}% of its contrast\.", lambda m: f"A simple program learned from this mask what each material looks like. From the image alone it found {m[1]}% of both again. With luck it would be 50%."),
+    (r"There are fewer than three masks and no reference model loaded, so a person decides\.", lambda m: "There are fewer than three masks, so the tool cannot be sure."),
     (rf"Compared with our trained reference model: soft overlap {X} \(binary overlap {X}\)\.", lambda m: f"It overlaps {pc(m[2])} with the mask that our own model drew."),
     (rf"Our reference model agrees on {X}% of pixels\.", lambda m: f"{m[1]}% of its pixels are the same as in the mask that our own model drew."),
     (r"Matches our trained reference model on every pixel\.", lambda m: "It is the same as the mask that our own model drew."),
