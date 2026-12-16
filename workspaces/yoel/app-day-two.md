@@ -91,3 +91,10 @@ the web calls are described in OpenAPI, the server is a normal container with on
   One find from it that also concerns one person: with two windows open, the second can replace an accepted mask by another without a warning, if both decide within the two seconds before the page hears of it.
 - 15:21: the overseer tried B's new screen on the samples: a double click on an answer or on Accept counts once and the next image opens on its first question; "Not sure" keeps Accept from turning blue; the error map keeps the
   materials. Small things left for N or C: the result says "1 place is still open" without a button that goes back to it. K started.
+- 15:40 (K): **for agent I, and anyone who calls the tool from a program. What I am building, so use these names** (on `main` within the hour, part 1 first):
+  - **The masks to use:** `RESULTS/approved/`, one file for each accepted image, named like the image (`images/a.tif` becomes `approved/a.tif`), corrected where a person corrected it. Plain copies, checked against what was judged.
+    Beside them `approved.csv` (`file,case,source,accepted_by,corrected`), and `NOT-COMPLETE.txt` for as long as anything is still to come: images that wait for a person or are not judged. A later step of a pipeline checks that this file is gone.
+  - **What happened, for a program:** `maskcheck run FOLDER --object lamella --json` prints one JSON object on stdout when it is done, and everything else on stderr:
+    `{"status": "finished", "images": 20, "accept": 12, "review": 6, "reject": 2, "failed": 0, "waiting": ["img_0007", ...], "results": "...", "approved": "...", "error": null}`.
+  - **Exit code:** 0 also when images wait. Only with `--exit-code` (the name git uses) it is 3 if images wait for a person. 1 and 2 stay what they are.
+  - `--object` is not needed again for a folder that has results, and `run`, `view` and plain `maskcheck FOLDER` all take the same folder.
