@@ -1,8 +1,8 @@
 # Overnight Plan (Night 2, 16 to 17 Dec): High-Leverage Judging, Prioritization & Closed-Loop Experiments
 
-_2026-12-16, 21:10 UTC, Yoel with Gemini. Source: full repo audit of `AGENTS.md`, `docs/decisions.md`, `docs/notes/2026-12-16-*`, `shared/compute/requests/`, `shared/test-queue/open/`, `workspaces/{will,yoel,fred,giorgia}/`, and Night 1/Day 2 results (`E1`–`E53`, `judge_v6`, `judge_v6_fixes`, `judge100`, `adaptive-triage`). Status: **ready for launch approval (Will + Yoel)**; orchestrated by Gemini overnight until **08:30 UK on 17 Dec**._
+_2026-12-16, 21:30 UTC (updated with `113ece8b` Judge v6 consolidation, `eval_errormaps.py` 6-metric harness, `EM-0..4` error-map experiments, and published paper/SI findings), Yoel with Gemini. Source: full repo audit of `AGENTS.md`, `docs/decisions.md`, `docs/notes/2026-12-16-*`, `shared/compute/requests/`, `shared/test-queue/open/`, `workspaces/{will,yoel,fred,giorgia}/`, and Night 1/Day 2 results (`E1`–`E53`, consolidated `judge_v6 @ 113ece8b`, `eval_errormaps.py`, `judge100`, `adaptive-triage`). Status: **ready for launch approval (Will + Yoel)**; orchestrated by Gemini overnight until **08:30 UK on 17 Dec**._
 
-A rung-by-rung, memory-safe overnight experiment plan across Will's GPU/CPU workstation (RTX PRO 6000 96 GB + 128 cores, plus optional shared 48 GB RTX 6000s) and Yoel's CPU that clears every pending queue item and targets the six largest remaining breakthroughs in our **judging system**, **prioritization/triage system**, and **closed-loop retraining proof** ahead of the 17 Dec submission sprint (deadline 18 Dec, 05:00 UK).
+A rung-by-rung, memory-safe overnight experiment plan across Will's GPU/CPU workstation (RTX PRO 6000 96 GB + 128 cores, plus optional shared 48 GB RTX 6000s) and Yoel's CPU that starts from consolidated **Judge v6 (`113ece8b`)**, clears every remaining queue item, and targets the highest-leverage breakthroughs in **error maps (`EM-0..4`)**, **vesicle own-model Accept rescue (E22)**, **lamella & 3D judging**, **prioritization/triage**, and a **closed-loop retraining proof** ahead of the 17 Dec submission sprint (deadline 18 Dec, 05:00 UK).
 
 ---
 
@@ -10,7 +10,7 @@ A rung-by-rung, memory-safe overnight experiment plan across Will's GPU/CPU work
 
 _To be overwritten (never appended) by the orchestrating Gemini session at the end of every rung and at least every 90 minutes, then pushed to `main`. Replaced at 08:30 UK by the final Night 2 Report._
 
-- **Status (21:10 UTC):** Plan written and pushed; waiting for Will + Yoel go-ahead on execution mode (Autonomous workstation runner vs. pre-approved batch `.req`s) and Will's approval on pending items (`yoel-v6-own-models.req`, optional `synapse-net` install).
+- **Status (21:30 UTC):** Plan updated with consolidated Judge v6 (`113ece8b`), balanced 6-metric `eval_errormaps.py`, `EM-0..4` error-map experiments, and published paper/SI architecture findings. Waiting for Will + Yoel go-ahead on execution mode (Mode A autonomous workstation runner vs. Mode B pre-approved batch `.req`s) and Will's approval on pending items (`yoel-v6-own-models.req` re-pinned to `113ece8b`, optional `synapse-net` install). **Nothing launched yet.**
 
 ---
 
@@ -38,9 +38,9 @@ Every single existing compute request, test-queue item, and recent proposal is e
 
 | Item / Source | Current Status (21:10 UTC) | Overnight Disposition |
 |---|---|---|
-| **`shared/compute/requests/yoel-v6-own-models.req`** (E22/E23 own-model Accept on fixed Judge v6) | **Pending Will's yes** (pinned to `24a9909`, CPU 64G, 3h) | **Track 0.1 (Rung 0, top priority):** run immediately as our E22/E23 v6 baseline before any new Accept fixes. |
-| **`judge_v6_fixes` E53** (`workspaces/will/dayrun/reference/judge_v6_fixes.py`: exact-copy dedup + Fred 3–5 mask avg-rank) | Vesicles DONE (`5m: 0.30 → 0.72`, `+0.42`, accepts `54%` vs `37%`); **Placenta E53 still running** | **Track 0.2 (Rung 0):** finish Placenta E53, check placenta `WL011` dedup interaction (`E40` vs continuous soft consensus), lock clean `judge_v6_1` baseline. |
-| **`workspaces/yoel/one-mask/README.md`** (1-mask & 2-mask error-map precision/recall through app) | Lamella DONE (`19%` prec / `62%` rec / `15%` top-3); **Vesicles & Placenta with weights + 2-mask NOT measured** | **Track 0.3 (Rung 0):** run `measure.py` on vesicles + placenta (with `@loop` weights) and 2-mask across all 3 objects (~20 min). |
+| **`shared/compute/requests/yoel-v6-own-models.req`** (E22/E23 own-model Accept on Judge v6) | **Pending Will's yes** (currently pinned to `24a9909`; CPU 64G, 3h) | **Track 0.1 (Rung 0, top priority):** re-pin to consolidated `judge_v6 @ 113ece8b` and run immediately as our E22/E23 v6 baseline before testing new Accept fixes. |
+| **Consolidated Judge v6 (`113ece8b`)** (`workspaces/yoel/judge-audit/judge_v6.py`, folding E40–E53 / `judge_v6_fixes`) | **DONE & verified on `main` (`113ece8b`)**: universal content dedup (`0/255` copy-immune), Fred 3–5m permutation-invariant avg-rank, placenta `n>=6` **`0.957`** (`2/2` best, `0.0000` lost), vesicles `n>=6` **`0.976`**, lamella `72.0% / 61.7%` (`check 79.1% / 68.4%`), 5× `_compare_3d_soft` speedup, 4/4 `check-judge`, 27/27 torture | **Track 0.2 COMPLETE — Night 2 starts directly from `113ece8b`.** No consolidation work left to do. |
+| **Error-map evaluation (`workspaces/yoel/one-mask/` & `workspaces/yoel/judge-audit/eval_errormaps.py`)** | `eval_errormaps.py` (6 balanced metrics) landed at `113ece8b`; lamella `look` baseline measured (`3m AP=0.306, Top3=74.6%`; `1m weightless AP=0.088, Top3=8.5%`). **3D & 5-fold OOF 1-mask baselines still unmeasured.** | **Track 0.3 (`Exp EM-0`, Rung 0) + Track E (`Exp EM-1..4`, Rung 1–2):** complete full 6-metric before-table across all 3 datasets, then run targeted error-map upgrades (`EM-1..4`). |
 | **Fred's `judge100` overfitting check** (`docs/notes/2026-12-16-overfitting-audit-recent-models.md`) | **Open** (`AGENTS.md` for Will): test `judge100` on our **8 own lamella models** (zero `model_1..3` in pool) | **Track 0.4 (Rung 0, 15 min GPU):** score existing 5-fold `judge100` weights on `own_1..8 + proofread` to verify whether `judge100` generalizes beyond `model_1..3`. |
 | **`fred-human-clues-fullres.req` ("Judge v7" hand-coded clues)** (`docs/notes/2026-12-16-human-vs-ai-lamella-puzzles.md`) | **Withdrawn by Fred (19:10 UTC):** 6 pilot rules on `energy_v6` all degraded `v6_er16` on `look` | **Accounted for — do NOT rerun withdrawn sweep.** Only 2 genuinely untested signals (**Hessian dark-ridge crack** & **Vacuum uniformity**) get a 5-min `look`-only check in Track 0.5; the *real* fix for Fred's 8/10 human wins is **Track 1A (full-res Image-Only Boundary Critic)**. |
 | **`fred-gpu-ttt-lamella.req`** (per-image zero-GT TTT-CNN) | **DONE & dropped (20:07 UTC):** best `55.7%` vs v6 `60.9%` seq on `look` | **Closed — do not repeat.** Proved per-image fitting lacks cross-image boundary priors; motivates Track 1A cross-sequence training. |
@@ -55,20 +55,58 @@ Every single existing compute request, test-queue item, and recent proposal is e
 
 - **No pillars in the calculation** (beat random groups 0/15), **no image router** (level with shuffled features).
 - **No SAM2 / micro-sam / DINOv2 / RCA** for 1-mask given-mask ranking (0.39–0.71, thoroughly tested in E1–E4, E11).
-- **No per-image lamella TTT-CNN** (`fred-gpu-ttt-lamella`: 40–56% seq) and **no more single-feature hand-tweaks to `energy_v6`** (Student-t, $\sigma=1$, local ring, GrabCut, enclosed-islands, mask FFT, brightness-ramp offsets — all tested and dropped today).
+- **No per-image lamella TTT-CNN** (`fred-gpu-ttt-lamella`: 40–56% seq), **no Lamella Bayes class priors** (`+ log P(k)` in `_energy_v6`: lifted `look` `+3.1` pts but dropped locked `check` `79.1% → 64.2%` img and doubled Cautious bad `1.4% → 2.9%`), and **no Fred `5ba27f8` `ws_fullres_clues.py` pilot tweaks on `v6_er16`** (Student-t $\nu=3/5$, softened crack penalty `-15`, $\sigma=1$ fine scale, full-res directional edges, local ring, GrabCut, enclosed-islands, mask FFT, brightness-ramp offsets — all degraded 4-mask seq by `-4.9` to `-36.6` pts).
+- **No 1-param symmetric STAPLE / iterative Soft-Dice / LOO voxel-wise median for `k=3–5` vesicles**, and **no unregularized STAPLE at `k=5` vesicles** (Heywood collapse `p/q → 0.9995`, already solved in `113ece8b` by routing `n=3–5` to `avg(ref, med)` and `n>=6` to STAPLE).
 - **No blind "Learn from my answers" auto-accept shipped in the app** (dropped by Yoel after two adversarial audits; we only run an offline research stress-test in Track 4D).
-- **Do NOT chase 8-mask given vesicles (`0.976` Spearman, 4/5 best, 0.0014 lost) or 10-mask given placenta (`0.939` Spearman, 2/2 best, 0.0000 lost):** both are near ceiling with only 5 and 2 labelled volumes.
+- **Do NOT chase 8-mask given vesicles (`0.976` Spearman, 4/5 best, 0.0014 lost) or 10-mask given placenta (`0.957` Spearman at `113ece8b`, 2/2 best, 0.0000 lost):** both are near ceiling with only 5 and 2 labelled volumes.
 
 ---
 
-## 4. The 6 Overnight Experiment Tracks
+## 4. Standard Error-Map Harness & The Overnight Experiment Tracks
 
-### Track 0 (Rung 0, CPU + GPU, ~1 h): Backlog Clearance & Unified Baseline Lock
-- **0.1 (`yoel-v6-own-models`):** Run `workspaces/yoel/judge-v6/own_models.py` (CPU 64G) to lock exact E22/E23 own-model Accept & ranking numbers for fixed `judge_v6` (`24a9909`).
-- **0.2 (`judge_v6_1` consolidation):** Finish E53 Placenta; verify exact-copy content dedup (note: apply dedup to binary vesicles & multi-class/STAPLE, verify whether placenta `WL011` prefers deduped vs continuous soft consensus) + Fred's 3–5 mask average-of-ranks + 16-bit lamella Review guard; verify 27/27 torture & 4/4 `check-judge`.
-- **0.3 (`one-mask` 3D + 2-mask completion):** Run `workspaces/yoel/one-mask/measure.py` on vesicles & placenta (with `@loop` weights) and 2-mask across all 3 objects so every row of `one-mask/README.md` is complete.
+### Mandatory Balanced 6-Metric Error-Map Evaluator (`workspaces/yoel/judge-audit/eval_errormaps.py`, landed at `113ece8b`)
+
+Every error-map claim tonight MUST be scored through `eval_errormaps.py` (exact $O(N)$ histograms, hard-asserts 0 lamella `holdout` IDs, enforces `look`/`check` split):
+1. **AP (PR-AUC) + Enrichment (`AP / prev`)**
+2. **Pixel/Voxel AUROC**
+3. **Raw `R@1/2/5/10%` + Oracle-Normalized Recall (`OR5`, `OR10`)**
+4. **App `SUSPECT` threshold (`map >= 0.5`):** Red Area %, Red Precision, Red Recall, Red F1/Dice
+5. **Top-3 Connected-Component Region Hit Rate** (do the top-3 highest-scoring suspect blobs land on real errors?)
+6. **Latency (s/case)**
+
+**Already-measured Lamella `look`-half baseline (65 imgs, 21 seqs, `113ece8b`):**
+- `3-mask model-only`: `AP=0.306 (80.2×)`, `AUC=0.785`, `R@1/2/5/10 = 51.5 / 57.4 / 59.3 / 61.5%`, `Red>=0.5: A=0.6%, P=40.3%, R=48.5%, F1=0.413`, **`Top3=74.6%`**, `0.05s`.
+- `1-mask weightless (5-px band)`: `AP=0.088 (25.6×)`, `AUC=0.917`, `R@1/2/5/10 = 28.1 / 56.2 / 86.5 / 87.2%`, `Red>=0.5: A=3.1%, P=10.6%, R=86.3%, F1=0.181`, **`Top3=8.5%`** _(exposes why raw `R@10%` alone is misleading: a flat band lights up all correct borders at `1.0`, so its top-3 regions miss 91.5% of the time)_.
+
+---
+
+### Track 0 (Rung 0, CPU + GPU, ~1 h): Backlog Clearance & Unified Baseline Lock (from `113ece8b`)
+- **0.1 (`yoel-v6-own-models`):** Re-pin `shared/compute/requests/yoel-v6-own-models.req` to consolidated `judge_v6 @ 113ece8b` and run `workspaces/yoel/judge-v6/own_models.py` (CPU 64G) to lock exact E22/E23 own-model Accept & ranking numbers.
+- **0.2 (`judge_v6` consolidation):** **DONE at `113ece8b`** (`workspaces/yoel/judge-audit/judge_v6.py`, verified 4/4 `check-judge`, 27/27 torture, ONNX `n=1,2,3,5`, permutation & `0/255` copy invariance). All Night 2 tracks use `113ece8b` as the baseline.
+- **0.3 (`Exp EM-0` — Complete 6-Metric Error-Map Before-Table + `one-mask` 3D/2m):** Run `eval_errormaps.py` on `vesicle` (`sealed` 14 vols + `labelled` 5 vols + own models), `placenta` (`sealed` + `WL011`/`WL019` + own models), and `lamella` (`look` + strict 5-fold OOF `yoel-one-mask-folds` models) across 1-mask (with/without weights), 3–5 masks, and 6+ masks, plus `workspaces/yoel/one-mask/measure.py` for 3D & 2-mask.
 - **0.4 (`judge100` own-model generalization audit):** Run existing 5-fold `judge100` ONNX/PyTorch weights on pools of `{proofread, own_a, own_b, own_c}` sampled from our 8 own trained lamella fold models (zero `model_1..3` in pool!). Answers immediately whether `judge100` is genuinely image-grounded or tied to `model_1..3`.
-- **0.5 (5-min `look`-only check of 2 untested Fred clues):** Test ONLY Hessian dark-ridge crack score & Vacuum intensity-uniformity variance on `v6_er16` (`look` half only; drop unless `>= +1.5 pts/seq` and 3-mask bad-accept `<= 4%`).
+- **0.5 (5-min `look`-only check of 2 untested Fred clues):** Test ONLY Hessian dark-ridge crack score & Vacuum intensity-uniformity variance on `113ece8b` (`look` half only; drop unless `>= +1.5 pts/seq` and 3-mask bad-accept `<= 4%`).
+
+---
+
+### Track E (CPU — CO-PRIORITY #1 WITH VESICLE E22 ACCEPT, Rungs 1–2, ~2–3 h): Zero-Overhead Error-Map Upgrades (`Exp EM-1` to `EM-4`)
+
+Scored strictly with `eval_errormaps.py` (all 6 balanced metrics — never single-metric `R@10%`!):
+
+- **`EM-1` — Placenta Asymmetric Bite-Aware Error Map (target: multi-mask `23–39% → 65–85%` R@10% + huge AP & Top-3 jump):**
+  - *Root cause:* Placenta candidates have mostly one-sided remove-only tissue bites. Symmetric `|m_i - cons_i|` assigns the *same* score (`0.45`) to a real missing tissue bite (`m=0, cons_i=0.45`, ~95% error prob) and a false alarm (`m=1, cons_i=0.55`, where mask `i` is right and others have bites).
+  - *Design:* Replace symmetric `|m_i - cons_i|` with an asymmetric posterior centered at the `1/3` vote threshold that already hits `0.957` ranking: `P_true = sigmoid(k * (cons_i - 1/3))` fused with pure-core scan tissue likelihood `P_img`. Zero labels tuned; calibrate `k` & fusion weight on `sealed` + own-model placenta volumes, single-shot verify on `WL011`/`WL019`.
+- **`EM-2` — 3D 1-Mask Logit Z-Smoothing + Temperature Calibration (zero extra ONNX compute; Vesicles & Placenta):**
+  - *Root cause:* `ves_loop_u2d_s0` and `pla_loop_u2d_s0` run 2D slice-by-slice, creating Z-jitter noise and saturated overconfident logits (`0.0001`/`0.9999`) that hurt `AP`, `R@1%`, and `Red F1@0.5`.
+  - *Design:* Apply 3D anisotropic Gaussian Z-smoothing (`sigma_z ∈ {0.5, 1.0, 1.5}`, tuned on `sealed` only) + temperature scaling `T` to raw `logits` *before* `sigmoid`, then evaluate `|m - P_cal|` (and asymmetric bite variant for placenta) on `eval_errormaps.py`. Later combine with Track 2A `Ref3D-Ens` (`P_ens` + epistemic uncertainty `U_ens` + placenta tri-planar variance).
+- **`EM-3` — Lamella 1-Mask Weightless Tiered Physics+Edge Map (curing `Top3=8.5%` & `AP=0.088` while keeping `R@10% >= 86%`):**
+  - *Design (screen on `look`, single locked test on `check`):*
+    - **Tier 1 (`0.95–1.00`):** direct physical violations (`loose_lam`, `loose_pt`, non-crack `holes`, `frag_nocrk` tiny islands).
+    - **Tier 2 (`0.55–0.85`):** weak-edge border stretches (poor gradient support on scan) + pure-core appearance mismatch.
+    - **Tier 3 (`0.05–0.45`):** smooth border-proximity decay (preserves `R@10% >= 86%` while making `SUSPECT >= 0.5` surgical so `Red Precision`, `AP`, and `Top3` jump).
+- **`EM-4` — Lamella 3–4 Mask Shared-Mistake Map (breaking the `61.5%` recall ceiling):**
+  - *Root cause:* `img_err` is currently evaluated only on `disp_2d` (zero wherever all 3 models agree on a shared mistake).
+  - *Design:* Evaluate pure-core `1 - P_img(m)` + physical violations on *all* pixels + rank-weighted disagreement (`look` → single locked `check`), and compare/fuse with Track 1A `BorderCritic` error maps.
 
 ---
 
@@ -149,8 +187,8 @@ Every single existing compute request, test-queue item, and recent proposal is e
 
 Runs completely on CPU in parallel with GPU Tracks 1–3, directly upgrading Deliverable 4 and the app's prioritization engine:
 
-- **4A — Full Judge v6 Prioritization Re-Benchmark (Yoel Mac / Will CPU, ~45 min):**
-  - Re-run `workspaces/yoel/review-order/` (`EVAL.md`, `EVAL-2.md`) and `workspaces/yoel/adaptive-triage/` (`Tests 1–5`) on **Judge v6 / v6.1** (and **Track 1A `BorderCritic` error maps**) so every single presentation & write-up number reflects our actual shipped judge (not v5!).
+- **4A — Full Judge v6 (`113ece8b`) Prioritization Re-Benchmark (Yoel Mac / Will CPU, ~45 min):**
+  - Re-run `workspaces/yoel/review-order/` (`EVAL.md`, `EVAL-2.md`) and `workspaces/yoel/adaptive-triage/` (`Tests 1–5`) on consolidated **Judge v6 (`113ece8b`)** (and winning Track E `EM-1..4` / Track 1A `BorderCritic` error maps) so every single presentation & write-up number reflects our actual shipped judge (not v5!).
 - **4B — Cost-Aware `EVI-per-Second` & Submodular 3D Z-Slice Prioritization (Will CPU / Yoel Mac, ~90 min):**
   - Build a realistic **Expert-Time Simulator** (A/B click = 2s, material pick = 5s, draw = 15s, 3D Z-slice inspect = 4s; human error rates 0%, 10%, 20% + blind A/B lift).
   - Test **3 targeted upgrades** across Lamella (1-mask & 3-mask), Vesicles (1-mask & 8-mask), Placenta (1-mask & 10-mask), and SynapseNet (real labels):
@@ -171,7 +209,7 @@ Runs completely on CPU in parallel with GPU Tracks 1–3, directly upgrading Del
 ### Track 5 (CPU + Optional API, Rungs 3–4, ~1.5 h): Cross-Modality Generalization (`judge_general`) & Microscopy Physics Audit
 
 - **5A — `judge_general` 4-Modality & Robustness Stress-Test (CPU, ~45 min):**
-  - Evaluate `judge_v6_1` (`--object other:...`) on **SynapseNet** (cryo-ET, real labels), **MitoEM** (6 tissues EM mitochondria, real labels), **DSB 2018** (fluorescence nuclei, real labels), and synthetic corruptions (noise, blur, contrast drift, 8% shift, wrong-image swap, 0/255 copy, 16-bit).
+  - Evaluate consolidated `judge_v6 @ 113ece8b` (`--object other:...`) on **SynapseNet** (cryo-ET, real labels), **MitoEM** (6 tissues EM mitochondria, real labels), **DSB 2018** (fluorescence nuclei, real labels), and synthetic corruptions (noise, blur, contrast drift, 8% shift, wrong-image swap, 0/255 copy, 16-bit).
   - Test an **Automatic One-Sided Skewness Guard** inside `judge_general`: when `n >= 5` binary masks show heavy one-sided under-segmentation skewness (like placenta bites, where plain STAPLE drops to 0.41), automatically switch from STAPLE to Image-Coupled Soft Dice without needing an object name!
 - **5B — Microscopy Physics Numbers for Giorgia & Write-Up (CPU, ~30 min):**
   - Export exact physical distributions across all 3 datasets + SynapseNet + MitoEM (vesicle bilayer shell thickness in px/nm, sphericity, merged-neck ratio, lamella layer order/connectivity/holes, placental villous Euler/connectivity & bite geometry) with clean "any object" vs "object-specific" tags.
@@ -186,11 +224,11 @@ Every rung ends with verified numbers pushed to `main` and a rewritten **Morning
 
 | Rung | Window (UK) | Will GPU (RTX PRO 6000, 96 GB) | Will CPU (128 cores, 251 GB) | Yoel Mac CPU (8 cores, 16 GB) | Pushed Output at Checkpoint |
 |---|---|---|---|---|---|
-| **0** | **21:30–22:30** | **0.4** `judge100` own-model audit (16G, 15m) → start **1A** `BorderCritic` fold-0 smoke + **2A** `Ref3D-Ens` data prep | **0.1** `yoel-v6-own-models.req` (64G, 1h); **0.2** E53 placenta + `judge_v6_1`; **0.3** `one-mask` 3D+2m | **0.5** 2 untested Fred clues (`look` only, 5m); prep **4A** scripts | Complete Judge v6/v6.1 E22/E23 & `one-mask` baseline + `judge100` audit verdict |
-| **1** | **22:30–01:00** | **1A** `BorderCritic` 5-fold CV (24G, 2h) **∥** **2A** `Ref3D-Ens` Vesicles & Placenta on `loop` (28G, 2.5h) | **5B** Vesicle bilayer thickness & physics (32G, 30m); **4B** 3D Z-slice & 1-mask region filter (32G, 1.5h) | **4A** Judge v6 `review-order` + `adaptive-triage` re-benchmark | **Brief v1:** `Ref3D-Ens` `sealed` 1-mask + placenta error map jump; `BorderCritic` 1m/2m/3m/4m OOF; 3D Z-slice gains |
-| **2** | **01:00–03:30** | **1B** `ErrMapNet-Mix` LMFO (24G, 1.5h) **∥** **3A** Closed-Loop Lamella Retraining 5-fold + A/B patch loop (24G, 2h); **2B** SynapseNet ref if approved (16G, 45m) | **2C** E22 Physics+Uncertainty Accept Rescue (48G, 1.5h) | **4C** Cross-modal Scene Overview (3D + multi-mask + drift/dark boost) | **Brief v2:** Closed-Loop Lamella Retraining curves; E22 Accept rescue Risk-Coverage; `ErrMapNet-Mix` LMFO results |
-| **3** | **03:30–06:00** | **3B** Closed-Loop SynapseNet 3D real-label Retraining (28G, 2h) **∥** **1C** Locked single `check`-half check of top finalist + **ONNX export/distill** (20G, 1h) | **5A** `judge_general` 4-modality + skewness guard (32G, 45m); **4D** RCPS 11-attack stress test (16G, 1h) | Re-run **4A/4B** with winning Track 1A/2A error maps | **Brief v3:** Closed-Loop 3D SynapseNet real-label proof; locked `check`-half & `sealed` winners; ONNX latency/size |
-| **4** | **06:00–08:30** | Final verification runs (`eval_suite.py`, `own_models.py` on `judge_v7` candidate) | Generate all publication figures, update `experiments.json`, build 1-command `eval_holdout_locked.py` (**DO NOT RUN**) | End-to-end CPU latency check on Mac (`< 2s/img`, `< 3s/vol`) + `maskcheck check-judge` | **Final 08:30 Morning Report**, `judge_v7` candidate + figures + ready-to-approve holdout command pushed to `main` |
+| **0** | **21:30–22:30** | **0.4** `judge100` own-model audit (16G, 15m) → start **1A** `BorderCritic` fold-0 smoke + **2A** `Ref3D-Ens` data prep | **0.1** `yoel-v6-own-models.req` re-pinned to `113ece8b` (64G, 1h); **0.3 (`EM-0`)** full 6-metric error-map baseline via `eval_errormaps.py` + `one-mask` 3D/2m | **0.5** 2 untested Fred clues (`look` only, 5m); prep **4A** scripts | Complete `113ece8b` E22/E23 & 6-metric `EM-0` before-table + `judge100` audit verdict |
+| **1** | **22:30–01:00** | **1A** `BorderCritic` 5-fold CV (24G, 2h) **∥** **2A** `Ref3D-Ens` Vesicles & Placenta on `loop` (28G, 2.5h) | **`EM-1`** Placenta bite-aware map + **`EM-2`** 3D logit Z-smoothing/temp cal (32G, 45m); **`EM-3`/`EM-4`** Lamella maps + **5B** Vesicle ConvexHull/bilayer physics (32G, 1h) | **4A** Judge v6 (`113ece8b`) `review-order` + `adaptive-triage` re-benchmark; start **4B** | **Brief v1:** `EM-1..4` 6-metric error-map wins; `Ref3D-Ens` `sealed` 1-mask; `BorderCritic` OOF |
+| **2** | **01:00–03:30** | **1B** `ErrMapNet-Mix` LMFO (24G, 1.5h) **∥** **3A** Closed-Loop Lamella Retraining 5-fold + A/B patch loop (24G, 2h); **2B** SynapseNet ref if approved (16G, 45m) | **2C** Vesicle E22 Physics+Uncertainty Accept Rescue (48G, 1.5h) **∥** **4B** 3D Z-slice & 1-mask interior-core filter (32G, 1h) | **4C** Cross-modal Scene Overview (3D + multi-mask + drift/dark boost) | **Brief v2:** Closed-Loop Lamella Retraining curves; **Vesicle E22 Accept rescue** Risk-Coverage; `ErrMapNet-Mix` LMFO |
+| **3** | **03:30–06:00** | **3B** Closed-Loop SynapseNet 3D real-label Retraining (28G, 2h) **∥** **1C** Locked single `check`-half check of top finalist + **ONNX export/distill** (20G, 1h) | **5A** `judge_general` 4-modality + skewness guard (32G, 45m); **4D** RCPS 11-attack stress test (16G, 1h); fuse `EM-2` + `Ref3D-Ens` | Re-run **4A/4B** with winning `EM-1..4` + Track 1A/2A error maps | **Brief v3:** Closed-Loop 3D SynapseNet real-label proof; locked `check`-half & `sealed` winners; ONNX latency/size |
+| **4** | **06:00–08:30** | Final verification runs (`eval_suite.py`, `eval_errormaps.py`, `own_models.py` on `judge_v7` candidate) | Generate all publication figures, update `experiments.json`, build 1-command `eval_holdout_locked.py` (**DO NOT RUN**) | End-to-end CPU latency check on Mac (`< 2s/img`, `< 3s/vol`) + `maskcheck check-judge` | **Final 08:30 Morning Report**, `judge_v7` candidate + 6-metric before/after table + figures + holdout command pushed to `main` |
 
 *(Note: If Will also allocates any of the **three shared 48 GB RTX 6000 cards**, assign Track 2A Placenta, Track 3A seeds, and Track 3B SynapseNet to those cards — cutting Rungs 1–3 wall-clock time nearly in half and leaving Rung 4 with 2+ hours of reserve for extra seeds and failure galleries!)*
 
@@ -216,17 +254,18 @@ Pick whichever mode matches Will's comfort level tonight:
 
 Nothing enters `judge_v7` or `shared/app/` unless it passes its quantitative gate **without any leakage**:
 
-| Component | Baseline (`judge_v6` / `v6_1`) | Pre-Registered Keep Gate | Fallback if Missed |
+| Component | Baseline (`judge_v6 @ 113ece8b`) | Pre-Registered Keep Gate | Fallback if Missed |
 |---|---|---|---|
-| **Lamella `BorderCritic` / `v6+BC`** | 4m `61.7%` seq (`check 68.4%`), 3m `0.103%` lost, 1m AUROC `0.896`, 1m top-3 prec `15%` | `>= +5 pts/seq` on `check` (CI > 0) **AND** 3m lost `<= 0.103%` **AND** 3m Bal bad `<= 4%` (or keep **1-mask error map alone** if top-3 prec `>= 40%`!) | Keep `judge_v6_1` for ordering; report `judge100` audit honestly |
-| **3D `Ref3D-Ens` (`ves` / `pla`)** | 1m ves `0.66`, pla err-map rec `23–42%` | Ves `sealed` `>= +0.06` (CI > 0) and `labelled >= 0.75`; Pla err-map rec@10% `>= 60%` OOS; ONNX `<= 25 MB` | Keep `@loop` `u2d_s0` + `judge_v6_1` |
-| **E22 Own-Model Vesicle Accept Fix** | 16–39% bad accepted on own models | Bad accepted `<= 10%` on given, own 11 models, AND SynapseNet at `>= 35%` coverage | Keep `judge_v6_1` + publish definitive Risk-Coverage theorem |
+| **Error Maps (`EM-1`–`EM-4` via `eval_errormaps.py`)** | Pla multi `23–39%` R@10%; Lam 1m weightless `AP=0.088, Top3=8.5%`; Lam 3m `R@10%=61.5%` | `EM-1`: Pla R@10% `>= 65%` + higher AP/Top3; `EM-2`: higher AP & Red F1 on `sealed`; `EM-3`: `Top3 >= 40%` & higher AP on `check` while `R@10% >= 86%`; `EM-4`: higher R@10% & AP on `check` with no Red Precision collapse | Keep `113ece8b` maps per modality where an upgrade misses |
+| **Lamella `BorderCritic` / `v6+BC`** | 4m `61.7%` seq (`check 68.4%`), 3m `0.103%` lost, 1m AUROC `0.896`, 1m OOF top-3 prec `15%` | `>= +5 pts/seq` on `check` (CI > 0) **AND** 3m lost `<= 0.103%` **AND** 3m Bal bad `<= 4%` (or keep **1-mask error map alone** if `eval_errormaps` Top-3 `>= 45%` & AP `>= 2×`!) | Keep `judge_v6 @ 113ece8b` for ordering; report `judge100` audit honestly |
+| **3D `Ref3D-Ens` (`ves` / `pla`)** | 1m ves `0.66`, pla err-map rec `23–42%` | Ves `sealed` `>= +0.06` (CI > 0) and `labelled >= 0.75`; Pla err-map R@10% `>= 65%` OOS + higher AP/Top3; ONNX `<= 25 MB` | Keep `@loop` `u2d_s0` + `EM-1/EM-2` |
+| **Vesicles E22 Own-Model Accept Rescue** | 16–25% bad multi-mask, 39% bad 1-mask on own models | Bad accepted `<= 10%` on given, own 11 models, AND SynapseNet at `>= 35%` coverage | Keep `judge_v6 @ 113ece8b` + publish definitive Risk-Coverage theorem |
 | **Closed-Loop Active Retraining** | Unmeasured ("no model was retrained") | MaskCheck Diverse Worst-First beats Random on held-out error (95% CI > 0) on Lamella and/or SynapseNet | Report exact learning curve honestly (still proves loop works!) |
-| **Prioritization (`EVI`, Submodular Z-Slice, 1m Core Filter)** | `sure_then_big`, 2.3× Z-slice, 15% 1m top-3 prec | Beats `sure_then_big` / uniform Z-slice cleanly with 95% CI > 0 on realistic expert-time simulator | Keep `sure_then_big` + `worst-first` + Scene Overview (verified on v6!) |
-| **`judge_general` Skewness Guard** | Plain STAPLE at `n >= 5` (weak on one-sided bites) | Fixes one-sided pools (`0.41 → >= 0.80`) with zero regression on SynapseNet / MitoEM / DSB 2018 | Keep `judge_v6_1` general path |
+| **Prioritization (`EVI`, Submodular Z-Slice, 1m Core Filter)** | `sure_then_big`, 2.3× Z-slice, 15% 1m top-3 prec | Beats `sure_then_big` / uniform Z-slice cleanly with 95% CI > 0 on realistic expert-time simulator | Keep `sure_then_big` + `worst-first` + Scene Overview (verified on `113ece8b`!) |
+| **`judge_general` Skewness Guard** | Plain STAPLE at `n >= 6` (weak on one-sided bites) | Fixes one-sided pools (`0.41 → >= 0.80`) with zero regression on SynapseNet / MitoEM / DSB 2018 | Keep `judge_v6 @ 113ece8b` general path |
 
 ### Morning Sprint at 09:00 UK (17 Dec — Humans Take Over, Submission Freeze Path)
-1. **09:00–09:30:** Read the **08:30 Morning Report**; team votes YES/NO on promoting any green `judge_v7` upgrades into `shared/app/` and regenerating 3D CSVs if anything beat `v6_1`.
+1. **09:00–09:30:** Read the **08:30 Morning Report**; team votes YES/NO on promoting any green `judge_v7` upgrades into `shared/app/` and regenerating 3D CSVs if anything beat `113ece8b`.
 2. **09:30–10:00:** Run the **30-min human sprint** (`workspaces/yoel/people-test/` 15 min + `WL006/WL007` blind eye check 15 min).
-3. **10:00:** **Team votes YES to unlock the 37 lamella holdout images ONCE** → execute `eval_holdout_locked.py` across `{v5, v6, v6_1, v7 (if kept), judge100}` → lock all final numbers in `2026-12-16-best-results-by-deliverable.md` and `shared/explorer/web/explain.json`.
+3. **10:00:** **Team votes YES to unlock the 37 lamella holdout images ONCE** → execute `eval_holdout_locked.py` across `{v5, v6@113ece8b, v7 (if kept), judge100}` → lock all final numbers in `2026-12-16-best-results-by-deliverable.md` and `shared/explorer/web/explain.json`.
 4. **10:30–22:00:** Finalize `shared/app/` & public demo deploy, record the 2-minute video (including the Closed-Loop Retraining + Live App + Loop film!), polish the 1–2 page summary, publish clean public repo, and submit to `https://tally.so/r/rD64k2` well ahead of **18 Dec, 05:00 UK**.
