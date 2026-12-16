@@ -2,10 +2,18 @@
 
 Only Will and Will's agents write here. Everyone can read it. Rules: `AGENTS.md`, "Workspaces".
 
-## `overnight-plan.md`: draft plan for the night of 15 to 16 Dec
+## `overnight/`: the overnight run, 15 to 16 Dec (done)
 
-Features to build for each pillar and dataset, plus one scorecard to judge them by. A draft for Will to settle, not
-agreed with the team yet.
+Report at the top of `docs/notes/2026-12-15-overnight-plan.md`; decision sheet `docs/notes/2026-12-15-judge-design-decision.md`.
+- `judge/`: **the recommended judge in the app's format** (`overnight_judge.py`, `params.json`, `README.md`).
+- `design/`: the design tables (a row per mask x technique), every analysis script, outputs in `design/out/`, `explanations.html`.
+  `design_outside/` (SynapseNet) and `design_mito/` (MitoEM): outside data with real labels.
+- `track1/`: our own segmentation models (real model mistakes). `techniques.py`, `build_tables.py`, `designs.py`: the pipeline.
+- `results.tsv` (every experiment), `STATE.md`, `notes/` (final look, failures, robustness, extras), `visual/` (Fred's visual loop).
+
+## `overnight-plan.md`: the earlier draft plan
+
+Superseded by `docs/notes/2026-12-15-overnight-plan.md`, which the run followed.
 
 ## Label-free signal sweeps
 
