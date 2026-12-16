@@ -59,7 +59,7 @@ With samples:
 
 With the visitor's own folder:
 
-- One image at a time. A lamella image takes 1.5 to 2 s, the organisers' 169 images about 6 minutes, a volume of 512 x 512 x 135 with 8 masks 40 s. The first images can be checked after 25 s.
+- One image at a time. A lamella image takes 1.5 to 2 s, the organisers' 169 images a bit over 5 minutes, a volume of 512 x 512 x 135 with 8 masks 40 s. The first images can be checked after 30 s.
 - Volumes up to about that size, as a page gets 4 GB of memory at most. A larger one goes to the person, with the reason.
 - No model file for one or two masks (there is an `onnxruntime` for browsers, not tried).
 - TIFF files compressed with JPEG or JPEG 2000 cannot be read, and the page names the compression.
