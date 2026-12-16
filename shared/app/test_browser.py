@@ -71,6 +71,11 @@ try:
         assert not page.locator("#watch").count(); page.locator("[data-place=here]").click(); page.locator("[data-kind=lamella]").click(); page.locator("#kept-in > summary").click(); page.locator("#lab-folder").fill(f"{mine}/images"); page.locator("#turn-on .main").click()
         page.locator("#send-sample").click(timeout=20000); page.locator("#heard-line", has_text="sample-1 is accepted").wait_for(timeout=60000); assert page.locator(".thru.on").count() == 2; page.locator("#message > summary").click(); assert '"outcome": "accept"' in page.locator("#heard").inner_text(); ruler("lab page, a decision"); page.screenshot(path=f"{out}/heard.png")
         page.locator("[data-step='1']").click(); page.locator("[data-place=network]").click(); ruler("lab page, where"); page.locator("[data-step='3']").click(); page.locator("[data-get=call]").click(); page.locator("#lab-save .main").click(trial=True, timeout=5000); ruler("lab page, an address")
+        # the lab's own software fetches that decision and sends the image itself: the page turns into how it goes
+        root = address.replace("sample/", ""); assert page.request.get(root + "cases/sample-1").json()["event"] == "decided" and not page.locator(".how").count()
+        at = pathlib.Path(__file__).resolve().parent / "mask_inbox/sample"; some = lambda p: {"name": "x.tif", "mimeType": "image/tiff", "buffer": (at / p / "img_0004.tif").read_bytes()}
+        page.locator("h1").click(); assert page.request.post(root + "cases", multipart={"case": "mine", "image": some("images"), "model_1": some("masks/model_1"), "model_2": some("masks/model_2")}).status == 202
+        page.locator(".how h2", has_text="Connected").wait_for(timeout=15000); assert "mine" in page.locator("#last-in").inner_text(); ruler("lab page, connected"); page.screenshot(path=f"{out}/connected.png")
         page.goto(address.replace("sample/", "docs/")); page.wait_for_selector("#page h1"); page.screenshot(path=f"{out}/docs.png")
         assert said == ["unsure"] and not odd and not wrong and not other, "\n".join(map(str, (said, odd, f"{other} pixels of the error map are not grey or red", *wrong)))
         print("ok ", channel, b.version); b.close()

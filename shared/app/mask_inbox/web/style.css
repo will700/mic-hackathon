@@ -556,7 +556,9 @@ details[open]:not(#export) > summary .icon { transform: rotate(180deg); }
 .agent p { font-size: var(--t-13); }
 .how { border-radius: 12px; }
 .how .pair { align-items: center; min-height: 44px; gap: var(--s-3); margin-top: calc(-1 * var(--s-2)); }
-#set-up + .more { margin-top: calc(-1 * var(--s-5) + var(--s-1)); }
+.how .grow { flex: 1; }
+.connect #no:empty { display: none; }
+#set-up:not([open]) + .more { margin-top: calc(-1 * var(--s-5) + var(--s-1)); }
 .how dl { display: grid; grid-template-columns: 208px minmax(0, 1fr); gap: var(--s-2) var(--s-4); margin: var(--s-3) 0 0; font-size: var(--t-14); }
 .how dt { color: var(--subtle); }
 .how dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }

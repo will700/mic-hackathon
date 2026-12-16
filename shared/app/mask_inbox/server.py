@@ -73,7 +73,7 @@ class App:
         self.wait, self.asks = None, None  # wait: a program waits for the person. asks: a folder that came with the command, and of which nobody said what is in it
         self.door, self.outbox, self.given, self.address = None, None, False, None  # only for a lab. given: the address came with the command
         self.second, self.by_command, self.way_in, self.shut, self.knocks, self.loop = None, False, None, None, {}, None  # for other computers: the second address, whether the command opened it, what was saved, why it is not open, and who came
-        self.since, self.contact, self.told, self.noted = "", None, None, 0  # since when a lab is connected, when its software called last, the last decision it fetched, and when that was written down
+        self.since, self.contact, self.told, self.noted, self.refused = "", None, None, 0, None  # refused: the last upload, if it could not be taken. since when a lab is connected, when its software called last, the last decision it fetched, and when that was written down
 
     def try_sample(self):
         """The images that come with the tool, fresh each time, with results in a temporary folder."""
@@ -222,9 +222,11 @@ class App:
                 raise Problem("Your lab is not connected.")
             self.may_leave()
             door, box = self.door, self.outbox
-            self.door, self.outbox, self.address, self.way_in, self.knocks = None, None, None, None, {}
+            self.door, self.outbox, self.address, self.way_in, self.knocks, self.refused = None, None, None, None, {}, None
             self.lock_up()
             self.runner.stop()
+            if len(self.store.judged()) == len(self.store.cases) > 0:
+                self.runner.status("finished")  # nothing is left to go on with
             box.stopping.set()
             box.thread.join(3)  # if a message is on its way for longer, it is sent once more later
             box.held.close()
@@ -378,7 +380,7 @@ class App:
         went = [{**x, "way": way} for way, some in (("out", out.sent), ("in", store.arrived)) for x in reversed(list(some))]
         came = [a for a in reversed(store.arrived) if a["posted"] or a["time"] > self.since]
         theirs, told = next((a for a in came if a["posted"] != "here"), None), max([x for x in (self.told, *out.sent) if x and x["outcome"] != "review"], key=lambda x: x["time"], default=None)
-        return {"on": True, "since": self.since, "theirs": theirs, "told": told, "contact": max([x for x in (self.contact, theirs and theirs["time"], told and told["time"]) if x], default=None), "folder": str(door.folder), "object": run.get("object"), **self.spoken(run), "decided": store.decided(), "fixed": self.given or self.by_command, "loop": LOOP.is_file(), "heard": (out.since(0)["decisions"] or [None])[-1], "judging": self.judging(), "outside": outside, "boxed": BOXED and PASSWORD, "system": sys.platform, "examples": {"here": lab.examples(f"http://127.0.0.1:{port}"), **({k: lab.examples(v, key=True) for k, v in bases.items()})},
+        return {"on": True, "refused": self.refused, "since": self.since, "theirs": theirs, "told": told, "contact": max([x for x in (self.contact, theirs and theirs["time"], told and told["time"]) if x], default=None), "folder": str(door.folder), "object": run.get("object"), **self.spoken(run), "decided": store.decided(), "fixed": self.given or self.by_command, "loop": LOOP.is_file(), "heard": (out.since(0)["decisions"] or [None])[-1], "judging": self.judging(), "outside": outside, "boxed": BOXED and PASSWORD, "system": sys.platform, "examples": {"here": lab.examples(f"http://127.0.0.1:{port}"), **({k: lab.examples(v, key=True) for k, v in bases.items()})},
                 "command": f"{NAME} serve {quote(str(door.folder))} --object {what}{said} --port {port}" + ("" if usual else f" --results {quote(str(store.path))}"),
                 "to": out.to, "given": self.given, "trouble": out.trouble, "stopped": out.stopped, "waiting": len(out.waiting),
                 "secret": out.signs and ("given" if self.secret else "shown" if out.signs["shown"] else "new"),
@@ -661,28 +663,34 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.connection.settimeout(30)  # a sender that has gone quiet
         try:
             if not self.app.door:
-                return self.refuse(f"This window does not take cases. Start the tool with {NAME} serve.", 404)
+                return self.no(f"This window does not take cases. Start the tool with {NAME} serve.", 404)
             if self.cases():
-                return self.refuse("Send cases to /cases, with the name in the field case.", 404)
+                return self.no("Send cases to /cases, with the name in the field case.", 404)
             boundary = self.headers.get_boundary()
             if self.headers.get_content_type() != "multipart/form-data" or not boundary:
-                return self.refuse("Send the files as multipart/form-data, as curl -F does.")
+                return self.no("Send the files as multipart/form-data, as curl -F does.")
             if "Transfer-Encoding" in self.headers or not size.isdecimal():
-                return self.refuse("Say how long the upload is, in Content-Length.", 411)
+                return self.no("Say how long the upload is, in Content-Length.", 411)
             if len(size) > 15 or int(size) > lab.LIMIT:
-                return self.refuse(f"The upload is larger than {lab.LIMIT / 1e9:g} GB. Save big volumes in the watched folder instead.", 413)
+                return self.no(f"The upload is larger than {lab.LIMIT / 1e9:g} GB. Save big volumes in the watched folder instead.", 413)
             x = self.app.door.take(self.rfile, int(size), boundary)
+            self.app.refused = None
             if x["case"] not in self.app.door.ours:
                 self.app.hear()
             return self.send({**x, "judging": self.app.judging()}, code=202)
         except Problem as e:
-            return self.refuse(str(e))
+            return self.no(str(e))
         except ConnectionError:
             return None  # the sender has gone
         except OSError as e:
-            return self.refuse(f"The case could not be saved. {e.strerror or e}.", 500)
+            return self.no(f"The case could not be saved. {e.strerror or e}.", 500)
         except (ValueError, LookupError, AttributeError, TypeError):  # headers that Python's own reader trips over
-            return self.refuse("The upload could not be understood. Send it as multipart/form-data, as curl -F does.")
+            return self.no("The upload could not be understood. Send it as multipart/form-data, as curl -F does.")
+
+    def no(self, error, code=400):
+        """An upload that cannot be taken. The program hears why, and so does the person, on the page."""
+        self.app.refused = {"time": now(), "why": error}
+        return self.refuse(error, code)
 
     def refuse(self, error, code=400, **headers):
         """Say no to an upload. The rest of it is read and thrown away, or the sender sees a broken connection and not the reason."""

@@ -24,7 +24,7 @@ function start() {
   </main>`;
   if (RUN?.serves || !RUN) ask('lab').then((x) => {  // a lab that is connected, or was before the tool was closed
     const b = $('.ways [href="#/connect"]'); if (!b || x.error || !x.on && !x.was) return;
-    $('span', b).textContent = x.on ? (x.theirs ? 'Connected' : 'Waits for the first image') : 'Was connected. Go on';
+    $('span', b).textContent = x.on ? (x.theirs ? 'Connected' : 'Waits for the first image') : 'Was connected. Go on'; if (!x.on) { b.classList.add('main'); $('#try').classList.remove('main'); }  // blue is the next step
     if (!x.on) b.onclick = async (e) => { e.preventDefault(); const r = await ask('go-on', {}); if (r.error) { $('#oops').hidden = false; $('#oops').innerHTML = `${icon('alert')}<span>${esc(r.error)}</span>`; return; } await poll(); location.hash = '#/connect'; };
   });
   $('#try').onclick = async (e) => { const b = e.currentTarget; b.disabled = true; const x = await trySample(true); if (x && b.isConnected) { b.disabled = false; $('#oops').hidden = false; $('#oops').innerHTML = `${icon('alert')}<span>${esc(x)}</span>`; } };

@@ -11,7 +11,7 @@ async function connect() {
   <header class="top">${brand()}${RUN ? `<a class="btn quiet" href="#/">${icon('back')}All images</a>` : ''}<span class="grow"></span>${docsLink('#sending-images')}</header>
   <main class="connect"><h1>Connect your lab</h1>
     <div class="flow" role="group" aria-label="The loop"><div><b>Your software</b><span>makes the masks</span></div>${arrow('in', 'Images')}<div class="us"><b>Segmentation check</b><span>judges them, or asks you</span></div>${arrow('out', 'Decisions')}<div><b>Your software</b><span>goes on</span></div></div>
-    <div id="ends"></div></main>`;
+    <div id="no" role="status"></div><div id="ends"></div></main>`;
   await labNews();
 }
 const arrow = (k, name) => `<div class="thru" id="light-${k}"><b>${name}</b><i aria-hidden="true"></i><span></span></div>`;
@@ -90,8 +90,8 @@ const again = async () => { await poll(); if ($('.connect')) { Object.assign(lab
 const line = (name, id, text = '') => `<dt>${name}</dt><dd id="${id}">${text}</dd>`;
 const keptIn = (x) => `<b class="strong">${esc(x.folder)}</b>, ${esc(x.called || x.object)}. ${x.fixed ? '' : '<button type="button" class="link" id="lab-move">Change or disconnect</button>'}`;
 const connected = (x) => `<section class="card how"><div class="pair"><h2>Connected</h2><span>since ${clock(x.since)}</span><span class="grow"></span><span id="to-you"></span></div>
-    <dl>${line('Last image', 'last-in')}${line('Last decision', 'last-out')}${line('Waits for you', 'waits')}${line('Last call of your software', 'last-call')}${line('Images are kept in', 'kept', keptIn(x))}</dl><div id="how-oops"></div></section>`;
-const wasConnected = (x) => `<section class="card how"><div class="pair"><h2>Was connected</h2><span>since ${clock(x.was.since)}</span><span class="grow"></span><button type="button" class="btn main big" id="go-on">Go on</button></div>
+    <dl>${line('Last image', 'last-in')}${line('Last decision', 'last-out')}${line('Your software got last', 'last-told')}${line('Waits for you', 'waits')}${line('Last call of your software', 'last-call')}${line('Images are kept in', 'kept', keptIn(x))}</dl><div id="how-oops"></div></section>`;
+const wasConnected = (x) => `<section class="card how"><div class="pair"><h2>Was connected</h2><span class="grow"></span><button type="button" class="btn main big" id="go-on">Go on</button></div>
     <dl>${x.was.contact ? line('Last call of your software', 'was-call', clock(x.was.contact)) : ''}${line('Images are kept in', 'was-in', `<b class="strong">${esc(x.was.folder)}</b>, ${esc(x.was.called)}`)}</dl><div id="go-oops"></div></section>`;
 
 const question = (x) => `<div class="picks" role="radiogroup" aria-label="${STEPS[0]}">${Object.entries(PLACES).map(([k, n]) => `<button type="button" role="radio" data-place="${k}" aria-checked="${k === where(x)}"><b>${n}</b></button>`).join('')}</div>`;
@@ -176,12 +176,13 @@ function labLive(x, was) {
   const m = x.arrived ? x.heard : null, same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   light('in', !!x.arrived, x.arrived ? `${esc(x.arrived.case)}, ${clock(x.arrived.time)}` : 'Nothing yet', was && x.on && !same(was.arrived, x.arrived));
   light('out', !!m && !x.trouble, x.trouble ? 'Does not arrive' : m ? `${esc(m.case)} ${SENT[m.outcome]}` : 'Nothing yet', was && x.on && m && !x.trouble && !same(was.heard, m));
+  put('#no', x.refused ? oopsLine(`An upload was refused, ${clock(x.refused.time)}. ${x.refused.why}`) : '');
   if (!x.on || lab.moving) return;
   const all = x.examples[where(x)] || x.examples.here, fill = (t) => esc(lab.key ? t.replaceAll('YOUR-KEY', lab.key) : t), o = x.outside;
   put('#state-1', PLACES[where(x)]); put('#state-2', x.theirs ? `Your software sent ${esc(x.theirs.case)}, ${clock(x.theirs.time)}` : x.arrived ? 'Sample, sent from here' : ''); put('#state-3', x.trouble ? 'Your address does not take it' : x.told ? `Your software got ${esc(x.told.case)}, ${clock(x.told.time)}` : '');
   if (allDone(x)) {
     const n = inRoute('review').length;
-    put('#last-in', `${esc(x.theirs.case)}, ${clock(x.theirs.time)}`); put('#last-out', `${esc(x.told.case)} ${SENT[x.told.outcome]}, ${clock(x.told.time)}`); put('#last-call', clock(x.contact)); put('#waits', n ? plural(n, 'image') : 'Nothing');
+    put('#last-in', `${esc(x.theirs.case)}, ${clock(x.theirs.time)}`); put('#last-out', m ? `${esc(m.case)} ${SENT[m.outcome]}` : 'Being judged'); put('#last-told', `${esc(x.told.case)} ${SENT[x.told.outcome]}, ${clock(x.told.time)}`); put('#last-call', clock(x.contact)); put('#waits', n ? plural(n, 'image') : 'Nothing');
     put('#to-you', n ? `<a class="btn main big" href="#/">Look at ${n === 1 ? 'it' : 'them'}${icon('next')}</a>` : ''); put('#how-oops', x.trouble ? oopsLine(`Your lab's address, ${x.to}, ${x.trouble}. ${x.stopped ? 'The tool has stopped sending. A test message under Set-up starts it again.' : 'The tool keeps trying.'}`) : '');
   }
   put('#send', fill(all.send.curl)); put('#send-python', fill(all.send.python)); put('#ask-all', fill(all.ask.curl.split('\n\n')[1])); put('#ask-python', fill(all.ask.python)); put('#try', fill(all.try));

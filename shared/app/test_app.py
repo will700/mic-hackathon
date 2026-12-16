@@ -1309,6 +1309,7 @@ def test_the_page_knows_the_lab():
     ask("/api/send-sample", {}); until(lambda: ends()["heard"]); x = ends(); assert x["arrived"]["case"] == "sample-1" and x["theirs"] is x["told"] is None
     good = {"Authorization": f"Bearer {key}"}; m = upload(1)
     assert post(q, m, "sample-1", **good)[0] == 202; x = ends(); assert x["theirs"]["case"] == "sample-1" and x["contact"], "a sample's name that the lab uses is the lab's"
+    assert post(q, upload(1)[:1], "bad", **good)[0] == 400 and "no mask" in ends()["refused"]["why"] and post(q, m, "sample-1", **good)[0] == 202 and ends()["refused"] is None, "the page says what went wrong, until it goes right"
     until(lambda: app.store.cases["sample-1"]["status"] == "done"); assert ask("/cases/sample-1", p=q, **good)[1]["event"] == "decided"; x = ends(); assert x["told"]["case"] == "sample-1" and x["told"]["outcome"] == "accept"
     # closed and started again without a folder
     app.note(); app.close(); server.shutdown(); server.server_close(); assert not listens(q); text = (lab.keeps("").parent / "last.json").read_text(); assert key not in text and app.way_in is None and "hash" not in text
@@ -1320,6 +1321,14 @@ def test_the_page_knows_the_lab():
     (lab.keeps("").parent / "last.json").write_text('{"folder": 3}'); assert ends()["was"] is None; lab.note(None); app.close(); server.shutdown(); server.server_close()
     # with a command, the command says it each time
     app = App(spec); app.serve(f, "lamella", notify="http://127.0.0.1:9/x"); assert lab.last() is None; app.close(); web.FROM["network"] = "0.0.0.0"
+
+
+def test_decisions_wait_in_order():
+    """The lab's program is down while decisions are made. When it is back, each comes once, in the order they were made."""
+    r = Receiver(); app, port, f = lab_app("in-order", r.url, judge_file("in order", "def judge(*a): return good(*a)\n"))
+    for i in (3, 1, 4, 0, 2): post(port, upload(i)); until(lambda: f"c{i}" in app.outbox.last)
+    until(lambda: app.outbox.trouble); time.sleep(3.5); r.up(); until(lambda: not app.outbox.waiting, 30); assert [m["case"] for m in r.got] == ["c3", "c1", "c4", "c0", "c2"], [m["case"] for m in r.got]
+    app.close(); r.server.shutdown(); r.server.server_close()
 
 
 def test_changed_while_it_runs():

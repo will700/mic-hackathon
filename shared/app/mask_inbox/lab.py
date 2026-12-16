@@ -425,6 +425,7 @@ WAIT = 20  # seconds for an answer. Standard Webhooks says 15 to 30
 BUSY = (429, 502, 503, 504)  # it has too much to do, so no message is sent for a while. Any other error is about one message
 WRONG = ((socket.gaierror, "has a name that this computer cannot find"), (ConnectionRefusedError, "does not answer, as no program is listening there"), (TimeoutError, "does not answer within 20 seconds"),
          (ssl.SSLCertVerificationError, "has a certificate that this computer does not trust"), (ssl.SSLError, "does not speak HTTPS"), ((ConnectionError, http.client.HTTPException), "ends the call without an answer"))
+NOBODY = tuple(WRONG[i][1] for i in (0, 1, 3, 4))  # nobody read the message, so it is not the message's fault
 
 
 def mine():
@@ -555,6 +556,7 @@ class Outbox:
         self.last, self.waiting, self.looked, self.making, self.stopping = {}, {}, None, threading.Lock(), threading.Event()  # waiting: the newest message about a case, if it has not arrived
         self.sent, made = collections.deque(maxlen=20), {}  # sent: the last ones that arrived, for the page
         self.base = 0  # no version is lower than this: see upto()
+        self.behind = 0  # how many of those that wait are passed over, as the address failed at them
         self.count, self.at = 0, {}  # how many messages were ever made, and which of them is the newest about each case: for software that asks
         for line in read_lines(self.file):
             try:
@@ -627,7 +629,8 @@ class Outbox:
         while not self.stopping.wait(.3):
             try:
                 self.make()
-                for case in list(self.waiting):
+                waits, self.behind = sorted(self.waiting, key=lambda id: self.at.get(id, 0)), self.behind % max(1, len(self.waiting))  # in the order they were decided
+                for case in waits[self.behind:] + waits[:self.behind]:
                     url = self.url
                     if not url or self.stopping.is_set() or time.monotonic() < self.down[0]:
                         break
@@ -645,18 +648,20 @@ class Outbox:
                         if self.waiting.get(case) is line:
                             del self.waiting[case]  # before it is written down: if that fails, better twice after a restart than again and again now
                         self.later.pop(case, None)
-                        self.down = 0, 1, None
+                        back, self.down = bool(self.down[2]), (0, 1, None)
                         self.sent.append(self.brief(now(), line["message"]))
                         add_lines(self.file, [{"time": now(), "kind": "delivered", "case": case, "version": line["message"]["version"]}])
+                        again, self.behind = back and self.behind, 0
                     elif code == 410:
                         self.down = math.inf, 1, "answers that it wants no more messages (410 Gone)"
                     elif code and code not in BUSY:
                         self.later[case], self.down = (time.monotonic() + self.pause(pause, rest), min(2 * pause, 60), trouble), (0, 1, None)
                     else:
                         self.down = time.monotonic() + self.pause(self.down[1], rest), min(2 * self.down[1], 60), trouble
-                        if self.waiting.get(case) is line:  # another one is tried next, in case it is only this one
-                            self.waiting[case] = self.waiting.pop(case)
+                        self.behind += trouble not in NOBODY  # another one is tried next, in case it is only this one
                     self.report(arrived=not trouble)
+                    if not trouble and again:  # it works again: from the oldest
+                        break
             except OSError:
                 pass  # the disk is full or gone, which the run reports. Nothing is lost, as it is all worked out again
 
