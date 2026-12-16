@@ -1,12 +1,12 @@
 # Overnight, 15 to 16 Dec: the app around the judge
 
-_2026-12-15, Yoel with Claude. Status: **done, 16 Dec, 04:30.** Separate from the science run
+_2026-12-15, Yoel with Claude. Status: **done, 16 Dec, 04:15.** Separate from the science run
 (`docs/notes/2026-12-15-overnight-plan.md`), which works out the pillars. This runs on Yoel's laptop and touches only `shared/app/` and
 `workspaces/yoel/`. The design and all formats: `docs/notes/2026-12-15-product-system-design.md`._
 
 ## Morning report
 
-_Last changed 16 Dec, 04:30. For the 09:00 check-in._
+_Last changed 16 Dec, 04:15. For the 09:00 check-in._
 
 **The app works from start to finish, apart from the judge.** Scores are still invented, and every screen, file and message says so. All four steps are built, each was
 tested by a separate agent, and the problems they found are fixed unless listed below.
@@ -109,5 +109,5 @@ docs page show whatever reasons it is given, in a list: any number, any names. W
   filed under what the judge's process really read. All named attacks of both testers hold now and are permanent checks (`test_nothing_is_forgotten`), except one nobody can solve:
   new masks copied into the folder by hand before their image. A random storm of 320 rounds is running. Results folders made before this point ask the person again about what they
   had decided.
-- 16 Dec, 04:30: done. 1,120 storm rounds in all. What they found last: an outdated message about an image that had been deleted, a mask whose origin was forgotten when files
+- 16 Dec, 04:15: done. 1,120 storm rounds in all. What they found last: an outdated message about an image that had been deleted, a mask whose origin was forgotten when files
   changed during judging, a row missing from `decisions.csv` for an image saved again unchanged, and pages of harmless errors in the terminal when somebody hangs up. All fixed.
