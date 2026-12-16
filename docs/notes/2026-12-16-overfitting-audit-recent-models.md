@@ -26,7 +26,23 @@ No single script leaks across lamella milling sequences or opens the 37 locked h
   - Run the own-model ranking and E22 Accept bad-rate check (using `evaluate.fair_line`, not in-sample `quantile(0.25)`) plus outside transfer (SynapseNet) before adopting `u25d_staple` into the app.
   - For `ws_staple_full_bench.py`, do not tune `bg_cap` (`line 39`) on the 5+2 labelled volumes, and check 2- and 3-mask draws against the reference model (`shared/test-queue/open/1-with-2-to-5-given-3d-masks-does.md`).
 
-## 3. Already clean or explicitly flagged by owners
+## 3. Yoel: Judge v6 scorecard (`docs/notes/2026-12-16-judge-audit-and-v6.md`, `workspaces/yoel/judge-audit/judge_v6.py`)
+
+Added 2026-12-16, 17:35 (Fred's independent check of `exp_lamella_look.py`, `exp_placenta_image.py`, and `exp_onemask_lab.py`):
+
+- **Clean / genuinely verified:**
+  - Vesicles Active-Region LOO-STAPLE (`0.892 -> 0.976` given; `0.736 -> 0.857` across all 47 volumes on our 11 own models; `0.716 -> 0.787` on the 5 real-label volumes): zero fitted parameters, confirmed out-of-sample on Will's workstation.
+  - Lamella 16-bit (`24.1% -> 70.4%` per sequence): developed on Fred's 65-image `look` half and confirmed once on the untouched 67-image `check` half (`14.8% -> 63.0%` per sequence); the 37 locked holdout images stay 100% untouched.
+- **One genuine leak on the scorecard (must be fixed before presenting):**
+  1. **`Lamella 1-mask Error Map Recall: 96.6%` is in-sample.** `exp_onemask_lab.py:250-294` scores `lam_l_s0` (trained on the proofread masks of all 132 `dev` images) on those exact same 132 `dev` images. The script's own comment (`line 250`) flags this, yet `96.6%` appears on `judge_v6_scorecard.png` under *"LEAK-FREE"*. Recompute `1 - P_ref` using Will's out-of-fold E6c models before reporting it. (Vesicle `99.5%` and placenta `42.3%` error-map recalls *are* out-of-sample.)
+- **Three soft-overfitting / missing-check caveats:**
+  2. **Lamella 8-bit dropped on Fred's untouched `check` half (`70.9% -> 59.3%` per sequence; `2026-12-16-judge-audit-and-v6.md:42`):** headline `+4.5` points combines a big 16-bit jump with an 8-bit drop.
+  3. **Placenta (`0.927 -> 0.939`):** `exp_placenta_image.py` chose the `0.75 / 0.25` blend and `0.75 / 0.15` core thresholds while looking at the 2 labelled volumes (`WL011` up `0.890 -> 0.976`, `WL019` down `0.963 -> 0.902`). Needs verification on the other 18 unlabelled volumes, our 11 own models, and outside data (SynapseNet / MitoEM).
+  4. **Lamella 1-mask AUROC (`0.739 -> 0.887`):** scaling uses clean 5-fold sequence-grouped CV, but selecting which 5 of 11 checks to keep (`exp_onemask_lab.py:312-332`) was done on all 132 `dev` images, and `cut = np.quantile(accs, 0.25)` (`line 308`) is computed in-sample.
+  5. **Missing E22/E23 own-model Accept bad-rate check:** the scorecard does not test whether Judge v6's `Accept`/`Reject` verdicts hold on our own trained models.
+  6. **3–4 mask 3D fallback (`0.500` on vesicles):** Judge v6 falls back to plain agreement for `n = 3–4` masks, whereas Fred's fewer-masks result and Will's E36 (58 volumes) show the reference model (or average rank with agreement) beats agreement for 2–5 masks.
+
+## 4. Already clean or explicitly flagged by owners
 
 - **Will's deployed references (`workspaces/will/dayrun/reference/`):** `E17` fixed the 3D calibration leak (`loop`-trained reference, `sealed` cut-offs); `reference/README.md` already warns never to score `lam_l_s0` (trained on all 132 `dev` images) or `{ves,pla}_u2d_s0` on their training data.
 - **Yoel's `model-page/` and `lab-learns/`:** both READMEs already note explicitly that their lamella rules were chosen while looking at the 132 `dev` images and are therefore slightly optimistic.
