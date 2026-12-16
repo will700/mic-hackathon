@@ -23,7 +23,7 @@ def colours_of(classes, free=False):
 def check(folder, object, picture=None, numbers=None, say=print):
     """True if nothing is wrong. Says in words what it found."""
     found, kind = readers.scan(folder), kinds.kind(object, numbers, kinds.before(pathlib.Path(folder).expanduser() / "results"))
-    classes, meaning, colours = kind["classes"], kinds.ours(kind), colours_of(classes, OBJECTS[kind["object"]].get("free"))
+    classes, meaning, colours = kind["classes"], kinds.ours(kind), colours_of(kind["classes"], OBJECTS[kind["object"]].get("free"))
     cases, sources, wrong, lacks, share, n, rows = found["cases"], found["sources"], [], [], np.zeros(len(classes)), 0, []
     some = {round(i * (len(cases) - 1) / max(1, ROWS - 1)) for i in range(ROWS)}  # the first, the last and one between them
     for k, case in enumerate(cases):
