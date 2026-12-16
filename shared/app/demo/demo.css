@@ -1,0 +1,24 @@
+/* Only for the demo, after style.css. Sizes and colours are the tokens from there. */
+.notice.demo { justify-content: space-between; text-align: left; padding: var(--s-1) var(--s-5); }
+.notice.demo nav { display: flex; gap: 2px; }
+.notice.demo nav a { padding: 4px 12px; border-radius: var(--r-2); text-decoration: none; color: var(--text); min-height: var(--tap); display: flex; align-items: center; }
+.notice.demo nav a:hover { color: var(--ink); }
+.notice.demo nav a[aria-current] { background: var(--paper); color: var(--ink); box-shadow: 0 0 0 1px var(--line); }
+.notice.demo .link { font: inherit; font-weight: var(--medium); margin-right: var(--s-2); }
+.demo-start { max-width: 760px; padding-top: var(--s-6); }
+.demo-panels { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-3); }
+.demo-panels img { display: block; width: 100%; height: auto; border-radius: var(--r-2); background: var(--stage); }
+.demo-panels span { display: block; margin-top: var(--s-1); font-size: var(--t-13); color: var(--ink); }
+.demo-kinds { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; border: 1px solid var(--line); border-radius: var(--r-2); background: var(--paper); overflow: hidden; }
+.demo-kinds li + li { border-top: 1px solid var(--line); }
+.demo-kinds a { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3); color: var(--text); text-decoration: none; }
+.demo-kinds a:hover { background: var(--fill); }
+.demo-kinds img { width: 96px; height: 64px; border-radius: 4px; flex: none; }
+.demo-kinds span { flex: 1; min-width: 0; }
+.demo-kinds b { display: block; color: var(--ink); font-weight: var(--medium); }
+@media (max-width: 900px) {
+  .notice.demo { padding: var(--s-1) var(--s-4); }
+  .demo-start { padding-top: var(--s-5); }
+  .demo-panels { gap: var(--s-2); }
+  .demo-start .pair .btn { width: 100%; justify-content: center; }
+}

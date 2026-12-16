@@ -1168,6 +1168,81 @@ for name, x, _ in hooks: fits(x, api["webhooks"][name]["post"]["requestBody"]["c
 print("fits")"""
         out = subprocess.run(["uv", "run", "--no-project", "--with", "openapi-spec-validator", "--with", "jsonschema", "python", "-c", code], input=json.dumps([api, seen, hooks]), capture_output=True, text=True, cwd=TMP); assert out.stdout.strip() == "fits", out.stderr[-1500:]
     app.close(); second.shutdown(); r.server.shutdown(); r.server.server_close()
+def test_demo():
+    """The public demo: its script gives the page the same answers as the real tool, and it knows every call the page makes."""
+    sys.path.insert(0, str(HERE / "demo"))
+    import build
+    f = folder("for the demo", 4)
+    store = go(f)
+    site = TMP / "demo site"
+    build.site(site, {"lamella": store.path}, picks=None)
+    build.check(site, dev=None)
+    text = (site / "demo/lamella.json").read_text(encoding="utf-8")
+    assert str(TMP) not in text and json.loads(text)["counts"] == {"lamella": 4}
+    (site / "results/cases/c0.masks.bin").rename(TMP / "elsewhere")
+    fails_with(lambda: build.check(site, dev=None), "results/cases")
+    (TMP / "elsewhere").rename(site / "results/cases/c0.masks.bin")
+    for name, bad in {"x.md": "look in /Users/someone/data", "y.json": "write to someone@example.com", "z.js": "img_0000"}.items():  # each of these stops a build
+        (site / name).write_text(bad, encoding="utf-8")
+        fails_with(lambda: build.check(site, dev={"img_0001"}), name)
+        (site / name).unlink()
+
+    app = App(sample=False); app.show(store.path)
+    c = {x["id"]: x for x in app.state(0, "")["cases"]}
+    say = lambda kind, id, **more: {"kind": kind, "case": id, "files": c[id]["files"], "judge": c[id]["judge"], **more}
+    asks = [i + 1 for i in c["c1"]["order"] if c["c1"]["masks"][i]["flags"]]  # the masks with a place to ask about, best first
+    a, b = asks[0], asks[-1]; assert a != b, c["c1"]
+    steps = [[say("answer", "c1", mask=a, place=1, says="others")], [say("answer", "c1", mask=b, place=1, says="unsure"), say("answer", "c1", mask=a, place=1, says=0)], [say("answer", "c1", mask=a, place=1, says=None)],
+             [say("answer", "c1", mask=a, place=1, says="else")], [{"kind": "mode", "mode": "lenient"}],
+             [say("spot", "c2", spot=None, path=[[20, 20], [60, 20], [60, 60], [20, 60]], says=3)], [say("spot", "c2", spot=None, path=[[90, 70], [110, 70], [110, 80]], says=0)], [say("spot", "c2", spot=1, path=None, says=None)],
+             [say("decision", "c0", outcome="accept", mask=2, next_step="", saw=None)], [say("decision", "c3", outcome="reject", mask=None, next_step="image again", saw=None)],
+             [say("decision", "c0", outcome=None, mask=None, next_step="", saw="accept")], [say("decision", "c0", outcome="reject", mask=None, next_step="segment again", saw=None)]]
+    def seen(s):  # an outline covers the pixels it touches here, and those whose middle is inside there: the same but for its edge
+        return {x["id"]: {**x["said"], "spots": {str(k): [v["says"], v["by"], v["path"]] for k, v in x["said"].get("spots", {}).items()}} for x in s["cases"]}
+    want = []
+    for lines in steps:
+        app.store.say(lines)
+        rows = {t: [r for r in csv.reader(io.StringIO(app.store.table(t))) if not r[2].startswith("drawn")] for t in ("decisions", "answers", "scores")}
+        want.append([seen(app.state(0, "")), app.state(0, "")["mode"], rows])
+    (TMP / "demo.mjs").write_text("""
+import fs from 'node:fs'; import vm from 'node:vm';
+const [site, steps] = [process.argv[2], JSON.parse(fs.readFileSync(0, 'utf8'))], kept = {};
+const store = { getItem: (k) => kept[k] ?? null, setItem: (k, v) => { kept[k] = v; }, removeItem: (k) => { delete kept[k]; } };
+Object.assign(globalThis, { window: globalThis, localStorage: store, sessionStorage: store, location: { search: '', hash: '#/case/c0' }, history: { replaceState() {} }, addEventListener() {}, document: { getElementById: () => null },
+  fetch: async (f) => new Response(fs.readFileSync(`${site}/${f}`)) });
+vm.runInThisContext(fs.readFileSync(`${site}/demo/demo.js`, 'utf8'));
+const ask = async (what, body) => (await fetch(`api/${what}`, body && { body: JSON.stringify(body) })).json(), out = [];
+for (const lines of steps) {
+  const r = await ask('say', { lines }); if (r.error) throw r.error;
+  const s = await ask('state?since=0&boot='), files = {};
+  for (const t of ['decisions', 'answers', 'scores']) files[t] = await (await fetch(`results/${t}.csv`)).text();
+  out.push([s.cases, s.mode, files, s.run]);
+}
+console.log(JSON.stringify({ out, calls: DEMO.calls, small: await ask('say', { lines: [{ ...steps[5][0], path: [[1, 1], [2, 1], [2, 2]] }] }), other: await ask('nothing', {}) }));""", encoding="utf-8")
+    if not (node := shutil.which("node")):
+        return print("    no Node.js here, so the script itself was not run")
+    got = subprocess.run([node, TMP / "demo.mjs", site], input=json.dumps(steps), capture_output=True, text=True, encoding="utf-8"); assert got.returncode == 0, got.stderr
+    got = json.loads(got.stdout)
+    drop = lambda said: {id: {k: {x: v[x] for x in ("file", "places", "key")} if k == "corrected" else v for k, v in s.items()} for id, s in said.items()}
+    for lines, (cases, mode, rows), (cases_, mode_, files, run) in zip(steps, want, got["out"]):
+        assert drop(cases) == drop(seen({"cases": cases_})) and mode == mode_, (lines, cases, seen({"cases": cases_}))
+        for t in rows:
+            assert rows[t] == [r for r in csv.reader(io.StringIO(files[t].lstrip("\ufeff"))) if not r[2].startswith("drawn")], (t, lines)
+        assert run["folder"] == run["results"] == "" and (run["status"], run["done"]) == ("finished", 4)
+    assert "too small" in got["small"]["error"] and "demo" in got["other"]["error"]
+    asked = {w for p in (HERE / "mask_inbox/web").glob("*.js") for w in re.findall(r"\bask\(['`]([a-z]\w*)", p.read_text(encoding="utf-8"))}
+    assert {"state", "say", "open"} <= asked <= set(got["calls"]), f"the page makes calls that demo/demo.js does not know: {asked - set(got['calls'])}"
+
+
+def fails_with(act, word):
+    try:
+        act()
+    except SystemExit as e:
+        assert "NOT READY" in str(e) and word in str(e), e
+        return
+    raise AssertionError(f"nothing stopped {word}")
+
+
 
 
 if __name__ == "__main__":
