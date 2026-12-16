@@ -1979,6 +1979,116 @@
 "result": "",
 "status": "info",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "19:36",
+"who": "Will (day run)",
+"ds": "all",
+"name": "E41 (test queue, Fred): judge v6 with 3 to 5 3D masks vs ordering by the reference or by the average of reference and median-overlap ranks (Fred); 8 draws per size, 42 vesicle + 16 placenta given (truth = vote of the left-out given masks), labelled (real labels, looked at again), own model masks (truth = vote Dice)",
+"why": "fold Fred's rule into v6?",
+"result": "Yes, the average of ranks for 3 to 5 masks. Given masks, order vs v6: vesicles 3/4/5 masks +0.09 (+0.04 to +0.14) / +0.04 (0.00 to +0.08) / +0.46 (+0.39 to +0.52); placenta +0.12 / +0.23 / +0.13 (all intervals above zero). Real labels: vesicles -0.09 (ns) / 0.00 / +0.28; placenta +0.33 / +0.14 / +0.17. Own masks: no clear harm (vesicles +0.02/+0.17/-0.01; placenta -0.07/-0.03/-0.07, all ns). The reference alone is riskier (vesicle real labels, 4 masks -0.15). e41/report_e41.md",
+"status": "kept",
+"source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "19:36",
+"who": "Will (day run)",
+"ds": "all",
+"name": "E41b: why v6 fails at 5 vesicle masks: its LOO-STAPLE score (used from 5 binary masks) vs its own median overlap vs the reference vs the average of ranks, 5 masks to all; given, labelled, own masks; also placenta (bears on judge_general, which uses STAPLE from 5)",
+"why": "v6 order 0.13 at 5 given vesicle masks in E41",
+"result": "STAPLE is the cause: 5 given vesicle masks 0.19 vs median 0.57 (+0.38, +0.32 to +0.43); real labels 0.46 vs 0.78. Level at 6 (0.74 / 0.77), best from 7 (0.90; all 8: 0.98), so the submission CSV is unaffected. Smallest fix use_staple = n >= 6. Own vesicle masks: STAPLE beats median at every size (0.86 vs 0.73). Placenta given masks: STAPLE worst at every size (real labels 0.24 to 0.50 vs average of ranks 0.88 to 0.94); own placenta masks it is best: judge_general's STAPLE needs a check per object. e41/report_e41.md",
+"status": "kept",
+"source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "19:40",
+"who": "Will (day run)",
+"ds": "all",
+"name": "E44 (test queue): judge_general / v6 LOO-STAPLE vs median overlap with 3 to 11 masks, SynapseNet (55 volumes, REAL labels), our 11 own models' masks, 8 draws per size",
+"why": "E41b found STAPLE weak on given masks; is judge_general (STAPLE from 5) wrong for other objects?",
+"result": "No: on real model masks STAPLE wins from 4 masks on (4: +0.06, 5: 0.57 vs 0.43, 7: 0.54 vs 0.37, all 11: 0.88 vs 0.57; intervals all clear of zero); median wins at 3 (+0.09), as the judge already does. STAPLE is weak only on the given masks. So for v6 with 5 vesicle masks use the average of ranks (level with STAPLE on model masks, far better on given), not a higher STAPLE threshold. e44/report_e44.md",
+"status": "kept",
+"source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "19:42",
+"who": "Will (day run)",
+"ds": "MitoEM",
+"name": "E44b: the same STAPLE vs median test on MitoEM mitochondria (21 volumes, real labels, our 9 models' masks, 8 draws of 3 to 7 masks and all)",
+"why": "does E44 hold on a second object?",
+"result": "Yes: median better at 3 (+0.18, +0.05 to +0.31), level at 4, STAPLE better from 5 (5: 0.40 vs 0.34; 6: 0.52 vs 0.40; 7: 0.58 vs 0.47; all 9: 0.61 vs 0.52). judge_general's switch to STAPLE at 5 is right on both objects with real labels. e44/report_e44.md",
+"status": "info",
+"source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "19:44",
+"who": "Will (day run)",
+"ds": "all",
+"name": "E46 (follow-up to E41): judge v6's 3D Accept with 3 to 5 given masks (top mask's median overlap >= floor 0.748 / 0.792), replayed from the E41 cache with v6's order, Fred's average of ranks and the reference; bad = fixed leave-one-out Dice below the 25% line; labelled with real labels",
+"why": "does Fred's rule keep v6's Accept promise?",
+"result": "Yes. Bad among accepted 0 to 1.3% for every rule and size (given and real labels). At 5 vesicle masks v6 puts a bad mask first in 38% of draws (real labels 22%), caught by the floor (accepts 40%); the average of ranks never puts a bad one first and accepts 58% (real labels 55% vs 35%). A first draft with the draw-wise truth showed ~50% bad at 4-5 masks: a parity artefact, fixed. e46/report_e46.md",
+"status": "kept",
+"source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "19:45",
+"who": "Will (day run)",
+"ds": "all",
+"name": "E41 robustness: E41's given-mask draws re-scored against each mask's fixed leave-one-out Dice",
+"why": "is E41's gain an artefact of the draw-wise truth?",
+"result": "No for 5 vesicle masks (+0.37, +0.31 to +0.43) and placenta (+0.13 / +0.17 / +0.14); vesicles 3-4 masks only +0.03 (intervals cross zero). e41/loo_truth_check.py",
+"status": "info",
+"source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "19:49",
+"who": "Will (day run)",
+"ds": "all",
+"name": "E47 (test queue): exact copies of one mask and judge v6's vesicle order: each of the 8 given masks of 47 volumes copied once or twice (STAPLE vs median, v6's own function); own model masks copied once",
+"why": "should the app judge byte-identical masks once?",
+"result": "Yes. STAPLE: one copy of a bad given mask puts it first in 18% of cases, two copies 49% (from 0%); own model masks: one copy lifts a good mask to first 51% (from 12%), a bad one 3%. Median overlap: a bad mask never reaches first. Judging exact copies once undoes it by construction (E40 found it helps placenta too). Near-copies not covered. e47/report_e47.md",
+"status": "kept",
+"source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "19:49",
+"who": "Will (day run)",
+"ds": "vesicles",
+"name": "E47b: near-copies: do seed-family members among our 11 own vesicle masks (three 2D seeds, two 3D seeds) rank higher than their truth under STAPLE vs median overlap? (E47 cache)",
+"why": "does the copy risk extend to near-copies?",
+"result": "No extra lift from STAPLE: 3D seeds about one place too high under both rules (STAPLE -1.07, -1.52 to -0.72; median -1.19); 2D seeds lower than deserved (+0.44; median +1.61). The risk is exact copies only. e47/report_e47.md",
+"status": "info",
+"source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "19:51",
+"who": "Will (day run)",
+"ds": "all",
+"name": "E48: v6's STAPLE error map (|M - W_loo|, 5+ masks) vs plain disagreement (v6 3-4 masks) vs the others' majority vs random; share of wrong voxels (REAL label) in blocks reviewed at 5/10/20% of the volume (E6 scoring); SynapseNet own masks (55 volumes) and the 5 labelled vesicle volumes (given masks)",
+"why": "is v6's new map better or worse at showing where to look?",
+"result": "Level: SynapseNet 26% at 10% for every map (random 12%); labelled vesicles STAPLE = majority 86%, disagreement 83% (-2.8, -4.6 to -1.1). Keep it. e48/report_e48.md",
+"status": "info",
+"source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "19:53",
+"who": "Will (day run)",
+"ds": "lamella",
+"name": "E49 (test queue): judge v6 4-mask lamella, corrected mask first, with _energy_v6 erode_r forced to 0..5; all 132 dev images, 8-bit and 16-bit apart, per sequence with intervals",
+"why": "is v6's 16-bit gain (24% to 70% per sequence) one tuned setting?",
+"result": "No, a plateau: 16-bit 63 to 68% per image for every r from 1 to 5 (r=3: 68.4% / 70.4% per sequence, 37 to 98%; r=0: 42%; luck 25%). Rests on 6 sequences (c26 = 9 of 19 images). 8-bit best at r=0 as shipped (72.6% / 60.2%). Supersedes E21's ordering advice; Review for 16-bit Accept stands. e49/report_e49.md",
+"status": "kept",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }
