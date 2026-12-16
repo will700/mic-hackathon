@@ -39,6 +39,46 @@
           "flow": true
         },
         {
+          "h": "The four checks inside the judge"
+        },
+        {
+          "table": {
+            "head": [
+              "Check",
+              "What it asks",
+              "Like",
+              "Needs"
+            ],
+            "rows": [
+              [
+                "**Agreement**",
+                "Does this mask stand alone against the others?",
+                "Asking several doctors and trusting the one the others agree with",
+                "3 or more masks"
+              ],
+              [
+                "**Image fit**",
+                "Where the masks dispute a place, whose labels match what the picture looks like?",
+                "Settling a border dispute by walking out and looking at the ground",
+                "3 or more masks"
+              ],
+              [
+                "**Loose pieces**",
+                "Does the mask have small stray bits?",
+                "A jigsaw with crumbs left over",
+                "1 mask"
+              ],
+              [
+                "**Reference model**",
+                "Does the mask match what a small model we trained draws from the image?",
+                "A second opinion from someone who never saw this mask",
+                "1 mask"
+              ]
+            ]
+          }
+        },
+        "Each one at work on a real mask, and how the judge puts them together: [The judge and its four checks](#/explain/checks).",
+        {
           "h": "The four asks and our best number for each"
         },
         {
@@ -226,6 +266,224 @@
             {
               "t": "The Dice of our masks",
               "why": "We make no masks. We grade the ones we were given."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "checks",
+      "title": "The judge and its four checks",
+      "sub": "what goes in, what runs inside, what comes out",
+      "intro": "The judge is the part that does the grading: one function with four small checks inside. This page shows what goes in and what comes out, how it decides, and each check at work on a real mask. New to masks, answers and votes? [The basics](#/explain/basics) come two pages on.",
+      "parts": [
+        {
+          "h": "What the judge is"
+        },
+        {
+          "table": {
+            "rows": [
+              [
+                "**You give it**",
+                "One image or volume, and every mask you have of it: one, three, eight or ten"
+              ],
+              [
+                "**It gives back, for each mask**",
+                "A score, its place in the order, a map of where it is probably wrong, and a reason in words"
+              ],
+              [
+                "**And for the case**",
+                "One verdict: Accept, Review or Reject"
+              ],
+              [
+                "**It never sees**",
+                "The right answer"
+              ],
+              [
+                "**How long it takes**",
+                "Under a second for a lamella image. About 15 seconds for a placenta volume with 10 masks, on our workstation"
+              ]
+            ]
+          }
+        },
+        {
+          "h": "How it decides"
+        },
+        {
+          "flow": true
+        },
+        {
+          "table": {
+            "rows": [
+              [
+                "**1. Count the masks**",
+                "That alone picks the check. Choosing by the look of the image never did better"
+              ],
+              [
+                "**2. Three or more: compare them**",
+                "A mask that stands alone is suspect. This is **agreement**. The three lamella models share mistakes, so for lamella the order comes from **image fit** instead"
+              ],
+              [
+                "**3. One or two: nothing to compare with**",
+                "The judge looks at the mask by itself: **loose pieces** and other one-mask checks. For 3D, a **reference model** can stand in for the missing masks"
+              ],
+              [
+                "**4. Order**",
+                "Sort the masks by the check's number, best first"
+              ],
+              [
+                "**5. Map and reason**",
+                "Mark the places where this mask differs from the others, and say what the difference is"
+              ],
+              [
+                "**6. Verdict**",
+                "If the best mask clears a limit: Accept. If it falls below a second limit: Reject. In between, a person looks. The limits exist for lamella with three or more masks; every other case goes to Review"
+              ]
+            ]
+          }
+        },
+        {
+          "h": "Check 1. Agreement: does this mask stand alone?"
+        },
+        {
+          "imgs": [
+            {
+              "img": "xp_agree_1",
+              "cap": "**Model 1.** Pink: pixels where it stands alone against the other two, 0.6% of the image. Truly right on 98.6%."
+            },
+            {
+              "img": "xp_agree_2",
+              "cap": "**Model 2.** Alone on 1.3%. Truly right on 99.2%."
+            },
+            {
+              "img": "xp_agree_3",
+              "cap": "**Model 3.** Alone on 4.3%: it calls the top of the slab vacuum. Truly right on only 94.7%."
+            }
+          ]
+        },
+        "For each mask: how much of it is shared with the other masks of the same image or volume? The mask that stands alone most gets the worst score. In the pictures above that is model 3, and it is truly the worst. Vesicles use the median overlap with the others; placenta uses overlap with a vote of the others.",
+        "**Like:** asking several doctors and trusting the one the others agree with. **Breaks when:** the doctors trained together. The three lamella models share mistakes and outvote the correction.",
+        "**Needs:** three or more masks. **How well it works:** it orders the given 3D masks at 0.89 (vesicles) and 0.93 (placenta), and spots a bad lamella mask at 0.93.",
+        {
+          "h": "Check 2. Image fit: whose labels match the picture?"
+        },
+        {
+          "imgs": [
+            {
+              "img": "xp_fit_agreed",
+              "cap": "**Step 1: find the pixels nobody disputes.** Coloured: all four masks agree. White: disputed, under 1% of the image."
+            }
+          ],
+          "w": 560
+        },
+        "**Step 1:** find the pixels no mask disputes. **Step 2:** learn from them what each material looks like, its brightness and local contrast. **Step 3:** in the disputed places, ask which material the picture looks like, and prefer the mask that says so. Long, wiggly borders cost a little.",
+        {
+          "imgs": [
+            {
+              "img": "xp_fit_hist",
+              "cap": "**The disputed strip (black line) looks like background (grey), not lamella (green).** Background is evenly grey; lamella runs from dark to bright. So the mask that calls the strip background fits the picture best. It is the corrected one."
+            }
+          ],
+          "w": 640
+        },
+        "**Like:** settling a border dispute by walking out and looking at the ground. **Breaks when:** the picture itself is poor. On 16-bit lamella images it drops from 65% to 32%.",
+        "**Needs:** the set of masks, to know where they agree. In our notes: `energy_l1`. **How well it works:** it finds the corrected lamella mask in 60% of images, where luck is 25%.",
+        {
+          "h": "Check 3. Loose pieces: does the mask have stray bits?"
+        },
+        {
+          "imgs": [
+            {
+              "img": "xp_frag_full",
+              "cap": "**A model mask with 24 loose pieces** (red rings): small islands of a material, far from its main body."
+            },
+            {
+              "img": "xp_frag_zoom",
+              "cap": "**Close up.** Islands of \"lamella\" on plain background. A real lamella is one slab."
+            },
+            {
+              "img": "xp_frag_clean",
+              "cap": "**The corrected mask, same place:** no islands. It has 0 loose pieces."
+            }
+          ]
+        },
+        "Count the small stray pieces of a mask: any piece under 1% of the size of the biggest piece of the same material. This check looks at one mask and nothing else.",
+        "**Like:** a jigsaw with crumbs left over. **Breaks when:** the true object really is in many pieces. One true placenta label has 525.",
+        "**Needs:** one mask. In our notes: `shape_frag`. **How well it works:** from one lamella mask alone it spots a bad one at 0.84.",
+        {
+          "h": "Check 4. Reference model: a second opinion from the image"
+        },
+        {
+          "imgs": [
+            {
+              "img": "xp_ref_image",
+              "cap": "**The image,** one slice of a vesicle tomogram."
+            },
+            {
+              "img": "xp_ref_mask",
+              "cap": "**The one mask we were given** (orange). Good or bad? There is nothing to compare it with."
+            },
+            {
+              "img": "xp_ref_model",
+              "cap": "**What our reference model draws** (purple) from the image alone. Now there is."
+            }
+          ]
+        },
+        "A small 2D U-Net, trained on the vote of the given masks of other volumes. From the image alone it draws its own rough mask. A given mask's score is its overlap with that. The reference does not have to be better than the masks it grades. It only has to make different mistakes.",
+        "**Like:** a second opinion from someone who never saw this volume's masks. **Breaks when:** it is too kind to vesicle masks that are too thick, and on placenta it is not proven better than \"bigger is better\".",
+        "**Needs:** one mask, plus about 5 volumes with several masks to train on (80 seconds). Ready-made models (SAM2, micro-sam) did not work in its place. **How well it works:** it orders single vesicle masks at 0.66, where the one-mask checks alone get 0.27.",
+        {
+          "h": "Which check, when"
+        },
+        {
+          "table": {
+            "head": [
+              "",
+              "One or two masks",
+              "Three or more masks"
+            ],
+            "rows": [
+              [
+                "**Lamella**",
+                "Version 5: average of one-mask checks. Best single check: loose pieces. Review only",
+                "Image fit orders them. Agreement gives the quality score and the verdict"
+              ],
+              [
+                "**Vesicles**",
+                "Version 5: average of one-mask checks. Proposed: reference model",
+                "Agreement (median overlap)"
+              ],
+              [
+                "**Placenta**",
+                "Version 5: average of one-mask checks. Proposed: reference model",
+                "Agreement (vote weighted by image fit)"
+              ]
+            ]
+          }
+        },
+        {
+          "rule": "Only the number of masks decides which check runs. Choosing the check from the look of the image never beat this."
+        },
+        {
+          "id": "checks.q1",
+          "q": "A lab has one mask per volume of a new kind of 3D data. Which check can order them?",
+          "options": [
+            {
+              "t": "A reference model trained on a few of their volumes that do have several masks",
+              "ok": true,
+              "why": "It turns one mask into a comparison. From 2 to 5 such volumes it already works; with none, only the weak one-mask checks are left."
+            },
+            {
+              "t": "Agreement",
+              "why": "Agreement needs at least three masks of the same volume."
+            },
+            {
+              "t": "Image fit",
+              "why": "Image fit learns each material's look from where several masks agree. One mask gives it nothing to learn from."
+            },
+            {
+              "t": "SAM2",
+              "why": "Ready-made segmenters scored 0.39 to 0.71 on the given masks. They draw different objects from the ones the labels mean."
             }
           ]
         }
@@ -507,7 +765,7 @@
     },
     {
       "id": "basics",
-      "title": "Start here: the basics",
+      "title": "The basics",
       "sub": "masks, answers, overlap, votes",
       "intro": "Five ideas carry everything else on this tab. If you know what a mask, an answer, an overlap and a vote are, skip to the next page.",
       "parts": [
@@ -1471,109 +1729,6 @@
             {
               "t": "None",
               "why": "Accept is a promise about a small share, not zero. Here the share is 5.9%."
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "checks",
-      "title": "The four checks",
-      "sub": "what runs inside",
-      "intro": "Everything on the other pages comes from four small checks. Each gives one number per mask and never sees the answer.",
-      "parts": [
-        {
-          "list": [
-            {
-              "t": "Agreement",
-              "lines": [
-                "For each mask: how much does it overlap with the other masks of the same image or volume? Vesicles use the median overlap. Placenta uses overlap with a vote of the others.",
-                "**Like:** asking several doctors and trusting the one the others agree with. **Breaks when:** the doctors trained together. The three lamella models share mistakes and outvote the correction.",
-                "**Needs:** three or more masks."
-              ],
-              "img": "xp_agree_3"
-            },
-            {
-              "t": "Image fit",
-              "lines": [
-                "Learn what each material looks like (brightness and local contrast) from the pixels where all the masks agree. Then ask of each mask: in the disputed places, do its labels match that look? Long, wiggly borders cost a little.",
-                "**Like:** settling a border dispute by walking out and looking at the ground. **Breaks when:** the picture itself is poor. On 16-bit lamella images it drops from 65% to 32%.",
-                "**Needs:** the set of masks, to know where they agree. In our notes: `energy_l1`."
-              ],
-              "img": "xp_fit_agreed"
-            },
-            {
-              "t": "Loose pieces",
-              "lines": [
-                "Count the small stray pieces of a mask: any piece under 1% of the size of the biggest one.",
-                "**Like:** a jigsaw with crumbs left over. **Breaks when:** the true object really is in many pieces. One true placenta label has 525.",
-                "**Needs:** one mask. In our notes: `shape_frag`."
-              ],
-              "img": "xp_frag_zoom"
-            },
-            {
-              "t": "Reference model",
-              "lines": [
-                "A small 2D U-Net, trained on the vote of the given masks of other volumes. Its output is a rough mask made from the image alone. A given mask's score is its overlap with that.",
-                "**Like:** a second opinion from someone who never saw this volume's masks. **Breaks when:** it is too kind to vesicle masks that are too thick, and on placenta it is not proven better than \"bigger is better\".",
-                "**Needs:** one mask, plus about 5 volumes with several masks to train on (80 seconds). Ready-made models (SAM2, micro-sam) did not work in its place."
-              ],
-              "img": "xp_ref_model"
-            }
-          ]
-        },
-        {
-          "h": "Which check, when"
-        },
-        {
-          "table": {
-            "head": [
-              "",
-              "One or two masks",
-              "Three or more masks"
-            ],
-            "rows": [
-              [
-                "**Lamella**",
-                "Version 5: average of one-mask checks. Best single check: loose pieces. Review only",
-                "Image fit orders them. Agreement gives the quality score and the verdict"
-              ],
-              [
-                "**Vesicles**",
-                "Version 5: average of one-mask checks. Proposed: reference model",
-                "Agreement (median overlap)"
-              ],
-              [
-                "**Placenta**",
-                "Version 5: average of one-mask checks. Proposed: reference model",
-                "Agreement (vote weighted by image fit)"
-              ]
-            ]
-          }
-        },
-        {
-          "rule": "Only the number of masks decides which check runs. Choosing the check from the look of the image never beat this."
-        },
-        {
-          "id": "checks.q1",
-          "q": "A lab has one mask per volume of a new kind of 3D data. Which check can order them?",
-          "options": [
-            {
-              "t": "A reference model trained on a few of their volumes that do have several masks",
-              "ok": true,
-              "why": "It turns one mask into a comparison. From 2 to 5 such volumes it already works; with none, only the weak one-mask checks are left."
-            },
-            {
-              "t": "Agreement",
-              "why": "Agreement needs at least three masks of the same volume."
-            },
-            {
-              "t": "Image fit",
-              "why": "Image fit learns each material's look from where several masks agree. One mask gives it nothing to learn from."
-            },
-            {
-              "t": "SAM2",
-              "why": "Ready-made segmenters scored 0.39 to 0.71 on the given masks. They draw different objects from the ones the labels mean."
             }
           ]
         }
