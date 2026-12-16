@@ -1,6 +1,6 @@
 # Your folder
 
-The tool reads a folder with images and masks. It never changes those files.
+Put your images and masks in one folder like this. The tool only reads them, and never changes them.
 
 ## The layout
 
@@ -17,12 +17,11 @@ my-images/
       grid1.tif
 ```
 
-- **`images`** holds the microscope images.
-- **`masks`** holds one folder for each model. Three or more models are best: [with one or two](your-folder.md#one-or-two-masks), a person has to decide about nearly every image. The folder names are yours, and the page shows them.
-- **A mask has the same file name as its image.** `grid1.mrc` and `grid1.tif` also match, so the types can differ.
-- **An image may have fewer masks than the others,** like `grid2` here.
+- **One folder in `masks` for each model,** with a name you choose. Three or more are best: [with one or two](your-folder.md#one-or-two-masks), a person decides about nearly every image.
+- **A mask has the name of its image.** The types can differ: `grid1.mrc` and `grid1.tif` match.
+- **An image may lack some masks,** like `grid2` here.
 
-The file name without its ending is the name of the image. The result files call it the **case**: one image together with its masks.
+An image together with its masks is called a **case** in the result files. Its name is the file name without the ending.
 
 ## The files
 
@@ -34,15 +33,15 @@ The file name without its ending is the name of the image. The result files call
 
 ## File types
 
-- **TIFF** (`.tif`, `.tiff`), also compressed, and OME-TIFF with one channel (`.ome.tif`). An OME-TIFF that is spread over several files is refused: save it as one.
-- **MRC** (`.mrc`, `.rec`, `.map`). Values of every usual type are read, and the size of a voxel too.
-- **PNG** (`.png`), for flat images and masks. An image must be grey and not in colour. A mask that stores its colours in a list is fine: the place in the list is the class number.
+- **TIFF** (`.tif`, `.tiff`), also compressed, and OME-TIFF with one channel in one file.
+- **MRC** (`.mrc`, `.rec`, `.map`). The size of a voxel is read too.
+- **PNG** (`.png`), for flat images and masks. An image must be grey. In a mask that stores its colours in a list, the place in the list is the class number.
 
-> **MRC images with TIFF or PNG masks: check that the mask is the right way up.** MRC counts the rows from the bottom, and most other types from the top. Some programs turn the picture when they change the type, and others do not. A file does not say which. The tool turns nothing, as Python programs do, and shows you the first image before you start. If the mask is upside down, save the masks as MRC, or turn them with `mask[..., ::-1, :]` in Python.
+> **MRC images with TIFF or PNG masks: check that the mask is the right way up.** MRC counts rows from the bottom, most other types from the top, and not every program turns the picture. The tool turns nothing, and shows you the first image before you start. If the mask is upside down, save it as MRC, or turn it with `mask[..., ::-1, :]` in Python.
 
 ## Class numbers
 
-You say once for the whole folder what is in the images. That sets what the numbers in the masks mean.
+You say once for each folder what is in the images. That sets what the numbers in the masks mean.
 
 | Object | What the numbers mean |
 |---|---|
@@ -51,15 +50,15 @@ You say once for the whole folder what is in the images. That sets what the numb
 | Placenta, `--object placenta` | 0 background, 1 tissue |
 | Another object, `--object other:Nucleus` | What you say: see [Another object](your-folder.md#another-object) |
 
-For vesicles and placenta, every number above 0 counts as 1. So a mask with 0 and 255 works, and so does one that gives each vesicle its own number.
+For vesicles and placenta, every number above 0 counts as 1. So 0 and 255 works, and a number for each vesicle too.
 
 ## If your numbers are different
 
-You do not have to change your files. When you open the folder, the tool asks what each number means, and shows an image in colour.
+Keep your files as they are. When you open the folder, the tool asks what each number means and shows an image in colour.
 
-> **Look at the colours before you start.** The tool cannot know that two numbers are swapped. In the image you see it at once. If your masks use the numbers of the table above in another order, click **Not right?** under the choice.
+> **Look at the colours before you start.** The tool cannot know that two numbers are swapped. If a colour is in the wrong place, click **Not right?**
 
-In the terminal, say it with `--numbers`. This also works with `maskcheck serve`:
+In the terminal, also with `maskcheck serve`:
 
 ```sh
 maskcheck run my-images --object lamella --numbers "1=platinum,2=lamella,3=crack,4=vacuum"
@@ -67,45 +66,39 @@ maskcheck run my-images --object lamella --numbers "1=platinum,2=lamella,3=crack
 
 - **0 is background,** unless you say something else.
 - **Several numbers can mean the same.** Give them the same name, or call them `background`.
-- **A number you did not explain** sends the image to you. Open the folder again, and the tool asks about that number too.
-- **The tool remembers your answer** with the results, so you say it once for each folder. If you change it, every image is judged again, and you are asked again about those you decided.
-- **[Approved](reading-the-results.md#the-approved-masks) and [corrected masks](checking-images.md#the-corrected-mask) are written with your numbers.** If you changed the numbers in your files yourself, they have the new ones. Tell the program that uses them next.
+- **A number you did not explain** sends the image to you. Open the folder again to explain it.
+- **If you change the meaning later,** every image is judged again, and you are asked again about those you decided.
+- **[Approved](reading-the-results.md#the-approved-masks) and [corrected masks](checking-images.md#the-corrected-mask) keep your numbers.**
 
 ## Another object
 
-For anything that is not in the table, choose **Another object** and give it a name. If your masks have several numbers, name each of them. Leave a number empty if it is the same thing.
+For anything that is not in the table. Give it a name, and name each number in the masks. Leave a number empty if it is the same thing.
 
 ```sh
 maskcheck run my-images --object other:Mitochondrion --numbers "1=Outer membrane,2=Cristae,3=background,4=background"
 ```
 
-With only one kind of thing in the masks, leave out `--numbers`. Every number above 0 then counts. At most 7 names are possible, as more colours are hard to tell apart.
+If the masks mark only one thing, leave out `--numbers`. At most 7 names are possible, as more colours are hard to tell apart.
 
-> **You decide about every image.** The tool accepts nothing by itself here, as nobody has tested how much agreement is enough for your object. It puts the masks in order and marks the places to look at.
-
-How far to trust the order: [What it cannot do](what-it-cannot-do.md#another-object).
+> **You decide about every image,** as nobody has tested how much agreement is enough for your object. The tool puts the masks in order and marks places to look at. [How far to trust the order](what-it-cannot-do.md#another-object)
 
 ## One or two masks
 
-The tool finds mistakes by comparing the masks of an image with each other. With one or two masks it cannot say how good they are, so it asks you.
+With one or two masks there is too little to compare, so the tool asks you.
 
-**Volumes:** the tool can draw a mask of its own to compare with. Then it accepts some images with one or two masks by itself. This needs a larger install:
+**Volumes:** with this larger install, the tool draws a mask of its own to compare with, and accepts some images by itself.
 
 ```text
 uv tool install "maskcheck[models] @ git+https://github.com/will700/mic-hackathon#subdirectory=shared/app"
 ```
 
-The first time it is needed, the tool fetches a file of 30 MB from GitHub and keeps it. If that does not work, it goes on without it, and asks you as before.
+It fetches a file of 30 MB from GitHub once. If that fails, it goes on without it and asks you. For a computer without internet, get the files from [the release](https://github.com/will700/mic-hackathon/releases/tag/judge-weights), and put the name of their folder in `MASKCHECK_MODELS`. On Windows: `$env:MASKCHECK_MODELS = "$PWD\maskcheck-models"`.
 
-For a computer without internet, get the files yourself from [the release](https://github.com/will700/mic-hackathon/releases/tag/judge-weights), and put the name of their folder in the environment variable `MASKCHECK_MODELS`.
-
-On Windows, the second line is `$env:MASKCHECK_MODELS = "$PWD\maskcheck-models"`.
-
-**Lamellae:** the same file gives better places to check. The decision stays with you.
+**Lamellae:** this install gives better places to check. You still decide.
 
 ## If your masks look different
 
-This changes one mask into what the tool needs: for example a file with probabilities in it. For other numbers, see [above](your-folder.md#if-your-numbers-are-different). Adapt the names, and run it with `uv run --with numpy --with tifffile convert.py`.
+For example, if a file holds probabilities. Adapt the names, and run it with `uv run --with numpy --with tifffile convert.py`.
 
 ```python convert.py
 import numpy as np, tifffile
@@ -117,13 +110,13 @@ tifffile.imwrite("my-images/masks/model_1/grid1.tif", mask)  # the same name as 
 
 ## Check it before you start
 
-This says whether every image found its masks and whether the tool can read them all. It judges nothing:
+Did every image find its masks, and can the tool read them? This judges nothing:
 
 ```sh
 maskcheck check-folder my-images --object lamella --picture check.png
 ```
 
-Then open `check.png`. It shows some of your images with each class in its own colour. **If a colour lies on the wrong thing, your numbers mean something else.** No program can find that out for you.
+Then open `check.png`. **If a colour lies on the wrong thing, your numbers mean something else.** No program can find that out for you.
 
 ## What goes wrong, and what happens
 
@@ -140,40 +133,38 @@ An image that cannot be judged is never accepted. It waits under **Needs you** w
 | A number the object does not have | The mask from model_1 uses class number 8. This kind of object has classes 0 to 4, unless you say what your numbers mean. |
 | Nothing is marked | The mask from model_1 is empty. Nothing is marked in it. |
 
-If one of several masks is bad, the others are still judged. But a person decides about that image.
-
-Files of other types, and masks without an image, are left out. The inbox says how many, and names some of them.
+If one of several masks is bad, the others are still judged, but a person decides. The inbox names files it left out, such as other types and masks without an image.
 
 ## Where results go
 
-Into `results` inside your folder. To choose another place, open "Results are saved in the folder itself" on the start page, or use `--results`:
+Into `results` inside your folder. To choose another place, open **Results are saved in** before you start, or use `--results`:
 
 ```sh
 maskcheck run my-images --object lamella --results elsewhere
 ```
 
-One results folder belongs to one folder of images. You can rename or move your folder, and your decisions stay. If you copy it, the tool refuses the copy while the first folder is still at its old place. Rename the first one, and the copy opens with all decisions.
+You can rename or move your folder, and your decisions stay. A copy is refused while the first folder is still at its old place: rename the first one, and the copy opens with all decisions.
 
 ## New and changed files
 
-- **Run again:** the tool judges only what is new or changed.
-- **You changed a file after you decided about its image:** the image comes back to you, with the reason. After "Retake the image" or "Redo the masks", the new files are judged like a new image.
-- **A mask you turned down is never accepted by the tool,** also when you add others beside it.
-- **A new image needs new masks.** If you replace an image and not its masks, the image goes to a person.
-- **Judge images as they arrive:** add `--watch` to `maskcheck run`. The tool waits until a new image's files have stopped changing. If the image has fewer masks than there are models, it waits half a minute for the rest.
+- **Run again:** only what is new or changed is judged.
+- **You changed a file after your decision:** the image comes back to you, with the reason.
+- **A mask you turned down** is never accepted by the tool.
+- **A new image needs new masks.** If you replace only the image, a person decides.
+- **Judge images as they arrive:** `maskcheck run --watch`. It waits until the files of an image have stopped changing, and half a minute for missing masks.
 
 ## Big volumes
 
-A volume of 512 × 512 × 512 pixels with 10 masks needs about 5 GB of memory, and takes about a minute. If a volume is too big for the computer, the tool says so and does not start on it. Big volumes are judged one at a time.
+512 × 512 × 512 pixels with 10 masks need about 5 GB of memory and a minute. If a volume is too big for the computer, the tool says so.
 
-The page shows a small copy: flat images up to 768 pixels wide, volumes up to 64 slices of 256 pixels. The judge gets the full size.
+The page shows a smaller copy: 768 pixels wide, or 64 slices of 256 pixels. The judge gets the full size.
 
 ## The three data sets of the hackathon
 
-You can open these as they were downloaded. The tool knows their layout.
+These open as they were downloaded.
 
 | Data | Folder to open holds | Works |
 |---|---|---|
-| Lamella | `data.csv` and `key.csv` | Only inside our repository, as some images are kept for a final check. The masks that a person corrected are left out |
+| Lamella | `data.csv` and `key.csv` | Only inside our repository, as some images are kept for a final check. The corrected masks are left out |
 | Vesicles | `image` and `segmentations` | Anywhere |
 | Placenta | `image` and `segmentations` | Anywhere |

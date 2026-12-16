@@ -1,33 +1,27 @@
 # Sending images
 
-Your lab's software can hand each new image to the tool, and get the decision back. There are two ways in: a web call, or files in a folder. Both end in the same inbox.
+Let your lab's software hand each new image to the tool, and get the decision back.
 
 **Where does the software run that makes your masks?**
 
 | It runs | Read |
 |---|---|
 | On the computer that runs the tool | This page from the top |
-| On another computer in your network | [From another computer](sending-images.md#from-another-computer) |
-| Somewhere else, for example on a cluster | [From somewhere else](sending-images.md#from-somewhere-else) |
+| On another computer in your network | Also [From another computer](sending-images.md#from-another-computer) |
+| Somewhere else, for example on a cluster | Also [From somewhere else](sending-images.md#from-somewhere-else) |
 
-The calls are the same everywhere. Only the address differs, and from outside you need a key.
-
-In the web call, an image together with its masks is called a **case**. All calls are described in [openapi.json](openapi.json), in the OpenAPI format, which many programs can read.
+A **case** is one image together with its masks. All calls are described in [openapi.json](openapi.json).
 
 ## Start the tool
-
-The examples use the sample images. The first line copies them to a new folder.
 
 ```sh
 maskcheck sample my-images
 maskcheck serve cases --object lamella --port 8321
 ```
 
-This opens the inbox and waits for images. `cases` is the folder where they are kept. It is made if it is not there. Use an empty folder, or one with the folders `images` and `masks`. To be told each decision, add `--notify` and [your own address](receiving-decisions.md). On a computer without a screen, add `--no-browser`.
+This opens the inbox and waits for images. It keeps them in the folder `cases`, which must be new, empty, or hold the folders `images` and `masks`. Leave it running, and open a second terminal. On a computer without a screen, add `--no-browser`.
 
-Leave it running, and open a second terminal for the next steps.
-
-You can also start the tool without `serve`, and click "Connect your lab" on the page. That page shows an example to copy and when the last image came in. With "Change or disconnect" you can choose another folder or kind of object there later. The address and the key stay the same.
+You can also start the tool without `serve`, and click **Connect your lab** on the page.
 
 ## Send a case
 
@@ -39,27 +33,29 @@ curl http://127.0.0.1:8321/cases \
   -F model_2=@my-images/masks/model_2/img_0022.tif
 ```
 
-**On Windows,** write `curl.exe` for `curl`, here and below, and put each command on one line, without the `\`.
+**On Windows,** write `curl.exe`, and put each command on one line, without the `\`.
 
-The answer comes at once, with status 202. The decision comes later, as a person may have to look first.
+The answer comes at once, with status 202. The decision [comes later](receiving-decisions.md).
 
 ```json answer
 {"case": "grid3", "files": "00832dcffe75", "unchanged": false, "judging": true}
 ```
 
-`files` stands for exactly these files. Each [message](receiving-decisions.md) about the case holds it too, so you know which upload a decision is about. `unchanged` is `true` if the case had exactly these files already. `judging` is `false` if the tool keeps the case but is not at work, for example because somebody paused it.
+- `files` stands for exactly these files. Each message about the case holds it too.
+- `unchanged` is `true` if the case had the same files already.
+- `judging` is `false` if the tool keeps the case but does not judge now, for example as somebody paused it.
 
 | Field | Holds |
 |---|---|
-| `case` | The name of the case. Without it, the image's file name is used, if that ends in `.tif`, `.mrc` or `.png` |
+| `case` | The name of the case. Without it, the image's file name is used |
 | `image` | The image file |
 | Any other name | A mask file. The field's name is the name of the model |
 
-The files must be [TIFF, MRC or PNG](your-folder.md#file-types) and follow the rules in [Your folder](your-folder.md#the-files).
+The files follow the rules in [Your folder](your-folder.md#the-files).
 
 ## After a decision: image again
 
-Send the same name with a new image and new masks, in one call. This replaces everything the case had.
+Send the same name with a new image and new masks, in one call. They replace all the case had.
 
 ```sh
 curl http://127.0.0.1:8321/cases \
@@ -70,7 +66,7 @@ curl http://127.0.0.1:8321/cases \
 
 ## After a decision: segment again
 
-Send the name and only masks. The image stays. A model with a new name is added, one with a known name is replaced.
+Send the name and only masks. A model with a known name is replaced, one with a new name is added.
 
 ```sh
 curl http://127.0.0.1:8321/cases \
@@ -78,25 +74,26 @@ curl http://127.0.0.1:8321/cases \
   -F model_3=@my-images/masks/model_3/img_0096.tif
 ```
 
-Send masks that are really new. If the answer says `"unchanged": true`, they were not: nothing is judged again, and no new message comes. Do not wait for one. The tool never accepts a mask that a person turned down: if it still finds an old one the best, a person decides again.
+The case is judged again, and you get a new message about it. Old files move to `cases/replaced`.
 
-The case is then judged again, and you get a new message about it. Nothing you sent is deleted: old files move to `cases/replaced`.
+**If the answer says `"unchanged": true`, do not wait for a message:** these masks were not new, so nothing is judged again.
 
 ## Ask about a case
 
-Before a step that you cannot undo, ask what holds at this moment. A message can always be late.
+Do this before a step that you cannot undo, as a message can be late:
 
 ```sh
 curl http://127.0.0.1:8321/cases/grid3
 ```
 
-The answer is the newest [message](receiving-decisions.md#the-message) about the case, with `judging` added. Its `event` is `waiting` while new files are not judged yet. `curl http://127.0.0.1:8321/cases` tells whether the tool is at work, and how many cases wait to be judged. For many cases at once, ask for [all decisions since you last asked](receiving-decisions.md#ask-instead).
+The answer is the newest [message](receiving-decisions.md#the-message) about the case, with `judging` added. Its `event` is `waiting` while new files are not judged yet. For many cases, ask for [all decisions since you last asked](receiving-decisions.md#ask-instead).
 
-If a person corrected the mask, `http://127.0.0.1:8321/cases/grid3/corrected` gives it as a TIFF file. Otherwise the answer is status 404.
+| Address | Gives |
+|---|---|
+| `/cases/grid3/corrected` | The mask as a person corrected it, as TIFF, or status 404 |
+| `/cases` | Whether the tool is at work, and how many cases wait to be judged |
 
 ## From Python
-
-This needs nothing but Python 3.
 
 ```python send.py
 import json, pathlib, secrets, urllib.error, urllib.request
@@ -130,7 +127,7 @@ uv run send.py
 
 ## When something is wrong
 
-You get an error status and one sentence. Nothing is saved then.
+You get an error status and one sentence, and nothing is saved.
 
 ```json error
 {"error": "There is no mask. Send each mask in a field with the name of its model, for example model_1."}
@@ -141,26 +138,28 @@ You get an error status and one sentence. Nothing is saved then.
 | 202 | Saved. The case will be judged |
 | 400 | Something in the upload is wrong. Correct it before you send again |
 | 401 | The key is missing or wrong |
-| 403 | The call came from a web page, or used another name for this computer than `127.0.0.1` or `localhost` |
+| 403 | The call came from a web page, or did not use `127.0.0.1` or `localhost` |
 | 404 | The address is wrong, there is no such case, or the tool was not started with `serve` |
 | 411 | The upload does not say how long it is (`Content-Length`) |
 | 413 | More than 1 GB. Save the files in the folder instead |
 | 429 | This computer sent a wrong key a moment ago. Try again in a second |
 | 500 | The tool could not save it, for example as the disk is full. Send it again later |
 
-- **No answer at all?** Send the same case again. The same files twice change nothing, and give no second message.
-- **A damaged file** is taken, and then goes to a person with the reason.
-- **Names** have at most 100 characters and cannot hold `/ \ : * ? " < > |`. They also cannot start or end with a dot or a space, or end in `.tif`.
+- **No answer at all?** Send the same case again. Sending it twice does no harm.
+- **A damaged file** is taken, and goes to a person with the reason.
+- **Names** have at most 100 characters and cannot hold `/ \ : * ? " < > |`. They cannot start or end with a dot or a space, or end in `.tif`.
 
 ## Files in a folder instead
 
-Good for big volumes, and for software that can only save files. Save them in `cases/images` and `cases/masks/<model>`, as in [Your folder](your-folder.md). The tool looks every two seconds and waits until the files of a case have stopped changing. If masks are missing, or still the ones of the image before, it waits half a minute for them. Save a new image before its masks, or the new masks are judged with the old image. A web call is safer, as it brings the whole case at once. If you do not need the page or the web call, `maskcheck run cases --object lamella --watch` is enough.
+For big volumes, and for software that can only save files. Save them in `cases/images` and `cases/masks/<model>`, as in [Your folder](your-folder.md). **Save a new image before its masks,** or the new masks are judged with the old image. The tool waits until the files have stopped changing, and half a minute for missing masks.
+
+Without the page and the web call, `maskcheck run cases --object lamella --watch` is enough.
 
 ## From another computer
 
-The address above only works on the computer that runs the tool. To let others in, open "Connect your lab" on the page there, choose "On another computer in our network", and click "Let other computers send images". You get a key, shown once, and examples with the right address. The page then shows who calls, and why somebody is refused.
+On the page, open **Connect your lab**, choose **On another computer in our network**, and click **Let other computers send images**. You get a key, shown once, and examples with the right address.
 
-On the other computer, try the address first. `lab-computer` stands for the number or name that the page shows:
+On the other computer, try the address first. `lab-computer` is the number or name that the page shows:
 
 ```text
 curl http://lab-computer:8400/cases -H "Authorization: Bearer YOUR-KEY"
@@ -176,14 +175,13 @@ curl http://lab-computer:8400/cases \
   -F model_1=@mask.tif
 ```
 
-- **No answer at all?** The computer that runs the tool may ask whether to accept incoming connections. Click Allow. Then try its name in place of its number, or the other way round. The number can change, the name stays.
-- **This second address takes cases and tells decisions,** and nothing else. The inbox, your images and your answers stay on the first computer.
-- **It stays on** when the tool is stopped and started again with `serve` on the same folder, until you turn it off on the page. The inbox says so while it is on.
-- **The key** is kept only as a hash, so nobody can read it later. "New key" makes another one, and the old one stops at once. After a wrong key, a computer has to wait a second.
+- **No answer at all?** The tool's computer may ask whether to accept incoming connections: click Allow. Or try its name in place of its number, which can change.
+- **This address only takes cases and tells decisions.** The inbox, your images and your answers stay on the first computer.
+- **It stays on,** also after a restart, until you turn it off on the page.
+- **New key** makes the old one stop at once. After a wrong key, a computer has to wait a second.
 - **The calls are not encrypted.** Others in your network could read the images and the key. [The next section](sending-images.md#from-somewhere-else) avoids that.
-- A web page cannot send cases from a browser. Programs can.
 
-Without the page, for example on a server, choose a password yourself and give it with the command. It then takes the place of the key:
+Without the page, choose a password yourself. It takes the place of the key:
 
 ```sh
 MASKCHECK_PASSWORD="a long password" maskcheck serve cases --object lamella --port 8321 --listen 0.0.0.0:8400
@@ -198,20 +196,20 @@ maskcheck serve cases --object lamella --port 8321 --listen 0.0.0.0:8400
 
 ## From somewhere else
 
-A cluster or a cloud usually cannot reach a computer in your lab. Something has to let its calls in, and encrypt them. Choose "Somewhere else" on the page and click "Let other computers send images". The second address then opens only for programs on the same computer, at port 8400, and one of these passes the calls on:
+A cluster or a cloud usually cannot reach a computer in your lab. On the page, choose **Somewhere else** and click **Let other computers send images**. Then one of these programs lets the calls in, encrypted:
 
-- **[Tailscale](https://tailscale.com/docs/reference/tailscale-cli/serve)** joins computers in a private network of their own. Both sides need it. This prints the address to use:
+- **[Tailscale](https://tailscale.com/docs/reference/tailscale-cli/serve)** joins computers in a private network. Both sides need it. This prints the address to use:
 
 ```text
 tailscale serve --bg 8400
 ```
 
-- **[Caddy](https://caddyserver.com/docs/quick-starts/reverse-proxy)** is a web server that takes care of HTTPS. It needs a name that leads to this computer, and ports 80 and 443 open:
+- **[Caddy](https://caddyserver.com/docs/quick-starts/reverse-proxy)** is a web server with HTTPS. It needs a name that leads to this computer, and ports 80 and 443 open:
 
 ```text
 caddy reverse-proxy --from masks.your-lab.example --to 127.0.0.1:8400
 ```
 
-Put the address you get into "Address others use" on the page, and the examples show it. The key stays the same. If your web server runs on another computer, use "On another computer in our network" and let the server call that address.
+Put the address into **Address others use** on the page, and the examples show it. If your web server runs on another computer, choose **On another computer in our network** and let it call that address.
 
-A cluster can send, but the tool usually cannot call it back. So [let your software ask](receiving-decisions.md#ask-instead) for the decisions.
+The tool usually cannot call a cluster back, so [let your software ask](receiving-decisions.md#ask-instead) for the decisions.
