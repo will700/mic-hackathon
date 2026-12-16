@@ -5,5 +5,5 @@
 - **How:** In workspaces/yoel/judge-audit/judge_v6.py, test replacing the n=3-4 (and n=3-5) median-Dice fallback with the reference model or average rank of reference + agreement across 3-5 mask draws on the unlabelled 3D volumes (leave-out vote), the labelled volumes, and our 11 own trained models; report Spearman, best-first, Dice lost, and E22 Accept bad-rate.
 - **Time:** 15 min
 - **Needs:** workstation or CPU (Will day run or Yoel)
-- **Owner:** nobody yet
+- **Owner:** Will (day run), since 2026-12-16
 - **Source:** workspaces/fred/fewer-masks/fred_3d_v6_smallsets.py; workspaces/will/dayrun/e36/report_e36.md
