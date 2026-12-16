@@ -12,7 +12,8 @@ import numpy as np, pandas as pd
 import compare as K
 
 C, M, _ = K.load("loop")
-G = pd.read_csv(K.D / "regions.csv.gz")
+_full = K.D.parent.parent.parent.parent / "data/_work/overnight/regions_full.csv.gz"
+G = pd.read_csv(_full if _full.exists() else K.D / "regions.csv.gz")  # full table on the workstation; git holds a 25% 3D sample
 G = G[G.mask_id.isin(M.mask_id)].merge(M[["mask_id", "dataset", "group", "n_pixels", "n_wrong"]], on="mask_id")
 G = G[G.n_wrong > 0]
 G["w"] = G.wrong_share * G.pixels

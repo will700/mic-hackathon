@@ -29,7 +29,7 @@ S["setting"] = DS.setting_of(S, None)
 
 
 def lost_per_case(score, q, case):
-    d = pd.DataFrame(dict(s=score + 1e-9 * np.random.default_rng(0).random(len(score)), q=q, c=case))
+    d = pd.DataFrame(dict(s=score, q=q, c=case))  # ties are broken by the fixed jitter added to Z (same for every judge)
     return d.groupby("c").apply(lambda g: g.q.max() - g.q.iloc[int(np.argmax(g.s.values))], include_groups=False)
 
 
@@ -49,12 +49,16 @@ for ds in sorted(M.dataset.unique()):
         cases_u = np.unique(case); perm = dict(zip(cases_u, rng.permutation(cases_u)))
         imgp_shuf = Ci.loc[[perm[c] for c in case], "img_noise"].values + Ci.loc[[perm[c] for c in case], "img_dark_share"].values * 0.1
         # the checked case per group (for calibrated); it is left out of every judge's score
+        JIT = np.random.default_rng(11).random(len(q))  # one fixed tie-break per mask
         checked = {g: sorted(set(case[group == g]))[0] for g in np.unique(group)}
         is_checked = np.array([checked[g] == c for g, c in zip(group, case)])
+        one_per_group = all(len(set(case[group == g])) == 1 for g in np.unique(group))
+        if one_per_group:  # 3D: a group is one volume, so a checked case would be the whole volume. Needs checked blocks; not done here.
+            is_checked[:] = False
         out = {k: np.full(len(q), np.nan) for k in ("fixed", "trust", "image", "shuffled", "calibrated", "perfect")}
         for f in sorted(set(fold)):
             tr, te = fold != f, fold == f
-            P = DS.Prep(X[tr], q[tr], cols, TWO); Z = P(X)
+            P = DS.Prep(X[tr], q[tr], cols, TWO); Z = np.nan_to_num(P(X), nan=-6.0) + 1e-6 * JIT[:, None]
             fw = DS.forward(Z[tr], q[tr], case[tr], "pick"); out["fixed"][te] = DS.nanmean(Z[te][:, fw])
 
             def binned(bins):
@@ -78,17 +82,17 @@ for ds in sorted(M.dataset.unique()):
                 cand = np.flatnonzero(lc <= lc.min() + 1e-12); j = cand[np.argmin(Ltr[cand])]
                 rest = te & (group == g)
                 cal[rest] = Z[rest, j]
-            out["calibrated"][te] = cal[te]
+            out["calibrated"][te] = cal[te] if not one_per_group else np.nan
             # perfect: per case, best single check with the truth
             for c in np.unique(case[te]):
                 sel = case == c
                 lc = np.array([lost_per_case(Z[sel, j], q[sel], case[sel]).iloc[0] for j in range(len(cols))])
                 out["perfect"][sel] = Z[sel, int(np.argmin(lc))]
         keep = ~is_checked
-        L = pd.DataFrame({k: lost_per_case(v[keep], q[keep], case[keep]) for k, v in out.items()})
+        L = pd.DataFrame({k: lost_per_case(v[keep], q[keep], case[keep]) for k, v in out.items() if not np.all(np.isnan(v))})
         gmap = pd.Series(group[keep], index=case[keep]).groupby(level=0).first()
         Lg = L.groupby(gmap.reindex(L.index).values).mean()
-        for k in out:
+        for k in L.columns:
             diff = Lg[k] - Lg["fixed"]
             bs = [diff.sample(len(diff), replace=True, random_state=s).mean() for s in range(1000)]
             summ.append(dict(dataset=ds, setting=setting, judge=k, lost=Lg[k].mean(), vs_fixed=diff.mean(), lo=np.percentile(bs, 2.5), hi=np.percentile(bs, 97.5),

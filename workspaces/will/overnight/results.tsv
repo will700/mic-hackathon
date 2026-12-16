@@ -19,3 +19,6 @@ time	experiment	why	result	seconds	kept
 23:45	SynapseNet outside data prepared	question 10 + real-truth 3D test	55 TEM tomograms with real vesicle labels (16 test + 39 train), 18 sealed; 8 recipes training (t1-syn); tables go to design_outside/	120	running
 23:50	lamella tables with 11 masks	rung 2	all 132 images x 11 masks; A1 first pass all three datasets (3D partial): spot one mask by_job 0.90 (flat level), pick one_check level with best, where flat best	90	yes
 23:55	track3.py	question 2	lamella: every kind caught by something (>=0.7) except merged (only in the unexpected direction)	30	yes
+00:20	all analyses, 3 datasets (3D: 8 recipes)	rung 2	agreement still wins on 3D real masks (vesicles 0.99, placenta 0.91-0.95); by_job best design; D7 reasons worse than naming the commonest kind; see morning brief	600	yes
+00:25	R7 fix	tie-break bug made 'perfect' worse than Fixed; 3D groups are one case	fixed jitter per mask; calibrated not applicable on 3D. Verdict: do not ship the image router	60	yes
+00:30	per_tech.py robustness	is vesicle one-mask inflated by the broken model	yes: best one-mask vesicle check 0.93 -> 0.78 without u2d_3dir; agreement 0.99 -> 0.96	60	yes

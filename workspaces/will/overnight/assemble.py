@@ -47,8 +47,15 @@ def main():
     for c in [c for c in S if c == "value"]:
         S[c] = S[c].astype(float).round(6)
     S["seconds"] = S.seconds.round(4)
+    for t in T.META:
+        if f"t_{t}" not in G: G[f"t_{t}"] = float("nan")  # technique gives no map
     for c in G.select_dtypes("float").columns:
         G[c] = G[c].round(5)
+    G.to_csv(os.path.join(REPO, "data/_work/overnight", "regions_full" + ("_outside" if OUTS else "") + ".csv.gz"), index=False)  # full, off git
+    # the git copy keeps every lamella region and a fixed 25% sample of 3D regions (size limit 25 MB); 'where' scores use the full table
+    ds_of = G.mask_id.map(M.set_index("mask_id").case).map(C.set_index("case").dataset)
+    keep = (ds_of == "lamella") | ((pd.util.hash_pandas_object(G.mask_id + "/" + G.region.astype(str), index=False) % 4) == 0)
+    G = G[keep.values]
     C.to_csv(f"{OUT}/cases.csv.gz", index=False); M.to_csv(f"{OUT}/masks.csv.gz", index=False)
     K.to_csv(f"{OUT}/techniques.csv", index=False); S.to_csv(f"{OUT}/scores.csv.gz", index=False); G.to_csv(f"{OUT}/regions.csv.gz", index=False)
     print(C.groupby(["dataset", "part"]).size().to_string()); print(len(M), "masks", len(S), "scores", len(G), "regions")

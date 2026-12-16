@@ -15,7 +15,7 @@ import numpy as np, pandas as pd
 from scipy.stats import spearmanr
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-D = os.path.join(HERE, "design")
+D = os.path.join(HERE, os.environ.get("DESIGN_DIR", "design"))
 DESIGNS = "one_check flat by_need pillars by_job by_mistake by_region situation data_groups learned random_groups random_score image_average source_only".split()
 KINDS2 = {"shape_area": ("extra", "missing"), "shape_thick": ("thick", "thin"), "shape_rough": ("thick", "thin"), "agree_size": ("extra", "missing")}
 N_RANDOM = int(os.environ.get("N_RANDOM", 200))
@@ -25,7 +25,9 @@ MAP_OTHERS = ["agree_median", "agree_vote", "agree_fitw"]
 
 def load():
     C = pd.read_csv(f"{D}/cases.csv.gz"); M = pd.read_csv(f"{D}/masks.csv.gz"); K = pd.read_csv(f"{D}/techniques.csv")
-    S = pd.read_csv(f"{D}/scores.csv.gz"); G = pd.read_csv(f"{D}/regions.csv.gz")
+    S = pd.read_csv(f"{D}/scores.csv.gz")
+    full = os.path.join(HERE, "../../../data/_work/overnight", "regions_full" + ("_outside" if "outside" in D else "") + ".csv.gz")
+    G = pd.read_csv(full if os.path.exists(full) else f"{D}/regions.csv.gz")  # the full table when on the workstation
     M = M.merge(C[["case", "dataset", "group", "fold", "part"]], on="case")
     return C, M, K, S, G
 

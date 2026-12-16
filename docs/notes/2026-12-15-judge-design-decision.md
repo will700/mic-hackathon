@@ -96,10 +96,15 @@ If time is short, keep D1, D2, D6 and D7.
 
 | # | Suggestion | Numbers, with interval and number of sequences or volumes | Sure, leaning or open |
 |---|---|---|---|
-| D1 | **First pass:** no fixed groups. With one mask the single best check beats every grouping | Lamella, 42 sequences, 4 masks per image: spot AUROC one mask, `one_check` 0.94 (0.91 to 0.96) against `pillars` 0.83 and `flat` 0.84; several masks, `situation` 0.96, `by_job` 0.94, `pillars` 0.93 (all level). `by_need` gives the same groups as `pillars` in practice. No 3D yet | leaning, lamella only |
-| D6 | **First pass:** yes on lamella, one mask spots bad masks beyond hard images | `one_check` (small loose pieces) 0.94 against `image_average` 0.75, 42 sequences | leaning, lamella only |
-| D9 | **First pass:** warning only, verdict alone | R6: wrong accepts at 10/20/30% reviewed unchanged by adding image problems; intervals include 0 | leaning, lamella only |
-| D2 to D5, D7, D8 | _first pass due by 03:00_ | | |
+| D1 | **First pass (00:35):** no fixed groups | Spot, one mask: `by_job` 0.95 (0.91 to 0.97) vs `pillars` 0.90 (not level), `flat` 0.91. Several masks: `by_job` 0.95 to 0.96, `pillars` 0.93 to 0.94 (level). `by_need` = `pillars` in practice. 3 datasets, 42 sequences + 39 volumes | leaning |
+| D2 | **First pass:** one recipe per job | Picking: a single check is level with all designs (lost 0.013). Spotting: a 2 to 3 check recipe wins. The best picker (small loose pieces) is not the best spotter with others (agreement) | leaning |
+| D3 | **First pass:** only the number of masks matters | R7: image router never beats Fixed (vesicles interval rules out a useful gain; lamella level with the shuffled control). R1: no routing signal on any dataset | leaning, close to sure |
+| D4 | **First pass:** whole mask for the score, regions for the map | `by_region` as a score fails on vesicles (spot 0.28, pick lost 0.67) and is not better elsewhere; as a map it is the best 'where' (all maps: 59% / 57% / 25% of wrong pixels in 10% of area) | leaning |
+| D5 | _not run yet_ | | |
+| D6 | **First pass:** yes on lamella and placenta, fragile on vesicles | One-mask spot: lamella 0.92, placenta 0.99, vesicles 0.94 but its best check falls to 0.78 without our one broken model. `image_average` control 0.77 | leaning |
+| D7 | **First pass:** do not name a mistake yet | Named reason = real main mistake in 0.00 to 0.53 of bad masks; always naming the commonest kind gets 0.59 to 0.68 | leaning |
+| D8 | _not run yet (SynapseNet training)_ | | |
+| D9 | **First pass:** warning only | R6: wrong accepts at 10/20/30% reviewed unchanged on all three datasets | leaning |
 
 Then, below this table: the recommended design in five sentences, what would change our minds, and a **draft** entry for `docs/decisions.md`. Do not add it to the ledger.
 That is for the team at 09:00.
