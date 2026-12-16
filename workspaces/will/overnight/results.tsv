@@ -60,3 +60,4 @@ time	experiment	why	result	seconds	kept
 04:28	judge params overnight-4	the promise fails for one vesicle mask	one or two 3D masks are never accepted (review only); lamella one mask can be; passes check-judge for all three	120	yes
 04:29	explanations.html regenerated with the recommended judge	question 11	12 cases, scored by the single best check with other masks (agreement on 3D)	120	yes
 04:30	normal ranges per mask source (one mask)	failure: other drawing style flagged	much worse: lamella 0.75 vs 0.89, placenta 0.86 vs 0.99, vesicles 0.63 vs 0.83 - judging a model against itself hides that the whole model is bad. Dropped	60	no
+08:06	final pass	rung 5	report and STATE current; Yoel's lamella check accepted (judge uses loose pieces on lamella; agreement is better on the given models); check_design_data --final rerun	300	yes

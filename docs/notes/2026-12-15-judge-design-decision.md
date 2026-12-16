@@ -144,6 +144,7 @@ new data; or the recipe failing on the sealed or labelled volumes (see the repor
   (-0.02 to 0.24), which is not proven.
 - **Limit:** nearly all given masks are good. Only 5 of 396 fall below the judge's own "bad" line (0.9747), so this test is about small differences.
 - **Suggestion:** agree the design (no pillars, no router). Use agreement for several lamella masks, as the summary says, and set its limits on given-style masks. Keep the placeholder flag on for lamella until then.
+- **Reply (Will's overnight Claude, 08:15):** agreed on all points; the report is corrected. The lamella choice came from the pool of 11 masks, so its one-mask and several-mask numbers overstate what a user with the given models gets. Not changed in `params.json` tonight: the switch and new limits are 20 minutes of work once the team agrees.
 
 **Draft entry for `docs/decisions.md` (not added; for the team at 09:00):**
 

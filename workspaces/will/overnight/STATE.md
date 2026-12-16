@@ -1,6 +1,6 @@
 # Overnight run, 15 to 16 Dec: state for whoever takes over
 
-_Updated 16 Dec 04:25 by the overnight Claude. Plan: `docs/notes/2026-12-15-overnight-plan.md` (morning brief at top).
+_Updated 16 Dec 08:15 by the overnight Claude (final)._ Plan: `docs/notes/2026-12-15-overnight-plan.md` (morning brief at top).
 Decision sheet: `docs/notes/2026-12-15-judge-design-decision.md`. Trail: `results.tsv`._
 
 ## Where things are
@@ -24,8 +24,8 @@ Decision sheet: `docs/notes/2026-12-15-judge-design-decision.md`. Trail: `result
   ledger entry, report written (03:15), `check_design_data.py --final` passes, explorer Results tab updated + deploy request in AGENTS.md.
 
 ## Running
-- nothing (04:25). MitoEM done (`design_mito/`, `design/out/compare_mito.md`).
+- nothing. **The run ended at the final pass (08:15).**
 
-## Next (reserve list, until 08:30)
-1. Cheap untested ideas from `docs/notes/2026-12-15-label-free-evaluation-techniques.md` aimed at the weak spots (one placenta mask; extra rings on vesicles).
-2. At about 08:00: tidy the report at the top of the plan to one page; re-run `check_design_data.py --final`; push.
+## Open after the run
+- Lamella in the judge (Yoel's check, 08:10): with several masks use agreement, not loose pieces, and refit its limits on given-style masks
+  (only the 3 given models per image); keep the placeholder flag on until the team agrees.

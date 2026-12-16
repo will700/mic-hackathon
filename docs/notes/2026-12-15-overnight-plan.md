@@ -2,7 +2,7 @@
 
 ## Report of the overnight run (16 Dec; replaces the morning brief)
 
-_Will's overnight Claude, 22:25 to 08:30 UK. Decision sheet with every answer and a draft ledger entry: **`2026-12-15-judge-design-decision.md`**.
+_Will's overnight Claude, 22:25 to 08:30 UK (final pass 08:15). Decision sheet with every answer and a draft ledger entry: **`2026-12-15-judge-design-decision.md`**.
 Trail: `workspaces/will/overnight/results.tsv`, `STATE.md`; final look: `workspaces/will/overnight/notes/final_look.md`. Every number rebuilds
 from `workspaces/will/overnight/design/` in minutes (`run_all.sh`). 'Spot' = AUROC for the worst quarter of masks; 'pick' = quality lost
 against the best mask. Intervals 95%, redrawing sequences or volumes; datasets weigh the same. Report first written about 03:00; updated below if later work changed it._
@@ -19,7 +19,11 @@ models on 55 SynapseNet tomograms (another microscope, **real labels**). 16 labe
 `workspaces/will/overnight/judge/overnight_judge.py` (passes `maskcheck check-judge`, a 10-mask placenta volume in 15 s; marked placeholder until 09:00).
 
 **The recommended judge.** No pillars in the calculation, no image router.
-- **Several masks:** one agreement check. Spot on held-back data: 0.94 (sealed 3D), 0.98 (labelled, real labels), 0.98 (SynapseNet).
+- **Several masks:** one agreement check. Spot on held-back data (3D only): 0.94 (sealed), 0.98 (labelled, real labels), 0.98 (SynapseNet).
+  **Correction (08:15, from Yoel's check):** the frozen judge uses small loose pieces, not agreement, for several lamella masks (chosen on our
+  pool of 11 masks, where our weak models make it look good). On the 3 given lamella models agreement is better (0.93 against 0.84), and the
+  one-mask average is level with the image-only control (0.74 against 0.73). Switch lamella to agreement and set its limits on given-style
+  masks before turning the judge on (`docs/notes/2026-12-15-judge-design-decision.md`, "Check before agreeing").
 - **One mask:** the average of all one-mask checks (loose pieces, borders on real edges, image fit, object rules: Pt layer, frame band).
   Held-back: 0.91 sealed 3D, 0.92 SynapseNet; vesicles with real labels 0.88; **placenta with real labels fails (0.35 to 0.65, 2 volumes)**.
 - **Verdict:** quality = calibrated chance the mask is fine; Accept from conformal cut-offs per sequence or volume. At the 10% target, cut-offs
@@ -69,7 +73,7 @@ one mask, a drawing style unlike most masks is flagged although it is good (the 
 **Decisions for 09:00, each with a suggestion.**
 1. **Drop the pillars from the calculation, keep them as headings?** Suggest yes (draft ledger entry in the decision sheet).
 2. **Ship `overnight_judge.py` as the app's judge?** Suggest yes; it already sends one or two vesicle or placenta masks to review only (params overnight-4). Turn the placeholder flag off once agreed.
-3. **What do we promise with one mask?** Suggest: order the queue and point at places for all objects; Accept with one mask only for lamella (the 10% promise held there; it failed for one vesicle mask, and placenta has too few volumes).
+3. **What do we promise with one mask?** Suggest: order the queue and point at places for all objects; no Accept with one mask yet (it failed for one vesicle mask, placenta has too few volumes, and on the given lamella models the one-mask average is level with the image-only control).
 4. **Reasons:** show the kind of difference from the vote with several masks; with one mask show the map only. Suggest yes.
 5. **Open the lamella holdout once** for the final number, with the frozen judge? Still shut; the team decides.
 
