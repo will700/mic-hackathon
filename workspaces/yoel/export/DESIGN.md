@@ -1,6 +1,6 @@
 # Exports: what leaves the tool, for whom, and from when
 
-_2026-12-16, for Yoel, by the overseer. Source: Yoel's question after the call ("if the idea is that we have a flowing stream, what window of results is being exported?"), the team's points on the call (`docs/notes/2026-12-16-team-call-app-feedback.md`, 10 to 12), and today's code. Status: design, being built by agent K. Picture: `mockup.html` (open it in a browser)._
+_2026-12-16, for Yoel, by the overseer. Source: Yoel's question after the call ("if the idea is that we have a flowing stream, what window of results is being exported?"), the team's points on the call (`docs/notes/2026-12-16-team-call-app-feedback.md`, 10 to 12), and today's code. Status: built (agent K, 16 Dec, 21:30); the four places where the code taught us something else are corrected here and marked [built]. Picture: `mockup.html` (open it in a browser)._
 
 **One folder is always current and is for software. An export is a snapshot for a purpose, with a window it states itself.**
 
@@ -22,9 +22,13 @@ _2026-12-16, for Yoel, by the overseer. Source: Yoel's question after the call (
 - **All.** The first choice for a folder that was opened once.
 - **From a day to a day,** by the time of the decision that holds now.
 
-The window is cut by the order number of the decisions and not by the clock, so nothing is lost or doubled when two things happen in the same second. It is the number that `GET /decisions?after=` uses.
+[built] The window is not cut by the clock, and not by the order number of `GET /decisions?after=` either: that number only exists with a connected lab, and no number can say "taken back". Each export notes what it gave for each image (`results/exports.jsonl`), and "new" is what differs from that. With a connected lab, `export.json` also names the number (`decisions_after`).
 
-Images that still wait for a person are left out and counted: "6 images still need you and are left out." They come with the next export. Exactly one state of each image is in an export: the one that holds at the moment of the press.
+[built] "The last export" is the last one that held at least the parts ticked now. Else somebody who took pictures at 14:00 and then masks "new since the last" would never get the masks from before 14:00. So a tick can change the count, and the page names the parts when a later export held others.
+
+The note stands when a person deletes an export, as the tool cannot know whether they still have it. "All" is always there.
+
+Images that still wait for a person are left out and counted: "6 images still need you and are left out." [built] Except in the ranking of "All": the order is the tool's and needs no decision, and the challenge wants every volume. Exactly one state of each image is in an export: the one that holds at the moment of the press.
 
 **What changed since matters most in a stream.** The table of an export has a column `change`: `new`, `changed`, or `taken back`. Taken back means: you had a mask of this image in an earlier export, do not use it any more. The list of earlier exports says "2 decisions changed since".
 
@@ -37,7 +41,7 @@ Images that still wait for a person are left out and counted: "6 images still ne
 | Ranking and scores | CSV, best mask first. Also `ranking.csv` in the challenge's own form: one column `file`, grouped by volume, best first | | | |
 | Error maps | TIFF with doubt from 0 to 1 as the page shows it; CSV with position and value, only where there is doubt; CSV of places | | | |
 | Pictures | PNG in the colours of the page: the mask on the image, and the error map with its scale | | | yes |
-| Images | The lab's own files, in the layout images/ and masks/, so that the export can be opened by this tool or given to a training script | | yes | |
+| Images | The lab's own files of the accepted masks, in the layout images/ and [built] masks/approved/ (the tool only opens masks with a folder for each model), so that the export can be opened by this tool or given to a training script | | yes | |
 
 A starting point only sets the ticks; the person can change them. "To train a model" takes accepted masks and offers one more tick: "Only those a person checked".
 
@@ -46,7 +50,7 @@ The raw masks look black in a picture viewer because their values are 1 to 4. Th
 ## What it looks like on disk
 `results/exports/2026-12-16 1402/`, or the same as one zip from the button:
 - `README.txt`: four lines for a person. What, which window, how many, what is not in it.
-- `export.json`: the same for a program, with the window, the judge and its version, the mode, the object, the class numbers, the counts, and the order number where the next one begins.
+- `export.json`: the same for a program, with the window, the judge and its version, the mode, the object, the class numbers, and the counts.
 - One folder or table for each part.
 
 It is written somewhere else first and put in place when complete. A full disk leaves no half export. An export is never changed afterwards; deleting one is the person's business and breaks nothing.

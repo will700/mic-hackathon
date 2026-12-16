@@ -8,7 +8,7 @@
 .exports .choice { margin-bottom: var(--s-3); }
 .exports .opts label { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: var(--s-3); align-items: center; min-height: 54px; padding: 6px var(--s-4); border-top: 1px solid var(--line); cursor: pointer; }
 .exports .opts label:first-child { border-top: 0; }
-.exports .opts .more { min-height: 44px; padding-left: calc(var(--s-4) + 18px + var(--s-3)); border-top: 0; margin-top: calc(-1 * var(--s-2)); }
+.exports .opts .checked-only { min-height: 44px; padding-left: calc(var(--s-4) + 18px + var(--s-3)); border-top: 0; margin-top: calc(-1 * var(--s-2)); }
 .exports .opts b { display: block; font-weight: var(--medium); color: var(--ink); }
 .exports .opts b + span, .exports .opts .num { font-size: var(--t-13); color: var(--subtle); }
 .exports .opts input:not([type="date"]) { width: 18px; height: 18px; margin: 0; accent-color: var(--ink); }

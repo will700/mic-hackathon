@@ -22,6 +22,7 @@ RULER = """() => {
   same('the panel', [...left('.panel .head, .panel .head + p, #scores h3, #scores summary, #scores .one-score, .panel .part:last-child h3'), ...box('#scores .scale .line, #scores .rank', 'left')]);
   same('the cards of the lab page', all('.picks b').map((x) => word(x).top));
   same('the lab page', [...left('.connect h1'), ...box('.flow > :first-child, .steps, .agent, .more > *', 'left')]); same('its right edge', box('.flow > :last-child, .steps, .agent', 'right')); same('the steps', [...left('.steps h2 button > span:nth-child(2)'), ...box('.in > *', 'left')]); same('the boxes of the loop', all('.flow > div:not(.thru) b').map((x) => word(x).top));
+  same('the page Export', [...left('.exports h1, .exports h2'), ...box('.exports .opts, .exports .choice, #ex-past .card', 'left')]); same('its right edge', box('.exports aside, #ex-past .card', 'right')); same('its ticks', box('.exports .opts > label:not(.checked-only) > input', 'left')); same('its cards', [box('.exports .opts', 'top')[0], ...box('.exports aside', 'top')]);
   same('the three ways in', all('.way b').map((x) => word(x).top)); same('the first page', [...left('.hero h1, .hero p, .welcome footer p'), ...box('.way:first-child', 'left')]); same('its right edge', box('.way:last-child, .hero figure', 'right'));
   if (!document.querySelector('.case')) same('the last word at the top', [word([...document.querySelectorAll('.top a, .top summary')].at(-1)).right, document.documentElement.clientWidth - 25]);
   return odd; }"""
@@ -48,7 +49,7 @@ try:
         page.wait_for_timeout(1500); page.screenshot(path=f"{out}/inbox.png"); ruler("inbox")
         wide = page.evaluate("() => { const was = RUN; RUN = { ...RUN, status: 'running', done: 3, total: 20, current: ['x'], quiet: 0, mine: true }; strip(); const w = document.querySelector('#live .working').getBoundingClientRect().width; RUN = was; strip(); return w; }")
         assert wide > 600, f"the strip of a run in progress is {wide:.0f} pixels wide"
-        for menu in (".modes", "#export"): page.locator(f"{menu} > summary").click(); ruler(f"menu {menu}"); page.locator(f"{menu} > summary").click()
+        page.locator(".modes > summary").click(); ruler("menu .modes"); page.locator(".modes > summary").click()
         page.locator(".btn.main:visible").first.click(); page.wait_for_timeout(1500); page.screenshot(path=f"{out}/question.png"); ruler("question")
         page.keyboard.press("u"); page.wait_for_timeout(1000); page.screenshot(path=f"{out}/answered.png")
         said = [says for c in state()["cases"] for says in c["said"].get("flags", {}).values()]
@@ -59,6 +60,11 @@ try:
         for c in [c for c in state()["cases"] if c["status"] == "done"]:
             page.goto(f"{address}#/case/{c['id']}"); page.wait_for_function("id => document.querySelector('.top h1')?.textContent === id && document.querySelector('.panel .head')?.textContent && !document.querySelector('.waiting')", arg=c["id"], timeout=15000)
         page.goto(f"{address}#/case/img_0034"); page.locator("[data-worth]", has_text="1").first.wait_for(timeout=15000); assert page.locator("[data-worth]").first.inner_text() in ("1", "0.9"), "the value of a place"
+        # an export: the numbers follow the ticks, and when it is made it is in the list, with nothing new after it. No window is opened on this computer
+        page.route("**/api/show", lambda r: r.fulfill(json={"ok": True})); page.goto(f"{address}#/"); page.locator("#export").click(); big = page.locator(".exports aside .big").first; big.wait_for(timeout=15000); n = int(big.inner_text().split()[0]); assert n > 5
+        page.locator("[data-ex='use:train']").click(); page.locator(".exports .checked-only").wait_for(timeout=5000); ruler("export"); page.locator(".exports .checked-only").click(); page.wait_for_function("n => parseInt(document.querySelector('.exports aside .big').textContent) < n", arg=n, timeout=5000)
+        page.locator("[data-ex='use:software']").click(); page.wait_for_function("n => parseInt(document.querySelector('.exports aside .big').textContent) === n", arg=n, timeout=5000); page.locator("#ex-go").click(); page.locator(".past", has_text=f"{n} images, all").wait_for(timeout=20000)
+        assert page.locator("[data-ex='since:last']").is_checked() and page.locator("#ex-go").is_disabled() and "Nothing changed" in page.locator(".exports aside").inner_text(); page.locator("[data-ex='since:days']").click(); page.wait_for_function("() => !document.querySelector('#ex-go').disabled", timeout=5000); ruler("export, days"); page.screenshot(path=f"{out}/export.png")
         # the other screens: nothing lies over their buttons (trial: would this click arrive?)
         page.goto(address.replace("sample/", "")); [page.locator(".way").nth(i).click(trial=True, timeout=5000) for i in range(3)]; ruler("start"); page.screenshot(path=f"{out}/start.png")
         page.goto(address.replace("sample/", "#/open")); page.locator("#choose").click(trial=True, timeout=5000); page.locator("#folder").click(); page.wait_for_selector("#there button", timeout=5000); ruler("open"); page.screenshot(path=f"{out}/open.png")
