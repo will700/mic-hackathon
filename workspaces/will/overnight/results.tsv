@@ -57,3 +57,4 @@ time	experiment	why	result	seconds	kept
 04:26	clustered agreement (near-copies vote once; idea 5 of the techniques note)	fix the 'odd one out' failure	spot worse everywhere (placenta 0.81/0.45 vs 0.99 plain; SynapseNet 0.98/0.94 vs 0.99; vesicles 0.94/0.91 vs 0.96); pick better only on vesicles (0.008 vs 0.034), worse on the rest. Dropped	300	no
 04:27	big pieces (per-object size, upper range; idea 3)	vesicle miss: rings on organelles	folds 3-4 (17 vols): 0.60 alone; with shape_frag 0.77 vs 0.78 alone. Dropped	240	no
 04:28	Q7 for the simple judge (cross-fitted, verdict.py)	the promise per object and number of masks	10% target: lamella 9.8% bad/29% reviewed (1 mask), 7.8%/39% (several); vesicles 4.7%/37% (several), 20%/60% one mask (fails); placenta 0% but 68-84% reviewed	60	yes
+04:28	judge params overnight-4	the promise fails for one vesicle mask	one or two 3D masks are never accepted (review only); lamella one mask can be; passes check-judge for all three	120	yes

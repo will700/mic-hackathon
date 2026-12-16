@@ -1,5 +1,5 @@
 {
- "version": "overnight-3-simple",
+ "version": "overnight-4-simple",
  "bad": "worst quarter of the object's loop masks",
  "objects": {
   "lamella": {
@@ -490,14 +490,14 @@
     ],
     "accept_from": {
      "cautious": 1.01,
-     "balanced": 0.7143,
-     "lenient": 0.6667
+     "balanced": 1.01,
+     "lenient": 1.01
     },
-    "reject_below": 0.6666,
+    "reject_below": 0.6667,
     "share_accepted_on_loop": {
      "cautious": 0.0,
-     "balanced": 0.6776859504132231,
-     "lenient": 0.7355371900826446
+     "balanced": 0.0,
+     "lenient": 0.0
     },
     "n_masks": 121,
     "n_groups": 11
@@ -712,15 +712,15 @@
      1.0
     ],
     "accept_from": {
-     "cautious": 1.0,
-     "balanced": 1.0,
-     "lenient": 0.5
+     "cautious": 1.01,
+     "balanced": 1.01,
+     "lenient": 1.01
     },
-    "reject_below": 0.4999,
+    "reject_below": 0.5714,
     "share_accepted_on_loop": {
-     "cautious": 0.025974025974025976,
-     "balanced": 0.025974025974025976,
-     "lenient": 0.8733766233766234
+     "cautious": 0.0,
+     "balanced": 0.0,
+     "lenient": 0.0
     },
     "n_masks": 308,
     "n_groups": 28

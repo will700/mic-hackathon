@@ -68,7 +68,7 @@ one mask, a drawing style unlike most masks is flagged although it is good (the 
 
 **Decisions for 09:00, each with a suggestion.**
 1. **Drop the pillars from the calculation, keep them as headings?** Suggest yes (draft ledger entry in the decision sheet).
-2. **Ship `overnight_judge.py` as the app's judge?** Suggest yes, with "one vesicle or placenta mask: review only" and the placeholder flag off once agreed.
+2. **Ship `overnight_judge.py` as the app's judge?** Suggest yes; it already sends one or two vesicle or placenta masks to review only (params overnight-4). Turn the placeholder flag off once agreed.
 3. **What do we promise with one mask?** Suggest: order the queue and point at places for all objects; Accept with one mask only for lamella (the 10% promise held there; it failed for one vesicle mask, and placenta has too few volumes).
 4. **Reasons:** show the kind of difference from the vote with several masks; with one mask show the map only. Suggest yes.
 5. **Open the lamella holdout once** for the final number, with the frozen judge? Still shut; the team decides.
