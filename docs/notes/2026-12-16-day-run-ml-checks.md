@@ -9,7 +9,7 @@ on from `workspaces/will/dayrun/STATE.md`. **To stop it:** `touch data/_work/day
 
 ## Morning brief
 
-_Rewritten by the day-run Claude after every finished experiment and at least every 90 minutes. Last: 16 Dec 11:05 UK. Every number with its interval: `workspaces/will/dayrun/results.tsv`;
+_Rewritten by the day-run Claude after every finished experiment and at least every 90 minutes. Last: 16 Dec 11:15 UK. Every number with its interval: `workspaces/will/dayrun/results.tsv`;
 tables `report.md` (truth = vote), `report_final.md` (real labels, looked at once), `e5/` to `e9/`; the deliverable `reference/README.md`._
 
 **Answer: for one or two given 3D masks, compare each with a reference model we trained; it is built, tested and ready for the judge's owner.** A small 2D U-Net
@@ -40,7 +40,8 @@ trained on the vote of the given masks of *other* volumes; a mask's Dice with it
 - **Reason, one mask:** the main kind of difference from the reference (missed objects, extra, too thick, too thin) is right for 88 to 91% of given vesicle masks
   (base rate 55 to 65%); for placenta no better than always saying "too thin".
 - **A promise with one 3D mask is possible** (E12, cross-fitted by volume, truth = vote): cautious mode would accept 43% of vesicle and 50% of placenta masks with 5 to 6%
-  bad among them (25% bad overall). Cut-offs in `e12/report_e12.md`; not switched on (the team decides promises).
+  bad among them (25% bad overall). Cut-offs in `e12/report_e12.md`; not switched on (the team decides promises). Lamella, one mask (E12b): the lamella reference
+  keeps a promise better than loose pieces (cautious: 52% accepted with 7% bad, against 14% with 17%; its cut does not carry across folds).
 - **Trust:** stable over training seeds (within 0.02); strong noise or blur lowers vesicle order from 0.76 to 0.60 (still far above 0.16). Given vesicle masks come in two
   quality tiers; the reference separates the tiers but orders masks inside a tier by noise (its worst volume, 0.33). Nothing added to it helps (self-fit, edges, SAM2: level); a stricter (thinner) reference is not a reliable gain (+0.02, -0.00 to +0.04). It is too kind to vesicle masks that are too thick (11 of the 15 bad masks it trusts).
 - **Ready-made segmenters (SAM2, micro-sam, two tries) and pretrained features (SAM2 encoder, DINOv2): no use on the given masks** (0.39 to 0.71), though they catch our own
