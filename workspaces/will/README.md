@@ -2,6 +2,10 @@
 
 Only Will and Will's agents write here. Everyone can read it. Rules: `AGENTS.md`, "Workspaces".
 
+## `submission-3d/`: draft ranking CSVs for the 3D task, with a test (16 Dec, draft)
+
+Judge version 5's order for all 67 volumes in the organisers' format, checked as files. `submission-3d/README.md`.
+
 ## `pick-best/`: picking the best given vesicle mask, every saved method side by side (16 Dec)
 
 58 label-free methods on the 5 labelled tomograms, grouped by what they compare the mask with: the other masks (order about 0.9), a reference model (0.66), or

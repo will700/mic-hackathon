@@ -436,6 +436,7 @@ Keep this short. Replace stale lines; don't add to them.
     named kinds (thinner at the edges, small holes, chunks missing, wider at the edges, blobs added, loose specks). Real labels: main kind right for 19 of 20 masks (always the commonest: 16 of 20).
     Judge v5 with the sentence added, same order and verdicts: `workspaces/will/damage-kinds/judge_with_kinds.py:judge_with_kinds` (passes `check-judge`; 84 s instead of 16 s for 10 masks).
     It also gives a map of the kinds, which the interface has no place for. `docs/notes/2026-12-16-placenta-damage-kinds.md`.
+  - **Deploy request (Will, 16 Dec):** code: one new line in the Results tab's experiment list (`shared/explorer/web/results/experiments.json`).
   - **All four:** where do the accept, review and reject thresholds sit?
   - **All four (from Yoel, 15 Dec): which licence, and who makes the code public?** This repository is private and has no
     licence file. The rules need public, open-source code. Suggestion: MIT, added to whatever we submit.
@@ -463,4 +464,6 @@ Keep this short. Replace stale lines; don't add to them.
     are in the event note above; the site still said "to be updated soon" on 15 Dec. Re-check the agenda page on 17 Dec.
   - **All four (from Will, 16 Dec): the 3D task is scored on the order of masks inside each volume.** Submit a CSV with one column `file`, masks ranked best first per volume
     (organisers' text and our reading: "What we submit for the 3D sets" in `docs/notes/2026-12-15-challenge-1.8-brief-and-data.md`). Our "order" numbers are the ones that count for 3D, not "spot".
-    Nobody writes this CSV yet: who builds it, and with which check per dataset? Fred is confirming the format (call, 16 Dec). Organisers: one file or two, top row = best?
+    **A tested draft exists (Will, 16 Dec 13:50):** `workspaces/will/submission-3d/` writes both CSVs from judge v5 and tests the files: format passes, rows against real labels 0.92 placenta and 0.89 vesicles,
+    and only WL006 and WL007 are in doubt. Still to settle: the format with the organisers, and whether this draft or the app's export is what we hand in.
+    Earlier: nobody writes this CSV yet: who builds it, and with which check per dataset? Fred is confirming the format (call, 16 Dec). Organisers: one file or two, top row = best?
