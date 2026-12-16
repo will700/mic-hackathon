@@ -14,6 +14,11 @@ the Dice of the mask with our own trained 2D U-Net (overnight recipe `u2d_s0`), 
   are ordered, explained and mapped by the reference (reason under `image_fit`, as the interface wants `disagreement` empty with one mask). It passes
   `uv run --with onnxruntime shared/app/run.py check-judge workspaces/will/dayrun/reference/judge_with_reference.py:judge_with_reference --object vesicle` (and placenta, lamella).
   Without torch it runs the ONNX copies with `onnxruntime` (about 20 MB; same answers to 1e-3; a vesicle volume in 2 s on the workstation CPU), so the app needs only that one extra package.
+- **Lamella** (`object="lamella"`, weights `lam_l_s0.{pt,onnx}` from `train_lamella.py`: overnight recipe l_s0 on the corrected masks of all 132 dev images, 2 min on the GPU):
+  use it for the MAP only. Its map finds 80% of a given model mask's wrong pixels in 10% of the image (the judge's self-fit map 72%, E6c, from fold models that never saw
+  the image); for ordering one lamella mask loose pieces stays better (0.84 against 0.79). `judge_with_reference` keeps v5's lamella order and takes only the map and the
+  image-fit reason from it (e.g. "Vacuum where the reference sees Lamella"). Full-resolution pipeline check on img_0034 (in-sample, so optimistic): 60 to 94% of each
+  given model mask's wrong pixels inside a map covering 0.8 to 5.5% of the image.
 - **Opt-in promise:** `judge_with_reference.py:judge_with_reference_accept` adds, for 3D with one or two masks, a calibrated `quality` (isotonic, `calibrate.py`,
   `calibration.json`) and Accept from E12's cut-offs on the reference's Dice (vesicles 0.759 / 0.754 / 0.739, placenta 0.814 / 0.803 / 0.766 for cautious / balanced / lenient);
   never Reject. Cross-fitted (truth = vote): cautious accepts 43% of vesicle and 50% of placenta masks with 5 to 6% bad. On the labelled volumes (deployed model, real labels):

@@ -1297,6 +1297,17 @@
 "result": "The reference map finds more, sooner: wrong pixels found at 5 / 10 / 20% of the image 54 / 80 / 97% (judge self-fit map 34 / 72 / 98%; the other two given masks 67 / 88 / 98%; random among border blocks 30 / 59 / 96%). 396 masks, 42 sequences. In the app it would need lamella model weights (the overnight fold models saved masks only). e6/report_e6lam.md",
 "status": "kept",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "10:55",
+"who": "Will (day run)",
+"ds": "all",
+"name": "Lamella reference for the app: l_s0 retrained on all 132 dev corrected masks with weights and ONNX; ref_agree(object=\"lamella\") gives agreement, map and a class-pair reason; judge_with_reference uses its map for 1-2 lamella masks (order unchanged)",
+"why": "E6c showed the fold-model map beats the judge self-fit map for one lamella mask",
+"result": "Passes check-judge (lamella, vesicle). ONNX = torch on every pixel tested. Full-resolution pipeline check (img_0034, in-sample): the map covers 0.8-5.5% of the image and holds 60-94% of each given model mask wrong pixels; reason e.g. \"Vacuum where the reference sees Lamella\". reference/README.md",
+"status": "kept",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }

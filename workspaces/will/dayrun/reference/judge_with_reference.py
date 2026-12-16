@@ -1,5 +1,6 @@
-"""The overnight judge (version 5, unchanged) with one change from the day run: for vesicles and placenta with ONE or TWO masks, order, reason
-and map come from our trained reference model (reference_check.ref_agree) instead of the one-mask checks.
+"""The overnight judge (version 5, unchanged) with changes from the day run for ONE or TWO masks: for vesicles and placenta, order, reason
+and map come from our trained reference model (reference_check.ref_agree) instead of the one-mask checks; for lamella, only the map and the image-fit
+reason come from the lamella reference (order unchanged: loose pieces etc. order one lamella mask better than the reference).
 
     maskcheck check-judge workspaces/will/dayrun/reference/judge_with_reference.py:judge_with_reference
 
@@ -19,9 +20,15 @@ from reference_check import ref_agree  # noqa: E402
 
 def judge_with_reference(image, masks, object, spacing=None):
     out = O.overnight_judge(image, masks, object, spacing)
-    if object not in ("vesicle", "placenta") or len(masks) >= 3:
+    if len(masks) >= 3:
         return out
     ctx = {}
+    if object == "lamella":   # keep v5's order (loose pieces etc.), but mark places from the reference: 80% of wrong pixels in 10% of the image (E6c)
+        for m, res in zip(masks, out["masks"]):
+            r = ref_agree(image, m, ctx, object="lamella"); res["map"] = r["map"]
+            res["pillars"]["image_fit"] = {"score": float(res["pillars"]["image_fit"]["score"]) if res["pillars"].get("image_fit") else float(r["value"]),
+                                           "reason": r["reason"]}
+        return out
     for m, res in zip(masks, out["masks"]):
         r = ref_agree(image, m, ctx, object=object)
         res["rank_score"] = float(min(max(r["value"], 0.0), 1.0))
