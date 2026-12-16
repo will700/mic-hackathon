@@ -16,8 +16,9 @@ avail() { awk '/MemAvailable/ {print int($2/1048576)}' "$MEMINFO"; }
 disk() { df -Pk "$W/" | awk 'NR==2 {print int($4/1048576)}'; }
 gpu() { nvidia-smi --query-gpu=memory.free --format=csv,noheader,nounits 2>/dev/null | sort -n | tail -1 | awk '{print int($1/1024)}'; }
 scopes() { systemctl --user list-units --type=scope --state=running --plain --no-legend 'on-*' | awk '{print $1}'; }
-promised() {   # memory that running jobs may still claim: their caps minus what they use now
-  t=0; for u in $(scopes); do
+teams() { systemctl --user list-units --type=service --state=running --plain --no-legend 'team-*' | awk '{print $1}'; }   # team-run jobs
+promised() {   # memory that running jobs (ours and team-run's) may still claim: their caps minus what they use now
+  t=0; for u in $(scopes) $(teams); do
     c=$(systemctl --user show "$u" -p MemoryMax --value); n=$(systemctl --user show "$u" -p MemoryCurrent --value)
     case "$c$n" in *[!0-9]*|'') no "cannot read the memory cap of $u" ;; esac
     [ "$c" -gt "$n" ] && t=$((t + (c - n) / 1073741824 + 1)); done; echo "$t"; }
