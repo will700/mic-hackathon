@@ -9,10 +9,10 @@ Sessions without a browser: `uv run workspaces/yoel/monkey/by_hand.py workspaces
 
 | # | What | Steps | Seen on | For | Status |
 |---|---|---|---|---|---|
-| 1 | **One double click on Accept accepts two images.** The second was never really on screen. Same for "Retake the image" | `replays/double-click-accepts-two.json` | 36a86bf | B, `app.js` `settle` | open, sent |
+| 1 | **One double click on Accept accepts two images.** The second was never really on screen. Same for "Retake the image" | `replays/double-click-accepts-two.json` | 36a86bf | B, `app.js` `settle` | **fixed** in 0519030, replayed: gone |
 | 2 | **Full disk: a decision counts although the page said "not saved".** The line is in `answers.jsonl`, then writing `decisions.csv` fails and the whole call is reported as failed. `decisions.csv` still says "tool". A refused batch of 60 answers left 6 that count | `people/full_disk.py` | 8208b90 | `results.py` `say`, `add_lines`, `tables` | open, sent |
-| 3 | One double click on an answer also answers the next place | `replays/double-click-answers-two.json` | 36a86bf | B, `app.js` `answer` | open, sent |
-| 4 | A held A decides image after image (known from critics round one, kept to see it gone) | `replays/held-key-decides.json` | 36a86bf | B | open |
+| 3 | One double click on an answer also answers the next place | `replays/double-click-answers-two.json` | 36a86bf | B, `app.js` `answer` | **fixed** in 0519030, replayed: gone |
+| 4 | A held A decides image after image (known from critics round one, kept to see it gone) | `replays/held-key-decides.json` | 36a86bf | B | **fixed** in 0519030, replayed: gone |
 | 5 | Answer a place, then leave for "All images" before it is saved: `TypeError: Cannot set properties of null (setting 'innerHTML')` in `panel`, called by Undo | seed 11, step 323, not cut down yet | 36a86bf | B, `app.js`: after `await tell`, look whether this image is still on screen | open |
 | 6 | Someone deletes `answers.jsonl` while the tool is open: the page still shows the old decisions, and the next decision starts a new file without them. They were still in memory | `people/messy.py` | 54629ba | `results.py` `listen`, `say` | open, small |
 | 7 | An image name of 200 characters makes the page 1,807 px wide in a window of 1,280 | open such an image | 36a86bf | B or C, `.top .strong` | open |
@@ -20,11 +20,20 @@ Sessions without a browser: `uv run workspaces/yoel/monkey/by_hand.py workspaces
 | 9 | The results can be saved inside `images/` (or `masks/`). The tool then counts its own files as "5 other things in these folders" | `people/wrong_folders.py` | 54629ba | `results.py` `Store` | open, small |
 | 10 | USB stick gone: "That could not be saved or read. No such file or directory." True, but does not say that the folder is gone. The page goes on as if all is well until then | `people/messy.py` | 54629ba | `server.py` `answer` | open, small |
 | 11 | Who picks the results folder is told that it needs "images, and masks". It could say that these are results, and whose | `people/wrong_folders.py` | 54629ba | `readers.py` `scan` | open, small |
+| 12 | **Accept a corrected mask, then change an answer: the file keeps the old answer, the picture shows the new one.** The page says only "You accepted mask 2, with your corrections". Nothing says that the accepted file differs from what is on screen | `img_0169`: name another material at two places, accept, open it again, click a pin, change the answer | 8208b90 | `app.js` `conclusion`, or `results.py` | open |
+| 13 | "Connect your lab" with the wrong kind of object, or the wrong folder: every image fails, and there is no way back. "This window works for your lab": the tool must be stopped and started again | `#/connect`, choose Vesicles for a lamella folder | 54629ba | G, `connect.js`, `server.py` `connect` | open |
 
-**Not settled yet,** each seen once by the dumb monkey and perhaps its own mistake: a decision undone to "nothing" where an older decision stood (seed 12, step 60); answers of an image gone after "Connect your lab" with another kind of
-object chosen (seed 13, step 25); a decision in the file that the monkey did not count (seed 11, step 217).
+**Not settled yet,** seen once by the dumb monkey and perhaps its own mistake: a decision in the file that the monkey did not count (seed 11, step 217).
+
+## Not a bug
+
+- "Undo decision" brought back less than the monkey expected: it had mixed up the state before the decision with the state before a later answer.
+- Answers gone after the folder was opened as another kind of object: they are in the file, and back as soon as the right kind is chosen.
 
 ## What held
+
+**What was accepted is what was meant.** Seven answers and a drawn spot, then: accept with corrections, undo, accept as it came in, send back, accept with corrections. After each step `decisions.csv`, `answers.jsonl` and `corrected/` agreed, and
+in the corrected mask only pixels inside the outlines had changed, to the materials that were named.
 
 Wrong folders (3,000 photos, empty, the masks folder itself, one file, no rights, a link to itself, colour pictures, half a path): each gets one clear sentence and nothing is written. The stick pulled out and put back: no decision lost. Masks or
 image swapped after a decision: back to the person, never accepted in silence. Files dated in 2096, an image deleted or renamed, `run.json` damaged, a mask cut in half during the run: right each time.

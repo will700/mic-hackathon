@@ -207,6 +207,7 @@ def lines_of(f):
 class Monkey:
     def __init__(self, seed, on, port, base, out):
         self.r, self.on, self.port, self.base, self.out, self.seed = random.Random(seed), on, port, base, out, seed
+        self.ready = None
         self.found, self.work = collections.OrderedDict(), None  # rule -> how often, the first time
         self.out.mkdir(parents=True, exist_ok=True); (self.out / "downloads").mkdir(exist_ok=True)
         self.b = Browser(self.out / "downloads")
@@ -214,7 +215,9 @@ class Monkey:
     def begin(self):
         self.end()
         self.work = pathlib.Path(tempfile.mkdtemp(prefix="monkey-")).resolve()
-        self.tool = Tool(self.work, self.port, self.on, self.base); self.tool.start()
+        self.tool = Tool(self.work, self.port, self.on, self.ready or self.base); self.tool.start()
+        if self.on in ("folder", "volume") and not self.ready:  # judged once. Every later start takes it from here
+            self.ready = self.out / f"judged-{os.getpid()}"; shutil.copytree(self.work / "data", self.ready)
         self.b.fresh(); self.size = BIG; self.resize(BIG)
         self.steps, self.says, self.causes, self.before, self.lost = [], {}, {}, {}, False
         self.go(f"http://127.0.0.1:{self.port}{self.tool.mine}/"); self.settle()
@@ -276,11 +279,19 @@ class Monkey:
 
     def spot(self, key):
         """Where the thing with this name is now, after scrolling to it as a person would."""
+        at = self.find(key)
+        if not at and '"note-do' not in key: self.missed.append(key)
+        return at
+
+    missed = []
+
+    def find(self, key):
         return self.b.js(f"""(() => {{ {THINGS}; const all = {THINGS}, i = all.findIndex((x) => x.k === {json.dumps(key)}); if (i < 0) return null; const x = __things[i]; let b = x.getBoundingClientRect();
           if (b.top < 0 || b.bottom > innerHeight) {{ x.scrollIntoView({{ block: 'center', behavior: 'instant' }}); b = x.getBoundingClientRect(); }} return [b.left, b.top, b.width, b.height]; }})()""")
 
     def act(self, s):
         b, (W, H), do = self.b, self.size, s["do"]
+        time.sleep(s.get("think", 0))
         if do in ("click", "double", "burst"):
             for k in s["on"] if do == "burst" else [s["on"]]:
                 at = self.spot(k)
@@ -440,14 +451,15 @@ class Monkey:
         # Undo must bring back what was
         for x in lines:
             if x["kind"] == "mode": continue
-            id = x["case"]
+            id = x["case"], x["kind"] == "decision"
             if undo and (path, id) in self.before:
                 want, got = self.before.pop((path, id)), self.tool.state(where)
-                got = next((z["said"] for z in got["cases"] if z["id"] == id), None)
+                got = next((z["said"] for z in got["cases"] if z["id"] == id[0]), None)
+                if id[1]: want, got = ({k: v for k, v in (z or {}).items() if k in ("outcome", "mask", "next", "corrected")} for z in (want, got))  # answers given since stay
                 clean = lambda z: json.dumps({k: v for k, v in (z or {}).items() if v not in ({}, None)} | ({"corrected": z["corrected"]["key"]} if z and z.get("corrected") else {}), sort_keys=True)
-                if clean(want) != clean(got) and len([z for z in self.now_said]) == 1: say("Undo did not bring back what was", f"{id}: wanted {clean(want)} got {clean(got)}")
-            elif len([1 for z in self.now_said for l in z["lines"] if l.get("case") == id]) > len([1 for l in lines if l.get("case") == id]): self.before.pop((path, id), None)  # two things in one step: what was between them is not known
-            elif not undo and state: self.before[path, id] = state[1].get(id, {})
+                if clean(want) != clean(got) and len([z for z in self.now_said]) == 1: say("Undo did not bring back what was", f"{id[0]}: wanted {clean(want)} got {clean(got)}")
+            elif len([1 for z in self.now_said for l in z["lines"] if l.get("case") == id[0]]) > len([1 for l in lines if l.get("case") == id[0]]): self.before.pop((path, id), None)  # two things in one step: what was between them is not known
+            elif not undo and state: self.before[path, id] = state[1].get(id[0], {})
 
     def disk(self, path, state, say):
         """The files against each other, and against what was said."""
@@ -505,12 +517,12 @@ class Monkey:
     def walk(self, n):
         self.begin()
         for i in range(n):
-            self.step(self.choose())
+            self.step({**self.choose(), "think": self.r.choice((0, 0, .1, .5, .5, .5, .7))})  # most people look before they press
         self.end()
 
     def play(self, steps, rule=None):
         """The same steps again. True if it breaks the same rule."""
-        self.begin(); hit = False
+        self.begin(); hit, self.missed = False, []
         for s in steps:
             if any(rule in (None, r) for r, _ in self.step(s)): hit = True; break
         n = len(self.steps); self.end()
@@ -551,13 +563,14 @@ def main():
                 print(f"{len(less)} steps are enough:", *map(json.dumps, less), sep="\n  ")
             else:
                 print("STILL BREAKS" if m.play(saved["steps"], rule) else "does not break any more", "-", rule)
+                if m.missed: print("  But these were not there to press, so it may prove nothing:", *m.missed, sep="\n    ")
             return 0
         print(f"seed {a.seed}, {a.steps} steps, {a.on}", flush=True); m.walk(a.steps)
         print(f"{a.steps} steps in {time.time() - began:.0f} s. " + (f"{len(m.found)} rules broken:" if m.found else "Every rule held."))
         for rule, (n, more, at, f) in m.found.items(): print(f"  {n:4} x {rule} (first at step {at}, {m.out / f})")
         return 1 if m.found else 0
     finally:
-        m.end(); m.b.run("close")
+        m.end(); m.b.run("close"); shutil.rmtree(m.ready or "", ignore_errors=True)
 
 
 if __name__ == "__main__":
