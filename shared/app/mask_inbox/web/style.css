@@ -321,9 +321,10 @@ details[open]:not(#export) > summary .icon { transform: rotate(180deg); }
 .start .shown { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2) var(--s-3); }
 .shown span { display: block; margin-top: 6px; font-size: var(--t-13); color: var(--ink); }
 .shown img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; object-position: top; border-radius: var(--r-2); background: var(--stage-wait); }
-.shown figcaption { grid-column: 1 / -1; text-wrap: pretty; }
-.shown em { font-style: normal; font-weight: var(--medium); color: var(--ink); white-space: nowrap; }
-.shown em::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 5px; border-radius: 2px; background: var(--c); }
+.shown figcaption { grid-column: 1 / -1; display: grid; gap: 2px; }
+.shown figcaption p { padding-left: 15px; text-indent: -15px; }  /* a second line starts under the words, not under the square */
+.shown em { font-style: normal; font-weight: var(--medium); color: var(--ink); }
+.shown p::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 5px; border-radius: 2px; background: var(--c); }
 
 @media (max-width: 900px) {
   .top { padding: 0 var(--s-4); gap: var(--s-2); }

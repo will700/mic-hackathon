@@ -170,7 +170,8 @@ window.DEMO = (() => {
   function start() {
     if (!D) return;  // the page asks again once the results are here
     const begun = S.t > 0;
-    document.getElementById('app').innerHTML = `<header class="top"><span class="brand">Segmentation check</span><span class="grow"></span>${docsLink()}</header>
+    document.getElementById('app').innerHTML = `<div class="notice sample demo"><span>This is a demo with sample images. To check your own, ${link('docs/#quick-start', 'install the tool')}.</span></div>
+    <header class="top"><span class="brand">Segmentation check</span><span class="grow"></span>${docsLink()}</header>
     <main class="start demo-start">
       ${WHAT}
       <div class="pair">${KIND === 'lamella' || !D.counts.lamella ? `<a class="btn main big" href="?${KIND}#/">${begun ? 'Go on' : `Watch it check ${count(KIND)}`}${icon('next')}</a>` : `<a class="btn main big" href="?lamella#/">Watch it check ${count('lamella')}${icon('next')}</a>`}<button class="btn big" data-demo="tour">${icon('info')}Take the tour</button></div>

@@ -837,8 +837,8 @@ let asked = '';  // maskcheck FOLDER: the folder that came with the command. Onl
 // What the tool is for, in two pictures. The demo begins with the same
 const WHAT = `<div><h1>Find the bad masks without the right answer</h1><p class="lead">A model looks at a microscope image and draws a mask: what is where. Some masks are wrong. This tool accepts the good ones, sends back the bad ones and asks you about the rest.</p></div>
     <figure class="shown"><div><img src="start-image.webp" width="520" height="390" alt="A microscope image of a thin slab. There is a small dark hole in it."><span>The image</span></div>
-      <div><img src="start-mask.webp" width="520" height="390" alt="The same image with the mask on it. The slab is green. The hole, and a piece below the slab, are red."><span>The mask a model drew on it</span></div>
-      <figcaption><em style="--c:var(--class-2)">Green</em> is where the model saw the slab. It drew over the hole too, so the tool shows that in <em style="--c:var(--error)">red</em>: likely wrong.</figcaption></figure>`;
+      <div><img src="start-mask.webp" width="520" height="390" alt="The same image with the mask on it. The slab is green. The hole, and a piece below the slab, are red."><span>The mask a model drew</span></div>
+      <figcaption><p style="--c:var(--class-2)"><em>Green</em>: where the model saw the slab, also over the hole.</p><p style="--c:var(--error)"><em>Red</em>: likely wrong, says the tool.</p></figcaption></figure>`;
 function start() {
   if (DEMO) return DEMO.start();
   const fresh = !RUN && !remembered(), more = (to, text) => `<a href="${to}" target="_blank" rel="noopener">${text}</a>`;  // somebody new sees the sample first. Who has used the tool opens a folder
