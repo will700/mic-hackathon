@@ -23,4 +23,8 @@ Shared team scorecard & clues home: `docs/notes/2026-12-16-human-vs-ai-lamella-p
 
 - **Open:** double-click `open_puzzles.bat` (or open `site/index.html` directly in any browser).
 - **Rebuild:** `C:\Users\Fred\anaconda3\python.exe workspaces/fred/visual-puzzles/build_puzzles.py`
-- `site/` and `answers*.json` are git-ignored so no dataset images are ever committed.
+- **Local pilot (`look` half only):** `pilot_clues.py`
+- **Workstation compute jobs (queued for Will in `shared/compute/requests/`):**
+  - `ws_fullres_clues.py` (`fred-human-clues-fullres.req`): full-res label-free Judge v7 sweep born from Fred's 8/10 blind wins.
+  - `ws_gpu_ttt_lamella.py` (`fred-gpu-ttt-lamella.req`): zero-GT GPU test-time per-image dilated CNN + CoordConv (`TTT-CNN`).
+- `site/`, `out_fullres/`, `out_gpu_ttt/`, and `answers*.json` are git-ignored so no dataset images are ever committed.

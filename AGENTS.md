@@ -354,7 +354,7 @@ no replies stacked inside a bullet.
   - **Will:** with Giorgia, the write-up, the video and the Explain tab. The day run goes on beside it
     (`docs/notes/2026-12-16-day-run-ml-checks.md`). From 16:30, a second Claude with Will: can a small network learn to pick the corrected
     lamella mask of the 4 (trained on other milling sequences)? Running on the workstation: `workspaces/will/judge100/`.
-  - **Fred:** why the corrected lamella mask is not first, and fixes for it: `docs/notes/2026-12-16-fred-lamella-failures.md`. Built a 10-min blind team visual game on Judge v6's 10 remaining `look` sequences (`docs/notes/2026-12-16-human-vs-ai-lamella-puzzles.md`). Also confirming the CSV format with the organisers.
+  - **Fred:** why the corrected lamella mask is not first, and fixes for it: `docs/notes/2026-12-16-fred-lamella-failures.md`. Completed 12/12 blind review on Judge v6 misses (**8/10 = 80% on 8-bit**, 0/2 on 16-bit `c20`: `docs/notes/2026-12-16-human-vs-ai-lamella-puzzles.md`) and queued 2 zero-GT workstation runs for Will (`fred-human-clues-fullres.req`, `fred-gpu-ttt-lamella.req`). Also confirming the CSV format with the organisers.
   - **Giorgia:** with Will, the write-up and video, about two of the four expected outputs each. Listing which physics checks exist and
     what each does.
 - **Open questions** (one line each; the evidence is in the file named):

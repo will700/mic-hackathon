@@ -1,0 +1,8 @@
+who: fred
+why: full-res label-free Judge v7 sweep born from Fred's 8/10 blind human wins (Student-t Mahalanobis fix, bounded dark-crack prior, full-res disputed Vacuum/Lamella directional edge alignment, Hessian cracks, local ring contrast); strictly look half -> pre-registered top-2 locked check half
+command: uv run workspaces/fred/visual-puzzles/ws_fullres_clues.py --workers 16 --out workspaces/fred/visual-puzzles/out_fullres
+memory: 32G
+gpu: 0
+hours: 1
+outputs: workspaces/fred/visual-puzzles/out_fullres
+status: pending

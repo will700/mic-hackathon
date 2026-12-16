@@ -1,0 +1,8 @@
+who: fred
+why: zero-GT GPU test-time per-image dilated CNN + CoordConv (TTT-CNN) trained strictly on pure-core agreed pixels of each lamella image (captures full spatial edges, cracks, local adjacent contrast & uniform vacuum with zero label leakage); strictly look half -> pre-registered locked check half
+command: uv run workspaces/fred/visual-puzzles/ws_gpu_ttt_lamella.py --steps 140 --out workspaces/fred/visual-puzzles/out_gpu_ttt
+memory: 48G
+gpu: 24G
+hours: 2
+outputs: workspaces/fred/visual-puzzles/out_gpu_ttt
+status: pending
