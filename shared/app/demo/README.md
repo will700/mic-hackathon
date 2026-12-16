@@ -47,7 +47,8 @@ That puts it on the open internet. The first time it asks for the name of the si
 - **Which images:** `PICKS` in `build.py`, with the reasons beside it. Nothing the judge said was changed.
 - **A change in `results.py`, `server.py` or `approved.py`** can break `inside.py`. `test_app.py demo_inside` runs it on your computer, without threads and without `imagecodecs`, and compares it with the tool.
 - **A new package in the tool** must also go in `PARTS` or `PURE` in `build.py`, if it exists for Pyodide. `PARTS` says which parts of SciPy and scikit-image go along.
-- **What the build refuses:** a path of this computer, an email address, a secret, an image that is not one of our 132 dev images, a mask that is not from one of the models, and a mask that is the same, pixel for
+- **The Python that goes to the browser has no comments,** as they name us and folders of our repository (`bare()` in `build.py`). The judge's version is a hash of its files, so the build writes down the real one (`versions.json`).
+- **What the build refuses:** until the repository is public, our first names, its address and paths in it. Always: a path of this computer, an email address, a secret, an image that is not one of our 132 dev images, a mask that is not from one of the models, and a mask that is the same, pixel for
   pixel, as the one a person corrected.
 
 ## What is different from the tool
