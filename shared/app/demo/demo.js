@@ -139,7 +139,7 @@ window.DEMO = (() => {
     // The tour: the lamella images from the start, as its questions are about those. The page reloads right after this
     sample: () => { if (KIND === 'lamella') S = { ...fresh(), build: D.build, t: Date.now() }; save('lamella', KIND === 'lamella' ? S : fresh()); history.replaceState(null, '', '?lamella#/'); return { ok: true }; },
   };
-  for (const x of ['look', 'numbers', 'open', 'choose', 'lab', 'connect', 'address', 'secret', 'test', 'folder', 'leave', 'handback']) CALLS[x] = () => ({ error: OWN });  // not in a demo
+  for (const x of ['look', 'numbers', 'open', 'choose', 'lab', 'connect', 'address', 'secret', 'test', 'folder', 'leave', 'handback', 'maps']) CALLS[x] = () => ({ error: OWN });  // not in a demo
   window.fetch = async (what, how) => {
     const [path, ask] = String(what).split('?');
     if (path.startsWith('api/')) {

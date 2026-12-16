@@ -148,7 +148,7 @@ def tell(out, store, status, args):
              "sent_back": [{"case": c["id"], "next_step": step or None, **({"unchanged": True} if args.before.get(c["id"]) == c["files"] else {})} for c, outcome, _, _, step, _ in went if outcome == "reject"], "waiting": [c["id"] for c in waiting],
              "problems": [{"case": c["id"], "why": " ".join(filter(None, [c["why"], c.get("error"), c.get("fix")]))} for c in waiting if c["status"] == "failed" or "problem" in c] + [{"case": id, "why": why} for id, why in held.items()]
              + [{"file": name, "why": "This mask in the folder approved did not come from this tool, and nobody approved it here. Do not use it."} for name in approved.strange],
-             "open": command(store, args) if waiting or held else None, "results": str(store.path), "approved": str(approved.folder), "accepted": sorted(there)}
+             "open": command(store, args) if waiting or held else None, "results": str(store.path), "error_maps": args.maps and str(args.maps), "approved": str(approved.folder), "accepted": sorted(there)}
     rows = lambda v: json.dumps(v) if not isinstance(v, list) or not v else "[\n" + ",\n".join(f"    {json.dumps(y)}" for y in v) + "\n  ]"
     print("{\n" + ",\n".join(f"  {json.dumps(k)}: {rows(v)}" for k, v in x.items()) + "\n}", file=out, flush=True)
 
@@ -160,6 +160,18 @@ def sent_back(results):
         return {}
     said, mode = store.said(), store.mode()
     return {c["id"]: c["files"] for c in store.judged() if store.decision(c, said.get(c["id"], {}), mode)[0] == "reject"}
+
+
+def save_maps(store, args):
+    """--error-maps. If that fails, the rest is still right, so it is only said."""
+    args.maps = None
+    if args.error_maps:
+        from . import errormaps
+        try:
+            args.maps, n = errormaps.write(store, args.error_maps)
+            print(f"{n} error maps are in {args.maps}")
+        except (Problem, OSError) as e:
+            print(f"The error maps could not be saved. {e if isinstance(e, Problem) else f'{e.strerror or e}.'}", file=sys.stderr)
 
 
 def command(store, args):
@@ -233,6 +245,7 @@ def wait(app, args, out):
     if app.runner.alive():
         app.runner.stop()
     store.approved.settle(look=True)
+    save_maps(store, args)
     tell(out, store, status, args)
     if server:
         time.sleep(1)  # so that the page hears that it is over
@@ -359,6 +372,7 @@ def run(args):
     print(f"The scores and decisions are in {store.path}")
     if n["review"]:
         print(f"To open the {n['review']} image{'s' if n['review'] > 1 else ''} that need{'' if n['review'] > 1 else 's'} you: {command(store, args)}")
+    save_maps(store, args)
     if out:
         tell(out, store, {"failed": "failed", "paused": "stopped"}.get(status, "finished"), args)
     if status == "failed":
@@ -470,17 +484,18 @@ def main():
                   ("--results", {"metavar": "FOLDER", "help": "where results go (default: a folder called results inside the one you open)"}))
     waits = shared(("--wait", {"action": "store_true", "help": "for scripts and coding agents: end when no image needs a person any more, and print what happened as JSON"}),
                    ("--timeout", {"type": duration, "metavar": "TIME", "help": "with --wait: the longest to wait, such as 30m or 2h"}))
+    maps = shared(("--error-maps", {"choices": ["best", "all"], "help": "also save where each mask may be wrong, as TIFF files: of the best mask of each image, or of all masks"}))
     code = shared(("--exit-code", {"action": "store_true", "help": "end with 3 if images still need a person, instead of 0"}))
     web = shared(("--no-browser", {"action": "store_true", "help": "do not open the browser"}), ("--port", {"type": int, "help": "the number at the end of the page's address"}))
     last = shared(("--workers", {"type": int, "metavar": "N", "help": "images judged at the same time (default: up to 4). Big volumes always run one by one"}),
                   ("--judge", {"metavar": "FILE.py:FUNCTION", "help": "a judge of your own, in place of the one that comes with the tool"}))
-    ap = Parser(prog=NAME, description=ABOUT, formatter_class=argparse.RawDescriptionHelpFormatter, usage=f"{NAME} [FOLDER] [options]\n       {NAME} COMMAND ...", parents=[work, web, waits, code, last])
+    ap = Parser(prog=NAME, description=ABOUT, formatter_class=argparse.RawDescriptionHelpFormatter, usage=f"{NAME} [FOLDER] [options]\n       {NAME} COMMAND ...", parents=[work, web, waits, maps, code, last])
     ap.add_argument("--version", action="version", version=f"{NAME} {version()}")
     sub = ap.add_subparsers(dest="do", title="commands", metavar="COMMAND", parser_class=Parser)
     one = lambda name, help, *parents: sub.add_parser(name, help=help, description=f"{help[0].upper()}{help[1:].rstrip('?')}{'?' if help.endswith('?') else '.'}", parents=parents)
-    sub.add_parser("open", prog=NAME, parents=[work, web, waits, code, last]).add_argument("folder", nargs="?")  # what it does without a command. Not listed
+    sub.add_parser("open", prog=NAME, parents=[work, web, waits, maps, code, last]).add_argument("folder", nargs="?")  # what it does without a command. Not listed
     one("demo", "open the inbox on sample images that come with the tool", web)
-    r = one("run", "judge a folder without opening a page", work, code, last)
+    r = one("run", "judge a folder without opening a page", work, maps, code, last)
     r.add_argument("folder", help="the folder with your images and masks")
     r.add_argument("--json", action="store_true", help="print what happened as one JSON object, and everything else on stderr")
     r.add_argument("--watch", action="store_true", help="keep going and judge new images as they land")
@@ -501,7 +516,7 @@ def main():
     one("skill", "save the skill for coding agents in a folder, for example ~/.claude/skills").add_argument("folder")
     ap.others = list(sub.choices.values())
     ap._action_groups.append(ap._action_groups.pop(1))  # in the help the commands come first, and then the options
-    args = argparse.Namespace(**{"judge": "built-in", "workers": None, "port": None, "no_browser": False, "results": None, "object": None, "numbers": None, "mode": None, "wait": False, "timeout": None, "exit_code": False, **vars(ap.parse_args(with_env(ap, sub)))})
+    args = argparse.Namespace(**{"judge": "built-in", "workers": None, "port": None, "no_browser": False, "results": None, "object": None, "numbers": None, "mode": None, "wait": False, "timeout": None, "exit_code": False, "error_maps": None, **vars(ap.parse_args(with_env(ap, sub)))})
     try:
         if args.workers is not None and args.workers < 1:
             raise Problem("--workers must be 1 or more.")
@@ -520,8 +535,8 @@ def main():
             return check_judge(args)
         if args.do == "open" and not args.folder and (args.wait or args.object or args.mode):
             raise Usage(f"Say which folder: {NAME} my-images")
-        if (args.timeout or args.exit_code) and not args.wait:
-            raise Usage("--timeout and --exit-code need --wait here.")
+        if (args.timeout or args.exit_code or args.error_maps) and not args.wait:
+            raise Usage(f"--timeout, --exit-code and --error-maps need --wait here. On the page, the error maps are under Export. Without a page: {NAME} run {quote(args.folder or 'my-images')} --error-maps best")
         from .server import App, Wait
         from .judging import load_judge
         out = only_json() if args.wait else None

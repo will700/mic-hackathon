@@ -195,8 +195,8 @@ function queue() {
     <details class="menu modes"><summary class="btn quiet"><span>${MODES[mode][0]}<span class="hide-small"> mode</span></span>${icon('down')}</summary>
       <div class="sheet"><h2 id="mode-h">How often should it ask you?</h2>
         <div role="radiogroup" aria-labelledby="mode-h">${Object.entries(MODES).map(([k, [n, what]]) => `<button role="radio" data-mode="${k}" aria-checked="${k === mode}"><span><b>${n}</b>${what}</span><span class="num"></span></button>`).join('')}</div>
-        <p class="small subtle">Your own decisions never change.</p></div></details>
-    <details class="menu" id="export"><summary class="btn quiet" aria-label="Export">${icon('export')}<span>Export</span></summary><div class="sheet"><div id="approved"></div>${exportList()}<p class="small subtle">${SAMPLE ? 'These are the results of the sample images.' : `Always up to date in ${esc(RUN.results)}`}</p></div></details></div></header>
+        <p class="small subtle"><span id="alike"></span>Your own decisions never change.</p></div></details>
+    <details class="menu" id="export"><summary class="btn quiet" aria-label="Export">${icon('export')}<span>Export</span></summary><div class="sheet"><div id="approved"></div>${exportList()}${RUN.approved ? `<button data-maps ${judged().some((c) => c.masks.length) ? '' : 'disabled'}><span><b>Error maps</b>Where the best mask of each image may be wrong, as it is now.</span>${icon(RUN.approved.open ? 'next' : 'export')}</button>` : ''}<p class="small subtle">${SAMPLE ? 'These are the results of the sample images.' : `Always up to date in ${esc(RUN.results)}`}</p></div></details></div></header>
   <main class="queue">
     <div class="queue-head" id="head"></div>
     <div id="live"></div>
@@ -210,6 +210,7 @@ function queue() {
   </main>`;
   document.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => { tab = b.dataset.tab; queue(); $(`[data-tab="${tab}"]`).focus(); }));
   document.querySelectorAll('[data-mode]').forEach((b) => (b.onclick = async () => { await tell([{ kind: 'mode', mode: b.dataset.mode }]); queue(); $('.menu.modes').open = true; $(`[data-mode="${mode}"]`).focus(); }));
+  if ($('[data-maps]')) $('[data-maps]').onclick = errorMaps;
   document.querySelectorAll('[data-export]').forEach((b) => (b.onclick = () => download(b.dataset.export)));
   $('#tour-again').onclick = async (e) => { e.currentTarget.disabled = true; const x = await trySample(); if (x) { note = { text: x, label: '', act: () => {}, bad: true }; queue(); } };
   counts(); strip(); approved(); wireNote();
@@ -218,6 +219,7 @@ function counts() {
   const n = (r) => judged().filter((c) => route(c) === r).length, need = inRoute('review'), mine = judged().filter((c) => said(c).outcome).length;
   document.querySelectorAll('[data-tab]').forEach((b) => { const k = n(b.dataset.tab); $('.sr', b).textContent = k; $('b', b).style.setProperty('--n', k); });
   document.querySelectorAll('[data-mode]').forEach((b) => { $('.num', b).textContent = `${plural(asks(b.dataset.mode), 'image')}${running() ? ' so far' : ''}`; });
+  $('#alike').textContent = !running() && ALL.length && ALL.every((c) => new Set(Object.values(c.verdict)).size < 2) ? 'For the images in this folder, all three give the same result. ' : '';
   const begun = mine || need.some((c) => Object.keys(said(c).flags || {}).length);
   $('#head').innerHTML = `<div><h1>${need.length ? `${plural(need.length, 'image')} need${need.length === 1 ? 's' : ''} you` : RUN.done < RUN.total || !RUN.total ? 'Nothing needs you yet' : 'Nothing needs you'}</h1>
       <p>${RUN.done < RUN.total ? `${RUN.done} of ${plural(RUN.total, 'image')} judged.` : !RUN.total ? 'No images have come in so far.' : `The tool judged ${plural(ALL.length, 'image')} and settled ${ALL.length - mine - need.length} on its own.`}${mine ? ` You settled ${mine}.` : ''} ${window.modelsLink?.() ?? ''}</p></div>
@@ -299,6 +301,13 @@ function approved() {
     const x = a.open ? await ask('folder', {}) : {};
     note = { text: x.error || (a.open ? 'The folder with the approved masks is open.' : 'The download of the approved masks has started.'), label: '', act: () => {}, bad: !!x.error }; queue();
   }));
+}
+
+async function errorMaps(e) {  // made when they are asked for, so with many images this takes a while
+  if (!RUN.approved.open) { const l = document.createElement('a'); l.href = 'results/error-maps.zip'; l.download = 'error-maps.zip'; l.click(); note = { text: 'The download of the error maps has started.', label: '', act: () => {} }; return queue(); }
+  const b = e.currentTarget; b.disabled = true; $('b', b).textContent = 'Saving the error maps';
+  const x = await ask('maps', {});
+  note = { text: x.error || `${plural(x.maps, 'error map')} saved. The folder is open.`, label: '', act: () => {}, bad: !!x.error }; queue();
 }
 
 const pc = (x) => (x == null ? '' : Math.round(x * 100));

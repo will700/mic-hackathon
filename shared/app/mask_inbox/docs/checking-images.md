@@ -96,6 +96,8 @@ One setting, at the top of the inbox. Each mode shows how many images it would a
 
 **For lamellae and vesicles, the limits behind each mode were set on masks from the models we had.** For masks from your own models they are no promise. The list **Accepted** then says so: look through some of those images before you trust the rest. The numbers: [With your own models](what-it-cannot-do.md#with-your-own-models).
 
+**For volumes with three or more masks, the three modes give the same result,** as the tool has only one limit there. If that is so for all images of your folder, the menu says it.
+
 A change of mode never changes your own decisions. It can move images that only the tool decided about.
 
 ## Keys

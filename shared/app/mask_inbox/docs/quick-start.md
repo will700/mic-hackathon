@@ -70,6 +70,14 @@ maskcheck my-images
 
 You can also type only `maskcheck`, and choose the folder on the page.
 
+**Three or more models are best.** With only one or two masks for each image, the tool asks you about nearly all of them. For volumes of vesicles or placenta it can accept some by itself, with model files that need a larger install:
+
+```sh
+uv tool install "maskcheck[models] @ git+https://github.com/will700/mic-hackathon#subdirectory=shared/app"
+```
+
+It then fetches the file it needs, 30 MB, the first time. [More about one or two masks](your-folder.md#one-or-two-masks)
+
 The results are saved while you work, in a new folder called `results` inside `my-images`. If you stop half-way, open the same folder again and the tool continues.
 
 ## 4. Use the masks

@@ -3,7 +3,7 @@ work of Will's day-run Claude: workspaces/will/dayrun/reference/reference_check.
 
 They are optional. A model needs the package onnxruntime (the extra "models") and a file of about 30 MB, which is fetched once. Without
 them the judge still works, and leaves images with one or two masks to a person."""
-import functools, hashlib, importlib.util, os, pathlib, sys, tempfile, urllib.request
+import functools, hashlib, http.client, importlib.util, os, pathlib, sys, tempfile, urllib.error, urllib.request
 import numpy as np
 from .. import NAME, OBJECTS, REPOSITORY
 
@@ -50,14 +50,20 @@ def fetch(object):
         return
     try:
         cache().mkdir(parents=True, exist_ok=True)
-        with urllib.request.urlopen(HOME + name, timeout=10) as r:
-            data = r.read(100_000_001)
-        if hashlib.sha256(data).hexdigest() != wanted:
-            raise OSError("it is not the file we expect")
+        for again in (True, False):  # 30 MB on a slow line: a minute without a word is allowed, and one more try
+            try:
+                with urllib.request.urlopen(HOME + name, timeout=60) as r:
+                    data = r.read(100_000_001)
+                if hashlib.sha256(data).hexdigest() != wanted:  # also when the line broke in the middle: Python does not say so
+                    raise OSError("it is not the file we expect")
+                break
+            except (OSError, http.client.HTTPException) as e:
+                if not again or isinstance(e, urllib.error.HTTPError):  # an answer, such as 404, is the same the next time
+                    raise
         with tempfile.NamedTemporaryFile(dir=cache(), delete=False) as f:
             f.write(data)
         os.replace(f.name, cache() / name)
-    except (OSError, ValueError) as e:
+    except (OSError, ValueError, http.client.HTTPException) as e:
         print(f"The model file for one or two masks could not be fetched: {e}. The tool goes on without it.", flush=True)
 
 

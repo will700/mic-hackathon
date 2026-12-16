@@ -1,7 +1,7 @@
 """The page's server. It listens on this computer only, and hands out three things: the page, the results folder that is open, and the
 list of what is inside a folder the person chose. For a lab it also takes in cases, here and, with a key, at a second address."""
 import hashlib, hmac, http.server, ipaddress, json, os, pathlib, re, secrets, shlex, shutil, socket, subprocess, sys, tempfile, threading, time, unicodedata, urllib.parse
-from . import FORMAT, HERE, NAME, OBJECTS, PASSWORD, SECRET, Problem, docs, judging, kinds, lab, readers
+from . import FORMAT, HERE, NAME, OBJECTS, PASSWORD, SECRET, Problem, docs, errormaps, judging, kinds, lab, readers
 from .results import Lock, Runner, Store, now
 from . import models
 
@@ -620,24 +620,26 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self.send(f.read_bytes(), kind, Cache_Control="private, max-age=86400")  # the page asks with ?v=, so a new result is a new address
         if store and path == "/results/approved.zip":
             store.approved.settle(look=True)
-            return self.pack(store.approved)
+            return self.pack("approved", store.approved.zip)
+        if store and path == "/results/error-maps.zip":
+            return self.pack("error-maps", lambda out: errormaps.pack(store, out))
         m = re.fullmatch(r"/results/(decisions|scores|answers)\.csv", path)
         if store and m:
             with store.lock:
                 return self.send(store.table(m[1]).encode("utf-8-sig"), "text/csv; charset=utf-8", Content_Disposition=f'attachment; filename="{m[1]}.csv"')
         return self.send({"error": "There is nothing here."}, code=404)
 
-    def pack(self, approved):
-        """The approved masks as one zip file, made while it is sent."""
+    def pack(self, name, make):
+        """A folder of the results as one zip file, made while it is sent."""
         self.send_response(200)
-        for k, v in {"Content-Type": "application/zip", "Content-Disposition": 'attachment; filename="approved.zip"', "Transfer-Encoding": "chunked", "Cache-Control": "no-store"}.items():
+        for k, v in {"Content-Type": "application/zip", "Content-Disposition": f'attachment; filename="{name}.zip"', "Transfer-Encoding": "chunked", "Cache-Control": "no-store"}.items():
             self.send_header(k, v)
         self.end_headers()
         out = Chunks(self.wfile)
         try:
-            approved.zip(out)
+            make(out)
             self.wfile.write(b"0\r\n\r\n")
-        except (OSError, ValueError):
+        except (OSError, ValueError, Problem):
             out.write = len  # nothing after this counts, also not what zipfile adds when it is cleaned up
             self.close_connection = True
 
@@ -674,6 +676,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self.send({"ok": True})
         if not app.store:
             raise Problem("No folder is open.")
+        if path == "/api/maps":
+            folder, n = errormaps.write(app.store)
+            try:
+                show_folder(folder)
+            except (OSError, subprocess.SubprocessError):
+                raise Problem(f"The folder could not be opened. The error maps are in {folder}")
+            return self.send({"ok": True, "maps": n})
         if path == "/api/handback":
             if not app.wait:
                 raise Problem("Nobody waits for this page.")

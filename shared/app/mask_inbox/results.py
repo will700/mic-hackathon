@@ -6,6 +6,7 @@
       answers.jsonl    what the person said. Lines are only ever added
       corrected/       copies of accepted masks, with what the person said filled in (correct.py)
       approved/        the way out: one mask for each accepted image, kept up to date (approved.py)
+      error-maps/      the error maps as files, when somebody asks for them (errormaps.py)
       scores.csv       one row per mask
       decisions.csv    one row per case: the tool's verdict and the person's, who wins
       messages.jsonl   for a lab: what it is told (lab.py)

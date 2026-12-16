@@ -1062,10 +1062,13 @@ def test_model_files():
         with there(True), contextlib.redirect_stdout(io.StringIO()) as said:
             for object in (*names, "vesicle", "something new"):
                 models.fetch(object)
-            assert Files.asked == ["v.onnx", "p.onnx", "gone.onnx"], "it is fetched once"
+            assert Files.asked == ["v.onnx", "p.onnx", "p.onnx", "gone.onnx"], "it is fetched once. Only what did not come through is asked for once more"
             assert models.file("vesicle") == (here / "v.onnx", digest) and not models.file("placenta") and not models.file("lamella") and [f.name for f in here.iterdir()] == ["v.onnx"]
             assert said.getvalue().count("goes on without it") == 2 and version() != before[0] and version("sample") == before[1], "with a model it is another version, and the sample never has one"
             (here / "v.onnx").write_bytes(b"damaged"); assert not models.file("vesicle")
+            get = Files.do_GET  # the line breaks in the middle, once: the second try makes it good
+            def half(self): served["v.onnx"] = good[:4] if len(Files.asked) == 0 else good; get(self)
+            Files.do_GET = half; Files.asked.clear(); models.fetch("vesicle"); assert Files.asked == ["v.onnx"] * 2 and models.file("vesicle"); (here / "v.onnx").unlink()
             server.shutdown(); server.server_close(); models.fetch("vesicle")  # no network
     # a volume with one or two masks, on a computer without the files
     f = TMP / "few"; rng = np.random.default_rng(0); ball = sum((a - 20) ** 2 for a in np.ogrid[:40, :40, :40]) < 90
@@ -2158,6 +2161,40 @@ def test_scripts_fit_together():
     web = HERE / "mask_inbox/web"; names = re.findall(r'<script src="(.+?)">', (web / "index.html").read_text(encoding="utf-8")); assert len(names) > 1
     (TMP / "all.js").write_text("\n".join((web / n).read_text(encoding="utf-8") for n in names), encoding="utf-8")
     out = subprocess.run(["node", "--check", str(TMP / "all.js")], capture_output=True, text=True); assert out.returncode == 0, out.stderr[:400]
+
+
+def test_error_maps_as_files():
+    """The same map as the page shows, in the size of the image, and it follows what the person said."""
+    from mask_inbox import errormaps, server as web
+    f, im = TMP / "maps", picture(shape=(1000, 1600)); pic, good = im; good = good * 0; good[300:700, 400:1101] = 2; bad = good.copy(); bad[500:560, 601:701] = 0; worse = bad.copy(); worse[350:400, 500:600] = 0
+    for k, n in enumerate(("a", "A b", "=c")): save(f / f"images/{n}.tif", pic); save(f / f"masks/m1/{n}.tif", bad); save(f / f"masks/m2/{n}.tif", good); save(f / f"masks/m3/{n}.tif", good if k else worse)
+    s = go(f, spec=judge_file("maps", "def judge(image, masks, *a):\n    r = good(image, masks, None, v='review')\n    for x, m in zip(r['masks'], masks): x['map'] = np.mean([m != o for o in masks], 0) * 1.5\n    return r\n")); c = s.cases["a"]; step = c["step"][0]; assert step == 3
+    out, n = errormaps.write(s); rows = list(csv.DictReader(open(out / "error-maps.csv"))); assert n == 3 and {r["case"]: (r["file"], r["mask"], r["source"], r["rank"]) for r in rows}["a"] == ("a.tif", "1", "m1", "1") and sorted(p.name for p in out.iterdir()) == ["=c.tif", "A b.tif", "a.tif", "error-maps.csv"]
+    page = lambda j=0: np.frombuffer(gzip.decompress((f / f"results/cases/{c['file']}.masks.gz").read_bytes()), "<u2").reshape(3, *c["size"][::-1])[j] >> 10
+    there = lambda name="a.tif": tifffile.imread(out / name); m = there(); assert m.shape == pic.shape and m.dtype == np.uint8 and ((m[::step, ::step] > 0) == (page() > 0)).all() and set(np.unique(m)) - {0} and set(np.unique(m)) - {0} == {round(255 * (.5 + v / 126)) for v in np.unique(page()) if v}
+    assert m[530, 650] >= 130 and not m[200, 200] and not m[320, 420], "it must lie where the masks differ"
+    say = lambda **d: s.say([{"case": "a", "files": c["files"], "judge": c["judge"], **d}]); again = lambda which="best": errormaps.write(s, which)
+    assert [len(x["flags"]) for x in c["masks"]] == [1, 1, 2] or c["masks"][0]["flags"], c["masks"]
+    say(kind="answer", mask=1, place=1, says="mask"); again(); assert (there() > 0).sum() < (m > 0).sum() and there()[530, 650] == 0, "they looked there, so it is not in doubt any more"
+    say(kind="answer", mask=1, place=1, says=None); box = [[600, 480], [720, 480], [720, 580], [600, 580]]; again(); assert (there() == m).all(); say(kind="spot", spot=None, path=box, says=3); again(); assert there()[530, 650] == 0, "they drew around it and said what it is"
+    # of the mask that was accepted, so that it belongs to the file in approved
+    s.say([{"kind": "decision", "case": "a", "files": c["files"], "judge": c["judge"], "outcome": "accept", "mask": 3}]); again(); assert next(r for r in csv.DictReader(open(out / "error-maps.csv")) if r["case"] == "a")["source"] == "m3"
+    again("all"); rows = list(csv.DictReader(open(out / "error-maps.csv"))); assert len(rows) == 12 and (out / "m2/A b.tif").is_file() and all((out / r["file"].removeprefix("'")).is_file() for r in rows)
+    (out / "mine.txt").write_text("my own"); again(); assert not (out / "m2/A b.tif").exists() and (out / "=c.tif").is_file() and (out / "mine.txt").read_text() == "my own"
+    (out / "error-maps.csv").unlink(); fails(lambda: again(), "did not come from this tool")
+    # a volume
+    g = TMP / "maps-deep"; v = np.zeros((70, 300, 260), np.uint8); v[10:50, 50:200, 50:200] = 1; w = v.copy(); w[20:30, 60:120, 60:120] = 0
+    save(g / "images/v.tif", np.random.default_rng(0).integers(0, 255, v.shape, np.uint8)); [save(g / f"masks/m{k}/v.tif", x) for k, x in enumerate((w, v, v))]
+    s2 = go(g, object="vesicle", spec=judge_file("maps2", "def judge(image, masks, *a):\n    r = good(image, masks, None)\n    for x, m in zip(r['masks'], masks): x['map'] = (m != masks[1]).astype(float)\n    return r\n")); e = s2.cases["v"]; out2, _ = errormaps.write(s2, "all")
+    m = tifffile.imread(out2 / "m0/v.tif"); wrong = w != v; assert e["step"] == [2, 2] and m.shape == v.shape and ((m > 0) == wrong).mean() > .999 and m[25, 90, 90] == 255, (m.shape, e["step"])
+    # from the page and from the command line
+    app = App(); app.show(g / "results"); server = serve(app, 0); port = server.server_address[1]; threading.Thread(target=server.serve_forever, daemon=True).start(); opened, real = [], web.show_folder
+    with urllib.request.urlopen(f"http://127.0.0.1:{port}/results/error-maps.zip") as a, zipfile.ZipFile(io.BytesIO(a.read())) as z: assert z.testzip() is None and z.namelist() == ["error-maps/error-maps.csv", "error-maps/v.tif"]
+    try: web.show_folder = opened.append; assert json.loads(urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{port}/api/maps", b"{}", {"Content-Type": "application/json"})).read()) == {"ok": True, "maps": 1} and opened == [out2]
+    finally: web.show_folder = real
+    server.shutdown(); server.server_close(); app.close()
+    shutil.rmtree(out2); got = command("run", g, "--error-maps", "all", "--json", "--judge", TMP / "judges/maps2/j.py:judge"); x = json.loads(got.stdout); assert x["error_maps"] == str(out2) and len(list(out2.rglob("*.tif"))) == 4, got
+    assert "under Export" in command(g, "--error-maps", "best").stderr
 
 
 if __name__ == "__main__":
