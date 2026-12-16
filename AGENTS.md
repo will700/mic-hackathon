@@ -454,7 +454,7 @@ Keep this short. Replace stale lines; don't add to them.
   - **All four and organisers (from Will, 16 Dec): placenta WL006 and WL007 are ordered opposite ways by our two best rules.** Eight masks mark 1 to 5% of the block, two mark 67 to 89%.
     Judge v5 puts the two big masks first; overlap with 'at least 3 of the others' (best on the labelled volumes) puts them last. No label. The scan looks like solid tissue, which favours the big
     masks. Whoever builds the 3D CSV must choose. `docs/notes/2026-12-16-claude-looks-placenta.md`.
-    **Added 13:25:** a reference model trained on 11 other volumes marks 80% and 69% of these blocks and overlaps the big masks at 0.84 to 0.86 (small ones under 0.10). Suggest judge v5's order for the placenta CSV.
+    **Added 13:02:** a reference model trained on 11 other volumes marks 80% and 69% of these blocks and overlaps the big masks at 0.84 to 0.86 (small ones under 0.10). Suggest judge v5's order for the placenta CSV.
   - **All four (from Will, 16 Dec): Claude as a judge by eye, tested on placenta.** Blind agents on shuffled pictures plus label-free numbers pick the truly best mask in 4 of 4 rankings
     (2 labelled volumes) but order the list at 0.80 against 0.93 for judge v5, and repeat runs disagree. Not a ranker; maybe a second opinion on first place. Same note.
   - **All four:** vision model as judge on disputed lamella patches of 20 px or more: untested, benchmark only, low
@@ -467,6 +467,6 @@ Keep this short. Replace stale lines; don't add to them.
     are in the event note above; the site still said "to be updated soon" on 15 Dec. Re-check the agenda page on 17 Dec.
   - **All four (from Will, 16 Dec): the 3D task is scored on the order of masks inside each volume.** Submit a CSV with one column `file`, masks ranked best first per volume
     (organisers' text and our reading: "What we submit for the 3D sets" in `docs/notes/2026-12-15-challenge-1.8-brief-and-data.md`). Our "order" numbers are the ones that count for 3D, not "spot".
-    **A tested draft exists (Will, 16 Dec 13:50):** `workspaces/will/submission-3d/` writes both CSVs from judge v5 and tests the files: format passes, rows against real labels 0.92 placenta and 0.89 vesicles,
+    **A tested draft exists (Will, 16 Dec 13:13):** `workspaces/will/submission-3d/` writes both CSVs from judge v5 and tests the files: format passes, rows against real labels 0.92 placenta and 0.89 vesicles,
     and only WL006 and WL007 are in doubt. Still to settle: the format with the organisers, and whether this draft or the app's export is what we hand in.
     Earlier: nobody writes this CSV yet: who builds it, and with which check per dataset? Fred is confirming the format (call, 16 Dec). Organisers: one file or two, top row = best?

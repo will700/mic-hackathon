@@ -61,7 +61,7 @@ In both volumes eight masks mark 1 to 5% of the block and two mark 67 to 89%.
   masks mark one small bright object. In the labelled volumes the true label covers 85 to 86% of the block. That favours the big masks, but the
   big masks' outlines are streaky. `[?]` organisers: what is the label in WL006 and WL007?
 
-### A model that never saw them sides with the big masks (added 16 Dec, 13:25)
+### A model that never saw them sides with the big masks (added 16 Dec, 13:02)
 
 `workspaces/will/claude-look/reference_on_odd.py`: the day run's loop reference model, trained on the vote of the given masks of 11 other
 placenta volumes (not WL006, WL007, WL011 or WL019), run on both odd volumes.
