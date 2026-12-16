@@ -30,3 +30,11 @@ One material per round. Look at the worst masks on folds 0-2 only, say what is p
 - **Ideas, tested on folds 3-4 (17 volumes, 170 masks, one mask each):** pieces outside the normal size range: AUROC 0.35 (fails: the normal
   range runs from single voxels). Share of the mask in the outer 10 px frame: 0.71 alone; **with loose pieces 0.85, against 0.78 for loose
   pieces alone. Kept** as `shape_frame` (3D only), to be added to the tables without a rebuild.
+
+## Round 4, 16 Dec ~04:05: placenta with the real labels (diagnosis only, after the final look; nothing chosen from it)
+- Picture: `round4_placenta_labelled.png` (WL011, WL019: image, real label, vote of the given candidates, our best and worst model).
+- **The vote is a good stand-in:** 0.981 and 0.990 Dice with the real label. Our models: 0.88 to 0.95, except `u3d_few` (0.76, 0.83) and
+  `u2d_lowres` (0.53, 0.58).
+- **Why one mask fails here:** the worst mask paints big smooth blobs, including a whole bright cell (WL019). Smooth, large regions that follow
+  image brightness look fine to every one-mask check (image fit, pieces, edges). Only comparison with other masks shows it. With 22 masks in
+  2 volumes this is a warning, not a measurement: say "one placenta mask: review only".
