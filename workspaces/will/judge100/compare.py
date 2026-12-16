@@ -14,13 +14,19 @@ ROLES = ["model_1", "model_2", "model_3", "proofread"]   # the E24 cache's order
 MODES = sys.argv[1:] or ["mask", "img", "set"]
 
 
+import csv
+KEY = {r["image_id"]: [r[s] for s in "ABCD"] for r in csv.DictReader(open(os.path.join(ROOT, "data/fibsem/key.csv")))}
+
+
 def z(v): v = np.asarray(v, float); return (v - v.mean()) / (v.std() + 1e-9)
 
 
 def shipped(i):
     d = json.load(open(f"{W}/dayrun/e24/{i}.json")); e = d["energy"]; e = np.array(ast.literal_eval(e) if isinstance(e, str) else e)[0]
     br = np.array(d["piece"]) > 0.001; br = br & ~br.all()
-    return e, br
+    slots = np.array(list("ABCD"))[np.random.default_rng(int(i[4:]) * 7919 + 13).permutation(4)]   # the cache's own shuffled slot order (e24/one_piece.py)
+    roles = [KEY[i]["ABCD".index(x)] for x in slots]; o = [roles.index(r) for r in ROLES]; assert o[3] == d["proof"], i   # put it in ROLES order
+    return e[o], br[o]
 
 
 def summary(name, ok, seq, base=None):
@@ -33,7 +39,8 @@ def summary(name, ok, seq, base=None):
 
 
 for mode in MODES:
-    df = pd.read_csv(f"{W}/judge100/pick_{mode}.csv"); g = df.groupby("image_id")[ROLES].mean(); meta = df.drop_duplicates("image_id").set_index("image_id")
+    import glob
+    df = pd.concat([pd.read_csv(f) for f in sorted(glob.glob(f"{W}/judge100/pick_{mode}.csv") + glob.glob(f"{W}/judge100/pick_{mode}_s*.csv"))]); g = df.groupby("image_id")[ROLES].mean(); meta = df.drop_duplicates("image_id").set_index("image_id")
     ids = list(g.index); seq = meta.loc[ids, "sequence"].values; bits = meta.loc[ids, "bits"].values
     ship, learn, mix, learn_piece = [], [], [], []
     for i in ids:

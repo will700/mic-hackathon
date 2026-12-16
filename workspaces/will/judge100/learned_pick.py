@@ -23,6 +23,8 @@ R = os.path.join(ROOT, "data/fibsem/")
 OUT = os.path.join(ROOT, "data/_work/judge100"); os.makedirs(OUT, exist_ok=True)
 MODE = sys.argv[1]; SEEDS = int(sys.argv[2]) if len(sys.argv) > 2 else 3; EPOCHS = int(sys.argv[3]) if len(sys.argv) > 3 else 120
 ROLES = ["proofread", "model_1", "model_2", "model_3"]
+SEED0 = int(os.environ.get("SEED0", "0"))   # first seed; later seeds go to their own file, compare.py reads them all
+GROUP = os.environ.get("GROUP", "fold")     # fold: the 5 grouped dev folds; bits: train on the 8-bit images only, score the 16-bit ones (another detector: a harder test)
 dev = torch.device("cuda")
 
 
@@ -41,6 +43,7 @@ def load():
         slot = {key[i][s]: s for s in "ABCD"}
         ms = np.stack([tifffile.imread(R + rows[i]["label_" + slot[r]]) for r in ROLES]).astype(np.uint8)   # index 0 = proofread, shuffled before every use
         data[i] = (im, ms)
+    if GROUP == "bits": fold = {i: 0 if bits[i] == 16 else 1 for i in data}
     return data, seq, bits, fold
 
 
@@ -104,19 +107,21 @@ def run_fold(data, tr, te, seed):
 
 if __name__ == "__main__":
     t0 = time.time(); data, seq, bits, fold = load(); ids = sorted(data); print(f"loaded {len(ids)} dev images in {time.time() - t0:.0f}s", flush=True)
+    if GROUP == "bits": ids = [i for i in ids if bits[i] == 16]; all_ids = sorted(data)
     scores = {i: [] for i in ids}
-    for seed in range(SEEDS):
-        for k in range(5):
-            tr = [i for i in ids if fold[i] != k]; te = [i for i in ids if fold[i] == k]
+    NF = len(set(fold.values())); print("folds:", NF, "sizes", np.bincount([fold[i] for i in ids]).tolist(), flush=True)
+    for seed in range(SEED0, SEED0 + SEEDS):
+        for k in range(1 if GROUP == "bits" else NF):
+            pool = all_ids if GROUP == "bits" else ids; tr = [i for i in pool if fold[i] != k]; te = [i for i in pool if fold[i] == k]
             for i, s in run_fold(data, tr, te, seed * 10 + k).items(): scores[i].append(s)
             print(f"seed {seed} fold {k} done {time.time() - t0:.0f}s", flush=True)
         ok = np.array([int(np.argmax(scores[i][-1]) == 0) for i in ids])
         ps = np.mean([np.mean([o for o, i in zip(ok, ids) if seq[i] == c]) for c in sorted({seq[i] for i in ids})])
         print(f"  seed {seed}: corrected mask first {100 * ok.mean():.1f}% per image, {100 * ps:.1f}% per sequence", flush=True)
-    with open(os.path.join(OUT, f"pick_{MODE}.csv"), "w", newline="") as f:
+    with open(os.path.join(OUT, f"pick_{MODE}{'_bits' if GROUP == 'bits' else ''}{f'_s{SEED0}' if SEED0 else ''}.csv"), "w", newline="") as f:
         w = csv.writer(f); w.writerow(["image_id", "sequence", "bits", "fold", "seed"] + ROLES)
         for i in ids:
-            for sd, s in enumerate(scores[i]): w.writerow([i, seq[i], bits[i], fold[i], sd] + [f"{v:.4f}" for v in s])
+            for sd, s in enumerate(scores[i]): w.writerow([i, seq[i], bits[i], fold[i], SEED0 + sd] + [f"{v:.4f}" for v in s])
     mean = {i: np.mean(scores[i], 0) for i in ids}; ok = np.array([int(np.argmax(mean[i]) == 0) for i in ids]); seqs = sorted({seq[i] for i in ids})
     per = np.array([np.mean([o for o, i in zip(ok, ids) if seq[i] == c]) for c in seqs]); rng = np.random.default_rng(0)
     bs = [per[rng.integers(0, len(per), len(per))].mean() for _ in range(5000)]
