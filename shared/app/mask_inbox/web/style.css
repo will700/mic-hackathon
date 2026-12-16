@@ -179,7 +179,7 @@ kbd { font: var(--regular) var(--t-12)/1 var(--font); color: var(--subtle); bord
 
 /* Queue */
 .queue { max-width: 1120px; margin: 0 auto; padding: var(--s-6) var(--s-5) var(--s-7); }
-.queue-head { display: flex; align-items: flex-end; gap: var(--s-5); flex-wrap: wrap; margin-bottom: var(--s-5); }
+.queue-head { display: flex; align-items: center; gap: var(--s-5); flex-wrap: wrap; margin-bottom: var(--s-5); }
 .queue-head > div:first-child { flex: 1 1 360px; }
 .queue > .small.subtle { margin-top: var(--s-4); }
 .queue-head:has(+ #live > .working:not(.accept, .alert)) p { display: none; }  /* the strip says it */

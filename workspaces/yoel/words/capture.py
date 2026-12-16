@@ -29,6 +29,7 @@ def js(code, pause=.5):
 
 def shot(name):
     screens[name] = json.loads(js(SEEN, 0)); OUT.write_text(json.dumps(screens, indent=1, ensure_ascii=False))
+    if os.environ.get("PICTURES"): browser("screenshot", pathlib.Path(os.environ["PICTURES"]).resolve() / f"{len(screens):02} {name.replace('/', ' ')}.png")
     print(f"{sum(len([w for w in line.split() if any(c.isalpha() for c in w)]) for line in screens[name]):4} {name}", flush=True)
 
 
@@ -81,7 +82,7 @@ def sample(at):
     js("$('#export').open = false"); click('[data-tab="accept"]'); shot("Inbox: Accepted"); click('[data-tab="reject"]'); shot("Inbox: Sent back"); click('[data-tab="review"]')
     for name, code in (("the tool has stopped", "connection(false)"), ("an agent waits", "connection(true); RUN.wait = { left: null, stay: false, over: false }; waiting()"), ("an agent goes on in 9 seconds", "RUN.wait = { left: 9 }; waiting()"),
                        ("handed back", "RUN.wait = { over: true }; waiting()"), ("the lab does not answer", "RUN.wait = null; RUN.lab = { trouble: 'does not answer, as no program is listening there', to: 'https://lab.example', waiting: 2 }; queue()"),
-                       ("notes of the tool", "RUN.lab = null; RUN.placeholder = true; RUN.notes = ['2 masks have no image with the same name, so they are left out: a, b.']; queue()")):
+                       ("notes of the tool", "RUN.lab = null; RUN.placeholder = true; RUN.notes = ['Left out, as they have no image: a, b.']; queue()")):
         js(code, .1); shot(f"Notice: {name}")
     # one image, as a person goes through it
     go(at + "sample/"); until("$('#list li')"); id = js("tourCase().id"); case(at, id); shot("Image: result, needs you")
@@ -121,7 +122,7 @@ def tour(at):
         if k == 1: tip(1)
     js("tour.i = 1", .6); tip(2); click("#head .main", 1.5); tip(3)
     js("(async () => { const c = CASES[tour.id]; await tell(best(c).flags.slice(0, first(c, best(c))).map((f, i) => ({ kind: 'answer', ...about(c), mask: c.order[0] + 1, place: i + 1, says: 'mask' }))); render(); })()", 2); tip(4)
-    js("tour.i = 4; location.hash = '#/'", 1.5); tip(5); js("tour.i = 5", .8); tip(6); js("tour.on = false; $('#tour').remove(); $('#app').inert = false", .3)
+    js("tour.i = 4; location.hash = '#/'", 1.5); tip(5); js("tour.on = false; $('#tour').remove(); $('#app').inert = false", .3)
     OUT.write_text(json.dumps(screens, indent=1, ensure_ascii=False))
 
 

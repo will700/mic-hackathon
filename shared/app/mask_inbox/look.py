@@ -46,7 +46,7 @@ def check(folder, object, picture=None, numbers=None, say=print):
                 row.append((source, mask))
         if row:
             rows.append(draw(case["id"], image, row, colours))
-    say(f"{len(cases)} images, and masks from {len(sources)} models: {', '.join(sources) or 'none'}.")
+    say(f"{len(cases)} images, and masks from {len(sources)} model{'s' * (len(sources) != 1)}: {', '.join(sources) or 'none'}.")
     odd = kinds.unfit(kind["name"], OBJECTS[kind["object"]].get("deep"), cases, len(cases))
     for line in [*([odd] if odd else []), *found["notes"], *lacks, *wrong]:
         say(f"- {line}")

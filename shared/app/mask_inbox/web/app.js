@@ -266,7 +266,7 @@ function strip() {
     : r.status === 'paused' ? ['still', `Paused at ${at}`, '', 'continue', 'Continue']
     : r.status === 'failed' ? ['alert', `Stopped at ${at}`, r.error, 'continue', 'Try again']
     : r.status === 'stopped' ? ['alert', `Stopped at ${at}`, '', 'continue', 'Continue']
-    : sync.watched ? bad ? ['alert', `${bad} of ${plural(r.total, 'image')} could not be judged`, ''] : ['accept', 'Finished', ''] : [];
+    : sync.watched ? bad ? ['alert', `${bad} of ${plural(r.total, 'image')} could not be judged`, ''] : [] : [];
   if (!title) { el.innerHTML = ''; return; }
   if (el.dataset.look !== `${look}${act}` || !$('.working')) {
     el.dataset.look = `${look}${act}`;
@@ -813,7 +813,7 @@ function caseView(c, checking) {
   const spotRow = (m, i, pin, text, back_ = '') => `<div class="spot"><button data-at="${m}:${i}">${pin}<span>${text}</span></button>${back_}</div>`;
   function spots() {  // the places of the result, one sentence each. Pointing at one lights it up in the image
     const j = sel(), n = c.masks[j].flags.length;
-    if (told(c).length) return `<div class="part"><h3>Your answers</h3>${shown1().map((x) => { const v = verdict(x), here_ = c.classes[x.f.by[j]]; return spotRow(x.m, x.i, `<span class="pin ${v}">${mark(x)}</span>`, v === 'fixed' ? `Was ${esc(norm(here_))}, now ${esc(word(x.f, x.v))}` : `You said ${esc(word(x.f, x.v))}${v === 'wrong' ? `, mask ${j + 1} ${esc(norm(here_))}` : ''}`, v === 'fixed' && !locked() ? `<button class="link" data-back="${x.m}:${x.i}" aria-label="Put place ${count_(x)} back as it was">Put back</button>` : ''); }).join('')}</div>`;
+    if (told(c).length) return `<div class="part"><h3>Your answers</h3>${shown1().map((x) => { const v = verdict(x), here_ = c.classes[x.f.by[j]]; return spotRow(x.m, x.i, `<span class="pin ${v}">${mark(x)}</span>`, v === 'fixed' ? `Was ${esc(norm(here_))}, now ${esc(word(x.f, x.v))}` : v === 'unsure' ? 'Not sure' : `You said ${esc(word(x.f, x.v))}${v === 'wrong' ? `, mask ${j + 1} ${esc(norm(here_))}` : ''}`, v === 'fixed' && !locked() ? `<button class="link" data-back="${x.m}:${x.i}" aria-label="Put place ${count_(x)} back as it was">Put back</button>` : ''); }).join('')}</div>`;
     if (!n) return '';
     const many = (k, w) => (n < MOST ? plural(k, w) : `${k} or more ${w}s`), rows = doubts(j).map(({ f, i }, k) => spotRow(j, i, `<span class="pin">${k + 1}</span>`, against(f, j), `<span class="worth num" data-worth="${i}"></span>`)).join('');
     if (r !== 'accept' && first(c, c.masks[j])) return `<div class="part"><h3>${compared(c) ? 'Likely' : 'May be'} wrong</h3><span class="worth-head">${others > 1 ? 'Disagree' : 'Doubt'}</span>${rows}</div>`;
@@ -852,7 +852,7 @@ function caseView(c, checking) {
       // Asking about these gained little in our test, and cost something when the person was wrong. So it is there, and quiet
       const n = open_ || !left ? Math.min(ROUND, rest) : left, all = open_ || !left ? rest : left, sure = n && c.masks[on].flags[unseen(on)[0]].sure;
       const nudge = open_ && compared(c) && !told(c).length && !reask;  // no clear place and no answer yet: then looking at the others is the next step, and not Accept
-      const calm = !check && n && !locked() ? `<button class="btn ${nudge ? 'tall main' : 'quiet'}" id="again">${icon('flag')}Check ${all > n ? `the next ${n} of ${all}` : nudge ? plural(n, 'place') : `${n === 1 ? 'one' : n} ${sure ? (t ? 'more ' : '') : 'less clear '}${n === 1 ? 'place' : 'places'}`}${reask ? '' : '<kbd>C</kbd>'}</button>` : '';
+      const calm = !check && n && !locked() ? `<button class="btn ${nudge ? 'tall main' : 'quiet'}" id="again">${icon('flag')}Check ${all > n ? `the next ${n} of ${all}` : nudge ? plural(n, 'place') : `${n} ${sure ? (t ? 'more ' : '') : 'less clear '}${n === 1 ? 'place' : 'places'}`}${reask ? '' : '<kbd>C</kbd>'}</button>` : '';
       main = `<div class="part"><h2 class="head" tabindex="-1">${head}</h2><p>${esc(text.trim())}</p>${st.last ? '<button class="link" id="undo">Undo answer</button>' : ''}${said(c).outcome ? '<button class="link" id="reopen">Undo decision</button>' : ''}${c.slices > 1 || check || locked() ? '' : `<button class="link" id="missed">${c.masks[sel()].blind ? "Mark a mistake" : "Mark a mistake it missed"}</button>`}</div>${scores ? `<div class="part" id="scores">${scores}</div>` : ''}${spots()}`;
       foot = `${open_ && t && stuck ? '<p class="small">This mask is wrong in places you checked.</p>' : ''}${check}${reask}${nudge ? calm : ''}${fix}${accept}${nudge ? '' : calm}<p class="small subtle or">${r === 'reject' ? 'What should happen next?' : 'Or send it back'}</p>${back}`;
     }
