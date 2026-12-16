@@ -1946,6 +1946,17 @@
 "result": "Not run: not testable without labels. On unlabelled volumes the truth is a vote of the other given masks, so a threshold matching the truth's own wins by construction (at 1/2 the check and the truth are almost the same quantity). Only new labels would settle it; the audit's note stands (only >= 3 picks the best in both labelled volumes; odds of luck about 1 in 3).",
 "status": "dropped",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "18:15",
+"who": "Will (day run)",
+"ds": "lamella",
+"name": "E42 (test queue, Fred): one lamella mask without model weights: Fred's border-step error map vs judge v6's weightless fallback (self-fit) vs a plain band around every border (no image); share of wrong pixels in the top 5% / 10% of the image; 396 given model masks, per sequence",
+"why": "adopt Fred's map as v6's weightless fallback?",
+"result": "Fred's map 85% at 10% (81-89%), but a plain border band with no image does as well (86%; Fred minus band -1.2 points, -1.5 to -1.0): the image part adds nothing, the gain is looking near borders. v6's weightless self-fit map 23% (random 10%); v6 with its model 95%. Suggest for v6 without weights: the plain border band (simplest), not Fred's step and not self-fit. e42/report_e42.md",
+"status": "kept",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }
