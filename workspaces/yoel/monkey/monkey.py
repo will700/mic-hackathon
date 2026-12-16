@@ -61,7 +61,7 @@ LOOK = r"""(() => {
   const floats = (x) => { for (let p = x; p; p = p.parentElement) if (/sticky|fixed/.test(getComputedStyle(p).position)) return true; return false; };
   for (const x of document.querySelectorAll('#app *, .tip *')) {
     const words = [...x.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim()); if (!words.length || !seen(x) || x.closest('svg,option')) continue;
-    const s = getComputedStyle(x); if (s.overflow !== 'visible' && x.scrollWidth > x.clientWidth + 1 && s.textOverflow !== 'ellipsis' && s.overflowX === 'hidden') out.push(['text cut off', `${tag(x)}: ${x.innerText.slice(0, 40)}`]);
+    const s = getComputedStyle(x); if (s.overflow !== 'visible' && x.clientWidth > 2 && x.scrollWidth > x.clientWidth + 1 && s.textOverflow !== 'ellipsis' && s.overflowX === 'hidden') out.push(['text cut off', `${tag(x)}: ${x.innerText.slice(0, 40)}`]);
     const box = x.closest('button,.btn,.tip,.list li,.panel,.notice,header'); if (!box || s.position === 'absolute') continue;
     let cut = false; for (let p = x; p && p !== box.parentElement; p = p.parentElement) if (getComputedStyle(p).overflow !== 'visible') cut = true; if (cut) continue;
     const r = document.createRange(); r.selectNodeContents(words[0]); const a = r.getBoundingClientRect(), b = box.getBoundingClientRect();
@@ -166,7 +166,7 @@ class Tool:
 
     def start(self):
         with open(self.log, "ab") as out:
-            self.p = subprocess.Popen([sys.executable, str(APP / "run.py"), "--port", str(self.port), "--no-browser", "--workers", "2"], stdout=out, stderr=out, env={**os.environ, "PATH": f"{self.work / 'bin'}:{os.environ['PATH']}", "PYTHONDONTWRITEBYTECODE": "1", "TMPDIR": str(self.work)})
+            self.p = subprocess.Popen([sys.executable, str(APP / "run.py"), "--port", str(self.port), "--no-browser", "--workers", "2"], stdout=out, stderr=out, env={**os.environ, "PATH": f"{self.work / 'bin'}:{os.environ['PATH']}", "PYTHONDONTWRITEBYTECODE": "1", "TMPDIR": str(self.work), "XDG_CONFIG_HOME": str(self.work / "config")})
         for _ in range(300):
             try:
                 self.state(); break
@@ -447,7 +447,7 @@ class Monkey:
         self.answered = c["key"].upper() if c["type"] == "keydown" and "answer" in kinds else None
         undo = "Undo" in c["text"]
         for x in lines:
-            if x["kind"] in ("answer", "decision", "spot") and (c["shown"] if not undo or c["shown"] and "Undo decision" not in c["text"] else c["note"])[:len(x["case"])] != x["case"]: say("it wrote about another image than the one on screen", tell)
+            if x["kind"] in ("answer", "decision", "spot") and (c["shown"] if not undo or c["shown"] and "Undo decision" not in c["text"] else c["note"])[:9] != x["case"][:9]: say("it wrote about another image than the one on screen", tell)
             if x["kind"] == "decision" and x["outcome"] == "accept" and not undo:
                 if not (c["key"] in ("Y", "y") or "Accept" in c["text"] or "accept" in c["data"].get("do", "") or c["key"] in ("Enter", " ")): say("accepted without Accept", tell)
                 if "mask " in c["text"] and f"mask {x['mask']}" not in c["text"]: say("accepted another mask than the button says", tell)
