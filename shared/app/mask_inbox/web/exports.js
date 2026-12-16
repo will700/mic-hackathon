@@ -73,16 +73,16 @@ function exportDraw() {
 const exportSum = (x) => {
   const n = x.why ? 0 : x.images, back = ex.since === 'last' ? x.taken_back : 0;  // counted once, so that the lines add up
   const rows = n ? [['Accepted', x.accept], ['Sent back', n - x.accept - back], ...(back ? [['Taken back since', back]] : []), ['Size', `about ${bytes(x.size)}`]] : [];
-  const left = `${x.waiting ? `${many(x.waiting, 'image')} still need${x.waiting === 1 ? 's' : ''} you${x.undecided ? `. Only the ranking holds ${x.waiting === 1 ? 'it' : 'them'}.` : ` and ${x.waiting === 1 ? 'is' : 'are'} left out.`}` : ''}${x.early ? ` ${many(x.early, 'image')} ${x.early === 1 ? 'is' : 'are'} not judged yet.` : ''}`;
+  const left = `${x.waiting ? `${many(x.waiting, 'image')} still need${x.waiting === 1 ? 's' : ''} you${!n ? '.' : x.undecided ? `. Only the ranking holds ${x.waiting === 1 ? 'it' : 'them'}.` : ` and ${x.waiting === 1 ? 'is' : 'are'} left out.`}` : ''}${x.early ? ` ${many(x.early, 'image')} ${x.early === 1 ? 'is' : 'are'} not judged yet.` : ''}`;
   return `<div class="big">${many(n, 'image')}</div>${rows.length ? `<dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd class="num">${v.toLocaleString('en')}</dd>`).join('')}</dl>` : ''}
     ${x.choose || x.why ? `<p>${x.choose || (ex.since === 'days' ? 'Nothing was decided in these days.' : !x.all ? 'Nothing is decided yet.' : ex.since === 'last' && x.last ? 'Nothing changed since the last export.' : 'No mask here was checked by a person.')}</p>` : ''}
     ${left && !x.choose ? `<p>${left}</p>` : ''}
     <button class="btn main big" id="ex-go" ${x.why || ex.busy ? 'disabled' : ''}>${ex.busy ? 'Exporting' : 'Export'}</button>`;
 };
 async function exportShow(id) {
-  if (!RUN.approved?.open) { const l = document.createElement('a'); l.href = `results/exports/${id}.zip`; l.download = ''; l.click(); return { text: 'Download started.' }; }
-  const x = await ask('show', { id });
-  note = { text: x.error || 'The folder is open.', label: '', act: () => {}, bad: !!x.error }; showNote();
+  if (!RUN.approved?.open) { const l = document.createElement('a'); l.href = `results/exports/${id}.zip`; l.download = ''; l.click(); }
+  const open = RUN.approved?.open, x = open ? await ask('show', { id }) : {};
+  note = { text: x.error || (open ? 'The folder is open.' : 'Download started.'), label: '', act: () => {}, bad: !!x.error }; showNote();
 }
 async function exportGo() {
   ex.busy = true; exportDraw();

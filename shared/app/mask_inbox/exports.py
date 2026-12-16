@@ -353,11 +353,12 @@ def size(n):
     return f"{n / 1e9:.1f} GB" if n >= 1e9 else f"{n / 1e6:.1f} MB" if n < 9.95e6 else f"{n / 1e6:.0f} MB"
 
 
-def said(cut, line):
-    """The window in words: "new since 2026-12-16 14:02, the last export with masks and decisions"."""
+def said(cut):
+    """The window in words: "37 images, new since 2026-12-16 14:02, the last export with masks and decisions"."""
+    n = count(len(cut.rows), "image")
     if cut.window == "days":
-        return "decided " + " ".join(f"{k} {v}" for k, v in (("from", cut.days["from"]), ("until", cut.days["until"])) if v)
-    return f"new since {when(cut.last['time'])}, the last export with {names(cut.parts)}" if cut.window == "last" else "all images"
+        return f"{n}, decided " + " ".join(f"{k} {v}" for k, v in (("from", cut.days["from"]), ("until", cut.days["until"])) if v)
+    return f"{n}, new since {when(cut.last['time'])}, the last export with {names(cut.parts)}" if cut.window == "last" else f"All images with a decision: {len(cut.rows)}"
 
 
 def names(what):
@@ -370,7 +371,7 @@ def about(cut, line, folder):
     s, n = cut.store, {k: cut.count(k) for k in ("accept", "reject", "new", "changed", "taken back")}
     judge, run = s.run.get("judge", {}), s.run
     waits = cut.undecided()
-    text = [f"{count(len(cut.rows), 'image')}, {said(cut, line)}. Exported on {when(cut.time)} with {NAME} {version()}.",
+    text = [f"{said(cut)}. Exported on {when(cut.time)} with {NAME} {version()}.",
             f"{n['accept']} accepted{' (only those that a person accepted)' if cut.checked else ''}, {n['reject']} sent back. It holds: {names(cut.parts)}.",
             *([f"{count(n['taken back'], 'image')} in decisions.csv {'is' if n['taken back'] == 1 else 'are'} marked \"taken back\": you had a mask of {'it' if n['taken back'] == 1 else 'them'} in an earlier export. Do not use it any more."] if n["taken back"] else []),
             f"What is in the images: {run.get('called') or run.get('object')}. Judge: {judge.get('name')} {judge.get('version')}, mode {cut.mode}.",
