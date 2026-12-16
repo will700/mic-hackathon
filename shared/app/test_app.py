@@ -1195,6 +1195,7 @@ def test_connect_page():
     say = lambda id, **d: app.store.say([{"kind": "decision", "case": id, "files": app.store.cases[id]["files"], "judge": app.store.cases[id]["judge"], **d}])
     no, new = {"outcome": "reject", "next_step": "segment again"}, {"outcome": "reject", "next_step": "image again"}
     a, b = Receiver(), Receiver()
+    lab.note(None)  # what other checks left
     # off: the page offers the folder that is open. What was judged and decided stays
     assert ends() == {"on": False, "folder": "", "object": None, "decided": 0, "was": None, "loop": True, "suggest": str(pathlib.Path.home() / "lab-images")} and ask("/api/send-sample", {})[0] == 400 and address(a.url)[0] == 400 == ask("/api/test", {})[0] == ask("/api/secret", {})[0]
     app.open(f, "lamella"); app.runner.thread.join(); say("c0", **no); before = {id: c["files"] for id, c in app.store.cases.items()}

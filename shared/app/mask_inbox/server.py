@@ -449,7 +449,7 @@ class App:
             if not LOOP.is_file():
                 raise Problem("The loop is not here.")
             if not self.loop or self.loop[0].poll() is not None:
-                p = subprocess.Popen([sys.executable, str(LOOP), "--no-browser", "--port", "0"], stdout=subprocess.PIPE, text=True)
+                p = subprocess.Popen([sys.executable, str(LOOP), "--no-browser", "--port", "0"], stdout=subprocess.PIPE, encoding="utf-8")
                 late = threading.Timer(30, p.kill)
                 late.start()
                 found = next(filter(None, (re.search(r"runs at (http://\S+)", line) for line in p.stdout)), None)  # None: it ended without a word of where
