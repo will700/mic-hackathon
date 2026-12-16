@@ -7,3 +7,4 @@ _Will with Claude. Status: done, one pass. Findings: `docs/notes/2026-12-16-clau
 - `prompt.md`: what each blind agent was told. `answers.json`: the ten rankings they returned.
 - `score.py baselines`, then `score.py` -> `report.md`: the rankings against the real labels (WL011, WL019) and against judge version 5 and
   simple agreement rules; WL006 and WL007 (no label) against the judge.
+- `reference_on_odd.py` -> `reference_on_odd.json`: what a reference model that never saw WL006 and WL007 marks there (it sides with the two big masks).
