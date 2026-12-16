@@ -160,8 +160,10 @@ use image fit.** The recommended design is not ready for lamella as it stands. T
 ```
 ## 2026-12-16: How the judge combines its checks
 - **Who:** all four (proposed by Will's overnight run)
-- **Decision:** with several masks the judge scores by agreement alone; with one mask it averages all its one-mask checks. No pillars in
-  the calculation (they stay as headings on screen), no image router. Reasons name the kind of difference from the vote of the other masks.
+- **Decision:** one small check per object and number of masks, no pillars in the calculation (they stay as headings on screen), no image
+  router. Lamella with several masks: order by image fit with a short border, quality from agreement; 3D with several masks: order by
+  agreement, Review only; one or two masks: order and mark places, Review only. Reasons name the kind of difference from the vote of the
+  other masks. Implemented as `workspaces/will/overnight/judge/overnight_judge.py` (version 5).
 - **Why:** pillars beat random groupings of the same checks in 0 of 15 tests; on held-back data (sealed, labelled, outside) a single
   agreement check spots bad masks at 0.94 to 0.98 and the plain one-mask average at 0.91 to 0.92, level with or better than any recipe;
   the image router never beat a fixed recipe; reasons from the vote are right 64 to 100% of the time against 36 to 100% for naming the
