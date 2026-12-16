@@ -51,4 +51,4 @@ the web calls are described in OpenAPI, the server is a normal container with on
 - 13:56: Yoel asked for adversarial design critics from different angles. Round one, on a frozen copy of the app as it was when the work started, with the real judge: a senior product designer, a human-factors specialist (where does the screen
   lead to a wrong decision?) and a ruthless editor (what should go?). Their findings brief agent C. Round two, with fresh critics on the finished app, follows when all parts are in.
 - 13:56: images with no sure place do not open with questions (correction from the review-order test). Will released the judge's model files as `judge-weights`.
-- 14:05: Yoel asked for easy self-hosting and a good fit with a lab's own workflow, by existing standards only. Added H and I; G's messages follow Standard Webhooks.
+- 13:59: Yoel asked for easy self-hosting and a good fit with a lab's own workflow, by existing standards only. Added H and I; G's messages follow Standard Webhooks.
