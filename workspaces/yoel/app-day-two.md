@@ -23,6 +23,7 @@ Background: `shared/app/README.md` (how the app works and what it promises) and 
 | F | A page on where each model goes wrong | `mask_inbox/models.py`, `web/models.js` (new), one link in the page |
 | G | The "Connect your lab" page | `web/connect.js` (new), `lab.py`, the web addresses for it in `server.py`, `sending-images.md`, `receiving-decisions.md` |
 | H | Running it on a lab's own computer, for one person, and ready prompts for a developer's coding agent | `shared/app/server/` (new: container, compose file, its docs page), the few lines in `server.py` and `cli.py` it needs |
+| M | The monkey in the porcelain shop: misuses the app all afternoon, by script and as a person, and reports what breaks | `workspaces/yoel/monkey/` (new) |
 | I | Fitting into the tools a lab already has (starts when there is room) | `readers.py`, `your-folder.md`, an examples folder |
 
 **Yoel, 16 Dec: do not invent anything here. Follow what already exists.** So: messages to the lab follow the [Standard Webhooks](https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md) spec,
@@ -61,3 +62,4 @@ the web calls are described in OpenAPI, the server is a normal container with on
 - 14:10: Yoel wants the judge to work on any object, not only our three (`docs/notes/2026-12-16-judge-for-any-object.md`). For every agent: do not add new places that assume exactly `lamella`, `vesicle` and `placenta`; read names and classes from `OBJECTS`. Do not build "Something else" yet: the judge has to take it first.
 - 14:15 (A): the real judge is in the app and on `main`; `placeholder.py` is gone, the default judge is `built-in`. New: limits come per case (`cuts` in each case, none for volumes), `scores.csv` has `rank_score` and `quality` in place of `score`.
 - 14:24: scope cut to one person, sign-in stays on a branch. New: setup prompts for coding agents, Yoel's idea (H). The real judge and 20 sample images are on `main` (A).
+- 14:25: Yoel's idea: a monkey in the porcelain shop. Agent M started; finds are in `workspaces/yoel/monkey/found.md`.
