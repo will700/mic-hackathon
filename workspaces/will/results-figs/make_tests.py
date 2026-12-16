@@ -210,5 +210,30 @@ for k, (name, pillar, what, how) in MAT.items():
     tests.append(dict(ds="fibsem_mat", id=k, name=name, pillar=pillar, what=what, how=how, score=v, unit="%", chance=33.3,
         verdict=verdict(v, 50, 70), detail=det, code=f"workspaces/will/per-class/per_class.py ({k})"))
 
+# overnight (16 Dec): every check on masks from real models, all three datasets (workspaces/will/overnight/design/out/per_tech.json)
+PT = W / "overnight/design/out/per_tech.json"
+if PT.exists():
+    import csv as _csv
+    J = json.load(open(PT)); KT = {r["technique"]: r for r in _csv.DictReader(open(W / "overnight/design/techniques.csv"))}
+    PN = {"image_fit": IF, "physics": PH, "disagreement": DG}
+    for k, per in J.items():
+        kt = KT.get(k);
+        if not kt: continue
+        one = kt["needs_others"] == "0"; st = "zero" if one else "many"
+        vals = {d: per.get(f"{d}|{st}", {}).get("spot") for d in ("lamella", "vesicle", "placenta")}
+        got = [v for v in vals.values() if v is not None]
+        if not got: continue
+        v = round(sum(got) / len(got), 3)
+        NM = {"fit_self": "Self-learned image fit", "fit_edge": "Borders on real edges", "fit_fisher": "Classes differ in brightness", "cond_dark": "Borders in dark image",
+              "fit_tex": "Classes differ in texture", "shape_frag": "Few loose pieces", "shape_layer": "Pt layer spans the lamella", "shape_rough": "Normal border length",
+              "shape_area": "Normal size", "shape_thick": "Normal thickness", "shape_zjump": "Smooth between slices", "shape_frame": "No band along the frame",
+              "agree_median": "Median overlap with the others", "agree_vote": "Overlap with the vote", "agree_fitw": "Overlap with an image-weighted vote",
+              "agree_ds": "Reliability from the agreement table (Dawid-Skene)", "agree_size": "Size against the vote"}
+        tests.append(dict(ds="overnight", id=k, name=NM.get(k, k.replace("_", " ")), pillar=PN.get(kt["pillar"], LN), what=kt["sentence"],
+            how=("Needs one mask only." if one else "Needs the other masks of the image.") + " Spots the worst quarter of masks (AUROC; 0.5 = coin flip).",
+            score=v, unit="auc", verdict=verdict(v, 0.75, 0.88),
+            detail=[[f"Spot bad masks, {d}", "n/a" if x is None else f"AUROC {x:.2f}"] for d, x in vals.items()]
+                   + [[f"Pick the best mask, {d}", f"quality lost {per.get(f'{d}|many', {}).get('pick', float('nan')):.3f}"] for d in ("lamella", "vesicle", "placenta") if f"{d}|many" in per],
+            code=f"workspaces/will/overnight/techniques.py ({k})"))
 OUT.write_text(json.dumps({"tests": tests}, indent=0))
 print(len(tests), "tests;", {d: sum(t["ds"] == d for t in tests) for d in ("fibsem", "fibsem_mat", "cryoet", "placenta")}, OUT.stat().st_size // 1024, "kB")

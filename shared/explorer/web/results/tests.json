@@ -4312,6 +4312,636 @@
 ]
 ],
 "code": "workspaces/will/per-class/per_class.py (dimlam_flat)"
+},
+{
+"ds": "overnight",
+"id": "agree_ds",
+"name": "Reliability from the agreement table (Dawid-Skene)",
+"pillar": "Disagreement",
+"what": "Dawid-Skene style: this mask's reliability estimated from the agreement table of all masks.",
+"how": "Needs the other masks of the image. Spots the worst quarter of masks (AUROC; 0.5 = coin flip).",
+"score": 0.914,
+"unit": "auc",
+"verdict": "works",
+"detail": [
+[
+"Spot bad masks, lamella",
+"AUROC 0.81"
+],
+[
+"Spot bad masks, vesicle",
+"AUROC 0.95"
+],
+[
+"Spot bad masks, placenta",
+"AUROC 0.98"
+],
+[
+"Pick the best mask, lamella",
+"quality lost 0.014"
+],
+[
+"Pick the best mask, vesicle",
+"quality lost 0.002"
+],
+[
+"Pick the best mask, placenta",
+"quality lost 0.043"
+]
+],
+"code": "workspaces/will/overnight/techniques.py (agree_ds)"
+},
+{
+"ds": "overnight",
+"id": "agree_fitw",
+"name": "Overlap with an image-weighted vote",
+"pillar": "Disagreement",
+"what": "Overlap with a vote of the other masks in which each counts by how well it fits the image.",
+"how": "Needs the other masks of the image. Spots the worst quarter of masks (AUROC; 0.5 = coin flip).",
+"score": 0.898,
+"unit": "auc",
+"verdict": "works",
+"detail": [
+[
+"Spot bad masks, lamella",
+"AUROC 0.82"
+],
+[
+"Spot bad masks, vesicle",
+"AUROC 0.88"
+],
+[
+"Spot bad masks, placenta",
+"AUROC 1.00"
+],
+[
+"Pick the best mask, lamella",
+"quality lost 0.013"
+],
+[
+"Pick the best mask, vesicle",
+"quality lost 0.038"
+],
+[
+"Pick the best mask, placenta",
+"quality lost 0.041"
+]
+],
+"code": "workspaces/will/overnight/techniques.py (agree_fitw)"
+},
+{
+"ds": "overnight",
+"id": "agree_median",
+"name": "Median overlap with the others",
+"pillar": "Disagreement",
+"what": "Median overlap with the other masks.",
+"how": "Needs the other masks of the image. Spots the worst quarter of masks (AUROC; 0.5 = coin flip).",
+"score": 0.929,
+"unit": "auc",
+"verdict": "works",
+"detail": [
+[
+"Spot bad masks, lamella",
+"AUROC 0.84"
+],
+[
+"Spot bad masks, vesicle",
+"AUROC 0.96"
+],
+[
+"Spot bad masks, placenta",
+"AUROC 0.99"
+],
+[
+"Pick the best mask, lamella",
+"quality lost 0.015"
+],
+[
+"Pick the best mask, vesicle",
+"quality lost 0.034"
+],
+[
+"Pick the best mask, placenta",
+"quality lost 0.046"
+]
+],
+"code": "workspaces/will/overnight/techniques.py (agree_median)"
+},
+{
+"ds": "overnight",
+"id": "agree_size",
+"name": "Size against the vote",
+"pillar": "Disagreement",
+"what": "Object size against the vote of the other masks: bigger means extra or too thick, smaller means missing or too thin.",
+"how": "Needs the other masks of the image. Spots the worst quarter of masks (AUROC; 0.5 = coin flip).",
+"score": 0.855,
+"unit": "auc",
+"verdict": "weak",
+"detail": [
+[
+"Spot bad masks, lamella",
+"AUROC 0.87"
+],
+[
+"Spot bad masks, vesicle",
+"AUROC 0.85"
+],
+[
+"Spot bad masks, placenta",
+"AUROC 0.84"
+],
+[
+"Pick the best mask, lamella",
+"quality lost 0.012"
+],
+[
+"Pick the best mask, vesicle",
+"quality lost 0.028"
+],
+[
+"Pick the best mask, placenta",
+"quality lost 0.047"
+]
+],
+"code": "workspaces/will/overnight/techniques.py (agree_size)"
+},
+{
+"ds": "overnight",
+"id": "agree_vote",
+"name": "Overlap with the vote",
+"pillar": "Disagreement",
+"what": "Overlap with the vote of the other masks (a third or more for 3D, the commonest label for lamella).",
+"how": "Needs the other masks of the image. Spots the worst quarter of masks (AUROC; 0.5 = coin flip).",
+"score": 0.913,
+"unit": "auc",
+"verdict": "works",
+"detail": [
+[
+"Spot bad masks, lamella",
+"AUROC 0.82"
+],
+[
+"Spot bad masks, vesicle",
+"AUROC 0.92"
+],
+[
+"Spot bad masks, placenta",
+"AUROC 1.00"
+],
+[
+"Pick the best mask, lamella",
+"quality lost 0.013"
+],
+[
+"Pick the best mask, vesicle",
+"quality lost 0.017"
+],
+[
+"Pick the best mask, placenta",
+"quality lost 0.041"
+]
+],
+"code": "workspaces/will/overnight/techniques.py (agree_vote)"
+},
+{
+"ds": "overnight",
+"id": "cond_dark",
+"name": "Borders in dark image",
+"pillar": "Image fit",
+"what": "Share of the mask's borders that run through very dark parts of the image, where masks tend to drop structure.",
+"how": "Needs one mask only. Spots the worst quarter of masks (AUROC; 0.5 = coin flip).",
+"score": 0.699,
+"unit": "auc",
+"verdict": "fails",
+"detail": [
+[
+"Spot bad masks, lamella",
+"AUROC 0.72"
+],
+[
+"Spot bad masks, vesicle",
+"AUROC 0.52"
+],
+[
+"Spot bad masks, placenta",
+"AUROC 0.85"
+],
+[
+"Pick the best mask, lamella",
+"quality lost 0.027"
+],
+[
+"Pick the best mask, vesicle",
+"quality lost 0.383"
+],
+[
+"Pick the best mask, placenta",
+"quality lost 0.052"
+]
+],
+"code": "workspaces/will/overnight/techniques.py (cond_dark)"
+},
+{
+"ds": "overnight",
+"id": "fit_edge",
+"name": "Borders on real edges",
+"pillar": "Image fit",
+"what": "Whether the mask's borders sit on real edges in the image (edge strength on the border, relative to the image).",
+"how": "Needs one mask only. Spots the worst quarter of masks (AUROC; 0.5 = coin flip).",
+"score": 0.774,
+"unit": "auc",
+"verdict": "weak",
+"detail": [
+[
+"Spot bad masks, lamella",
+"AUROC 0.91"
+],
+[
+"Spot bad masks, vesicle",
+"AUROC 0.69"
+],
+[
+"Spot bad masks, placenta",
+"AUROC 0.72"
+],
+[
+"Pick the best mask, lamella",
+"quality lost 0.002"
+],
+[
+"Pick the best mask, vesicle",
+"quality lost 0.073"
+],
+[
+"Pick the best mask, placenta",
+"quality lost 0.060"
+]
+],
+"code": "workspaces/will/overnight/techniques.py (fit_edge)"
+},
+{
+"ds": "overnight",
+"id": "fit_fisher",
+"name": "Classes differ in brightness",
+"pillar": "Image fit",
+"what": "How much of the image brightness the mask's classes explain (more = the regions differ in brightness as they should).",
+"how": "Needs one mask only. Spots the worst quarter of masks (AUROC; 0.5 = coin flip).",
+"score": 0.753,
+"unit": "auc",
+"verdict": "weak",
+"detail": [
+[
+"Spot bad masks, lamella",
+"AUROC 0.67"
+],
+[
+"Spot bad masks, vesicle",
+"AUROC 0.69"
+],
+[
+"Spot bad masks, placenta",
+"AUROC 0.89"
+],
+[
+"Pick the best mask, lamella",
+"quality lost 0.045"
+],
+[
+"Pick the best mask, vesicle",
+"quality lost 0.118"
+],
+[
+"Pick the best mask, placenta",
+"quality lost 0.061"
+]
+],
+"code": "workspaces/will/overnight/techniques.py (fit_fisher)"
+},
+{
+"ds": "overnight",
+"id": "fit_self",
+"name": "Self-learned image fit",
+"pillar": "Image fit",
+"what": "A simple pixel classifier learned from this mask alone: how much of the mask it can reproduce from the image.",
+"how": "Needs one mask only. Spots the worst quarter of masks (AUROC; 0.5 = coin flip).",
+"score": 0.778,
+"unit": "auc",
+"verdict": "weak",
+"detail": [
+[
+"Spot bad masks, lamella",
+"AUROC 0.77"
+],
+[
+"Spot bad masks, vesicle",
+"AUROC 0.61"
+],
+[
+"Spot bad masks, placenta",
+"AUROC 0.96"
+],
+[
+"Pick the best mask, lamella",
+"quality lost 0.014"
+],
+[
+"Pick the best mask, vesicle",
+"quality lost 0.078"
+],
+[
+"Pick the best mask, placenta",
+"quality lost 0.077"
+]
+],
+"code": "workspaces/will/overnight/techniques.py (fit_self)"
+},
+{
+"ds": "overnight",
+"id": "fit_tex",
+"name": "Classes differ in texture",
+"pillar": "Image fit",
+"what": "How much of the local texture (roughness, edges) the mask's classes explain.",
+"how": "Needs one mask only. Spots the worst quarter of masks (AUROC; 0.5 = coin flip).",
+"score": 0.651,
+"unit": "auc",
+"verdict": "fails",
+"detail": [
+[
+"Spot bad masks, lamella",
+"AUROC 0.56"
+],
+[
+"Spot bad masks, vesicle",
+"AUROC 0.75"
+],
+[
+"Spot bad masks, placenta",
+"AUROC 0.64"
+],
+[
+"Pick the best mask, lamella",
+"quality lost 0.067"
+],
+[
+"Pick the best mask, vesicle",
+"quality lost 0.112"
+],
+[
+"Pick the best mask, placenta",
+"quality lost 0.115"
+]
+],
+"code": "workspaces/will/overnight/techniques.py (fit_tex)"
+},
+{
+"ds": "overnight",
+"id": "shape_area",
+"name": "Normal size",
+"pillar": "Physics",
+"what": "Share of the image the object covers, compared with what is normal.",
+"how": "Needs one mask only. Spots the worst quarter of masks (AUROC; 0.5 = coin flip).",
+"score": 0.709,
+"unit": "auc",
+"verdict": "fails",
+"detail": [
+[
+"Spot bad masks, lamella",
+"AUROC 0.74"
+],
+[
+"Spot bad masks, vesicle",
+"AUROC 0.70"
+],
+[
+"Spot bad masks, placenta",
+"AUROC 0.68"
+],
+[
+"Pick the best mask, lamella",
+"quality lost 0.021"
+],
+[
+"Pick the best mask, vesicle",
+"quality lost 0.095"
+],
+[
+"Pick the best mask, placenta",
+"quality lost 0.175"
+]
+],
+"code": "workspaces/will/overnight/techniques.py (shape_area)"
+},
+{
+"ds": "overnight",
+"id": "shape_frag",
+"name": "Few loose pieces",
+"pillar": "Physics",
+"what": "How many small loose pieces the mask has, for its size (fewer = better).",
+"how": "Needs one mask only. Spots the worst quarter of masks (AUROC; 0.5 = coin flip).",
+"score": 0.832,
+"unit": "auc",
+"verdict": "weak",
+"detail": [
+[
+"Spot bad masks, lamella",
+"AUROC 0.88"
+],
+[
+"Spot bad masks, vesicle",
+"AUROC 0.86"
+],
+[
+"Spot bad masks, placenta",
+"AUROC 0.76"
+],
+[
+"Pick the best mask, lamella",
+"quality lost 0.002"
+],
+[
+"Pick the best mask, vesicle",
+"quality lost 0.028"
+],
+[
+"Pick the best mask, placenta",
+"quality lost 0.063"
+]
+],
+"code": "workspaces/will/overnight/techniques.py (shape_frag)"
+},
+{
+"ds": "overnight",
+"id": "shape_frame",
+"name": "No band along the frame",
+"pillar": "Physics",
+"what": "3D only: how much of the mask sits in the outer frame of each slice, where models draw artefacts.",
+"how": "Needs one mask only. Spots the worst quarter of masks (AUROC; 0.5 = coin flip).",
+"score": 0.619,
+"unit": "auc",
+"verdict": "fails",
+"detail": [
+[
+"Spot bad masks, lamella",
+"n/a"
+],
+[
+"Spot bad masks, vesicle",
+"AUROC 0.52"
+],
+[
+"Spot bad masks, placenta",
+"AUROC 0.72"
+],
+[
+"Pick the best mask, vesicle",
+"quality lost 0.341"
+],
+[
+"Pick the best mask, placenta",
+"quality lost 0.110"
+]
+],
+"code": "workspaces/will/overnight/techniques.py (shape_frame)"
+},
+{
+"ds": "overnight",
+"id": "shape_layer",
+"name": "Pt layer spans the lamella",
+"pillar": "Physics",
+"what": "Object rule: a protective layer (lamella: Pt) should run across the full width of the object it caps. Share of the width it covers.",
+"how": "Needs one mask only. Spots the worst quarter of masks (AUROC; 0.5 = coin flip).",
+"score": 0.8,
+"unit": "auc",
+"verdict": "weak",
+"detail": [
+[
+"Spot bad masks, lamella",
+"AUROC 0.80"
+],
+[
+"Spot bad masks, vesicle",
+"n/a"
+],
+[
+"Spot bad masks, placenta",
+"n/a"
+],
+[
+"Pick the best mask, lamella",
+"quality lost 0.005"
+]
+],
+"code": "workspaces/will/overnight/techniques.py (shape_layer)"
+},
+{
+"ds": "overnight",
+"id": "shape_rough",
+"name": "Normal border length",
+"pillar": "Physics",
+"what": "Border length for the mask's size, compared with what is normal for this kind of object.",
+"how": "Needs one mask only. Spots the worst quarter of masks (AUROC; 0.5 = coin flip).",
+"score": 0.755,
+"unit": "auc",
+"verdict": "weak",
+"detail": [
+[
+"Spot bad masks, lamella",
+"AUROC 0.88"
+],
+[
+"Spot bad masks, vesicle",
+"AUROC 0.55"
+],
+[
+"Spot bad masks, placenta",
+"AUROC 0.84"
+],
+[
+"Pick the best mask, lamella",
+"quality lost 0.011"
+],
+[
+"Pick the best mask, vesicle",
+"quality lost 0.206"
+],
+[
+"Pick the best mask, placenta",
+"quality lost 0.055"
+]
+],
+"code": "workspaces/will/overnight/techniques.py (shape_rough)"
+},
+{
+"ds": "overnight",
+"id": "shape_thick",
+"name": "Normal thickness",
+"pillar": "Physics",
+"what": "Typical thickness of the object, compared with what is normal.",
+"how": "Needs one mask only. Spots the worst quarter of masks (AUROC; 0.5 = coin flip).",
+"score": 0.654,
+"unit": "auc",
+"verdict": "fails",
+"detail": [
+[
+"Spot bad masks, lamella",
+"AUROC 0.65"
+],
+[
+"Spot bad masks, vesicle",
+"AUROC 0.68"
+],
+[
+"Spot bad masks, placenta",
+"AUROC 0.63"
+],
+[
+"Pick the best mask, lamella",
+"quality lost 0.014"
+],
+[
+"Pick the best mask, vesicle",
+"quality lost 0.048"
+],
+[
+"Pick the best mask, placenta",
+"quality lost 0.069"
+]
+],
+"code": "workspaces/will/overnight/techniques.py (shape_thick)"
+},
+{
+"ds": "overnight",
+"id": "shape_zjump",
+"name": "Smooth between slices",
+"pillar": "Physics",
+"what": "3D only: how much the mask jumps between slices, compared with within a slice (slice-by-slice models jump).",
+"how": "Needs one mask only. Spots the worst quarter of masks (AUROC; 0.5 = coin flip).",
+"score": 0.567,
+"unit": "auc",
+"verdict": "fails",
+"detail": [
+[
+"Spot bad masks, lamella",
+"n/a"
+],
+[
+"Spot bad masks, vesicle",
+"AUROC 0.34"
+],
+[
+"Spot bad masks, placenta",
+"AUROC 0.80"
+],
+[
+"Pick the best mask, vesicle",
+"quality lost 0.666"
+],
+[
+"Pick the best mask, placenta",
+"quality lost 0.048"
+]
+],
+"code": "workspaces/will/overnight/techniques.py (shape_zjump)"
 }
 ]
 }

@@ -200,7 +200,7 @@ const text = (parts) => parts.map((p) => (typeof p === 'string' ? p : p.textCont
 const fig = (src, cap) => h('figure', {}, h('img', { src: `results/${src}.webp`, alt: text(cap), loading: 'lazy' }), h('figcaption', {}, ...cap));
 const cell = (cls, v, t) => h('div', { class: `cell ${cls}` }, h('div', { class: 'v' }, v), h('div', { class: 't' }, t));
 
-const DS = { fibsem: 'Lamella', fibsem_mat: 'Lamella per material', cryoet: 'Vesicles', placenta: 'Placenta' };
+const DS = { fibsem: 'Lamella', fibsem_mat: 'Lamella per material', cryoet: 'Vesicles', placenta: 'Placenta', overnight: 'Real model masks (overnight)' };
 const PILLARS = ['Image fit', 'Physics', 'Disagreement', 'Learned or combined'];
 
 /** Every test we ran, per dataset, grouped by pillar; each row opens to a full explanation. */
@@ -213,7 +213,7 @@ function allTests(tests) {
     `${label} (${tests.filter((t) => t.ds === k).length})`));
   const pct = (t) => t.unit === '%';
   const pos = (t, v) => (pct(t) ? v / 70 : (v + 0.5) / 1.5) * 100;     // % on 0..70, rho on -0.5..1
-  const fmt = (t, v) => (v == null ? 'n/a' : pct(t) ? `${v}%` : (v < 0 ? '−' : '') + Math.abs(v).toFixed(2));
+  const fmt = (t, v) => (v == null ? 'n/a' : pct(t) ? `${v}%` : t.unit === 'auc' ? v.toFixed(2) : (v < 0 ? '−' : '') + Math.abs(v).toFixed(2));
   const mini = (t, v) => {
     const z = pct(t) ? 0 : pos(t, 0), b = Math.max(0, Math.min(100, pos(t, v)));
     return h('span', { class: 'mini', 'aria-hidden': 'true' },
@@ -239,6 +239,7 @@ function allTests(tests) {
     const mine = tests.filter((t) => t.ds === st.ds);
     count.textContent = st.ds === 'fibsem' ? 'Score: how often it finds the corrected mask (dashed: chance)'
       : st.ds === 'fibsem_mat' ? 'Score: how often it flags the worst of the 3 model masks, mean of Pt, lamella and vacuum (dashed: chance)'
+      : st.ds === 'overnight' ? 'Score: AUROC for spotting the worst quarter of masks from real models, mean of lamella, vesicles and placenta (0.5 = coin flip)'
       : 'Score: rank correlation with the true quality on the labelled volumes';
     list.replaceChildren(...PILLARS.map((p) => {
       const ts = mine.filter((t) => t.pillar === p).sort((a, b) => (b.score ?? -9) - (a.score ?? -9));

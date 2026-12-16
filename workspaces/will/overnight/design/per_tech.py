@@ -30,4 +30,8 @@ for drop in (False, True):
                 rows.append(dict(ds=ds + (" -3dir" if drop else ""), setting=setting, technique=t, spot=K.auroc(v, q < cut), pick_lost=lost))
 r = pd.DataFrame(rows)
 print(r.pivot_table(index="technique", columns=["ds", "setting"], values="spot").round(2).to_markdown())
+import json
+J = {t: {f"{d}|{st}": {"spot": None if pd.isna(v.spot) else round(float(v.spot), 3), "pick": round(float(v.pick_lost), 4)} for (d, st), v in g.set_index(["ds", "setting"]).iterrows()}
+     for t, g in r.groupby("technique")}
+json.dump(J, open(K.D / "out" / "per_tech.json", "w"), indent=0)
 print(); print(r[r.setting == "many"].pivot_table(index="technique", columns="ds", values="pick_lost").round(4).to_markdown())
