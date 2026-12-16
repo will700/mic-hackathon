@@ -43,3 +43,6 @@ Background: `shared/app/README.md` (how the app works and what it promises) and 
 ## Log
 
 - 13:55: plan written, agents started: A, B, D, E, F, G. C follows B.
+- 14:20: Yoel asked for adversarial design critics from different angles. Round one, on a frozen copy of the app from 13:55 with the real judge: a senior product designer, a human-factors specialist (where does the screen
+  lead to a wrong decision?) and a ruthless editor (what should go?). Their findings brief agent C. Round two, with fresh critics on the finished app, follows when all parts are in.
+- 14:20: images with no sure place do not open with questions (correction from the review-order test). Will released the judge's model files as `judge-weights`.
