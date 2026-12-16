@@ -1649,6 +1649,17 @@
 "result": "No single cut works for vesicles: restoring 10% bad needs reference overlap 0.90 (1-2 masks) or top agreement 0.93 (3+), which accept 0% of given masks (shipped cuts: 38% / 100%). Model masks agree with the reference and with each other far more than given masks do, even when worse. Proposal: vesicles never Accept (judge_with_reference_accept_safe, passes check-judge); placenta and lamella unchanged. Placenta cuts could even be loosened (not proposed). e22/report_e22_fix.md",
 "status": "kept",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "14:25",
+"who": "Will (day run)",
+"ds": "lamella",
+"name": "Lamella reject step (Yoel's app agent found a rounding slip: reject_below 0.0357 sits under its own step 0.035714)",
+"why": "the judge the app ships never rejected that step",
+"result": "Fixed in judge_with_reference: reject at score <= 0.0357 + 5e-5. The step holds 28 of the 396 given model masks, 96% bad (10 sequences); reject set 5 -> 33 masks, 97% bad (in-sample, the calibration data). Accept unchanged. Passes check-judge.",
+"status": "kept",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }

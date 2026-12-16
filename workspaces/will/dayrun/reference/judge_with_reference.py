@@ -74,14 +74,17 @@ def _one_piece_first(masks, out):
     for r, b, sh in zip(out["masks"], br, share):
         r["pillars"]["physics"] = {"score": float(1 - min(sh * 100, 1.0)),
                                    "reason": (f"The lamella is in pieces: {100 * sh:.1f}% of it lies outside its biggest piece." if b else "The lamella is in one piece.")}
-    if not br.any() or br.all():
-        return out
-    for r, b in zip(out["masks"], br):
-        if b: r["rank_score"] = float(r["rank_score"] / (n + 1))   # below every mask that keeps the rule (those are at least 1 / (n + 1))
+    moved = br.any() and not br.all()
+    if moved:
+        for r, b in zip(out["masks"], br):
+            if b: r["rank_score"] = float(r["rank_score"] / (n + 1))   # below every mask that keeps the rule (those are at least 1 / (n + 1))
     top = int(np.argmax([r["rank_score"] for r in out["masks"]])); qt = out["masks"][top]["quality"]; PL = O.PL
-    out["verdict"] = {m: "accept" if qt >= PL["accept_from"][m] else "reject" if qt <= PL["reject_below"] else "review" for m in ("cautious", "balanced", "lenient")}
-    out["why"] = (f"lamella, {n} masks: masks whose lamella is in one piece first ({int(br.sum())} not), then by image fit; "
-                  f"the first one's chance of being fine, from agreement, {qt:.2f}.")
+    # reject_below was rounded to 4 places (0.0357) below its own step (0.035714), so that step was never rejected (Yoel's app agent, 16 Dec). Intended: reject it.
+    # On the 396 given model masks the step holds 28 masks, 96% bad; the reject set becomes 33 masks, 97% bad (was 5). Accept limits unchanged (their calibration used the same comparison).
+    out["verdict"] = {m: "accept" if qt >= PL["accept_from"][m] else "reject" if qt <= PL["reject_below"] + 5e-5 else "review" for m in ("cautious", "balanced", "lenient")}
+    if moved:
+        out["why"] = (f"lamella, {n} masks: masks whose lamella is in one piece first ({int(br.sum())} not), then by image fit; "
+                      f"the first one's chance of being fine, from agreement, {qt:.2f}.")
     return out
 
 
