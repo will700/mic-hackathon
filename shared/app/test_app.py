@@ -315,6 +315,7 @@ def test_corrected():
     fails(lambda: accept("0:0=2"), "answers changed")                                  # nothing was said yet
     s.say([{**base(), "kind": "answer", "mask": 1, "place": 1, "says": "others"}]); accept("0:0=2")
     assert (tifffile.imread(out) == good).all() and (f / "masks/m1/a.tif").read_bytes() == before and row()["corrected"] == "corrected/m1/a.tif" and row()["outcome"] == "accept" and said()["corrected"]["pixels"] == 5900
+    s.say([{**base(), "kind": "answer", "mask": 1, "place": 1, "says": 0}]); assert said()["flags"] == {"0:0": 0}  # Background is class 0, and an answer like any other
     s.say([{**base(), "kind": "answer", "mask": 1, "place": 1, "says": 4}]); assert said()["corrected"]["key"] == "0:0=2"  # what was accepted stays as it was
     fails(lambda: accept("0:0=2"), "answers changed"); accept("0:0=4"); assert (tifffile.imread(out)[501:560, 601:701] == 4).all()
     for says, n in (("unsure", 0), ("mask", 0), ("others", 1)):

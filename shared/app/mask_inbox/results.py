@@ -186,7 +186,7 @@ class Store:
             if files == c["files"] and m is not None and line.get("judge") == c.get("judge"):
                 key = f"{m}:{line['place'] - 1}"
                 s["flags"].pop(key, None)
-                if line.get("says"):
+                if line.get("says") is not None:  # 0 is a class too: the background
                     s["flags"][key] = line["says"]
         for id, c in [(only, self.cases[only])] if only in self.cases else self.cases.items():
             stand = [line for line in decided.get(id, {}).values() if line.get("outcome")]
