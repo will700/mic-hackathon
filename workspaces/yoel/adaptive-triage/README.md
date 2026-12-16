@@ -1,6 +1,6 @@
 # Phase 1 Results: Adaptive Streaming Triage & 3D Region Prioritization
 
-_2026-12-16, Yoel with Gemini. Sources: `test_streaming.py`, `test_drift.py`, `test_3d_regions.py`; plan fixed before runs in `PLAN.md`. Status: Tests 1–3 complete; Test 4 (3D volumes) queued behind `heavy.lock`._
+_2026-12-16, Yoel with Gemini. Sources: `test_streaming.py`, `test_drift.py`, `test_overview.py`, `test_3d_regions.py`, `arena.html`; plan fixed before runs in `PLAN.md`. Status: **all 5 tests complete**._
 
 **On top of `worst-first`, Distribution-Free Rank-CUSUM flags 50–82% of microscope drift drops in 5–14 frames with 2–8% false alarms, while Guarded Scene Canary shrinks the live lamella backlog on average (2.1–2.6×) but its 95% CI crosses zero on the 3 given models, it saves no total reviews, and bad masks wait ~2× longer. Naive threshold-probing VoI failed, and Blocking-Outlier Re-check is best used as rare asymmetric slip-recovery insurance.**
 
@@ -15,6 +15,7 @@ _2026-12-16, Yoel with Gemini. Sources: `test_streaming.py`, `test_drift.py`, `t
 | **Test 2: Guarded Scene Canary** (`canary_1_floor`) | **Mixed / queue-depth trade-off.** Cuts average live waiting queue **2.1–2.6×** on Lamella (25.2% → 9.8% random; 20.4% → 9.5% burst), but **95% CI crosses zero on the 3 given models** (-32.6% to +1.2% random; -28.4% to +9.7% burst), **total reviews do not drop** (30.4% vs 28.1% for `worst`), and **bad masks wait ~2× longer** (22.7% vs 10.9%). Bad-in-accepted stays ~12.1–12.5% (+0.1 to +0.5 pp on given models; -1.2 to -2.3 pp on 8 own models, where `canary_1` random CI is off zero: -24.2% to -0.5%) | **Do not auto-accept unseen scenes blindly**; compare against human-checked Scene Overview (Test 5) |
 | **Test 3: Drift Detection** (`worst` + **Rank-CUSUM**) | **Split win.** Raw IQR z-score failed (72–100% false alarms), and `worst-first` *already* catches the first post-drift bad frame on the very next review (3.5–5.3 arrivals vs 21.5–49.0 for arrival order). **Distribution-free Rank-CUSUM** (`delta=0.15, h=1.5`) catches **50–82% of drops** (step shifts and 8-bad bursts) in **4.9–13.7 frames** with **2.0–7.7% stationary false alarms** | **Ship `worst-first` ordering + Rank-CUSUM Drift Alert banner (`h = 1.5`)** |
 | **Test 5: Scene Overview After Accept** (`worst-first` + side-by-side same-scene check) | **Strong win when zero unseen accepts (`cut = inf`).** Cuts full reviews nearly **in half** (100% → **53.5–56.7%**, 95% CI -53.5% to -33.3%), takes only **13.9–15.2%** overview presses, cuts bad-mask wait **36–41%**, and holds bad-among-all-accepted to **4.7–5.5%** at 70% catch (**entire 95% CI ≤ 9.3%**!). *Caveat when paired with blind `cut_of`:* lowers `bad_acc` (12.3% → **9.2%** on burst) but adds +5–7 pp full reviews because overview accepts do not feed `cut_of` | **Ship for single-model lamella streams without blind auto-accept** (every accepted mask is seen by a person) |
+| **Test 4: 3D Disputed-Region Coverage** (`sure_then_big`, already in `judging.py`) | **Validates `sure_then_big` in 3D.** On Cryo-ET vesicles (5 vols, 40 masks): Top-5 captures **27.9–29.2%** of capturable error (**4× random**, misses the 50% bar because vesicles are ~74–120 small separate bubbles) at **95.6–98.7% voxel precision** and **99.5–100% real bugs**; top-5 Z-slices expose **2.27–2.57×** more error than uniform spacing. On Placenta (2 vols, 20 masks): `sure_then_big` raises Top-5 real-bug precision from **55% (`biggest`) → 97.0%** (capturing **45.8%** of capturable error, **55.9%** at K=10; vs **0.3%** random) | **Keep `sure_then_big` in `judging.py` for 3D as well as 2D** (caveat: given 3D masks have planted damage, only 5 and 2 labelled volumes) |
 
 ---
 
@@ -150,4 +151,38 @@ Interactive replay of real streams (`Lamella sequences`, `Mid-run drift`, `Synap
 ---
 
 ## Test 4: 3D Disputed-Region Coverage (`test_3d_regions.py`)
-_Pending: queued behind `heavy.lock` (another agent's `test_app.py`). Results will be added here as soon as the run finishes._
+
+Evaluated at full native 3D resolution against `sample_groundtruth/` on all 5 labelled Cryo-ET vesicle volumes (`CryoET008, 020, 024, 030, 042`, 8 masks each = 40 masks) and both labelled Placenta volumes (`WL011, WL019`, 10 masks each = 20 masks). Suspect voxels = `≥50%` of other masks disagree (`SUSPECT = 0.5`); `sure` = mean disagreement `> 0.75` (`SURE = 0.75`, matching `shared/app/mask_inbox/judging.py`), minimum 3D component size 60 voxels.
+
+### Cryo-ET Vesicles (5 labelled volumes)
+
+| Subset | Order | K=1 cap / prec / bug% | K=3 cap / prec / bug% | K=5 cap / prec / bug% | K=10 cap / prec / bug% |
+|---|---|---|---|---|---|
+| **All 40 masks** (med. 120 comps; suspect covers 95.4% of true error) | `random` | 1.6% / 75.6% / 77.2% | 4.4% / 84.5% / 77.2% | 7.6% / 86.9% / 77.1% | 15.3% / 89.0% / 77.1% |
+| | `biggest` | 8.8% / 86.4% / 90.0% | 21.0% / 91.6% / 95.8% | 29.4% / 92.6% / 96.5% | 43.2% / 92.3% / 95.0% |
+| | **`sure_then_big`** (`judging.py`) | 8.6% / **95.1%** / **100%** | 19.4% / **95.5%** / **100%** | 27.9% / **95.6%** / **99.5%** | 40.7% / **95.2%** / **98.0%** |
+| | `expected_error` (`size × doubt`) | 9.0% / 90.1% / 95.0% | 21.1% / 92.7% / 96.7% | 29.2% / 92.6% / 96.5% | 43.3% / 92.9% / 95.7% |
+| **Top-1 mask** (5 masks; med. 74 comps; suspect covers 91.6% of true error) | `random` | 2.0% / 70.7% / 71.3% | 5.5% / 82.5% / 68.0% | 10.8% / 88.3% / 70.9% | 21.9% / 90.7% / 71.3% |
+| | `biggest` | 7.5% / 91.3% / 100% | 21.1% / 96.5% / 100% | 31.4% / 97.4% / 100% | 50.0% / 97.7% / 100% |
+| | **`sure_then_big`** (`judging.py`) | 7.6% / **99.0%** / **100%** | 20.0% / **99.4%** / **100%** | 29.2% / **98.7%** / **100%** | 43.5% / **98.9%** / **100%** |
+
+- **Z-slice prioritization (Vesicles):** Top-3 / Top-5 worst-disputed Z-slices expose **6.3% / 10.1%** of all true 3D error voxels across all masks (**2.33× / 2.27×** uniform slice spacing), and **6.7% / 10.8%** on Top-1 masks (**2.53× / 2.57×** uniform).
+
+### Placenta Synchrotron CT (2 labelled volumes)
+
+| Subset | Order | K=1 cap / prec / bug% | K=3 cap / prec / bug% | K=5 cap / prec / bug% | K=10 cap / prec / bug% |
+|---|---|---|---|---|---|
+| **All 20 masks** (med. 1,520 comps; suspect covers 69.8% of true error) | `random` | 0.2% / 42.4% / 42.3% | 0.0% / 50.7% / 45.0% | 0.3% / 46.4% / 43.0% | 0.9% / 48.6% / 43.3% |
+| | `biggest` | 51.1% / 62.4% / 70.0% | 72.3% / 67.4% / 63.3% | 73.9% / 67.2% / 55.0% | 76.4% / 68.1% / 53.0% |
+| | **`sure_then_big`** (`judging.py`) | 37.0% / **91.7%** / **100%** | 45.0% / **91.7%** / **96.7%** | 45.8% / **91.5%** / **97.0%** | 55.9% / **91.2%** / **93.5%** |
+| | `expected_error` (`size × doubt`) | 54.8% / 67.2% / 75.0% | 72.4% / 67.4% / 65.0% | 74.1% / 67.3% / 58.0% | 76.4% / 68.2% / 55.0% |
+| **Top-1 mask** (2 masks; med. 1,550 comps; suspect covers 54.6% of true error) | `random` | 0.0% / 10.0% / 10.0% | 0.0% / 15.7% / 13.9% | 0.0% / 3.9% / 5.7% | 0.2% / 9.7% / 7.3% |
+| | `biggest` | 83.5% / 100% / 100% | 90.5% / 95.3% / 66.7% | 94.3% / 95.0% / 70.0% | 97.5% / 92.7% / 55.0% |
+| | **`sure_then_big`** (`judging.py`) | 0.0% / **100%** / **100%** | 48.0% / **100%** / **100%** | 48.8% / **97.8%** / **90.0%** | 91.2% / **94.2%** / **70.0%** |
+
+- **Z-slice prioritization (Placenta):** Worst-disputed Z-slices expose **1.42–1.49×** more error than uniform slices at K=3–10 (**1.76–2.38×** at K=1) because placental villi errors span the full Z depth rather than localising to a few slices.
+
+**Takeaway & limits:**
+- **`sure_then_big` (the exact rule already in `shared/app/mask_inbox/judging.py`) transfers cleanly from 2D lamella to both 3D datasets without re-tuning:** on Placenta (all 20 masks) it lifts Top-5 real-bug precision from **55% (`biggest`) to 97.0%**, and on Cryo-ET vesicles it hits **99.5–100% real bugs** at **95.6–99.4% voxel precision**.
+- On Vesicles, Top-5 capture (~28–29%) missed our pre-registered 50% bar because errors sit across ~74–120 separate small bubbles (still **4× random**); on Placenta, a few large regions dominate so Top-5 captures **45.8%** (`sure_then_big`) to **74.1%** (`expected_error`, at lower precision).
+- **Important caveat:** These given 3D masks have planted damage across 8–10 variants (so multi-mask disagreement is unusually clean), and ground truth exists for only 5 vesicle and 2 placenta volumes. Treat this as a verification of `judging.py`'s region ranking on the given 3D data, not a guarantee on real single-model outputs.
