@@ -1902,6 +1902,17 @@
 "result": "No, harmless: it adds a median of 17 border pixels per mask (max 528 of ~400,000); the pick changes in about 0.1 image per seed; corrected mask first 59.7% / 66.3% per image and 50.0% / 55.5% per sequence either way (difference +0.0%). Fixing it is tidy but changes nothing measurable. e37/report_e37.md",
 "status": "info",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "17:28",
+"who": "Will (day run)",
+"ds": "lamella",
+"name": "E38 (expert review P1-2): lamella Accept limits rounded to 4 places sit just above their isotonic steps (0.7143 > 0.714286; 0.3462 > 0.346154). What would full precision change? 396 given model masks (calibration data)",
+"why": "the review suggests storing full-precision limits",
+"result": "Do NOT switch to full precision: it would admit steps the calibration never checked. Balanced: +14 masks, 29% of them bad (bad among accepted 3.1% -> 4.5%); lenient: +52 masks, 65% bad (10.6% -> 18.5%); cautious unchanged. The calibration's own cross-fit used the same rounded comparison, so the shipped behaviour is the measured one. Better: write the limits as just above the steps on purpose. e38/accept_rounding.py",
+"status": "info",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }
