@@ -205,3 +205,17 @@ Append-only. Newest at the bottom. See CLAUDE.md for the format and rules.
 - **Why:** Yoel wants more than a plain list in order of score, as the brief asks for a strategy. In simulated streams worst first shows a bad mask in about half the time of arrival order, and the first bad image after a drop in quality 6 to 9 times sooner (`workspaces/yoel/lab-learns/README.md`, section 4; `workspaces/yoel/adaptive-triage/README.md`). Rejected: starting near the middle and probing for a limit (slower to find bad masks, and more bad ones accepted on mitochondria), and accepting a scene unseen (12% bad among the accepted on the given lamella models, above our 10%). The overview itself is not measured yet.
 - **Affects:** `shared/app/` (built by Yoel's app agents), the write-up's part on prioritising review
 - **Supersedes:** 2026-12-16: Where the app would ask about every image, the person's first answers shorten the list (only the order "near the middle", and that a good answer covers a series unseen)
+
+
+## 2026-12-16: Adopt Judge v6 for the app and 3D submission CSVs
+- **Who:** Will (approving Yoel's Judge v6 proposal)
+- **Decision:** Adopt Judge v6 (`workspaces/yoel/judge-audit/judge_v6.py:judge_v6`) as the team's judge for `shared/app/` and regenerate the 3D submission ranking CSVs (`workspaces/will/submission-3d/`) with it. Yoel's app agents bring `judge_v6` into `shared/app/mask_inbox/judge/` (keeping the `LARGE` downsampling guard in `_judge_general` and the small `shared/app/` bug fixes listed in `AGENTS.md`).
+- **Why:** Judge v6 fixes the verified v5 bugs (RGB crash, wrap-around border, Monte Carlo seed noise, unanimous-crack `-1e9` cliff, 2-mask vesicle `max(overlaps)` Accept bug, sparse `fit_self` collapse, saturated `fit_edge`) with zero neural complexity added and zero tuning on 3D labels, while substantially improving every dataset (`docs/notes/2026-12-16-judge-audit-and-v6.md`): vesicles 8-mask Spearman `0.892 → 0.976` (and `0.736 → 0.857` on our 11 own models across all 47 vols via Active-Region LOO-STAPLE with zero exact ties), placenta `0.927 → 0.939` (`2/2` best picks, `0.000` Dice lost, `WL006`/`WL007` big-first), lamella `65.9% → 70.5%` (16-bit `24% → 70%` per sequence, verified on Fred's untouched `check` half), 1-mask lamella OOF AUROC `0.739 → 0.887`, and continuous soft-probability 1-mask error maps (`+10 to +37 pts` recall). Rejected: keeping v5 with band-aid tie/crack workarounds.
+- **Affects:** `shared/app/mask_inbox/judge/` (Yoel's app agents), `workspaces/will/submission-3d/`, `docs/notes/2026-12-16-best-results-by-deliverable.md`, `shared/explorer/web/explain.json`
+- **Supersedes:** 2026-12-16: Keep judge version 5 and improve it; roles until submission (only the part keeping judge version 5 as the base algorithm; team roles stay unchanged)
+
+## 2026-12-16: MIT licence for our open-source submission
+- **Who:** Will
+- **Decision:** Release the project under the MIT License (`LICENSE` at repository root), meeting the hackathon open-source requirement for code, docs and submission artifacts.
+- **Why:** Permissive, standard open-source licence compatible with our dependencies and microscopy labs adopting the tool. Rejected: leaving the repository unlicensed.
+- **Affects:** `LICENSE`, `shared/app/` packaging, public submission repository

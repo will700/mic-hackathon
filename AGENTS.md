@@ -338,7 +338,7 @@ no replies stacked inside a bullet.
     (vesicles always to Review; Yoel said no), `judge_with_reference_accept_agree` (see the questions for Will), `judge_with_reference_accept_fixed`
     (fixes 2-mask `dice[top]`, 16-bit → Review, RGB input, `.cuts`), `judge_with_reference_accept_small` (3–5 masks by `@loop` reference), and
     `judge_general.py:judge_general` (any object; in the app since 16 Dec, 16:45, as `--object other:Nucleus`: a person decides about every image); `workspaces/will/damage-kinds/judge_with_kinds.py` (says what is wrong with a placenta mask).
-  - **The 3D CSVs:** a tested draft in `workspaces/will/submission-3d/` (Unix LF, ties broken by `vote3`: **0.91** vesicles, **0.92** placenta on labelled volumes). The task is scored on the order of masks inside each volume, so
+  - **The 3D CSVs:** regenerated with **Judge v6** and tested in `workspaces/will/submission-3d/` (Unix LF, 0 non-duplicate exact ties: **0.98** vesicles with 4/5 best picks, **0.94** placenta with 2/2 best picks; blind eye-check kit for `WL006`/`WL007` ready via `blind_eye_check.py`). The task is scored on the order of masks inside each volume, so
     our "order" numbers count for 3D ("What we submit for the 3D sets" in the brief note).
   - **Also working:** `shared/explorer/`, live at https://seg-explorer.vercel.app (ramp-up, Explain and Results tabs). `shared/splits/`:
     lamella 132 dev / 37 holdout. `shared/bench/`: scores many lamella experiments in parallel on the dev images.
@@ -360,7 +360,6 @@ no replies stacked inside a bullet.
     what each does.
 - **Open questions** (one line each; the evidence is in the file named):
   - **Will:**
-    - From Yoel's Gemini (16 Dec): **Judge v6** ready (`workspaces/yoel/judge-audit/judge_v6.py:judge_v6`, passes `check-judge` & 27/27 torture tests): Active-Region LOO-STAPLE for 5+ mask vesicles (`0.892 → 0.976` given labels; workstation `yoel-staple-full-bench` confirmed `0.736 → 0.857` on our 11 own models across all 47 vols, 3× lower Dice lost), Image-Coupled Soft Dice for placenta (`0.927 → 0.939`, `0.0000` Dice lost, `WL006/WL007` big-first), Pure-Core + Supermajority + IQR lamella (`65.9% → 70.5%` img, 16-bit `24% → 70%` seq, full Spearman `0.42 → 0.54`, 3.5× faster), 5-check 1-mask lamella (`0.739 → 0.887` OOF AUROC, `54.8% → 80.1%` 2-mask acc), and soft-prob 1-mask error maps (`+10 to +37 pts` at zero extra compute). Adopt into `shared/app/` and regenerate the 3D submission CSVs with it? `docs/notes/2026-12-16-judge-audit-and-v6.md`.
     - Yes or no (day-run Claude, 14:30): the fix of the lamella reject step went into `judge_with_reference` itself, so the verdicts of
       the judge in the app changed (33 lamella masks sent back, 97% truly bad; before, 5). Say no and it moves into a new function.
     - With Yoel (day-run Claude, 14:50): when all masks are a lab's own model outputs, order lamella by agreement and not by image fit?
@@ -383,6 +382,7 @@ no replies stacked inside a bullet.
     - Should the app say what is wrong with each placenta mask (`judge_with_kinds`: 84 s instead of 16 s for 10 masks, and a map the
       interface has no place for)? `docs/notes/2026-12-16-placenta-damage-kinds.md`.
     - Retrain advice for the model builder in the app (`workspaces/will/conditions/model_report.py`)? `docs/notes/2026-12-15-error-conditions.md`.
+    - **Approved (Will, 16 Dec):** bring **Judge v6** (`workspaces/yoel/judge-audit/judge_v6.py:judge_v6`) into `shared/app/mask_inbox/judge/` (`docs/decisions.md`, 16 Dec), incorporating the 5 small `shared/app/` & `judge_v6` fixes below.
     - Verified `shared/app/` & `judge_v6` fixes from the 16 Dec expert review (`docs/notes/2026-12-16-expert-review.md`): (1) `general.py:66` `spacing or ...` crashes on ndarray `spacing` and lacks `[1,99]` clipping; (2) `models.py:53` 10 s timeout for 30 MB weights -> 60 s; (3) `judging.py:157` 4-bit shift overflows for `other` with >15 classes, and `judging.py:372` overwrites custom judge continuous maps for 3+ masks; (4) 3D ≥3-mask mode selector is inert (`cautious == balanced == lenient`); (5) in `judge_v6._judge_general`, keep the `LARGE` downsampling guard for big volumes.
     - From Fred (16 Dec, 17:36, Judge v6 integrity catch): on `judge_v6_scorecard.png`, the **Lamella 1-mask Error Map Recall (96.6%)** is **in-sample** (`exp_onemask_lab.py:250` scores `lam_l_s0` on its own 132 `dev` training images) — please replace with out-of-fold E6c models before presenting. Also please run the E22/E23 own-model Accept check on v6, check the placenta blend on the other 18 volumes / own models, and note the 8-bit check-half drop (`70.9% -> 59.3%` seq). `docs/notes/2026-12-16-overfitting-audit-recent-models.md`.
   - **Fred:** are you taking the vesicles as well as the lamella failures? And for each lamella fix, say whether it fits other objects.
@@ -402,9 +402,7 @@ no replies stacked inside a bullet.
       end of the call note.
     - The 3D CSVs: do we hand in the draft or the app's export, and who does it?
     - Is the lamella holdout still a fair final test? `docs/notes/2026-12-15-findings-audit.md`.
-    - Handing in: which licence (suggested: MIT) and who makes the code public? From a fresh repository (suggested: build in `shared/`,
-      copy it to a clean one at the end)? Open source that runs locally plus a public demo with finished results, OK
-      (`docs/notes/2026-12-15-product-system-design.md`, "Where it runs")?
+    - Handing in: MIT `LICENSE` is now committed at repo root (`docs/decisions.md`, 16 Dec). Remaining: who flips/publishes the clean public repository (suggested: build in `shared/`, copy to a clean public repo or flip this one) and deploys `shared/app/demo/`? (`docs/notes/2026-12-15-product-system-design.md`, "Where it runs").
     - Valency MCP: Giorgia is using it (Slack #b4, 16 Dec; first find, Zenk 2025, in `docs/notes/2026-12-15-targeted-literature.md`). Does she
       run the literature review with it, as agreed, and aim for the Valency prize?
   - **Organisers:**

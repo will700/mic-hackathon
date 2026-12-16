@@ -1,18 +1,13 @@
 # Draft 3D submission: the ranking CSVs and their test (16 Dec)
 
-_Will with Claude. Status: DRAFT, tested; not the team's submission until the format is confirmed and the team agrees the order._
+_Will with Claude / Antigravity. Status: DRAFT regenerated with **Judge v6** (`docs/decisions.md`, 16 Dec), tested; not handed in until the organisers confirm the CSV format and two people finish the blind eye check on WL006/WL007._
 
-- `make_csv.py`: runs judge version 5 (unchanged) on every vesicle and placenta volume and writes `placenta_ranking_draft.csv` and
-  `vesicle_ranking_draft.csv`: one column `file`, Unix LF line endings, each volume's masks together, best first, breaking exact judge ties
-  by cached `vote3` overlap instead of filename (fixed 16 Dec; raised vesicle CSV order from 0.89 to 0.91). 67 volumes in about 6 minutes on the workstation
-  (4 workers, under `safe-run`).
-- `test_csv.py`: reads the CSV files as a scorer would -> `test_report.md`. Format (including Unix LF check); order against the real labels on the 7 labelled volumes;
-  agreement with two other label-free orders on every volume, listing the volumes to look at.
-- **Result:** format passes; rows against real labels **0.92** placenta (2 volumes) and **0.91** vesicles (5 volumes; up from 0.89 after fixing alphabetical tie-breaks on 41/47 tied vesicle volumes);
-  the only volumes where the order is in doubt are placenta WL006 and WL007 (`docs/notes/2026-12-16-claude-looks-placenta.md`). Note: Yoel's Judge v6 candidate (`docs/notes/2026-12-16-judge-audit-and-v6.md`) reaches 0.98 vesicles / 0.94 placenta; if adopted by the team, regenerate these CSVs from it.
-- **Still open:** the format is our reading of the organisers' text (one file or two, top row best, file name without folder).
-  To switch the order of a dataset, change the sort key in `make_csv.py` (the cached scores hold the judge, the vote rule and median overlap).
-- `truth_metric_check.py` -> `truth_metric_report.md`: the draft CSV order and raw judge v5 score tested against overlap (Dice, IoU, precision,
-  recall), anisotropic interior surface Dice (`border_value=True`, `sampling=(2,1,1)` on vesicles), `-HD95`, filled-vesicle Dice, and true 1-to-1
-  instance F1 on the 7 labelled volumes. Holds for voxel overlap (0.88–0.91 vesicles, 0.92–0.93 placenta) and moderately for anisotropic vesicle
-  borders (0.62); weak for `-HD95` (0.25, 0.16), placenta interior borders (0.32), filled-vesicle Dice (0.28–0.30) and 1-to-1 instance F1 (0.38–0.40, -0.34). The organisers do not say which measure they use.
+- `make_csv.py`: runs **Judge v6** (`workspaces/yoel/judge-audit/judge_v6.py:judge_v6_no_models`: Active-Region LOO-STAPLE on vesicles, Image-Coupled Soft Dice on placenta) on all 67 volumes and writes `placenta_ranking_draft.csv` and `vesicle_ranking_draft.csv`: one column `file`, Unix LF line endings (`\n`), each volume's masks together, best first, with `vote3` fallback for byte-identical copies. Scores cached in `data/_work/submission-3d/scores_v6/`.
+- `test_csv.py`: reads the CSV files as a scorer would -> `test_report.md`. Format (including Unix LF check, byte-identical pairs adjacent); order against the real labels on the 7 labelled volumes; agreement with label-free cross-checks on all 67 volumes.
+- **Result (Judge v6 CSVs):**
+  - **Format:** all checks pass (Unix LF, 200/200 placenta files with 4 byte-identical pairs adjacent, 376/376 vesicle files, **0 exact ties** across all 47 vesicle volumes, 0 non-duplicate exact ties across all 20 placenta volumes).
+  - **Vesicles (5 labelled vols):** **0.98** mean Spearman (1.00, 0.95, 0.98, 1.00, 0.95), **4 of 5** truly best masks first (0.000 lost on 4/5, 0.007 on CryoET020). Across all 47 volumes, worst agreement with `vote3` rose to **0.79**.
+  - **Placenta (2 labelled vols):** **0.94** mean Spearman (0.97 WL011, 0.90 WL019), **2 of 2** truly best masks first (`0.000` Dice lost). `WL006`/`WL007` put the big masks first (0.98 / 0.99 agreement with the held-out reference model).
+- **Truth-metric sensitivity (`truth_metric_check.py` -> `truth_metric_report.md`):** scored against overlap, anisotropic interior surface Dice (`border_value=True`, `sampling=(2,1,1)` on vesicles), `-HD95`, filled-vesicle 3D Dice, and true 1-to-1 instance F1. On vesicles, switching from v5 to Judge v6 lifted not only hollow-shell Dice (0.89 → **0.98**) but also biologically meaningful **filled-vesicle Dice** (0.28 → **0.52**, 3/5 best — beating hollow-shell Dice itself at 0.47) and **1-to-1 instance F1** (0.38 → **0.66**, 3/5 best vs 0.63 for hollow-shell Dice). On placenta, voxel Dice/IoU is **0.94** (2/2 best), while interior surface Dice (`0.12`), `-HD95` (`0.26`) and component F1 (`-0.25`) diverge from Dice itself.
+- **Blind eye check (`blind_eye_check.py`):** zero-bias neutral cyan/yellow overlay HTML kit for `WL006`, `WL007`, `WL011`, `WL019` (`shared/test-queue/open/1-placenta-wl006-wl007-by-eye.md`). Run `uv run workspaces/will/submission-3d/blind_eye_check.py build 42` -> open `data/_work/submission-3d/blind_placenta_check.html`, save answers JSON, then run `blind_eye_check.py score ANSWERS.json`.
+- **Still open:** organisers' confirmation on CSV format (one file or two, top row best, basename vs relative path, include labelled ROIs?).

@@ -13,7 +13,7 @@
 import csv, glob, hashlib, json, os, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(os.path.join(HERE, "../../..")); WK = f"{REPO}/data/_work/submission-3d"
-sys.path.insert(0, HERE); from make_csv import DS, volumes, files
+sys.path.insert(0, HERE); from make_csv import DS, volumes, files, W as SCORES_DIR
 
 
 def rank(v):
@@ -66,7 +66,7 @@ def main():
         # 3. no label
         out += ["", "### 3. Without labels: agreement of the CSV's order with other label-free orders", ""]; A, Rf, flags = [], [], []
         for c in volumes(ds):
-            r = json.load(open(f"{WK}/scores/{c}.json")); mine = [n for n in names if vol(n) == c]; score = {n: -i for i, n in enumerate(mine)}
+            r = json.load(open(f"{SCORES_DIR}/{c}.json")); mine = [n for n in names if vol(n) == c]; score = {n: -i for i, n in enumerate(mine)}
             a = spear([score[n] for n in r["files"]], r["vote3"]); A.append(a); line = f"{c}: with the vote rule {a:.2f}"
             if c in REF:
                 b = spear([score[n] for n in r["files"]], [REF[c]["dice"][n] for n in r["files"]]); v3 = spear(r["vote3"], [REF[c]["dice"][n] for n in r["files"]])
