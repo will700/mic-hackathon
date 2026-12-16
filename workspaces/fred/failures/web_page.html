@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lamella failure viewer</title>
+<meta name="claude:search" content="A viewer for electron microscope images of thin lamellae where an automatic judge ranked the wrong segmentation mask first. Pick an image, compare the model mask with the proofread one, zoom to where they differ, tick one or more causes and write a note, then compare judge versions or copy the tags. A dark slate image inspection tool, like an annotation or error review app.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#e6eaee,#161c23);--panel:light-dark(#fff,#1f2731);--field:light-dark(#f3f5f7,#2a3440);--line:light-dark(#b9c3cd,#3b4855);
+--ink:light-dark(#141b22,#eef2f5);--soft:light-dark(#4b5966,#a9b6c2);--acc:light-dark(#5b3fc4,#b9a5ff);--onacc:light-dark(#fff,#1a1330);
+--good:light-dark(#c6ecd2,#1f5136);--tie:light-dark(#fbeab0,#5b4a14);--bad:light-dark(#f8d3d3,#6b2a30)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;overflow-x:clip}
+h1{font-size:20px;margin:0;line-height:1.2}h2{font-size:clamp(22px,3vw,30px);line-height:1.1;margin:0}h3{font-size:18px;margin:0 0 8px}
+p{margin:6px 0}small,.soft{color:var(--soft);font-size:14px}
+button,select,textarea,input{font:inherit;color:inherit}
+button,select{min-height:44px;background:var(--field);border:1px solid var(--line);border-radius:6px;padding:6px 12px}
+button{cursor:pointer}button:hover{border-color:var(--acc)}button:disabled{opacity:.45;cursor:default}
+button[aria-pressed=true],button.main{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+select{width:100%}textarea{width:100%;background:var(--field);border:1px solid var(--line);border-radius:6px;padding:8px 10px;resize:vertical}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label{display:block;font-size:14px;color:var(--soft)}label select,label textarea{color:var(--ink);font-size:16px;margin-top:2px}
+input[type=range]{width:100%;min-height:32px;accent-color:var(--acc)}input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc);margin:0}
+.tick{display:inline-flex;align-items:center;gap:7px;min-height:44px;color:var(--ink);font-size:15px;cursor:pointer}
+header{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:12px max(16px,2vw);background:var(--panel);border-bottom:1px solid var(--line)}
+header label{width:290px;max-width:100%}header .sum{flex:1 1 340px}header .sum p{margin:0}
+#app{display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px;padding:16px max(16px,2vw) 40px;max-width:1700px;margin:auto}
+aside{position:sticky;top:12px;align-self:start;height:calc(100vh - 24px);display:flex;flex-direction:column;gap:10px}
+.filters{display:grid;gap:8px}#list{overflow-y:auto;flex:1;background:var(--panel);border-radius:8px;padding:6px}
+#list h4{margin:10px 8px 2px;font-size:14px;color:var(--soft);font-weight:600}
+#list button{display:flex;justify-content:space-between;gap:8px;width:100%;background:none;border-color:transparent;text-align:left;font-variant-numeric:tabular-nums}
+#list button:hover{border-color:var(--line)}#list button[aria-current=true]{background:var(--acc);color:var(--onacc)}#list button[aria-current=true] small{color:inherit}
+main{display:grid;gap:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.grow{flex:1 1 240px}span.grow{flex:1 1 0}
+#views{display:grid;gap:8px}#views.four{grid-template-columns:1fr 1fr}
+figure{margin:0}figcaption{font-size:15px;font-weight:600;margin-bottom:4px}
+canvas{display:block;width:100%;aspect-ratio:3/2;background:#000;border-radius:4px;touch-action:pan-y}canvas.zoomed{touch-action:none;cursor:grab}
+.key{display:inline-block;padding:1px 9px;border-radius:4px;color:#111;font-size:14px}
+.panel{background:var(--panel);border-radius:8px;padding:14px 16px}
+.sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 18px;align-items:end}
+.tagbox{display:grid;gap:6px}fieldset{border:0;margin:0;padding:0}legend{padding:0;font-size:14px;color:var(--soft)}#causes{display:flex;flex-wrap:wrap;gap:0 20px}
+#list button{flex-wrap:wrap}#list .tags{display:flex;flex-wrap:wrap;gap:4px;width:100%}#list .tags span{font-size:13px;line-height:1.3;padding:1px 8px;border-radius:10px;background:var(--field);color:var(--ink);border:1px solid var(--line)}
+.scroll{overflow:auto;max-height:430px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}
+th,td{padding:5px 10px;text-align:center;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}
+thead th{position:sticky;top:0;background:var(--panel);z-index:1}td b{font-size:16px}td small{display:block;font-size:13px}
+.good{background:var(--good)}.tie{background:var(--tie)}.bad{background:var(--bad)}.good small,.tie small,.bad small{color:inherit}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}.chips button{font-size:14px}
+#help{margin:16px max(16px,2vw) 0}#help .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:8px 32px}#help p{font-size:15px}
+#base{margin:0;padding:10px max(16px,2vw);background:var(--tie);font-size:15px}
+#problem{margin:16px;padding:12px 16px;background:var(--bad);border-radius:8px}
+#openlist{display:none}
+@media(max-width:900px){#app{grid-template-columns:minmax(0,1fr)}aside{position:static;height:auto;display:none}aside.open{display:flex}#list{max-height:340px;flex:none}#openlist{display:block}.filters{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){th,td{padding:5px 4px;font-size:13px}td b{font-size:14px}td small{font-size:11px}header label{width:100%}#views.four{gap:4px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Lamella failure viewer</h1>
+  <label>Version<select id="version"></select></label>
+  <div class="sum"><p id="score">Loading the scores…</p><p id="score2"></p><small id="enough"></small></div>
+  <button id="helpbtn" aria-expanded="false" aria-controls="help">Help</button>
+</header>
+<p id="base">Scores here use Fred's look half only (65 images, 21 sequences), a subset of the 132 dev images. They are not comparable with team numbers on all 132 dev images or on the 37 locked images. Help explains the two splits.</p>
+<div id="problem" role="alert" hidden></div>
+<section id="help" class="panel" hidden><div class="cols"></div></section>
+<div id="app">
+  <aside id="side">
+    <div class="filters">
+      <label>Show<select id="f-show"><option value="fail">Failures</option><option value="all">All images here</option></select></label>
+      <label>Sequence<select id="f-seq"></select></label>
+      <label>Bit depth<select id="f-bits"><option value="">All</option><option value="8">8 bit</option><option value="16">16 bit</option></select></label>
+      <label>Differs most in<select id="f-mat"></select></label>
+      <label>Biggest mistake<select id="f-type"></select></label>
+    </div>
+    <small id="count"></small>
+    <nav id="list" aria-label="Images"></nav>
+  </aside>
+  <main>
+    <div class="row">
+      <div class="grow"><h2 id="title">Loading…</h2><span class="soft" id="sub"></span></div>
+      <button id="openlist" aria-expanded="false">Images and filters</button>
+      <button id="prev">Previous</button><button id="next">Next</button>
+    </div>
+    <p id="facts" style="margin:0"></p>
+    <div class="row" id="modes" role="group" aria-label="View"></div>
+    <div id="views"></div>
+    <div class="row">
+      <label class="grow" style="max-width:430px">Zoom to<select id="zoom"></select></label>
+      <button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="whole">Whole image</button>
+      <span class="grow"></span><span id="legend"></span>
+    </div>
+    <div class="row" id="diffbar"><span class="soft">Difference in</span><span class="row" id="classes"></span><label class="tick"><input type="checkbox" id="thick">Thicken thin differences</label></div>
+    <div class="sliders">
+      <label>Model mask shown<select id="mask"></select></label>
+      <label>Mask opacity<input type="range" id="opacity" min="0" max="1" step="0.05" value="0.35"></label>
+      <label>Brighten<input type="range" id="bright" min="1" max="4" step="0.25" value="1"></label>
+    </div>
+    <section class="panel">
+      <h3>Why did the judge get this one wrong?</h3>
+      <div class="tagbox">
+        <fieldset><legend>Causes, tick all that apply</legend><div id="causes"></div></fieldset>
+        <label>Note<textarea id="note" rows="2" placeholder="What do you see?"></textarea></label>
+      </div>
+      <small id="saved" aria-live="polite"></small>
+    </section>
+    <section class="panel"><h3>How each measure ranked the masks</h3>
+      <p class="soft">Rank 1 is best, with the score below it. = means a tie. Green: the proofread mask came first. Yellow: first, but tied. Red: not first.</p>
+      <div class="scroll" tabindex="0" aria-label="Measures table"><table id="ranks"></table></div>
+    </section>
+    <section class="two">
+      <div class="panel"><h3>Compare versions</h3>
+        <div class="row"><label class="grow">From<select id="va"></select></label><label class="grow">To<select id="vb"></select></label></div>
+        <div id="compare"></div></div>
+      <div class="panel"><h3>Share your tags</h3>
+        <p id="tagcount" class="soft"></p>
+        <label>What should Will try?<textarea id="idea" rows="2" placeholder="The measure you want, in your own words"></textarea></label>
+        <div class="row" style="margin:10px 0"><button id="copycsv">Copy tags CSV</button><button id="copywill">Copy note for Will</button><button id="savecsv" hidden>Download CSV</button></div>
+        <small id="copied" aria-live="polite"></small>
+        <textarea id="out" rows="7" readonly hidden aria-label="Text to copy"></textarea></div>
+    </section>
+    <small id="made"></small>
+  </main>
+</div>
+<script>
+{
+const $ = id => document.getElementById(id);
+const W = 1536, H = 1024;
+const COL = [null, [255,160,0], [0,150,255], [255,0,200], [0,200,120]];       // class colours, background clear
+const RED = [255,50,50], BLUE = [60,130,255], AMBER = [255,190,0];
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+const pct = x => Math.round(x * 100) + '%';
+const local = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem('lfv-' + k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('lfv-' + k, JSON.stringify(v)); return true; } catch { return false; } },
+};
+const problem = t => { $('problem').textContent = t; $('problem').hidden = !t; };
+const options = (sel, list) => sel.replaceChildren(...list.map(([v, t]) => { const o = el('option', t); o.value = v; return o; }));
+
+let D, byId, ver = 0, cur = null, pics = null, mode = 'diff', shown = [];
+let view = { x: 0, y: 0, w: W };                                               // part of the picture on screen, in full size pixels
+let panes = [], classes = new Set();
+
+// ---------------------------------------------------------------- pictures
+const cache = new Map();
+async function bitmap(url, opt) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(url + ': ' + r.status);
+  return createImageBitmap(await r.blob(), opt);
+}
+function pixels(b) {
+  const c = document.createElement('canvas'); c.width = b.width; c.height = b.height;
+  const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(b, 0, 0);
+  return g.getImageData(0, 0, c.width, c.height);
+}
+function load(id) {
+  if (!cache.has(id)) {
+    const p = Promise.all([bitmap(`images/${id}.jpg`), bitmap(`masks/${id}.png`, { colorSpaceConversion: 'none' })]).then(([a, b]) => {
+      const stack = pixels(b).data, labels = [0, 1, 2, 3].map(s => {
+        const m = new Uint8Array(W * H);
+        for (let i = 0, j = s * W * H * 4; i < W * H; i++, j += 4) m[i] = Math.round(stack[j] / D.scale);
+        return m;
+      });
+      return { grey: pixels(a), labels, layers: new Map() };
+    });
+    p.catch(() => cache.delete(id));
+    cache.set(id, p);
+    while (cache.size > 5) cache.delete(cache.keys().next().value);
+  }
+  return cache.get(id);
+}
+function layer(key, paint) {                                                   // one finished overlay, kept so sliders stay quick
+  if (!pics.layers.has(key)) {
+    if (pics.layers.size > 8) pics.layers.delete(pics.layers.keys().next().value);
+    const c = document.createElement('canvas'); c.width = paint.w ?? W; c.height = paint.h ?? H;
+    const g = c.getContext('2d'), im = g.createImageData(c.width, c.height);
+    paint.f(new Uint32Array(im.data.buffer)); g.putImageData(im, 0, 0);
+    pics.layers.set(key, c);
+  }
+  return pics.layers.get(key);
+}
+const rgba = c => (255 << 24 | c[2] << 16 | c[1] << 8 | c[0]) >>> 0;
+function greyLayer(b) {
+  const g = pics.grey, lut = Array.from({ length: 256 }, (_, i) => { const v = Math.round(255 * (i / 255) ** (1 / b)); return rgba([v, v, v]); });
+  return layer('grey' + b, { w: g.width, h: g.height, f: o => { for (let i = 0; i < o.length; i++) o[i] = lut[g.data[i * 4]]; } });
+}
+function maskLayer(m) {
+  const t = COL.map(c => c ? rgba(c) : 0), l = pics.labels[m];
+  return layer('mask' + m, { f: o => { for (let i = 0; i < o.length; i++) o[i] = t[l[i]]; } });
+}
+function diffLayer(m) {
+  const on = [0, 1, 2, 3, 4].map(k => classes.has(k)), thick = $('thick').checked, a = pics.labels[m], b = pics.labels[0];
+  return layer(`diff${m}-${on.map(Number).join('')}-${thick}`, { f: o => {
+    const R = rgba(RED), B = rgba(BLUE), A = rgba(AMBER), r = thick ? 2 : 0;
+    for (let i = 0; i < o.length; i++) {
+      if (a[i] === b[i]) continue;
+      const c = on[a[i]] ? (on[b[i]] ? A : R) : on[b[i]] ? B : 0;
+      if (!c) continue;
+      if (!r) { o[i] = c; continue; }
+      const y = i / W | 0, x = i % W;
+      for (let yy = Math.max(0, y - r); yy <= Math.min(H - 1, y + r); yy++) for (let xx = Math.max(0, x - r); xx <= Math.min(W - 1, x + r); xx++) if (!o[yy * W + xx]) o[yy * W + xx] = c;
+    }
+  } });
+}
+let queued = false;
+function draw() { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; paintAll(); }); } }
+function paintAll() {
+  if (!pics) return;
+  const m = +$('mask').value, b = +$('bright').value;
+  for (const p of panes) {
+    const c = p.canvas, w = Math.round(c.clientWidth * Math.min(2, devicePixelRatio || 1)), h = Math.round(w * 2 / 3);
+    if (!w) continue;
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+    const g = c.getContext('2d'), k = w / view.w;
+    const put = im => { const s = W / im.width; g.setTransform(k * s, 0, 0, k * s, -view.x * k, -view.y * k); g.drawImage(im, 0, 0); };
+    g.imageSmoothingEnabled = true; g.globalAlpha = 1;
+    put(greyLayer(b));
+    g.imageSmoothingEnabled = k < 1.5;                                         // mask pixels stay sharp when zoomed in
+    if (p.kind === 'model' || p.kind === 'proof') { g.globalAlpha = +$('opacity').value; put(maskLayer(p.kind === 'proof' ? 0 : m)); }
+    if (p.kind === 'diff') { g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(0, 0, w, h); put(diffLayer(m)); }
+    g.globalAlpha = 1;
+    c.classList.toggle('zoomed', view.w < W);
+  }
+  $('whole').disabled = $('zout').disabled = view.w >= W;
+}
+const KINDS = ['image', 'model', 'proof', 'diff'];
+function names() {
+  const m = +$('mask').value, pick = cur && cur.picks[ver];
+  return { image: 'Image', model: D.masks[m] + (pick && pick.failed && pick.compared === m ? ' (the pick)' : ''), proof: 'Proofread (right answer)', diff: `Where ${D.masks[m]} differs` };
+}
+function layout() {
+  const kinds = mode === 'four' ? KINDS : [mode], n = names();
+  $('modes').replaceChildren(...[...KINDS.map(k => [k, n[k]]), ['four', 'All four']].map(([k, t]) => {
+    const b = el('button', t); b.setAttribute('aria-pressed', String(mode === k)); b.onclick = () => setMode(k); return b;
+  }));
+  if (panes.map(p => p.kind).join() !== kinds.join()) {
+    panes = kinds.map(kind => { const canvas = el('canvas'), cap = el('figcaption'), fig = el('figure'); canvas.setAttribute('role', 'img'); fig.append(cap, canvas); hand(canvas); return { kind, canvas, cap, fig }; });
+    $('views').replaceChildren(...panes.map(p => p.fig));
+    sizer.disconnect(); panes.forEach(p => sizer.observe(p.canvas));
+  }
+  $('views').classList.toggle('four', mode === 'four');
+  panes.forEach(p => { p.cap.textContent = n[p.kind]; p.cap.hidden = mode !== 'four'; p.canvas.setAttribute('aria-label', n[p.kind]); });
+  $('diffbar').hidden = !kinds.includes('diff');
+  const key = (t, c) => { const s = el('span', t, 'key'); s.style.background = `rgb(${c})`; s.style.marginRight = '6px'; return s; };
+  $('legend').replaceChildren(...(mode === 'image' ? [] : mode === 'diff' ? [key(`only in ${D.masks[+$('mask').value]}`, RED), key('only in proofread', BLUE)] : COL.flatMap((c, k) => c ? [key(D.classes[k], c)] : [])));
+  draw();
+}
+const sizer = new ResizeObserver(draw);
+function setMode(k) { mode = k; local.set('mode', k); layout(); }
+function setView(x, y, w) {
+  w = Math.min(W, Math.max(60, w)); const h = w * H / W;
+  view = { w, x: Math.min(W - w, Math.max(0, x)), y: Math.min(H - h, Math.max(0, y)) }; draw();
+}
+function zoomBy(f, cx = .5, cy = .5) { const w = Math.min(W, Math.max(60, view.w / f)); setView(view.x + (view.w - w) * cx, view.y + (view.w - w) * H / W * cy, w); }
+function hand(c) {                                                             // drag, double click, ctrl + wheel, pinch
+  const pts = new Map(), at = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+  c.addEventListener('pointerdown', e => { pts.set(e.pointerId, at(e)); if (view.w < W) c.setPointerCapture(e.pointerId); });
+  c.addEventListener('pointermove', e => {
+    const a = pts.get(e.pointerId); if (!a) return;
+    const b = at(e), other = [...pts].find(([id]) => id !== e.pointerId)?.[1];
+    pts.set(e.pointerId, b);
+    if (other) { const d = p => Math.hypot(p[0] - other[0], p[1] - other[1]); if (d(a) > .01) zoomBy(d(b) / d(a), (b[0] + other[0]) / 2, (b[1] + other[1]) / 2); }
+    else if (view.w < W) setView(view.x - (b[0] - a[0]) * view.w, view.y - (b[1] - a[1]) * view.w * H / W, view.w);
+  });
+  for (const t of ['pointerup', 'pointercancel']) c.addEventListener(t, e => pts.delete(e.pointerId));
+  c.addEventListener('dblclick', e => zoomBy(2, ...at(e)));
+  c.addEventListener('wheel', e => { if (!e.ctrlKey) return; e.preventDefault(); zoomBy(Math.exp(-e.deltaY / 200), ...at(e)); }, { passive: false });
+}
+function goPlace() {
+  const v = $('zoom').value;
+  if (v === 'whole') return setView(0, 0, W);
+  const ps = cur.models[+$('mask').value - 1].places, boxes = v === 'all' ? ps.map(p => p.box) : [ps[+v].box];
+  const y0 = Math.min(...boxes.map(b => b[0])), y1 = Math.max(...boxes.map(b => b[1])), x0 = Math.min(...boxes.map(b => b[2])), x1 = Math.max(...boxes.map(b => b[3]));
+  const w = Math.max(x1 - x0 + 80, (y1 - y0 + 80) * W / H, 120);
+  setView((x0 + x1 - w) / 2, (y0 + y1 - w * H / W) / 2, w);
+}
+
+// ---------------------------------------------------------------- list
+const shownModel = r => r.models[r.picks[ver].compared - 1];
+function relist(keep = true) {
+  const f = { show: $('f-show').value, seq: $('f-seq').value, bits: $('f-bits').value, mat: $('f-mat').value, type: $('f-type').value };
+  local.set('filters', f);
+  shown = D.images.filter(r => { const d = shownModel(r); return (f.show === 'all' || r.picks[ver].failed) && (!f.seq || r.sequence === f.seq) && (!f.bits || r.bits === +f.bits) && (!f.mat || d.material === f.mat) && (!f.type || d.biggest === f.type); });
+  const v = D.versions[ver], failed = D.images.filter(r => r.picks[ver].failed).length;
+  const n = seqCounts().size, need = v.per_sequence + 1 / n;
+  $('score').textContent = `The judge got ${D.images.length - failed} of your ${D.images.length} look half images right (${pct(v.per_image)}) and ${failed} wrong. Guessing would get 25%.`;
+  $('score2').textContent = `Fairer score: ${pct(v.per_sequence)}, or about ${Math.round(v.per_sequence * n)} of ${n} sequences, with each sequence counted equally.`;
+  $('enough').textContent = need > 1 ? '' : `A new version should lift the fairer score to at least ${pct(need)} (a ${pct(need / v.per_sequence - 1)} gain). Less than that could be luck.`;
+  drawList();
+  if (!(keep && cur && shown.includes(cur)) && shown.length) open(shown[0]);
+  else if (cur) open(cur);
+}
+function seqCounts() {
+  const m = new Map();
+  for (const r of D.images) { const c = m.get(r.sequence) ?? [0, 0]; c[0] += r.picks[ver].failed; c[1]++; m.set(r.sequence, c); }
+  return m;
+}
+function drawList() {
+  const c = seqCounts(), out = [];
+  let last;
+  for (const r of shown) {
+    if (r.sequence !== last) { last = r.sequence; const [a, b] = c.get(last); out.push(el('h4', `Sequence ${last}, ${a} of ${b} failed`)); }
+    const b = el('button'), t = tagOf(r.id);
+    b.append(el('span', (isTagged(t) ? '✓ ' : '') + r.id), el('small', `${r.bits} bit, ${shownModel(r).wrong.toLocaleString('en-GB')} px`));
+    if (t.tags.length) { const c = el('span', null, 'tags'); c.append(...t.tags.map(x => el('span', x))); b.append(c); }
+    b.onclick = () => open(r); b.dataset.id = r.id; b.setAttribute('aria-current', String(r === cur));
+    out.push(b);
+  }
+  const y = $('list').scrollTop;
+  $('list').replaceChildren(...out); $('list').scrollTop = y;
+  $('count').textContent = shown.length ? `${shown.length} image${shown.length > 1 ? 's' : ''} listed. ✓ means tagged.` : 'No images match these filters.';
+  $('prev').disabled = $('next').disabled = shown.length < 2;
+}
+function step(d) { if (shown.length) { const n = shown.indexOf(cur); open(shown[n < 0 ? 0 : (n + d + shown.length) % shown.length]); } }
+
+// ---------------------------------------------------------------- one image
+let token = 0;
+async function open(r) {
+  const me = ++token, same = cur === r;
+  flush();
+  cur = r; local.set('image', r.id);
+  const p = r.picks[ver];
+  $('title').textContent = `Sequence ${r.sequence}, image ${r.n} of ${r.of}, ${r.bits} bit`;
+  $('sub').textContent = r.id;
+  for (const b of $('list').querySelectorAll('button')) { const on = b.dataset.id === r.id; b.setAttribute('aria-current', String(on)); if (on) { const l = $('list'); if (b.offsetTop < l.scrollTop + l.offsetTop || b.offsetTop > l.scrollTop + l.offsetTop + l.clientHeight - 50) l.scrollTop = b.offsetTop - l.offsetTop - 60; } }
+  $('mask').value = p.compared;
+  showTag(); ranks(); modelChanged(); view = { x: 0, y: 0, w: W };
+  if (!same) pics = null;
+  for (const q of panes) if (!same) q.canvas.getContext('2d').clearRect(0, 0, q.canvas.width, q.canvas.height);
+  try {
+    const got = await load(r.id);
+    if (me !== token) return;
+    pics = got; problem(''); draw();
+    const n = shown.indexOf(r); if (shown.length > 1) load(shown[(n + 1) % shown.length].id).catch(() => {});
+  } catch (e) { if (me === token) problem(`The pictures for ${r.id} did not load (${e.message}). Check the connection, then choose the image again.`); }
+}
+function modelChanged() {                                                      // the model mask being compared has changed
+  const m = +$('mask').value, d = cur.models[m - 1], p = cur.picks[ver], n = D.masks[m];
+  const lead = p.compared !== m ? `Comparing ${n}.` : p.failed ? `The judge picked ${n}${p.tied ? ', tied for first with the proofread mask' : ''}.` : `The judge picked the proofread mask. Compared here with the runner up, ${n}.`;
+  const dice = Object.entries(d.dice).map(([k, v]) => `${k} ${v == null ? 'not present' : v.toFixed(3)}`).join(', ');
+  $('facts').textContent = `${lead} It differs from the proofread mask in ${d.wrong.toLocaleString('en-GB')} pixels (${(d.wrong / cur.pixels * 100).toFixed(2)}% of the image), and ${pct(d.deep / Math.max(d.wrong, 1))} of those are more than 5 pixels from a border. Biggest difference: ${d.biggest}. Dice: ${dice}.`;
+  options($('zoom'), [['whole', 'Whole image'], ...(d.places.length > 1 ? [['all', `The ${d.places.length} biggest differences together`]] : []), ...d.places.map((q, i) => [i, q.label])]);
+  classes = new Set([D.classes.indexOf(d.material)]);
+  for (const c of $('classes').querySelectorAll('input')) c.checked = classes.has(+c.value);
+  layout();
+}
+const short = x => x == null ? 'no score' : Math.abs(x) >= 1000 ? Math.round(x).toLocaleString('en-GB') : String(+x.toPrecision(4));
+function rankOf(s) { return s.map(a => 1 + s.filter(b => (b ?? -Infinity) > (a ?? -Infinity)).length); }
+function ranks() {
+  const used = D.versions[ver].measures, rows = [['This version', cur.picks[ver].ranks, null]];
+  for (const k of [...used, ...D.measures.filter(m => !used.includes(m))]) { const s = cur.scores[D.measures.indexOf(k)]; rows.push([k + (used.includes(k) ? ' (used)' : ''), rankOf(s), s]); }
+  const head = el('thead'), tr = el('tr'); tr.append(el('th', 'Measure'), ...D.masks.map(m => el('th', m))); head.append(tr);
+  const body = el('tbody');
+  for (const [name, r, s] of rows) {
+    const t = el('tr'); t.append(el(s ? 'td' : 'th', name));
+    r.forEach((k, i) => { const tie = r.filter(q => q === k).length > 1, c = el('td', null, i ? '' : k > 1 ? 'bad' : tie ? 'tie' : 'good'); c.append(el('b', k + (tie ? '=' : ''))); if (s) c.append(el('small', short(s[i]))); t.append(c); });
+    body.append(t);
+  }
+  $('ranks').replaceChildren(head, body);
+}
+
+// ---------------------------------------------------------------- tags: shared store if there is one, this browser otherwise
+const fix = x => { const { tag, ...rest } = x ?? {}; if (!Array.isArray(rest.tags)) { delete rest.tags; if (tag != null) rest.tags = tag ? [String(tag)] : []; } else rest.tags = rest.tags.map(String); return rest; };   // the first version saved one cause, as tag
+const fixAll = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, fix(v)]));
+const tags = fixAll(local.get('tags', {}));                                    // id -> {tags, note, updated}
+const pending = fixAll(local.get('pending', {}));                                      // id -> only the fields changed here and not stored yet
+let store = null, ready = false, timer = 0, editing = false;
+const tagOf = id => ({ tags: [], note: '', ...tags[id], ...pending[id] });
+const isTagged = t => !!(t.tags.length || t.note);
+const ticked = () => [...$('causes').querySelectorAll('input:checked')].map(i => i.value);
+function showTag() {
+  const t = tagOf(cur.id); editing = false;
+  $('causes').replaceChildren(...[...new Set([...D.causes, ...t.tags])].map(c => { const l = el('label', null, 'tick'), i = el('input'); i.type = 'checkbox'; i.value = c; i.checked = t.tags.includes(c); i.onchange = () => { edited(); flush(); }; l.append(i, c); return l; }));
+  $('note').value = t.note; say();
+}
+function say(t) {
+  const x = tagOf(cur.id);
+  $('saved').textContent = t ?? (!isTagged(x) ? 'Saves by itself as you type.' : pending[cur.id] ? (store ? 'Saving…' : 'Saved in this browser only.') : 'Saved.');
+  const n = tagged().length;
+  $('tagcount').textContent = n ? `${n} image${n > 1 ? 's' : ''} tagged.` : 'No images tagged yet.';
+}
+function edited() { editing = true; clearTimeout(timer); timer = setTimeout(flush, 700); $('saved').textContent = 'Saving…'; }
+function flush() {
+  clearTimeout(timer);
+  if (!cur || !editing) return;
+  editing = false;
+  const was = tagOf(cur.id), p = { ...pending[cur.id] }, now = ticked(), note = $('note').value;
+  if (now.join('\n') !== was.tags.join('\n')) p.tags = now;
+  if (note !== was.note) p.note = note;
+  if (!('tags' in p) && !('note' in p)) return say();
+  p.updated = new Date().toISOString(); pending[cur.id] = p;
+  const kept = local.set('pending', pending);
+  say(kept || store ? undefined : 'This browser is not letting the page save. Copy your tags before you close it.');
+  drawList();
+  push(cur.id);
+}
+const busy = new Set();
+async function push(id) {                                                      // one write at a time for each image
+  if (!store || !ready || busy.has(id) || !pending[id]) return;
+  busy.add(id);
+  const sent = pending[id], doc = { tags: [], note: '', ...tags[id], ...sent };
+  let ok = false;
+  try {
+    await store.doc('tags/' + id).set(doc); ok = true;
+    tags[id] = doc;
+    if (pending[id] === sent) delete pending[id];
+    local.set('tags', tags); local.set('pending', pending);
+    if (cur.id === id && !editing) say();
+  } catch (e) { if (cur.id === id) say('Not saved online, but kept in this browser. It will try again when you next open the page or edit this image.'); }
+  busy.delete(id);
+  if (ok && pending[id]) push(id);
+}
+async function connect() {
+  if (!window.claude?.use) return;
+  claude.use('downloads').then(dl => {
+    if (!dl) return;
+    $('savecsv').hidden = false;
+    $('savecsv').onclick = async () => { flush(); try { await dl.save({ filename: 'lamella-tags.csv', data: csv() }); $('copied').textContent = 'Downloaded.'; } catch { $('copied').textContent = 'The download was not saved. You can copy the CSV instead.'; } };
+  }).catch(() => {});
+  const db = await claude.use('db').catch(() => null);
+  if (!db) return;
+  store = db;
+  db.collection('tags').onSnapshot(s => {
+    const live = new Set();
+    for (const d of s.docs) if (byId.has(d.id)) { const x = d.data() ?? {}; live.add(d.id); tags[d.id] = { tags: fix(x).tags ?? [], note: String(x.note ?? ''), updated: String(x.updated ?? '') }; }
+    if (!s.metadata?.fromCache) { for (const id of Object.keys(tags)) if (!live.has(id)) delete tags[id]; ready = true; Object.keys(pending).filter(id => byId.has(id)).forEach(push); }
+    local.set('tags', tags);
+    drawList();
+    if (cur && !editing && document.activeElement !== $('note')) showTag(); else if (cur && !editing) say();
+  }, () => { store = null; if (cur) say('Saving online has stopped, so tags stay in this browser.'); });
+}
+
+// ---------------------------------------------------------------- sharing
+const tagged = () => D.images.filter(r => isTagged(tagOf(r.id)));
+const cell = x => { x = String(x ?? ''); if (/^[=+\-@]/.test(x)) x = "'" + x; return /[",\n\r]/.test(x) ? '"' + x.replaceAll('"', '""') + '"' : x; };
+function csv() {
+  return [['image', 'sequence', 'bits', 'causes', 'note', 'updated', 'version', 'model_compared', 'biggest_difference', 'pixels_different'],
+    ...tagged().map(r => { const t = tagOf(r.id), d = shownModel(r); return [r.id, r.sequence, r.bits, t.tags.join('; '), t.note, t.updated, D.versions[ver].name, D.masks[r.picks[ver].compared], d.biggest, d.wrong]; })].map(r => r.map(cell).join(',')).join('\n') + '\n';
+}
+function willNote() {
+  const c = x => String(x).replace(/\s+/g, ' ').replaceAll('|', '/').trim(), v = D.versions[ver];
+  return `Request for Will: a lamella measure to try\n\nWhat to try: ${$('idea').value.trim() || '(not filled in yet)'}\n\nCurrent version: ${v.name}. These images come only from Fred's look half (${D.images.length} images, ${seqCounts().size} sequences), which is part of the 132 dev images. This is not the team's dev/locked split, so counts and scores from it are not comparable with team numbers.\n\nWhere it goes wrong:\n\n| Image | Sequence | Bits | Model mask compared | Biggest difference | Pixels | Causes | Note |\n|---|---|---|---|---|---|---|---|\n`
+    + tagged().map(r => { const t = tagOf(r.id), d = shownModel(r); return `| ${r.id} | ${r.sequence} | ${r.bits} | ${D.masks[r.picks[ver].compared]} | ${d.biggest} | ${d.wrong} | ${c(t.tags.join('; '))} | ${c(t.note)} |`; }).join('\n')
+    + `\n\nPlease send back scores for all 132 dev images, not only these: JSON {measure: {image: {"proofread": score, "model_1": score, "model_2": score, "model_3": score}}}, higher = better. Please do not tune on the check half in workspaces/fred/failures/split.csv, and never use the 37 locked images.\n`;
+}
+function copy(text) {
+  $('out').hidden = false; $('out').value = text;
+  const no = () => { $('copied').textContent = 'Copying was blocked. Select the text below and copy it yourself.'; $('out').select(); };
+  try { navigator.clipboard.writeText(text).then(() => { $('copied').textContent = 'Copied. The same text is below.'; }, no); } catch { no(); }
+}
+function compare() {
+  const a = +$('va').value, b = +$('vb').value, A = D.versions[a], B = D.versions[b], t = el('table');
+  const head = el('tr'); head.append(...['', 'From', 'To', 'Gain'].map(x => el('th', x)));
+  const gain = (x, y) => { if (!x) return 'n/a'; const g = (y / x - 1) * 100; return (g > 0 ? '+' : g < 0 ? '−' : '') + Math.abs(g).toFixed(1) + '%'; };
+  const line = (n, k) => { const r = el('tr'); r.append(el('td', n), el('td', pct(A[k])), el('td', pct(B[k])), el('td', gain(A[k], B[k]))); return r; };
+  const n = seqCounts().size, up = B.per_sequence - A.per_sequence, size = Math.abs(up) + 1e-4 >= 1 / n;   // scores are stored to 4 decimals
+  const verdict = a === b ? 'Choose two different versions to compare.' : !up ? 'No change in the fairer score.' : !size ? `Too small to trust. One sequence of the ${n} could cause a ${up > 0 ? 'gain' : 'loss'} this size by luck.` : up > 0 ? 'Big enough to be worth testing on the check half. Not proof yet.' : 'Clearly worse on the fairer score.';
+  t.append(head, line(`Images right (look half, n = ${D.images.length})`, 'per_image'), line(`Fairer score, sequences counted equally (look half, n = ${n})`, 'per_sequence'));
+  const group = (title, f) => { const rs = D.images.filter(f), box = el('div', null, 'chips'); box.append(...(rs.length ? rs.map(r => { const x = el('button', `${r.id}, ${r.sequence}`); x.onclick = () => { $('f-show').value = 'all'; for (const i of ['f-seq', 'f-bits', 'f-mat', 'f-type']) $(i).value = ''; cur = r; relist(); scrollTo({ top: 0 }); }; return x; }) : [el('span', 'None', 'soft')])); const h = el('p'); h.append(el('b', `${title}: ${rs.length}`)); return [h, box]; };
+  $('compare').replaceChildren(t, el('p', verdict), ...group('Fixed', r => r.picks[a].failed && !r.picks[b].failed), ...group('Broken', r => !r.picks[a].failed && r.picks[b].failed), el('small', 'These scores are for the images on this page only. The hidden check half is scored on your laptop.'));
+}
+
+// ---------------------------------------------------------------- start
+function setVersion() {
+  flush(); ver = +$('version').value; local.set('version', D.versions[ver].name);
+  const keep = $('f-seq').value, c = [...seqCounts()].sort((a, b) => b[1][0] - a[1][0] || a[0].localeCompare(b[0]));
+  options($('f-seq'), [['', 'All'], ...c.map(([s, [a, b]]) => [s, `${s}: ${a} of ${b} failed`])]); $('f-seq').value = keep;
+  relist();
+}
+async function start() {
+  let r;
+  try { r = await fetch('data.json'); if (!r.ok) throw new Error(r.status); D = await r.json(); }
+  catch (e) { $('title').textContent = 'The viewer could not start'; return problem(`data.json did not load (${e.message}). Reload the page to try again.`); }
+  byId = new Map(D.images.map(x => [x.id, x]));
+  for (const id of ['version', 'va', 'vb']) options($(id), D.versions.map((v, i) => [i, v.name]));
+  $('vb').value = Math.min(1, D.versions.length - 1);
+  options($('mask'), [1, 2, 3].map(i => [i, D.masks[i]]));
+  options($('f-mat'), [['', 'All'], ...D.classes.slice(1).map(c => [c, c])]);
+  options($('f-type'), [['', 'All'], ...[...new Set(D.images.flatMap(x => x.models.map(m => m.biggest)))].sort().map(c => [c, c])]);
+  $('classes').append(...[1, 2, 3, 4, 0].map(k => { const l = el('label', null, 'tick'), i = el('input'); i.type = 'checkbox'; i.value = k; i.id = 'class-' + k; i.onchange = () => { i.checked ? classes.add(k) : classes.delete(k); draw(); }; l.append(i, D.classes[k]); return l; }));
+  $('help').firstElementChild.append(...D.help.map(s => { const d = el('div'); d.append(el('h3', s.title), ...s.items.map(([a, b]) => { const p = el('p'); p.append(el('b', a + ': '), b); return p; })); return d; }));
+  $('made').textContent = `Scores made ${D.made}.`;
+  const m = local.get('mode', 'diff'); mode = [...KINDS, 'four'].includes(m) ? m : 'diff';
+  const v = D.versions.findIndex(x => x.name === local.get('version')); $('version').value = Math.max(0, v);
+  cur = byId.get(local.get('image')) ?? null;
+  $('idea').value = local.get('idea', '');
+  setVersion(); compare();
+
+  $('version').onchange = setVersion;
+  for (const id of ['f-show', 'f-seq', 'f-bits', 'f-mat', 'f-type']) $(id).onchange = () => { flush(); relist(); };
+  $('prev').onclick = () => step(-1); $('next').onclick = () => step(1);
+  $('mask').onchange = () => { modelChanged(); goPlace(); };
+  $('zoom').onchange = goPlace; $('whole').onclick = () => { $('zoom').value = 'whole'; goPlace(); };
+  $('zin').onclick = () => zoomBy(1.6); $('zout').onclick = () => zoomBy(1 / 1.6);
+  $('opacity').oninput = $('bright').oninput = $('thick').onchange = draw;
+  $('note').oninput = edited; $('note').onblur = flush;
+  $('va').onchange = $('vb').onchange = compare;
+  $('idea').oninput = () => local.set('idea', $('idea').value);
+  $('copycsv').onclick = () => { flush(); copy(csv()); }; $('copywill').onclick = () => { flush(); copy(willNote()); };
+  $('helpbtn').onclick = () => { const on = $('help').hidden; $('help').hidden = !on; $('helpbtn').setAttribute('aria-expanded', String(on)); };
+  $('openlist').onclick = () => $('openlist').setAttribute('aria-expanded', String($('side').classList.toggle('open')));
+  addEventListener('pagehide', flush);
+  addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) || e.target.closest?.('.scroll')) return;
+    if (e.key === 'ArrowRight') step(1); else if (e.key === 'ArrowLeft') step(-1); else if (KINDS[e.key - 1]) setMode(KINDS[e.key - 1]); else return;
+    e.preventDefault();
+  });
+  connect();
+}
+start();
+}
+</script>
+</body>
+</html>

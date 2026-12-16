@@ -1,0 +1,4 @@
+# dataset images and personal tags stay out of git
+web/
+tags.csv
+*.png
