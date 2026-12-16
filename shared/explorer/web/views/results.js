@@ -518,6 +518,22 @@ export async function mount(root) {
         h('p', {}, 'On the given masks every setting stays under its promise (balanced: 4% bad lamella, 7% vesicles, 3% placenta). On our own models\' placenta masks it accepts 85% with none bad. Lamella turns cautious with worse masks (11% accepted) and never accepts one below 99% of pixels right. Vesicle masks from real models agree with the reference far more than the given ones do, so the same limit accepts 81% with 42% bad; a limit that fixes this accepts none of the given masks. Proposal: vesicles always go to a person.'),
         h('p', { class: 'metric', style: { marginTop: '8px' } }, 'Counted per mask; 14 vesicle and 5 placenta held-back volumes. workspaces/will/dayrun/e22/, e23/, e26/report_risk.md.'))),
 
+    // ---- day run, 16 Dec: one judge for objects we never designed for (workspaces/will/dayrun/e27, e30)
+    h('h2', {}, 'Day run: one judge for objects we never designed for'),
+    h('p', { class: 'what' }, h('b', {}, 'Tested: '), 'one function with no settings for the object: agreement when there are 3 or more masks; loose pieces and borders on real edges for 1 or 2; always Review. Unchanged on two outside 3D sets and on nuclei in light microscopy, all with real answers.'),
+    h('div', { class: 'ds' },
+      h('div', {},
+        h('p', { class: 'verdict' }, 'It works on real model output of new objects.'),
+        h('p', {}, 'From one mask it spots the worst quarter of masks on vesicles from another microscope (SynapseNet) and on nuclei almost as well as with all the masks. Mitochondria are harder. It is at luck on one of the given 3D masks, whose planted damage keeps clean shapes and borders, so we do not claim it for those.'),
+        h('p', { class: 'metric' }, 'Spotting the worst quarter of masks (AUROC; dashed: coin flip). Real answers.'),
+        bars([
+          ['Nuclei, light microscopy, all 10 masks', 0.88], ['Nuclei, one mask', 0.86],
+          ['SynapseNet vesicles, all masks', 0.97], ['SynapseNet vesicles, one mask', 0.91],
+          ['Mitochondria, all masks', 0.83], ['Mitochondria, one mask', 0.75],
+          ['Given vesicle masks, one mask (planted damage)', 0.49, true],
+        ], { min: 0.4, max: 1, ref: 0.5, fmt: (v) => v.toFixed(2) }),
+        h('p', { class: 'metric', style: { marginTop: '8px' } }, 'workspaces/will/dayrun/reference/judge_general.py; e27/report_e27.md, e30/report_e30.md. Nuclei: BBBC038 (Data Science Bowl 2018, CC0), 120 images, candidates from thresholds and Cellpose.'))),
+
     // ---- product meaning
     h('h2', {}, 'What this means for the tool'),
     h('div', { class: 'jobs' },

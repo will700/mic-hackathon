@@ -1748,6 +1748,17 @@
 "result": "Same picture: given 3 balanced 63% accepted, 2.6% bad per sequence (0-5.7%); 3 own masks 11% accepted, 50% bad by the strict line (8 sequences), none below 99% right in any mode (lenient was 0.9% before); 2 given + 1 own balanced 26% / 8.2%. Risk figure now uses this run. e23/report_e23b.md",
 "status": "info",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "14:45",
+"who": "Will (day run)",
+"ds": "lamella",
+"name": "E24c: Fred's one-piece rule split by bit depth (E24 cache, 20 seeds)",
+"why": "does the rule rescue 16-bit lamella?",
+"result": "No: all its gain is on 8-bit (per sequence 54.1% -> 60.6%, 36 sequences); 16-bit unchanged at luck (25.1%, 6 sequences). Supports sending 16-bit lamella to Review for first place (E21). e24/by_bits.py",
+"status": "info",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }
