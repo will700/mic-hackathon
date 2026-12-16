@@ -3,11 +3,11 @@ import argparse, difflib, getpass, json, os, pathlib, re, shutil, signal, sys, t
 from . import FORMAT, HERE, NAME, OBJECTS, PASSWORD, Problem, docs, kinds, say_utf8, version
 from .approved import quote, to_open
 
-ABOUT = f"""Checks the masks that models drew on microscope images. It accepts the good ones, sends back the bad ones, and asks you about the rest.
+ABOUT = f"""Judges the masks that models drew on microscope images. It accepts the good ones, sends back the bad ones, and asks you about the rest.
 
 Examples:
   {NAME} demo                               try it on sample images
-  {NAME} my-images                          check a folder, in your browser
+  {NAME} my-images                          judge a folder, in your browser
   {NAME} run my-images --object lamella     the same in the terminal, without a page
 
 The masks to use are then in my-images/results/approved."""

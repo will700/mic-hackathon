@@ -8,6 +8,21 @@ Only for what test_app.py cannot see: does the page draw, does it answer a click
 import pathlib, subprocess, sys
 from playwright.sync_api import sync_playwright
 
+# The ruler. On each screen, for a window of 1280 and one of 1920: what should stand on one line does, to half a pixel. Only for what was once wrong
+RULER = """() => {
+  const all = (s) => [...document.querySelectorAll(s)].filter((x) => x.getClientRects().length), odd = [];
+  const word = (x) => { const r = document.createRange(), w = document.createTreeWalker(x, 4); while (w.nextNode()) if (w.currentNode.data.trim()) { r.selectNodeContents(w.currentNode); return r.getBoundingClientRect(); } return x.getBoundingClientRect(); };
+  const same = (name, l) => { if (l.length && Math.max(...l) - Math.min(...l) > .5) odd.push(`${name}: ${l.map((x) => x.toFixed(1)).join(', ')}`); };
+  const left = (s) => all(s).map((x) => word(x).left), box = (s, side) => all(s).map((x) => x.getBoundingClientRect()[side]);
+  const head = all('.heads > span'), row = all('#list li .row')[0];
+  if (head.length && row) [[0, '.thumb'], [1, '.id'], [2, '.cell:nth-of-type(2)'], [3, '.cell:nth-of-type(3)'], [4, '.cell:nth-of-type(4)']].forEach(([i, s]) => { const x = row.querySelector(s), t = i && [...x.childNodes].find((n) => n.tagName !== 'SMALL'); if (i > 1) { const g = document.createRange(); g.selectNode(t); same(`column ${i + 1} of the list`, [word(head[i]).left, g.getBoundingClientRect().left]); } else same(`column ${i + 1} of the list`, [word(head[i]).left, i ? word(x).left : x.getBoundingClientRect().left]); });
+  all('.menu[open] .sheet').forEach((m) => same('a menu', [...m.querySelectorAll('h2, b, p')].filter((x) => x.getClientRects().length).map((x) => word(x).left)));
+  if (all('.answers.pick').length) { same('A and the answers under it', [left('.answers.pick b')[0], ...left('.others.finer .btn')]); same('the keys', [box('.answers.pick kbd', 'right')[1], ...box('.others.finer kbd', 'right')]); }
+  same('the panel', [...left('.panel .head, .panel .head + p, #scores h3, #scores summary, #scores .one-score, .panel .part:last-child h3'), ...box('#scores .scale .line, #scores .rank', 'left')]);
+  same('the cards of the lab page', all('.picks b').map((x) => word(x).top));
+  if (!document.querySelector('.case')) same('the last word at the top', [word([...document.querySelectorAll('.top a, .top summary')].at(-1)).right, document.documentElement.clientWidth - 25]);
+  return odd; }"""
+
 channel, out = (sys.argv[1:] + ["chrome", "shots"][len(sys.argv) - 1:])[:2]
 pathlib.Path(out).mkdir(parents=True, exist_ok=True)
 tool = subprocess.Popen(["uvx", "--from", str(pathlib.Path(__file__).parent), "maskcheck", "demo", "--no-browser", "--port", "0"], stdout=subprocess.PIPE, encoding="utf-8")
@@ -17,21 +32,29 @@ try:
         page, odd = (b := p.chromium.launch(channel=channel)).new_page(viewport={"width": 1280, "height": 800}), []
         page.on("pageerror", lambda e: odd.append(str(e))); page.on("console", lambda m: m.type == "error" and odd.append(m.text))
         state = lambda: page.request.get(address + "api/state").json()
+        wrong = []
+        def ruler(name):
+            for size in ({"width": 1920, "height": 1080}, {"width": 1280, "height": 800}):
+                page.set_viewport_size(size); page.wait_for_timeout(200); wrong.extend(f"{name}, {size['width']} px, {x}" for x in page.evaluate(RULER))
         page.goto(address)
         for _ in range(300):
             if state()["run"]["status"] == "finished" and (seen := page.evaluate("document.images.length && [...document.images].every((i) => i.naturalWidth)")):
                 break
             page.wait_for_timeout(300)
         assert seen, "the inbox shows no pictures"
-        page.wait_for_timeout(1500); page.screenshot(path=f"{out}/inbox.png")
-        page.locator(".btn.main:visible").first.click(); page.wait_for_timeout(1500); page.screenshot(path=f"{out}/question.png")
+        page.wait_for_timeout(1500); page.screenshot(path=f"{out}/inbox.png"); ruler("inbox")
+        for menu in (".modes", "#export"): page.locator(f"{menu} > summary").click(); ruler(f"menu {menu}"); page.locator(f"{menu} > summary").click()
+        page.locator(".btn.main:visible").first.click(); page.wait_for_timeout(1500); page.screenshot(path=f"{out}/question.png"); ruler("question")
         page.keyboard.press("u"); page.wait_for_timeout(1000); page.screenshot(path=f"{out}/answered.png")
         said = [says for c in state()["cases"] for says in c["said"].get("flags", {}).values()]
+        # the result, and its error map: grey, and red is the only colour in it
+        page.locator("#now").click(); page.wait_for_timeout(600); page.locator("[data-look=error]").click(); page.wait_for_timeout(300); page.screenshot(path=f"{out}/result.png"); ruler("result")
+        other = page.evaluate("""() => { const c = document.querySelector('.zoom canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) n += Math.abs(d[i + 1] - d[i + 2]) > 24; return n; }""")
         # the other screens: nothing lies over their buttons (trial: would this click arrive?)
-        page.goto(address.replace("sample/", "")); page.locator("#choose").click(trial=True, timeout=5000); page.locator("#try").click(trial=True, timeout=5000); page.screenshot(path=f"{out}/start.png")
-        page.goto(address.replace("sample/", "#/connect")); page.locator("[data-place=network]").click(timeout=5000); page.locator("#turn-on .main").click(trial=True, timeout=5000); page.screenshot(path=f"{out}/connect.png")
+        page.goto(address.replace("sample/", "")); page.locator("#choose").click(trial=True, timeout=5000); page.locator("#try").click(trial=True, timeout=5000); ruler("start"); page.screenshot(path=f"{out}/start.png")
+        page.goto(address.replace("sample/", "#/connect")); page.locator("[data-place=network]").click(timeout=5000); page.locator("#turn-on .main").click(trial=True, timeout=5000); page.screenshot(path=f"{out}/connect.png"); page.locator("[data-place=else]").click(); ruler("lab page")
         page.goto(address.replace("sample/", "docs/")); page.wait_for_selector("#page h1"); page.screenshot(path=f"{out}/docs.png")
-        assert said == ["unsure"] and not odd, (said, odd)
+        assert said == ["unsure"] and not odd and not wrong and not other, "\n".join(map(str, (said, odd, f"{other} pixels of the error map are not grey or red", *wrong)))
         print("ok ", channel, b.version); b.close()
 finally:
     tool.terminate()

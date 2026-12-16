@@ -1,6 +1,6 @@
 # Docs
 
-The tool checks masks that a model drew on microscope images, without knowing the right answer. These pages come with the tool: click "Docs" at the top of its page.
+The tool judges masks that a model drew on microscope images, without knowing the right answer. These pages come with the tool: click "Docs" at the top of its page.
 
 ## Start
 

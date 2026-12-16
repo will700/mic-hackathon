@@ -22,7 +22,7 @@ You can start while the tool is still checking other images. The blue button ope
 
 ![The result of one image: the error map, and what is wrong in words](result.webp)
 
-**Error map** under the image shows where the best mask is likely wrong. The materials of the mask stay visible under it.
+**Error map** under the image shows where the best mask is likely wrong. Thin grey lines are the borders of the mask. Red is the only colour here. The materials are one click away, under **Mask**.
 
 | You see | Means |
 |---|---|

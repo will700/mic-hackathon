@@ -65,8 +65,8 @@ maskcheck my-images
 ```
 
 1. Say what is in the images: lamella, vesicles, placenta or [another object](your-folder.md#another-object).
-2. Click **Start checking**.
-3. When the tool needs you, click **Start checking** again and answer its questions.
+2. Click **Judge 2 images**. The number is how many images are in the folder.
+3. When the tool needs you, click **Start checking** and answer its questions.
 
 You can also type only `maskcheck`, and choose the folder on the page.
 
