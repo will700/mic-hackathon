@@ -167,3 +167,9 @@ Append-only. Newest at the bottom. See CLAUDE.md for the format and rules.
 - **Why:** Version 5 fixed the overnight mistake of tuning on our own masks, and its lamella result is well above luck. Nobody could explain all of what had been built, so two people now do that. Rejected: restarting, and stopping tests to do research first.
 - **Affects:** everyone
 - **Supersedes:** 2026-12-15: Who does what: Yoel on UI and CLI, the others on experiments
+
+## 2026-12-16: What an expert checks first: sure places, then stop
+- **Who:** Yoel
+- **Decision:** In Review, images with the largest area of sure places come first. Inside an image, sure places come first, biggest first among them. Then the app says that the important part is done; the other places stay behind a button. Sure means that over 75% of the other masks disagree with this one there, on average over the place. An image without a sure place does not open with questions: the app says that no clear mistake was found and shows the result. On 3D a person can ask for more places than six. While a question is open, the app does not say what any mask shows there.
+- **Why:** Tested on 49 lamella images with a perfect and three simulated experts (`workspaces/yoel/review-order/EVAL.md`). Asking only the sure places makes about as many bad masks fine as asking all, and an expert who makes mistakes spoils fewer good ones. That sure-first beats biggest-first is promising, not proven, so we do not claim it. Rejected: biggest first (the app until now), sureness times size (hardly different), and a one-click suggestion of the other masks' answer (people tend to just agree).
+- **Affects:** `shared/app/` (built by Yoel's app agents), the write-up's part on prioritising review

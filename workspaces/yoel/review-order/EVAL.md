@@ -1,7 +1,7 @@
 # Which places should an expert check first? The eval and what it says
 
 _2026-12-16, Yoel with Claude. Source: `gains.py`, `sheets.py`, `eval.py` here, plan fixed beforehand in `PLAN.md`, 690 answers of simulated experts in `answers.csv`, then an independent agent that tried to break it. Status: done.
-The app is unchanged; Yoel decides._
+Yoel chose the suggested strategy on 16 Dec (`docs/decisions.md`); it is being built in `shared/app/`. As a picture: `strategy.html` (made by `strategy_picture.py`)._
 
 **Put the places where the other masks clearly disagree first, and stop after them.** Sure places first looks better than biggest first, but that is promising, not proven. The clearer result: places after that gain little with a
 perfect expert, and do harm with one who makes mistakes.
