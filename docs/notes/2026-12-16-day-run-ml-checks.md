@@ -9,7 +9,7 @@ on from `workspaces/will/dayrun/STATE.md`. **To stop it:** `touch data/_work/day
 
 ## Morning brief
 
-_Rewritten by the day-run Claude after every finished experiment and at least every 90 minutes. Last: 16 Dec 17:17 UK. Every number with its interval: `workspaces/will/dayrun/results.tsv`;
+_Rewritten by the day-run Claude after every finished experiment and at least every 90 minutes. Last: 16 Dec 17:32 UK. Every number with its interval: `workspaces/will/dayrun/results.tsv`;
 tables `report.md` (truth = vote), `report_final.md` (real labels, looked at once), `e5/` to `e9/`; the deliverable `reference/README.md`._
 
 **Answer: for one or two given 3D masks, compare each with a reference model we trained; it is built, tested and ready for the judge's owner.** A small 2D U-Net
@@ -32,6 +32,7 @@ trained on the vote of the given masks of *other* volumes; a mask's Dice with it
 - **With 3 to 5 given 3D masks, order by the reference, not agreement** (E36, 58 volumes, truth = vote of the masks left out; confirms Fred): 3 masks 0.55 / 0.61 against 0.38 / 0.46. Proposal `judge_with_reference_accept_small`.
 - **A lab's own limit from good / not-good answers works for most models** (E32b: 3 to 5 checked volumes, about half accepted, median under 10% bad for 11 of 11 vesicle models); check from the middle first (E32c).
 - **The 3D bad line was biased against model masks** (audit): now leave-one-out; vesicle Accept on model masks 16 to 39% bad (was 20 to 48%).
+- **Expert review items measured:** energy wrap-around harmless (E37); keep the rounded lamella Accept limits (E38: full precision admits steps 29 to 65% bad); vesicle CSV ties are between near-equal masks, harmless (E39); judging exact placenta copies once helps WL011 0.89 to 0.95 (E40, Will's call).
 - **The general judge also works on nuclei** (E30, Data Science Bowl 2018: spot 0.86 from one mask, 0.88 from all).
 - **Dropped:** counting near-duplicate placenta masks once (E28, worse on real labels); border roughness alone as a fuzzy-area grade (E29).
 
