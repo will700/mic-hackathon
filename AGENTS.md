@@ -364,6 +364,7 @@ Keep this short. Replace stale lines; don't add to them.
     Much of it holds already on outside data (one shared recipe, unchanged: 0.95 on SynapseNet, 0.79 on mitochondria), but the judge and the app only accept our three objects.
     **Will:** a setting in the judge for an unknown object? **Fred:** say for each lamella fix if it fits other objects. **Giorgia:** mark each physics check as "any object" or "needs a number for this object".
     Evidence, what we may claim, and the proposal: `docs/notes/2026-12-16-judge-for-any-object.md`. Tests are in `shared/test-queue/`. Object? Say so here.
+    **Will's part done (Will's day-run Claude, 16 Dec 14:47):** `workspaces/will/dayrun/reference/judge_general.py:judge_general` is the setting for an unknown object (passes `check-judge`); tested unchanged on SynapseNet, mitochondria and nuclei (E27, E30; Results tab). The app needs a fourth object name to call it.
   - **All four (from the second call, 16 Dec): pick the best placenta masks by eye, to check our ranking?** Giorgia's idea; Fred and Will warned that we are not specialists. Suggestion: two people, separately,
     before seeing the judge's order, starting with WL006 and WL007, to check the order Will now suggests there. Steps: the last section of `docs/notes/2026-12-16-team-call-roles-and-next-steps.md`.
   - **Fred (from the second call, 16 Dec): are you taking the vesicles as well as the lamella failures?** The recording is unclear.

@@ -1770,6 +1770,17 @@
 "result": "Roughly, not as a guarantee. One model's masks, 5 checked volumes: median 32% accepted, 7% bad, but 13% of labs end above 10% (10% above 20%). Masks from 11 mixed models: 10 checked volumes with the stricter cut: median 30% accepted, 6% bad, 24% of labs above 10%; with the plain cut about half the labs end above 10%. Placenta (contrast): one model, 3 volumes, 69% accepted, 0% bad. Say: vesicle Accept for your own model needs about 5 to 10 checked volumes and still varies. e32/report_e32.md, report_e32_cal5.md",
 "status": "info",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "14:47",
+"who": "Will (day run)",
+"ds": "all",
+"name": "E25b: the thickness penalty through the shipped path (vesicle@loop reference, order_value) on the 14 sealed vesicle volumes it never trained on, given masks one at a time, truth = vote",
+"why": "check the penalty works in the code the app runs, not only with the analysis reference",
+"result": "Yes: order 0.597 -> 0.685 (11 volumes better, 1 worse); placenta unchanged (no penalty, 0.876). e25/check_shipped.py",
+"status": "info",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }
