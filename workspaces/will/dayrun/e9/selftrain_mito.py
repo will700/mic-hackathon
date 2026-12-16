@@ -7,7 +7,8 @@
 usage: uv run selftrain_mito.py     -> e9/report_e9_mito.md
 The overnight run's mito model masks on the half-1 volumes (9) come from models trained on half 0. Their per-voxel majority trains the reference (u2d_s0); it then
 scores every model mask on the half-0 volumes (masks from half-1 models). The reference never sees a half-0 image or label (only, indirectly, label style through
-the models that made its training masks). Truth = real label. Compared with: agreement among the other masks of the volume (several masks), and the overnight
+the models that made its training masks, which WERE trained on the test volumes' labels: an indirect leak, so this is supporting evidence only; E9 on
+SynapseNet has no such path). Truth = real label. Compared with: agreement among the other masks of the volume (several masks), and the overnight
 one-mask average on the same masks (workspaces/will/overnight/design_mito, if present).
 """
 import json, os, sys, time
