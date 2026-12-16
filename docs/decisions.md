@@ -179,3 +179,10 @@ Append-only. Newest at the bottom. See CLAUDE.md for the format and rules.
 - **Why:** A lab could connect its software only with command options from the docs, and nobody could see whether both ends worked. Rejected: a general settings page, keeping the address in the results folder, which people share, and a way of signing messages of our own.
 - **Affects:** `shared/app/` (`lab.py`, `server.py`, `web/connect.js`, the docs for labs)
 - **Supersedes:** 2026-12-15: The interface between the judge and the product, and what the product leaves out (only the part that says there is one setting)
+
+## 2026-12-16: At a sure place the app asks "A or B", and every finer option stays
+- **Who:** Yoel
+- **Decision:** Where the other masks agree on one answer, the app shows the place twice, once as the mask under review has it and once as the other masks have it, as "A" and "B" in random order, and asks which fits the image better. It does not say which is which. On the same screen, smaller: "Neither, name the material" (the question as it was, with all materials), "Draw it myself" (the drawing that exists) and "Not sure". Picking the mask under review keeps it, picking the other corrects the place, "Not sure" changes nothing. Where the other masks do not agree on one answer, the question stays as it was. Built after the app work under way has landed.
+- **Why:** Simulated experts were right in 72% of 120 hard places with A or B, against 63% when asked for the material (`workspaces/yoel/review-order/EVAL-2.md`). Not shown with real people yet. Yoel agreed only if the expert keeps the finer control, as with drawing. Rejected: replacing today's question by A or B.
+- **Affects:** `shared/app/` (the screen for one image), `workspaces/yoel/review-order/`
+- **Supersedes:** 2026-12-16: What an expert checks first: sure places, then stop (only the sentence that the app does not say what any mask shows there while a question is open: it may now show it, without saying which mask it is)

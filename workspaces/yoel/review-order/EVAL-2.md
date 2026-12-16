@@ -1,7 +1,7 @@
 # Can the review strategy be made much better? What was tried, and the one thing that helped
 
 _2026-12-16, 15:00, Yoel with Claude. Source: `clean.py`, `queue2.py`, `ab.py`, `ab_score.py` here; plans fixed beforehand in `PLAN-2.md` and `PLAN-3.md` (additions are marked there). Lamella, 132 dev images, 3 model masks,
-the judge the app ships since 14:33. Status: done. One change is proposed, Yoel decides._
+the judge the app ships since 14:33. Status: done. One change came out of it, decided by Yoel._
 
 **No cleverer order beat "sure places first, then stop". What limits the result is how often the expert is right, and showing two outlines, A and B, got more right answers than asking for the material.**
 
@@ -58,8 +58,8 @@ by the table in section 1, about 10 points fewer mistakes is worth about one mor
 ## Proposed
 
 Show A and B next to each other for the sure places, as the quick first answer. **Yoel (16 Dec): only if the expert keeps every finer option.** So on the same screen: "Neither, name the material" (today's question), "Draw it myself"
-(the drawing that exists already) and "Not sure". Nothing is taken away. Before that, one of us answers about 20 places each way: that says more than more agents would.
-This changes the decision of 16 Dec ("the app does not say what any mask shows there"), so it needs Yoel's yes.
+(the drawing that exists already) and "Not sure". Nothing is taken away. 
+Decided by Yoel on 16 Dec (`docs/decisions.md`). A try with real people is still worth it and is in `shared/test-queue/`, but it no longer holds up the building, as nothing is taken away.
 
 ## Corrections made on the way
 
