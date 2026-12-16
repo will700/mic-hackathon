@@ -7,7 +7,7 @@ their directions) on the OTHER datasets' loop masks; centre and scale each check
 Compare with the target's own recipe chosen on its other folds (the by_job design), on the same masks.
 Spot = AUROC for the worst quarter; pick = quality lost. Optional: python d8.py OUTSIDE_DIR to apply the recipe chosen on all
 three datasets to the outside data (SynapseNet)."""
-import sys
+import os, sys
 import numpy as np, pandas as pd
 import compare as K
 sys.path.insert(0, str(K.D.parent))
@@ -73,7 +73,9 @@ print(r.round(4).to_markdown(index=False))
 if len(sys.argv) > 1:  # outside data
     from pathlib import Path
     O = Path(sys.argv[1]); Mo = pd.read_csv(O / "masks.csv.gz").merge(pd.read_csv(O / "cases.csv.gz")[["case", "dataset", "part"]], on="case")
-    Mo = Mo[Mo.part == "loop"]; So = pd.read_csv(O / "scores.csv.gz"); So["setting"] = DS.setting_of(So, None)
+    Mo = Mo[Mo.part == "loop"]
+    if os.environ.get("DROP_RECIPE"): Mo = Mo[Mo.recipe != os.environ["DROP_RECIPE"]]
+    So = pd.read_csv(O / "scores.csv.gz"); So["setting"] = DS.setting_of(So, None)
     out = []
     for setting in ("zero", "many"):
         allW = {ds: mats(S, M, ds, setting) for ds in datasets}

@@ -27,7 +27,7 @@ def load():
     C = pd.read_csv(f"{D}/cases.csv.gz"); M = pd.read_csv(f"{D}/masks.csv.gz"); K = pd.read_csv(f"{D}/techniques.csv")
     S = pd.read_csv(f"{D}/scores.csv.gz")
     full = os.path.join(HERE, "../../../data/_work/overnight", "regions_full" + ("_outside" if "outside" in D else "") + ".csv.gz")
-    G = pd.read_csv(full if os.path.exists(full) and os.environ.get("DESIGN_DIR", "design") == "design" else f"{D}/regions.csv.gz")  # the full table when on the workstation
+    G = pd.read_csv(full if os.path.exists(full) and os.environ.get("DESIGN_DIR", "design") in ("design", "design_outside") else f"{D}/regions.csv.gz")  # the full table when on the workstation
     M = M.merge(C[["case", "dataset", "group", "fold", "part"]], on="case")
     return C, M, K, S, G
 

@@ -14,7 +14,8 @@ import sys
 import numpy as np, pandas as pd
 from pathlib import Path
 
-D = Path(__file__).resolve().parent
+import os
+D = Path(os.environ["DESIGN_DIR"]).resolve() if os.environ.get("DESIGN_DIR") else Path(__file__).resolve().parent  # DESIGN_DIR: score another folder (outside data)
 DESIGNS = "one_check flat by_need pillars by_job by_mistake by_region situation data_groups learned".split()
 CONTROLS = "random_groups random_score image_average source_only".split()
 PIXEL_KINDS = ["missing", "extra", "thick", "thin", "class"]

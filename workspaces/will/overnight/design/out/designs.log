@@ -1,0 +1,5 @@
+/home/will/code/mic-hackathon-overnight/workspaces/will/overnight/designs.py:30: DtypeWarning: Columns (8: kind) have mixed types. Specify dtype option on import or set low_memory=False.
+  G = pd.read_csv(full if os.path.exists(full) and os.environ.get("DESIGN_DIR", "design") in ("design", "design_outside") else f"{D}/regions.csv.gz")  # the full table when on the workstation
+lamella 162624 design rows
+placenta 18942 design rows
+vesicle 49126 design rows

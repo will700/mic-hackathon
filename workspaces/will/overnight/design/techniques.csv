@@ -15,3 +15,4 @@ agree_vote,disagreement,others,0,1,0,extra,"Overlap with the vote of the other m
 agree_fitw,disagreement,others,1,1,0,extra,Overlap with a vote of the other masks in which each counts by how well it fits the image.
 agree_size,disagreement,others,0,1,1,extra,"Object size against the vote of the other masks: bigger means extra or too thick, smaller means missing or too thin."
 agree_ds,disagreement,others,0,1,0,extra,Dawid-Skene style: this mask's reliability estimated from the agreement table of all masks.
+shape_frame,physics,mask,0,0,0,extra,"3D only: how much of the mask sits in the outer frame of each slice, where models draw artefacts."

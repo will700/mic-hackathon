@@ -56,6 +56,19 @@ Trail: `workspaces/will/overnight/results.tsv`. 'Spot' = AUROC for the worst qua
   0.18: the volumes are 25 slices deep), kept as a real failed model; a table job ran out of memory once and was rerun.
 - **Next (rung 3):** robustness (without the broken model, new seeds), all designs with 11 masks on 3D, SynapseNet, explanations page.
 
+## Frozen before the one final look (16 Dec, 02:55 UK)
+
+_Written and pushed before the sealed volumes or the labelled 3D volumes were scored. Nothing below changes after the look._
+
+- **Designs to check:** `by_job` (leading), `one_check`, `flat`, `pillars`; controls `image_average`, `random_score`.
+- **Checks (shortlist, nine at most):** shape_frag, fit_edge, shape_layer (lamella), fit_self, cond_dark, shape_frame (3D), agree_vote,
+  agree_median, agree_ds. The frozen judge `workspaces/will/overnight/judge/params.json` (version overnight-2) uses only these plus
+  fit_tex, agree_fitw, shape_zjump and agree_size in some 3D situations, as chosen on the loop folds.
+- **Parts:** vesicles 14 sealed volumes and placenta 5 sealed volumes (truth = vote), vesicles 5 and placenta 2 labelled volumes (truth = the
+  real label, read here for the first time by the overnight run). The lamella holdout stays shut.
+- **Loop numbers to compare with (rung 3, 02:45):** spot with one mask `by_job` 0.91 (0.88 to 0.95), `flat` 0.90, `pillars` 0.89; spot with
+  several masks `by_job` 0.955 (0.94 to 0.97), `pillars` 0.93; pick `one_check` level with the best; reasons from the vote right in 77 to 83%.
+
 ## Priority order: useful answers early, then keep going (read this first)
 
 _Will, 15 Dec 22:25._ The plan below is bigger than one night. So the night runs in rungs: **each rung ends with answers pushed to

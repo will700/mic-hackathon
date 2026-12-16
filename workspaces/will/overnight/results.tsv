@@ -32,3 +32,7 @@ time	experiment	why	result	seconds	kept
 00:59	visual round 3 (vesicles) + 2 ideas	Fred loop on 3D	frame band: frag+frame 0.852 vs frag 0.781 on folds 3-4 (17 vols), kept as shape_frame; size range 0.35 dropped; vesicle mistake kinds count missed vesicles as thin (flaw noted)	600	yes
 01:04	vesicle tables 10 workers	-	OOM-killed again (some vesicle volumes are 100+ slices, ~4x the 25-slice ones); relaunched with 6 workers, cap 70 GB	0	no
 01:52	judge timing after the cache fix	Yoel's question	real placenta volume (WL001, 512^3, 10 given masks): 125 s on the workstation, one process (was ~5 min on Yoel's laptop); mostly the 10 self-fits	125	yes
+02:46	rung 3: all designs, 3 datasets x 11 masks + post-pass	A1, D1-D9	spot one mask by_job 0.91 (flat, pillars level); several by_job 0.955 (pillars 0.93 not level); pick one_check level; D7 vote_kinds 0.79/0.83/0.77 vs commonest 0.68/0.67/0.48	120	yes
+02:46	pillars vs 200 random groupings	decision sheet rule	pillars beats 95% of random groupings in 0 of 15 dataset x setting x job	60	yes
+02:46	SynapseNet (outside, real labels)	question 10, D8	by_job (own CV) spot one mask 0.95, several 0.975; recipe chosen on our 3 datasets applied unchanged: one mask 0.95 (0.88 without its broken model), pick lost 0.012; vote reasons 0.77 vs 0.70	300	yes
+02:46	shortlist frozen in the plan	before the final look	designs by_job, one_check, flat, pillars; 9 checks; judge params overnight-2	0	yes
