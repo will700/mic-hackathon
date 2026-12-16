@@ -4,9 +4,10 @@ judge_v6 itself (workspaces/yoel/judge-audit/judge_v6.py) is imported unchanged.
 1. Identical masks are judged once (E47, E40). Identity is tested on the content, not the file: binarised for vesicle and placenta, the class values
    otherwise, with the shape. Copies get the same result as the mask they copy. Why: with 5+ vesicle masks v6 orders by LOO-STAPLE, and one extra copy
    of a bad given mask puts it first in 18% of cases, two copies in 49% (workspaces/will/dayrun/e47/report_e47.md).
-2. With 3 to 5 distinct vesicle or placenta masks, order by Fred's rule: the average of each mask's rank by our reference model (v6's own soft
+2. With 3 to 5 distinct vesicle masks, or exactly 5 placenta masks, order by Fred's rule: the average of each mask's rank by our reference model (v6's own soft
    comparison) and its rank by median overlap with the others (E41: given masks, 5 vesicle masks 0.13 -> 0.59; placenta +0.12 to +0.23;
-   own model masks: no clear change; workspaces/will/dayrun/e41/report_e41.md). Accept is v6's own rule on the new first mask: its median overlap
+   own model masks: no clear change; workspaces/will/dayrun/e41/report_e41.md). For 3-4 placenta masks v6 already orders by its reference, which
+   does as well or better end to end with the shipped weights (E53), so it is left alone there. Accept is v6's own rule on the new first mask: its median overlap
    with the others >= the object's accept_floor (E46: 0 to 1.3% bad among accepted with either order).
 Everything else (maps, reasons, lamella, other objects, 1-2 masks, 6+ masks) is v6's output unchanged.
 
@@ -23,7 +24,7 @@ import numpy as np
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[4] / "workspaces/yoel/judge-audit"))
 import judge_v6 as J  # noqa: E402
 
-SMALL = (3, 4, 5)
+SMALL = {"vesicle": (3, 4, 5), "placenta": (5,)}   # placenta 3-4: v6's own reference already wins (E53: 3 masks -0.11 for Fred's rule)
 
 
 def _key(m, obj):
@@ -66,7 +67,7 @@ def judge_v6_fixes(image, masks, object="other", spacing=None):
     uniq = sorted(first.values())
     U = [masks[i] for i in uniq]
     out = J.judge_v6(image, U, object, spacing)
-    if object in ("vesicle", "placenta") and len(U) in SMALL:
+    if len(U) in SMALL.get(object, ()):
         out = _fred_order(image, U, object, out)
     if len(U) == len(masks): return out
     pos = {i: p for p, i in enumerate(uniq)}
