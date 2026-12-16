@@ -9,32 +9,34 @@ on from `workspaces/will/dayrun/STATE.md`. **To stop it:** `touch data/_work/day
 
 ## Morning brief
 
-_Rewritten by the day-run Claude after every finished experiment and at least every 90 minutes. Last: 16 Dec 09:57 UK. Tables: `workspaces/will/dayrun/report.md`
-(truth = vote), `report_final.md` (real labels, looked at once), `e5/report_e5.md`; trail `results.tsv`._
+_Rewritten by the day-run Claude after every finished experiment and at least every 90 minutes. Last: 16 Dec 10:05 UK. Tables: `workspaces/will/dayrun/report.md`
+(truth = vote), `report_final.md` (real labels, looked at once), `e5/`, `e6/`, `reference/README.md`; trail `results.tsv`._
 
-**Lead: our own trained 3D models are the check for one given 3D mask, and it holds on real labels.** The overnight run trained 11 models per 3D dataset
-on the vote of the given masks of *other* volumes. Comparing a given mask with their majority (`ens_dice`, E3) needs no other given mask:
+**Answer so far: for one or two given 3D masks, compare each with our own trained reference model; it is ready to plug into the judge.** The overnight run trained models
+on the vote of the given masks of *other* volumes. A mask's Dice with such a model (E3) needs no other given mask. One 2D model does as well as all 11, so
+`workspaces/will/dayrun/reference/reference_check.py` `ref_agree(image, mask, ctx, object=...)` wraps one, with saved weights (80 s to train, 3 s a volume):
 
-| One given mask at a time | Our models' majority (E3) | Overnight one-mask average | Judge v5 with one mask (Yoel) |
+| One given mask at a time | Our reference | Overnight one-mask checks | Judge v5, one mask (Yoel) |
 |---|---|---|---|
-| Vesicles, order inside a volume, **real labels** (5 volumes) | **0.66** (0.53 to 0.75) | -0.09 | 0.27 |
-| Placenta, order inside a volume, **real labels** (2 volumes) | **0.82** (0.84, 0.80) | 0.38 | 0.10 |
-| Vesicles, order, truth = vote (42 volumes) | 0.72 (0.67 to 0.76) | 0.16 | |
-| Placenta, order, truth = vote (16 volumes) | 0.82 (0.65 to 0.95) | 0.44 | |
-| Vesicles / placenta, spot worst quarter, truth = vote | 0.72 (soft version 0.78) / 0.83 | 0.54 / 0.69 | |
+| Vesicles, order inside a volume, **real labels** (5 volumes) | **0.66** (0.53 to 0.75); deployed model 0.66 | -0.09 (average) | 0.27 |
+| Placenta, order, **real labels** (2 volumes) | **0.82**; deployed model 0.95, 0.96 | 0.38 | 0.10 |
+| Vesicles / placenta, order, truth = vote (42 / 16 volumes) | 0.72 / 0.82 | 0.16 / 0.44 | |
+| Vesicles / placenta, spot worst quarter, truth = vote | 0.72 (soft 0.78) / 0.83 | 0.54 / 0.69 | |
 
-- **Two given masks** (agreement gives both the same number, so it cannot order them): our models' majority picks the better one, Dice lost 0.004 against 0.020 for
-  a random pick (vesicles) and 0.002 against 0.031 (placenta). **Three:** on placenta adding our models as one more "other mask" spots better (+0.095, +0.048 to
-  +0.142); on vesicles no gain. **All given masks:** agreement stays best on vesicles (real labels 0.89 order); on placenta our models beat it (0.82 against 0.57, 2 volumes).
-- **Suggestion for the judge's owner:** for 3D with one or two masks, order and spot by Dice with our models' majority; for placenta also add it as an "other mask".
-  Needs model weights in the app: the overnight run saved only masks, so the day run is now retraining a small reference with saved weights and testing whether
-  1 or 3 models keep the gain.
-- **Lamella, one given mask: nothing new beats loose pieces (0.84).** Our 8 fold models as reference 0.79 (0.62 to 0.91), SAM2 border match 0.78, feature probes
-  0.72 to 0.73, reverse classification accuracy 0.47 to 0.53 (dead). **Corrected mask first among 4:** every new check 11 to 38% per sequence (luck 25%, `energy_l1` 50%).
-- **Ready-made segmenters (SAM2, micro-sam) and pretrained features (SAM2 encoder, DINOv2): no use on the given masks** (E1, E2: 0.39 to 0.71 on given 3D, real labels
-  0.07 to 0.60). They do catch our own models' real mistakes (placenta 0.94 to 0.97, SynapseNet with real labels 0.88 to 0.97), so they may matter for users' real
-  model output, which looks more like ours than like the given masks. MemBrain-seg not tried yet.
-- **Running:** micro-sam second try, small-reference test. **Next:** reference with saved weights for the app, error maps from the reference (E6).
+- **Two given masks** (agreement gives both the same number): the reference picks the better one, Dice lost 0.004 vs 0.020 random (vesicles), 0.002 vs 0.031 (placenta).
+  **Three:** placenta spots better with the reference as one more "other mask" (+0.095, +0.048 to +0.142); vesicles no gain. **All masks:** agreement stays best on
+  vesicles (0.89 order, real labels); on placenta the reference beat it (0.82 against 0.57, 2 volumes).
+- **Where to look, one mask** (E6): blocks where the mask differs from the reference hold 75% of a vesicle mask's wrong voxels in the first 10% of the volume
+  (all-masks disagreement 80%, random 33%); placenta 20% (26%, 11%).
+- **Suggestion for the judge's owner** (open question in `AGENTS.md`): 3D with one or two masks: order, spot and map with `ref_agree`; placenta: also add it as an other mask.
+  Weights are 31 MB per object on the workstation; how the app ships them is open.
+- **Lamella, one given mask: nothing beats loose pieces (0.84).** Our fold models 0.79, SAM2 borders 0.78, feature probes 0.72, reverse classification accuracy
+  0.47 to 0.53 (dead); a rank average chosen inside folds 0.86 (+0.02, -0.06 to +0.11, not a gain). **Corrected mask first among 4:** every new check 11 to 38% per
+  sequence (luck 25%, `energy_l1` 50%).
+- **Ready-made segmenters (SAM2, micro-sam) and pretrained features (SAM2 encoder, DINOv2): no use on the given masks** (given 3D 0.39 to 0.71, real labels 0.07 to 0.60), but
+  they catch our own models' real mistakes (placenta 0.94 to 0.97, SynapseNet real labels 0.88 to 0.97). Users' real model output may look more like ours than like the
+  given masks, so they are a fallback for objects with no reference model.
+- **Running:** seeds and damaged images for the reference (E7), micro-sam second try. **Next:** the cases the reference gets most wrong (CryoET042: 0.33).
 
 ## For the Claude running this
 

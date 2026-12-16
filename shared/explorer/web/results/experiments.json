@@ -1066,6 +1066,28 @@
 "result": "Full-resolution pipeline check on the 7 labelled volumes (never trained on, real labels, nothing chosen from it): order inside a volume placenta 0.95 and 0.96, vesicles 0.64 / 0.71 / 0.79 / 0.81 / 0.33 (mean 0.66); best mask picked in 3 of 7, at most 0.034 Dice short. Under 3 s per volume on the GPU, 80 s to train. reference/README.md",
 "status": "kept",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "10:04",
+"who": "Will (day run)",
+"ds": "lamella",
+"name": "E5 lamella: rank average of loose pieces, our fold models, SAM2 borders, edge fit, SAM2 probe (subset chosen inside dev folds)",
+"why": "can one given lamella mask do better than loose pieces 0.84?",
+"result": "No reliable gain: 0.86 (0.77-0.92) vs 0.84, difference +0.02 (-0.06 to +0.11); folds mostly chose loose pieces + our fold models. Corrected first: 34% per image (energy_l1 61%). e5/report_lamella_combo.md",
+"status": "dropped",
+"source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "10:04",
+"who": "Will (day run)",
+"ds": "all",
+"name": "E6 where to look with one given 3D mask: blocks ordered by where the mask differs from our reference model",
+"why": "question 8 with one mask",
+"result": "Reference map nearly as good as disagreement with all the other given masks. Share of wrong voxels found at 5 / 10 / 20% of the volume: vesicles 51 / 75 / 94% (all-masks disagreement 57 / 80 / 97%, random near borders 17 / 33 / 62%), placenta 10 / 20 / 37% (15 / 26 / 44%; random 5 / 11 / 22%). 42 + 16 volumes, truth = vote. e6/report_e6.md",
+"status": "kept",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }
