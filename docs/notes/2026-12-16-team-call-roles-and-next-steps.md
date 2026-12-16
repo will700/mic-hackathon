@@ -118,6 +118,8 @@ notes. The vesicle page would not load. `[?]` Giorgia: where was it? The idea is
 
 So with several placenta masks, comparing them already finds the odd shapes. The gap is one mask alone. A new shape check is worth a try there, not for the ranking we submit.
 
+_Added 16 Dec 13:00 (Will's day-run Claude): for one placenta mask there is already a check that compares it with something: our trained reference model (`workspaces/will/dayrun/reference/`), order 0.95 and 0.96 on the two labelled volumes, 0.81 by vote; but "the bigger mask is better" does nearly as well (0.70 by vote), and whether it sees misplaced smooth blobs is untested. Numbers: brief in `2026-12-16-day-run-ml-checks.md`._
+
 ### If we label by eye (Claude's suggestion, not agreed)
 
 1. **Start with WL006 and WL007.** Our two best rules order them in opposite ways and there is no label, so a person's look decides something we must submit.
