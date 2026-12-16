@@ -102,24 +102,25 @@ outputs in `workspaces/will/overnight/design/out/`. The one final look (sealed a
 
 | # | Suggestion | Numbers, with interval and number of sequences or volumes | Sure, leaning or open |
 |---|---|---|---|
-| D1 | **No fixed groups.** One small recipe per job and per number of masks | Spot, several masks: `by_job` 0.955 (0.94 to 0.97) is the simplest design level with the best; `pillars` 0.93 and `flat` 0.94 are not level. One or two masks: most designs level (`by_job` 0.91, `flat` 0.90, `pillars` 0.89). **`pillars` beats 95% of 200 random groupings of the same checks in 0 of 15** dataset x setting x job cells. `by_need` = `pillars` in practice. SynapseNet: `by_job` best or level everywhere, `pillars` never level | close to sure |
+| D1 | **No fixed groups. After the final look: the simplest recipe** (one mask: average of all one-mask checks; several masks: one agreement check) | Spot, several masks: `by_job` 0.955 (0.94 to 0.97) is the simplest design level with the best; `pillars` 0.93 and `flat` 0.94 are not level. One or two masks: most designs level (`by_job` 0.91, `flat` 0.90, `pillars` 0.89). **`pillars` beats 95% of 200 random groupings of the same checks in 0 of 15** dataset x setting x job cells. `by_need` = `pillars` in practice. SynapseNet: `by_job` best or level everywhere, `pillars` never level . **Final look:** the recipe's lead disappears on held-back data (sealed 3D: `flat` 0.91, `pillars` 0.92, `by_job` 0.89 with one mask; several masks a single agreement check 0.94 to 0.98 on sealed, labelled and SynapseNet). Pillars tie `flat`, so they add nothing. `notes/final_look.md` | close to sure |
 | D2 | **One recipe per job** | Pick: a single check is level with every design (lamella 0.0008, vesicles 0.002 to 0.019 quality lost). Spot: a 2 to 3 check recipe. The best picker (small loose pieces, or agreement with others) is not the best spotter | leaning |
 | D3 | **Only the number of masks matters** | R7: the image router never beats Fixed; on vesicles the interval rules out a useful gain, on lamella it is level with the shuffled-features control. R1: no routing signal on any dataset (lamella -0.0012, vesicles -0.034, placenta +0.015, -0.001 to +0.039) | close to sure |
 | D4 | **Whole mask for the score; regions only for the map** | `by_region` as a score fails on vesicles (spot 0.32 to 0.58); as an ordering of places it is level with the best 'where' (all maps: 63% / 58% / 23% of wrong pixels in 10% of the area, random near borders 15% / 17% / 10%) | leaning |
-| D5 | **2 to 3 checks** | Gain stops at 2 to 3 checks chosen on training folds; more is flat or worse. Lamella one-mask recipe identical on 5 of 5 folds: loose pieces, edges on real edges, Pt layer cover | leaning |
-| D6 | **Yes, one mask can be judged, weakest on vesicles** | Spot one mask: lamella 0.92, placenta 0.97, vesicles 0.85 (0.78 without our broken model); control `image_average` 0.73. SynapseNet one mask 0.95 (0.88 without its broken model). With one mask the tool can order the queue and point at places; Accept with a promise needs several masks on placenta | leaning |
+| D5 | **One check with several masks (agreement); with one mask, average them all** | Gain stops at 2 to 3 checks chosen on training folds; more is flat or worse. Lamella one-mask recipe identical on 5 of 5 folds: loose pieces, edges on real edges, Pt layer cover. **Final look:** with several masks one agreement check is level with or better than 2 to 3 checks; with one mask the plain average holds up better on held-back data | leaning |
+| D6 | **Yes, one mask can be judged, weakest on vesicles** | Spot one mask: lamella 0.92, placenta 0.97, vesicles 0.85 (0.78 without our broken model); control `image_average` 0.73. SynapseNet one mask 0.95 (0.88 without its broken model). With one mask the tool can order the queue and point at places; Accept with a promise needs several masks on placenta. **Final look, real labels:** vesicles 0.88 with one mask, **placenta 0.35 to 0.65 (2 volumes): no promise for one placenta mask** | leaning |
 | D7 | **Name the kind of difference from the vote of the other masks** (several masks only) | Right in 79% (lamella), 77% (vesicles), 83% (placenta), 77% (SynapseNet) of bad masks, against 68 / 48 / 67 / 70% for always naming the commonest kind. Reasons from the design's weakest check are worse than the commonest kind everywhere (17 to 53%). With one mask: no reliable named mistake yet | leaning |
 | D8 | **Same code; one shared one-mask recipe; per-object recipes when there are other masks** | One mask, recipe chosen on the other two datasets: lamella 0.92 (own 0.92), placenta 0.94 (0.99), vesicles 0.90 (0.94); on SynapseNet, chosen on all three and applied unchanged: 0.95 (0.88 without its broken model). Several masks: own recipe better by 0.03 to 0.09 | leaning |
 | D9 | **A warning only; the verdict ignores image problems** | R6: wrong accepts at 10 / 20 / 30% reviewed unchanged on all three datasets (all intervals include 0) | close to sure |
 
-**The recommended design in five sentences.** The judge runs one small recipe of 2 to 3 label-free checks, chosen by object and by how many
-masks there are (one or two; three; four or more), and averages their scores after putting each on the scale of normal values for that
-object. With one mask the recipe is shape and image checks (small loose pieces, borders on real edges, plus object rules such as the Pt layer
-or the frame band); with several masks agreement takes over. The score is calibrated into the chance that the mask is fine, and Accept uses
-conformal cut-offs counted per sequence or volume (at most 5 / 10 / 20% bad among accepted for cautious, balanced, lenient on our data). The
-reason shown is the kind of difference from the vote of the other masks, and the map shows where the other masks disagree, or, with one mask,
-where a classifier learned from the mask disagrees with it. The kinds of evidence (image fit, physics, disagreement) stay on screen as headings,
-but they play no part in the calculation. It is built: `workspaces/will/overnight/judge/overnight_judge.py`.
+**The recommended design in five sentences (revised after the final look, 03:05).** With several masks the judge uses one agreement
+check (how much a mask overlaps the others), which spotted the worst masks at 0.94 to 0.98 on every held-back part, real labels included.
+With one mask it averages all its one-mask checks (loose pieces, borders on real edges, image fit, object rules such as the Pt layer or the
+frame band), each put on the scale of normal values for that object; this held at 0.91 to 0.92 on held-back data, except one placenta mask
+against the real labels, where nothing works yet. The score is calibrated into the chance that the mask is fine, and Accept uses conformal
+cut-offs counted per sequence or volume (at most 5 / 10 / 20% bad among accepted on our data, for cautious, balanced, lenient). The reason shown
+is the kind of difference from the vote of the other masks (right 64 to 100% of the time on held-back data), and the map shows where the other
+masks disagree; the three kinds of evidence stay on screen as headings but play no part in the calculation. It is built:
+`workspaces/will/overnight/judge/overnight_judge.py` (params `overnight-3-simple`; `RECIPE=by_job` rebuilds the 2-to-3-check variant).
 
 **What would change our minds.** A judge router that beats Fixed on a dataset with many more sequences; pillars beating random groupings on
 new data; or the recipe failing on the sealed or labelled volumes (see the report).
@@ -129,11 +130,12 @@ new data; or the recipe failing on the sealed or labelled volumes (see the repor
 ```
 ## 2026-12-16: How the judge combines its checks
 - **Who:** all four (proposed by Will's overnight run)
-- **Decision:** the judge uses a small recipe of 2 to 3 checks per object and per number of masks, not three pillars in the calculation.
-  The pillars stay as headings on screen. Reasons name the kind of difference from the vote of the other masks. No image router.
-- **Why:** pillars beat random groupings of the same checks in 0 of 15 tests and are not level with the best design with several masks
-  (0.93 against 0.955); the image router never beat a fixed recipe; reasons from the vote are right 77 to 83% of the time against
-  48 to 70% for naming the commonest mistake. Evidence: docs/notes/2026-12-15-judge-design-decision.md, overnight plan report.
+- **Decision:** with several masks the judge scores by agreement alone; with one mask it averages all its one-mask checks. No pillars in
+  the calculation (they stay as headings on screen), no image router. Reasons name the kind of difference from the vote of the other masks.
+- **Why:** pillars beat random groupings of the same checks in 0 of 15 tests; on held-back data (sealed, labelled, outside) a single
+  agreement check spots bad masks at 0.94 to 0.98 and the plain one-mask average at 0.91 to 0.92, level with or better than any recipe;
+  the image router never beat a fixed recipe; reasons from the vote are right 64 to 100% of the time against 36 to 100% for naming the
+  commonest mistake. One placenta mask cannot be judged yet (real labels, 2 volumes). Evidence: docs/notes/2026-12-15-judge-design-decision.md, overnight plan report.
 - **Affects:** shared/interface/judgement.py (pillars become a list of reasons), the app's judge, the write-up.
 - **Supersedes:** 2026-12-15: Product direction for 1.8: one QC and triage system with three evidence pillars (for how the score is calculated only).
 ```
