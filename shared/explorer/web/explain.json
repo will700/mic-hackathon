@@ -213,7 +213,7 @@
         { "tiles": [
           { "v": "68%", "small": "lamella, accepted", "t": "Balanced mode, with **5.9% bad** among them. Cautious: 4.1% bad. Lenient: 8.4%. Limits set on some folds, measured on others." },
           { "v": "87%", "small": "lamella, rejects", "t": "Of the masks it rejects, 87% are truly bad." },
-          { "v": "0 of 58", "small": "3D, top mask", "t": "Tested limit: accept the mask that agreement puts first. Bad in 0 of 42 vesicle and 0 of 16 placenta volumes (answer = vote); good in 7 of 7 with a real answer. **Not switched on.**", "cls": "weak" }
+          { "v": "0 bad", "small": "3D, of 58 top masks", "t": "Tested limit: accept the mask that agreement puts first. Bad in 0 of 42 vesicle and 0 of 16 placenta volumes (answer = vote); good in 7 of 7 with a real answer. **Not switched on.**", "cls": "weak" }
         ] },
         { "say": [
           ["On lamella the tool takes two thirds of the masks off the expert's desk, and about 6% of those are bad.", "\"Accepted masks are correct.\""],
@@ -375,8 +375,8 @@
         ["weak", "23%", "random: 10%"] ] },
       { "to": "queue", "name": "4. Review queue", "metric": "accepted with nobody looking, and the bad among them", "cells": [
         ["win", "68%", "accepted, 5.9% of them bad"],
-        ["weak", "0 of 42", "top masks bad. Not switched on"],
-        ["weak", "0 of 16", "top masks bad. Not switched on"] ] }
+        ["weak", "0 bad", "of 42 top masks, if accepted. Not switched on yet"],
+        ["weak", "0 bad", "of 16 top masks, if accepted. Not switched on yet"] ] }
     ],
     "legend": [["win", "works, on the given masks with real answers"], ["mark", "works, on other masks or against the vote"], ["weak", "weak, or tested but not in the judge yet"]]
   },
