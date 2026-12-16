@@ -548,9 +548,10 @@ def test_careless_people():
     def ask(path, body=None):
         h = http.client.HTTPConnection("127.0.0.1", server.server_address[1]); h.request("POST" if body else "GET", path, body and json.dumps(body), {"Content-Type": "application/json"}); r = h.getresponse(); return r.status, json.loads(r.read())
     line = {"kind": "decision", "case": "c0", "files": s.cases["c0"]["files"], "judge": s.cases["c0"]["judge"], "outcome": "reject", "mask": None, "next_step": "image again"}
-    f.rename(TMP / "away")
-    code, x = ask("/api/say", {"lines": [line]}); assert code == 500 and "cannot be found" in x["error"] and "cannot be found" in ask("/api/state")[1]["run"]["warning"] and not f.exists(), x
-    (TMP / "away").rename(f)
+    if os.name != "nt":  # Windows does not let anybody rename a folder that a program has open, so there it cannot happen
+        f.rename(TMP / "away")
+        code, x = ask("/api/say", {"lines": [line]}); assert code == 500 and "cannot be found" in x["error"] and "cannot be found" in ask("/api/state")[1]["run"]["warning"] and not f.exists(), x
+        (TMP / "away").rename(f)
     assert s.said()["c0"]["outcome"] == "accept" and ask("/api/say", {"lines": [line]})[0] == 200 and s.said()["c0"]["outcome"] == "reject"
     until(lambda: not ask("/api/state")[1]["run"]["warning"])  # the folder approved looks again after some seconds
     server.shutdown(); server.server_close()
@@ -721,7 +722,8 @@ def test_server():
     # What stopped us in front of the team: a place for the results given as a path from here, and a pasted path without its first slash
     if os.name != "nt":
         assert app.look(str(f.resolve())[1:])["folder"] == str(f.resolve())
-    short = App(results=os.path.relpath(f.parent / "short results")); seen = short.look(str(folder("short", 1))); assert pathlib.Path(seen["results"]).is_absolute()
+    here = os.path.splitdrive(os.getcwd())[0] == os.path.splitdrive(f)[0]  # on Windows there is no way from D: to C: without its name
+    short = App(results=os.path.relpath(f.parent / "short results") if here else str(f.parent / "short results")); seen = short.look(str(folder("short", 1))); assert pathlib.Path(seen["results"]).is_absolute()
     short.open(seen["folder"], "lamella", seen["results"]); short.runner.thread.join(); assert (f.parent / "short results/decisions.csv").is_file()
     secret = f / "secret.txt"; secret.write_text("secret")
     assert json.loads(ask("/api/state")[1])["open"] is False

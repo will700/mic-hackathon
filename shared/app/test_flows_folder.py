@@ -11,7 +11,7 @@ import numpy as np
 import tifffile
 from playwright.sync_api import expect, sync_playwright
 
-HERE, LIMIT = pathlib.Path(__file__).resolve().parent, 180
+HERE, LIMIT = pathlib.Path(__file__).resolve().parent, int(os.environ.get("FLOWS_LIMIT", 180))  # GitHub's computers are slower
 SAMPLE, NAMES = HERE / "mask_inbox/sample", sorted(f.name for f in (HERE / "mask_inbox/sample/images").iterdir())
 TMP = pathlib.Path(tempfile.mkdtemp(prefix="flows-")).resolve()
 with socket.socket() as s:

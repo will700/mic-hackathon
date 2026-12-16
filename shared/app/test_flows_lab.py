@@ -9,7 +9,7 @@ in the place of the lab's software, and a browser on the page. It stops at the f
 import contextlib, csv, http.client, http.server, json, os, pathlib, re, shutil, socket, subprocess, sys, tempfile, threading, time, urllib.request
 from playwright.sync_api import expect, sync_playwright
 
-HERE, LIMIT = pathlib.Path(__file__).resolve().parent, 180
+HERE, LIMIT = pathlib.Path(__file__).resolve().parent, int(os.environ.get("FLOWS_LIMIT", 180))  # GitHub's computers are slower
 SAMPLE, DOCS, WEB = HERE / "mask_inbox/sample", HERE / "mask_inbox/docs", HERE / "mask_inbox/web"
 TMP = pathlib.Path(tempfile.mkdtemp(prefix="flows-lab-")).resolve()
 holes = [socket.create_server(("127.0.0.1", 0)) for _ in range(5)]

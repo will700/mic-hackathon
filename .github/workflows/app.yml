@@ -18,9 +18,10 @@ jobs:
         python: ["3.11", "3.14"]
     name: ${{ matrix.os }}, Python ${{ matrix.python }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 30
     env:
       UV_PYTHON: ${{ matrix.python }}
+      FLOWS_LIMIT: 400
     steps:
       - uses: actions/checkout@v7
         with:
