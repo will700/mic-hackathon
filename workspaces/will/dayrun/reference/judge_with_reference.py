@@ -132,3 +132,21 @@ def _accept_several(image, masks, object, spacing):
 
 judge_with_reference_accept.cuts_by = judge_with_reference.cuts_by
 judge_with_reference_accept.placeholder = True
+
+
+# ---- proposal after E22 (16 Dec, 15:45): the same judge with the vesicle Accept switched off.
+def judge_with_reference_accept_safe(image, masks, object, spacing=None):
+    """judge_with_reference_accept, except vesicles never get Accept (always Review; order, quality, maps and reasons unchanged).
+    Why (E22): on masks from our own 11 trained vesicle models (real model mistakes), the shipped vesicle Accept breaks its promise: one or two masks,
+    balanced accepts 87% with 43% bad (target 10%); three or more, 72% with 18% bad. A cut that restores it on model masks (reference 0.90, agreement 0.93,
+    chosen in volume folds) accepts none of the given masks: model masks agree with the reference and with each other far more than given masks do, so
+    no single cut serves both. Placenta and lamella hold (E22, E23) and are unchanged."""
+    out = judge_with_reference_accept(image, masks, object, spacing)
+    if object == "vesicle" and any(v == "accept" for v in out["verdict"].values()):
+        out["verdict"] = {m: ("review" if v == "accept" else v) for m, v in out["verdict"].items()}
+        out["why"] += " Vesicles: no promise yet (masks from real models fool these limits), so a person decides."
+    return out
+
+
+judge_with_reference_accept_safe.cuts_by = judge_with_reference.cuts_by
+judge_with_reference_accept_safe.placeholder = True
