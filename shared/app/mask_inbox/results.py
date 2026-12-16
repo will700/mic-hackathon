@@ -7,8 +7,8 @@
       corrected/       copies of accepted masks, with what the person said filled in (correct.py)
       scores.csv       one row per mask
       decisions.csv    one row per case: the tool's verdict and the person's, who wins
-      messages.jsonl   with --notify: what the lab was told (lab.py)
-      seen.jsonl       which image each mask came with. Lines are only ever added
+      messages.jsonl   for a lab: what it is told (lab.py)
+      seen.jsonl       which image each mask came with, and when. Lines are only ever added
 """
 import collections, contextlib, csv, datetime, io, itertools, json, multiprocessing, os, pathlib, threading, time
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
@@ -86,6 +86,7 @@ class Store:
         self.path, self.lock = pathlib.Path(path).expanduser().resolve(), threading.RLock()
         self.run, self.cases, self.revs, self.rev, self.lines, self.heard, self.seen, self.warning = {}, {}, {}, 0, [], 0, None, None
         self.moved, self.wrote, self.born, self.known, self.saved = time.time(), 0, {}, 0, 0
+        self.arrived = []  # the last cases that came in, for the page
         try:
             if create:
                 theirs = [n for n in OURS if (self.path / n).exists()]
@@ -146,8 +147,11 @@ class Store:
         size = f.stat().st_size if f.exists() else 0
         if size != self.known:
             self.known = size
-            for line in read_lines(f):
-                self.born.setdefault(line.get("case"), {})[line.get("mask")] = line.get("image")
+            lines = read_lines(f)
+            for line in lines:
+                if line.get("mask"):
+                    self.born.setdefault(line.get("case"), {})[line["mask"]] = line.get("image")
+            self.arrived = [{"time": t, "case": id} for t, id in dict.fromkeys((x["time"], x.get("case")) for x in lines if x.get("time"))][-20:]
             self.rev += 1
         f = self.path / "answers.jsonl"
         size = f.stat().st_size if f.exists() else self.heard
@@ -238,10 +242,11 @@ class Store:
         born = self.born.get(id, {})
         return [m for m in masks.values() if not m.startswith("bad") and born.get(m, image) != image]
 
-    def remember(self, cases):
+    def remember(self, cases, posted=False):
         """Write down which image the masks of these cases came with. The first time counts, also when a lab sends an old mask together
-        with a new image: two images do not give the same mask to the last pixel."""
-        new = []
+        with a new image: two images do not give the same mask to the last pixel. An upload (posted) leaves a line also if nothing in it
+        is new, as the lab wants to see that it came."""
+        new, time_ = [], now()
         for id, files in cases:
             image, masks = readers.parts(files)
             born = self.born.setdefault(id, {})
@@ -249,7 +254,9 @@ class Store:
                 for m in set(masks.values()):
                     if not m.startswith("bad") and m not in born:
                         born[m] = image
-                        new.append({"kind": "came", "case": id, "image": image, "mask": m})
+                        new.append({"time": time_, "kind": "came", "case": id, "image": image, "mask": m})
+            if posted and not new:
+                new.append({"time": time_, "kind": "came", "case": id})
         if new:
             add_lines(self.path / "seen.jsonl", new)
 
@@ -535,7 +542,7 @@ class Runner:
             return None
         case["files"] = readers.fingerprint(case, self.object)
         with self.store.lock:
-            self.store.remember([(id, case["files"])])
+            self.store.remember([(id, case["files"])], posted=True)
             if self.store.cases.get(id, {}).get("files") != case["files"]:
                 self.store.put(self.waits(case, True))
                 if not self.alive():

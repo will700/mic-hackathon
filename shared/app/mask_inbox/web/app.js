@@ -54,7 +54,7 @@ function connection(up) {
 }
 const offline = () => (down ? `<div class="notice off" role="alert">${icon('alert')} The tool has stopped. Nothing you do now is saved, but everything before is. Start the tool and open the same folder again.</div>` : '');
 // The lab's own address, which hears each decision. Only there while something is wrong with it
-const labLine = () => { const l = RUN?.lab; return l?.trouble ? `<div class="notice lab">${icon('alert')} <span>Your lab's address, ${esc(l.to)}, ${esc(l.trouble)}. ${l.waiting === 1 ? '1 message waits' : `${l.waiting} messages wait`}. The tool keeps trying.</span></div>` : ''; };
+const labLine = () => { const l = RUN?.lab; return l?.trouble ? `<div class="notice lab">${icon('alert')} <span>Your lab's address, ${esc(l.to)}, ${esc(l.trouble)}. ${l.waiting === 1 ? '1 message waits' : `${l.waiting} messages wait`}. ${l.stopped ? 'The tool has stopped sending' : 'The tool keeps trying'}. <a href="#/connect">See why</a></span></div>` : ''; };
 async function poll() {
   clearTimeout(sync.timer);
   const s = await ask(`state?since=${sync.rev}&boot=${sync.boot}`);
@@ -169,6 +169,7 @@ function queue() {
       <button role="tab" data-tab="${k}" aria-selected="${k === tab}"><b></b><span class="name">${icon(r.icon, 18)}${r.name}${r.formal ? ` <span class="formal">(${r.formal})</span>` : ''}</span><small>${r.what}</small></button>`).join('')}</div>
     <div id="list">${list.length ? `${columns()}<ol class="list">${list.map(row).join('')}</ol>` : empty()}</div>
     <p class="small subtle" id="models"></p>
+    ${SAMPLE ? '' : '<p class="small"><a href="#/connect">Connect your lab</a></p>'}
     ${DEMO ? DEMO.credit() : SAMPLE ? `<p class="small subtle">Images and masks: Casper Berger and Michele Darrow, <a href="https://doi.org/10.5281/zenodo.24786597" target="_blank" rel="noopener">Zenodo 24786597</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. We made them smaller.</p>` : ''}
   </main>`;
   document.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => { tab = b.dataset.tab; queue(); $(`[data-tab="${tab}"]`).focus(); }));
@@ -630,6 +631,7 @@ function start() {
       <form class="path"><label for="folder">Or paste where it is</label><div><input class="field" id="folder" autocomplete="off" spellcheck="false" value="${esc(remembered())}"><button class="btn big" id="look">Open</button></div></form>
       <p class="warn" role="alert" id="oops" hidden></p></section>
     <section id="found" hidden></section>
+    <p class="small">Do the images come from your lab's own software? <a href="#/connect">Connect your lab</a></p>
     <p class="small subtle">Icons: <a href="https://runeicons.com">Rune Icons</a>, Apache 2.0.</p>
   </main>`;
   const oops = (text) => { $('#oops').hidden = !text; $('#oops').innerHTML = text ? `${icon('alert')}<span>${esc(text)}</span>` : ''; };
@@ -766,7 +768,7 @@ function render() {
   const [, page, id, step] = location.hash.split('/');
   let name = ''; try { name = decodeURIComponent(id || ''); } catch { /* a broken link opens the inbox */ }
   const c = page === 'case' && CASES[name];
-  c && isJudged(c) ? caseView(c, step === 'check') : page === 'start' || !RUN ? start() : queue();
+  c && isJudged(c) ? caseView(c, step === 'check') : page === 'connect' ? connect() : page === 'start' || !RUN ? start() : queue();
   scrollTo(0, sync.y || 0); if (sync.ready) sync.y = 0;
 }
 // The focus ring is for people on a keyboard. A re-drawn button that gets its focus back after a click does not need one.

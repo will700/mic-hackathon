@@ -13,6 +13,8 @@ from mask_inbox.server import App, listen, serve
 
 HERE = pathlib.Path(__file__).resolve().parent
 TMP = pathlib.Path(tempfile.mkdtemp(prefix="app-test-")) if __name__ == "__main__" else None  # not once more in every process of the judge
+if TMP:
+    os.environ["APPDATA" if os.name == "nt" else "XDG_CONFIG_HOME"] = str(TMP / "config")  # where the lab's address is kept. Not yours
 
 
 def fails(act, *words):
@@ -370,7 +372,7 @@ class Receiver:
     def __init__(self):
         with socket.socket() as s:
             s.bind(("127.0.0.1", 0)); self.port = s.getsockname()[1]
-        self.got, self.code, self.slow, self.then, self.url = [], 200, 0, None, f"http://127.0.0.1:{self.port}/decisions?key=HIDDEN"
+        self.got, self.raw, self.more, self.code, self.slow, self.then, self.url = [], [], {}, 200, 0, None, f"http://127.0.0.1:{self.port}/decisions?key=HIDDEN"
 
     def up(self):
         me = self
@@ -380,11 +382,11 @@ class Receiver:
 
             def do_POST(self):
                 assert self.path == "/decisions?key=HIDDEN"
-                me.got.append(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
+                body = self.rfile.read(int(self.headers["Content-Length"])); me.raw.append(({k.lower(): v for k, v in self.headers.items()}, body.decode())); me.got.append(json.loads(body))
                 code = me.code.get(me.got[-1]["case"], 200) if isinstance(me.code, dict) else me.code  # one number for all, or one for a case
                 if me.then: me.then()
                 time.sleep(me.slow)
-                try: self.send_response(code); self.send_header("Content-Length", "0"); self.end_headers()
+                try: self.send_response(code); [self.send_header(*h) for h in {"Content-Length": "0", **me.more}.items()]; self.end_headers()
                 except OSError: pass
 
         self.server = http.server.ThreadingHTTPServer(("127.0.0.1", self.port), Answer); self.server.daemon_threads = True
@@ -531,12 +533,12 @@ def test_decisions_go_out():
     app.store.say([{**about("c0"), "outcome": None}]); told(11, event="needs_person", mask=None)      # undo: theirs again, not the tool's
     app.store.say([{"kind": "mode", "mode": "cautious"}]); told(13, event="needs_person", mode="cautious")  # c1 and c2
     app.store.say([{"kind": "mode", "mode": "balanced"}]); told(15, event="decided")
-    r.code = 302; assert app.outbox.send({}) == ("answers with error 302", 302); r.got.pop()   # followed, it could end on a page that says 200
+    r.code = 302; assert app.outbox.send({}) == ("answers with error 302", 302, 0); r.got.pop()   # followed, it could end on a page that says 200
     r.code = 500; app.store.say([{**about("c1"), "outcome": "accept", "mask": 2}]); until(lambda: len(r.got) >= 17 and state()["trouble"] == "answers with error 500 to the message about c1")
     assert r.got[-1] == r.got[-2]; r.code = 200; until(lambda: not state()["waiting"])
     agree(results, r.got); app.close(); r.server.shutdown(); r.server.server_close()
     assert "HIDDEN" not in "".join(p.read_text(errors="replace") for p in results.rglob("*") if p.is_file())
-    fails(lambda: lab.Outbox(app.store, "http://lab example/HIDDEN"), "--notify")
+    fails(lambda: lab.Outbox(app.store, "http://lab example/HIDDEN"), "cannot be used")
 
 
 def test_never_a_wrong_accept():
@@ -819,6 +821,8 @@ class Reader:
         x = json.loads(body)
         if label == "message":
             until(lambda: x in [y["message"] for y in read_lines(self.here / "my-images/results/messages.jsonl") if y["kind"] == "message"])
+        elif label == "test":
+            assert x == lab.TEST
         elif label == "answer":
             assert json.dumps(x, separators=(",", ":")) in self.out
         else:
@@ -850,9 +854,15 @@ def test_docs_run():
         r = readers_["your-folder"]; Image.fromarray(np.uint8([[0, 10], [20, 7]])).save(r.here / "from-my-program.png")
         subprocess.run([sys.executable, "convert.py"], cwd=r.here, check=True); assert tifffile.imread(r.here / "my-images/masks/model_1/grid1.tif").tolist() == [[0, 2], [1, 0]]
         # the receiver does the right thing with a repeat and with an old version
-        r = readers_["receiving-decisions"]; message = lambda v: {"case": "img_0022", "version": v, "outcome": "review", "mask": None, "next_step": None}
-        for v in (3, 3, 2, 1, 4):
-            q = urllib.request.Request(f"http://127.0.0.1:{r.other['9000']}/decisions", json.dumps(message(v)).encode()); assert urllib.request.urlopen(q).status == 204
+        r = readers_["receiving-decisions"]; message = lambda v: {"event": "needs_person", "case": "img_0022", "version": v, "outcome": "review", "mask": None, "next_step": None}
+        secret, box = (r.here / "secret.txt").read_text().strip(), Store(r.here / "other", create=True); box = lab.Outbox(box, f"http://127.0.0.1:{r.other['9000']}/decisions", {"secret": secret, "old": []})
+        assert [box.send(m)[1] for m in (*map(message, (3, 3, 2, 1, 4)), lab.TEST, lab.TEST)] == [204] * 7 and "A test message arrived" in r.heard() and all(m["event"] != "test" for m in json.loads((r.here / "last_messages.json").read_text()).values())
+        # nobody else can send it a decision: no signature, a wrong one, or a real message that is sent again much later
+        box.signs = None; unsigned = box.send(message(9))[1]; box.signs = {"secret": "whsec_" + "A" * 40, "old": []}; wrong = box.send(message(9))[1]; box.signs["secret"] = secret
+        time_ = time.time; time.time = lambda: time_() - 400
+        try: late = box.send(message(9))[1]
+        finally: time.time = time_
+        assert unsigned == wrong == late == 401
         assert re.findall(r"^img_0022 version (\d)", r.heard(), re.M) == ["1", "3", "4"] and json.loads((r.here / "last_messages.json").read_text())["img_0022"]["version"] == 4
     finally:
         [r.stop() for r in readers_.values()]
@@ -991,6 +1001,173 @@ def test_same_as_the_teams_judge():
     finally:
         del os.environ["MASKCHECK_MODELS"]
     print(f"    {len(cases)} cases are the same" + ("" if any(a is theirs.judge_with_reference_accept and len(m) < 3 for _, _, m, a, _ in cases) else ". Not compared: one or two masks with a model file"))
+
+
+def test_connect_page():
+    """The page "Connect your lab": turn it on, set and change the address, try it. Nothing that waits is lost, and nothing is sent to two addresses."""
+    f, app = folder("connect", 3), App(judge_file("says yes", "def judge(*a): return good(*a)\n")); server = serve(app, 0); port = server.server_address[1]
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+
+    def ask(path, body=None, **headers):
+        h = http.client.HTTPConnection("127.0.0.1", port, timeout=40)
+        h.request("POST" if body is not None else "GET", path, json.dumps(body) if body is not None else None, {"Content-Type": "application/json", **{k.replace("_", "-"): v for k, v in headers.items()}})
+        r = h.getresponse(); return r.status, json.loads(r.read())
+    ends = lambda: ask("/api/lab")[1]
+    address = lambda to: ask("/api/address", {"address": to})
+    say = lambda id, **d: app.store.say([{"kind": "decision", "case": id, "files": app.store.cases[id]["files"], "judge": app.store.cases[id]["judge"], **d}])
+    no, new = {"outcome": "reject", "next_step": "segment again"}, {"outcome": "reject", "next_step": "image again"}
+    a, b = Receiver(), Receiver()
+    # off: the page offers the folder that is open. What was judged and decided stays
+    assert ends() == {"on": False, "folder": "", "object": None} and address(a.url)[0] == 400 == ask("/api/test", {})[0] == ask("/api/secret", {})[0]
+    app.open(f, "lamella"); app.runner.thread.join(); say("c0", **no); before = {id: c["files"] for id, c in app.store.cases.items()}
+    assert ends()["folder"] == str(f.resolve()) and address(a.url)[0] == 400 and not lab.keeps(f.resolve() / "results").exists()
+    (TMP / "mine/data").mkdir(parents=True)
+    for bad in ({"folder": str(TMP / "mine"), "object": "lamella"}, {"folder": "here", "object": "lamella"}, {"folder": str(f), "object": "spoon"}): assert ask("/api/connect", bad)[0] == 400, bad
+    assert not app.door and app.store.run["status"] == "finished" and ask("/sample/api/connect", {"folder": str(f), "object": "lamella"})[0] == 400
+    with contextlib.closing(lab.Lock(f / "results/.notify.lock")): assert ask("/api/connect", {"folder": str(f), "object": "lamella"})[0] == 400 and not app.door      # another window has it
+    assert ask("/api/connect", {"folder": str(f), "object": "lamella"})[0] == 200 and ask("/api/connect", {"folder": str(f), "object": "lamella"})[0] == 400
+    assert {id: c["files"] for id, c in app.store.cases.items()} == before and app.store.said("c0")["c0"]["outcome"] == "reject"
+    # no address yet: the messages wait, and no notice says that something is wrong
+    until(lambda: ends()["waiting"] == 3); assert ends()["to"] is ends()["trouble"] is app.state(0, None)["run"]["lab"] is None
+    # another website cannot turn it on, read it, or change where decisions go. Nor can a form, which needs no permission to send text
+    for path, body in (("/api/lab", None), ("/api/connect", {}), ("/api/address", {"address": b.url}), ("/api/address", {}), ("/api/test", {}), ("/api/secret", {}), ("/api/secret", {"new": True})):
+        for h in ({"Origin": "http://evil.example"}, {"Origin": "null"}, {"Origin": f"http://127.0.0.1:{port + 1}"}, {"Host": f"evil.example:{port}"}): assert ask(path, body, **h)[0] == 403, (path, h)
+        assert body is None or ask(path, body, Content_Type="text/plain")[0] == 400
+    second = listen(app, "127.0.0.1:0", "open sesame"); threading.Thread(target=second.serve_forever, daemon=True).start()
+    assert post(second.server_address[1], [], None, "/api/address", Authorization="Bearer open sesame")[0] == 404 and ends()["to"] is None; second.shutdown()
+    for bad in ("lab.example", "ftp://lab.example", "http://lab example/HIDDEN", "http://lab.example:99999/HIDDEN", "http://lab.example/\nHIDDEN", "http://lab.example/" + "x" * 2000):
+        code, said = address(bad); assert code == 400 and "HIDDEN" not in said["error"] and "example" in said["error"], (bad, said)
+    # an address that is down, then another one. What waits goes there, and the first hears nothing
+    assert address(a.url)[0] == 200; until(lambda: ends()["trouble"]); x = ends(); assert "no program is listening" in x["trouble"] and x["to"] == f"http://127.0.0.1:{a.port}" and x["waiting"] == 3 and not x["sent"]
+    file = lab.keeps(app.store.path); assert a.url in file.read_text() and (os.name == "nt" or file.stat().st_mode & 0o77 == 0 == file.parent.stat().st_mode & 0o77)
+    b.up(); address(b.url); until(lambda: not ends()["waiting"], 5); assert len(b.got) == 3 and not ends()["trouble"]; agree(f / "results", b.got)   # at once, not after the pause of the old one
+    # the new one is refused a message: changed back, the first gets only that one
+    b.code = 500; say("c1", **no); until(lambda: ends()["trouble"] == "answers with error 500 to the message about c1"); b.got.clear(); a.up(); address(a.url); until(lambda: not ends()["waiting"], 5)
+    assert [(m["case"], m["version"]) for m in a.got] == [("c1", 2)]; agree(f / "results", [*a.got, *(x["message"] for x in read_lines(f / "results/messages.jsonl") if x["kind"] == "message" and x["message"]["case"] != "c1")])
+    # changed while a message is on its way. The old one says yes: it is not sent again. It says no: the new one gets it, at once
+    for code, gets in ((200, 0), (500, 1)):
+        a.got.clear(); b.got.clear(); a.code, a.slow, b.code = code, 1, 200; say("c2", **(no if gets else new)); until(lambda: a.got); address(b.url)
+        until(lambda: not ends()["waiting"], 5); assert (len(a.got), len(b.got)) == (1, gets), (code, a.got, b.got); address(a.url)
+    a.code, a.slow = 200, 0
+    # taken away: decisions wait, and only the newest is sent once there is an address again, also when the tool was off in between
+    assert address("")[0] == 200 and "HIDDEN" not in file.read_text() and ends()["to"] is None; a.got.clear(); b.got.clear()
+    say("c1", outcome="accept", mask=1); until(lambda: ends()["waiting"] == 1); say("c1", **new); until(lambda: app.outbox.last["c1"]["message"]["next_step"] == "image again"); assert not a.got and ask("/cases/c1")[1]["outcome"] == "reject"
+    app.close(); again = App(app.spec); again.serve(f, "lamella"); time.sleep(1); assert not a.got and len(again.outbox.waiting) == 1 and not again.outbox.to
+    again.notify(a.url); until(lambda: not again.outbox.waiting); assert [(m["case"], m["version"], m["next_step"]) for m in a.got] == [("c1", 4, "image again")]; again.close()
+    # started again, it knows the address. One from the command wins, is not saved, and cannot be changed on the page
+    again = App(app.spec); again.serve(f, "lamella"); assert again.outbox.to.endswith(str(a.port)) and not again.given; again.close()
+    app.serve(f, "lamella", notify=b.url); assert ends()["given"] and ends()["to"].endswith(str(b.port)) and address(a.url)[0] == address("")[0] == 400 and a.url in file.read_text()
+    b.got.clear(); app.close(); app.serve(f, "lamella"); assert ends()["to"].endswith(str(a.port))
+    # a test is marked as one, is no news about any case, and says what came back
+    made = (f / "results/messages.jsonl").read_bytes(); a.got.clear(); test = lambda to=a.url: (address(to), ask("/api/test", {})[1])[1]
+    x = test(); assert (x["trouble"], x["status"]) == (None, 200) and a.got == [lab.TEST] and lab.TEST["event"] == "test" and not (lab.TEST["outcome"] or lab.TEST["case"] or lab.TEST["mask"] or lab.TEST["version"])
+    for code, words in ((500, "error 500"), (302, "error 302"), (404, "error 404")): a.code = code; x = test(); assert x["status"] == code and words in x["trouble"]
+    hangs = socket.create_server(("127.0.0.1", 0)); lab.WAIT = 1; x = test(f"http://127.0.0.1:{hangs.getsockname()[1]}/HIDDEN"); lab.WAIT = 20; hangs.close()  # takes the call and never answers
+    assert "within 20 seconds" in x["trouble"] and .9 < x["seconds"] < 4 and "HIDDEN" not in json.dumps(x)
+    assert "no program" in test("http://127.0.0.1:9/HIDDEN")["trouble"] and "cannot find" in test("http://nobody.invalid/HIDDEN")["trouble"] and "HTTPS" in test(a.url.replace("http:", "https:"))["trouble"]
+    a.code = 200; test(); assert (f / "results/messages.jsonl").read_bytes() == made and ends()["to"].endswith(str(a.port)), "a test left a trace"
+    # it comes back: a test that arrives ends the waiting
+    a.code = 500; say("c2", outcome="accept", mask=2); until(lambda: ends()["trouble"]); a.code = 200; app.outbox.later = {"c2": (time.monotonic() + 60, 60, "x")}; test(); until(lambda: not ends()["waiting"], 5)
+    # the examples work as they are printed, and the page sees them come in
+    here = TMP / "example"; here.mkdir(); im, m = picture(9); save(here / "image.tif", im); save(here / "mask.tif", m); x = ends()["examples"]; (here / "send.py").write_text(x["python"])
+    for cmd in ([sys.executable, "send.py"], *([["bash", "-ec", x["curl"]]] if os.name != "nt" and shutil.which("curl") else [])):
+        seen = len(read_lines(f / "results/seen.jsonl")); out = subprocess.run(cmd, cwd=here, capture_output=True, text=True); assert json.loads(out.stdout)["judging"], out
+        assert ends()["arrived"]["case"] == "my-image" and len(read_lines(f / "results/seen.jsonl")) > seen
+    until(lambda: (ends()["sent"] or {}).get("case") == "my-image"); log = ends()["log"]; assert len(log) == 8 and [x["way"] for x in log if x["case"] == "my-image"] == ["out", "in"] and log == sorted(log, key=lambda x: x["time"], reverse=True), log
+    # nowhere but in that one file
+    assert "HIDDEN" not in json.dumps([ends(), app.state(0, None)]) + "".join(p.read_text(errors="replace") for p in f.rglob("*") if p.is_file())
+    app.close(); app.door = None; file.write_text("{"); fails(lambda: app.serve(f, "lamella"), "cannot be read"); assert not app.door; file.unlink(); app.serve(f, "lamella", notify=b.url); app.close()
+    for r in (a, b): r.server.shutdown(); r.server.server_close()
+    server.shutdown(); server.server_close()
+
+
+def genuine(secret, headers, body):
+    """Is it signed as the Standard Webhooks spec says? Written here from the spec, and not with the tool's own code."""
+    import base64, hashlib, hmac
+    want = hmac.new(base64.b64decode(secret.removeprefix("whsec_")), f"{headers['webhook-id']}.{headers['webhook-timestamp']}.{body}".encode(), hashlib.sha256).digest()
+    return abs(time.time() - int(headers["webhook-timestamp"])) < 30 and "v1," + base64.b64encode(want).decode() in headers["webhook-signature"].split(" ")
+
+
+def test_standard_webhooks():
+    """Messages follow https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md"""
+    r = Receiver(); r.up(); r.code = 500; app, port, f = lab_app("signed", r.url, judge_file("fine", "def judge(*a): return good(*a)\n")); store = app.store
+    post(port, upload(1), "a"); until(lambda: len(r.raw) > 1); one, two = r.raw[:2]
+    assert one[0]["webhook-id"] == two[0]["webhook-id"] and one[1] == two[1] and re.fullmatch(r"msg_\w{32}", one[0]["webhook-id"]) and r.got[0]["case"] == "a", "a repeat is the same message"
+    # the secret is shown once. A new one takes over, and for a day the old one signs too, so nothing is lost meanwhile
+    old = app.reveal(); assert re.fullmatch(r"whsec_[A-Za-z0-9+/]{43}=", old) and genuine(old, *one) and not genuine(old, one[0], one[1] + " "); fails(app.reveal, "shown before")
+    new = app.reveal(new=True); assert new != old; fails(app.reveal, "shown before"); r.code = 200; until(lambda: not app.outbox.waiting); last = r.raw[-1]
+    assert genuine(old, *last) and genuine(new, *last) and len(last[0]["webhook-signature"].split()) == 2 and last[0]["webhook-id"] == one[0]["webhook-id"]
+    app.outbox.test(); x, y = r.raw[-1][0]["webhook-id"], (app.outbox.test(), r.raw[-1])[1]; assert x != y[0]["webhook-id"] and genuine(new, *y)
+    post(port, upload(2), "a"); until(lambda: (r.got[-1]["case"], r.got[-1]["version"]) == ("a", 2)); v2 = r.raw[-1]; assert v2[0]["webhook-id"] != one[0]["webhook-id"] and genuine(new, *v2)
+    file = lab.keeps(store.path); saved = json.loads(file.read_text()); entry, = saved["secrets"].values(); entry["old"][0]["until"] = 1; file.write_text(json.dumps(saved)); app.close()
+    # started again: the same secret, and the old one is out after its day. Another address gets one of its own
+    app, port, _ = lab_app("signed", r.url, app.spec); app.outbox.test(); assert genuine(new, *r.raw[-1]) and not genuine(old, *r.raw[-1]); app.close()
+    other = Receiver(); other.up(); app, port, _ = lab_app("signed", other.url, app.spec); app.outbox.test(); assert not genuine(new, *other.raw[-1]) and genuine(app.reveal(), *other.raw[-1]); app.close()
+    # one of their own, from the environment. It is not kept, and a bad one is refused without being repeated
+    mine = "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"; os.environ[lab.SECRET] = mine; before = file.read_bytes(); app, port, _ = lab_app("signed", r.url, app.spec); assert lab.SECRET not in os.environ
+    app.outbox.test(); assert genuine(mine, *r.raw[-1]) and app.ends(1)["secret"] == "given" and file.read_bytes() == before; fails(lambda: app.reveal(new=True), lab.SECRET)
+    for bad in ("secretHIDDEN", "whsec_HIDDEN", "whsec_" + "A" * 100): assert bad[6:] not in fails(lambda: lab.key(bad), lab.SECRET)
+    # the official library says so too, and its own example comes out the same here
+    sent = []; app.outbox.call, time_ = lambda url, body, headers: sent.append(headers) or (None, 200, 0), time.time; time.time = lambda: 1614265330; dumps = json.dumps; lab.json.dumps = lambda *a, **k: '{"test": 2432232314}'
+    try: app.outbox.send({}, id="msg_p5jXN8AQM9LWM0D4loKWxJek")
+    finally: time.time, lab.json.dumps = time_, dumps
+    del app.outbox.call; assert sent[0]["webhook-signature"] == "v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE="
+    if shutil.which("uv"):
+        code = "import sys, json; from standardwebhooks import Webhook\nfor s, h, b in json.load(sys.stdin): print(Webhook(s).verify(b, h)['event'])"
+        out = subprocess.run(["uv", "run", "--no-project", "--with", "standardwebhooks", "python", "-c", code], input=json.dumps([(old, *last), (new, *last), (new, *v2), (mine, *r.raw[-1])]), capture_output=True, text=True, cwd=TMP); assert out.stdout.split() == ["decided"] * 3 + ["test"], out
+    # it says when to come back: not before. One that has too much to do (503) gets nothing at all until then
+    box = app.outbox; left = lambda due: due - time.monotonic(); r.more = {"Retry-After": "30"}; r.code = 503; post(port, upload(3), "b"); until(lambda: box.trouble); assert 25 < left(box.down[0]) < 38 and not box.later
+    r.code = 400; box.down = 0, 1, None; until(lambda: box.later); assert 25 < left(box.later["b"][0]) < 38 and box.down[0] == 0
+    for rest, least, most in (("12", 12, 12), ("x", 0, 0), ("", 0, 0), ("-5", 0, 0), ("9" * 30, 86400, 86400), (time.strftime("%a, %d %b %Y %H:%M:%S GMT", time.gmtime(time.time() + 60)), 55, 60)): assert least <= lab.asked(rest) <= most, rest
+    waits = {box.pause(8, 0) for _ in range(50)}; assert len(waits) > 10 and 8 <= min(waits) and max(waits) <= 10
+    # 410 Gone: no more messages, and the page says so. A test that arrives starts it again
+    r.more, r.code = {}, 410; box.later = {}; until(lambda: box.stopped); n = len(r.got); post(port, upload(4), "c"); until(lambda: len(box.waiting) == 2); time.sleep(1.5); state = app.state(0, None)["run"]["lab"]
+    assert len(r.got) == n and state["stopped"] and "410" in state["trouble"] and app.ends(1)["stopped"]; box.test(); assert box.stopped; r.code = 200; box.test(); until(lambda: not box.waiting); assert not box.stopped
+    agree(f / "results", [m for m in r.got if m["event"] != "test"])
+    said = json.dumps([app.ends(1), app.state(0, None)]) + "".join(p.read_text(errors="replace") for p in f.rglob("*") if p.is_file()); assert not any(s[6:] in said for s in (old, new, mine)), "a secret got out"
+    app.close(); [(x.server.shutdown(), x.server.server_close()) for x in (r, other)]
+
+
+def test_openapi():
+    """The description of the web calls says what the tool really answers. Read by the usual packages, not by us."""
+    api, page = json.loads((DOCS / "openapi.json").read_text()), (DOCS / "sending-images.md").read_text(); about = tomllib.loads((HERE / "pyproject.toml").read_text())["project"]
+    assert (api["info"]["title"], api["info"]["version"]) == (NAME, about["version"]); said = api["paths"]["/cases"]["post"]["responses"]
+    assert sorted(said) == re.findall(r"^\| (\d{3}) \|", page, re.M), "the table of errors in the docs"
+    r = Receiver(); r.up(); app, port, f = lab_app("openapi", r.url, judge_file("fine too", "def judge(*a): return good(*a)\n")); seen = []; second = listen(app, "127.0.0.1:0", "open sesame"); threading.Thread(target=second.serve_forever, daemon=True).start()
+
+    def got(path, code, kind="application/json", p=None, **headers):
+        h = http.client.HTTPConnection("127.0.0.1", p or port); h.request("GET", path, headers=headers); a = h.getresponse(); body = a.read(); assert (a.status, a.getheader("Content-Type")) == (code, kind), (path, a.status)
+        seen.append((re.sub(r"(/cases/)[^/]+", r"\1{case}", path), "get", code, json.loads(body) if "json" in kind else None)); return seen[-1][3]
+
+    def sent(code, *a, **k):
+        x = post(k.pop("p", port), *a, **k); assert x[0] == code, x; seen.append(("/cases", "post", *x)); return x[1]
+    sent(202, upload(1))
+    sent(400, upload(1)[:1], "new"); sent(401, upload(1), p=second.server_address[1]); sent(403, upload(1), Origin="http://evil.example"); sent(404, upload(1), path="/cases/c1"); sent(413, [], **{"Content-Length": str(10 ** 12)})
+    h = http.client.HTTPConnection("127.0.0.1", port); h.putrequest("POST", "/cases"); h.putheader("Content-Type", "multipart/form-data; boundary=x"); h.endheaders(); a = h.getresponse(); assert a.status == 411; seen.append(("/cases", "post", 411, json.loads(a.read())))
+    take = app.door.take; app.door.take = lambda *a: (_ for _ in ()).throw(OSError(28, "No space left on device")); sent(500, upload(1)); app.door.take = take
+    app.close(); app, port, _ = lab_app("openapi", r.url, app.spec); until(lambda: app.store.cases["c1"]["status"] == "done" and not app.outbox.waiting); time.sleep(2.5); got("/cases", 200); got("/cases", 403, Origin="null"); got("/cases/nobody", 404); got("/cases/c1/corrected", 404); got("/cases/c1/corrected", 403, Host="evil.example")
+    assert got("/cases/c1", 200)["outcome"] == "accept"; got("/cases/c1", 403, Host="evil.example"); c = app.store.cases["c1"]; about = {"case": "c1", "files": c["files"], "judge": c["judge"]}
+    app.store.say([{**about, "kind": "decision", "outcome": "reject", "next_step": "image again"}]); got("/cases/c1", 200)
+    app.store.say([{**about, "kind": "spot", "spot": None, "path": [[60, 50], [90, 50], [90, 70], [60, 70]], "says": 3}, ]); app.store.say([{**about, "kind": "decision", "outcome": "accept", "mask": 1, "corrected": "s:1=3"}]); assert got("/cases/c1", 200)["corrected"]
+    got("/cases/c1/corrected", 200, "image/tiff"); app.runner.stop(); sent(202, upload(2), "c1"); assert got("/cases/c1", 200)["event"] == "waiting"
+    second = listen(app, "127.0.0.1:0", "open sesame"); threading.Thread(target=second.serve_forever, daemon=True).start(); q = second.server_address[1]; got("/cases", 401, p=q); got("/cases/c1", 401, p=q); got("/cases/c1/corrected", 401, p=q); got("/cases", 200, p=q, Authorization="Bearer open sesame")
+    app.outbox.test(); hooks = [("test" if m["event"] == "test" else "message", m, sorted(k for k in h_ if k.startswith("webhook-"))) for m, (h_, _) in zip(r.got, r.raw)]; assert {h_[0] for h_ in hooks} == {"test", "message"}
+    # every answer that is described was really given, and nothing else. Every field too
+    described = {(path, way, int(code)) for path, ways in api["paths"].items() for way, x in ways.items() for code in x["responses"]}; assert described == {x[:3] for x in seen}, described ^ {x[:3] for x in seen}
+    for m, schema in [(m, api["components"]["schemas"]["Test" if n == "test" else "Message"]) for n, m, _ in hooks]: assert list(m) == list(schema["properties"])
+    assert all(h_[2] == sorted(p["name"] for p in api["webhooks"][h_[0]]["post"]["parameters"]) for h_ in hooks)
+    if shutil.which("uv"):
+        code = """import sys, json
+from openapi_spec_validator import validate
+from jsonschema import Draft202012Validator
+api, seen, hooks = json.load(sys.stdin); validate(api)
+def fits(x, schema): Draft202012Validator({**schema, "components": api["components"]}).validate(x)
+for path, way, code, x in seen:
+    for kind in api["paths"][path][way]["responses"][str(code)]["content"].values(): x is None or fits(x, kind["schema"])
+for name, x, _ in hooks: fits(x, api["webhooks"][name]["post"]["requestBody"]["content"]["application/json"]["schema"])
+print("fits")"""
+        out = subprocess.run(["uv", "run", "--no-project", "--with", "openapi-spec-validator", "--with", "jsonschema", "python", "-c", code], input=json.dumps([api, seen, hooks]), capture_output=True, text=True, cwd=TMP); assert out.stdout.strip() == "fits", out.stderr[-1500:]
+    app.close(); second.shutdown(); r.server.shutdown(); r.server.server_close()
 
 
 if __name__ == "__main__":

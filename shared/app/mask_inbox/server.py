@@ -1,11 +1,11 @@
 """The page's server. It listens on this computer only, and hands out three things: the page, the results folder that is open, and the
 list of what is inside a folder the person chose. For a lab it also takes in cases, here and, with a password, at a second address."""
-import hmac, http.server, json, mimetypes, os, pathlib, re, secrets, socket, subprocess, sys, tempfile, threading, time, unicodedata, urllib.parse
-from . import HERE, NAME, OBJECTS, Problem, judging, lab, readers
+import hmac, http.server, json, mimetypes, os, pathlib, re, secrets, shlex, socket, subprocess, sys, tempfile, threading, time, unicodedata, urllib.parse
+from . import HERE, NAME, OBJECTS, SECRET, Problem, judging, lab, readers
 from .results import Lock, Runner, Store
 
-WEB = {"/": "index.html", "/app.js": "app.js", "/style.css": "style.css"}
-DOCS = {"html": "text/html", "js": "text/javascript", "css": "text/css", "md": "text/plain", "webp": "image/webp"}  # the docs folder is also a website of its own
+WEB = {"/": "index.html", "/app.js": "app.js", "/connect.js": "connect.js", "/style.css": "style.css"}
+DOCS = {"html": "text/html", "js": "text/javascript", "css": "text/css", "md": "text/plain", "json": "application/json", "webp": "image/webp"}  # the docs folder is also a website of its own
 PICTURE = re.compile(r"/results/cases/([A-Za-z0-9_-]+\.(?:webp|thumb\.webp|masks\.gz))")
 QUIET = 60  # seconds without news before the page says so, or five times the slowest case so far if that is longer
 
@@ -14,10 +14,11 @@ class App:
     """What is open now: one results folder, and the run that fills it if this process started one. The sample is a second App of its
     own, with its own page under /sample/, so whatever a person tries there cannot reach what they have open."""
     def __init__(self, spec="built-in", workers=None, results=None, sample=True):
+        self.secret = os.environ.pop(SECRET, "").strip()  # popped, so a judge does not see it, and before the sample's App looks for it
         self.sample, self.temporary = App("sample", sample=False) if sample else None, None  # always our own judge, as the tour needs a case it asks about
         self.spec, self.workers, self.results = spec, workers, results
         self.store, self.runner, self.boot, self.lock, self.choosing = None, None, "", threading.RLock(), threading.Lock()
-        self.door, self.outbox = None, None  # only for a lab
+        self.door, self.outbox, self.given, self.address, self.outside = None, None, False, None, None  # only for a lab. given: the address came with the command. outside: the port for other computers
 
     def try_sample(self):
         """The images that come with the tool, fresh each time, with results in a temporary folder."""
@@ -31,17 +32,94 @@ class App:
             if old:
                 old.cleanup()
 
-    def serve(self, folder, object, mode=None, notify=None):
-        """For a lab: watch a folder, take in cases by web call, and tell the lab's address what was decided."""
-        folder = lab.ready(folder)
-        self.store = Store(self.results or folder / "results", create=True)
-        self.outbox = lab.Outbox(self.store, notify) if notify else None
-        self.door = lab.Door(folder)
-        if mode and mode != self.store.mode():
-            self.store.say([{"kind": "mode", "mode": mode}])
-        self.runner, self.boot = Runner(self.store, folder, object, self.spec, self.workers, door=self.door).start(), secrets.token_hex(4)
-        if self.outbox:
-            self.outbox.start()  # not before the run has looked at the folder: it knows which results are out of date
+    def serve(self, folder, object, mode=None, notify=None, results=None):
+        """For a lab: watch a folder, take in cases by web call, and tell the lab's address what was decided. All of it, or nothing changes."""
+        folder, held = lab.ready(folder), []
+        store = Store(results or self.results or folder / "results", create=True)
+        try:
+            address = notify or lab.kept(store.path)["address"]
+            outbox = lab.Outbox(store, address, self.signs(store, address)); held.append(outbox)
+            door = lab.Door(folder); held.append(door)
+            if mode and mode != store.mode():
+                store.say([{"kind": "mode", "mode": mode}])
+            runner = Runner(store, folder, object, self.spec, self.workers, door=door).start()
+        except BaseException:
+            for x in held:
+                x.held.close()
+            raise
+        self.store, self.outbox, self.door, self.given, self.address, self.runner, self.boot = store, outbox, door, bool(notify), address, runner, secrets.token_hex(4)
+        outbox.start()  # not before the run has looked at the folder: it knows which results are out of date
+
+    def signs(self, store, address, **more):
+        if address:
+            lab.where(address)
+        if self.secret:
+            lab.key(self.secret)
+            if more and address:
+                lab.keep(store.path, {**lab.kept(store.path), "address": address})
+            return {"secret": self.secret, "shown": True, "old": []}
+        return lab.signing(store.path, address, **more) if address else None
+
+    def connect(self, folder, object):
+        """The same from the page, while the tool is running: for the folder that is open, with what is judged and decided there, or for another."""
+        with self.lock:
+            if not self.sample:
+                raise Problem("The sample cannot be connected to a lab.")
+            if self.door:
+                raise Problem(f"This window works for your lab already, on {self.door.folder}.")
+            folder = pathlib.Path(folder.strip().strip("'\"")).expanduser()
+            if not folder.is_absolute():
+                raise Problem("Paste the whole path of the folder, from the start.")
+            if object not in OBJECTS:
+                raise Problem("Choose what is in the images.")
+            folder = lab.ready(folder)
+            if self.runner:
+                self.runner.stop()  # nothing is lost: the new run carries on where it was
+            self.serve(folder, object, results=self.store.path if self.store and self.store.run.get("folder") == str(folder) else None)
+
+    def notify(self, address):
+        """Set the lab's address, or with "" take it away. On disk first, so what the page was told also holds after a restart."""
+        with self.lock:
+            if not self.door:
+                raise Problem("Connect your lab first.")
+            if self.given:
+                raise Problem("The address came with the command that started the tool, after --notify. Change it there.")
+            address = address.strip()
+            if not address:
+                lab.forget(self.store.path)
+            self.outbox.point(address, self.signs(self.store, address, use=True) if address else None)
+            self.address = address
+
+    def reveal(self, new=False):
+        """The secret that signs messages to the lab, shown once. With new, another one takes its place."""
+        with self.lock:
+            if not self.door or not self.address:
+                raise Problem("Save an address first.")
+            if self.secret:
+                raise Problem(f"The signing secret came with the command that started the tool, in {SECRET}. Change it there.")
+            if new:
+                lab.signing(self.store.path, self.address, new=True)
+            secret = lab.show(self.store.path, self.address)
+            self.outbox.signs = lab.signing(self.store.path, self.address)
+            return secret
+
+    def ends(self, port):
+        """For the page "Connect your lab": does each end work, and what went through. Never the whole address of the lab."""
+        with self.lock:
+            store, door, out = self.store, self.door, self.outbox
+        run = store.run if store else {}
+        if not door:
+            here = run.get("folder", "")
+            return {"on": False, "folder": here if here and pathlib.Path(here).is_dir() else "", "object": run.get("object")}
+        store.listen()
+        quote = shlex.quote if os.name != "nt" else '"{}"'.format
+        usual = store.path == door.folder / "results"
+        went = [{**x, "way": way} for way, some in (("out", out.sent), ("in", store.arrived)) for x in reversed(list(some))]
+        return {"on": True, "folder": str(door.folder), "judging": self.judging(), "send": f"http://127.0.0.1:{port}/cases", "examples": lab.examples(port), "outside": self.outside,
+                "command": f"{NAME} serve {quote(str(door.folder))} --object {run.get('object')} --port {port}" + ("" if usual else f" --results {quote(str(store.path))}"),
+                "to": out.to, "given": self.given, "trouble": out.trouble, "stopped": out.stopped, "waiting": len(out.waiting),
+                "secret": out.signs and ("given" if self.secret else "shown" if out.signs["shown"] else "new"),
+                "log": sorted(went, key=lambda x: x["time"], reverse=True)[:8], "arrived": store.arrived[-1] if store.arrived else None, "sent": out.sent[-1] if out.sent else None}
 
     def judging(self):
         """For the lab: is the run at work, or is what it sends only being kept?"""
@@ -121,7 +199,7 @@ class App:
             return {**base, "open": True, "boot": self.boot, "rev": store.rev, "mode": store.mode(),
                     "run": {"status": status, "mine": mine, "error": run.get("error"), "folder": run.get("folder"), "results": str(store.path), "object": run.get("object"),
                             "judge": run.get("judge", {}).get("name"), "placeholder": run.get("placeholder_scores", True) or any(c["placeholder_scores"] for c in judged), "notes": run.get("notes", []),
-                            "warning": store.warning, "serves": bool(self.door), "lab": self.outbox and {"to": self.outbox.to, "trouble": self.outbox.trouble, "waiting": len(self.outbox.waiting)}, "total": len(all_), "done": len(judged), "current": [c["id"] for c in all_ if c["status"] == "running"],
+                            "warning": store.warning, "serves": bool(self.door), "lab": self.outbox and self.outbox.to and {"to": self.outbox.to, "trouble": self.outbox.trouble, "stopped": self.outbox.stopped, "waiting": len(self.outbox.waiting)}, "total": len(all_), "done": len(judged), "current": [c["id"] for c in all_ if c["status"] == "running"],
                             "quiet": round(quiet) if status == "running" and quiet > max(QUIET, 5 * slowest) else 0, "seconds_left": round(pace * left) if pace else None},
                     "cases": [{**c, "said": said.get(id, {})} for id, c in store.cases.items() if store.revs[id] > since]}
 
@@ -270,6 +348,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self.send(f.read_bytes(), kind if kind.startswith("image") else f"{kind}; charset=utf-8")
         if path == "/api/state":
             return self.send(app.state(int(ask.get("since", "0")) if ask.get("since", "0").isdigit() else 0, ask.get("boot")))
+        if path == "/api/lab":
+            return self.send(app.ends(self.server.server_address[1]))
         m = PICTURE.fullmatch(path)
         if store and m:
             f = store.path / "cases" / m[1]
@@ -293,7 +373,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self.send({"error": "The page sent something the tool does not understand."}, code=400)
         try:
             ask = json.loads(self.rfile.read(size) or b"{}")
-            assert isinstance(ask, dict) and all(isinstance(ask.get(k) or "", str) for k in ("folder", "object", "results"))
+            assert isinstance(ask, dict) and all(isinstance(ask.get(k) or "", str) for k in ("folder", "object", "results", "address"))
         except (ValueError, AssertionError):
             return self.send({"error": "The page sent something the tool does not understand."}, code=400)
         if path == "/api/sample":
@@ -306,8 +386,20 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if path == "/api/open":
             app.open(app.look(ask.get("folder") or "")["folder"], ask.get("object") or "", ask.get("results"))
             return self.send({"ok": True})
+        if path == "/api/connect":
+            app.connect(ask.get("folder") or "", ask.get("object") or "")
+            return self.send({"ok": True})
         if not app.store:
             raise Problem("No folder is open.")
+        if path == "/api/address":
+            app.notify(ask.get("address") or "")
+            return self.send({"ok": True})
+        if path == "/api/test":
+            if not app.door:
+                raise Problem("Connect your lab first.")
+            return self.send(app.outbox.test())
+        if path == "/api/secret":
+            return self.send({"secret": app.reveal(ask.get("new") is True)})
         if path == "/api/pause":
             if app.runner:
                 app.runner.stop()

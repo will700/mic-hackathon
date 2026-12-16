@@ -411,3 +411,29 @@ details[open] > summary .icon { transform: rotate(180deg); }
 .pin.fixed { background: var(--ink); color: var(--paper); box-shadow: none; }
 .foot .link.plain { justify-self: center; padding: var(--s-1) var(--s-2); }
 #undo + #missed { margin-left: var(--s-4); }
+
+/* The page "Connect your lab" (connect.js) */
+.connect { max-width: 720px; margin: 0 auto; padding: var(--s-6) var(--s-5) var(--s-7); display: grid; gap: var(--s-5); }
+.connect .lead { margin-top: var(--s-2); font-size: var(--t-16); max-width: 60ch; }
+.connect #ends, .card, .connect #out { display: grid; gap: var(--s-4); min-width: 0; }
+.card { padding: var(--s-5); background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-2); }
+.card > *, .connect .path > * { min-width: 0; }
+.card .choice, .card > .btn { justify-self: start; }
+.card h3 + .choice { margin-top: var(--s-2); }
+.card-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px var(--s-4); }
+.card-head span, .card p, .went { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.card code { font: .95em/1.5 var(--mono); color: var(--ink); }
+.copy { display: flex; align-items: flex-start; gap: var(--s-2); min-width: 0; padding: var(--s-2); background: var(--fill); border-radius: var(--r-2); }
+.copy > pre, .copy > code { flex: 1; min-width: 0; margin: 0; padding: 6px var(--s-2); overflow: auto; max-height: 260px; font: var(--t-13)/1.5 var(--mono); color: var(--ink); white-space: pre; }
+.connect .path { gap: var(--s-2); }
+.connect .path > label + .field { display: block; }
+.connect .pair { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+#out-state, #lab-said { display: flex; gap: var(--s-2); }
+#out-state:empty, #lab-said:empty, #lab-oops:empty { display: none; }
+#out-state .icon { margin-top: 2px; }
+.went { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-1); font-size: var(--t-13); }
+.went li { display: flex; gap: var(--s-3); }
+.went .num { flex: none; color: var(--subtle); }
+.where .copy { margin-top: var(--s-2); }
+body:has(.connect) #lab { display: none; }  /* this page says it itself */
+@media (max-width: 900px) { .connect { padding: var(--s-5) var(--s-4); } .card { padding: var(--s-4); } }

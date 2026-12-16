@@ -63,3 +63,5 @@ the web calls are described in OpenAPI, the server is a normal container with on
 - 14:15 (A): the real judge is in the app and on `main`; `placeholder.py` is gone, the default judge is `built-in`. New: limits come per case (`cuts` in each case, none for volumes), `scores.csv` has `rank_score` and `quality` in place of `score`.
 - 14:24: scope cut to one person, sign-in stays on a branch. New: setup prompts for coding agents, Yoel's idea (H). The real judge and 20 sample images are on `main` (A).
 - 14:25: Yoel's idea: a monkey in the porcelain shop. Agent M started; finds are in `workspaces/yoel/monkey/found.md`.
+- 14:30 (G): the page "Connect your lab" and messages by the Standard Webhooks spec, checked against its official example and library. `docs/openapi.json` describes the web calls. **For H:** set `MASKCHECK_WEBHOOK_SECRET`, or keep the
+  folder `$XDG_CONFIG_HOME/maskcheck` between starts. Otherwise a new container makes a new signing secret, and the lab's software refuses its messages. The page shows `http://127.0.0.1:PORT/cases` as the address to send to.

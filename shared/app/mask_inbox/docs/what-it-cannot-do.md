@@ -63,11 +63,11 @@ There is no time limit for a judge. After a minute without news, or longer if yo
 
 - **Your images and masks** stay on your computer. The tool sends them nowhere.
 - **One download:** with the extra `models` installed, the tool fetches a model file from GitHub, once. Nothing about your images is sent.
-- **The page** can only be opened on the same computer. Everyone who is logged in to that computer while the tool runs can see it and decide.
-- **Decisions leave the computer only if you ask for it,** with [`--notify`](receiving-decisions.md). The message holds the image's name and the decision, and no picture.
+- **The page** can only be opened on the same computer. Everyone who is logged in to that computer while the tool runs can see it, decide, and change the lab's address.
+- **Decisions leave the computer only if you ask for it,** with [`--notify` or on the page "Connect your lab"](receiving-decisions.md). The message holds the image's name and the decision, and no picture.
 - **Other computers can send images only if you open a second address,** with [`--listen`](sending-images.md#from-another-computer) and a password. They cannot see anything.
 - **The connection to that second address is not encrypted.** Put it behind your own HTTPS server.
-- **The address you give to `--notify`** is visible to other users of the same computer, in the list of running programs. The page and the files show only its start.
+- **The address you give to `--notify`** is visible to other users of the same computer, in the list of running programs. The page and the files show only its start. To avoid this, set it on the page "Connect your lab".
 
 ## Never tested
 

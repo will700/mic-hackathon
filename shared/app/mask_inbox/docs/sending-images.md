@@ -2,7 +2,7 @@
 
 Your lab's software can hand each new image to the tool, and get the decision back. There are two ways in: a web call, or files in a folder. Both end in the same inbox.
 
-In the web call, an image together with its masks is called a **case**.
+In the web call, an image together with its masks is called a **case**. All calls are described in [openapi.json](openapi.json), in the OpenAPI format, which many programs can read.
 
 ## Start the tool
 
@@ -16,6 +16,8 @@ maskcheck serve cases --object lamella --port 8321
 This opens the inbox and waits for images. `cases` is the folder where they are kept. It is made if it is not there. Use an empty folder, or one with the folders `images` and `masks`. To be told each decision, add `--notify` and [your own address](receiving-decisions.md). On a computer without a screen, add `--no-browser`.
 
 Leave it running, and open a second terminal for the next steps.
+
+You can also start the tool without `serve`, and click "Connect your lab" on the page. That page shows the address to send to, an example to copy, and when the last image came in.
 
 ## Send a case
 
@@ -127,6 +129,7 @@ You get an error status and one sentence. Nothing is saved then.
 | 202 | Saved. The case will be judged |
 | 400 | Something in the upload is wrong. Correct it before you send again |
 | 401 | The password is missing or wrong |
+| 403 | The call came from a web page, or used another name for this computer than `127.0.0.1` or `localhost` |
 | 404 | The address is wrong, there is no such case, or the tool was not started with `serve` |
 | 411 | The upload does not say how long it is (`Content-Length`) |
 | 413 | More than 1 GB. Save the files in the folder instead |

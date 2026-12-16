@@ -3,9 +3,10 @@
     FOLDER/.incoming/   uploads that are not complete yet
     FOLDER/replaced/    files that a newer upload took the place of. Nothing a lab sent is ever deleted
     results/messages.jsonl   every message made, and every one delivered. Lines are only ever added
+    ~/.config/maskcheck/     the lab's address, if it was set on the page, and the secret that signs messages. Only this user can read it
 """
-import base64, email, email.utils, http.client, json, os, pathlib, re, secrets, shutil, ssl, threading, time, unicodedata, urllib.parse
-from . import Problem, readers
+import base64, collections, email, email.utils, hashlib, hmac, http.client, json, math, os, pathlib, random, re, secrets, shutil, socket, ssl, tempfile, threading, time, unicodedata, urllib.parse
+from . import NAME, SECRET, Problem, readers
 from .results import Lock, add_lines, now, read_lines
 
 LIMIT = 1_000_000_000  # bytes in one upload. Bigger volumes go through the folder
@@ -267,28 +268,160 @@ def ask(store, outbox, name):
         return told["message"] if told and told["message"]["files"] == tag(c["files"]) else message(store, c, store.said(name).get(name, {}), store.mode())
 
 
+def where(address):
+    """The lab's address, taken apart, and the start of it. The start is all that is ever shown: the rest may hold a secret."""
+    try:
+        assert address.isascii() and address.isprintable() and " " not in address and len(address) <= 2000
+        url = urllib.parse.urlsplit(address)
+        assert url.scheme in ("http", "https") and url.hostname
+        return url, f"{url.scheme}://{url.hostname}{f':{url.port}' if url.port else ''}"
+    except (AssertionError, ValueError):
+        raise Problem("The lab's address cannot be used. It must look like https://lab.example/decisions.") from None  # or the address would be in the error
+
+
+def keeps(results):
+    """The file with the lab's address for one results folder. Not in that folder, as people share it. One file for each, so two windows
+    never write the same one."""
+    try:
+        home = pathlib.Path(os.environ.get("APPDATA" if os.name == "nt" else "XDG_CONFIG_HOME") or pathlib.Path.home() / ".config")
+    except RuntimeError:
+        raise Problem("This account has no home folder, so the lab's address cannot be kept. Give it with --notify.")
+    return home / NAME / f"lab-{hashlib.sha256(str(results).encode()).hexdigest()[:16]}.json"
+
+
+def kept(results):
+    """What was saved for this results folder: the address that was set on the page, or None, and a signing secret for each address there was."""
+    f = keeps(results)
+    try:
+        all_ = json.loads(f.read_text(encoding="utf-8"))
+        if all_["address"]:
+            where(all_["address"])
+        for x in all_["secrets"].values():
+            key(x["secret"])
+        return all_
+    except FileNotFoundError:
+        return {"results": str(results), "address": None, "secrets": {}}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, Problem):  # not taken for "no address": then nobody would notice that the lab hears nothing
+        raise Problem(f"The lab's address was saved in {f}, and cannot be read from there. Delete that file, and set the address again.") from None
+
+
+def keep(results, all_):
+    f, new = keeps(results), None
+    try:
+        f.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        fd, new = tempfile.mkstemp(dir=f.parent)  # made so that only this user can read it
+        with open(fd, "w", encoding="utf-8") as out:
+            json.dump(all_, out)
+            out.flush()
+            os.fsync(out.fileno())
+        os.replace(new, f)
+    except OSError as e:
+        if new:
+            pathlib.Path(new).unlink(missing_ok=True)
+        raise Problem(f"The lab's address and its signing secret could not be saved in {f.parent}: {e.strerror or e}. Make that folder one you may write in, or give both when you start the tool, with --notify and {SECRET}.")
+
+
+def key(secret):
+    """The bytes of a signing secret, in the form that Standard Webhooks gives it."""
+    try:
+        assert secret.startswith("whsec_")
+        out = base64.b64decode(secret[6:], validate=True)
+        assert 24 <= len(out) <= 64
+        return out
+    except (AssertionError, ValueError):
+        raise Problem(f"The signing secret cannot be used. It must be whsec_ and then 24 to 64 random bytes in base64. Is {SECRET} right?") from None
+
+
+def signing(results, address, new=False, use=False):
+    """The secret for this address, made the first time. With new it gets another one, and for a day both sign, so the lab can change over
+    without missing a message. use: this is the address of the page from now on."""
+    all_ = kept(results)
+    at = hashlib.sha256(address.encode()).hexdigest()[:16]  # not the address: one that was taken away should be gone
+    was = all_["secrets"].get(at)
+    if new or not was:
+        old = [x for x in was["old"] if x["until"] > time.time()] + [{"secret": was["secret"], "until": time.time() + 86400}] if was else []
+        all_["secrets"][at] = {"secret": f"whsec_{base64.b64encode(secrets.token_bytes(32)).decode()}", "shown": False, "old": old}
+    if use:
+        all_["address"] = address
+    if new or not was or use:
+        keep(results, all_)
+    return all_["secrets"][at]
+
+
+def forget(results):
+    """The address is taken away. Its secret stays, so it still fits if the same address comes back."""
+    keep(results, {**kept(results), "address": None})
+
+
+def show(results, address):
+    """The secret, for the person to put in their software. Only once: after that they can only make a new one."""
+    if signing(results, address)["shown"]:
+        raise Problem("This signing secret was shown before. Make a new one.")
+    all_ = kept(results)
+    x = all_["secrets"][hashlib.sha256(address.encode()).hexdigest()[:16]]
+    x["shown"] = True
+    keep(results, all_)
+    return x["secret"]
+
+
+# A message that tries the connection. Every field of a real one is there, but with no case and no outcome, so nobody can act on it.
+# Version 0 is older than any real message
+TEST = {"event": "test", "case": None, "version": 0, "files": None, "outcome": None, "mask": None, "decided_by": None, "next_step": None, "corrected": None, "mode": None,
+        "why": "A test of the connection. This is not a decision.", "placeholder_scores": True}
+WAIT = 20  # seconds for an answer. Standard Webhooks says 15 to 30
+BUSY = (429, 502, 503, 504)  # it has too much to do, so no message is sent for a while. Any other error is about one message
+WRONG = ((socket.gaierror, "has a name that this computer cannot find"), (ConnectionRefusedError, "does not answer, as no program is listening there"), (TimeoutError, "does not answer within 20 seconds"),
+         (ssl.SSLCertVerificationError, "has a certificate that this computer does not trust"), (ssl.SSLError, "does not speak HTTPS"), ((ConnectionError, http.client.HTTPException), "ends the call without an answer"))
+
+
+def examples(port):
+    """The same upload twice, for the page to copy: in a terminal, and from Python."""
+    to = f"http://127.0.0.1:{port}/cases"
+    curl = [f"{'curl.exe' if os.name == 'nt' else 'curl'} {to}", "-F case=my-image", "-F image=@image.tif", "-F model_1=@mask.tif"]
+    return {"curl": (" " if os.name == "nt" else " \\\n  ").join(curl), "python": f'''import pathlib, urllib.request
+
+case = "my-image"
+files = {{"image": "image.tif", "model_1": "mask.tif"}}
+
+body = f'--edge-of-file\\r\\nContent-Disposition: form-data; name="case"\\r\\n\\r\\n{{case}}\\r\\n'.encode()
+for name, path in files.items():
+    body += f'--edge-of-file\\r\\nContent-Disposition: form-data; name="{{name}}"; filename="file.tif"\\r\\n\\r\\n'.encode()
+    body += pathlib.Path(path).read_bytes() + b"\\r\\n"
+body += b"--edge-of-file--\\r\\n"
+
+kind = {{"Content-Type": "multipart/form-data; boundary=edge-of-file"}}
+with urllib.request.urlopen(urllib.request.Request("{to}", body, kind)) as answer:
+    print(answer.read().decode())'''}
+
+
+def asked(rest):
+    """Retry-After in seconds: a number, or a date. At most a day, so a mistake there does not silence us."""
+    try:
+        rest = int(rest) if rest.strip().isdecimal() else email.utils.parsedate_to_datetime(rest).timestamp() - time.time()
+    except (ValueError, TypeError, OverflowError):
+        return 0
+    return min(max(rest, 0), 86400)
+
+
 class Outbox:
     """Tells the lab what was decided. What to tell is worked out from the results, by comparing each case with the last message about
-    it. So it does not matter who decided, in which window, or whether this was running at the time."""
+    it. So it does not matter who decided, in which window, or whether this was running at the time. Without an address the messages are
+    made all the same, and wait for one."""
     SAME = ("outcome", "mask", "decided_by", "next_step", "corrected", "placeholder_scores")
 
-    def __init__(self, store, address):
-        try:
-            assert address.isascii() and address.isprintable() and " " not in address
-            self.url = urllib.parse.urlsplit(address)
-            assert self.url.scheme in ("http", "https") and self.url.hostname
-            self.to = f"{self.url.scheme}://{self.url.hostname}{f':{self.url.port}' if self.url.port else ''}"  # all that is ever shown: the rest may hold a secret
-        except (AssertionError, ValueError):
-            raise Problem("The address after --notify cannot be used. It must look like https://lab.example/decisions.")
+    def __init__(self, store, address=None, signs=None):
+        self.point(address, signs)
         self.store, self.file, self.held = store, store.path / "messages.jsonl", Lock(store.path / ".notify.lock")
         self.last, self.waiting, self.looked, self.making, self.stopping = {}, {}, None, threading.Lock(), threading.Event()  # waiting: the newest message about a case, if it has not arrived
-        self.down, self.later = (0, 1, None), {}  # (not before, then wait this long, what is wrong): for the whole address, and for a case it refuses
+        self.sent, made = collections.deque(maxlen=20), {}  # sent: the last ones that arrived, for the page
         for line in read_lines(self.file):
             try:
                 if line["kind"] == "message":
-                    self.last[line["message"]["case"]] = self.waiting[line["message"]["case"]] = line
-                elif line["case"] in self.waiting and self.waiting[line["case"]]["message"]["version"] == line["version"]:
+                    self.last[line["message"]["case"]] = self.waiting[line["message"]["case"]] = made[line["message"]["case"], line["message"]["version"]] = line
+                    continue
+                if line["case"] in self.waiting and self.waiting[line["case"]]["message"]["version"] == line["version"]:
                     del self.waiting[line["case"]]
+                self.sent.append(self.brief(line["time"], made[line["case"], line["version"]]["message"]))
             except (KeyError, TypeError):
                 pass
         self.thread = threading.Thread(target=self.go, daemon=True)
@@ -297,13 +430,41 @@ class Outbox:
         self.thread.start()
         return self
 
+    def point(self, address, signs=None):
+        """Where messages go from now on, and the secret they are signed with. What still waits goes there too, and what another address has
+        confirmed does not. With None, all of it waits."""
+        self.signs = signs
+        self.url, self.to = where(address) if address else (None, None)
+        self.down, self.later = (0, 1, None), {}  # (not before, then wait this long, what is wrong): for the whole address, and for a case it refuses
+
+    @property
+    def stopped(self):
+        """It said 410 Gone: it wants no more messages. They wait until a person tries it again."""
+        return self.down[0] == math.inf
+
+    @staticmethod
+    def brief(time, message):
+        return {"time": time, "case": message["case"], "outcome": message["outcome"]}
+
+    def test(self):
+        """Send TEST, and say what came back."""
+        url, to = self.url, self.to
+        if not url:
+            raise Problem("Save an address first.")
+        began = time.monotonic()
+        trouble, code, _ = self.send(TEST, url, f"msg_{secrets.token_hex(16)}")
+        if not trouble and url is self.url:  # it is back, so what waits need not wait longer
+            self.down, self.later = (0, 1, None), {}
+        return {"to": to, "trouble": trouble, "status": code, "seconds": round(time.monotonic() - began, 1)}
+
     def go(self):
         """Send each case's newest message. If nobody answers, all wait. If the lab's software refuses one, only that case waits."""
         while not self.stopping.wait(.3):
             try:
                 self.make()
                 for case in list(self.waiting):
-                    if self.stopping.is_set() or time.monotonic() < self.down[0]:
+                    url = self.url
+                    if not url or self.stopping.is_set() or time.monotonic() < self.down[0]:
                         break
                     due, pause, _ = self.later.get(case, (0, 1, None))
                     if time.monotonic() < due:
@@ -312,17 +473,22 @@ class Outbox:
                     line, c = self.waiting.get(case), self.store.cases.get(case)
                     if not c or c["status"] not in ("done", "failed") or tag(c["files"]) != line["message"]["files"]:
                         continue  # the case has new files, is judged again, or its image is gone. What we know about it is out of date
-                    trouble, code = self.send(line["message"])
+                    trouble, code, rest = self.send(line["message"], url)
+                    if trouble and url is not self.url:
+                        continue  # the address was changed meanwhile, and this says nothing about the new one. The message still waits
                     if not trouble:
                         if self.waiting.get(case) is line:
                             del self.waiting[case]  # before it is written down: if that fails, better twice after a restart than again and again now
                         self.later.pop(case, None)
                         self.down = 0, 1, None
+                        self.sent.append(self.brief(now(), line["message"]))
                         add_lines(self.file, [{"time": now(), "kind": "delivered", "case": case, "version": line["message"]["version"]}])
-                    elif code:
-                        self.later[case], self.down = (time.monotonic() + pause, min(2 * pause, 60), trouble), (0, 1, None)
+                    elif code == 410:
+                        self.down = math.inf, 1, "answers that it wants no more messages (410 Gone)"
+                    elif code and code not in BUSY:
+                        self.later[case], self.down = (time.monotonic() + self.pause(pause, rest), min(2 * pause, 60), trouble), (0, 1, None)
                     else:
-                        self.down = time.monotonic() + self.down[1], min(2 * self.down[1], 60), trouble
+                        self.down = time.monotonic() + self.pause(self.down[1], rest), min(2 * self.down[1], 60), trouble
                         if self.waiting.get(case) is line:  # another one is tried next, in case it is only this one
                             self.waiting[case] = self.waiting.pop(case)
             except OSError:
@@ -360,29 +526,44 @@ class Outbox:
                     self.later.pop(case, None)
             self.looked = state
 
-    def send(self, message):
-        """(None, 204) if it arrived, else what is wrong and the error it answered with, if it did. At most 15 seconds in all, also for
-        an address that answers one letter at a time."""
-        out = []
-        t = threading.Thread(target=lambda: out.append(self.call(message)), daemon=True)
-        t.start()
-        t.join(15)
-        return out[0] if out else ("does not answer", None)
+    @staticmethod
+    def pause(usual, asked):
+        """How long to wait: as long as it asked for with Retry-After, or longer. A bit more by chance, so not everything comes back at once."""
+        return max(usual, asked) * random.uniform(1, 1.25)
 
-    def call(self, message):
+    def name(self, message):
+        """The webhook-id: one word for this version of this case, the same each time it is sent. Made from all of the message and the results
+        folder, so that two folders with the same names never share one. No dot in it, as the signature puts dots between its parts."""
+        return "msg_" + hashlib.sha256(f"{self.store.path}\n{json.dumps(message, sort_keys=True)}".encode()).hexdigest()[:32]
+
+    def send(self, message, url=None, id=None):
+        """(None, 204, 0) if it arrived, else what is wrong, the error it answered with, if it did, and how many seconds it asks us to wait.
+        Never much longer than WAIT, also for an address that answers one letter at a time. Signed as Standard Webhooks says:
+        https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md"""
+        url, id, at, body = url or self.url, id or self.name(message), int(time.time()), json.dumps(message, ensure_ascii=False).encode()
+        headers = {"Content-Type": "application/json", "webhook-id": id, "webhook-timestamp": str(at)}
+        if self.signs:
+            all_ = [self.signs["secret"], *(x["secret"] for x in self.signs["old"] if x["until"] > at)]
+            headers["webhook-signature"] = " ".join("v1," + base64.b64encode(hmac.digest(key(x), f"{id}.{at}.".encode() + body, "sha256")).decode() for x in all_)
+        if url.username:
+            headers["Authorization"] = "Basic " + base64.b64encode(f"{urllib.parse.unquote(url.username)}:{urllib.parse.unquote(url.password or '')}".encode()).decode()
+        out = []
+        t = threading.Thread(target=lambda: out.append(self.call(url, body, headers)), daemon=True)
+        t.start()
+        t.join(WAIT + 1)
+        return out[0] if out else ("does not answer within 20 seconds", None, 0)
+
+    @staticmethod
+    def call(u, body, headers):
         """Not urllib: that follows a redirect, and would take the page it ends on for a yes."""
-        u, headers = self.url, {"Content-Type": "application/json"}
-        if u.username:
-            headers["Authorization"] = "Basic " + base64.b64encode(f"{urllib.parse.unquote(u.username)}:{urllib.parse.unquote(u.password or '')}".encode()).decode()
         try:
-            c = (http.client.HTTPSConnection if u.scheme == "https" else http.client.HTTPConnection)(u.hostname, u.port, timeout=10)
+            c = (http.client.HTTPSConnection if u.scheme == "https" else http.client.HTTPConnection)(u.hostname, u.port, timeout=WAIT)
             try:
-                c.request("POST", (u.path or "/") + (f"?{u.query}" if u.query else ""), json.dumps(message, ensure_ascii=False).encode(), headers)
-                code = c.getresponse().status
+                c.request("POST", (u.path or "/") + (f"?{u.query}" if u.query else ""), body, headers)
+                r = c.getresponse()
+                code, rest = r.status, r.headers.get("Retry-After", "")
             finally:
                 c.close()
-        except ssl.SSLCertVerificationError:
-            return "has a certificate that this computer does not trust", None
-        except Exception:  # whatever it is, it did not arrive. Not printed, as the address could be in the text
-            return "does not answer", None
-        return (None, code) if 200 <= code < 300 else (f"answers with error {code}", code)
+        except Exception as e:  # whatever it is, it did not arrive. Not printed, as the address could be in the text
+            return next((words for kind, words in WRONG if isinstance(e, kind)), "cannot be reached"), None, 0
+        return (None, code, 0) if 200 <= code < 300 else (f"answers with error {code}", code, asked(rest))

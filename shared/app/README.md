@@ -89,6 +89,10 @@ Do not break these. Each has a check in `test_app.py`.
 - **The judge never sees** the names of the mask sources. The human-corrected lamella mask, the true masks and the 37 holdout images are never opened.
 - **Only this computer** can reach the page, and other websites in the same browser are refused. `--listen` opens a second address for cases, and never the page.
 - **A message to the lab can come twice, and never not at all.** It is in `messages.jsonl` before it is sent.
+- **Another address changes only where messages go.** What waits goes to the new one. What the old one confirmed is not sent again. Without an address, messages wait.
+- **Messages to the lab follow [Standard Webhooks](https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md),** signed with a secret that is shown once. `docs/openapi.json` describes every web call, and a check compares it with what the tool answers.
+- **The lab's address and the signing secret stay secret.** Only the start of the address is shown. Both are kept in `~/.config/maskcheck` (Windows: `%APPDATA%`), readable by this user only, and never in the results, a log or an error.
+- **A test message is never a decision:** it has no case and no outcome.
 
 ## How it fits together
 
@@ -100,7 +104,7 @@ Do not break these. Each has a check in `test_app.py`.
 | `mask_inbox/judging.py` | One case: read, judge, check, find the places, write |
 | `mask_inbox/results.py` | The results folder, what the person said, and the run |
 | `mask_inbox/server.py` | The page's server, and the web address for cases |
-| `mask_inbox/lab.py` | A lab's two ends: uploads into the folder, decisions out to its address |
+| `mask_inbox/lab.py` | A lab's two ends: uploads into the folder, decisions out to its address. The page for both is `web/connect.js` |
 | `mask_inbox/judge/` | The judge that comes with the tool |
 | `judge_numbers.py` | Brings in a new version of it |
 | `mask_inbox/__init__.py` | The working name (one constant) and the kinds of object |

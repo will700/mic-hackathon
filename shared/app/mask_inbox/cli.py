@@ -35,7 +35,7 @@ def page(app, args):
     print(f"The inbox is open at {address}\nLeave this window open while you work. Press Ctrl-C to stop.", flush=True)
     if app.door:
         print(f"Cases come in at {address}cases, and in the folder {app.door.folder}.", flush=True)
-    if app.outbox:
+    if app.outbox and app.outbox.to:
         print(f"Decisions go to {app.outbox.to}.", flush=True)
     if not args.no_browser:
         threading.Timer(.3, browse, [address]).start()
@@ -72,6 +72,7 @@ def serve_lab(app, args):
     placeholder_note(app.runner.judge)
     if second:
         threading.Thread(target=second.serve_forever, daemon=True).start()
+        app.outside = second.server_address[1]
         print(f"Other computers send cases to port {second.server_address[1]} of this one, at /cases, with the password.", flush=True)
     return page(app, args)
 

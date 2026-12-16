@@ -1,0 +1,690 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "maskcheck",
+  "version": "0.1.0",
+  "summary": "Send cases to the tool, ask what holds, and receive each decision",
+  "description": "The web calls of `maskcheck serve`. A case is one image with its masks."
+ },
+ "servers": [
+  {
+   "url": "http://127.0.0.1:8321",
+   "description": "The computer that runs the tool"
+  }
+ ],
+ "security": [
+  {},
+  {
+   "password": []
+  }
+ ],
+ "paths": {
+  "/cases": {
+   "post": {
+    "operationId": "sendCase",
+    "summary": "Send a case, or new files for one",
+    "description": "With an image, the upload replaces everything the case had. Without one, the masks are added to it, or replace those with the same name.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "case": {
+          "type": "string",
+          "description": "The name of the case. Without it, the image's file name is used, if that ends in .tif",
+          "maxLength": 100
+         },
+         "image": {
+          "description": "The image, a TIFF file",
+          "contentMediaType": "image/tiff"
+         }
+        },
+        "additionalProperties": {
+         "description": "A mask, a TIFF file. The field's name is the name of the model. At least one",
+         "contentMediaType": "image/tiff"
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "202": {
+      "description": "Saved. The case will be judged",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Sent"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Something in the upload is wrong",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Only at the address for other computers: the password is missing or wrong",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "The call came from a web page, or used another name for this computer than 127.0.0.1 or localhost",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "The address is wrong, or the tool does not take cases",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "411": {
+      "description": "The upload does not say how long it is",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "The upload is larger than 1 GB",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "The tool could not save it. Send it again later",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "operationId": "getState",
+    "summary": "Is the tool at work, and how many cases wait to be judged",
+    "responses": {
+     "200": {
+      "description": "How it stands",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/State"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Only at the address for other computers: the password is missing or wrong",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "The call came from a web page, or used another name for this computer than 127.0.0.1 or localhost",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/cases/{case}": {
+   "get": {
+    "operationId": "getCase",
+    "summary": "What holds now for one case",
+    "parameters": [
+     {
+      "name": "case",
+      "in": "path",
+      "required": true,
+      "description": "The name of the case, as it was sent",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The newest message about the case, or that its files are not judged yet",
+      "content": {
+       "application/json": {
+        "schema": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/Waiting"
+          },
+          {
+           "allOf": [
+            {
+             "$ref": "#/components/schemas/Message"
+            },
+            {
+             "$ref": "#/components/schemas/Judging"
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Only at the address for other computers: the password is missing or wrong",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "The call came from a web page, or used another name for this computer than 127.0.0.1 or localhost",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "There is no such case",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/cases/{case}/corrected": {
+   "get": {
+    "operationId": "getCorrectedMask",
+    "summary": "The mask that a person corrected and accepted",
+    "parameters": [
+     {
+      "name": "case",
+      "in": "path",
+      "required": true,
+      "description": "The name of the case, as it was sent",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The mask",
+      "content": {
+       "image/tiff": {}
+      }
+     },
+     "401": {
+      "description": "Only at the address for other computers: the password is missing or wrong",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "The call came from a web page, or used another name for this computer than 127.0.0.1 or localhost",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "There is no corrected mask for this case",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "webhooks": {
+  "message": {
+   "post": {
+    "summary": "A case needs a person, or is decided",
+    "description": "Sent to the address of your lab, as Standard Webhooks describes (https://www.standardwebhooks.com). It can come twice, and it comes again until it is answered with 2xx within 20 seconds.",
+    "parameters": [
+     {
+      "name": "webhook-id",
+      "in": "header",
+      "required": true,
+      "description": "Names this message. The same each time it is sent again",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "webhook-timestamp",
+      "in": "header",
+      "required": true,
+      "description": "When it was sent this time, in seconds since 1970",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "webhook-signature",
+      "in": "header",
+      "required": true,
+      "description": "One or more signatures with a space between them: v1, and the HMAC-SHA256 of id.timestamp.body in base64",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Message"
+       }
+      }
+     }
+    },
+    "responses": {
+     "2XX": {
+      "description": "It arrived"
+     },
+     "410": {
+      "description": "Send no more messages"
+     },
+     "default": {
+      "description": "It did not arrive, so it is sent again. Retry-After is respected"
+     }
+    },
+    "security": []
+   }
+  },
+  "test": {
+   "post": {
+    "summary": "A test of the connection",
+    "description": "Sent when somebody presses \"Send a test message\". Answer it with 2xx and do nothing else.",
+    "parameters": [
+     {
+      "name": "webhook-id",
+      "in": "header",
+      "required": true,
+      "description": "Names this message. The same each time it is sent again",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "webhook-timestamp",
+      "in": "header",
+      "required": true,
+      "description": "When it was sent this time, in seconds since 1970",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "webhook-signature",
+      "in": "header",
+      "required": true,
+      "description": "One or more signatures with a space between them: v1, and the HMAC-SHA256 of id.timestamp.body in base64",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Test"
+       }
+      }
+     }
+    },
+    "responses": {
+     "2XX": {
+      "description": "It arrived"
+     },
+     "410": {
+      "description": "Send no more messages"
+     },
+     "default": {
+      "description": "It did not arrive, so it is sent again. Retry-After is respected"
+     }
+    },
+    "security": []
+   }
+  }
+ },
+ "components": {
+  "securitySchemes": {
+   "password": {
+    "type": "http",
+    "scheme": "bearer",
+    "description": "Only at the address for other computers, which --listen opens"
+   }
+  },
+  "schemas": {
+   "Message": {
+    "type": "object",
+    "description": "What is decided about one case. The highest version counts",
+    "properties": {
+     "event": {
+      "type": "string",
+      "description": "needs_person: it waits for a person. decided: it is settled",
+      "enum": [
+       "needs_person",
+       "decided"
+      ]
+     },
+     "case": {
+      "type": "string",
+      "description": "The name of the case"
+     },
+     "version": {
+      "type": "integer",
+      "description": "Goes up with each message about a case. Some numbers can be missing",
+      "minimum": 1
+     },
+     "files": {
+      "type": "string",
+      "description": "Which files it is about. The answer to the upload held the same word"
+     },
+     "outcome": {
+      "type": "string",
+      "description": "review: it waits for a person",
+      "enum": [
+       "accept",
+       "reject",
+       "review"
+      ]
+     },
+     "mask": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "After accept: the model whose mask to use"
+     },
+     "decided_by": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Null while it waits",
+      "enum": [
+       "tool",
+       "person",
+       null
+      ]
+     },
+     "next_step": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "After reject by a person",
+      "enum": [
+       "image again",
+       "segment again",
+       null
+      ]
+     },
+     "corrected": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "description": "If a person corrected the mask: in how many places, and how many pixels",
+      "properties": {
+       "places": {
+        "type": "integer"
+       },
+       "pixels": {
+        "type": "integer"
+       }
+      },
+      "required": [
+       "places",
+       "pixels"
+      ]
+     },
+     "mode": {
+      "type": "string",
+      "description": "How often the tool asks a person",
+      "enum": [
+       "cautious",
+       "balanced",
+       "lenient"
+      ]
+     },
+     "why": {
+      "type": "string",
+      "description": "One sentence for people. The words can change"
+     },
+     "placeholder_scores": {
+      "type": "boolean",
+      "description": "true: the scores are invented, so do not act on this"
+     }
+    },
+    "required": [
+     "event",
+     "case",
+     "version",
+     "files",
+     "outcome",
+     "mask",
+     "decided_by",
+     "next_step",
+     "corrected",
+     "mode",
+     "why",
+     "placeholder_scores"
+    ]
+   },
+   "Test": {
+    "type": "object",
+    "description": "Tries the connection. It is about no case and has no outcome",
+    "properties": {
+     "event": {
+      "const": "test"
+     },
+     "case": {
+      "type": "null"
+     },
+     "version": {
+      "const": 0
+     },
+     "files": {
+      "type": "null"
+     },
+     "outcome": {
+      "type": "null"
+     },
+     "mask": {
+      "type": "null"
+     },
+     "decided_by": {
+      "type": "null"
+     },
+     "next_step": {
+      "type": "null"
+     },
+     "corrected": {
+      "type": "null"
+     },
+     "mode": {
+      "type": "null"
+     },
+     "why": {
+      "type": "string"
+     },
+     "placeholder_scores": {
+      "const": true
+     }
+    },
+    "required": [
+     "event",
+     "case",
+     "version",
+     "files",
+     "outcome",
+     "mask",
+     "decided_by",
+     "next_step",
+     "corrected",
+     "mode",
+     "why",
+     "placeholder_scores"
+    ]
+   },
+   "Judging": {
+    "type": "object",
+    "properties": {
+     "judging": {
+      "type": "boolean",
+      "description": "false: the tool keeps cases but is not at work, for example as somebody paused it"
+     }
+    },
+    "required": [
+     "judging"
+    ]
+   },
+   "Waiting": {
+    "type": "object",
+    "properties": {
+     "event": {
+      "const": "waiting"
+     },
+     "case": {
+      "type": "string"
+     },
+     "files": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Null while files are still being written"
+     },
+     "judging": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "event",
+     "case",
+     "files",
+     "judging"
+    ]
+   },
+   "Sent": {
+    "type": "object",
+    "properties": {
+     "case": {
+      "type": "string"
+     },
+     "files": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Stands for exactly these files. Null if they are saved but not read yet"
+     },
+     "judging": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "case",
+     "files",
+     "judging"
+    ]
+   },
+   "State": {
+    "type": "object",
+    "properties": {
+     "judging": {
+      "type": "boolean"
+     },
+     "waiting": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "judging",
+     "waiting"
+    ]
+   },
+   "Error": {
+    "type": "object",
+    "properties": {
+     "error": {
+      "type": "string",
+      "description": "One sentence for people"
+     }
+    },
+    "required": [
+     "error"
+    ]
+   }
+  }
+ }
+}

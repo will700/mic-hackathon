@@ -11,7 +11,7 @@ The results folder is called `results`, inside the folder you opened. Two tables
 | `seen.jsonl` | Which image each mask came with. Do not delete it: the tool needs it to notice old masks on a new image |
 | `corrected/` | Copies of accepted masks [with a person's corrections](checking-images.md#the-corrected-mask) |
 | `cases/` | Small pictures and one file for each image, for the page |
-| `messages.jsonl` | Only in a lab: every [message](receiving-decisions.md) to it, and which ones arrived |
+| `messages.jsonl` | Only in a lab: every [message](receiving-decisions.md) for it, and which ones arrived |
 
 The result files call an image a **case**: one image together with its masks.
 
