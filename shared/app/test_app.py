@@ -1541,6 +1541,8 @@ const lines = JSON.parse(kept['demo-lamella']).lines; await ask('say', { lines: 
 console.log(JSON.stringify({ out, lines, locked, calls: DEMO.calls, models: await ask('models'), small: await ask('say', { lines: [{ ...steps[5][0], path: [[1, 1], [2, 1], [2, 2]] }] }), other: await ask('nothing', {}) }));""", encoding="utf-8")
     if not (node := shutil.which("node")):
         return print("    no Node.js here, so the script itself was not run")
+    (TMP / "together.js").write_text("\n".join((site / f).read_text(encoding="utf-8") for f in re.findall(r'<script src="(.+?)">', (site / "index.html").read_text(encoding="utf-8"))), encoding="utf-8")
+    assert not (err := subprocess.run([node, "--check", TMP / "together.js"], capture_output=True, text=True, encoding="utf-8").stderr), err  # two scripts of one page cannot use the same name
     got = subprocess.run([node, TMP / "demo.mjs", site], input=json.dumps([steps, lock]), capture_output=True, text=True, encoding="utf-8"); assert got.returncode == 0, got.stderr
     got = json.loads(got.stdout)
     drop = lambda said: {id: {k: {x: v[x] for x in ("file", "places", "key")} if k == "corrected" else v for k, v in s.items()} for id, s in said.items()}
@@ -1551,11 +1553,12 @@ console.log(JSON.stringify({ out, lines, locked, calls: DEMO.calls, models: awai
             assert rows[t] == [r for r in csv.reader(io.StringIO(files[t].lstrip("\ufeff"))) if not r[2].startswith("drawn")], (t, lines)
         assert run["folder"] == run["results"] == "" and (run["status"], run["done"]) == ("finished", 6)
     # The page Export there: the tool's Python in the browser gets the samples and what was said about them, and writes the same files
+    build.tool(TMP / "tool.zip"); zipfile.ZipFile(TMP / "tool.zip").extractall(TMP / "tool-there")
     (TMP / "said.json").write_text(json.dumps(got["lines"])); export = json.loads((site / "demo/export/lamella.json").read_text(encoding="utf-8"))
     for path, url, size in export["files"]:
         (at := TMP / "there/lamella" / path).parent.mkdir(parents=True, exist_ok=True); shutil.copy(site / url, at); assert at.stat().st_size == size
     code = f'''
-import sys, pathlib, json; sys.path[:0] = [{str(HERE)!r}, {str(HERE / "demo")!r}]; import threading; threading.Thread.start = lambda *a: 1 / 0
+import sys, pathlib, json; sys.path.insert(0, {str(TMP / 'tool-there')!r}); import threading; threading.Thread.start = lambda *a: 1 / 0
 import inside; inside.IN, inside.OUT = pathlib.Path({str(TMP / "there")!r}), pathlib.Path({str(TMP / "written")!r})
 inside.samples("lamella", pathlib.Path({str(site / "demo/export/lamella.json")!r}).read_text(encoding="utf-8")); inside.told(pathlib.Path({str(TMP / "said.json")!r}).read_text())
 assert not inside.step(); s, _, out = inside.ask("POST", "/api/export", json.dumps({{"what": "masks,decisions,ranking,error-maps,pictures,images", "since": "all"}})); assert s == 200, out
@@ -1577,6 +1580,9 @@ pathlib.Path({str(TMP / "there.zip")!r}).write_bytes(inside.ask("GET", f"/result
 
 def test_demo_inside():
     """The demo with a visitor's own folder runs the tool's Python in their browser. Here the same files run on this computer, and must give what the tool gives."""
+    sys.path.insert(0, str(HERE / "demo"))
+    import build
+    build.tool(TMP / "tool.zip"); zipfile.ZipFile(TMP / "tool.zip").extractall(TMP / "tool-in-browser")
     f = folder("for a browser", 3)
     with tifffile.TiffWriter(f / "images/c1.tif") as t:  # LZW in short strips, with and without a predictor, as microscopes write it
         t.write(picture(1)[0], compression="lzw", rowsperstrip=50)
@@ -1587,7 +1593,7 @@ def test_demo_inside():
     im, m = picture(5); save(theirs / "data/i.tif", im); [save(theirs / f"data/{x}.tif", np.roll(m, k, 1)) for k, x in enumerate("ABCD")]
     (theirs / "data.csv").write_text("image_id,image,label_A,label_B,label_C,label_D\nimg_0001,data/i.tif,data/A.tif,data/B.tif,data/C.tif,data/D.tif\n"); (theirs / "key.csv").mkdir()  # nobody can read this, so nobody does
     code = f"""
-import json, sys, pathlib; sys.path[:0] = [{str(HERE)!r}, {str(HERE / "demo")!r}]
+import json, sys, pathlib; sys.path.insert(0, {str(TMP / 'tool-in-browser')!r})
 import threading; threading.Thread.start = lambda *a: 1 / 0  # a browser has none
 import inside; inside.OUT = pathlib.Path({str(TMP / "browser")!r});
 import tifffile; from tifffile import _imagecodecs; tifffile.tifffile.imagecodecs = _imagecodecs  # what it uses when the package is not there, as in a browser

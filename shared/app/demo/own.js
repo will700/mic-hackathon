@@ -16,7 +16,7 @@ function insideTool(changed) {
   worker.onerror = (e) => broke(e.message);
   return tool;
 }
-const loaded = ({ got, all }) => `${Math.round(got / 1e6)} of ${Math.round(all / 1e6) || '?'} MB`;
+const soFar = ({ got, all }) => `${Math.round(got / 1e6)} of ${Math.round(all / 1e6) || '?'} MB`;
 
 // The page makes a link to a file of the tool and clicks it, or a person does. Here no server stands behind it. get(path): { out, type }, or { error }
 function savesFiles(get) {
@@ -52,7 +52,7 @@ if (location.search === '?own') window.DEMO = (() => {
   /* One line at the top: that nothing leaves this computer, and how far the download is */
   const coming = () => inside_.got < inside_.all || !inside_.all;
   const says = () => (inside_.state === 'broken' ? `<span>${coming() ? 'The judge could not be loaded. Reload this page.' : 'The judge stopped. Most often this browser ran out of memory. Reload this page, and open fewer or smaller images.'}</span>`
-    : `<span>Your images stay on this computer. Nothing is uploaded.</span>${inside_.state === 'coming' ? `<span role="status">${coming() ? `Getting the judge, ${loaded(inside_)}` : 'Starting the judge'}</span>` : ''}`) + '<a href="./#/start">Back to the demo</a>';
+    : `<span>Your images stay on this computer. Nothing is uploaded.</span>${inside_.state === 'coming' ? `<span role="status">${coming() ? `Getting the judge, ${soFar(inside_)}` : 'Starting the judge'}</span>` : ''}`) + '<a href="./#/start">Back to the demo</a>';
   const bar = () => { last = says(); return `<div class="notice sample demo" id="own-bar">${last}</div>`; };
   function line() { const el = document.getElementById('own-bar'), now = says(); if (el && now !== last) el.innerHTML = last = now; }
 

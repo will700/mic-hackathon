@@ -141,7 +141,7 @@ window.DEMO ??= (() => {  // own.js is first, when somebody opens their own fold
 
   /* The page Export. The tool's own Python writes the files, in a worker (own.js). It comes the first time somebody opens that page, and hears what they said here */
   let writer = null;
-  const writing = () => { const el = document.getElementById('ex-live'); if (el && writer?.state === 'coming') el.textContent = writer.got < writer.all || !writer.all ? `Getting the part that writes the files, ${loaded(writer)}` : 'Starting it'; };
+  const writing = () => { const el = document.getElementById('ex-live'); if (el && writer?.state === 'coming') el.textContent = writer.got < writer.all || !writer.all ? `Getting the part that writes the files, ${soFar(writer)}` : 'Starting it'; };
   async function write(method, path, body) {
     S.t = 1; S.held = null; save();  // an export is about all of them, so the replay ends here
     const w = writer ??= insideTool(() => writing());

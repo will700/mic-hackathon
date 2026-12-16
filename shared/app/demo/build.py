@@ -201,6 +201,15 @@ def fetch(url, digest, to):
     return f
 
 
+def tool(to):
+    app = HERE.parent / "mask_inbox"
+    with zipfile.ZipFile(to, "w", zipfile.ZIP_DEFLATED) as z:
+        for f in [*app.glob("*.py"), *(f for f in (app / "judge").rglob("*") if f.suffix in (".py", ".json")), app / "web/colours.js", app.parent / "pyproject.toml"]:  # the last one says which version it is
+            z.write(f, f.relative_to(app.parent))
+        z.write(SHARED / "interface/judgement.py", "mask_inbox/judgement.py")
+        z.write(HERE / "inside.py", "inside.py")
+
+
 def inside(out, work):
     """The tool for the browser: Python, the packages without what we do not use, and our own code."""
     to = out / "demo/inside"
@@ -217,12 +226,7 @@ def inside(out, work):
                     if parts and "/" in rest and "." not in first and rest.partition("/")[0] not in parts or "/tests/" in name or name.endswith((".pxd", ".pyx", ".h", "/")) or name.endswith(".pyi") and first != "skimage":
                         continue
                     z.writestr(zipfile.ZipInfo(name), w.read(name), zipfile.ZIP_DEFLATED)
-    app = HERE.parent / "mask_inbox"
-    with zipfile.ZipFile(to / "tool.zip", "w", zipfile.ZIP_DEFLATED) as z:
-        for f in [*app.glob("*.py"), *(f for f in (app / "judge").rglob("*") if f.suffix in (".py", ".json")), app / "web/colours.js"]:
-            z.write(f, f.relative_to(app.parent))
-        z.write(SHARED / "interface/judgement.py", "mask_inbox/judgement.py")
-        z.write(HERE / "inside.py", "inside.py")
+    tool(to / "tool.zip")
     (to / "sizes.json").write_text(json.dumps({f.name: f.stat().st_size for f in sorted(to.iterdir())}))
 
 
