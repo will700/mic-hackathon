@@ -39,6 +39,8 @@ write or edit the files by hand: copy an item in `open/` and keep its lines.
   already queued, improve that item.
 - **Write the title as a question with an answer,** and say in "Why it matters" what we would do differently for each answer. If
   neither answer changes anything, it is importance 3 or not worth adding.
+- **If the answer could change Accept, Review or Reject,** report how much is accepted together with how much of that is bad, and say which masks the limit was set on. Why:
+  `docs/notes/2026-12-16-learnings-from-the-vesicle-accept.md`.
 - **An item points to its sources. It does not repeat their numbers.**
 - **`take` is the claim for a test.** Take one before you start, and push. Keep your "In progress" line in `AGENTS.md` for the work as a whole.
 - **Anyone may re-rank,** with a line in the commit message saying why. If two people disagree, it goes to "Open questions".
