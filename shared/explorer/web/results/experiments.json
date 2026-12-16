@@ -1352,6 +1352,17 @@
 "result": "Passes check-judge (vesicle, placenta, lamella, and the _accept variant). CryoET030 with 2 masks end to end in maskcheck run: 17 s (was 25 s); same order and reasons.",
 "status": "info",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "11:02",
+"who": "Will (day run)",
+"ds": "SynapseNet",
+"name": "E9b self-built reference for new data with few volumes: trained on the majority of our model masks on 2 or 5 SynapseNet volumes (instead of 18)",
+"why": "how many multi-mask volumes does a lab need?",
+"result": "Two are enough to spot bad masks: 18 sealed volumes, real labels, spot worst quarter 0.91 (0.80-1.00) with 2 or 5 volumes vs 0.96 with 18; without the broken models 0.92 / 0.91 / 0.92, level. 60 s training each. Ordering close masks stays weak (0.10-0.20). e9/evaluate_e9.py",
+"status": "kept",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }

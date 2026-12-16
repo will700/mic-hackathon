@@ -28,7 +28,7 @@ trained on the vote of the given masks of *other* volumes; a mask's Dice with it
 | Lamella, 1 mask | loose pieces (unchanged) | nothing new beats 0.84: our fold models 0.79, SAM2 0.78, probes 0.72, RCA 0.5, combination +0.02 (-0.06 to +0.11) | |
 | Lamella, 2 masks | borders on real edges (`fit_edge`) | picks the better of two given model masks in 75% (67 to 82%) of pairs; our fold models 70%, loose pieces 68% (best of 7, slightly optimistic) | |
 | Lamella, corrected first | `energy_l1` (unchanged) | every new check 11 to 38% per sequence (luck 25%, `energy_l1` 50%) | |
-| New 3D data, 1 mask | train a reference on the lab's own multi-mask volumes | SynapseNet, no labels used: spot 0.96 (0.92 without broken models); ours transferred 0.90, SAM2 0.85 | |
+| New 3D data, 1 mask | train a reference on the lab's own multi-mask volumes (2 are enough; 60 s) | SynapseNet, no labels used: spot 0.96 from 18 volumes, 0.91 from 2 (0.92 / 0.92 without broken models); ours transferred 0.90, SAM2 0.85 | |
 
 - **Try it in the app:** `workspaces/will/dayrun/reference/judge_with_reference.py:judge_with_reference` = judge v5 unchanged, except vesicles and placenta with
   one or two masks are ordered, explained and mapped by the reference, and lamella with one or two masks gets the lamella reference's map (order unchanged). Passes
