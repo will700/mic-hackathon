@@ -153,12 +153,12 @@ def numbers(page, f):
     lists = []
     for k in ("accept", "reject", "review"):
         page.locator(f"[data-tab={k}]").click(); lists.append(page.locator("#list li").count())
-    page.locator("#export > summary").click(); out = page.locator("#approved").inner_text()
+    page.locator("#export").click(); page.locator("[data-ex='since:all']").check(); out = page.locator(".exports aside"); expect(out.locator("div.big")).to_contain_text(str(tabs[0] + tabs[2])); out = " ".join(out.inner_text().split())
     with open(f / "results/decisions.csv", newline="", encoding="utf-8") as t: rows = [r["outcome"] for r in csv.DictReader(t)]
     with open(f / "results/approved/approved.csv", newline="", encoding="utf-8") as t: ready = len(list(csv.DictReader(t)))
     x = json.loads(cli("run", f, "--json")[1]); a, n, b = tabs
     assert (lists[0], lists[2], lists[1]) == tabs == tuple(rows.count(k) for k in ("accept", "review", "reject")) == (x["accept"], x["review"], x["reject"]), (tabs, lists, rows, x)
-    assert head == ("Nothing needs you" if not n else f"{n} image{'s need' if n > 1 else ' needs'} you") and f"{a} approved mask" in out and ready == a == len(x["accepted"]) == len(list((f / "results/approved").glob("*.tif"))), (head, out, ready, x)
+    assert head == ("Nothing needs you" if not n else f"{n} image{'s need' if n > 1 else ' needs'} you") and f"{a + b} image{'s' * (a + b != 1)} Accepted {a} Sent back {b} " in out and ready == a == len(x["accepted"]) == len(list((f / "results/approved").glob("*.tif"))), (head, out, ready, x)
     return tabs
 
 
@@ -200,14 +200,14 @@ def walk(page):
             until(lambda: (TMP / "stopped/results/scores.csv").exists()); p.terminate(); out = p.communicate(timeout=30)[0]; assert p.returncode == 130 and json.loads(out)["status"] == "stopped", (p.returncode, out)
     tool = Tool(f)
     with flow("F4 and H3: the page and the terminal say the same, also while the page is open"):
-        assert numbers(page, f) == (1, 1, 1)
-        some("mine", GOOD2, ASKS2); assert "2 accepted, 2 need a person, 1 sent back." in cli("run", f)[1]
-        expect(page.locator("#approved")).to_contain_text("2 approved masks", timeout=8000)
+        assert numbers(page, f) == (1, 1, 1); tool.stop()
+        g = some("plain", GOOD, ASKS); cli("run", g, "--object", "lamella"); tool = Tool(g); tool.done(2); some("plain", GOOD2); cli("run", g); until(lambda: tool.state()["run"]["approved"]["ready"] == 2, 5, "the page after a run in the terminal"); tool.stop()
+        some("mine", GOOD2, ASKS2); assert "2 accepted, 2 need a person, 1 sent back." in cli("run", f)[1]; tool = Tool(f)
         tool.decide(ASKS, mask=2); tool.decide(BAD, "reject", next_step="image again"); tool.decide(GOOD, "reject", next_step="segment again"); until(lambda: tool.state()["run"]["approved"]["ready"] == 2)
         assert numbers(page, f) == (2, 1, 2)
         x = json.loads(cli("run", f, "--json")[1]); assert {s["case"]: s["next_step"] for s in x["sent_back"]} == {BAD: "image again", GOOD: "segment again"}, x
     with flow("H1: every link on every screen leads where it says, and Back returns"):
-        screens, seen = {"#/": "#list", "#/start": ".hero", "#/open": "#choose", "#/connect": ".connect .steps", f"#/case/{ASKS2}": ".frame", "sample/#/": "#list"}, set()
+        screens, seen = {"#/": "#list", "#/start": ".hero", "#/open": "#choose", "#/export": ".exports aside", "#/connect": ".connect .steps", f"#/case/{ASKS2}": ".frame", "sample/#/": "#list"}, set()
         call("/api/sample", {})
         for at, shows in screens.items():
             page.goto("about:blank"); page.goto(home + at); expect(page.locator(shows).first).to_be_visible(); page.wait_for_timeout(300)
@@ -217,7 +217,7 @@ def walk(page):
                 if path.startswith("docs/"):
                     want, _, at_ = path.partition("#")[2].partition("/"); expect(page.locator("#page h1")).not_to_have_text("This page could not be opened"); assert not at_ or page.locator(f"[id='{at_}']").count() == 1, to
                 else:
-                    want = next((v for k, v in {"#/case/": ".case", "#/start": ".hero", "#/open": "#choose", "#/connect": ".connect"}.items() if path.startswith(k)), "#list"); expect(page.locator(want).first).to_be_visible()
+                    want = next((v for k, v in {"#/case/": ".case", "#/start": ".hero", "#/open": "#choose", "#/export": ".exports", "#/connect": ".connect"}.items() if path.startswith(k)), "#list"); expect(page.locator(want).first).to_be_visible()
                 page.go_back(); expect(page).to_have_url(here); expect(page.locator(shows).first).to_be_visible()
         assert len(seen) > 12, seen
     with flow("H2: every name in the docs and in the prompts exists"):
