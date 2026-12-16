@@ -1,6 +1,6 @@
 # Day run, 16 Dec: state for whoever takes over
 
-_Updated 16 Dec 14:55 UK (restart at 13:50). Will's priority queue (P1-P3) in the brief comes first._ Plan and brief: `docs/notes/2026-12-16-day-run-ml-checks.md`. Trail: `results.tsv` (every experiment, one row).
+_Updated 16 Dec 14:30 UK (restart at 13:50). Tests come from shared/test-queue (tq.py). Times: always from date +%H:%M. Changes to what judge_with_reference_accept returns need Will's yes: put them in a new function._ Plan and brief: `docs/notes/2026-12-16-day-run-ml-checks.md`. Trail: `results.tsv` (every experiment, one row).
 
 ## Where things are
 - Worktree `/home/will/code/mic-hackathon-dayrun` (branch will/dayrun). Jobs via `shared/overnight/launch` (logs `data/_work/overnight/day-*.log`, max 4 jobs).

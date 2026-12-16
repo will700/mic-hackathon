@@ -137,7 +137,7 @@ judge_with_reference_accept.cuts_by = judge_with_reference.cuts_by
 judge_with_reference_accept.placeholder = True
 
 
-# ---- proposal after E22 (16 Dec, 15:45): the same judge with the vesicle Accept switched off.
+# ---- proposal after E22 (16 Dec, 14:23): the same judge with the vesicle Accept switched off.
 def judge_with_reference_accept_safe(image, masks, object, spacing=None):
     """judge_with_reference_accept, except vesicles never get Accept (always Review; order, quality, maps and reasons unchanged).
     Why (E22): on masks from our own 11 trained vesicle models (real model mistakes), the shipped vesicle Accept breaks its promise: one or two masks,
