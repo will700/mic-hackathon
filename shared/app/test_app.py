@@ -357,6 +357,8 @@ def test_corrected():
     accept(key, 2); new = tifffile.imread(f / "results/corrected/m2/a.tif"); changed = new != good
     assert (new[405:445, 705:755] == 3).all() and changed[398:453, 698:763].sum() == changed.sum() and 2900 < changed.sum() < 3200
     s.say([{**base(), "kind": "decision", "outcome": None}]); spot(None, None, 1); assert not said().get("spots"); spot(box, 1); assert list(said()["spots"]) == [2]
+    # two drawings, and the first one changed after the second: the page has them by their number, so the tool must too, or it refuses the corrected mask
+    far = [[900, 500], [960, 500], [960, 550], [900, 550]]; spot(far); spot(box, 4, 2); assert list(said()["spots"]) == [2, 3] and correct.fixes(c(), said(), 1)[1].endswith("s:2=4;s:3=3"); spot(None, None, 3); spot(box, 3, 2)
     for path in ([[0, 0]], [[0, 0], [5, 5], [9999, 1]], "x", [[1, 1], [2, "a"], [3, 3]], [[1, 1], [1.2, 1], [1, 1.2]]): fails(lambda: spot(path))
     fails(lambda: spot(box, 5)); fails(lambda: s.say([{**base(), "kind": "answer", "mask": 1, "place": 1, "says": 9}]))
     # the tool never accepts a mask in which they found a mistake, and the file they saw is the one that gets corrected
@@ -1463,7 +1465,7 @@ def test_demo():
         want.append([seen(app.state(0, "")), app.state(0, "")["mode"], rows, app.state(0, "")["run"]["series"]])
     lock = [say("decision", "c1", outcome="accept", mask=1, next_step="", saw=None), say("answer", "c1", mask=a, place=1, says=0)]
     app.store.say(lock[:1]); no = fails(lambda: app.store.say(lock[1:]), "Undo that first")  # answers are locked after a decision, there and here
-    assert [x[3] for x in want][-2:] == [{"case": "c4", "like": ["c5"]}, None], [x[3] for x in want]
+    assert [x[3] for x in want][-2:] == [{"case": "c4", "like": ["c5"], "later": False}, None], [x[3] for x in want]
     (TMP / "demo.mjs").write_text("""
 import fs from 'node:fs'; import vm from 'node:vm';
 const [site, [steps, LOCK]] = [process.argv[2], JSON.parse(fs.readFileSync(0, 'utf8'))], kept = {};
@@ -2508,6 +2510,27 @@ def test_same_scene_while_files_change():
     other = picture(7)[0]; save(f / "images/d.tif", np.kron(np.roll(other, 60, 0), np.ones((2, 2), np.uint8))); go(f, spec=spec); app = App(); app.show(f / "results"); s = app.store; s.scenes.look(s.judged(), 60)
     assert set(app.state(0, None)["run"]["series"]["like"]) == {"b"}, "d shows something else now"; s.say([line("b", like="a")])
     save(f / "images/a.tif", np.kron(np.roll(other, 30, 1), np.ones((2, 2), np.uint8))); go(f, spec=spec); s = Store(f / "results"); assert s.said()["a"]["held"] == "changed" and s.said()["b"]["outcome"] == "accept"
+
+
+def test_files_made_elsewhere():
+    """Sent back, made again in another program, and back on the page that stayed open: judged by itself. The same files once more: said so."""
+    f = folder("elsewhere", 4); app = App(judge_file("elsewhere", "def judge(*a): return good(*a, v='review')\n")); app.open(f, "lamella"); app.runner.thread.join(); s = app.store
+    look = lambda: {c["id"]: c["said"] for c in app.state(0, None)["cases"]}
+    def until(what, secs=20):
+        end = time.time() + secs
+        while not what():
+            assert time.time() < end, look()
+            time.sleep(.2)
+    back = lambda id: s.say([{"kind": "decision", "case": id, "files": s.cases[id]["files"], "judge": s.cases[id]["judge"], "outcome": "reject", "mask": None, "next_step": "segment again"}])
+    back("c0"); back("c1"); look(); was = app.runner
+    for k in (1, 2, 3):
+        save(f / f"masks/model_{k}/c0.tif", np.roll(picture()[1], k, 1)); g = f / f"masks/model_{k}/c1.tif"; g.write_bytes(g.read_bytes())
+    look(); assert app.runner is was, "it did not wait until the files were complete"
+    until(lambda: "outcome" not in look()["c0"]); until(lambda: app.store.run["status"] == "finished"); x = look()
+    assert x["c1"]["outcome"] == "reject" and x["c1"].get("again") and "again" not in x["c0"], x
+    run = app.runner; time.sleep(5); look(); assert app.runner is run, "it judged again without a reason"
+    s.say([{**{k: s.cases["c1"][k] for k in ("files", "judge")}, "kind": "decision", "case": "c1", "outcome": None}]); back("c1"); assert "again" not in look()["c1"]
+    s.say([{"kind": "later", "cases": ["c2", "c3"]}]); assert Store(f / "results").later(["c3"]) and not s.later(["c0"]); fails(lambda: s.say([{"kind": "later", "cases": ["nobody"]}])); app.close()
 
 
 def test_quality_drops():

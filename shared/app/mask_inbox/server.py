@@ -97,6 +97,7 @@ class App:
         self.sample, self.temporary = App("sample", sample=False) if sample else None, None  # always our own judge, as the tour needs a case it asks about
         self.spec, self.workers, self.results = spec, workers, results and str(pathlib.Path(results).expanduser().resolve())  # it may come from the command, as a path from here
         self.store, self.runner, self.boot, self.lock, self.choosing = None, None, "", threading.RLock(), threading.Lock()
+        self.looking, self.next_look, self.fresh, self.fresh_at, self.did = threading.Lock(), 0, {}, 0, {}  # for news()
         self.wait, self.asks = None, None  # wait: a program waits for the person. asks: a folder that came with the command, and of which nobody said what is in it
         self.door, self.outbox, self.given, self.address = None, None, False, None  # only for a lab. given: the address came with the command
         self.recent = self.lately()  # the last folders, for the first page
@@ -525,6 +526,30 @@ class App:
                 raise Problem(f"This run was made with another judge, {run['judge']['name']}. Continue it with the command that started it.")
             self.runner = Runner(self.store, run["folder"], run["object"], self.spec, self.workers, door=self.door).start()
 
+    def news(self):
+        """After the run has ended: files that somebody replaced or added elsewhere are judged by themselves, so whoever comes back to the page finds them
+        judged. Not while they are still being copied, and late masks get half a minute, as in plan() in results.py. Asked with every look of the page."""
+        store, r, began = self.store, self.runner, time.time()
+        if not self.sample or self.door or self.wait or not r or r.alive() or store.run.get("status") != "finished" or began < self.next_look or not self.looking.acquire(blocking=False):
+            return
+        try:
+            found, new, late = readers.scan(r.folder, empty=True), {}, False
+            for case in found["cases"]:
+                files = readers.files_of(case)
+                if not all(map(readers.known, files)) or readers.fingerprint(case, r.kind["tag"]) != store.cases.get(case["id"], {}).get("files"):
+                    new[case["id"]] = [readers.identity(f) for f in files]
+                    late |= len(case["masks"]) < len(found["sources"])
+            if new != self.fresh:
+                self.fresh, self.fresh_at = new, time.time()
+            elif new and new != self.did and time.time() - self.fresh_at >= (30 if late else 3):
+                self.did = new
+                self.go_on()
+        except (Problem, OSError):
+            pass  # the folder is away, or holds nothing to judge: opening it again says why
+        finally:
+            self.next_look = time.time() + max(1.5, 20 * (time.time() - began))
+            self.looking.release()
+
     def look(self, folder):
         folder = pasted(folder)
         if not folder.is_absolute():
@@ -569,6 +594,7 @@ class App:
         return {**kinds.survey(folder, was["failed"] if was else ()), "before": self.before(folder)}
 
     def state(self, since, boot):
+        self.news()
         base = {"name": NAME, "recent": self.recent, "objects": {k: o["name"] for k, o in OBJECTS.items()}, "classes": {k: [] if o.get("free") else o["classes"] for k, o in OBJECTS.items()}}
         with self.lock:
             store, runner = self.store, self.runner
@@ -601,10 +627,10 @@ class App:
             pace = (time.time() - runner.began) / runner.finished if mine and runner.finished >= 3 else None  # a guess from one case is no guess
             return {**base, "open": True, "boot": self.boot, "rev": store.rev, "mode": store.mode(),
                     "run": {"status": status, "mine": mine, "error": run.get("error"), "folder": run.get("folder"), "results": str(store.path), "object": run.get("object"), "called": run.get("called"),
-                            "judge": run.get("judge", {}).get("name"), "placeholder": run.get("placeholder_scores", True) or any(c["placeholder_scores"] for c in judged), "queue": queue, "why": why, "drop": store.drop(waiting, ours) if mine and runner.watch else None, "series": series and {"case": series[0]["id"], "like": sorted(series[1], key=queue.index)}, "notes": run.get("notes", []), "other_models": run.get("other_models", False),
+                            "judge": run.get("judge", {}).get("name"), "placeholder": run.get("placeholder_scores", True) or any(c["placeholder_scores"] for c in judged), "queue": queue, "why": why, "drop": store.drop(waiting, ours) if mine and runner.watch else None, "series": series and {"case": series[0]["id"], "like": sorted(series[1], key=queue.index), "later": store.later([series[0]["id"], *series[1]])}, "notes": run.get("notes", []), "other_models": run.get("other_models", False),
                             "warning": store.gone() or store.warning or store.approved.trouble, "approved": {"ready": store.approved.ready, "left": len(store.approved.left), "why": next(iter(store.approved.left.values()), ""), "open": has_screen() and (sys.platform == "darwin" or os.name == "nt" or bool(shutil.which("xdg-open")))}, "wait": self.wait and self.wait.state(), "serves": bool(self.door), "open": bool(self.second), "lab": self.outbox and self.outbox.to and {"to": self.outbox.to, "trouble": self.outbox.trouble, "stopped": self.outbox.stopped, "waiting": len(self.outbox.waiting)}, "total": len(all_), "done": done, "current": [c["id"] for c in all_ if c["status"] == "running"],
                             "quiet": round(quiet) if status == "running" and quiet > max(QUIET, 5 * slowest) else 0, "seconds_left": round(pace * left) if pace else None},
-                    "cases": [{**c, "said": said.get(id, {})} for id, c in store.cases.items() if store.revs[id] > since]}
+                    "cases": [{**c, "said": {**said.get(id, {}), **({"again": True} if id in store.same else {})}} for id, c in store.cases.items() if store.revs[id] > since]}
 
     def choose(self):
         """The computer's own folder window. {"folder": path}, or {"closed": true}, or {"none": true} where there is no such window."""

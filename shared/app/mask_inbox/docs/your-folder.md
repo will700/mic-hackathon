@@ -149,7 +149,8 @@ The tool remembers that place for the next time. You can rename, move or copy yo
 
 ## New and changed files
 
-- **Run again:** only what is new or changed is judged.
+- **While the page is open,** new and changed files are judged by themselves, a few seconds after the last one is saved.
+- **Later, run again:** only what is new or changed is judged.
 - **You changed a file after your decision:** the image comes back to you, with the reason.
 - **A mask you turned down** is never accepted by the tool.
 - **A new image needs new masks.** If you replace only the image, a person decides.

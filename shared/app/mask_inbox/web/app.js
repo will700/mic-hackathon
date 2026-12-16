@@ -156,6 +156,7 @@ const held = (c, m = mode) => { const h = said(c).held; return h && (h === 'chan
 const ruling = (c, m = mode) => (held(c, m) ? 'review' : c.verdict[m]);
 const route = (c) => said(c).outcome || ruling(c);
 const STEP = { 'image again': 'Retake the image', 'segment again': 'Redo the masks' };  // the words on the buttons. The files keep the others
+const AGAIN = 'The same files came again';
 const mistakes = (n) => (n < 2 ? 'a mistake' : `${n} mistakes`);
 const best = (c) => c.masks[c.order[0]];
 // How many places of a mask the tool asks about by itself. They are the first in its list: the sure ones, where most other masks say
@@ -307,7 +308,7 @@ function fresh_() {
 const listing = () => { const list = inRoute(tab); return list.length ? `${columns()}<ol class="list">${list.map(row).join('')}</ol>` : empty(); };
 const row = (c) => {
   const a = said(c), m = c.masks.length && best(c), f = m ? first(c, m) : 0, r = route(c), q = m ? m.quality : null;
-  const line = a.outcome === 'accept' ? `You: mask ${a.mask + 1}${a.like ? `, like ${short(a.like)}` : ''}${a.corrected ? `, corrected in ${plural(a.corrected.places, 'place')}` : ''}` : a.outcome === 'reject' ? `You: ${STEP[a.next].toLowerCase()}`
+  const line = a.outcome === 'accept' ? `You: mask ${a.mask + 1}${a.like ? `, like ${short(a.like)}` : ''}${a.corrected ? `, corrected in ${plural(a.corrected.places, 'place')}` : ''}` : a.outcome === 'reject' ? `You: ${STEP[a.next].toLowerCase()}${a.again ? `. ${AGAIN}` : ''}`
     : held(c) || (r !== 'review' ? '' : c.why === c.limit && c.masks.length > 1 && !best(c)?.blind ? 'Look for yourself' : c.why.replace(/^(The masks disagree\. )?Is it /, '').replace(/(No clear mistake)\. .*/, '$1').replace(/^With (one mask|two masks), .* Look for yourself\.$/, 'Look for yourself').replace(/^\w/, (x) => x.toUpperCase()));  // the judge's own long sentence is under "What the tool checked"
   const done = Object.keys(a.flags || {}).filter((k) => k.startsWith(`${c.order[0]}:`) && +k.split(':')[1] < f).length, top = c.order.slice(0, 3).map((i) => i + 1).join(', ');
   return `<li data-id="${esc(c.id)}"><a class="row" href="#/case/${encodeURIComponent(c.id)}">${thumb(c)}
@@ -783,7 +784,7 @@ function caseView(c, checking) {
     const vague = told(c).filter(vague_).length, fx = fixes(c, top);
     const why = `${moved ? `It fits your answers better than mask ${c.order[0] + 1}. ` : ''}${top !== lead && !tally(c, lead).wrong ? `Mask ${lead + 1} fits without changes.` : ''}`;
     if (said(c).outcome === 'accept') return [`You accepted mask ${said(c).mask + 1}${said(c).corrected ? ', with your corrections' : ''}`, ''];
-    if (said(c).outcome) return ['You sent this back', `Next: ${STEP[said(c).next].toLowerCase()}`];
+    if (said(c).outcome) return ['You sent this back', `Next: ${STEP[said(c).next].toLowerCase()}${said(c).again ? `. ${AGAIN}.` : ''}`];
     if (t && fx.length && fx.length === w.wrong) return [`${name}, with your corrections`, `${plural(fx.length, 'place')} changed. ${why}`];
     if (t && !w.right) return [one || top !== lead ? 'This mask does not fit what you saw' : 'No mask fits what you saw', why];
     if (t && !w.wrong) return [`${name} fits what you saw`, why];

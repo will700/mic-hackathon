@@ -6,8 +6,7 @@ let beside = null;  // the images on the screen, as they were when it was drawn:
 
 const offer = () => { const s = RUN?.series; return s && CASES[s.case] && s.like.every((id) => CASES[id]) ? s : null; };
 // "Not now" holds for the scene: no other image of it opens this screen again. A line in the inbox still leads to it
-const later = () => memory(`later ${RUN.results}`) || [];
-const opens = (c) => { const s = offer(); return s?.case === c.id && ![c.id, ...s.like].some((id) => later().includes(id)); };
+const opens = (c) => { const s = offer(); return s?.case === c.id && !s.later; };
 const same = (n) => (n === 1 ? '1 more image looks the same' : `${n} more images look the same`);
 const seriesLink = (id) => `#/series/${encodeURIComponent(id)}`;
 // Something about them is not as it was on the screen: then it is drawn again
@@ -66,7 +65,7 @@ function seriesView(lead) {
   }));
   $('input', large).onchange = (e) => { all[large.dataset.n].on = e.target.checked; ticks(); };
   large.onclick = (e) => { if (e.target === large || e.target.closest('canvas, #smaller')) large.close(); };
-  $('#not-now').onclick = () => { if (!meant()) return; memory(`later ${RUN.results}`, [...new Set([...later(), lead.id, ...s.like])]); go(); };
+  $('#not-now').onclick = async () => { if (meant() && await tell([{ kind: 'later', cases: [lead.id, ...s.like] }])) go(); };
   Object.assign($('#bare'), { onpointerdown: () => bare(true), onpointerup: () => bare(false), onpointerleave: () => bare(false) });
   // No key accepts here: whoever goes through the images with Y, Y, Y would take a whole series unseen
   keys = (e) => { const k = e.key.toUpperCase(); if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return; if (k === ANSWERS.plain) bare(true); else if (k === LATER && !large.open) $('#not-now').click(); };

@@ -164,6 +164,7 @@ class Store:
         self.moved, self.wrote, self.born, self.known, self.saved = time.time(), 0, {}, 0, 0
         self.scenes = upnext.Scenes(self.path / "cases")
         self.arrived = []  # the last cases that came in, for the page
+        self.same = set()  # sent back by a person, and then the same files came once more
         self.approved = Approved(self)
         try:
             if create:
@@ -282,6 +283,10 @@ class Store:
         last = next((self.cases.get(line.get("case")) for line in reversed(self.lines) if line["kind"] == "decision" and line.get("outcome") and not line.get("like")), None)
         return (last, like) if last and last["status"] == "done" and upnext.leads(last, said.get(last["id"], {})) and (like := self.scenes.like(last, free)) else None
 
+    def later(self, ids):
+        """Did the person put the overview of this scene off?"""
+        return any(line["kind"] == "later" and not set(ids).isdisjoint(line.get("cases") or []) for line in self.lines)
+
     def said(self, only=None):
         """For each case: what the person said that still holds, and why the tool may not accept it ("held"). An answer is about one
         place, so it holds while the files are the same and the judge marks that place. A decision holds while the files are the same."""
@@ -387,6 +392,14 @@ class Store:
         if new:
             add_lines(self.path / "seen.jsonl", new)
 
+    def came_again(self, id):
+        """Somebody brought the files of this case once more, and they hold the same. After a person sent it back, the page says so."""
+        with self.lock:
+            if self.said(id).get(id, {}).get("outcome") == "reject":
+                self.same.add(id)
+                self.rev += 1
+                self.revs[id] = self.rev
+
     def same_place(self, c, m, line):
         """The number that the place of an answer has now, or None. An answer is about a spot in the image, so it stays with that spot when
         the list gets another order, or another judge marks the same spot."""
@@ -411,6 +424,11 @@ class Store:
                     if line.get("mode") not in MODES:
                         raise Problem("There is no such mode.")
                     done.append({"time": now(), "kind": "mode", "mode": line["mode"]})
+                    continue
+                if kind == "later":  # "Not now" about the overview of a scene: it does not open by itself again, in no window and on no later day
+                    if not isinstance(line.get("cases"), list) or not all(isinstance(id, str) and id in self.cases for id in line["cases"]):
+                        raise Problem("There is no such image.")
+                    done.append({"time": now(), "kind": "later", "cases": line["cases"]})
                     continue
                 if kind == "drop":  # they have seen it
                     done.append({"time": now(), "kind": "drop", "at": max((c.get("at", 0) for c in self.cases.values()), default=0)})
@@ -465,6 +483,7 @@ class Store:
                 self.approved.kick()  # nothing was said, so what left comes back
                 raise
             self.listen()
+            self.same -= {x["case"] for x in done if x["kind"] == "decision"}
             for id, old in before.items():  # a corrected mask that is not accepted any more must not lie there as if it were
                 new = self.said(id).get(id, {}).get("corrected")
                 if old and (not new or new["file"] != old["file"]):
@@ -670,10 +689,12 @@ class Runner:
         self.store.run["other_models"] = self.spec == "built-in" and not OBJECTS[self.object].get("holds") and not OBJECTS[self.object].get("free") and not found.get("ours")
         odd = kinds.unfit(self.kind["name"], self.kind["deep"], found["cases"])
         self.store.run["notes"] = ([odd] if odd else []) + found["notes"] + self.person_note() + self.alone_note(found) + ([f"{len(gone)} image{'s are' if len(gone) > 1 else ' is'} no longer in the folder. The results are kept."] if gone else [])
-        queued, came = {case["id"] for case in self.todo} if not self.first else (), []
+        queued, came, touched = {case["id"] for case in self.todo} if not self.first else (), [], set()
         if self.first:
             every = [f for case in found["cases"] for f in readers.files_of(case)]
             readers.load_stamps(self.store.path / ".stamps.json")
+            touched = {case["id"] for case in found["cases"] if not all(map(readers.known, readers.files_of(case)))}
+            touched = touched if len(touched) < len(found["cases"]) else set()  # all of them: that is another copy of the folder, and no answer to a decision
             readers.warm(every)
             swap_in(self.store.path / ".stamps.json", readers.save_stamps(every))
         for case in found["cases"]:
@@ -684,6 +705,8 @@ class Runner:
             if posted:
                 self.door.posted.remove(id)
             rest, known = self.rest(case), all(readers.known(f) for f in readers.files_of(case))
+            if not self.first and not known:
+                touched.add(id)
             whole = posted or old.get("whole", False)  # it came in one upload, so nothing is late
             if self.watch and not whole and not known and rest < 1.9:  # still being written. Nobody decides about it meanwhile
                 self.store.put({**old, "id": id, "object": self.object, "status": "moving", "was": old.get("was", old.get("status"))})
@@ -691,6 +714,8 @@ class Runner:
             case["files"] = readers.fingerprint(case, self.kind["tag"])
             came.append((id, case["files"]))
             same = old.get("files") == case["files"] and old.get("judge") == self.judge["version"]
+            if same and id in touched:
+                self.store.came_again(id)
             if same and old["status"] == "moving" and old.get("was") in ("done", "failed"):  # the same again
                 old = {k: v for k, v in old.items() if k != "was"} | {"status": old["was"]}
                 self.store.put(old)

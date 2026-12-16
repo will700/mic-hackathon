@@ -51,7 +51,7 @@ window.DEMO ??= (() => {  // own.js is first, when somebody opens their own fold
     const l = S.lines.findLast((x) => x.kind === 'decision' && x.outcome && !x.like), c = l && here.find((x) => x.id === l.case), s = c && words[c.id];
     if (!c || s.outcome !== 'accept' || s.corrected || s.like || s.mask !== c.order[0]) return null;
     const begun = new Set(S.lines.map((x) => x.case)), like = here.filter((x) => D.like[c.id]?.includes(x.id) && !begun.has(x.id) && decided(x, words[x.id] || {}) === 'review').sort((a, b) => a.masks[a.order[0]].rank_score - b.masks[b.order[0]].rank_score);
-    return like.length ? { case: c.id, like: like.map((x) => x.id) } : null;
+    return like.length ? { case: c.id, like: like.map((x) => x.id), later: [c, ...like].some((x) => S.later?.includes(x.id)) } : null;
   }
 
   /* What the person said, as Store.said() in results.py. Simpler, as the files and the judge never change here */
@@ -87,6 +87,7 @@ window.DEMO ??= (() => {  // own.js is first, when somebody opens their own fold
     const done = [], open = {}, words = said();
     for (const l of lines) {
       if (l.kind === 'mode') { S.mode = l.mode; continue; }
+      if (l.kind === 'later') { S.later = [...(S.later || []), ...l.cases]; continue; }
       const c = D.cases.find((x) => x.id === l.case);
       if (!c) return { error: 'This image is not in the demo.' };
       if (l.kind === 'decision') open[c.id] = !l.outcome;
