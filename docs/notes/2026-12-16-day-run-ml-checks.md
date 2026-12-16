@@ -90,25 +90,21 @@ checks as extra columns in your own copy of the tables (`workspaces/will/dayrun/
 - **Our own model masks** second, with the overnight tables.
 - The 5 vesicle and 2 placenta labelled volumes: once per check, at the end, for a shortlist only.
 
-## Will's priority queue (16 Dec, 13:55): these come before everything below, top one first
+## Where the next test comes from: the team's test queue (Will, 16 Dec, 14:10)
 
-**Standing rule from Will (16 Dec, 13:55): the workstation is always running the highest-value test.** Highest value = a test whose result could change what ships
-tonight or a number in the write-up, not a new method idea. Before each new experiment, re-rank in this order: (1) an open request to Will about the judge under
-"Open questions" in `AGENTS.md`; (2) this list; (3) your own ideas. Do not sit in `launch --wait` with no jobs: when nothing is running, start the next item.
-Mark each item done here with its result in one line.
+**Standing rule from Will: the workstation is always running the highest-value test.** The one list of tests, most important first, is now `shared/test-queue/`
+(`python3 shared/test-queue/tq.py`; rules in its `README.md`). It replaces the priority list that stood here from 13:52 to 14:10; those three items are in the queue
+(two closed with their results, the 3D one taken by you).
 
-**Why these:** Yoel decided at 13:55 that the app ships `judge_with_reference_accept` as it is (`workspaces/yoel/app-day-two.md`). Its Accept limits (E12, E17, E19, E12b) were
-all set and tested on the masks we were given, which are copies of the answer with planted damage. A lab brings real model output. Also known since 13:20
-(`workspaces/will/pick-best/README.md`): the vesicle reference's own mask is no better than the masks it grades (Dice 0.76 to 0.91 on the labelled volumes) and it draws too thick.
-
-| # | Test | What it must answer | Time box |
-|---|---|---|---|
-| P1 (E22) | **The shipped judge's Accept on masks with real model mistakes, 3D.** `judge_with_reference_accept`, unchanged, on the masks from our own trained models (`t1/`, 11 per volume), vesicles and placenta: one mask; two masks; three masks drawn at random; three masks of one family (the three 2D seeds: shared mistakes); all 11; and 2 given + 1 own. Truth = vote of the given masks on the loop and sealed volumes; real labels on the 7 labelled volumes, reported apart, once, nothing chosen from them | Share accepted, and the share of accepted masks that are bad, against the target of each mode (bad line as in E12, and also true Dice below 0.75 and 0.70). Does the reference wave through masks of its own recipe (`u2d_s0` and the other 2D seeds) whatever their quality? Does a pool that shares a mistake get its top mask accepted? Look at the 10 worst accepted masks. If the promise breaks: the smallest rule that restores it (a higher floor, or "Review when the masks are all from one family" cannot be known, so a floor), chosen inside volume folds, as a proposal to the judge's owner and a line under "Open questions" for Yoel, because the app takes the judge as it is | 1.5 h |
-| P2 (E23) | **The same for lamella.** The shipped judge on our 8 lamella model masks per dev image (real model mistakes, truth = the corrected mask): one mask, and three masks | Share accepted and bad share among accepted, each milling sequence once, against the 5.9% measured on the 3 given models | 1 h |
-| P3 (E24) | **Fred's "lamella in one piece first" (67.4% against 60.6% for `energy_l1`), over 20 fold splits and seeds, per sequence with an interval.** First check `workspaces/fred/` and "Open questions": if Fred has done it, skip. Read his code, do not edit his workspace; report to Fred under "Open questions" | Is the gain real enough to go into the judge for first place? It is the organisers' lamella question and our weakest number | 45 min |
-
-- **P2 (E23) done, 14:55:** the lamella Accept is cautious but its promise does not carry to worse models. With 3 of our own lamella model masks, balanced accepts 11% of draws (given models: 62%), and 45% (19 to 72%, 7 sequences) of the accepted tops are below the strict line it was calibrated on (99.57% of pixels right; target 10%); yet none is below 99% right (0 of 44, while 54% of our masks are). One family (3 seeds) or all 8: 3 to 4% accepted, none bad. Say "rarely accepts a lab's own lamella masks, and never one below 99% right", not "10% bad". `workspaces/will/dayrun/e23/report_e23.md`.
-- **P3 (E24) done, 15:05:** Fred's "lamella in one piece (0.1% tolerance), then `energy_l1`" holds: per sequence 55.5% against 50.0% (+5.6 points, +0.4 to +12.7), +5.1 to +6.2 at every one of 20 seeds, no image made worse at any seed, the 0.1% limit chosen in 100 of 100 folds; only 3 to 5 sequences gain. Suggested for first place in the lamella judge. `workspaces/will/dayrun/e24/report_e24.md`.
+- **Before each new experiment:** pull, run `tq.py`, and take the top open item whose "Needs" you can meet alone (the workstation: yes; a person's eyes or yes, paid
+  calls, the lamella holdout: no, skip it). `tq.py take ID "Will (day run)"`, commit, push, then run it. An open request to Will about the judge under "Open questions"
+  in `AGENTS.md` still comes first when it is a test; a request to publish or post something is Will's to answer, not yours.
+- **When it is finished:** `tq.py done ID "the result in one line" --note <report>`, with the usual row in `results.tsv`.
+- **A test you think of goes into the queue first** (`tq.py add`, with an honest importance), then you take it if it is at the top. Importance 1 = could change what
+  we hand in; 2 = could change what we say; 3 = good to know.
+- **Do not sit in `launch --wait` with no jobs:** when nothing is running, take the next item. If only items that need a person are left, add the best test you can
+  think of and run that.
+- You may write in `shared/test-queue/` (an exception to "do not touch `shared/`", like the Results tab).
 
 ## The queue, highest return first
 

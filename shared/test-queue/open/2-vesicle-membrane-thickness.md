@@ -7,3 +7,4 @@
 - **Needs:** Giorgia's view (she is listing the physics checks)
 - **Owner:** nobody yet
 - **Source:** `docs/notes/2026-12-16-day-run-ml-checks.md` (Trust); `docs/notes/2026-12-15-targeted-literature.md`, section 1; `docs/notes/2026-12-15-vesicle-signal-sweep.md`
+- **Already known (16 Dec):** (1) Evenness of thickness, no reference: orders the given masks at 0.49 but fails on masks from our own models (0.24, and its pick is far worse than random), so it reads the planted damage: `workspaces/will/pick-best/README.md`. (2) A penalty for extra voxels against the reference lifts its order on the labelled volumes from 0.61 to 0.71 and is in `ref_agree` (day run E25, `workspaces/will/dayrun/e25/report_e25.md`). Still open: an absolute thickness check from the physics.
