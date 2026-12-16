@@ -1781,6 +1781,17 @@
 "result": "Yes: order 0.597 -> 0.685 (11 volumes better, 1 worse); placenta unchanged (no penalty, 0.876). e25/check_shipped.py",
 "status": "info",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "14:48",
+"who": "Will (day run)",
+"ds": "all",
+"name": "E33 (test queue, added by the day run): truth lost by the shipped judge's first mask against the best in the draw, on real model masks (E22, E23b caches)",
+"why": "Accept failed to carry to model masks; does the order?",
+"result": "3D: yes. Vesicles: lost 0.000 (2 masks), 0.010 (3 random), 0.031 (all 11) Dice, against 0.031 / 0.075 / 0.110 for a random pick; placenta 0.002 / 0.020 / 0.031 against 0.074 / 0.040 / 0.076. Lamella: fine with given masks in the pool (3 given: 0.13% of pixels lost vs 0.25% random; 2 given + 1 own 0.26% vs 1.32%), weak with only our models' masks (3 random 1.16% vs 2.04%; all 8 2.08% vs 2.57%; 3 seeds 2.48% vs 3.96%). Say: the order holds on real model output in 3D; for lamella image fit is weaker on model-only pools. e33/report_e33.md",
+"status": "info",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }

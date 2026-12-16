@@ -7,3 +7,4 @@
 - **Needs:** nothing
 - **Owner:** Will (day run), since 2026-12-16
 - **Source:** workspaces/will/dayrun/e22/report_e22.md
+- **Result:** 2026-12-16. 3D order carries to real model masks (first mask loses 0.00-0.03 Dice vs 0.03-0.11 random); lamella fine with given masks in the pool, weak with model-only pools (all 8: 2.1% of pixels lost vs 2.6% random). Details: `workspaces/will/dayrun/e33/report_e33.md`
