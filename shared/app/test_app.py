@@ -1197,7 +1197,7 @@ def test_openapi():
     app.close(); app, port, _ = lab_app("openapi", r.url, app.spec); until(lambda: app.store.cases["c1"]["status"] == "done" and not app.outbox.waiting); time.sleep(2.5); got("/cases", 200); got("/cases", 403, Origin="null"); got("/cases/nobody", 404); got("/cases/c1/corrected", 404); got("/cases/c1/corrected", 403, Host="evil.example")
     assert got("/cases/c1", 200)["outcome"] == "accept"; got("/cases/c1", 403, Host="evil.example"); c = app.store.cases["c1"]; about = {"case": "c1", "files": c["files"], "judge": c["judge"]}
     app.store.say([{**about, "kind": "decision", "outcome": "reject", "next_step": "image again"}]); got("/cases/c1", 200)
-    app.store.say([{**about, "kind": "spot", "spot": None, "path": [[60, 50], [90, 50], [90, 70], [60, 70]], "says": 3}, ]); app.store.say([{**about, "kind": "decision", "outcome": "accept", "mask": 1, "corrected": "s:1=3"}]); assert got("/cases/c1", 200)["corrected"]
+    app.store.say([{**about, "kind": "decision", "outcome": None}, {**about, "kind": "spot", "spot": None, "path": [[60, 50], [90, 50], [90, 70], [60, 70]], "says": 3}, ]); app.store.say([{**about, "kind": "decision", "outcome": "accept", "mask": 1, "corrected": "s:1=3"}]); assert got("/cases/c1", 200)["corrected"]
     got("/cases/c1/corrected", 200, "image/tiff"); app.runner.stop(); sent(202, upload(2), "c1"); assert got("/cases/c1", 200)["event"] == "waiting"
     second = listen(app, "127.0.0.1:0", "open sesame"); threading.Thread(target=second.serve_forever, daemon=True).start(); q = second.server_address[1]; got("/cases", 401, p=q); got("/cases/c1", 401, p=q); got("/cases/c1/corrected", 401, p=q); got("/cases", 200, p=q, Authorization="Bearer open sesame")
     app.outbox.test(); hooks = [("test" if m["event"] == "test" else "message", m, sorted(k for k in h_ if k.startswith("webhook-"))) for m, (h_, _) in zip(r.got, r.raw)]; assert {h_[0] for h_ in hooks} == {"test", "message"}
@@ -1217,6 +1217,8 @@ for name, x, _ in hooks: fits(x, api["webhooks"][name]["post"]["requestBody"]["c
 print("fits")"""
         out = subprocess.run(["uv", "run", "--no-project", "--with", "openapi-spec-validator", "--with", "jsonschema", "python", "-c", code], input=json.dumps([api, seen, hooks]), capture_output=True, text=True, cwd=TMP); assert out.stdout.strip() == "fits", out.stderr[-1500:]
     app.close(); second.shutdown(); r.server.shutdown(); r.server.server_close()
+
+
 def test_demo():
     """The public demo: its script gives the page the same answers as the real tool, and it knows every call the page makes."""
     sys.path.insert(0, str(HERE / "demo"))
