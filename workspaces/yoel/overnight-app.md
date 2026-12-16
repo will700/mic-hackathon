@@ -26,9 +26,10 @@ know which belong together. The web call has no such gap. "Sent back" is empty i
 
 **To decide at 09:00 (the team)**
 
-1. **Which judge goes in?** Will's overnight run suggests one: 2 or 3 checks, chosen by object and number of masks, and **no pillars in the calculation**. Evidence and a draft
-   for the ledger: `docs/notes/2026-12-15-judge-design-decision.md`. It already runs in the app without changes, marked as a placeholder until we agree. Say yes, and it takes
-   minutes to make it the default. A placenta volume takes it about 2 minutes on the workstation, so show lamella in a live demo.
+1. **Which judge goes in?** Will's overnight run ends with a simple one: with several masks, how much they agree; with one mask, the average of the simple checks. **No pillars in
+   the calculation.** Report and five decisions: the top of `docs/notes/2026-12-15-overnight-plan.md`. It runs in the app as it is, marked as a placeholder. If we say yes, four
+   things are left: move its files into `shared/app/`; let it say its limits for each mode (`cuts`), so the page can draw them; find sample images it asks about, as in balanced
+   mode it accepts almost all of ours and the tour would have nothing to ask; and make placenta faster (minutes for one volume on a laptop, so show lamella in a live demo).
 2. **When the tool itself sends an image back, what should the lab do?** It cannot say whether the image or the masks are to blame, so `next_step` is empty. Can the judge say?
    If not, I suggest "segment again" first, as it costs less than a new image.
 3. **A name.** `maskcheck` is a working name. It was free on PyPI and npm on 15 Dec. `segcheck` is taken.
