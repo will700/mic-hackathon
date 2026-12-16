@@ -83,7 +83,7 @@ def load_checks():
             pre = os.path.basename(s.rstrip("/"))
             for f in glob.glob(f"{s}*.json"):
                 for k, v in json.load(open(f))["masks"].items():
-                    rows += [(k, f"{pre}_{n}", x) for n, x in v.items() if n != "source" and x is not None and np.isfinite(x)]
+                    rows += [(k, f"{pre}_{n}", x) for n, x in v.items() if isinstance(x, (int, float)) and np.isfinite(x)]
     X = pd.DataFrame(rows, columns=["mask_id", "check", "value"])
     S = pd.read_csv(f"{REPO}/workspaces/will/overnight/design/scores.csv.gz").query("n_others == 0 and technique in @ONE_SIDED and status == 'ok'")
     S = S[["mask_id", "technique", "value"]].rename(columns={"technique": "check"})

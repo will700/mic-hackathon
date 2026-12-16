@@ -1209,6 +1209,17 @@
 "result": "No gain. Same images and code path: base 56.8% per image / 49.0% per sequence; SAM2 alone 46.2% / 46.5% (far better than DINOv2 15-19%, but below base); base + SAM2 48.5% / 41.8%, -7.2 points per sequence (-18.4 to +3.7). energy_l1 stays. (Base here 57% not 61%: the sweep cache image and the judge normalise slightly differently.) e11/report_e11.md",
 "status": "dropped",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "10:45",
+"who": "Will (day run)",
+"ds": "all",
+"name": "E12 Accept with one given 3D mask on the reference score (cut chosen on 4 volume folds for a target bad share among accepted, applied to the 5th; 20 fold splits; truth = vote)",
+"why": "can the judge promise anything with one 3D mask? (question 7 with one mask)",
+"result": "Yes, modestly. Bad = worst quarter of given masks (true Dice below 0.815 vesicles, 0.832 placenta). Cautious / balanced / lenient: vesicles accept 43 / 49 / 65% with 5 / 11 / 20% bad among accepted; placenta 50 / 59 / 77% with 6 / 12 / 21% bad. Cut-offs on the reference Dice, fitted on all volumes: vesicles 0.759 / 0.754 / 0.739, placenta 0.814 / 0.803 / 0.766. Caveats: truth = vote; cut-offs come from half-trained models, the deployed one may score a little higher; intervals are over fold splits only. Not put in judge_with_reference (still Review): the team decides promises. e12/report_e12.md",
+"status": "kept",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }
