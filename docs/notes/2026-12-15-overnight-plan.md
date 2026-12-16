@@ -59,6 +59,11 @@ Calibration from one checked lamella frame: no gain (-0.0001, -0.0005 to +0.0001
 mask's main mistake:** that does worse than always suggesting the best method (vesicles -0.20 Dice, placenta -0.07, SynapseNet level), because the
 method with the least of one kind of mistake is lopsided. `m1.py`.
 
+**Repair, measured not built (Will's idea):** on 3D, a vote of all masks weighted by the judge's scores is never worse than the judge's
+pick and sometimes better (Dice against the truth: placenta 0.85 against 0.81, SynapseNet 0.87 against 0.86, vesicles equal; the best single
+mask, found with the truth, 0.92 / 0.87 / 0.86). A plain vote is unsafe when one model is broken (SynapseNet 0.82). Lamella was settled on
+15 Dec: no repair feature. Suggest: an optional "combined mask" (score-weighted vote) for 3D, not region-by-region repair. `workspaces/will/overnight/repair.py`.
+
 **Known failure modes** (`workspaces/will/overnight/notes/failures.md`): agreement distrusts the odd one out when most masks come from one
 kind of model, even when the odd one is right (placenta WL018); blocky masks with wrong classes inside regions slip through on lamella; with
 one mask, a drawing style unlike most masks is flagged although it is good (the given lamella models); extra rings on vesicles go unnoticed.
