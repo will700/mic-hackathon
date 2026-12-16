@@ -186,3 +186,9 @@ Append-only. Newest at the bottom. See CLAUDE.md for the format and rules.
 - **Why:** Simulated experts were right in 72% of 120 hard places with A or B, against 63% when asked for the material (`workspaces/yoel/review-order/EVAL-2.md`). Not shown with real people yet. Yoel agreed only if the expert keeps the finer control, as with drawing. Rejected: replacing today's question by A or B.
 - **Affects:** `shared/app/` (the screen for one image), `workspaces/yoel/review-order/`
 - **Supersedes:** 2026-12-16: What an expert checks first: sure places, then stop (only the sentence that the app does not say what any mask shows there while a question is open: it may now show it, without saying which mask it is)
+
+## 2026-12-16: Where the app would ask about every image, the person's first answers shorten the list
+- **Who:** Yoel
+- **Decision:** Where the judge has no Accept to give (one or two masks for each image without a limit of their own, or "Another object"), the app first asks about a few images near the middle of the judge's order. From at least 4 good answers it sets a limit for this folder, and accepts what scores above it. In a series of near-identical images it asks about one, and a good answer covers the rest. A bad answer never spreads. What is left is asked in the order decided before. Images the judge already settles, and lists with three or more masks and limits, do not change.
+- **Why:** Those are the folders where the app saves nobody time today. Tested with our own models as labs (`workspaces/yoel/lab-learns/README.md`, `workspaces/will/dayrun/e32/report_e32b.md`): it works on SynapseNet and vesicles, partly on mitochondria. Rejected: worst first from the start (its first five answers teach almost nothing), and letting bad answers spread (45% of what they would send back was good).
+- **Affects:** `shared/app/` (built by Yoel's app agents), the write-up. The judge does not change.
