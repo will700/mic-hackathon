@@ -161,7 +161,8 @@ Do not break these. Each has a check in `test_app.py`.
 | `server/` | The container, its compose file, the service for a computer without Docker, and `try.sh`, which follows the docs page on a throw-away Linux computer |
 
 **Size and speed** (8-core laptop with 16 GB, 16 Dec): a lamella image takes half a second and four run at once, so the 132 dev images take 20 s. A vesicle volume of 103 x 512 x 512 with 8 masks takes 6 s and
-2.9 GB. A placenta volume of 512 cubed with 10 masks takes 58 s and 5.1 GB. With a model file, one or two masks of a volume took 60 to 90 s on the same laptop while it was busy. Big volumes run one at a time.
+2.9 GB. A placenta volume of 512 cubed with 10 masks takes 58 s and 5.1 GB. Copying the approved masks of 1,000 small images takes 0.9 s, and one of 134 MB 0.7 s or less. Error maps (a busy laptop, made-up results): 2.5 s for 1,000 small images, and 0.2 s and 3 MB for a volume of 512 cubed, or 1.4 s and 38 MB for all ten masks of it.
+With a model file, one or two masks of a volume took 60 to 90 s on the same laptop while it was busy. Big volumes run one at a time.
 
 ## The loop, for a talk or a video
 
