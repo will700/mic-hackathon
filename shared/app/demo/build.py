@@ -59,7 +59,10 @@ def folder(kind, work):
 
 
 def judged(kind, work, judge):
-    store = Store(work / kind / "results", create=True)
+    to = work / kind / "results"
+    if (to / "run.json").exists() and set(Store(to).cases) - set(PICKS[kind]):
+        shutil.rmtree(to)  # it holds images that were in the demo before, perhaps from another judge
+    store = Store(to, create=True)
     runner = Runner(store, folder(kind, work), kind, judge, on_case=lambda c: print(f"  {c['id']}: {c['verdict']['balanced']}, {c['seconds']} s. {c['why']}", flush=True))
     runner.start().thread.join()
     ids = set(PICKS[kind])

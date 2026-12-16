@@ -159,7 +159,7 @@ window.DEMO = (() => {
   const count = (k) => `${D.counts[k]} ${ABOUT[k][0]}${D.counts[k] === 1 ? '' : 's'}`;
   const bar = () => (D && !landing() && !/^#\/case\//.test(location.hash) ? `<div class="notice sample demo" id="demo-bar">${inside()}</div>` : '');
   const inside = () => `<nav aria-label="What is in the images">${have().map((k) => `<a href="?${k}#/" ${k === KIND ? 'aria-current="page"' : ''}>${D.state.objects[k]}</a>`).join('')}</nav>
-    ${going() ? '<span>A replay of a real run, faster.</span><button class="link" data-demo="skip">Skip to the end</button>' : '<span>A demo with finished results. Your answers stay in this browser.</span><span><button class="link" data-demo="again">Start again</button> <a href="#/start">About</a></span>'}`;
+    ${going() ? '<span>A replay of a real run, faster.</span><button class="link" data-demo="skip">Skip to the end</button>' : '<span>Demo with finished results. Answers stay in this browser.</span><span><button class="link" data-demo="again">Start again</button> <a href="#/start">About</a></span>'}`;
   function bar_() { const el = document.getElementById('demo-bar'), now = going(); if (el && el.dataset.going !== String(now)) { el.dataset.going = now; el.innerHTML = inside(); } }
   const link = (to, text) => `<a href="${to}" target="_blank" rel="noopener">${text}</a>`;
   const credit = () => `<p class="small subtle">${D.credits[KIND].text} ${link(D.credits[KIND].url, D.credits[KIND].where)}, ${link(D.credits[KIND].terms, D.credits[KIND].licence)}. We made them smaller.</p>`;
