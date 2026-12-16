@@ -9,7 +9,7 @@ _2026-12-16, for Yoel, by his Claude (agent A). Written before anybody took the 
 Both parts use the screens of the app itself, on the 132 lamella `dev` images, never the holdout. Everybody gets the same questions, each in an order of their own. Nothing on the page or in the files it loads says what is right.
 
 **Part 1: A or B.** 20 places, after 2 for practice. Each shows one place of an image twice: as the mask under review has it, and as the two other masks have it.
-- The places are drawn at random from all those the app would ask about as A or B in the mask it puts first: 10 where that mask is wrong and 10 where it is right. One place for each image, from as many milling series as there are.
+- The places are drawn at random from all those the app would ask about as A or B in the mask it puts first: 10 where that mask is wrong and 10 where it is right. One place for each image, from as many milling series as there are (the 22 come from 14). No image is in both parts.
 - Half and half is the mix of our simulated test (`review-order/EVAL-2.md`), so the two can be compared. Among the images that wait for a person in the app, about 1 in 4 such places is a real mistake. The right answer is as often A as B.
 - Left out: places where the corrected mask has no clear answer (one material on less than 80% of the place).
 
@@ -27,7 +27,7 @@ The human-corrected mask is the truth.
 
 `analyse.py` does all of it, and refuses until all four results are there.
 - **For each person:** the share right with an exact 95% interval, and the middle (median) number of seconds. Time while the window was in the background does not count for the seconds.
-- **Together:** the mean of the people. The interval comes from drawing people and questions again 10,000 times, both at once, as four people who answer the same 20 questions are not 80 answers.
+- **Together:** the mean of the people. The interval comes from drawing people and questions again 10,000 times, both at once (in part 2 whole series), as four people who answer the same 20 questions are not 80 answers.
 - **Part 1** also apart for real mistakes and false alarms, and what that gives at the app's own mix of 1 in 4. **Part 2:** the share of bad masks unticked, and of good masks unticked.
 - Nobody is left out, unless they stopped halfway. Whoever says they know these images well is counted, and named as such.
 
