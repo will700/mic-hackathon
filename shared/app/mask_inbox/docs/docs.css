@@ -11,7 +11,10 @@ html { scroll-padding-top: calc(var(--head) + var(--s-5)); }
 #side, #here { position: sticky; top: var(--head); align-self: start; max-height: calc(100dvh - var(--head)); overflow-y: auto; padding: var(--s-6) 4px var(--s-5); }
 .docs nav ul { list-style: none; margin: 0 0 var(--s-5); padding: 0; }
 .docs nav h2 { margin: 0 0 var(--s-1); padding: 0 var(--s-3); }
-#side .field { margin-bottom: var(--s-5); min-height: 36px; }
+#side .find { position: relative; margin-bottom: var(--s-5); }
+#side .field { min-height: 36px; }
+.find kbd { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+.find :focus + kbd, .find :not(:placeholder-shown) + kbd { display: none; }
 #side a, #here a { display: flex; flex-direction: column; justify-content: center; min-height: var(--tap); padding: 4px var(--s-3); border-radius: var(--r-2); font-size: var(--t-13); text-decoration: none; }
 #side a:hover { background: var(--line); color: var(--ink); }
 #side a[aria-current] { background: var(--line); color: var(--ink); font-weight: var(--medium); }

@@ -46,6 +46,7 @@ uvx --from path/to/mic-hackathon/shared/app maskcheck      installed from a copy
 
 - **Six small lamella images,** each with the masks of three models, in `mask_inbox/sample` (1.7 MB). All are from our dev set. The masks a person corrected are not in there.
 - **Credit and licence:** `mask_inbox/sample/CREDITS.txt`. We made them half as wide and half as high. `uv run shared/app/make_sample.py` makes them again from `data/fibsem`.
+- **The tour starts only when someone clicks "Take the tour"** at the top of the inbox. Opening the sample does not start it.
 - **The tour never touches your own data.** The sample is a page of its own, `/sample/`, with its own run in a temporary folder. Your run carries on, and you come back to where you were.
 - The sample always uses the placeholder judge, also with `--judge`, as the tour needs a case that the judge asks about. When there is a real judge, look at this again.
 - "Sent back" starts empty. With the placeholder, none of the 132 dev images lands there at full size, and we did not change a mask to make one.

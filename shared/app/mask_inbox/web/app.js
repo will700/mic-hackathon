@@ -79,7 +79,7 @@ function take(s) {
   Object.assign(sync, { boot: s.boot, rev: s.rev, ready: true }); RUN = s.run;
   if ($('#lab') && $('#lab').dataset.says !== labLine()) $('#lab').innerHTML = $('#lab').dataset.says = labLine();
   if (RUN.status === 'running') sync.watched = true;
-  if (SAMPLE && memory('toured') !== s.boot) { memory('toured', s.boot); sync.watched = true; mode = s.mode; return tourStart(); }  // each sample opens with its tour, once
+  if (tour.asked) { tour.asked = false; sync.watched = true; mode = s.mode; return tourStart(); }  // only when they asked for it, with the button at the top
   const other = mode !== s.mode; mode = s.mode;
   const [, page, id] = location.hash.split('/');
   if (fresh || (page === 'case' && (!shown || again.includes(shown)))) { if (page !== 'start' || !$('#app').firstChild) render(); return; }
@@ -153,7 +153,7 @@ function queue() {
   $('#app').innerHTML = `${notice()}
   <header class="top"><a class="brand" href="#/">Segmentation check</a><span class="grow">${noteHtml()}</span>
     ${docsLink()}
-    <button class="btn quiet" id="tour-again" aria-label="Take the tour">${icon('info')}<span class="hide-small">Take the tour</span><span class="only-small">Tour</span></button>
+    <button class="btn" id="tour-again" aria-label="Take the tour">${icon('info')}<span class="hide-small">Take the tour</span><span class="only-small">Tour</span></button>
     ${RUN.serves ? '' : '<a class="btn quiet hide-small" id="new-run" href="/#/start">New run</a>'}
     <details class="menu modes"><summary class="btn quiet"><span>${MODES[mode][0]}<span class="hide-small"> mode</span></span>${icon('down')}</summary>
       <div class="sheet"><h2 id="mode-h">How often should it ask you?</h2>
@@ -679,8 +679,9 @@ const remembered = () => { try { return localStorage.getItem('folder') || ''; } 
 /* Sample: a page of its own, so leaving it brings back what the person had open. This tab remembers where that was */
 function memory(k, v) { try { if (v === undefined) return JSON.parse(sessionStorage.getItem(k)); sessionStorage.setItem(k, JSON.stringify(v)); } catch { return null; } }
 const home = () => `/${memory('was')?.hash || ''}`;
-async function trySample(stay = false) {  // stay: skipping the tour leaves them on the sample, as that is what they asked for
+async function trySample(stay = false) {  // stay: they asked for the sample itself, so no tour, and skipping one later leaves them there
   const r = await ask('sample', {}); if (r.error) return r.error;
+  memory('tour', !stay);
   if (SAMPLE) return location.reload();
   memory('own', !!RUN); memory('was', { hash: location.hash, tab, stay, y: scrollY, watched: sync.watched });
   location.href = '/sample/';
@@ -689,7 +690,8 @@ if (!SAMPLE) { const was = memory('was'); if (was) { tab = was.tab; sync.watched
 
 /* Tour: the person finishes one sample case while tips point at what matters. A tip either explains (Next) or waits for the
    person to do it. Steps that wait leave the lit part clickable and block the rest. */
-const tour = { on: false, i: 0, info: false, id: '' };
+const tour = { on: false, i: 0, info: false, id: '', asked: SAMPLE && memory('tour') };  // asked: read once, as the page loads. Later, the page that is about to reload would take it
+memory('tour', false);
 // It needs a case that waits for the person and has two places to ask about. Chosen once all are judged, so it is always the same one.
 const tourCase = () => (running() ? null : inRoute('review').sort((a, b) => toCheck(b) - toCheck(a)).find((c) => c.status === 'done' && c.masks.length > 1 && best(c).flags.length > 1 && !told(c).length));
 const answered = () => told(CASES[tour.id]).length, settled = () => !!said(CASES[tour.id]).outcome;

@@ -92,6 +92,10 @@ const typed = () => $('#find').value.toLowerCase().split(/\s+/).filter(Boolean);
 $('#find').oninput = () => find(typed());
 $('#menu').onclick = () => open(!$('#side').classList.contains('open'));
 $('.skip').onclick = (e) => { e.preventDefault(); $('#page h1')?.focus(); };
+addEventListener('keydown', (e) => {  // / goes to the search, as on most sites
+  if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || e.target.matches('input, textarea, select, [contenteditable]')) return;
+  e.preventDefault(); if ($('#menu').offsetParent) open(true); $('#find').focus(); $('#find').select();
+});
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#side.open')) { open(false); $('#menu').focus(); } });
 addEventListener('click', (e) => { const a = e.target.closest('a[href^="#"]:not(.skip)'); if (a && (a.hash || '#') === (location.hash || '#')) { e.preventDefault(); history.replaceState(null, ''); open(false); jump(a.hash.split('/')[1]); } });  // the same link once more
 addEventListener('pointerdown', () => { document.documentElement.dataset.pointer = ''; }, true);  // as in app.js: the focus ring is for keyboards

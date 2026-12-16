@@ -74,6 +74,8 @@ a { color: inherit; }
 .btn.main:hover { background: var(--go-dark); }
 .btn.quiet { border-color: transparent; background: none; }
 .btn.quiet:hover { background: var(--fill); }
+#tour-again { border-color: var(--go); background: #eef4ff; color: var(--go); }  /* stands out, but solid blue stays the next step */
+#tour-again:hover { background: #dfe9ff; }
 .btn.icon-only { width: var(--tap); padding: 0; }
 .btn[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 .btn:disabled { opacity: .4; cursor: default; }

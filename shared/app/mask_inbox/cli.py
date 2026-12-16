@@ -1,7 +1,7 @@
 """Open a folder of images and masks, judge each one, and answer the few questions the tool has.
 
     maskcheck                                     opens the inbox in your browser
-    maskcheck demo                                the same, on sample images, with a short tour
+    maskcheck demo                                the same, on sample images
     maskcheck run FOLDER --object lamella         judges a folder without a page
     maskcheck run FOLDER --object lamella --watch keeps judging new images as they land
     maskcheck view RESULTS                        opens the inbox on a run you already have
@@ -183,7 +183,7 @@ def main():
     s = sub.add_parser("serve", parents=[both, web, work], help="for a lab: the inbox, a watched folder, and cases by web call")
     s.add_argument("--notify", metavar="URL", help="your own address, which is told each decision")
     s.add_argument("--listen", metavar="HOST:PORT", help=f"a second address that takes cases from other computers. Needs a password in {PASSWORD}")
-    sub.add_parser("demo", parents=[web], help="open the inbox on sample images that come with the tool, with a short tour")
+    sub.add_parser("demo", parents=[web], help="open the inbox on sample images that come with the tool")
     c = sub.add_parser("check-judge", help="check that a judge of your own returns what the tool needs")
     c.add_argument("judge_file", metavar="FILE.py:FUNCTION")
     c.add_argument("--object", default="lamella", choices=list(OBJECTS), help="what to call it on: the sample image for lamella (the default), or a small made-up volume")
