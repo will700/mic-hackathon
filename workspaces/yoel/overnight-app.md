@@ -49,3 +49,6 @@ docs page show whatever reasons it is given, in a list: any number, any names. W
 - 16 Dec, 00:15: step 2 installed by the overseer from scratch in an empty folder: works. The first start was slow (about 20 s to the judged sample, now 10 s: one function loaded
   half of SciPy). A separate agent tests step 2 while step 3 is built. Design of step 3: one command, `serve`, with the inbox, the watched folder and `POST /cases` together. A
   posted case is saved into the watched folder, so there is one way in. Messages are worked out from the results folder, so none is lost when the tool stops.
+- 16 Dec, 00:50: step 2 tested as a first-time user. The main fixes: a button could save an answer for a place the person never saw (now only places on screen), the tour threw people
+  out at its end, and on a phone the next step was off the screen. Also: "image" instead of "case" everywhere on the page, the tour card no longer covers what it asks about. Left on
+  purpose: noise in the terminal when Ctrl-C comes in the first half second, and two windows taking the tour at once.

@@ -45,7 +45,7 @@ def page(app, args):
     except KeyboardInterrupt:
         pass
     app.close()
-    print("\nStopped. Everything you decided is saved.")
+    print("\nStopped. Nothing from the sample is kept." if args.do == "demo" else "\nStopped. Everything you decided is saved.")
 
 
 def placeholder_note(judge):
@@ -134,6 +134,9 @@ def main():
     sub.add_parser("demo", parents=[web], help="open the inbox on sample images that come with the tool, with a short tour")
     v = sub.add_parser("view", parents=[both, web], help="open the inbox on results you already have")
     v.add_argument("folder", metavar="RESULTS")
+    if len(sys.argv) == 2 and pathlib.Path(sys.argv[1]).expanduser().is_dir():  # a natural first try
+        print(f"To judge this folder: {NAME} run '{sys.argv[1]}' --object {'|'.join(OBJECTS)}\nOr start {NAME} on its own, and choose the folder on the page.", file=sys.stderr)
+        return 2
     # Not set_defaults: the parsers share these options, and one after the command would reset one given before it
     args = argparse.Namespace(**{"judge": "placeholder", "workers": None, "port": None, "no_browser": False, "results": None, **vars(ap.parse_args())})
     try:
@@ -155,4 +158,6 @@ def main():
     except Problem as e:
         print(e, *["Add --results and a folder you may write in."] if args.do in ("run", "serve") and "another place" in str(e) else [], file=sys.stderr)
         return 1
+    except KeyboardInterrupt:  # before there was anything to stop
+        return 130
 

@@ -392,3 +392,16 @@ details[open] > summary .icon { transform: rotate(180deg); }
 .rank button > span { min-width: 0; padding-block: 4px; }
 .zones span { min-width: 0; }
 .zones span:last-child { display: flex; justify-content: flex-end; }  /* a narrow label grows to the left, not off the panel */
+.signs { display: flex; align-items: center; gap: var(--s-1); }
+.signs .icon + .icon, .signs .icon:last-of-type { margin-left: var(--s-2); }
+@media (max-width: 900px) {  /* the next step stays in sight, however long the panel is */
+  .foot .main { position: sticky; bottom: var(--s-3); z-index: 3; box-shadow: 0 0 0 var(--s-3) var(--paper); }
+  .foot { display: contents; }
+  .foot > * { margin: var(--s-2) var(--s-5) 0; }
+  .foot > .btn { width: calc(100% - 2 * var(--s-5)); }
+  #tour-again .icon, #export summary .icon { display: none; }
+  .panel { padding-bottom: var(--s-4); }
+}
+.only-small { display: none; }
+@media (max-width: 900px) { .only-small { display: inline; } }
+@media (max-width: 900px) { .top { gap: var(--s-1); } .top .brand { font-size: var(--t-13); } }
