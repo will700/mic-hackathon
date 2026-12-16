@@ -6,7 +6,7 @@
 
 It judges the images below with the real app and the real judge, then puts the app's page, its docs and the results together. demo.js
 stands in for the tool. At the end it checks that nothing private is in there. Nothing is published. See README.md beside this file."""
-import argparse, csv, getpass, gzip, hashlib, io, json, os, pathlib, re, shutil, sys, urllib.request, zipfile
+import argparse, ast, csv, getpass, gzip, hashlib, io, json, os, pathlib, re, shutil, sys, urllib.request, zipfile
 import numpy as np
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -161,6 +161,9 @@ def site(out, results, picks=PICKS):
     (out / "index.html").write_text(page, encoding="utf-8")
     for f in ("demo.js", "demo.css", "own.js", "inside.mjs"):
         shutil.copy(HERE / f, out / "demo" / f)
+    if not PUBLIC:
+        for f in [*out.glob("*.js"), *out.glob("*.css"), *(out / "docs").glob("*.js")]:  # in comments only
+            f.write_text(re.sub(r"workspaces/[\w./-]*\w", "our notes", f.read_text(encoding="utf-8")), encoding="utf-8")
     counts, seen = {}, set()
     for kind, store in results.items():
         app = App(sample=False)
@@ -208,13 +211,36 @@ def fetch(url, digest, to):
     return f
 
 
+def bare(code):
+    """Python without its comments, which name us and folders of our repository. What it does stays the same."""
+    tree = ast.parse(code)
+    for n in ast.walk(tree):
+        if isinstance(n, (ast.Module, ast.ClassDef, ast.FunctionDef)) and ast.get_docstring(n, clean=False) is not None:
+            n.body = n.body[1:] or [ast.Pass()]
+    code = ast.unparse(tree) + "\n"
+    return code if PUBLIC else code.replace(REPOSITORY, "")  # only to fetch the model files, which a browser cannot use
+
+
+def version(name):
+    """What the tool calls this judge on a computer without model files. It comes from the files as they are, with their comments."""
+    judges.models.off = True
+    try:
+        return judging.load_judge(name)[1]["version"]
+    finally:
+        judges.models.off = False
+
+
 def tool(to):
     app = HERE.parent / "mask_inbox"
     with zipfile.ZipFile(to, "w", zipfile.ZIP_DEFLATED) as z:
         for f in [*app.glob("*.py"), *(f for f in (app / "judge").rglob("*") if f.suffix in (".py", ".json")), app / "web/colours.js", app.parent / "pyproject.toml"]:  # the last one says which version it is
-            z.write(f, f.relative_to(app.parent))
-        z.write(SHARED / "interface/judgement.py", "mask_inbox/judgement.py")
-        z.write(HERE / "inside.py", "inside.py")
+            text = f.read_text(encoding="utf-8")
+            if f.name == "card.json":
+                text = json.dumps({k: v for k, v in json.loads(text).items() if k not in ("from", "commit")})
+            z.writestr(f.relative_to(app.parent).as_posix(), bare(text) if f.suffix == ".py" else text)
+        z.writestr("mask_inbox/judgement.py", bare((SHARED / "interface/judgement.py").read_text(encoding="utf-8")))
+        z.writestr("inside.py", bare((HERE / "inside.py").read_text(encoding="utf-8")))
+        z.writestr("versions.json", json.dumps({name: version(name) for name in judges.names()}))
 
 
 def inside(out, work):
@@ -244,8 +270,10 @@ def check(out, dev=frozenset(json.loads((SHARED / "splits/lamella_split.json").r
     if (zipped := out / "demo/inside/tool.zip").exists():
         with zipfile.ZipFile(zipped) as z:
             texts |= {f"tool.zip, {n}": z.read(n).decode() for n in z.namelist()}
-    if not PUBLIC and (bad := [str(f) for f, text in texts.items() if REPOSITORY in text and not str(f).startswith("tool.zip")]):
-        raise SystemExit(f"NOT READY: a link to the repository, which nobody can open yet, is in {', '.join(bad)}.")
+    if not PUBLIC:
+        for f, text in texts.items():
+            if m := re.search(rf"(?i){re.escape(REPOSITORY.partition('//')[2].rpartition('/')[0])}|workspaces/|\b(?:yoel|fred|giorgia)\b|\bwill's\b", text):
+                raise SystemExit(f"NOT READY: {m[0]!r} is in {f}, and our repository is not public yet.")
     import tifffile
     for f in every:
         if f.suffix in readers.TIFF:

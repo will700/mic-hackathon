@@ -5,6 +5,7 @@ import concurrent.futures, csv, datetime, email.message, io, json, pathlib, re, 
 
 from mask_inbox import Problem, approved, correct, exports, judging, models, readers, results, server
 
+HERE = pathlib.Path(__file__).resolve().parent
 MOST = 1.0e9  # bytes for one image, as counted below. A browser gives a page 4 GB at most, and the judge needs several times the image
 
 
@@ -168,6 +169,18 @@ def lamella_set(folder):
 
 
 readers.lamella_set = lamella_set
+
+
+# The files of the judges come without their comments. Their version is worked out from the files as they are in the tool, so build.py wrote it down
+_load_judge = judging.load_judge
+
+
+def load_judge(spec):
+    judge, about = _load_judge(spec)
+    return judge, {**about, "version": json.loads((HERE / "versions.json").read_text())[about["name"]]}
+
+
+judging.load_judge = load_judge
 
 
 # An export names no place that is only in this page
