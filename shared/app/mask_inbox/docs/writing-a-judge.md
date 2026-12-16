@@ -1,12 +1,12 @@
 # Writing a judge
 
-**You do not need this page to use the tool.** A judge comes with it and is used unless you choose another. It needs no setting up for your images. This page is for people who work on ways to score masks and want to try theirs here.
+Try your own way to score masks here. **You do not need this page to use the tool:** a judge comes with it.
 
-The judge is the part that looks at an image and its masks and gives the scores. It is one Python function. The tool does everything else: it reads the files, checks what your function returns, finds the places to ask about and saves the results.
+A judge is one Python function. It gets an image and its masks, and returns the scores. The tool does the rest.
 
 ## The smallest one
 
-Save this as `my_judge.py`, in a folder of its own. Its rule is silly on purpose. It shows the format, and not how to judge.
+Save this as `my_judge.py`, in a folder of its own. It shows the format. Its rule is silly on purpose.
 
 ```python my_judge.py
 def my_judge(image, masks, object, spacing=None):
@@ -31,7 +31,7 @@ def my_judge(image, masks, object, spacing=None):
     }
 ```
 
-Check it. This calls your function on a small image that comes with the tool, with three masks and with one:
+Check it on a small image that comes with the tool:
 
 ```sh
 maskcheck check-judge my_judge.py:my_judge
@@ -43,14 +43,14 @@ With 1 mask: ok
 my_judge fits. Its scores count as placeholders
 ```
 
-Then use it on real files. These are the sample images again:
+Then use it on real files:
 
 ```sh
 maskcheck sample my-images
 maskcheck run my-images --object lamella --judge my_judge.py:my_judge
 ```
 
-`--judge` also works with `maskcheck`, `maskcheck serve` and `maskcheck view`. Only `maskcheck demo` always uses the judge that comes with the tool.
+`--judge` also works with `maskcheck`, `maskcheck serve` and `maskcheck view`, but not with `maskcheck demo`.
 
 ## What it gets
 
@@ -58,48 +58,46 @@ maskcheck run my-images --object lamella --judge my_judge.py:my_judge
 |---|---|
 | `image` | A NumPy array of grey values, in the type the file has. Two dimensions (height, width), or three for a volume (slices, height, width) |
 | `masks` | A list with at least one NumPy array of class numbers, type `uint8`, each with the shape of the image |
-| `object` | `"lamella"`, `"vesicle"`, `"placenta"` or `"other"`. It says what the [class numbers](your-folder.md#class-numbers) mean. If the person explained their own numbers, you get ours. For `"other"` the numbers are 1, 2 and so on, in the order the person named them |
-| `spacing` | The size of a pixel in nanometres, as (height, width), or (slices, height, width) for a volume. `None` for most files, as they do not say. MRC files do |
+| `object` | `"lamella"`, `"vesicle"`, `"placenta"` or `"other"`. It says what the [class numbers](your-folder.md#class-numbers) mean, also if the person's files have others. For `"other"` they are 1, 2 and so on, in the order the person named them |
+| `spacing` | The size of a pixel in nanometres, as (height, width), or (slices, height, width) for a volume. `None` if the file does not say, as most do not |
 
-The function never learns the file name or which model drew a mask. So it cannot prefer a model by its name.
+The function never learns the file name or which model drew a mask.
 
 ## What it returns
 
-A dictionary with exactly these three keys:
+Exactly these three keys:
 
 | Key | Is |
 |---|---|
 | `masks` | A list with one dictionary for each mask, in the order you got them |
 | `verdict` | `accept`, `review` or `reject`, for each of the modes `cautious`, `balanced` and `lenient` |
-| `why` | One sentence that says why the tool asks a person, or why it sends the image back |
+| `why` | One sentence: why the tool asks a person, or sends the image back |
 
-Each mask has exactly these four keys:
+And for each mask exactly these four:
 
 | Key | Is |
 |---|---|
-| `rank_score` | A number from 0 to 1. It puts the masks of this one image in order. The highest is the best, also when another mask has a higher `quality` |
+| `rank_score` | A number from 0 to 1 that puts the masks of this one image in order. The highest is the best |
 | `quality` | A number from 0 to 1 that means the same for every image, or `None` if you cannot promise that |
 | `pillars` | The reasons behind the score, see below |
 | `map` | An array with the shape of the mask. A pixel with 0.5 or more is likely wrong. Or `None` |
 
-**The reasons** have fixed names for now: `image_fit`, `physics` and `disagreement`. All three must be there. Each one is `None`, or a dictionary with a `score` from 0 to 1 and a `reason`, a sentence that a person can check in the image. High is always good, so a high `disagreement` score means that the mask agrees with the others. This list may change. The page and the tables already show any reasons, with any names.
+**The reasons** are `image_fit`, `physics` and `disagreement`. All three must be there, each with a `score` from 0 to 1 and a `reason`, a sentence that a person can check in the image. Or `None`. High is always good, so a high `disagreement` means that the mask agrees with the others.
 
-**The map** decides what a person is asked. The tool joins pixels of 0.5 or more into places, and drops the very small ones. One place holds one disagreement: where a mask or another one changes its answer, a new place starts.
-
-With three masks or more, a place is clear when over 75% of the other masks say something else there, on average. The tool counts them itself, so here your map only says where to look. The tool asks about the clear ones first, six at a time, and the rest waits behind a button. With one or two masks it asks about the largest. Without a map, it asks about no places.
+**The map** says where a person is asked. The tool joins pixels of 0.5 or more into places, and drops the very small ones. With three masks or more, it asks first where over 75% of the other masks say something else. It counts that itself. With one or two masks it asks about the largest places, and without a map about none.
 
 ## Rules that are easy to miss
 
 - **Without `quality`, every verdict must be `review`.** This is about the mask with the highest `rank_score`.
-- **With one mask, `disagreement` must be `None`.** There is nothing to compare it with.
-- **The modes must fit together.** If `cautious` settles an image, `balanced` and `lenient` must settle it in the same way. If `balanced` does, so must `lenient`.
+- **With one mask, `disagreement` must be `None`.**
+- **The modes must fit together.** What `cautious` settles, `balanced` and `lenient` must settle in the same way. What `balanced` settles, `lenient` too.
 - **No missing values (NaN),** and no score outside 0 to 1.
 
-The check that the tool uses is one file, [`judgement.py`](https://github.com/will700/mic-hackathon/blob/main/shared/interface/judgement.py). You do not need it: `check-judge` runs the same code, and so does the tool on every image. `check-judge` tries only one image, so run your judge on the sample folder too.
+`check-judge` checks all of this on one image, with the same code as the tool ([`judgement.py`](https://github.com/will700/mic-hackathon/blob/main/shared/interface/judgement.py)). Run your judge on the sample folder too.
 
 ## One that decides
 
-This judge gives a `quality`, marks pixels, and accepts or sends back by itself. Its rule and its limits are invented.
+This judge accepts and sends back by itself. Its rule and its limits are invented.
 
 ```python deciding_judge.py
 import numpy as np
@@ -137,28 +135,30 @@ deciding_judge.cuts = LIMITS
 maskcheck check-judge deciding_judge.py:deciding_judge
 ```
 
-**`cuts`** is optional. With it, the page draws the limits of each mode next to the score. It must hold the same numbers that your function uses, as the tool does not compare them. A more cautious mode must accept later and send back later. If your limits are not the same for every image, `cuts` can be a function: it gets the object and the number of masks, and returns the limits, or `None` if there are none to show.
+**`cuts`** is optional. With it, the page draws the limits of each mode next to the score, so use the same numbers as your function. A more cautious mode must accept later and send back later. If your limits differ between images, `cuts` can be a function: it gets the object and the number of masks, and returns the limits, or `None`.
 
 ## Mark it as real
 
-Until the file of your judge says otherwise, its scores count as placeholders. The page, the tables and the messages all show it. When your judge is tested and its scores can be used, add the line below at the end of its file. From then on, give `--judge` every time: the tool does not mix the results of your judge with its own.
+Until you add this line, the page, the tables and the messages call the scores placeholders. Add it when your judge is tested:
 
 ```python at the end of my_judge.py
 my_judge.placeholder = False
 ```
 
+From then on, give `--judge` every time: the tool does not mix the results of two judges.
+
 ## When it goes wrong
 
-- **It raises an error, or returns something that does not fit:** that image goes to a person with the reason, and the run goes on. The terminal shows the error in one line. `check-judge` shows all of it.
-- **It crashes Python, or runs out of memory:** the same. Other images are not lost.
+- **It raises an error, or returns something that does not fit:** that image goes to a person with the reason, and the run goes on. `check-judge` shows the whole error.
+- **It crashes Python, or runs out of memory:** the same.
 - **It hangs:** see [What it cannot do](what-it-cannot-do.md#a-judge-that-hangs).
 
 What your function prints is shown in the terminal.
 
 ## Bigger judges
 
-- **Other packages:** install them together with the tool, all of them each time: `uv tool install --with torch "git+https://github.com/will700/mic-hackathon#subdirectory=shared/app"`. NumPy, SciPy, scikit-image, Pillow and tifffile are always there.
-- **Other files:** your file can import Python files that lie beside it.
-- **Loading a model:** the tool starts up to 4 processes, and each of them loads your file once. Load the weights the first time your function is called, and keep them in a global variable. If they do not fit in memory 4 times, use `--workers 1`.
-- **A changed judge judges every image again.** The tool notices a change in any `.py` or `.json` file in the folder of your judge, and not in other folders. It does not notice new weights. So write a version number in your file and change it together with the weights.
+- **Other packages:** install them together with the tool: `uv tool install --with torch "git+https://github.com/will700/mic-hackathon#subdirectory=shared/app"`. NumPy, SciPy, scikit-image, Pillow and tifffile are always there.
+- **Other files:** your file can import Python files beside it.
+- **Loading a model:** the tool starts up to 4 processes. Load the weights at the first call, and keep them in a global variable. If they do not fit in memory 4 times, use `--workers 1`.
+- **A changed judge judges every image again.** The tool notices a change in any `.py` or `.json` file in the folder of your judge, but not new weights. So change a version number in your file with them.
 - **Volumes:** try your judge on a small made-up one: `maskcheck check-judge my_judge.py:my_judge --object vesicle`.

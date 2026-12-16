@@ -74,6 +74,22 @@ uvx --from path/to/mic-hackathon/shared/app maskcheck      installed from a copy
   web server, as a browser does not let a page opened from disk read other files.
 - The three pictures show the sample, at 1280 x 800, saved 1440 wide.
 
+## Words in the app
+
+Yoel, 16 Dec: "Is this text needed? Does it provide real value? If not, cut it." Ask of each text, on the page and in the terminal, in this order:
+
+1. Does the person need it to decide or act at this moment? If not, cut it.
+2. Can the screen show it without words: by its place, a number, a picture, or a disabled button that says why? Then cut the words.
+3. Does the same screen say it already? Keep one.
+4. Is it needed once, by few, or only when something goes wrong? Then it goes in the docs, behind a fold, or into the error.
+5. What is left is as short as it can be, and still true.
+
+**Never cut:** what a press does if it cannot be undone or sends something out, that a place is only *likely* wrong, why an image is held back or an Accept was taken away, that answers on the sample are not kept, the credits that CC BY 4.0 asks for,
+and the limits in [What it cannot do](mask_inbox/docs/what-it-cannot-do.md). How good the judge is belongs in the docs, not on the first page.
+
+**How:** simple English, short sentences, sentence case, no em dashes. One name for each thing: the tool judges, the person checks. An image needs you, is accepted or is sent back. An image is an "image" on the page and a "case" in files.
+Every text as it was, with the verdict and the number of words for each screen: `workspaces/yoel/words/README.md`.
+
 ## The sample and the tour
 
 - **20 small lamella images,** each with the masks of three models, in `mask_inbox/sample` (7 MB). All are from our dev set. The masks a person corrected are not in there.

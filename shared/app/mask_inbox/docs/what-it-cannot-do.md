@@ -1,10 +1,10 @@
 # What it cannot do
 
-Read this before you trust an Accept.
+Read this before you trust an Accept. The limits, what we measured, and who can see your data.
 
 ## It does not know the right answer
 
-The tool never sees a correct mask. It looks for signs that a mask is wrong. So a mask can look fine to the tool and still be wrong, above all when every model makes the same mistake.
+The tool looks for signs that a mask is wrong. A wrong mask can look fine to it, above all when every model makes the same mistake.
 
 **An Accept means:** this mask passed the limit of the chosen mode, and the tool found no reason to ask you.
 
@@ -17,7 +17,7 @@ The tool never sees a correct mask. It looks for signs that a mask is wrong. So 
 
 ## How good it is
 
-Measured on the images and masks of the hackathon, for which the right answer is known. The mode was **Balanced**.
+On the images and masks of the hackathon, for which the right answer is known, in **Balanced** mode:
 
 | | Lamella, 3 masks each | Vesicles, 8 masks each | Placenta, 10 masks each |
 |---|---|---|---|
@@ -28,19 +28,19 @@ Measured on the images and masks of the hackathon, for which the right answer is
 
 For lamellae, a mask counts as bad if it is worse than three quarters of the masks we had. That is strict: more than 0.4% of its pixels are wrong. For the order, we added a mask that a person had corrected to the three. The tool put that one first in 66% of the images. With luck it would be 25%.
 
-**Expect it to do worse on your images,** for these reasons:
+**Expect it to do worse on your images:**
 
 - **The tests are small,** above all for volumes. The limits for lamellae were set on these same images.
-- **Masks from your own models are harder,** for lamellae and for vesicles. See [With your own models](what-it-cannot-do.md#with-your-own-models).
-- **If all models make the same mistake, the tool cannot see it.** With three or more masks, it trusts what they agree on.
+- **Masks from your own models are harder,** for lamellae and for vesicles. See [the next section](what-it-cannot-do.md#with-your-own-models).
+- **If all models make the same mistake, the tool cannot see it.**
 - **The size of a pixel matters.** It was tested on lamella images about 1,500 pixels wide. On the same images at half the size it settled 9 of 132 differently, and often put another mask first.
 - **16-bit lamella images:** of four masks, it found the best one in 1 of 3 images. With luck it would be 1 of 4.
 
-Try it on some images for which you know the answer before you rely on it.
+Try it on images for which you know the answer before you rely on it.
 
 ## With your own models
 
-The limits for an Accept were set on the masks we were given. We then tried the tool on masks from other models, which we trained ourselves. For lamellae and vesicles, **the limits did not hold.**
+We set the limits for an Accept on the masks we were given. Then we tried masks from models we trained ourselves. For lamellae and vesicles, **the limits did not hold.**
 
 For lamellae, in Balanced mode, with three masks for each image:
 
@@ -61,11 +61,11 @@ For vesicles, in Balanced mode, on masks from eleven models of our own:
 
 Bad means here that a mask overlaps with what the given masks agree on by less than 0.80. On the 47 volumes we were given, the tool accepted all. We know the answer for 5 of them, and there every accepted mask was good.
 
-So with your own models, look through some accepted images before you trust the rest. The list **Accepted** reminds you. For placenta volumes the limits did hold: of the accepted masks, at most 7 in 100 were bad.
+So with your own models, look through some accepted images before you trust the rest. For placenta volumes the limits did hold: of the accepted masks, at most 7 in 100 were bad.
 
 ## When you accept several at once
 
-After you accept an image, you can accept [others that look the same](checking-images.md#images-that-look-the-same) on one screen. We tried that with one mask for each lamella image:
+The screen with [images that look the same](checking-images.md#images-that-look-the-same), tried with one mask for each lamella image:
 
 | | Looking at each image by itself | With this screen |
 |---|---|---|
@@ -73,7 +73,7 @@ After you accept an image, you can accept [others that look the same](checking-i
 | **Bad masks among all you accept** | 4 in 100 | 5 in 100. Up to 9 for some sets of images |
 
 - **The person was simulated.** They saw 7 of 10 bad masks on this screen. If you see fewer, more bad ones get through: at 5 of 10 it was up to 11 in 100.
-- **It was one set of images:** 132 lamella images of 42 scenes, with the masks of three models we were given and eight of our own, one model at a time. All images of a scene came at once, and not five at a time.
+- **It was one set of images:** 132 lamella images of 42 scenes, and eleven models one at a time. All images of a scene came at once, and not five at a time.
 - **Not measured:** other objects, two or more masks for each image, and real people.
 
 ## When it says that images get worse
@@ -90,13 +90,11 @@ It takes 5 to 14 images to notice. No message does not mean that all is well. No
 
 ## One or two masks
 
-The tool works by comparing masks, so it needs three or more. With one or two it asks you about the image, and marks places that look odd. For volumes, an extra file lets it accept some by itself: [One or two masks](your-folder.md#one-or-two-masks).
+The tool compares masks, so it needs three or more. With one or two it asks you, and marks places that look odd. For volumes, an extra file lets it accept some by itself: [One or two masks](your-folder.md#one-or-two-masks).
 
 ## Another object
 
-For an [object that is not a lamella, vesicle or placenta](your-folder.md#another-object), a person decides about every image. The tool only puts the masks in order and marks places.
-
-This is how well it finds the worst quarter of the masks, on objects it was not made for. 0.5 is luck and 1 is perfect:
+For an [object that is not a lamella, vesicle or placenta](your-folder.md#another-object), a person decides about every image. This is how well the tool finds the worst quarter of the masks there. 0.5 is luck and 1 is perfect:
 
 | | One mask | All 8 or 10 masks |
 |---|---|---|
@@ -104,54 +102,54 @@ This is how well it finds the worst quarter of the masks, on objects it was not 
 | **Mitochondria,** 21 volumes | 0.75 | 0.83 |
 | **Cell nuclei,** 120 flat images | 0.86 | 0.88 |
 
-- **With three or more masks,** the order says how well each mask agrees with the others. If most of them make the same mistake, the tool cannot see it.
+- **With three or more masks,** the order says how well each mask agrees with the others.
 - **With one or two masks,** it looks for loose pieces, and for borders where the image has no edge. It misses a mask that is wrong but clean: on the volumes of the hackathon it was no better than luck there.
 
 ## What it leaves to other tools
 
 - **Fine drawing on masks.** It can [fill a place with another material](checking-images.md#the-corrected-mask). There is no brush, and volumes cannot be corrected.
 - **Making masks,** or choosing a model for you.
-- **Saying why an image failed.** When the tool sends an image back, it cannot tell whether the image or the masks are to blame.
+- **Saying why an image failed.** It cannot tell whether the image or the masks are to blame.
 - **Other file types.** It reads [TIFF, MRC and PNG](your-folder.md#file-types). For OME-Zarr, save each image as one file first.
 
 ## One person at a time
 
-There are no accounts. The files say `person`, and not who. Two windows on the same results work, and the second one to decide about an image is told so. But it is not made for a team.
+There are no accounts, and the files say `person`, not who. Two windows on the same results work, but the tool is not made for a team.
 
 ## A judge that hangs
 
-There is no time limit for a judge. After a minute without news, or longer if your images are slow, the page and the terminal name the image it is on. Stop the tool. It continues from there next time.
+A judge has no time limit. After a minute without news, the page and the terminal name the image it is on. Stop the tool. It goes on from there next time.
 
 ## Who can see what
 
 - **Your images and masks** stay on your computer. The tool sends them nowhere.
-- **One download:** with the extra `models` installed, the tool fetches a model file from GitHub, once. Nothing about your images is sent.
-- **The page** can only be opened on the same computer, or [through SSH](on-a-lab-computer.md#open-the-page-from-your-desk) by someone who can sign in there. Everyone who is logged in to that computer while the tool runs can see it, decide, and change the lab's address.
-- **Decisions leave the computer only if you ask for it,** with [`--notify` or on the page "Connect your lab"](receiving-decisions.md). The message holds the image's name and the decision, and no picture.
-- **Other computers can send images only after you let them in,** on the page "Connect your lab" or with [`--listen`](sending-images.md#from-another-computer) and a password. They can send images and hear decisions, and see no picture and no page.
+- **One download:** with the extra `models` installed, the tool fetches a model file from GitHub, once.
+- **The page** opens only on the same computer, or [through SSH](on-a-lab-computer.md#open-the-page-from-your-desk). Everyone who is logged in there while the tool runs can see it, decide, and change the lab's address.
+- **Decisions leave the computer only if you ask for it,** [with `--notify` or on the page "Connect your lab"](receiving-decisions.md). A message holds the image's name and the decision, and no picture.
+- **Other computers can send images only after you let them in,** on the page "Connect your lab" or with [`--listen`](sending-images.md#from-another-computer) and a password. They see no picture and no page.
 - **The connection to that second address is not encrypted.** [Tailscale or an HTTPS server](sending-images.md#from-somewhere-else) solves that.
-- **The address you give to `--notify`** is visible to other users of the same computer, in the list of running programs. The page and the files show only its start. To avoid this, set it on the page "Connect your lab", or in the environment variable `MASKCHECK_NOTIFY`.
+- **The address after `--notify`** is visible to other users of the same computer, in the list of running programs. To avoid this, set it on the page, or in `MASKCHECK_NOTIFY`.
 
 ## What differs between computers
 
-Everything else works the same on a Mac, Windows and Linux. The scores of the sample in these pages came out the same on all three.
+Everything else works the same on a Mac, Windows and Linux, with the same scores for the sample.
 
-- **Windows, a table open in Excel:** it is not updated until you close it there. Your answers are saved all the same, and the page says so.
-- **Windows, long paths:** keep the path of your folder under about 200 characters. Beyond that, Windows does not let the tool save files.
-- **Linux without a desktop,** or with a Python that has no Tk: **Choose a folder** cannot open a window. Paste the path of the folder.
-- **Linux, names that are not UTF-8 text,** for example from an old disk: such files are left out, and the inbox names them.
+- **Windows, a table open in Excel:** it is not updated until you close it there. Your answers are saved all the same.
+- **Windows, long paths:** keep the path of your folder under about 200 characters, or the tool cannot save files.
+- **Linux without a desktop,** or with a Python that has no Tk: **Choose a folder** cannot open a window. Type the path.
+- **Linux, names that are not UTF-8 text:** such files are left out, and the inbox names them.
 - **Python 3.15** is too new for a package the tool needs. `uv` takes another version by itself.
 
 ## Without a mouse or without seeing the image
 
-- **Drawing needs a mouse, a pen or a finger.** Everything else works with the keyboard. If a mistake has to be drawn, send the image back, or let someone else draw it.
-- **The questions are about pictures.** A screen reader says which material each picture has inside the corners, but nobody can judge the image from that. It was never tried with a real screen reader.
+- **Drawing needs a mouse, a pen or a finger.** Everything else works with the keyboard.
+- **The questions are about pictures.** A screen reader says which material each picture has inside the corners, but nobody can judge the image from that. Never tried with a real screen reader.
 
 ## Never tested
 
-- By a person, all day, on Windows or Linux. It was built on a Mac. On Windows (Server 2025) and Ubuntu, automatic checks install it, open it in a real browser, answer a question and stop it.
+- By a person, all day, on Windows or Linux. Automatic checks install it there, open it in a real browser, answer a question and stop it.
 - The window of **Choose a folder** on a Linux desktop, Windows on an ARM processor, and Linux other than Ubuntu.
 - Folders on a network drive.
 - A judge that uses the graphics card.
 - Running for days without a stop, or behind a real HTTPS server.
-- Two fingers to zoom, on a phone. It does not work there.
+- On a phone, two fingers to zoom do not work.

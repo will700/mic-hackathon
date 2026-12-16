@@ -1,24 +1,24 @@
 # Set it up with a coding agent
 
-Do you work with Claude Code, Codex, Cursor or a similar program? Let it do the setup. It reads these docs, asks you what it cannot know, and shows you that the result works. You need [uv](https://docs.astral.sh/uv/getting-started/installation/) on your computer.
+Let Claude Code, Codex, Cursor or a similar program do the setup. It reads these docs, asks you what it cannot know, and shows you that the result works. You need [uv](https://docs.astral.sh/uv/getting-started/installation/).
 
-There are two ways. **Copy one of the prompts below** into your agent. Or **add the skill:** the same jobs, which your agent then knows by itself. After [installing the tool](quick-start.md), for Claude Code:
+**Copy one of the prompts below** into your agent. Or [install the tool](quick-start.md) and **add the skill,** which holds the same jobs. For Claude Code:
 
 ```sh
 maskcheck skill ~/.claude/skills
 ```
 
-For Codex, and others that read the folder `.agents/skills`:
+For Codex and others:
 
 ```sh
 maskcheck skill ~/.agents/skills
 ```
 
-Then start your agent again, and say what you want, for example "segment these images and check the masks with maskcheck". The skill is one file, `SKILL.md`, in the [format that many agents share](https://agentskills.io). After an update of the tool, type the command again.
+Start your agent again, and say what you want, for example "segment these images and check the masks with maskcheck". After an update of the tool, type the command again. The skill is one file in [the format that many agents share](https://agentskills.io).
 
 ## Segment, check, and ask me only when needed
 
-You choose how to make the masks, with any model or script. The agent makes them, checks them, uses the approved ones, and comes to you only for the images that need your eyes.
+The agent makes the masks with any model or script you choose, uses the approved ones, and comes to you only for the images that need your eyes.
 
 ```prompt
 I want masks of my images that I can use. Make them in the way we agree on, check them with the tool maskcheck, and come to me only for the images that need my eyes. Go round in this circle until it is closed.
@@ -62,7 +62,7 @@ TELL ME AT THE END, in a few lines:
 
 ## Try it on my images
 
-Your images and masks can be in any form: the agent arranges them for the tool. Start it in their folder, or say where that is.
+Your files can be in any form: the agent arranges copies for the tool. Start it in their folder.
 
 ```prompt
 Try the tool maskcheck on my images. It looks at masks that models drew on microscope images, and says which ones I cannot trust.
@@ -200,4 +200,4 @@ GIVE ME AT THE END, on half a page: the command that opens the page from here, h
 
 ## For agents
 
-Every page is plain markdown. `maskcheck docs` lists the pages with their places on disk, and `maskcheck docs NAME` prints one. While the tool runs, the same list is at `http://127.0.0.1:8321/llms.txt`, in the form of [llmstxt.org](https://llmstxt.org).
+`maskcheck docs` lists the pages, and `maskcheck docs NAME` prints one, as plain markdown. While the tool runs, the list is also at `http://127.0.0.1:8321/llms.txt`.
