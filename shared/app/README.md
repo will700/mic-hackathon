@@ -60,8 +60,8 @@ uvx --from path/to/mic-hackathon/shared/app maskcheck      installed from a copy
 ## The sample and the tour
 
 - **20 small lamella images,** each with the masks of three models, in `mask_inbox/sample` (7 MB). All are from our dev set. The masks a person corrected are not in there.
-- **The judge accepts 12, asks about 6 and sends 2 back,** in balanced mode. That is close to the whole set: over all 132 dev images at this size it accepts 89, asks about 41 and sends 2 back.
-- **Half the size is not what the judge was measured on.** Against the full size, 10 of the 132 images go to another list, and in 100 another mask comes first, as the fit to the image is measured in
+- **The judge accepts 12, asks about 6 and sends 2 back,** in balanced mode. That is close to the whole set: over all 132 dev images at this size it accepts 89, asks about 33 and sends 10 back. At full size: 83, 40 and 9.
+- **Half the size is not what the judge was measured on.** Against the full size, 9 of the 132 images go to another list, and in 99 another mask comes first, as the fit to the image is measured in
   pixels. So do not quote numbers from the sample.
 - **Credit and licence:** `mask_inbox/sample/CREDITS.txt`. We made them half as wide and half as high. `uv run shared/app/make_sample.py` makes them again from `data/fibsem`.
 - **The tour starts only when someone clicks "Take the tour"** at the top of the inbox. Opening the sample does not start it.
@@ -111,8 +111,8 @@ Do not break these. Each has a check in `test_app.py`.
 | `mask_inbox/web/` | The page. It started as a copy of `workspaces/yoel/mockup/app`. Its rules: `design-system.html` there |
 | `mask_inbox/docs/` | The docs, and the page that shows them |
 
-**Size and speed** (8-core laptop with 16 GB, placeholder judge, not a claim about a real one): a lamella image takes 0.3 to 1.6 s and four run at once, 0.9 GB in all. A 512 cubed placenta volume with 10 masks
-takes about 42 s and 2.5 GB. Big volumes run one at a time.
+**Size and speed** (8-core laptop with 16 GB, 16 Dec): a lamella image takes half a second and four run at once, so the 132 dev images take 20 s. A vesicle volume of 103 x 512 x 512 with 8 masks takes 6 s and
+2.9 GB. A placenta volume of 512 cubed with 10 masks takes 58 s and 5.1 GB. With a model file, one or two masks of a volume took 60 to 90 s on the same laptop while it was busy. Big volumes run one at a time.
 
 ## Not built yet
 

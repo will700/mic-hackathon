@@ -126,7 +126,7 @@ One results folder belongs to one folder of images.
 
 ## Big volumes
 
-A volume of 512 × 512 × 512 pixels with 10 masks needs about 3 GB of memory. If a volume is too big for the computer, the tool says so and does not start on it. Big volumes are judged one at a time.
+A volume of 512 × 512 × 512 pixels with 10 masks needs about 5 GB of memory, and takes about a minute. If a volume is too big for the computer, the tool says so and does not start on it. Big volumes are judged one at a time.
 
 The page shows a small copy: flat images up to 768 pixels wide, volumes up to 64 slices of 256 pixels. The judge gets the full size.
 

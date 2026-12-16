@@ -237,7 +237,7 @@ def judge_files(case, object, judge, cuts, entry):
 def judge_arrays(case, object, judge, cuts, entry, seen):
     about, names = OBJECTS[object], OBJECTS[object]["classes"]
     count, width = readers.voxels(case["image"])
-    need, have = count * (width + 2 * len(case["masks"]) + 2), readers.memory()
+    need, have = count * (width + 3 * len(case["masks"]) + 4), readers.memory()
     if have and need > .8 * have:
         raise Problem("This volume is too big for this computer.", f"It needs about {need / 1e9:.0f} GB of memory and there are {have / 1e9:.0f} GB.", "Run the tool on a bigger computer, or cut the volume into parts.")
     image, spacing = readers.image(case["image"], seen)
