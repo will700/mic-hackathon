@@ -7,3 +7,4 @@
 - **Needs:** the workstation
 - **Owner:** Will (day run), since 2026-12-16
 - **Source:** docs/notes/2026-12-16-day-run-ml-checks.md; workspaces/will/pick-best/README.md (the reference is no better than the masks it grades)
+- **Result:** 2026-12-16. Vesicle Accept breaks on our own models' masks (one mask: 83% accepted, 48% bad, target 10%; 3+: 72%, 18%); no stricter cut fixes it without accepting no given mask; placenta holds (0-7% bad). Proposal: judge_with_reference_accept_safe (vesicles always Review). Details: `workspaces/will/dayrun/e22/report_e22.md`

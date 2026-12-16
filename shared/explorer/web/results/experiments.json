@@ -1619,7 +1619,6 @@
 },
 {
 "date": "2026-12-16",
-<<<<<<< Updated upstream
 "time": "14:19",
 "who": "Will",
 "ds": "3D",
@@ -1628,7 +1627,9 @@
 "result": "It depends on the measure. Dice and IoU: 0.89 vesicles, 0.93 placenta (identical order, so the Dice is not a bug). Surface Dice (borders within 1 voxel): 0.87 vesicles, 0.34 placenta. Object F1 (whole pieces found and real): 0.14 and -0.06. Precision or recall alone: -0.47 to 0.90. So the numbers hold if the organisers rank by overlap, and for borders on vesicles only. First pick is the best by Dice in 3 of 7 volumes. 7 volumes, crude object measure. workspaces/will/submission-3d/truth_metric_report.md",
 "status": "info",
 "source": "workspaces/will/submission-3d/truth_metric_report.md"
-=======
+},
+{
+"date": "2026-12-16",
 "time": "14:23",
 "who": "Will (day run)",
 "ds": "all",
@@ -1648,7 +1649,6 @@
 "result": "No single cut works for vesicles: restoring 10% bad needs reference overlap 0.90 (1-2 masks) or top agreement 0.93 (3+), which accept 0% of given masks (shipped cuts: 38% / 100%). Model masks agree with the reference and with each other far more than given masks do, even when worse. Proposal: vesicles never Accept (judge_with_reference_accept_safe, passes check-judge); placenta and lamella unchanged. Placenta cuts could even be loosened (not proposed). e22/report_e22_fix.md",
 "status": "kept",
 "source": "workspaces/will/dayrun/results.tsv"
->>>>>>> Stashed changes
 }
 ]
 }

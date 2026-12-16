@@ -5,5 +5,5 @@
 - **How:** Run `workspaces/will/dayrun/reference/judge_with_reference.py:judge_with_reference_accept` through `maskcheck run` on the 47 vesicle and 20 placenta volumes with all their masks. Report: share Accept, Review, Reject per dataset; whether any of the 7 labelled volumes gets a bad mask accepted; whether the order matches `workspaces/will/submission-3d/`. Compare with `workspaces/will/dayrun/e19/report_e19.md`.
 - **Time:** 1 hour
 - **Needs:** the workstation (reference weights are in data/_work/dayrun/reference/)
-- **Owner:** nobody yet
+- **Owner:** Will (day run), since 2026-12-16
 - **Source:** open question in `AGENTS.md` (Yoel, 16 Dec 13:30); `docs/notes/2026-12-16-day-run-ml-checks.md`
