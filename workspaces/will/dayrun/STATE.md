@@ -1,6 +1,6 @@
 # Day run, 16 Dec: state for whoever takes over
 
-_Updated 16 Dec 14:00 UK (restart at 13:50)._ Plan and brief: `docs/notes/2026-12-16-day-run-ml-checks.md`. Trail: `results.tsv` (every experiment, one row).
+_Updated 16 Dec 14:55 UK (restart at 13:50). Will's priority queue (P1-P3) in the brief comes first._ Plan and brief: `docs/notes/2026-12-16-day-run-ml-checks.md`. Trail: `results.tsv` (every experiment, one row).
 
 ## Where things are
 - Worktree `/home/will/code/mic-hackathon-dayrun` (branch will/dayrun). Jobs via `shared/overnight/launch` (logs `data/_work/overnight/day-*.log`, max 4 jobs).
@@ -22,7 +22,7 @@ E12 Accept with one 3D mask (possible), E13 failure modes, E14 stricter referenc
 lamella reference with weights, wrapper made lighter (3D 1-2 masks skip v5 checks), E9b (2 volumes enough), train_own.py (self-built reference, 0.44 vesicles real labels), lamella several masks (reference hurts), E15 learning curve (~5 volumes), E12b lamella Accept, E9c mito (WITHDRAWN: indirect label path) and E9d clean mito (no gain), independent leak audit (no leak; cautions recorded), E16 size baseline (placenta gain over 'bigger is better' not shown; vesicles clear), E17 loop-trained reference + sealed-set cut-offs for the opt-in Accept judge, E18 recipe choice (u2d_s0 fine), E19 3D Accept with 3+ masks (floors), E20 blobs (reference sees them, size does not), _accept extended to 3+ masks, E21 16-bit lamella (nothing works: Review), E25 thickness penalty for vesicles (in ref_agree as order_value; Accept still on plain Dice).
 
 ## Running
-- nothing.
+- E22 (Will P1, 3D accept on own masks): jobs e22-ves0, e22-ves1, e22-pla (placenta 1/2); placenta 0/2 still to launch (e22-test did WL001). Cache data/_work/dayrun/e22/, report: uv run workspaces/will/dayrun/e22/analyse.py. E24 (P3 Fred one piece): job e24-piece. E23 done.
 
 ## Rules learned
 - Do not score the deployed references (ves/pla_u2d_s0: loop+sealed; lam_l_s0: dev) on their own training data. Labelled 3D volumes have been looked at several times: no new choices from them.

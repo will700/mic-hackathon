@@ -1583,6 +1583,17 @@
 "result": "Small real gain for vesicles. Vote (42 volumes): order 0.725 -> 0.753 held out, +0.028 per volume (+0.008 to +0.050); spot 0.705 -> 0.747; folds chose w 0.02 or 0.05. Real labels (5 labelled volumes, w = 0.05 fixed before looking, looked at once): 0.61 -> 0.71 (4 of 5 better, 1 level). Placenta: no gain (folds chose 0), so vesicles only. Now in reference_check.ref_agree as order_value (value stays the Dice the Accept cut-offs use) and in judge_with_reference; passes check-judge. e25/report_e25.md",
 "status": "kept",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "14:00",
+"who": "Will (day run)",
+"ds": "lamella",
+"name": "E23 (Will P2): the shipped judge (judge_with_reference_accept, unchanged) on lamella masks with real model mistakes: our 8 lamella models (cross-fitted by fold), full size, 132 dev images: 1 mask, 3 random, 3 of one family, all 8, 2 given + 1 own, and the 3 given (baseline)",
+"why": "does the lamella Accept promise hold on a lab's own model output?",
+"result": "It is cautious but its promise does not carry to worse models. Given 3 (as calibrated): balanced accepts 62%, 2.7% bad per sequence (0-6%). Own masks are worse (86% below the strict line of 99.57% pixels right; 54% below 99%): 3 random own masks, balanced accepts only 11% of draws, but 45% (19-72%, 7 sequences) of accepted tops are below the strict line (target 10%); none below 99% right (0 of 44). One family (3 seeds): 4% accepted, none bad; all 8: 3%; 2 given + 1 own: 23%, 13% bad. One or two masks: always Review (by design). So with a lab's own lamella models the promise should read \"rarely accepts; never a mask below 99% right\", not \"10% bad\". e23/report_e23.md",
+"status": "info",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }

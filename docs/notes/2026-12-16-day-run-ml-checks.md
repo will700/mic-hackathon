@@ -9,7 +9,7 @@ on from `workspaces/will/dayrun/STATE.md`. **To stop it:** `touch data/_work/day
 
 ## Morning brief
 
-_Rewritten by the day-run Claude after every finished experiment and at least every 90 minutes. Last: 16 Dec 14:15 UK. Every number with its interval: `workspaces/will/dayrun/results.tsv`;
+_Rewritten by the day-run Claude after every finished experiment and at least every 90 minutes. Last: 16 Dec 14:55 UK. Every number with its interval: `workspaces/will/dayrun/results.tsv`;
 tables `report.md` (truth = vote), `report_final.md` (real labels, looked at once), `e5/` to `e9/`; the deliverable `reference/README.md`._
 
 **Answer: for one or two given 3D masks, compare each with a reference model we trained; it is built, tested and ready for the judge's owner.** A small 2D U-Net
@@ -106,6 +106,8 @@ all set and tested on the masks we were given, which are copies of the answer wi
 | P1 (E22) | **The shipped judge's Accept on masks with real model mistakes, 3D.** `judge_with_reference_accept`, unchanged, on the masks from our own trained models (`t1/`, 11 per volume), vesicles and placenta: one mask; two masks; three masks drawn at random; three masks of one family (the three 2D seeds: shared mistakes); all 11; and 2 given + 1 own. Truth = vote of the given masks on the loop and sealed volumes; real labels on the 7 labelled volumes, reported apart, once, nothing chosen from them | Share accepted, and the share of accepted masks that are bad, against the target of each mode (bad line as in E12, and also true Dice below 0.75 and 0.70). Does the reference wave through masks of its own recipe (`u2d_s0` and the other 2D seeds) whatever their quality? Does a pool that shares a mistake get its top mask accepted? Look at the 10 worst accepted masks. If the promise breaks: the smallest rule that restores it (a higher floor, or "Review when the masks are all from one family" cannot be known, so a floor), chosen inside volume folds, as a proposal to the judge's owner and a line under "Open questions" for Yoel, because the app takes the judge as it is | 1.5 h |
 | P2 (E23) | **The same for lamella.** The shipped judge on our 8 lamella model masks per dev image (real model mistakes, truth = the corrected mask): one mask, and three masks | Share accepted and bad share among accepted, each milling sequence once, against the 5.9% measured on the 3 given models | 1 h |
 | P3 (E24) | **Fred's "lamella in one piece first" (67.4% against 60.6% for `energy_l1`), over 20 fold splits and seeds, per sequence with an interval.** First check `workspaces/fred/` and "Open questions": if Fred has done it, skip. Read his code, do not edit his workspace; report to Fred under "Open questions" | Is the gain real enough to go into the judge for first place? It is the organisers' lamella question and our weakest number | 45 min |
+
+- **P2 (E23) done, 14:55:** the lamella Accept is cautious but its promise does not carry to worse models. With 3 of our own lamella model masks, balanced accepts 11% of draws (given models: 62%), and 45% (19 to 72%, 7 sequences) of the accepted tops are below the strict line it was calibrated on (99.57% of pixels right; target 10%); yet none is below 99% right (0 of 44, while 54% of our masks are). One family (3 seeds) or all 8: 3 to 4% accepted, none bad. Say "rarely accepts a lab's own lamella masks, and never one below 99% right", not "10% bad". `workspaces/will/dayrun/e23/report_e23.md`.
 
 ## The queue, highest return first
 

@@ -68,8 +68,8 @@ def report():
     out = [f"# E23: the shipped judge's Accept on lamella masks with real model mistakes ({R.image.nunique()} dev images, {R.seq.nunique()} sequences)", "",
            f"Bad = the accepted (top) mask's share of pixels equal to the corrected mask is below {line:.4f}, the worst quarter of the 3 given model masks (as the Accept was calibrated). "
            "Bad among accepted: per sequence (mean of each sequence's bad share among its accepts), interval from redrawing sequences. Calibration claim (given3, cross-fitted): balanced 5.9% bad.", "",
-           f"Own model masks: {(A[~A['mask'].str.contains('/model_|proofread')].acc < line).mean():.0%} are below the line (given model masks: 25% by definition).", "",
-           "| configuration | draws | mode (target) | accepted | bad among accepted, per sequence | per draw |", "|---|---|---|---|---|---|"]
+           f"Own model masks: {(A[~A['mask'].str.contains('/model_|proofread')].acc < line).mean():.0%} are below the line (given model masks: 25% by definition); below 99% right: own {(A[~A['mask'].str.contains('/model_|proofread')].acc < .99).mean():.0%}, given models {(gm.acc < .99).mean():.0%}.", "",
+           "| configuration | draws | mode (target) | accepted | bad among accepted, per sequence | per draw | below 99% right, per draw |", "|---|---|---|---|---|---|---|"]
     for cfg in ["one", "given3", "rand3", "seeds3", "all8", "g2o1"]:
         g = R[R.config == cfg]
         if not len(g): continue
@@ -79,7 +79,8 @@ def report():
                 pv = a.groupby("seq").b.mean(); rng = np.random.default_rng(0); bs = [pv.iloc[rng.integers(0, len(pv), len(pv))].mean() for _ in range(2000)]
                 cell = f"{pv.mean():.1%} ({np.quantile(bs, .025):.1%} to {np.quantile(bs, .975):.1%}), {a.seq.nunique()} seq"; pd_ = f"{a.b.mean():.1%}"
             else: cell, pd_ = "-", "-"
-            out.append(f"| {cfg} | {len(g)} | {m} ({t:.0%}) | {g[m].mean():.0%} | {cell} | {pd_} |")
+            ab = f"{(a.acc < .99).mean():.1%}" if len(a) else "-"
+            out.append(f"| {cfg} | {len(g)} | {m} ({t:.0%}) | {g[m].mean():.0%} | {cell} | {pd_} | {ab} |")
     w = R[R.balanced & R.config.isin(["rand3", "seeds3", "all8", "g2o1"])].sort_values("acc").head(10)
     out += ["", "10 worst accepted (balanced, own-mask configurations):", ""] + [f"- {r.image} ({r.seq}) {r.config}, top {r.top}: {r.acc:.4f}" for r in w.itertuples()]
     txt = "\n".join(out); open(os.path.join(HERE, "report_e23.md"), "w").write(txt); print(txt)
