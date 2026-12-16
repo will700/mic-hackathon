@@ -23,6 +23,7 @@ Background: `shared/app/README.md` (how the app works and what it promises) and 
 | F | A page on where each model goes wrong | `mask_inbox/models.py`, `web/models.js` (new), one link in the page |
 | G | The "Connect your lab" page | `web/connect.js` (new), `lab.py`, the web addresses for it in `server.py`, `sending-images.md`, `receiving-decisions.md` |
 | H | Running it on a lab's own computer, for one person, and ready prompts for a developer's coding agent | `shared/app/server/` (new: container, compose file, its docs page), the few lines in `server.py` and `cli.py` it needs |
+| N | "A or B" at a sure place, with every finer option kept (decided by Yoel, last entry of `docs/decisions.md`). **Starts when B has landed** and the monkey's replays pass | the question part of `web/app.js` |
 | M | The monkey in the porcelain shop: misuses the app all afternoon, by script and as a person, and reports what breaks | `workspaces/yoel/monkey/` (new) |
 | I | Fitting into the tools a lab already has (starts when there is room) | `readers.py`, `your-folder.md`, an examples folder |
 
@@ -69,3 +70,6 @@ the web calls are described in OpenAPI, the server is a normal container with on
   It is not in yet, as the link would lead nowhere.
 - 14:37: Yoel on the lab page: the software that makes the masks usually runs on another machine, so a 127.0.0.1 address is of no use. G goes on: "Let other computers send images" with an API key on the page, and asking for decisions as an equal way to being called.
 - 15:00 (another thread, Yoel's idea): a canvas that shows the whole loop around the running tool, `shared/app/loop/` (README, "The loop, for a talk or a video"). It changes nothing in `mask_inbox/`, but uses `server.App`, `server.Handler` and `server.Server`: after a change there, run `uv run shared/app/loop/run.py --check`.
+- 15:00: Yoel said yes to "A or B" in the review-order thread, if naming the material, drawing and "Not sure" stay. Added as job N, after B.
+- 15:00: Will's day run (E22, E31, E35): no Accept limit set on the given masks holds for masks from other models, except for placenta. So for a lab's own models an Accept is not a promise. The app says so where accepted
+  images are listed (A). Whether vesicles go off Accept is Yoel's to decide.
