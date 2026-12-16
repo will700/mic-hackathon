@@ -94,20 +94,49 @@ If time is short, keep D1, D2, D6 and D7.
 
 ## Answers (filled in overnight)
 
+_Rung 3, 16 Dec 02:50 UK, loop data: lamella dev 132 images (42 sequences) x 11 masks (3 given models + 8 of our fold models); vesicles 28 and
+placenta 11 loop volumes x 11 of our models each, scored against the vote of the given candidates; plus SynapseNet (37 loop volumes of another
+microscope, real labels) as data no choice was made on. 'Spot' = AUROC for the worst quarter of masks, 'pick' = quality lost against the best
+mask of the case. Intervals: 95%, redrawing sequences or volumes. Datasets weigh the same. Rebuild every number: `workspaces/will/overnight/run_all.sh`,
+outputs in `workspaces/will/overnight/design/out/`. The one final look (sealed and labelled volumes) is reported in the overnight plan's report._
+
 | # | Suggestion | Numbers, with interval and number of sequences or volumes | Sure, leaning or open |
 |---|---|---|---|
-| D1 | **First pass (00:15):** no fixed groups | Spot, one mask: `by_job` 0.95 (0.91 to 0.97) vs `pillars` 0.90 (not level), `flat` 0.91. Several masks: `by_job` 0.95 to 0.96, `pillars` 0.93 to 0.94 (level). `by_need` = `pillars` in practice. 3 datasets, 42 sequences + 39 volumes | leaning |
-| D2 | **First pass:** one recipe per job | Picking: a single check is level with all designs (lost 0.013). Spotting: a 2 to 3 check recipe wins. The best picker (small loose pieces) is not the best spotter with others (agreement) | leaning |
-| D3 | **First pass:** only the number of masks matters | R7: image router never beats Fixed (vesicles interval rules out a useful gain; lamella level with the shuffled control). R1: no routing signal on any dataset | leaning, close to sure |
-| D4 | **First pass:** whole mask for the score, regions for the map | `by_region` as a score fails on vesicles (spot 0.28, pick lost 0.67) and is not better elsewhere; as a map it is the best 'where' (all maps: 59% / 57% / 25% of wrong pixels in 10% of area) | leaning |
-| D5 | **First pass:** 2 to 3 checks per job | Forward selection on training folds, scored on left-out folds: the gain stops at 2 to 3 checks, more is flat or worse (lamella one mask 0.88 > 0.92 > 0.92 > 0.93 > ... 0.88 at 8). Lamella one-mask recipe identical on 5 of 5 folds: loose pieces, edges on real edges, Pt layer cover. 3D orders vary between folds | leaning |
-| D6 | **First pass:** yes on lamella and placenta, fragile on vesicles | One-mask spot: lamella 0.92, placenta 0.99, vesicles 0.94 but its best check falls to 0.78 without our one broken model. `image_average` control 0.77 | leaning |
-| D7 | **First pass:** do not name a mistake yet | Named reason = real main mistake in 0.00 to 0.53 of bad masks; always naming the commonest kind gets 0.59 to 0.68 | leaning |
-| D8 | **First pass:** one shared recipe for one mask; per-object recipes when there are other masks | Recipe chosen on the other two datasets, applied to the third (centre and scale from its own values, label-free). One mask: loose pieces + edges on real edges, lamella 0.92 (own 0.92), placenta 0.94 (own 0.99), vesicles 0.90 (own 0.94). Several masks: own recipe better by 0.03 to 0.09. SynapseNet (unseen, real labels) pending | leaning |
-| D9 | **First pass:** warning only | R6: wrong accepts at 10/20/30% reviewed unchanged on all three datasets | leaning |
+| D1 | **No fixed groups.** One small recipe per job and per number of masks | Spot, several masks: `by_job` 0.955 (0.94 to 0.97) is the simplest design level with the best; `pillars` 0.93 and `flat` 0.94 are not level. One or two masks: most designs level (`by_job` 0.91, `flat` 0.90, `pillars` 0.89). **`pillars` beats 95% of 200 random groupings of the same checks in 0 of 15** dataset x setting x job cells. `by_need` = `pillars` in practice. SynapseNet: `by_job` best or level everywhere, `pillars` never level | close to sure |
+| D2 | **One recipe per job** | Pick: a single check is level with every design (lamella 0.0008, vesicles 0.002 to 0.019 quality lost). Spot: a 2 to 3 check recipe. The best picker (small loose pieces, or agreement with others) is not the best spotter | leaning |
+| D3 | **Only the number of masks matters** | R7: the image router never beats Fixed; on vesicles the interval rules out a useful gain, on lamella it is level with the shuffled-features control. R1: no routing signal on any dataset (lamella -0.0012, vesicles -0.034, placenta +0.015, -0.001 to +0.039) | close to sure |
+| D4 | **Whole mask for the score; regions only for the map** | `by_region` as a score fails on vesicles (spot 0.32 to 0.58); as an ordering of places it is level with the best 'where' (all maps: 63% / 58% / 23% of wrong pixels in 10% of the area, random near borders 15% / 17% / 10%) | leaning |
+| D5 | **2 to 3 checks** | Gain stops at 2 to 3 checks chosen on training folds; more is flat or worse. Lamella one-mask recipe identical on 5 of 5 folds: loose pieces, edges on real edges, Pt layer cover | leaning |
+| D6 | **Yes, one mask can be judged, weakest on vesicles** | Spot one mask: lamella 0.92, placenta 0.97, vesicles 0.85 (0.78 without our broken model); control `image_average` 0.73. SynapseNet one mask 0.95 (0.88 without its broken model). With one mask the tool can order the queue and point at places; Accept with a promise needs several masks on placenta | leaning |
+| D7 | **Name the kind of difference from the vote of the other masks** (several masks only) | Right in 79% (lamella), 77% (vesicles), 83% (placenta), 77% (SynapseNet) of bad masks, against 68 / 48 / 67 / 70% for always naming the commonest kind. Reasons from the design's weakest check are worse than the commonest kind everywhere (17 to 53%). With one mask: no reliable named mistake yet | leaning |
+| D8 | **Same code; one shared one-mask recipe; per-object recipes when there are other masks** | One mask, recipe chosen on the other two datasets: lamella 0.92 (own 0.92), placenta 0.94 (0.99), vesicles 0.90 (0.94); on SynapseNet, chosen on all three and applied unchanged: 0.95 (0.88 without its broken model). Several masks: own recipe better by 0.03 to 0.09 | leaning |
+| D9 | **A warning only; the verdict ignores image problems** | R6: wrong accepts at 10 / 20 / 30% reviewed unchanged on all three datasets (all intervals include 0) | close to sure |
 
-Then, below this table: the recommended design in five sentences, what would change our minds, and a **draft** entry for `docs/decisions.md`. Do not add it to the ledger.
-That is for the team at 09:00.
+**The recommended design in five sentences.** The judge runs one small recipe of 2 to 3 label-free checks, chosen by object and by how many
+masks there are (one or two; three; four or more), and averages their scores after putting each on the scale of normal values for that
+object. With one mask the recipe is shape and image checks (small loose pieces, borders on real edges, plus object rules such as the Pt layer
+or the frame band); with several masks agreement takes over. The score is calibrated into the chance that the mask is fine, and Accept uses
+conformal cut-offs counted per sequence or volume (at most 5 / 10 / 20% bad among accepted for cautious, balanced, lenient on our data). The
+reason shown is the kind of difference from the vote of the other masks, and the map shows where the other masks disagree, or, with one mask,
+where a classifier learned from the mask disagrees with it. The kinds of evidence (image fit, physics, disagreement) stay on screen as headings,
+but they play no part in the calculation. It is built: `workspaces/will/overnight/judge/overnight_judge.py`.
+
+**What would change our minds.** A judge router that beats Fixed on a dataset with many more sequences; pillars beating random groupings on
+new data; or the recipe failing on the sealed or labelled volumes (see the report).
+
+**Draft entry for `docs/decisions.md` (not added; for the team at 09:00):**
+
+```
+## 2026-12-16: How the judge combines its checks
+- **Who:** all four (proposed by Will's overnight run)
+- **Decision:** the judge uses a small recipe of 2 to 3 checks per object and per number of masks, not three pillars in the calculation.
+  The pillars stay as headings on screen. Reasons name the kind of difference from the vote of the other masks. No image router.
+- **Why:** pillars beat random groupings of the same checks in 0 of 15 tests and are not level with the best design with several masks
+  (0.93 against 0.955); the image router never beat a fixed recipe; reasons from the vote are right 77 to 83% of the time against
+  48 to 70% for naming the commonest mistake. Evidence: docs/notes/2026-12-15-judge-design-decision.md, overnight plan report.
+- **Affects:** shared/interface/judgement.py (pillars become a list of reasons), the app's judge, the write-up.
+- **Supersedes:** the three-pillar design entry of 15 Dec, for the calculation only.
+```
 
 ## If the pillars go
 
