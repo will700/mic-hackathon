@@ -121,7 +121,7 @@ def survey(folder, failed=(), seconds=4):
     found, best = set(), None
     for k, case in enumerate(cases):
         for source, path in case["masks"]:
-            if k and time.monotonic() > until:
+            if k and time.monotonic() >= until:
                 break
             try:
                 n = count(readers._read(path, "The mask")[0])
