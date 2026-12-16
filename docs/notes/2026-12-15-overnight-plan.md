@@ -42,7 +42,7 @@ models on 55 SynapseNet tomograms (another microscope, **real labels**). 16 labe
 | 8 Where to look | All maps together, 10% of the area: lamella 63%, vesicles 58%, placenta 23% of wrong pixels (random near borders 15 / 17 / 10%); on 3D disagreement alone is as good; darkness adds nothing |
 | 9 Is the reason true? | From the vote of the other masks: mostly yes (above); from the weakest check: no (17 to 53%) |
 | 10 A new dataset | One-mask recipe chosen on the other objects carries over (lamella 0.92, placenta 0.94, vesicles 0.90, SynapseNet 0.95 / 0.88 without its broken model) |
-| 11 Do we believe it? | `workspaces/will/overnight/design/explanations.html` (11 cases explained three ways) and four visual rounds in `visual/visual-log.md` |
+| 11 Do we believe it? | `workspaces/will/overnight/design/explanations.html` (11 cases explained three ways) and three visual rounds in `visual/visual-log.md` |
 | 12 Judge router (R7) | **Do not ship** (below) |
 | 13 Design of the judge | No pillars in the calculation; the simplest recipe by number of masks (D1 to D9 in the decision sheet) |
 
