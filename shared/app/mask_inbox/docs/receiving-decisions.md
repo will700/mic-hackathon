@@ -64,7 +64,7 @@ An HTTP `POST` with JSON:
   "event": "decided",
   "case": "img_0096",
   "version": 1,
-  "files": "d836b433a008",
+  "files": "6bc456516656",
   "outcome": "accept",
   "mask": "model_3",
   "decided_by": "tool",

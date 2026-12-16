@@ -112,7 +112,7 @@ class Door:
     is a case like any other: the run finds it in the folder. The run looks only while it holds the lock, so it never sees half a case."""
     def __init__(self, folder):
         self.folder, self.lock, self.posted = folder, threading.Lock(), set()  # posted: complete as they are, no need to wait for late masks
-        self.came = None  # the run's, to hear at once that a case has new files
+        self.run = None  # told at once when a case has new files
         self.incoming = folder / ".incoming"
         self.held = Lock(folder / ".incoming.lock")
         for half in self.incoming.glob("*.part"):  # the tool was killed during the upload. The lab got no answer, so it sends it again
@@ -135,10 +135,11 @@ class Door:
                 self.posted.add(case)
                 try:
                     self.finish()
-                    masks = [(d.name, f) for d in sorted(self.models(), key=lambda d: readers.natural(d.name)) for f in self.like(d, case)]
-                    files = self.came({"id": case, "image": self.like(self.folder / "images", case)[0], "masks": masks}, None in sources) if self.came else None
-                except OSError:  # it is safe on disk, so the answer is yes. The run moves it in later
+                    files = self.run and self.run.came(case)
+                except (OSError, Problem):  # it is safe on disk, so the answer is yes. The run moves it in later
                     files = None
+                    if self.run:
+                        self.run.unsure(case)
             return {"case": case, "files": files and tag(files)}
         finally:
             shutil.rmtree(part, ignore_errors=True)
@@ -189,6 +190,9 @@ class Door:
             raise Problem(f"The name {case} is too close to {' and '.join(sorted(f.name for f in there))[:300]}, which is already here. Use another name.")
         if not there and None not in sources:
             raise Problem(f"There is no case called {case}, so send its image too, in the field image.")
+        for d in (self.folder / "masks").iterdir():
+            if not d.is_dir() and any(s and alike(d.name, s) for s in sources):
+                raise Problem(f"There is a file called {d.name} in the folder masks, so no model can have that name.")
         for d in self.models():
             for s in sources:
                 if s and alike(d.name, s) and unicodedata.normalize("NFC", d.name) != s:
@@ -196,17 +200,17 @@ class Door:
         return there[0].stem if there else case
 
     def models(self):
-        return [d for d in (self.folder / "masks").iterdir() if d.is_dir()]
+        return [d for d in (self.folder / "masks").iterdir() if d.is_dir() and not d.name.startswith(".")]
 
     @staticmethod
     def like(place, case):
-        return [f for f in place.iterdir() if f.suffix.lower() in (".tif", ".tiff") and alike(f.stem, case)] if place.is_dir() else []
+        return [f for f in place.iterdir() if not f.name.startswith(".") and f.suffix.lower() in (".tif", ".tiff") and alike(f.stem, case)] if place.is_dir() else []
 
     def finish(self):
         """Move complete uploads into the folder. Also the one that was on its way when the tool was killed: everything old goes before
         the new image comes, and the image comes before the masks, so it can be done again from any point."""
         for new in sorted(d for d in self.incoming.glob("*") if d.is_dir() and d.suffix != ".part"):
-            for f in [*new.glob("images/*"), *new.glob("masks/*/*")]:
+            for f in [f for f in (*new.glob("images/*"), *new.glob("masks/*/*")) if not f.name.startswith("._")]:  # a Mac leaves those beside files on some disks
                 to = self.folder / f.relative_to(new)
                 places = [to.parent, *self.models()] if to.parent.name == "images" and to.parent.parent == self.folder else [to.parent]
                 for old in [old for p in places for old in self.like(p, f.stem)]:
@@ -218,15 +222,18 @@ class Door:
             shutil.rmtree(new)
 
 
+HELD = {"changed": "A person decided about this image before, and the files have changed since.", "sent back": "A person sent this same image back before.",
+        "turned down": "The best mask is one that a person turned down before.", "mistake": "A person found a mistake in the mask the tool ranks first.",
+        "old masks": "The image changed after its masks came, so they may not belong to it."}
+
+
 def message(store, c, said, mode):
     """What the lab is told about a case. "files" says which files it is about: the same word as in the answer to the upload."""
     outcome, by, mask, step, tool = store.decision(c, said, mode)
     if by == "person":
         why = "A person accepted it." if outcome == "accept" else f"A person asked for {'a new image' if step == 'image again' else 'new masks'}."
-    elif "earlier" in said:
-        why = "A person decided about this image before, and the files have changed since."
-    elif outcome == "review" and tool == "accept":
-        why = "A person found a mistake in the mask the tool ranks first."
+    elif outcome == "review" and said.get("held") in HELD and (tool == "accept" or said["held"] == "changed"):
+        why = HELD[said["held"]]
     else:
         why = c["why"] if outcome != "accept" else "The best mask scores above the limit of this mode."  # the judge's sentence can be a question
     return {"event": "needs_person" if outcome == "review" else "decided", "case": c["id"], "version": None, "files": tag(c["files"]), "outcome": outcome, "mask": c["masks"][mask - 1]["source"] if mask else None,
@@ -239,13 +246,14 @@ def ask(store, outbox, name):
         outbox.make()
     with store.lock:
         store.listen()
+        name = next((id for id in store.cases if unicodedata.normalize("NFC", id) == name), name)
         c = store.cases.get(name)
         if not c:
             raise Problem(f"There is no case called {name[:100]}.")
         if c["status"] not in ("done", "failed"):
-            return {"event": "waiting", "case": name, "files": tag(c["files"])}
+            return {"event": "waiting", "case": name, "files": tag(c["files"]) if c["status"] != "moving" else None}
         told = outbox and outbox.last.get(name)
-        return told["message"] if told and told["message"]["files"] == tag(c["files"]) else message(store, c, store.said().get(name, {}), store.mode())
+        return told["message"] if told and told["message"]["files"] == tag(c["files"]) else message(store, c, store.said(name).get(name, {}), store.mode())
 
 
 class Outbox:
@@ -290,7 +298,9 @@ class Outbox:
                     if time.monotonic() < due:
                         continue
                     self.make()  # a person may have decided a moment ago. Never send what is already out of date
-                    line = self.waiting.get(case)
+                    line, c = self.waiting.get(case), self.store.cases.get(case)
+                    if c and (c["status"] not in ("done", "failed") or tag(c["files"]) != line["message"]["files"]):
+                        continue  # the case has new files, or is judged again. What we know about it is out of date
                     trouble, code = self.send(line["message"])
                     if not trouble:
                         if self.waiting.get(case) is line:
@@ -302,6 +312,8 @@ class Outbox:
                         self.later[case], self.down = (time.monotonic() + pause, min(2 * pause, 60), trouble), (0, 1, None)
                     else:
                         self.down = time.monotonic() + self.down[1], min(2 * self.down[1], 60), trouble
+                        if self.waiting.get(case) is line:  # another one is tried next, in case it is only this one
+                            self.waiting[case] = self.waiting.pop(case)
             except OSError:
                 pass  # the disk is full or gone, which the run reports. Nothing is lost, as it is all worked out again
 

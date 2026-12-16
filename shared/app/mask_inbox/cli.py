@@ -129,9 +129,10 @@ def run(args):
         store.say([{"kind": "mode", "mode": args.mode}])
 
     def line(c):
-        where = "could not be judged" if c["status"] == "failed" else {"accept": "accept", "review": "needs a person", "reject": "send back"}[store.decision(c, store.said().get(c["id"], {}), store.mode())[0]]
+        where = "could not be judged" if c["status"] == "failed" else {"accept": "accept", "review": "needs a person", "reject": "send back"}[store.decision(c, store.said(c["id"]).get(c["id"], {}), store.mode())[0]]
         print(f"[{len(store.judged())}/{len(store.cases)}] {c['id']}: {where}. {'' if where == 'accept' else ' '.join(filter(None, [c['why'], c.get('error')])) + ' '}({c['seconds']} s)", flush=True)
 
+    print("Reading the files.", flush=True)
     runner = Runner(store, folder, args.object, args.judge, args.workers, args.watch, line)
     placeholder_note(runner.judge)
     for note in store.run["notes"]:

@@ -12,7 +12,7 @@ from mask_inbox.results import Runner, Store, read_lines
 from mask_inbox.server import App, listen, serve
 
 HERE = pathlib.Path(__file__).resolve().parent
-TMP = pathlib.Path(tempfile.mkdtemp(prefix="app-test-"))
+TMP = pathlib.Path(tempfile.mkdtemp(prefix="app-test-")) if __name__ == "__main__" else None  # not once more in every process of the judge
 
 
 def fails(act, *words):
@@ -295,8 +295,8 @@ def test_person_wins():
     assert s.said()["c0"] == {"flags": {}} and row()["outcome"] == s.cases["c0"]["verdict"]["balanced"] == "accept"
     # something else changed after they decided: it goes back to them, and never to an Accept by the tool
     decide(outcome="reject", next_step="segment again"); save(f / "images/c0.tif", picture(8)[0]); s = go(f, spec=later)
-    assert s.said()["c0"]["earlier"]["outcome"] == "reject" and (row()["outcome"], row()["tool_said"], row()["decided_by"]) == ("review", "review", "") and "image before" in s.cases["c0"]["why"]
-    decide(outcome="accept", mask=2); assert row()["outcome"] == "accept" and "earlier" not in s.said()["c0"]
+    assert s.said()["c0"]["held"] == "changed" and (row()["outcome"], row()["tool_said"], row()["decided_by"]) == ("review", "accept", "")
+    decide(outcome="accept", mask=2); assert row()["outcome"] == "accept" and "held" not in s.said()["c0"]
     # the numbers of the masks shift when one cannot be read. The decision is about a mask, not a number
     c = s.cases["c0"]; c["masks"], c["order"] = c["masks"][1:], [0, 1]; s.tables(); assert row()["mask"] == "1"
     fails(lambda: Runner(Store(f / "results"), f, "vesicle"), "your decisions")
@@ -369,7 +369,7 @@ def save_bytes(a):
 def upload(seed=0, masks=3, image=True):
     """The fields of one upload: (name, file name, content)."""
     im, m = picture(seed)
-    return [("image", f"c{seed}.tif", save_bytes(im))] * image + [(f"model_{k + 1}", "m.tif", save_bytes(np.roll(m, k, 1))) for k in range(masks)]
+    return [("image", f"c{seed}.tif", save_bytes(im))] * image + [(f"model_{k + 1}", "m.tif", save_bytes(np.roll(np.roll(m, k, 1), 2 * seed, 0))) for k in range(masks)]
 
 
 def post(port, fields, case=None, path="/cases", **headers):
@@ -415,6 +415,9 @@ def test_cases_come_in():
         assert post(port, fields, "evil", **h)[0] == 403
     assert post(port, [], None, **{"Content-Length": str(10 ** 12)})[0] == 413
     assert sorted(p.name for p in (f / "images").iterdir()) == ["Cell 1.tif", "c0.tif"] and [p.name for p in f.parent.glob("x*")] == []
+    (f / "masks/notes").write_text("mine"); assert post(port, [*fields, ("notes", "n.tif", fields[1][2])], "noted")[0] == 400; (f / "masks/notes").unlink()  # no folder can be made there
+    for d in ("images", "masks/model_1"): (f / d / "._c0.tif").write_bytes(b"a Mac leaves these on some disks")
+    assert post(port, upload(3), "c0")[1]["files"] == post(port, upload(3), "c0")[1]["files"] is not None; [p.unlink() for p in f.rglob("._*")]
     # many at once, and the same case several times at once: one of them wins whole
     out = []; many = [threading.Thread(target=lambda i=i: out.append(post(port, upload(i % 10, masks=2), f"n{i}" if i < 40 else "same")[0])) for i in range(50)]
     [t.start() for t in many]; [t.join() for t in many]; assert out == [202] * 50
@@ -510,7 +513,7 @@ def test_never_a_wrong_accept():
     post(port, upload(2)); told("c2", outcome="accept"); image = upload(5)[0][2]; (f / "images/c2.tif").write_bytes(image)
     time.sleep(5); assert last("c2")["version"] == 1, "it did not wait for the new masks"
     for x in app.runner.settling: app.runner.settling[x] = app.runner.settling[x][0], 0  # half a minute later
-    assert "image before" in told("c2", event="needs_person")["why"]
+    assert "after its masks" in told("c2", event="needs_person")["why"]
     # 4. nobody hears an Accept that a person has taken back meanwhile. 9. A message that is refused holds up no other
     r.code = {"c3": 400}; post(port, upload(3)); until(lambda: last("c3")); say("c3", outcome="reject", next_step="image again"); post(port, upload(4)); told("c4", outcome="accept")
     got = [m for m in r.got if m["case"] == "c3"]; assert [m["outcome"] for m in got[:1]] == ["accept"] and "c3" in app.outbox.trouble
@@ -526,6 +529,42 @@ def test_never_a_wrong_accept():
     agree(f / "results", r.got); app.close(); r.server.shutdown(); r.server.server_close()
 
 
+def test_nothing_is_forgotten():
+    """What a second tester got through with two steps in place of one. The judge accepts everything, and likes the first mask best."""
+    dies = judge_file("forgets", "def judge(image, masks, *a):\n    if os.path.exists(os.path.join(os.path.dirname(__file__), 'die')): os._exit(9)\n    return good(image, masks, *a)\n")
+    app, port, f = lab_app("memory", None, dies)
+    mask = lambda k, **more: (lambda b: (tifffile.imwrite(b, np.roll(picture()[1], 3 * k, 0), **more), b.getvalue())[1])(io.BytesIO())
+    image = lambda k, **more: (lambda b: (tifffile.imwrite(b, picture(50 + k)[0], **more), b.getvalue())[1])(io.BytesIO())
+
+    def send(id, pic=None, **masks):
+        sent = post(port, [("image", "x.tif", pic)] * bool(pic) + [(k, "m.tif", v) for k, v in masks.items()], id)[1]["files"]
+        until(lambda: (c := app.store.cases[id])["status"] in ("done", "failed") and lab.tag(c["files"]) == sent); return now_(id)
+
+    def now_(id):
+        s = app.store.said(id).get(id, {}); return (*app.store.decision(app.store.cases[id], s, "balanced")[:2], s.get("held"))
+
+    def say(id, outcome, step=""):
+        c = app.store.cases[id]; app.store.say([{"kind": "decision", "case": id, "files": c["files"], "judge": c["judge"], "outcome": outcome, "next_step": step}])
+    mine, yes, again, new = ("review", "", "turned down"), ("accept", "tool", None), "segment again", "image again"
+    assert send("undone", image(1), m1=mask(1)) == yes; say("undone", "reject", again); assert send("undone", m2=mask(2)) == mine
+    say("undone", "reject", again); say("undone", None); assert now_("undone") == mine == send("undone", m3=mask(3)) and send("undone", m1=mask(4)) == yes
+    send("twice", image(2), m1=mask(1)); say("twice", "reject", again); assert send("twice", m1=mask(2)) == yes; say("twice", "reject", again); assert send("twice", m1=mask(1), m2=mask(3)) == mine
+    send("back", image(3), m1=mask(1)); say("back", "reject", new); assert send("back", image(4), m1=mask(2)) == yes; say("back", "reject", new); assert send("back", image(3), m1=mask(5)) == ("review", "", "sent back")
+    send("saved", image(5), m1=mask(1)); say("saved", "reject", again); assert send("saved", m1=mask(1, description="again", compression="zlib")) == ("reject", "person", None)
+    assert send("saved", image(5, compression="zlib"), m2=mask(2)) == ("accept", "tool", None)                # a new image upload replaces all masks, and this one is new
+    # a late repeat of masks for the image before; the process of the judge dies; the tool is started again
+    send("late", image(6), m1=mask(1)); send("late", image(7), m1=mask(2)); assert send("late", m1=mask(1)) == ("review", "", "old masks")
+    send("died", image(8), m1=mask(1)); die = TMP / "judges/forgets/die"; die.write_text(""); (f / "images/died.tif").write_bytes(image(9))
+    app.runner.store.put({**app.store.cases["died"], "whole": True}); until(lambda: "crashed" in app.store.cases["died"].get("why", ""), 45); die.unlink(); app.close()
+    answers = (f / "results/answers.jsonl").read_text()
+    app, port, _ = lab_app("memory", None, dies); until(lambda: len(app.store.judged()) == 6 and app.store.run["status"] == "watching", 45)
+    assert now_("died") == ("review", "", "old masks") == now_("late") and now_("undone") == yes and now_("back")[0] == "review"
+    (f / "images/back.tiff").write_bytes(image(11)); until(lambda: "back.tiff" in app.store.cases); assert now_("back")[0] == "review"  # another file took no case's name
+    # decisions of an older version of this tool, whose words for files were others: theirs again, never the tool's
+    app.close(); (f / "results/answers.jsonl").write_text(re.sub(r'"files": "p', '"files": "', answers))
+    app, port, _ = lab_app("memory", None, dies); until(lambda: app.store.run["status"] == "watching"); assert all(now_(id)[0] == "review" for id in ("undone", "twice", "back")); app.close()
+
+
 def test_killed_while_telling():
     f, r = folder("telling", 3), Receiver()
 
@@ -536,10 +575,11 @@ def test_killed_while_telling():
     p = start(); until(lambda: len(lines("message")) == 3); p.kill(); p.wait(); assert not lines("delivered")   # made, not sent
     r.then = lambda: p.kill() if len(r.got) == 2 else None                  # the second is sent, and not written down
     r.up(); p = start(); p.wait(20); assert len(r.got) == 2 and len(lines("delivered")) == 1
-    s = Store(f / "results"); c = s.cases["c0"]; s.say([{"kind": "decision", "case": "c0", "files": c["files"], "judge": c["judge"], "outcome": "reject", "next_step": "image again"}])  # while the tool is off
-    save(f / "masks/model_2/c1.tif", picture(1)[1])
-    p = start(); until(lambda: len(lines("delivered")) == 5); time.sleep(.5); p.send_signal(signal.SIGINT); out = p.communicate(timeout=20)[0]
-    assert len(r.got) == 6 and r.got[1] == r.got[2] and {(m["case"], m["version"]) for m in r.got} == {("c0", 1), ("c1", 1), ("c2", 1), ("c0", 2), ("c1", 2)}, r.got
+    one, two = r.got[0]["case"], r.got[1]["case"]; three, = {"c0", "c1", "c2"} - {one, two}             # in the order they were judged
+    s = Store(f / "results"); c = s.cases[one]; s.say([{"kind": "decision", "case": one, "files": c["files"], "judge": c["judge"], "outcome": "reject", "next_step": "image again"}])  # while the tool is off
+    save(f / f"masks/model_2/{three}.tif", picture()[1])                    # what was made about this one is out of date, so it is never sent
+    p = start(); until(lambda: len(lines("delivered")) == 4); time.sleep(.5); p.send_signal(signal.SIGINT); out = p.communicate(timeout=20)[0]
+    assert len(r.got) == 5 and sum(m == r.got[1] for m in r.got) == 2 and {(m["case"], m["version"]) for m in r.got} == {(one, 1), (two, 1), (one, 2), (three, 2)}, r.got
     assert "HIDDEN" not in out; agree(f / "results", r.got); r.server.shutdown(); r.server.server_close()
 
 

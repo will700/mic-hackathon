@@ -101,3 +101,8 @@ docs page show whatever reasons it is given, in a list: any number, any names. W
   (`GET /cases/<name>`). All are permanent checks now (`test_never_a_wrong_accept`).
 - 16 Dec, 01:25: the docs test passed: a microscopist, a lab's engineer and a researcher, played by an agent with only the pages, all got there. Their 13 findings are fixed, apart from
   two wordings in the judge's checker (`shared/interface/judgement.py`, not ours to change tonight).
+- 16 Dec, 02:50: a second tester got through the fixes of step 3 with two steps in place of one (turn down, undo, add a mask: the old one was accepted). Rebuilt with a real memory:
+  files are known by their pixels, which image each mask came with is written down for good (`seen.jsonl`), every decision of a person counts and not only the last, and a result is
+  filed under what the judge's process really read. All named attacks of both testers hold now and are permanent checks (`test_nothing_is_forgotten`), except one nobody can solve:
+  new masks copied into the folder by hand before their image. A random storm of 320 rounds is running. Results folders made before this point ask the person again about what they
+  had decided.

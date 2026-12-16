@@ -123,7 +123,7 @@ class App:
                             "judge": run.get("judge", {}).get("name"), "placeholder": run.get("placeholder_scores", True) or any(c["placeholder_scores"] for c in judged), "cuts": run.get("cuts"), "notes": run.get("notes", []),
                             "warning": store.warning, "serves": bool(self.door), "lab": self.outbox and {"to": self.outbox.to, "trouble": self.outbox.trouble, "waiting": len(self.outbox.waiting)}, "total": len(all_), "done": len(judged), "current": [c["id"] for c in all_ if c["status"] == "running"],
                             "quiet": round(quiet) if status == "running" and quiet > max(QUIET, 5 * slowest) else 0, "seconds_left": round(pace * left) if pace else None},
-                    "cases": [{**c, "said": said.get(id, {}), "doubted": store.doubted(c, said.get(id, {}))} for id, c in store.cases.items() if store.revs[id] > since]}
+                    "cases": [{**c, "said": said.get(id, {})} for id, c in store.cases.items() if store.revs[id] > since]}
 
     def choose(self):
         """The computer's own folder window. {"folder": path}, or {"closed": true}, or {"none": true} where there is no such window."""
@@ -201,6 +201,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         app, name = self.app, unicodedata.normalize("NFC", self.cases())
         if name:
             try:
+                if app.judging():
+                    app.runner.check(next((id for id in list(app.store.cases) if unicodedata.normalize("NFC", id) == name), name))
                 return self.send({**lab.ask(app.store, app.outbox, name), "judging": app.judging()})
             except Problem as e:
                 return self.send({"error": str(e)}, code=404)
@@ -314,6 +316,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if not isinstance(lines, list) or not all(isinstance(x, dict) for x in lines) or len(lines) > 1000:
                 raise Problem("That is not an answer.")
             app.store.refresh()
+            if app.door and app.judging():
+                for id in {x.get("case") for x in lines if isinstance(x.get("case"), str)}:
+                    app.runner.check(id)
             app.store.say(lines)
             return self.send({"ok": True})
         return self.send({"error": "There is nothing here."}, code=404)

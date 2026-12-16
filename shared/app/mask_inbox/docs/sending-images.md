@@ -30,7 +30,7 @@ curl http://127.0.0.1:8321/cases \
 The answer comes at once, with status 202. The decision comes later, as a person may have to look first.
 
 ```json answer
-{"case": "grid3", "files": "c0e5eba1e8df", "judging": true}
+{"case": "grid3", "files": "00832dcffe75", "judging": true}
 ```
 
 `files` stands for exactly these files. Each [message](receiving-decisions.md) about the case holds it too, so you know which upload a decision is about. `judging` is `false` if the tool keeps the case but is not at work, for example because somebody paused it.
@@ -136,7 +136,7 @@ You get an error status and one sentence. Nothing is saved then.
 
 ## Files in a folder instead
 
-Good for big volumes, and for software that can only save files. Save them in `cases/images` and `cases/masks/<model>`, as in [Your folder](your-folder.md). The tool looks every two seconds and waits until the files of a case have stopped changing. If masks are missing, or still the ones of the image before, it waits half a minute for them. A web call is safer, as it brings the whole case at once. If you do not need the page or the web call, `maskcheck run cases --object lamella --watch` is enough.
+Good for big volumes, and for software that can only save files. Save them in `cases/images` and `cases/masks/<model>`, as in [Your folder](your-folder.md). The tool looks every two seconds and waits until the files of a case have stopped changing. If masks are missing, or still the ones of the image before, it waits half a minute for them. Save a new image before its masks, or the new masks are judged with the old image. A web call is safer, as it brings the whole case at once. If you do not need the page or the web call, `maskcheck run cases --object lamella --watch` is enough.
 
 ## From another computer
 

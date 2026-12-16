@@ -110,11 +110,11 @@ const said = (c) => c.said || {};
 const agrees = (f, v, j) => (v === 'unsure' ? null : v === 'mask' ? f.by[j] === f.says : v === 'others' ? (f.others != null ? f.by[j] === f.others : f.by[j] !== f.says) : f.by[j] === f.says || f.by[j] === f.others ? false : null);
 const told = (c) => Object.entries(said(c).flags || {}).map(([k, v]) => { const [m, i] = k.split(':').map(Number); return { m, i, v, f: c.masks[m].flags[i] }; });
 const tally = (c, j) => told(c).reduce((t, { f, v }) => { const a = agrees(f, v, j); if (a != null) t[a ? 'right' : 'wrong'] += 1; return t; }, { right: 0, wrong: 0 });
-// The tool accepted it, and then a person found a mistake in that mask: it needs the person again. The server works out c.doubted.
-const doubted = (c, m = mode) => c.verdict[m] === 'accept' && c.doubted;
-// They decided on it, and then its files changed. It is theirs again, unless the change is what they asked for. Also from the server.
-const lapsed = (c) => { const e = said(c).earlier; return e && `You ${e.outcome === 'accept' ? `accepted mask ${e.mask + 1}` : 'sent this back'} before. Its files have changed since, so decide again.`; };
-const ruling = (c, m = mode) => (doubted(c, m) || lapsed(c) ? 'review' : c.verdict[m]);
+// Why the tool may not accept this one by itself, whatever its score. The server works it out from everything the person ever said
+const WHY = { changed: (c) => `You ${said(c).earlier === 'accept' ? 'accepted a mask' : 'sent this back'} before. Its files have changed since, so decide again.`, 'sent back': () => 'You sent this same image back before.',
+  'turned down': () => 'The best mask is one you turned down before.', mistake: (c) => `You found ${mistakes(tally(c, c.order[0]).wrong)} in the mask the tool ranks first.`, 'old masks': () => 'The image changed after its masks came, so they may not belong to it.' };
+const held = (c, m = mode) => { const h = said(c).held; return h && (h === 'changed' || c.verdict[m] === 'accept') ? WHY[h](c) : ''; };
+const ruling = (c, m = mode) => (held(c, m) ? 'review' : c.verdict[m]);
 const route = (c) => said(c).outcome || ruling(c);
 const mistakes = (n) => (n < 2 ? 'a mistake' : `${n} mistakes`);
 const best = (c) => c.masks[c.order[0]];
@@ -220,7 +220,7 @@ function patch(c) {  // one case changed: put its row where it belongs and leave
 const row = (c) => {
   const a = said(c), m = c.masks.length && best(c), f = m ? m.flags.length : 0, r = route(c), q = m ? m.quality : null;
   const line = a.outcome === 'accept' ? `You accepted mask ${a.mask + 1}.` : a.outcome === 'reject' ? `You sent it back. Next step: ${a.next}.`
-    : lapsed(c) || (doubted(c) ? `You found ${mistakes(tally(c, c.order[0]).wrong)} in the mask the tool accepted.` : r === 'accept' ? `The tool accepted mask ${c.order[0] + 1}.` : c.why);
+    : held(c) || (r === 'accept' ? `The tool accepted mask ${c.order[0] + 1}.` : c.why);
   const done = Object.keys(a.flags || {}).filter((k) => k.startsWith(`${c.order[0]}:`)).length, top = c.order.slice(0, 3).map((i) => i + 1).join(', ');
   return `<li data-id="${esc(c.id)}"><a class="row" href="#/case/${encodeURIComponent(c.id)}">${thumb(c)}
     <div><span class="id">${esc(c.id)}</span> <span class="subtle small">${OBJECT[c.object]}${c.slices > 1 ? `, ${c.raw[2]} slices` : ''}</span><p>${esc(line)}</p></div>
@@ -440,7 +440,7 @@ function caseView(c, checking) {
     if (t && !w.right) return [one ? 'This mask does not fit what you saw' : 'No mask fits what you saw', one ? `It is wrong in ${n === 1 ? 'the place' : `all ${n} places`} you checked.` : 'Every mask is wrong in the places you checked.'];
     if (t && !w.wrong) return [`${name} fits what you saw`, `It agrees with ${all}.${was}${yet}`];
     if (t) return [`${name} comes closest to what you saw`, `It agrees with ${w.right} of your ${n} answers.${was}${yet}`];
-    if (lapsed(c)) return ['This image or its masks changed', lapsed(c)];
+    if (held(c)) return [said(c).held === 'changed' ? 'This image or its masks changed' : 'The tool leaves this one to you', held(c)];
     if (r === 'accept') return [`The tool accepted mask ${top + 1}`, `It scores ${pc(q)}${one ? '' : `, the best of ${c.masks.length}`}.`];
     if (r === 'reject') return ['The tool sent this back', `The highest score is ${pc(q)}. No mask is good enough to use.`];
     return [one ? 'The tool is not sure about this mask' : `${name} looks best, but the tool is not sure`, `${best(c).flags.length ? `${plural(best(c).flags.length, 'place')} in it may be wrong, shown in red.` : c.limit ? '' : 'Its score is not high enough to accept by itself.'}${c.limit ? ` ${c.limit}` : ''}`];
@@ -476,9 +476,9 @@ function caseView(c, checking) {
       foot = `<button class="btn quiet" id="now">Stop and see the result</button>`;
     } else {
       const [head, text] = conclusion(), t = asked(), on = sel(), w = tally(c, on), more = unseen(on), left = t ? more.length : c.masks[on].flags.length;
-      const held = !doubted(c) && r === 'accept' && on === (said(c).mask ?? c.order[0]), open_ = r === 'review';
+      const kept = r === 'accept' && on === (said(c).mask ?? c.order[0]), open_ = r === 'review';
       // One filled button: the next sensible step. Accept only earns it from the person's own answers.
-      const accept = held ? '' : `<button class="btn tall ${open_ && t && !w.wrong && !left ? 'main' : ''}" data-do="accept">${icon('accept')}Accept mask ${on + 1}${w.wrong ? ' anyway' : ''}<kbd>A</kbd></button>`;
+      const accept = kept ? '' : `<button class="btn tall ${open_ && t && !w.wrong && !left ? 'main' : ''}" data-do="accept">${icon('accept')}Accept mask ${on + 1}${w.wrong ? ' anyway' : ''}<kbd>A</kbd></button>`;
       const check = left ? `<button class="btn tall ${open_ && !w.wrong ? 'main' : ''}" id="again">${icon('flag')}Check ${t ? `its ${more.length === 1 ? 'other place' : `${more.length} other places`}` : plural(left, 'place')}<kbd>C</kbd></button>` : '';
       main = `<div class="part"><h2 class="head" tabindex="-1">${head}</h2><p>${esc(text)}</p>${st.last ? '<button class="link" id="undo">Undo last answer</button>' : ''}</div><div class="part">${ranking()}</div>`;
       foot = `${open_ && t && w.wrong ? '<p class="small">This is your call. The mask is wrong in places you checked.</p>' : ''}${check}${accept}<p class="small subtle or">Or send it back</p>${back}`;
@@ -561,10 +561,10 @@ function start() {
     document.querySelectorAll('[data-kind]').forEach((b) => (b.onclick = () => { document.querySelectorAll('[data-kind]').forEach((x) => x.setAttribute('aria-checked', x === b)); ready(); }));
     ready(); $('#found h2').focus({ preventScroll: true }); $('#found').scrollIntoView({ block: 'nearest' });
     $('#begin').onclick = async (e) => {
-      e.target.disabled = true; oops('');
+      const b = e.currentTarget, was = b.innerHTML; b.disabled = true; b.textContent = 'Reading the files'; oops('');  // half a minute for 10 GB
       const x = await ask('open', { folder: f.folder, object: $('[data-kind][aria-checked="true"]').dataset.kind, results: $('#results').value });
       if (x.error) {
-        e.target.disabled = false; oops(x.error); $('#oops').scrollIntoView({ block: 'nearest' });
+        b.disabled = false; b.innerHTML = was; oops(x.error); $('#oops').scrollIntoView({ block: 'nearest' });
         if (/another place/.test(x.error)) { $('.where').open = true; $('#results').focus(); }
         return;
       }

@@ -8,6 +8,7 @@ The results folder is called `results`, inside the folder you opened. Two tables
 | `scores.csv` | One row for each mask: rank, score and reasons |
 | `answers.jsonl` | Everything a person answered and decided, with the time. Never delete it: it is the only copy |
 | `run.json` | Everything the page shows, for programs |
+| `seen.jsonl` | Which image each mask came with. Do not delete it: the tool needs it to notice old masks on a new image |
 | `cases/` | Small pictures and one file for each image, for the page |
 | `messages.jsonl` | Only in a lab: every [message](receiving-decisions.md) to it, and which ones arrived |
 

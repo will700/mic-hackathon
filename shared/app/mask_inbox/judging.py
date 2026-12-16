@@ -208,27 +208,31 @@ def work(case, object, spec, out):
 
 
 def judge_files(case, object, judge, entry):
+    seen = {}
+    try:
+        return judge_arrays(case, object, judge, entry, seen)
+    finally:  # what was really read, not what was there when the case was found. The run compares the two
+        entry["files"] = readers.fingerprint(case, object, seen)
+
+
+def judge_arrays(case, object, judge, entry, seen):
     about, names = OBJECTS[object], OBJECTS[object]["classes"]
     count, width = readers.voxels(case["image"])
     need, have = count * (width + 2 * len(case["masks"]) + 2), readers.memory()
     if have and need > .8 * have:
         raise Problem("This volume is too big for this computer.", f"It needs about {need / 1e9:.0f} GB of memory and there are {have / 1e9:.0f} GB.", "Run the tool on a bigger computer, or cut the volume into parts.")
-    image, spacing = readers.image(case["image"])
+    image, spacing = readers.image(case["image"], seen)
     if not case["masks"]:
         raise Problem("There is no mask for this image.", "No folder in masks has a file with the same name.")
     masks, sources, trouble = [], [], []
-    if case.get("stale"):
-        entry["stale"] = case["stale"]
-        old = [source for source, _ in case["masks"] if readers.content(case["files"], source) in case["stale"]]
-        trouble.append(f"The image is new, but {'the mask' if len(old) == 1 else 'the masks'} from {' and '.join([', '.join(old[:-1]), old[-1]] if len(old) > 1 else old)} {'was' if len(old) == 1 else 'were'} made for the image before.")
     for source, path in case["masks"]:
         try:
-            masks.append(readers.mask(path, source, image.shape, names))
+            masks.append(readers.mask(path, source, image.shape, names, seen))
             sources.append(source)
         except Problem as e:
             trouble.append(str(e))
     if not masks:
-        raise Problem(trouble[-1], " ".join(trouble[:-1]))
+        raise Problem(trouble[0], " ".join(trouble[1:]))
 
     # Small copies for the page, made before the judge runs, so nothing it does to the arrays can change what a person sees.
     deep = image.ndim == 3

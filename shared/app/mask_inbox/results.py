@@ -7,6 +7,7 @@
       scores.csv       one row per mask
       decisions.csv    one row per case: the tool's verdict and the person's, who wins
       messages.jsonl   with --notify: what the lab was told (lab.py)
+      seen.jsonl       which image each mask came with. Lines are only ever added
 """
 import collections, contextlib, csv, datetime, io, itertools, json, multiprocessing, os, pathlib, threading, time
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
@@ -16,7 +17,7 @@ from .judging import MODES, swap_in
 
 NEXT = ("image again", "segment again")
 SAYS = ("mask", "others", "else", "unsure")
-OURS = ("run.json", "answers.jsonl", "messages.jsonl", "scores.csv", "decisions.csv")
+OURS = ("run.json", "answers.jsonl", "messages.jsonl", "seen.jsonl", "scores.csv", "decisions.csv")
 
 
 def now():
@@ -83,7 +84,7 @@ class Store:
     def __init__(self, path, create=False):
         self.path, self.lock = pathlib.Path(path).expanduser().resolve(), threading.RLock()
         self.run, self.cases, self.revs, self.rev, self.lines, self.heard, self.seen, self.warning = {}, {}, {}, 0, [], 0, None, None
-        self.moved, self.wrote = time.time(), 0
+        self.moved, self.wrote, self.born, self.known = time.time(), 0, {}, 0
         try:
             if create:
                 theirs = [n for n in OURS if (self.path / n).exists()]
@@ -140,6 +141,13 @@ class Store:
 
     # What the person said
     def listen(self):
+        f = self.path / "seen.jsonl"
+        size = f.stat().st_size if f.exists() else 0
+        if size != self.known:
+            self.known = size
+            for line in read_lines(f):
+                self.born.setdefault(line.get("case"), {})[line.get("mask")] = line.get("image")
+            self.rev += 1
         f = self.path / "answers.jsonl"
         size = f.stat().st_size if f.exists() else self.heard
         if size == self.heard:
@@ -152,44 +160,83 @@ class Store:
     def mode(self):
         return next((line["mode"] for line in reversed(self.lines) if line["kind"] == "mode" and line.get("mode") in MODES), "balanced")
 
-    def said(self):
-        """For each case: what the person said that still holds. An answer is about one place of one judge, so it holds while the files
-        and the judge are the same. A decision is about the files, so it also holds when the judge changes. When the files changed
-        after a decision, it becomes "earlier" and the case goes back to the person, unless the change is what they asked for.
-        "wrong": they found a mistake in the mask the tool ranks first. That stays true with other masks around it, or another judge."""
-        out, before, wrong = {}, {}, {}
+    def said(self, only=None):
+        """For each case: what the person said that still holds, and why the tool may not accept it ("held"). An answer is about one
+        place of one judge, so it holds while the files and the judge are the same. A decision holds while the files are the same."""
+        out, decided, found = {}, {}, {}
         for line in self.lines:
             c = self.cases.get(line.get("case"))
-            if not c or line["kind"] == "mode" or not c.get("files"):
+            if not c or line["kind"] == "mode" or not c.get("files") or only and c["id"] != only:
                 continue
-            s, same = out.setdefault(c["id"], {"flags": {}}), line.get("files") == c["files"]
+            s, files = out.setdefault(c["id"], {"flags": {}}), line.get("files")
+            if line["kind"] == "decision":  # only the last one about the same files counts. Undone, the ones about other files stand as before
+                d = decided.setdefault(c["id"], {})
+                d.pop(files, None)
+                d[files] = line
+                continue
+            found.setdefault(c["id"], {})[files, line.get("judge"), line.get("source"), line.get("place")] = line.get("says")
             m = self.which(c, line)
-            if line["kind"] == "decision":
-                holds = same and (line.get("outcome") != "accept" or m is not None)
-                what = {"outcome": line["outcome"], "next": line.get("next_step") or "", **({"mask": m if holds else line["mask"] - 1} if line.get("mask") else {})} if line.get("outcome") else {}
-                if holds:
-                    for k in ("outcome", "mask", "next"):
-                        s.pop(k, None)
-                    s.update(what)
-                else:
-                    before[c["id"]] = {} if self.as_asked(line, c) else what
-                s.pop("earlier", None)
-                if not s.get("outcome") and before.get(c["id"]):  # also after an undo: the case then waits for them again, and is not the tool's
-                    s["earlier"] = before[c["id"]]
-                continue
-            wrong.setdefault(c["id"], {})[line.get("files"), line.get("judge"), line.get("source"), line.get("place")] = line.get("says") in ("others", "else")
-            if same and m is not None and line.get("judge") == c.get("judge"):
+            if files == c["files"] and m is not None and line.get("judge") == c.get("judge"):
                 key = f"{m}:{line['place'] - 1}"
                 s["flags"].pop(key, None)
                 if line.get("says"):
                     s["flags"][key] = line["says"]
-        for id, found in wrong.items():
-            c = self.cases[id]
-            if c.get("order"):
-                first = readers.parts(c["files"])[0], readers.content(c["files"], c["masks"][c["order"][0]]["source"])
-                if any(yes and (readers.parts(files)[0], readers.content(files, source)) == first for (files, _, source, _), yes in found.items()):
-                    out[id]["wrong"] = True
+        for id, c in [(only, self.cases[only])] if only in self.cases else self.cases.items():
+            stand = [line for line in decided.get(id, {}).values() if line.get("outcome")]
+            if stand and stand[-1].get("files") == c["files"] and (stand[-1]["outcome"] != "accept" or self.which(c, stand[-1]) is not None):
+                line, m = stand[-1], self.which(c, stand[-1])
+                out[id].update(outcome=line["outcome"], next=line.get("next_step") or "", **({} if m is None else {"mask": m}))
+            elif held := self.held(c, stand, found.get(id, {})):
+                out.setdefault(id, {"flags": {}})["held"] = held
+                if held == "changed":
+                    out[id]["earlier"] = stand[-1]["outcome"]
         return out
+
+    def held(self, c, stand, found):
+        """Why the tool may not accept this case by itself, or None. stand: the decisions of a person that nobody took back, about
+        earlier files. found: their answers. All of them count, not only the last: what a person turned down once, the tool never takes."""
+        image, masks = readers.parts(c.get("files"))
+        if stand:
+            last = stand[-1]
+            was, old = readers.parts(last.get("files"))
+            came = was and (image != was if last.get("next_step") == "image again" else set(masks.values()) - set(old.values()))
+            if last["outcome"] == "accept" or not came:
+                return "changed"  # since they decided, and not in the way they asked for
+        if not c.get("order"):
+            return None
+        best = readers.content(c["files"], c["masks"][c["order"][0]]["source"])
+        for line in stand:
+            was, old = readers.parts(line.get("files"))
+            if was == image and line.get("next_step") == "image again":
+                return "sent back"
+            if was == image and line.get("next_step") == "segment again" and best in old.values():
+                return "turned down"
+        for (files, _, source, _), says in found.items():
+            if says in ("others", "else") and (readers.parts(files)[0], readers.content(files, source)) == (image, best):
+                return "mistake"
+        return "old masks" if self.old_masks(c["id"], c["files"]) else None
+
+    # Which image each mask came with. Kept for ever, as the files in the folder do not say it
+    def old_masks(self, id, files):
+        """The masks that came with another image than the one that is there now."""
+        image, masks = readers.parts(files)
+        born = self.born.get(id, {})
+        return [m for m in masks.values() if not m.startswith("bad") and born.get(m, image) != image]
+
+    def remember(self, cases):
+        """Write down which image the masks of these cases came with. The first time counts, also when a lab sends an old mask together
+        with a new image: two images do not give the same mask to the last pixel."""
+        new = []
+        for id, files in cases:
+            image, masks = readers.parts(files)
+            born = self.born.setdefault(id, {})
+            if image and not image.startswith("bad"):
+                for m in set(masks.values()):
+                    if not m.startswith("bad") and m not in born:
+                        born[m] = image
+                        new.append({"kind": "came", "case": id, "image": image, "mask": m})
+        if new:
+            add_lines(self.path / "seen.jsonl", new)
 
     @staticmethod
     def which(c, line):
@@ -197,22 +244,6 @@ class Store:
         if not line.get("mask") or "masks" not in c:
             return line["mask"] - 1 if line.get("mask") else None
         return next((i for i, m in enumerate(c["masks"]) if m["source"] == line.get("source")), None)
-
-    @staticmethod
-    def as_asked(line, c):
-        """The person asked for a new image, or new masks, and here they are. So the tool may judge the case as a new one. But never
-        may it accept a mask they turned down: that other masks came is not enough, the best one must be new."""
-        (was, old), (image, masks) = readers.parts(line.get("files")), readers.parts(c["files"])
-        if line.get("next_step") == "image again":
-            return image != was and not c.get("stale")
-        if line.get("next_step") != "segment again":
-            return False
-        return (readers.content(c["files"], c["masks"][c["order"][0]]["source"]) if c.get("order") else None) not in old.values() and masks != old
-
-    @staticmethod
-    def doubted(c, said):
-        """The person found a mistake in the mask the tool ranks first. If the tool accepted it, it needs the person again."""
-        return bool(said.get("wrong"))
 
     def say(self, lines):
         """Check what the page sends and write it down. Returns only once it is on disk."""
@@ -228,7 +259,7 @@ class Store:
                 c = self.cases.get(line.get("case"))
                 if not c or c["status"] not in ("done", "failed") or line.get("files") != c["files"] or line.get("judge") != c["judge"]:
                     raise Problem("This case has changed since you opened it. Look at it again before you decide.")
-                if kind == "decision" and "saw" in line and line["saw"] != self.said().get(c["id"], {}).get("outcome"):
+                if kind == "decision" and "saw" in line and line["saw"] != self.said(c["id"]).get(c["id"], {}).get("outcome"):
                     raise Problem("This case was decided in another window a moment ago. Look at it again.")
                 new = {"time": now(), "kind": kind, "case": c["id"]}
                 m = line.get("mask")
@@ -267,7 +298,7 @@ class Store:
         tool = c.get("verdict", {}).get(mode, "")  # none yet: it is waiting to be judged again
         if said.get("outcome"):
             return said["outcome"], "person", "" if said.get("mask") is None else said["mask"] + 1, said.get("next", ""), tool
-        if "earlier" in said or tool == "accept" and self.doubted(c, said):
+        if said.get("held") == "changed" or said.get("held") and tool == "accept":
             return "review", "", "", "", tool
         return tool, "" if tool == "review" else "tool", c["order"][0] + 1 if tool == "accept" else "", "", tool
 
@@ -354,7 +385,7 @@ class Runner:
         store.run.update(format=FORMAT, tool=NAME, folder=str(self.folder), object=object, judge={k: self.judge[k] for k in ("name", "version")},
                          placeholder_scores=self.judge["placeholder"], cuts=self.judge["cuts"], started=now())
         if door:
-            door.came = self.came
+            door.run = self
         self.todo = collections.deque(self.look())
         self.status("running")
         self.thread = threading.Thread(target=self.go, daemon=True)
@@ -385,68 +416,91 @@ class Runner:
         gone = [id for id in self.store.cases if id not in here]
         with self.store.lock:
             for id in [id for id in gone if self.store.cases[id]["status"] not in ("done", "failed") and id not in busy]:
-                gone.remove(id); del self.store.cases[id], self.store.revs[id]
+                old = self.store.cases[id]
+                if old.get("was") in ("done", "failed"):  # its image went away before we could look at it again
+                    self.store.put({k: v for k, v in old.items() if k != "was"} | {"status": old["was"]})
+                else:
+                    gone.remove(id); del self.store.cases[id], self.store.revs[id]
         self.store.run["notes"] = found["notes"] + ([f"{len(gone)} image{'s are' if len(gone) > 1 else ' is'} no longer in the folder. The results are kept."] if gone else [])
+        queued, came = {case["id"] for case in self.todo} if not self.first else (), []
+        if self.first:
+            every = [f for case in found["cases"] for f in readers.files_of(case)]
+            readers.load_stamps(self.store.path / ".stamps.json")
+            readers.warm(every)
+            swap_in(self.store.path / ".stamps.json", readers.save_stamps(every))
         for case in found["cases"]:
-            if case["id"] in busy:
+            id, old = case["id"], self.store.cases.get(case["id"], {})
+            if id in busy or id in queued:  # what was really read is compared at the end
                 continue
-            posted = bool(self.door) and case["id"] in self.door.posted
+            posted = bool(self.door) and id in self.door.posted
             if posted:
-                self.door.posted.remove(case["id"])
-            self.about(case)
-            old = self.store.cases.get(case["id"], {})
-            case["stale"] = self.stale(old, case["files"])
-            case["whole"] = posted or old.get("whole") and old["files"] == case["files"]
+                self.door.posted.remove(id)
+            rest, known = self.rest(case), all(readers.known(f) for f in readers.files_of(case))
+            whole = posted or old.get("whole", False)  # it came in one upload, so nothing is late
+            if self.watch and not whole and not known and rest < 1.9:  # still being written. Nobody decides about it meanwhile
+                self.store.put({**old, "id": id, "object": self.object, "status": "moving", "was": old.get("was", old.get("status"))})
+                continue
+            case["files"] = readers.fingerprint(case, self.object)
+            came.append((id, case["files"]))
             same = old.get("files") == case["files"] and old.get("judge") == self.judge["version"]
-            if same and (old["status"] == "done" and "problem" not in old or old["status"] in ("done", "failed") and (case["id"], case["files"]) in self.tried):
+            if same and old["status"] == "moving" and old.get("was") in ("done", "failed"):  # the same again
+                old = {k: v for k, v in old.items() if k != "was"} | {"status": old["was"]}
+                self.store.put(old)
+            if same and (old["status"] == "done" and "problem" not in old or old["status"] in ("done", "failed") and (id, case["files"]) in self.tried):
                 continue
-            if self.watch and not case["whole"] and not self.arrived(case, found["sources"]):
-                continue
-            self.tried.add((case["id"], case["files"]))
+            whole = posted or whole and old.get("files") == case["files"]
+            need = 3 if len(case["masks"]) >= len(found["sources"]) and not self.store.old_masks(id, case["files"]) else 30
             if not (same and old["status"] in ("done", "failed")):  # one that had a problem stays on the list while it is tried again
-                self.store.put(self.waits(case))
+                self.store.put(self.waits(case, whole))
+            if self.watch and not whole and rest < need:  # late masks get half a minute. One that came with another image is as good as missing
+                continue
+            self.tried.add((id, case["files"]))
             todo.append(case)
+        self.store.remember(came)
         self.first = False
         return todo
 
-    def about(self, case):
-        case["seen"] = [readers.identity(f) for f in (case["image"], *(f for _, f in case["masks"]))]
+    def rest(self, case):
+        """For how many seconds the files of a case have been as they are. When the tool starts, their age says it."""
+        seen = [readers.identity(f) for f in readers.files_of(case)]
+        was = self.settling.get(case["id"])
+        if not was or was[0] != seen:
+            now_ = time.time()
+            self.settling[case["id"]] = was = seen, min(now_, max(max(x[3:]) / 1e9 for x in seen)) if self.first and all(seen) else now_
+        return time.time() - was[1]
+
+    def waits(self, case, whole=False):
+        return {"id": case["id"], "status": "waiting", "object": self.object, "files": case["files"], **({"whole": True} if whole else {})}
+
+    def came(self, id):
+        """An upload for this case is in the folder. From now on its old result counts for nothing: nobody can decide about it any more,
+        and the lab is not told about it. On disk before the lab gets its answer."""
+        case = next((c for c in readers.scan(self.folder, empty=True)["cases"] if c["id"] == id), None)
+        if not case:
+            return None
         case["files"] = readers.fingerprint(case, self.object)
-
-    def waits(self, case):
-        return {"id": case["id"], "status": "waiting", "object": self.object, "files": case["files"], **{k: case[k] for k in ("stale", "whole") if case.get(k)}}  # whole: it came in one upload, so nothing is late
-
-    @staticmethod
-    def stale(old, files, together=False):
-        """The masks that were made for an image which has been replaced since. together: the lab sent them with the new image."""
-        (was, masks), (image, now_) = readers.parts(old.get("files")), readers.parts(files)
-        if was and was != image:
-            return [] if together else sorted({*old.get("stale", ()), *masks.values()} & set(now_.values()))
-        return sorted(set(old.get("stale", ())) & set(now_.values()))
-
-    def came(self, case, together):
-        """An upload for this case is in the folder. From now on its old result counts for nothing: nobody can decide about it any more."""
-        self.about(case)
         with self.store.lock:
-            old = self.store.cases.get(case["id"], {})
-            case["stale"], case["whole"] = self.stale(old, case["files"], together), True
-            if old.get("files") != case["files"]:
-                self.store.put(self.waits(case))
+            self.store.remember([(id, case["files"])])
+            if self.store.cases.get(id, {}).get("files") != case["files"]:
+                self.store.put(self.waits(case, True))
+                if not self.alive():
+                    self.store.write()
         self.news.set()
         return case["files"]
 
-    def arrived(self, case, sources):
-        """Is a new case all there? Its files must have stopped changing, and late masks get half a minute. A mask that was made for
-        the image before is as good as missing. When the tool starts, the age of the files says it."""
-        need = 3 if len(case["masks"]) >= len(sources) and not case["stale"] else 30
-        if self.first:
-            if time.time() - max(max(x[3:]) / 1e9 if x else 1e99 for x in case["seen"]) >= need:
-                return True
-        files, since = self.settling.get(case["id"], (None, 0))
-        if files != case["files"]:
-            self.settling[case["id"]] = case["files"], time.time()
-            return False
-        return time.time() - since >= need
+    def check(self, id):
+        """Right before somebody decides or asks: are the files still the ones we know? The run itself only looks every two seconds."""
+        c = self.store.cases.get(id)
+        if c and c["status"] in ("done", "failed"):
+            case = next((x for x in readers.scan(self.folder, empty=True)["cases"] if x["id"] == id), None)
+            if case and (not all(map(readers.known, readers.files_of(case))) or readers.fingerprint(case, self.object) != c["files"]):
+                self.unsure(id)
+                self.news.set()
+
+    def unsure(self, id):
+        """Something went wrong while new files were moved in. Until the run has looked again, nothing holds for this case."""
+        old = self.store.cases.get(id, {})
+        self.store.put({**old, "id": id, "object": self.object, "status": "moving", "was": old.get("was", old.get("status"))})
 
     def go(self):
         """For a lab nobody may be there to press a button, so a run that failed tries again by itself."""
@@ -463,9 +517,10 @@ class Runner:
 
     def cycle(self):
         """Judge until there is nothing left to do, or until stopped. False if something went wrong."""
-        busy = {}
+        busy, looked = {}, time.time()
         try:
             if self.store.run["status"] == "failed":
+                self.todo.clear()
                 self.todo = collections.deque(self.look())
                 self.status("running")
             while not self.stopping.is_set():
@@ -483,7 +538,8 @@ class Runner:
                         self.status("watching")
                     self.news.wait(2)  # an upload ends the wait
                     self.news.clear()
-                if self.watch and not self.todo:
+                if self.watch and (not self.todo or time.time() - looked > 2):
+                    looked = time.time()
                     self.todo.extend(self.look({b["id"] for b in busy.values()}))
                     if self.todo and self.store.run["status"] != "running":
                         self.began, self.finished = time.time(), 0
@@ -517,15 +573,13 @@ class Runner:
     def submit(self, case, busy):
         if not self.folder.is_dir():
             raise Problem(f"The folder {self.folder} cannot be found any more.")
-        if self.watch and not self.unchanged(case):  # it is found again, as it is now, with the next look
-            return
         self.pool = self.pool or ProcessPoolExecutor(self.workers, multiprocessing.get_context("spawn"), judging.start_worker)
         with self.store.lock:
             old = self.store.cases.get(case["id"], {})
             if old.get("status") == "waiting":
                 self.store.put({**old, "status": "running"})
             self.store.moved = time.time()
-        sent = {k: case[k] for k in ("id", "image", "masks", "files", "stale")}
+        sent = {k: case[k] for k in ("id", "image", "masks", "files")}
         try:
             busy[self.pool.submit(judging.work, sent, self.object, self.spec, str(self.store.path / "cases"))] = case
         except BrokenProcessPool:  # it broke a moment ago, and the cases in it are about to say so
@@ -545,11 +599,19 @@ class Runner:
                 self.todo.extendleft(reversed(lost))
                 return
             entry = self.crashed(case)
+        there = readers.fingerprint(case, self.object)
+        case["odd"] = case.get("odd", 0) + (there == case["files"] != entry["files"])
+        if case["odd"] > 3:  # the files do not change, and still it reads something else each time. A disk that fails? Not for the tool to settle
+            entry = self.crashed(case, "The files of this image give something else each time they are read.", "", "Check the disk, or copy the files again.")
         with self.store.lock:
-            if self.watch and not self.unchanged(case):  # replaced meanwhile, if only for a moment, so this may be about other files. Judge it again
+            if not entry["files"] == there == case["files"]:  # replaced meanwhile, so this is about other files. Judge it again
                 (self.store.path / "cases" / f"{entry['file']}.json").unlink(missing_ok=True)
                 if self.store.cases.get(case["id"], {}).get("files") == case["files"]:
+                    case["files"] = there
                     self.store.put(self.waits(case))
+                if not self.watch:
+                    self.store.remember([(case["id"], there)])
+                    self.todo.append(case)
                 return
             self.store.put(entry)
             self.finished += 1
@@ -557,15 +619,11 @@ class Runner:
             self.store.write(force=False)
         self.on_case(entry)
 
-    @staticmethod
-    def unchanged(case):
-        return [readers.identity(f) for f in (case["image"], *(f for _, f in case["masks"]))] == case["seen"]
-
-    def crashed(self, case):
+    def crashed(self, case, why="The judge crashed on this case.", error="Its process stopped without a message. Often the computer ran out of memory.",
+                fix="Fix the judge, or close other programs, and run the tool again."):
         entry = {"id": case["id"], "file": judging.file_name(case["id"]), "status": "failed", "object": self.object, "files": case["files"], "judge": self.judge["version"],
                  "placeholder_scores": self.judge["placeholder"], "classes": OBJECTS[self.object]["classes"], "masks": [], "order": [], "verdict": dict.fromkeys(MODES, "review"),
-                 "why": "The judge crashed on this case.", "error": "Its process stopped without a message. Often the computer ran out of memory.",
-                 "fix": "Fix the judge, or close other programs, and run the tool again.", "seconds": 0}
+                 "why": why, "error": error, "fix": fix, "seconds": 0}
         swap_in(self.store.path / "cases" / f"{entry['file']}.json", json.dumps(entry, separators=(",", ":")).encode())
         return entry
 
