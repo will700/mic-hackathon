@@ -116,3 +116,5 @@ the web calls are described in OpenAPI, the server is a normal container with on
     the agent to repair), `results`, `open` (the command that opens what waits, or `null`).
   - Exit code 0 also when images wait, after "Hand back now" and after the time is up: read `status`. With `--exit-code` it is 3 if images still wait. 130 after Ctrl-C.
   - The next round is the same command again: only what is new is judged and asked. `--object` is then not needed.
+- 15:59: agent E: the app runs on Windows and Linux (Python 3.11 and 3.14), checked on GitHub's machines with a real Edge and Chrome. How, when to run it, and what to watch for when you write code: `shared/app/README.md`, "Windows and Linux". For users: "What differs between computers" in `what-it-cannot-do.md`.
+  Two traps found on the way: a computer without Python got 3.15, on which scikit-image must be built by hand (now at most 3.14), and finding the places had become slow (53 s instead of 8 s for the sample, same result now).
