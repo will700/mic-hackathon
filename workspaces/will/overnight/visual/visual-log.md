@@ -19,3 +19,14 @@ One material per round. Look at the worst masks on folds 0-2 only, say what is p
 - **Test on folds 3-4 (52 images, 208 masks):** AUROC 0.88 for the worst quarter overall and 0.88 for the worst quarter of Pt errors,
   against 0.955 and 0.81 for small loose pieces. Together 0.961 overall (+0.006, noise) and 0.86 for Pt. **Kept** as technique
   `shape_layer`: it is a clear, checkable reason for a Pt mistake, which loose pieces are not.
+
+## Round 3, 16 Dec ~01:00: vesicles, our own 3D models (folds 0-2)
+- Picture: `round3_vesicles.png` (5 worst masks without the broken model; all from `u3d_few`, the 3D model trained on 2 volumes).
+- **What is wrong:** whole vesicles missed in dense clusters (blue rings), rings drawn on larger round organelles and mitochondria (red),
+  and a band of mask along the frame of the volume (CryoET029). Disagreement with the other masks lights up the missed vesicles.
+- **Flaw found in our mistake kinds:** vesicle membranes are about 2 px thick, so a whole missed vesicle falls within 2 px of the true border
+  and is counted as "too thin", not "missing". Mistake kinds on thin objects need objects, not distance to a border. This is part of why
+  vesicle reasons (D7) are weak.
+- **Ideas, tested on folds 3-4 (17 volumes, 170 masks, one mask each):** pieces outside the normal size range: AUROC 0.35 (fails: the normal
+  range runs from single voxels). Share of the mask in the outer 10 px frame: 0.71 alone; **with loose pieces 0.85, against 0.78 for loose
+  pieces alone. Kept** as `shape_frame` (3D only), to be added to the tables without a rebuild.
