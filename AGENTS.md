@@ -311,7 +311,7 @@ Keep this under about 1,500 words, as every agent reads it on every session. Rep
 announcement goes in its note, not here. When a question is answered, put the answer in the note it belongs to and remove the line here:
 no replies stacked inside a bullet.
 
-- **Event:** Machine Learning for Microscopy Hackathon 3, 15 to 17 December 2026. Final presentations and submissions are on 17 Dec.
+- **Event:** Machine Learning for Microscopy Hackathon 3, 15 to 17 December 2026. Final submissions are due 17 Dec, 11:59 PM US Eastern (05:00 UK on 18 Dec); no live presentations (Yoel, 16 Dec).
   Facts and rules: `docs/notes/2026-11-30-event-rules-judging-past-winners.md`.
 - **Project:** challenge 1.8, "Segmentation quality assessment without ground truth" (Rosalind Franklin Institute).
   Brief and data: `docs/notes/2026-12-15-challenge-1.8-brief-and-data.md`.

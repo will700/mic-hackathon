@@ -14,8 +14,7 @@ What the organisers have said about the rules and the judging, and what won in t
 - **Dates:** 15 to 17 December 2026. It started on 15 Dec at 9am US Eastern (2pm UK).
 - **Day 1 timings (UK):** talks 14:00 to 15:00, hacking starts 15:00. Organisers are on Slack and Zoom 14:00 to
   22:00. (Added 15 Dec from the schedule Fred posted in Slack #b4, converted from US Eastern.)
-- **Deadline:** final submissions are due 17 Dec, 11:59 PM US Eastern (05:00 UK on 18 Dec). Final presentations are
-  also on 17 Dec.
+- **Deadline:** final submissions are due 17 Dec, 11:59 PM US Eastern (05:00 UK on 18 Dec). _(Corrected 16 Dec, Yoel: there are no live presentations on 17 Dec; we have all of 17 Dec to work before the submission deadline.)_
 - **After:** judging runs 18 Dec to January 2027. Prizes are announced about 2 to 3 weeks after the deadline.
 - **Size:** about 79 local sites plus online. 2025 had more than 250 people and 68 submissions.
 - **Where we are:** the Manchester site. On 15 Dec the Sites page still gave its building and contact as TBA; room
