@@ -16,18 +16,23 @@ Decision sheet: `docs/notes/2026-12-15-judge-design-decision.md`. Trail: `result
   `track6.py` (Q8). Check: `uv run shared/overnight/check_design_data.py workspaces/will/overnight/design`.
 - Visual loop: `visual/visual.py ROUND TRUE PRED`, log in `visual/visual-log.md` (rounds 1-2 done: lamella vs background, Pt).
 
-## Done
-- Safety check 22:25. Scorer frozen 22:47 (self-check passed). Leak review: none.
-- Rung 1 pushed (lamella, 3 given models + l_s0): D1, D6, D9, Q7, R1, R6, R7 first pass, track 6. Morning brief written.
-- `shape_layer` (Pt covers lamella width) added 23:35 after visual round 2.
+## Done (see results.tsv for numbers)
+- Safety check 22:25. Scorer frozen 22:47. Leak review: none. Rung 1 (lamella) and rung 2 (all three datasets, 3D with 8 recipes) pushed;
+  morning brief at the top of the plan, decision sheet D1 to D9 first pass.
+- Track 1: lamella 8 recipes x 5 folds; vesicles and placenta 11 recipes x 2 halves; SynapseNet (outside, real labels) 8 recipes x 2 halves.
+- R7 (do not ship the router), R1, R6, D5, D8, Q7, track 3, track 6, break test without the broken model (`notes/robustness.md`),
+  label-free mistake kinds (`est_err_*`, D7 lamella 79% vs 68% baseline), `design/explanations.html` (first version),
+  **the recommended judge in the app's format: `judge/overnight_judge.py` + `judge/params.json` (`judge/make_judge.py`), passes check-judge.**
 
 ## Running (check `launch --status`)
-- t1-ves (all 8 vesicle recipes in order), t1-ves3d (u3d_few, u3d_s1, u3d_s0), t1-pla (all 8 placenta), t1-lam (8 lamella recipes).
+- tab-ves3 (vesicle tables, 11 masks, 10 workers, ~15 min per case per worker), tab-pla2 (placenta, 5 workers), tab-syn (SynapseNet, 6 workers).
+  If one dies (OOM): relaunch the same build_tables command with fewer workers; finished cases are cached.
 
 ## Next, in order
-1. As soon as a launch slot frees: `build_tables.py 12 vesicle placenta` (cases need >= 3 masks), then lamella again (techniques changed),
-   assemble, designs, then all analyses. **First 3D answer: does agreement still win on real model masks (compare.py spot/pick, many)?**
-2. Rung 2 (by 03:00): rewrite the morning brief, fill decision sheet (D2, D3=R7, D7), Q7 with all masks, R1/R7 with 11 lamella masks and 3D.
-3. Rung 3 (by 05:30): track 3 mistakes x technique (`masks.csv.gz` err_* vs scores), R5, check_design_data passes.
-4. Rung 4-5: break the leading design; ONE final look: `FINAL=1` build for labelled volumes + `FINAL=1 assemble.py`, then `compare.py --part sealed/labelled`;
-   explanations.html; report at top of the plan; `check_design_data.py --final`.
+1. When the 3D tables finish: `uv run assemble.py`; `OUTSIDE=1 uv run assemble.py` (SynapseNet -> design_outside/); `uv run designs.py`;
+   all analyses in design/ (compare, r7, r1, verdict, r6, track3, track6, d5, d8 with `d8.py ../design_outside`, per_tech);
+   `judge/make_judge.py`; `explain.py`. Rewrite the morning brief (rung 3), update the decision sheet.
+2. Rung 4: the ONE final look: `FINAL=1 build_tables.py N vesicle placenta` (labelled volumes get real truth), `FINAL=1 uv run assemble.py`,
+   then `compare.py --part sealed` and `--part labelled` with the leading design, `pillars` and `one_check`. Do not change anything after it.
+3. Rung 5 (by 08:30): report at the top of the plan (replaces the brief), decision sheet filled with a draft ledger entry,
+   `check_design_data.py --final` passes, push.
