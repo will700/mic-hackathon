@@ -22,9 +22,10 @@ models on 55 SynapseNet tomograms (another microscope, **real labels**). 16 labe
 - **Several masks:** one agreement check. Spot on held-back data: 0.94 (sealed 3D), 0.98 (labelled, real labels), 0.98 (SynapseNet).
 - **One mask:** the average of all one-mask checks (loose pieces, borders on real edges, image fit, object rules: Pt layer, frame band).
   Held-back: 0.91 sealed 3D, 0.92 SynapseNet; vesicles with real labels 0.88; **placenta with real labels fails (0.35 to 0.65, 2 volumes)**.
-- **Verdict:** quality = calibrated chance the mask is fine; Accept from conformal cut-offs per sequence or volume (at most 5 / 10 / 20% bad
-  among accepted on our data). Lamella: 8 to 10% bad among accepted with 30 to 40% reviewed at the 10% target. Placenta's 11 volumes are too
-  few: cautious mode never accepts there. Image problems do not change the verdict (warning only).
+- **Verdict:** quality = calibrated chance the mask is fine; Accept from conformal cut-offs per sequence or volume. At the 10% target, cut-offs
+  chosen on other folds (`design/verdict.py`): lamella 9.8% bad among accepted with 29% reviewed (one mask) and 7.8% with 39% (several);
+  vesicles 4.7% with 37% (several) but **20% with one mask even at 60% reviewed (the promise fails)**; placenta 0% bad but 68 to 84% reviewed
+  (11 volumes). Image problems do not change the verdict (warning only).
 - **Reason shown:** the kind of difference from the vote of the other masks: right 77 to 83% (loop), 64 to 100% (held-back), against 36 to
   70% for always naming the commonest kind. With one mask, no named mistake yet. **Map:** where the other masks disagree.
 
@@ -67,8 +68,8 @@ one mask, a drawing style unlike most masks is flagged although it is good (the 
 
 **Decisions for 09:00, each with a suggestion.**
 1. **Drop the pillars from the calculation, keep them as headings?** Suggest yes (draft ledger entry in the decision sheet).
-2. **Ship `overnight_judge.py` as the app's judge?** Suggest yes, with "one placenta mask: review only" and the placeholder flag off once agreed.
-3. **What do we promise with one mask?** Suggest: order the queue and point at places for all objects; Accept only for lamella and vesicles.
+2. **Ship `overnight_judge.py` as the app's judge?** Suggest yes, with "one vesicle or placenta mask: review only" and the placeholder flag off once agreed.
+3. **What do we promise with one mask?** Suggest: order the queue and point at places for all objects; Accept with one mask only for lamella (the 10% promise held there; it failed for one vesicle mask, and placenta has too few volumes).
 4. **Reasons:** show the kind of difference from the vote with several masks; with one mask show the map only. Suggest yes.
 5. **Open the lamella holdout once** for the final number, with the frozen judge? Still shut; the team decides.
 
