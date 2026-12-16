@@ -66,7 +66,7 @@ class Cut:
             self.number = reached(read_lines(store.path / "messages.jsonl"))
             before = [x for x in self.earlier if set(self.parts) <= set(x["parts"])]
             self.last, given = before[-1] if before else None, {k: v for x in before for k, v in x["states"].items()}
-            self.all, self.waiting, self.rows, self.states = 0, 0, [], {}
+            self.all, self.waiting, self.early, self.rows, self.states = 0, 0, 0, [], {}  # waiting: for the person. early: not judged yet
             self.judged = [c for c in store.cases.values() if c["status"] in ("done", "failed")]
             times = self.times(said)
             for c in store.cases.values():
@@ -75,7 +75,8 @@ class Cut:
                 d = store.decision(c, mine, self.mode) if judged else ("review", "", "", "", "")
                 state, was = self.state(c, d), given.get(id)
                 self.all += state != NONE
-                self.waiting += state == NONE
+                self.waiting += judged and state == NONE
+                self.early += not judged
                 change = "" if state == was or state == NONE and was is None else "new" if was is None else "taken back" if was.startswith("accept") and not state.startswith("accept") else "changed"
                 if since == "last" and not until and not change or state == NONE and (not change or self.days) or checked and state != NONE and d[1] != "person" or id in without:
                     continue
@@ -132,11 +133,19 @@ class Cut:
     def count(self, what):
         return sum(r["decision"][0] == what for r in self.rows) if what in ("accept", "reject") else sum(r["change"] == what for r in self.rows)
 
+    def open(self):
+        """What has no decision, in words. "" if there is none."""
+        return " ".join([*([f"{count(self.waiting, 'image')} still need{'s' if self.waiting == 1 else ''} a person."] if self.waiting else []), *([f"{count(self.early, 'image')} {'is' if self.early == 1 else 'are'} not judged yet."] if self.early else [])])
+
+    def undecided(self):
+        """How many of the images in the ranking wait for a person."""
+        return sum(self.state(c, self.store.decision(c, self.said.get(c["id"], {}), self.mode)) == NONE for c in self.ranked()) if "ranking" in self.parts else 0
+
     def nothing(self):
         """Why there is nothing to export, or None."""
         if self.rows or self.parts == ["ranking"] and self.ranked():
             return None
-        left = f" {count(self.waiting, 'image')} {'waits' if self.waiting == 1 else 'wait'} for you or for the tool." if self.waiting else ""
+        left = f" {self.open()}" if self.open() else ""
         return (f"Nothing was decided in these days.{left}" if self.days else f"Nothing is decided yet.{left}" if not self.all else f"No mask was checked by a person.{left}" if self.checked
                 else f"Nothing changed since the last export, {when(self.last['time'])}.{left}")
 
@@ -147,6 +156,23 @@ def reached(lines):
     for x in lines:
         n = max(n, x.get("count", 0)) if x["kind"] == "from" else n + (x["kind"] == "message")
     return n or None
+
+
+def show(store, what, since="last", until=None, checked=False):
+    """What the page shows before anything is written."""
+    cut = Cut(store, what, since, until, checked)
+    new = cut if since == "last" and not until else Cut(store, what, "last", None, checked)
+    n = cut.files()
+    return {"images": len(cut.rows), **{k.replace(" ", "_"): cut.count(k) for k in ("accept", "reject", "changed", "taken back")}, "waiting": cut.waiting, "early": cut.early, "why": cut.nothing(), "all": cut.all, "new": len(new.rows), "newer": new.count("changed") + new.count("taken back"),
+            "last": new.last and {"time": new.last["time"], "parts": new.last["parts"]}, "ranked": len(cut.ranked()) if "ranking" in cut.parts else 0, "undecided": cut.undecided(), "files": {k: v[0] for k, v in n.items()}, "size": sum(n[p][1] for p in cut.parts), "earlier": listed(store, cut)}
+
+
+def find(store, id):
+    """The folder of an earlier export. Only one of ours is ever opened or sent."""
+    x = next((x for x in history(store) if x["id"] == id), None)
+    if not x or not pathlib.Path(x["path"], ABOUT).is_file():
+        raise Problem("This export is not there any more.")
+    return pathlib.Path(x["path"])
 
 
 def history(store):
@@ -172,8 +198,9 @@ def history(store):
 def listed(store, cut):
     """The earlier exports for the page, the newest first. changed: for how many of its images something else holds now. One that the person deleted is left out."""
     now_ = {}
-    for c in store.cases.values():
-        now_[c["id"]] = cut.state(c, store.decision(c, cut.said.get(c["id"], {}), cut.mode)) if c["status"] in ("done", "failed") else NONE
+    with store.lock:
+        for c in store.cases.values():
+            now_[c["id"]] = cut.state(c, store.decision(c, cut.said.get(c["id"], {}), cut.mode)) if c["status"] in ("done", "failed") else NONE
     return [{k: x[k] for k in ("id", "time", "path", "parts", "window", "images", "since", "days")} | {"changed": sum(now_.get(id, NONE) != s for id, s in x["states"].items())}
             for x in reversed(cut.earlier) if pathlib.Path(x["path"], ABOUT).is_file()]
 
@@ -338,21 +365,21 @@ def about(cut, line, folder):
     """README.txt for a person and export.json for a program. Who opens this in a month has only these two."""
     s, n = cut.store, {k: cut.count(k) for k in ("accept", "reject", "new", "changed", "taken back")}
     judge, run = s.run.get("judge", {}), s.run
-    waits = len([c for c in cut.ranked() if cut.state(c, s.decision(c, cut.said.get(c["id"], {}), cut.mode)) == NONE]) if "ranking" in cut.parts else 0
+    waits = cut.undecided()
     text = [f"{count(len(cut.rows), 'image')}, {said(cut, line)}. Exported on {when(cut.time)} with {NAME} {version()}.",
             f"{n['accept']} accepted{' (only those that a person accepted)' if cut.checked else ''}, {n['reject']} sent back. It holds: {names(cut.parts)}.",
             *([f"{count(n['taken back'], 'image')} in decisions.csv {'is' if n['taken back'] == 1 else 'are'} marked \"taken back\": you had a mask of {'it' if n['taken back'] == 1 else 'them'} in an earlier export. Do not use it any more."] if n["taken back"] else []),
             f"What is in the images: {run.get('called') or run.get('object')}. Judge: {judge.get('name')} {judge.get('version')}, mode {cut.mode}.",
-            f"Left out: {count(cut.waiting, 'image')} without a decision." if cut.waiting else "Nothing waited for a decision.",
+            f"Left out: {cut.open()}" if cut.open() else "Nothing waited for a decision.",
             *([files_changed(line["moved"])] if line["moved"] else []),
-            *([f"The ranking also holds {count(waits, 'image')} without a decision."] if waits else []),
+            *([f"The ranking holds all {len(cut.ranked())} images, also {waits} that still need{'s' if waits == 1 else ''} a person."] if waits else []),
             f"The images come from {run.get('folder')}. Nothing changes in here any more. What is always up to date: {s.approved.folder}"]
     if {"masks", "images"} <= set(cut.parts) and cut.accepted:
         kind = run.get("object", "") + (f":{run.get('called')}" if OBJECTS.get(run.get("object"), {}).get("free") else "")
         text.append(f"To open it: {NAME} {quote(line['path'])} --object {quote(kind) if ':' in kind else kind}")
     swap_in(folder / README, ("\n".join(text) + "\n").encode())
     swap_in(folder / ABOUT, json.dumps({"id": line["id"], "tool": NAME, "version": version(), "exported": cut.time, "window": {"kind": cut.window, "since": line["since"], "days": cut.days, "checked_only": cut.checked}, "holds": cut.parts,
-                                        "images": len(cut.rows), "accepted": n["accept"], "sent_back": n["reject"], "new": n["new"], "changed": n["changed"], "taken_back": n["taken back"], "left_out_without_decision": cut.waiting,
+                                        "images": len(cut.rows), "accepted": n["accept"], "sent_back": n["reject"], "new": n["new"], "changed": n["changed"], "taken_back": n["taken back"], "left_out": {"need_a_person": cut.waiting, "not_judged": cut.early, "files_changed": line["moved"]},
                                         "object": run.get("object"), "called": run.get("called"), "numbers": run.get("numbers"), "classes": run.get("classes"), "judge": judge, "mode": cut.mode, "placeholder_scores": run.get("placeholder_scores", True),
                                         "folder": run.get("folder"), "decisions_after": cut.number}, indent=2, ensure_ascii=False).encode())
 

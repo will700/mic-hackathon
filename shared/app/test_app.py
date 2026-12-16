@@ -2619,8 +2619,8 @@ def test_exports():
     f, spec, s, say, way = approved_setup("exports"); both = ("masks", "decisions"); out = []
     make = lambda what=both, **k: exports.make(s, what, **k); take = lambda **k: out.append(make(**k)) or pathlib.Path(out[-1]["path"])
     a = take(); assert out[0]["window"] == "all" and out[0]["images"] == 3 and sorted(x.name for x in a.iterdir()) == ["README.txt", "decisions.csv", "export.json", "masks"] and taken(out) == holds(s)
-    assert "1 image without a decision" in (a / "README.txt").read_text() and "judge" in json.loads((a / "export.json").read_text()) and json.loads((a / "export.json").read_text())["decisions_after"] is None
-    assert "Nothing changed since the last export" in fails(make, "1 image waits"), "and nothing is written"; assert len(list((s.path / "exports").iterdir())) == 1
+    assert "1 image still needs a person" in (a / "README.txt").read_text() and "judge" in json.loads((a / "export.json").read_text()) and json.loads((a / "export.json").read_text())["decisions_after"] is None
+    assert "Nothing changed since the last export" in fails(make, "1 image still needs a person"), "and nothing is written"; assert len(list((s.path / "exports").iterdir())) == 1
     was = {p: p.read_bytes() for p in a.rglob("*") if p.is_file()}; changed = lambda n=-1: exports.listed(s, exports.Cut(s, both))[n]["changed"]
     # decided, changed and taken back
     say("c2", outcome="accept", mask=2); assert changed() == 0, "c2 was not in it"; say("c0", outcome="accept", mask=3); say("c1", outcome="reject", next_step="segment again"); assert changed() == 2

@@ -1,14 +1,14 @@
 """The page's server. It listens on this computer only, and hands out three things: the page, the results folder that is open, and the
 list of what is inside a folder the person chose. For a lab it also takes in cases, here and, with a key, at a second address."""
 import hashlib, hmac, http.client, http.server, ipaddress, json, os, pathlib, re, secrets, shlex, shutil, socket, subprocess, sys, tempfile, threading, time, unicodedata, urllib.parse
-from . import FORMAT, HERE, NAME, OBJECTS, PASSWORD, SECRET, Problem, docs, errormaps, judging, kinds, lab, readers, upnext
+from . import FORMAT, HERE, NAME, OBJECTS, PASSWORD, SECRET, Problem, docs, errormaps, exports, judging, kinds, lab, readers, upnext
 from .results import Busy, Lock, Runner, Store, now, place, same, use, used
 from . import models
 
 WEB = {"/": "index.html", **{f"/{x}": x for x in ("app.js", "connect.js", "kinds.js", "colours.js", "style.css", "inter.woff2", "start-image.webp", "start-mask.webp")}}
 KEPT = {"woff2": "font/woff2", "webp": "image/webp"}  # the browser keeps these for a day, so the letters are there at once
 DOCS = {"html": "text/html", "js": "text/javascript", "css": "text/css", "md": "text/plain", "json": "application/json", "webp": "image/webp"}  # the docs folder is also a website of its own. Not from mimetypes: on Windows any program can change what that says, and then the page stays empty
-WEB |= {f"/{name}": name for name in ("models.js", "models.css", "series.js", "start.js")}
+WEB |= {f"/{name}": name for name in ("models.js", "models.css", "exports.js", "exports.css", "series.js", "start.js")}
 PICTURE = re.compile(r"/results/cases/([A-Za-z0-9_-]+\.(?:webp|thumb\.webp|masks\.gz))")
 FROM = {"network": "0.0.0.0", "else": "127.0.0.1"}  # who reaches the second address: the network, or only what runs here and passes calls on, such as Tailscale or a web server
 BOXED = bool(os.environ.get(f"{NAME.upper()}_HOST"))  # in a container. It does not know the address others use, and what opens a port is in its settings
@@ -820,6 +820,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if store and path == "/results/approved.zip":
             store.approved.settle(look=True)
             return self.pack("approved", store.approved.zip)
+        if store and path == "/api/export":  # what an export would hold now
+            return self.send(exports.show(store, (ask.get("what") or "").split(","), ask.get("since") or "last", ask.get("until"), bool(ask.get("checked"))))
+        if store and (m := re.fullmatch(r"/results/exports/([0-9a-f]{16})\.zip", path)):
+            folder = exports.find(store, m[1])
+            return self.pack(folder.name, lambda out: exports.pack(folder, out))
         if store and path in ("/results/error-maps.zip", "/results/pictures.zip"):
             what = path[9:-4]
             return self.pack(what, lambda out: errormaps.pack(store, out, what))
@@ -854,7 +859,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self.send({"error": "The page sent something the tool does not understand."}, code=400)
         try:
             ask = json.loads(self.rfile.read(size) or b"{}")
-            assert isinstance(ask, dict) and all(isinstance(ask.get(k) or "", str) for k in ("folder", "object", "results", "address", "where", "what"))
+            assert isinstance(ask, dict) and all(isinstance(ask.get(k) or "", str) for k in ("folder", "object", "results", "address", "where", "what", "since", "until", "id"))
             numbers = ask.get("numbers")  # {number in the masks: what it means}
             assert numbers is None or isinstance(numbers, dict) and all(isinstance(v, str) for v in numbers.values())
         except (ValueError, AssertionError):
@@ -889,6 +894,16 @@ class Handler(http.server.BaseHTTPRequestHandler):
             raise Problem("No folder is open.")
         if path == "/api/prompt":
             return self.send({"prompt": app.prompt(ask.get("where") or "here", self.server.server_address[1])})
+        if path == "/api/export":
+            line = exports.make(app.store, (ask.get("what") or "").split(","), ask.get("since") or "last", ask.get("until") or None, bool(ask.get("checked")))
+            return self.send({"ok": True, "id": line["id"]})
+        if path == "/api/show":
+            folder = exports.find(app.store, ask.get("id"))
+            try:
+                show_folder(folder)
+            except (OSError, subprocess.SubprocessError):
+                raise Problem(f"The folder could not be opened. It is here: {folder}")
+            return self.send({"ok": True})
         if path == "/api/maps":
             what = ask.get("what") or "error-maps"
             if what not in ("error-maps", "pictures"):
