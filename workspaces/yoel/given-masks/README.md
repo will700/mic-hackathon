@@ -54,3 +54,8 @@ Every test below uses the 4 given masks, folds by sequence, each sequence counte
 4. **Image fit plus smooth border,** with the 16-bit images reported apart. Earlier mixes gained nothing reliable, so one try.
 
 3D: keep comparing the masks. With 7 labelled volumes a better method could not be told from luck. Then reset quality and limits on the given masks.
+
+## Two questions from the 16 Dec call
+
+`call_questions.py`: is image fit weak on dark images or on 16-bit ones, and can agreement order the masks after first place? Results:
+`docs/notes/2026-12-16-team-call-roles-and-next-steps.md`.

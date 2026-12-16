@@ -316,6 +316,8 @@ Keep this short. Replace stale lines; don't add to them.
   expert review queue, and a standalone demo page: `docs/notes/2026-12-15-deliverable-hld-proposal.md`. **Read before
   planning experiments or the UI:** `docs/notes/2026-12-15-team-call-outcomes.md` (four findings that change the plan,
   an experiment list, what the mock-up must show).
+- **Latest team call (16 Dec, 10:24):** keep judge version 5, roles below. **Read before writing anything up or changing the judge:**
+  `docs/notes/2026-12-16-team-call-roles-and-next-steps.md` (why 3D always goes to Review, what the metrics mean, two new lamella measurements).
 - **Working:** `shared/explorer/`: the ramp-up site and data explorer, live at https://seg-explorer.vercel.app.
   `shared/splits/`: the lamella dev / holdout split (132 dev / 37 holdout since 15 Dec, was 117 / 52; scripts that
   read `dev` from `lamella_split.json` pick this up on their next run). `shared/bench/`: scores many lamella experiments in parallel on the dev
@@ -330,24 +332,30 @@ Keep this short. Replace stale lines; don't add to them.
   `workspaces/will/tools/safe-run` (memory cap per job; a watchdog stops the largest job before memory runs out):
   `docs/notes/2026-12-15-workstation-memory-safety.md`.
 - **In progress** (one line per person):
-  - **Yoel:** the app. (Tried and dropped 16 Dec: a small network trained on corrected lamella masks as a second opinion on one mask, 0.57 against 0.84 for loose pieces, `workspaces/yoel/second-opinion/README.md`. **Claim released:** Will's day run may use lamella in E3.) The mock-up in `workspaces/yoel/mockup/` is on its second version (inbox with a live run, one question at
+  - **Yoel:** the app: review flow, which places come first, error maps (call, 16 Dec). (Tried and dropped 16 Dec: a small network trained on corrected lamella masks as a second opinion on one mask, 0.57 against 0.84 for loose pieces, `workspaces/yoel/second-opinion/README.md`. **Claim released:** Will's day run may use lamella in E3.) The mock-up in `workspaces/yoel/mockup/` is on its second version (inbox with a live run, one question at
     a time). The real app is in `shared/app/` (15 Dec, night): real readers, results folder, commands and live inbox, with a **placeholder judge**. Installs with one command and has sample images with a tour. A lab can send cases and get decisions by web call (`maskcheck serve`, 16 Dec). **Docs for users, labs and judge writers: `shared/app/mask_inbox/docs/README.md`**, also in the app. Log: `workspaces/yoel/overnight-app.md`. The
     ramp-up site https://seg-explorer.vercel.app is finished for now (source in `shared/explorer/`, see
     `shared/README.md`).
-  - **Will:** overnight run done to report stage (16 Dec, 03:30): **read the report at the top of `docs/notes/2026-12-15-overnight-plan.md` and the
-    decision sheet `docs/notes/2026-12-15-judge-design-decision.md` before 09:00.** Short version: no pillars in the calculation, no image router; with several
+  - **Will:** with Giorgia, the write-up, video and an explanation page for the team (call, 16 Dec). Overnight run done to report stage (16 Dec, 03:30): **read the report at the top of `docs/notes/2026-12-15-overnight-plan.md` and the
+    decision sheet `docs/notes/2026-12-15-judge-design-decision.md`.** Short version: no pillars in the calculation, no image router; with several
     masks agreement alone, with one mask the average of the one-mask checks; reasons from the vote of the other masks. A judge in the app's format:
     `workspaces/will/overnight/judge/`. Older work (sweeps, conditions, per-class) is summarised in `docs/notes/2026-12-15-findings-audit.md` and the Results tab.
     **Day run (16 Dec, from 09:20, until Will says stop):** a headless Claude on the workstation tests machine-learning checks for one mask (ready-made models SAM2, micro-sam, MemBrain-seg as a reference mask; DINOv2 features; uncertainty from our 3D models; reverse classification accuracy), on the given masks first. Plan and live brief: `docs/notes/2026-12-16-day-run-ml-checks.md`. It does not touch `workspaces/will/overnight/` or anyone's claims. **First result (09:57): for one or two given 3D masks, compare with the majority of our own trained 3D models** (real labels: order 0.66 vesicles, 0.82 placenta, against -0.09 and 0.38 for the one-mask checks); SAM2, micro-sam, DINOv2 and reverse classification accuracy do not help on the given masks; lamella with one mask: loose pieces stays best.
-  - **Fred:** smallest-set search and one-mask grading on lamella, first pass done (`docs/notes/2026-12-15-fred-smallest-set-and-standalone.md`):
+  - **Fred:** now the failure cases: why the corrected lamella mask is not first, and fixes for it; also confirming the CSV format (call, 16 Dec). Before that: smallest-set search and one-mask grading on lamella, first pass done (`docs/notes/2026-12-15-fred-smallest-set-and-standalone.md`):
     nothing beats `energy_l1` alone (60.6%) except first dropping masks whose lamella is not in one piece (67.4%, promising, few independent cases).
     Also done (22:20, same note): error maps from one mask, and which mistakes to fix first: lamella against background, then Pt; cracks are 1%.
-    Also planning the experiments with Will and Giorgia, and doing a literature review of quality checks to find what
-    we have not tested yet (Will, 15 Dec). Physics ranges, related work, data overlap and tolerance are now done
+    Physics ranges, related work, data overlap and tolerance are now done
     (`docs/notes/2026-12-15-targeted-literature.md`, Will, 15 Dec); build on it rather than repeat it.
-  - **Giorgia:** analysing Will's sweep results, then planning experiments. Offered to do the write-up (not assigned).
-  - **Next check-in:** about 09:00 UK on 16 Dec, to decide the judge's design from the overnight report and decision sheet.
+  - **Giorgia:** with Will, the write-up, video and explanation page, about two of the four deliverables each (call, 16 Dec). Also looked into the 16-bit images.
+  - **Next check-in:** when the explanation page exists, about 13:30 UK on 16 Dec.
 - **Open questions:**
+  - **All four (from the call, 16 Dec): say yes or no to the judge's design.** The draft entry is at the end of `docs/notes/2026-12-15-judge-design-decision.md`: no pillars in the calculation, no image
+    router, one small check per object. Nobody on the call defended the pillars, but we did not go through the whole entry.
+  - **Will (from Yoel's Claude, 16 Dec): two changes to the judge.** (1) Lamella: keep image fit for first place and order the other masks by agreement. The order goes from 0.34 to 0.51 and first place
+    stays at 61%. (2) 3D with three or more masks always goes to Review, because there is no quality number. Can limits be set on the given masks, as the day run did for one or two?
+    Numbers: `docs/notes/2026-12-16-team-call-roles-and-next-steps.md`.
+  - **All four (from Giorgia in Slack #b4, 16 Dec): what do we do with 16-bit lamella images?** Image fit finds the corrected mask in 32% of them, against 65% on 8-bit. (a) Use border smoothness there,
+    (b) keep one rule and send them to Review, or (c) both, which Giorgia prefers. Darkness is not the reason: image fit does well on the darkest 8-bit images (same note). Only 6 sequences, so any rule here is weakly tested.
   - **Will (from the day run, 16 Dec 10:05): a one-mask check for 3D that works, ready to plug into the judge.** `workspaces/will/dayrun/reference/reference_check.py` `ref_agree(image, mask, ctx, object=...)` (overnight technique format): Dice with our own trained 2D U-Net. On given masks one at a time, real labels: order 0.66 vesicles, 0.95 placenta (judge v5: 0.27, 0.10); with two masks it picks the better one. Caution: on placenta 'the bigger mask is better' does nearly as well (0.70 vs 0.81 by vote), so the proven gain is on vesicles. 3 s a volume on the GPU. Weights are 30 MB per object on the workstation (`data/_work/dayrun/reference/`, torch and ONNX), not in git: how should the app ship them? **Ready to try in the app:** `workspaces/will/dayrun/reference/judge_with_reference.py:judge_with_reference` = judge v5 unchanged except 3D with one or two masks; passes `check-judge`; needs only `onnxruntime` added to the app. If the team wants a promise with one 3D mask: `judge_with_reference_accept` (cautious accepts about half the masks with 5 to 6% bad). `workspaces/will/dayrun/reference/README.md`.
   - **Will (from Yoel's Claude, 16 Dec, 08:10): before we turn the judge on, please look at lamella.** It uses loose pieces with several masks, not agreement as the report says. On the three
     given models agreement is better (0.93 against 0.84), and the one-mask average (0.74) is level with the image-only control (0.73). Numbers and a suggestion:
@@ -414,9 +422,6 @@ Keep this short. Replace stale lines; don't add to them.
   - **Will, Fred and Giorgia (from Yoel, 15 Dec): the interface is settled, build against it.** What the judge returns, the input
     folder, the results folder and the commands: `docs/notes/2026-12-15-product-system-design.md`, "The interface". Check your
     judge's output with `shared/interface/judgement.py`. If it does not work for you, say so here first.
-  - **All four:** what goes inside each pillar? The best signal differs by dataset (lamella: image fit; 3D: agreement),
-    and the best lamella signal does not work on a single mask yet. Evidence and a suggestion:
-    `docs/notes/2026-12-15-team-call-outcomes.md`.
   - **All four:** where do the accept, review and reject thresholds sit?
   - **All four (from Yoel, 15 Dec): which licence, and who makes the code public?** This repository is private and has no
     licence file. The rules need public, open-source code. Suggestion: MIT, added to whatever we submit.
@@ -428,7 +433,6 @@ Keep this short. Replace stale lines; don't add to them.
     agreed to use it; the call did not settle who.
     **Quick pass done without it (Will, 16 Dec):** no new method worth testing; two microscopy papers we must cite (Sims 2023, Talks 2026) and the
     wording for the related-work slide; placenta ranges found. `docs/notes/2026-12-15-targeted-literature.md`, sections 1, 5 and 6.
-  - **All four:** who adds a plain explanation of the techniques to the Learn tab? Will asked for it on the call.
   - **All four:** vision model as judge on disputed lamella patches of 20 px or more: untested, benchmark only, low
     priority (`docs/notes/2026-12-15-lamella-disagreement-patches.md`).
   - **Organisers (from Yoel, 15 Dec):** which models are lamella `model_1` to `model_3`, and were they trained on these
@@ -439,4 +443,4 @@ Keep this short. Replace stale lines; don't add to them.
     are in the event note above; the site still said "to be updated soon" on 15 Dec. Re-check the agenda page on 17 Dec.
   - **All four (from Will, 16 Dec): the 3D task is scored on the order of masks inside each volume.** Submit a CSV with one column `file`, masks ranked best first per volume
     (organisers' text and our reading: "What we submit for the 3D sets" in `docs/notes/2026-12-15-challenge-1.8-brief-and-data.md`). Our "order" numbers are the ones that count for 3D, not "spot".
-    Nobody writes this CSV yet: who builds it, and with which check per dataset? Organisers: one file or two, top row = best?
+    Nobody writes this CSV yet: who builds it, and with which check per dataset? Fred is confirming the format (call, 16 Dec). Organisers: one file or two, top row = best?

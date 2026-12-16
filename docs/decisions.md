@@ -160,3 +160,10 @@ Append-only. Newest at the bottom. See CLAUDE.md for the format and rules.
 - **Why:** Will asked for drawing in the review. Until now the app could only say "accept anyway" after a person had told it what was wrong. Answers alone fix about a third of the wrong pixels on lamella, and another 23% sit in spots big enough to draw around (`workspaces/yoel/draw-value/README.md`). Volumes are left out because a place can run through many slices and the person judged one.
 - **Affects:** `shared/app/`, the results folder and the lab message (both get one more field)
 - **Supersedes:** 2026-12-15: The interface between the judge and the product, and what the product leaves out (only the part that leaves out mask editing)
+
+## 2026-12-16: Keep judge version 5 and improve it; roles until submission
+- **Who:** Yoel, Will, Fred and Giorgia (team call of 16 Dec, 10:24)
+- **Decision:** We do not restart. Judge version 5 is the base, and we improve it by looking at its failures and testing fixes. Yoel builds the app. Fred studies the failure cases and looks for fixes that raise how often the corrected lamella mask comes first. Will and Giorgia do the write-up and video, and explain every method, metric and result to the team, first as a page on the explorer. Will's workstation keeps running tests for anyone who pushes a script.
+- **Why:** Version 5 fixed the overnight mistake of tuning on our own masks, and its lamella result is well above luck. Nobody could explain all of what had been built, so two people now do that. Rejected: restarting, and stopping tests to do research first.
+- **Affects:** everyone
+- **Supersedes:** 2026-12-15: Who does what: Yoel on UI and CLI, the others on experiments
