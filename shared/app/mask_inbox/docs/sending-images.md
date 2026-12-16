@@ -78,7 +78,7 @@ curl http://127.0.0.1:8321/cases \
   -F model_3=@my-images/masks/model_3/img_0096.tif
 ```
 
-Send masks that are really new. The tool never accepts a mask that a person turned down: if it still finds an old one the best, a person decides again.
+Send masks that are really new. If `files` in the answer is the same word as before, they were not: nothing is judged, and no message comes. The tool never accepts a mask that a person turned down: if it still finds an old one the best, a person decides again.
 
 The case is then judged again, and you get a new message about it. Nothing you sent is deleted: old files move to `cases/replaced`.
 

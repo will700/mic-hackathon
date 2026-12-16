@@ -69,7 +69,7 @@ maskcheck run my-images --object lamella --numbers "1=platinum,2=lamella,3=crack
 - **Several numbers can mean the same.** Give them the same name, or call them `background`.
 - **A number you did not explain** sends the image to you. Open the folder again, and the tool asks about that number too.
 - **The tool remembers your answer** with the results, so you say it once for each folder. If you change it, every image is judged again, and you are asked again about those you decided.
-- **[Corrected masks](checking-images.md#the-corrected-mask) are written with your numbers.**
+- **[Approved](reading-the-results.md#the-approved-masks) and [corrected masks](checking-images.md#the-corrected-mask) are written with your numbers.** If you changed the numbers in your files yourself, they have the new ones. Tell the program that uses them next.
 
 ## Another object
 
@@ -152,7 +152,7 @@ Into `results` inside your folder. To choose another place, open "Results are sa
 maskcheck run my-images --object lamella --results elsewhere
 ```
 
-One results folder belongs to one folder of images.
+One results folder belongs to one folder of images. You can rename or move your folder, and your decisions stay. If you copy it, the tool refuses the copy while the first folder is still at its old place. Rename the first one, and the copy opens with all decisions.
 
 ## New and changed files
 

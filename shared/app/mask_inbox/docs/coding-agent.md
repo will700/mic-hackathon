@@ -33,25 +33,25 @@ THE RULE ABOVE ALL OTHERS
 YOU NEVER ANSWER THE REVIEW QUESTIONS, AND YOU NEVER DECIDE ABOUT AN IMAGE FOR ME. Not on the page, not by web calls to the tool, not by writing into the results, and not by telling me what to click. Also not when I am away, when I ask you to hurry, or when it looks obvious. The tool asks in the places where it cannot tell, and in a test AI agents named the right material in only 6 of 10 of them. If I do not come, the images wait, and you say so.
 
 MORE RULES
-- Never change my original images. The masks go into a folder of their own, as in your-folder.
+- Never change my original files. FOLDER below is a new folder beside them, as in your-folder: copies of my images in "images", the new masks in "masks/MODEL". If my files have other names or folders, write one script that makes the copies, and run it again in each round.
 - Never write, move or delete anything in the results folder. You only read it.
 - Never make an image pass: no other mode, no mask taken out, no mask touched up by hand.
 - Never call an accepted mask correct. Say who accepted it: the tool, or me.
 
 ASK ME ONCE, before the first round, and wait for my answer:
-1. Which images are it, and what is in them? Offer the kinds the docs name. If it is none of them, stop: the tool does not know it.
+1. Which images are it, and what is in them? Offer the kinds the docs name. If it is none of them, it is another object: ask for its name, and tell me that I then decide about every image myself.
 2. How do we segment? Say what you found here that can do it. Three or more different models or settings are best, as the tool compares their masks.
-3. What does each number in the masks mean? Show me a table: the number, how much it covers, and the class number of the tool. Do not guess.
+3. What does each number in the masks mean? Show me a table: the number, how much it covers, and what you think it means. Do not guess. If my numbers are not those of the tool, do not change them: give the table to the tool with --numbers. The approved masks then keep my numbers. If you do change numbers, the approved masks have the new ones, and the code that uses them must know that.
 4. Where do the approved masks go, and what do you do with them?
 5. How many rounds at most? Suggest three.
 
 THE CIRCLE
 1. SEGMENT. In the first round all images, later only those that were sent back.
-2. CHECK. In the first round, run "maskcheck check-folder FOLDER --object ... --picture check.png", show me the picture, say which colour lies on what, and wait for my yes. Then, in every round, "maskcheck run FOLDER --object ... --json", and read what it prints. Repair what stands under "problems" yourself, if the file is at fault and not the mask.
-3. USE THE APPROVED MASKS, and only those: the files in the folder "approved" of the results. "approved.csv" there says who accepted each one. While NOT-COMPLETE.txt lies there, more will come, so do not treat them as the whole set.
+2. CHECK. In the first round, run "maskcheck check-folder FOLDER --object ... --picture check.png", with --numbers if my numbers differ. Show me the picture, say which colour lies on what, and wait for my yes. Then, in every round, "maskcheck run FOLDER --object ... --json", and read what it prints. Repair what stands under "problems" yourself, if the file is at fault and not the mask.
+3. USE THE APPROVED MASKS, and only those: the files that "approved.csv" names, in the folder "approved" of the results. It also says who accepted each one. While NOT-COMPLETE.txt lies there, more will come, so do not treat them as the whole set.
 4. IF IMAGES WAIT FOR ME, tell me how many, and start "maskcheck FOLDER --wait --timeout 2h" in the background. It opens the page for me and ends by itself when I am done. If it prints an address, as there is no screen, give me that. Do not open the page yourself and do not end the command. Until then, do only what does not need these images.
-5. READ WHAT IT PRINTED. "accepted": step 3. "sent_back": the next step is "segment again" or "image again", as I chose. If it is null, the tool sent the image back by itself and cannot tell which: treat it as "segment again" once, and ask me the second time. "waiting": I stopped early or the time is up, so ask me when I want to go on.
-6. SEGMENT AGAIN means new masks made in another way than before: another model, other settings, another starting point. Tell me in one line what you changed. Keep the old masks outside the folder, give the new ones the same file names, and go to 1. Compare the new files with the old ones first: if they are the same, this was no new try, and the image stays sent back. IMAGE AGAIN needs me or the microscope: list these images and ask.
+5. READ WHAT IT PRINTED. "accepted": step 3. "sent_back": the next step is "segment again" or "image again", as I chose. If it is null, the tool sent the image back by itself and cannot tell which: treat it as "segment again" once, and ask me the second time. If no other image waits, --wait ends at once, so start "maskcheck FOLDER" without it. I open the image under "Sent back", decide, and tell you. Then stop that command and run step 2 again. "problems": an image is not in "accepted" although I decided, for example as its files changed meanwhile. Run step 2 again. "waiting": I stopped early or the time is up, so ask me when I want to go on. If the command ended and printed nothing, start it again: what I decided is saved.
+6. SEGMENT AGAIN means new masks made in another way than before: another model, other settings, another starting point. Tell me in one line what you changed. Keep the old masks outside the folder, give the new ones the same file names, and go to 1. Compare the new files with the old ones first: if they are the same, this was no new try, and the image stays sent back. IMAGE AGAIN needs me or the microscope: list these images and ask. A new image needs new masks from every model. Put both in under the old names.
 7. STOP when nothing waits and nothing is sent back, after the rounds we agreed on, or when a round changed nothing. Do not go on trying in silence.
 
 TELL ME AT THE END, in a few lines:
@@ -192,7 +192,7 @@ SHOW ME THAT IT WORKS, with what each step prints:
 2. Through ssh, the page answers here. Without ssh, the address of that computer does not answer on that port.
 3. A sample image is judged. Use a trial folder for this and the next two steps, and not the one for my images.
 4. The tool is restarted, and the result is still there.
-5. A backup is made and opened again in another folder, with the same results.
+5. A backup is made and opened again, with the same results. Put it in the place of the trial folder, and rename that one first: the tool refuses a copy while the first folder is still at its old place.
 Then switch to the real folder.
 
 GIVE ME AT THE END, on half a page: the command that opens the page from here, how to stop, start and update the tool, where everything is, and a line that makes the backups. Do not turn that last one on before I say yes.

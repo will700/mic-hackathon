@@ -103,7 +103,7 @@ sudo cp /opt/mic-hackathon/shared/app/server/maskcheck.service /etc/systemd/syst
 sudo systemctl enable --now maskcheck
 ```
 
-`journalctl -u maskcheck` shows what it says. `MASKCHECK_DATA`, `MASKCHECK_USER` and `MASKCHECK_MEMORY` are only for Docker.
+`journalctl -u maskcheck` shows what it says. When the tool is well, `curl http://localhost:8321/healthz` answers `{"ok":true}`. `MASKCHECK_DATA`, `MASKCHECK_USER` and `MASKCHECK_MEMORY` are only for Docker.
 
 ## Settings
 
