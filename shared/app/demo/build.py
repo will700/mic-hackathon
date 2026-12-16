@@ -59,14 +59,17 @@ def folder(kind, work):
 
 def judged(kind, work, judge):
     to = work / kind / "results"
-    if (to / "run.json").exists() and set(Store(to).cases) - set(PICKS[kind]):
-        shutil.rmtree(to)  # it holds images that were in the demo before, perhaps from another judge
+    # A run keeps what the same judge has judged. Here that is not enough: the sentences and the places come from judging.py
+    made, now = work / kind / "made-with", hashlib.sha1(pathlib.Path(judging.__file__).read_bytes() + json.dumps(PICKS[kind]).encode()).hexdigest()
+    if not made.exists() or made.read_text() != now:
+        shutil.rmtree(to, ignore_errors=True)
     store = Store(to, create=True)
     runner = Runner(store, folder(kind, work), kind, judge, on_case=lambda c: print(f"  {c['id']}: {c['verdict']['balanced']}, {c['seconds']} s. {c['why']}", flush=True))
     runner.start().thread.join()
     ids = set(PICKS[kind])
     bad = [c["id"] for c in store.cases.values() if c["id"] in ids and c["status"] != "done"]
     assert store.run["status"] == "finished" and not bad and ids <= set(store.cases), f"{kind} was not judged: {store.run.get('error') or bad or ids - set(store.cases)}"
+    made.write_text(now)
     return store.path
 
 
