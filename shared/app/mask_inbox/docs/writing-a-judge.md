@@ -1,6 +1,6 @@
 # Writing a judge
 
-**You do not need this page to use the tool.** A judge comes with it and is used unless you choose another. This page is for people who want to bring their own, for example one that is tuned to the images of your lab.
+**You do not need this page to use the tool.** A judge comes with it and is used unless you choose another. It needs no setting up for your images. This page is for people who work on ways to score masks and want to try theirs here.
 
 > **For now, the judge that comes with the tool is a placeholder,** and its scores are invented. A real one is on its way.
 
