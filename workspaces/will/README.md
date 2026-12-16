@@ -11,6 +11,10 @@ Judge version 5's order for all 67 volumes in the organisers' format, checked as
 58 label-free methods on the 5 labelled tomograms, grouped by what they compare the mask with: the other masks (order about 0.9), a reference model (0.66), or
 nothing (best 0.44 to 0.50, a little above luck). Table and caveats: `pick-best/README.md`.
 
+## `claude-look/`: can Claude rank placenta masks by looking? (16 Dec, done)
+
+Ten blind Claude agents on shuffled pictures, scored against the real labels: finds the best mask, orders worse than the judge. `claude-look/README.md`.
+
 ## `damage-kinds/`: what is wrong with a placenta mask, in words (16 Dec, proposal)
 
 Names six kinds of damage from the vote of the other masks; judge version 5 with the sentence added. `damage-kinds/README.md`.
