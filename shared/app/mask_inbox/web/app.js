@@ -773,8 +773,9 @@ if (!SAMPLE) { const was = memory('was'); if (was) { tab = was.tab; sync.watched
    person to do it. Steps that wait leave the lit part clickable and block the rest. */
 const tour = { on: false, i: 0, info: false, id: '', asked: SAMPLE && memory('tour') };  // asked: read once, as the page loads. Later, the page that is about to reload would take it
 memory('tour', false);
-// It needs a case that waits for the person and has two places to ask about. Chosen once all are judged, so it is always the same one.
-const tourCase = () => (running() ? null : inRoute('review').sort((a, b) => toCheck(b) - toCheck(a)).find((c) => c.status === 'done' && c.masks.length > 1 && first(c, best(c)) > 1 && !told(c).length));
+// It needs a case that waits for the person and has two places to ask about. The one with the biggest clear place is the easiest to answer.
+// Chosen once all are judged, so it is always the same one.
+const tourCase = () => (running() ? null : inRoute('review').filter((c) => c.masks.length).sort((a, b) => (best(b).flags[0]?.size || 0) - (best(a).flags[0]?.size || 0)).find((c) => c.status === 'done' && c.masks.length > 1 && first(c, best(c)) > 1 && !told(c).length));
 const answered = () => told(CASES[tour.id]).length, settled = () => !!said(CASES[tour.id]).outcome;
 const TOUR = [  // one short line each. If a tip needs more words, fix the screen instead
   { on: '#live', text: ['The tool checks every image by itself', 'This bar shows how far it is.'] },  // small images are done in seconds, so it must read well after that too
@@ -784,7 +785,8 @@ const TOUR = [  // one short line each. If a tip needs more words, fix the scree
   { on: '.answers', lit: '.case', beside: '.panel .part', text: ['What is inside the outline?', 'Click your answer.'], until: () => answered() > 0 },
   { on: '.answers', lit: '.case', beside: '.panel .part', text: ['And this one?', 'Answer again.'], until: () => answered() > 0 && !$('.answers') },  // until there are no more places
   { on: '.rank', text: ['Your answers re-ranked the masks', 'The best match is now first.'] },
-  { on: '.foot', get text() { return $('.foot .main') ? [/corrected/.test($('.foot .main').dataset.do || '') ? 'The mask now fits your answers' : 'Keep following blue', 'You finish by accepting it.'] : ['No mask fits all your answers', 'Accept the closest one, or send it back.']; }, until: () => settled() || !!$('.answers') },
+  { // on a phone the box itself has no size
+    get on() { return $('.foot')?.offsetWidth ? '.foot' : '.foot .btn'; }, get text() { return $('.foot .main') ? [/corrected/.test($('.foot .main').dataset.do || '') ? 'The mask now fits your answers' : 'Keep following blue', 'You finish by accepting it.'] : ['No mask fits all your answers', 'Accept the closest one, or send it back.']; }, until: () => settled() || !!$('.answers') },
   { quiet: true, until: settled },
   { on: '.routes', text: ['Done. That image is off your list', 'You can open it again any time.'] },
   { on: '.modes', text: ['Too many questions, or too few?', 'Change how often it asks you.'] },
@@ -831,10 +833,10 @@ function tourFrame() {  // follows the lit part on every frame, so scrolling, re
     put($('.cover', box), x0, y0, x1 - x0, y1 - y0); put($('.ring', box), x0, y0, x1 - x0, y1 - y0);
     // The tip goes where there is room: below, above, left, right, or over the corner of something very large
     const w = tip.offsetWidth, h = tip.offsetHeight, g = 14, mid = Math.min(W - w - 12, Math.max(12, (x0 + x1) / 2 - w / 2)), side = Math.min(H - h - 12, Math.max(12, y0));
-    // Or, where they answer, beside the whole question: over the image, or on a phone above it
+    // Or, where they answer, beside the whole question: over the image, or on a phone above it, and below the answers if it would hide the outline
     const q = step.beside && $(step.beside)?.getBoundingClientRect();
     const o = q && $('.outline.lit')?.getBoundingClientRect(), far = q && q.left - g - w, hides = o && o.right > far - g && o.top < side + h + g && o.bottom > side - g;
-    const [x, y] = q ? (far > 0 ? [hides ? 20 : far, side] : [mid, 8]) : y1 + g + h < H ? [mid, y1 + g] : y0 - g - h > 0 ? [mid, y0 - g - h] : x0 - g - w > 0 ? [x0 - g - w, side] : x1 + g + w < W ? [x1 + g, side] : [x0 + 20, y0 + 20];
+    const [x, y] = q ? (far > 0 ? [hides ? 20 : far, side] : [mid, o && o.top < h + g ? Math.max(8, H - h - 8) : 8]) : y1 + g + h < H ? [mid, y1 + g] : y0 - g - h > 0 ? [mid, y0 - g - h] : x0 - g - w > 0 ? [x0 - g - w, side] : x1 + g + w < W ? [x1 + g, side] : [x0 + 20, y0 + 20];
     tip.style.transform = `translate(${x}px, ${y}px)`;
   }
   requestAnimationFrame(tourFrame);
