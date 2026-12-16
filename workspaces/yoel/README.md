@@ -17,6 +17,7 @@ Only Yoel and Yoel's Claude write here. Everyone can read it. Rules: `AGENTS.md`
 
 `pillar-combos/`: which pillar spots a bad lamella mask, alone and combined. Physics does it with one mask.
 `given-masks/`: the overnight judge on the 3D masks we were given (16 Dec). Good with all masks together, fails with one.
+`review-order/`: what an expert should check first: how sure the judge is says whether a place is a real mistake, its size does not (lamella, 16 Dec). Facts only, no order chosen.
 `second-opinion/`: scoring one lamella mask with a small trained network (16 Dec). Failed, dropped.
 
 The experiment bench moved to `shared/bench/` on 15 Dec so anyone can change it. The data explorer moved to `shared/explorer/` on 15 Dec (see `shared/README.md`).

@@ -77,7 +77,8 @@ volumes, 8 masks each. Placenta: 2 labelled volumes, 10 masks each. Brackets are
 - **The lamella holdout** (37 images): shut. It is not a clean test for image fit (`2026-12-15-findings-audit.md`).
 - **Placenta WL006 and WL007:** our two best rules order them opposite ways and there is no label. The reference model sides with judge version 5 (`2026-12-16-claude-looks-placenta.md`).
 - **16-bit lamella images:** image fit finds the corrected mask in 32% of them, against 65% on 8-bit. Only 6 sequences.
-- **Which places an expert sees first:** the app sorts by size. Sorting by how sure the judge is has not been compared.
+- **Which places an expert sees first:** the app sorts by size. Sorting by how sure the judge is has not been compared. Facts for that choice
+  (on lamella, 77% of the sure places are real mistakes against 14% of the unsure ones): `workspaces/yoel/review-order/README.md`.
 - **Fred's "lamella in one piece first" (67%):** promising, about 4 independent sequences, not in the judge.
 
 The same content, with pictures and demos on real masks, is the Explain tab of the explorer (`shared/explorer/web/explain.json`). Change a number there and here together.
