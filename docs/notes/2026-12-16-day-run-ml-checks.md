@@ -34,7 +34,7 @@ trained on the vote of the given masks of *other* volumes; a mask's Dice with it
   labelled volumes). Cautions it raised, which the numbers above should be read with: "truth = vote" numbers are optimistic (quote the real-label ones); the 7
   labelled volumes have been looked at several times today; for placenta the reference is not proven better than mask size (E16), while for vesicles it clearly is
   (size -0.08, reference 0.73); never score the deployed references on their own training volumes (3D loop and sealed, lamella dev images); the Accept cut-offs were set
-  on half-trained models and the deployed one scores higher, so its accept rates will be off. Details: `results.tsv`, `e16/report_e16.md`.
+  on half-trained models (fixed in E17: a loop-trained reference with cut-offs set on the sealed volumes; they moved by at most 0.03). Details: `results.tsv`, `e16/report_e16.md`.
 - **Try it in the app:** `workspaces/will/dayrun/reference/judge_with_reference.py:judge_with_reference` = judge v5 unchanged, except vesicles and placenta with
   one or two masks are ordered, explained and mapped by the reference, and lamella with one or two masks gets the lamella reference's map (order unchanged). Passes
   `check-judge` and runs end to end with `maskcheck run`; needs only `onnxruntime` added (2 s a vesicle volume on CPU).

@@ -62,16 +62,17 @@ judge_with_reference.placeholder = True   # a proposal until the team agrees
 # ---- opt-in: Accept with one or two 3D masks (day run E12). Not the default: the team decides promises.
 import json  # noqa: E402
 import numpy as np  # noqa: E402
-_CAL = json.load(open(os.path.join(HERE, "calibration.json")))   # calibrate.py: isotonic chance and E12's Dice cut-offs, per object
+_CAL = json.load(open(os.path.join(HERE, "calibration_loop.json")))   # e17/recalibrate.py: model trained on loop volumes, cut-offs set on the sealed volumes it never saw
 
 
 def judge_with_reference_accept(image, masks, object, spacing=None):
     """judge_with_reference, plus for vesicles and placenta with one or two masks: quality = calibrated chance the mask is not in the worst quarter of
-    given masks (isotonic on the reference's Dice), and Accept when the best mask's Dice with the reference reaches the mode's cut-off (E12, cross-fitted:
-    cautious accepts 43% of vesicle / 50% of placenta masks with 5 to 6% bad among them; truth = vote). Never Reject."""
-    out = judge_with_reference(image, masks, object, spacing)
+    given masks (isotonic on the reference's Dice), and Accept when the best mask's Dice with the reference reaches the mode's cut-off. Uses the reference trained on
+    loop volumes only, with cut-offs set on the sealed volumes it never saw (E17; cross-fitted E12 with half models: cautious accepts 43% of vesicle / 50% of
+    placenta masks with 5 to 6% bad; truth = vote). Never Reject."""
     if object not in ("vesicle", "placenta") or len(masks) >= 3:
-        return out
+        return judge_with_reference(image, masks, object, spacing)
+    out = _reference_only(image, masks, object + "@loop")   # the model the cut-offs were set for
     c = _CAL[object]; best = max(r["rank_score"] for r in out["masks"])
     for r in out["masks"]:
         r["quality"] = float(np.clip(np.interp(r["rank_score"], c["x"], c["y"]), 0, 1))

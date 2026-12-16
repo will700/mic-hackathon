@@ -31,6 +31,12 @@ def _pad_to(a, mult):
     return (np.pad(a, pw, mode="reflect") if any(p[1] for p in pw) else a), sh
 
 
+def _file(obj):
+    """'vesicle', 'placenta', 'lamella', any own NAME (train_own.py), or 'vesicle@loop' / 'placenta@loop' (trained on loop volumes only, for calibration_loop.json)"""
+    base, _, var = obj.partition("@"); f = FILE.get(base, base + "_u2d_s0")
+    return f.replace("_u2d", f"_{var}_u2d") if var else f
+
+
 def _net(obj):
     """torch if it is installed (GPU when there is one), else onnxruntime on the exported copy (export_onnx.py; same answers to 1e-3)"""
     if obj in _NETS: return _NETS[obj]
@@ -38,7 +44,7 @@ def _net(obj):
         import torch
         sys.path.insert(0, os.path.join(REPO, "workspaces/will/overnight/track1"))
         import train3d as T
-        ck = torch.load(os.path.join(WEIGHTS, f"{FILE.get(obj, obj + '_u2d_s0')}.pt"), map_location="cpu", weights_only=False)
+        ck = torch.load(os.path.join(WEIGHTS, f"{_file(obj)}.pt"), map_location="cpu", weights_only=False)
         net = T.UNet(2, ck["R"]["base"], [2, 2, 2, 2])
         if obj == "lamella": net.out = torch.nn.Conv2d(ck["R"]["base"], 5, 1)
         net.load_state_dict(ck["state"])
@@ -49,7 +55,7 @@ def _net(obj):
                 return net(torch.from_numpy(x).to(dev)).float().cpu().numpy()
     except ImportError:
         import onnxruntime as ort
-        s = ort.InferenceSession(os.path.join(WEIGHTS, f"{FILE.get(obj, obj + '_u2d_s0')}.onnx"), providers=["CPUExecutionProvider"])
+        s = ort.InferenceSession(os.path.join(WEIGHTS, f"{_file(obj)}.onnx"), providers=["CPUExecutionProvider"])
         run = lambda x: s.run(None, {"x": x})[0]
     _NETS[obj] = run
     return run
@@ -71,7 +77,7 @@ def reference(image, obj):
     if obj == "lamella": return reference_lamella(image)
     run = _net(obj)
     img = np.asarray(image, np.float32); full = img.shape
-    if obj == "placenta":
+    if obj.startswith("placenta"):
         z, y, x = (s - s % 2 for s in full)
         img = img[:z, :y, :x].reshape(z // 2, 2, y // 2, 2, x // 2, 2).mean(axis=(1, 3, 5))
     lo, hi = np.percentile(img, [1, 99]); img = np.clip((img - lo) / (hi - lo + 1e-8), 0, 1).astype(np.float16).astype(np.float32)
@@ -79,7 +85,7 @@ def reference(image, obj):
     for i in range(0, len(vp), 8):
         out.append(run(np.ascontiguousarray(vp[i:i + 8])[:, None])[:, 0, : sh[0], : sh[1]] >= 0)   # logit >= 0 is probability >= 0.5
     m = np.concatenate(out)
-    if obj == "placenta":
+    if obj.startswith("placenta"):
         m = m.repeat(2, 0).repeat(2, 1).repeat(2, 2)
         m = np.pad(m, [(0, f - s) for f, s in zip(full, m.shape)], mode="edge")
     return m

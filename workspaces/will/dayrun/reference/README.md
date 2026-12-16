@@ -21,7 +21,7 @@ the Dice of the mask with our own trained 2D U-Net (overnight recipe `u2d_s0`), 
   image-fit reason from it (e.g. "Vacuum where the reference sees Lamella"). Full-resolution pipeline check on img_0034 (in-sample, so optimistic): 60 to 94% of each
   given model mask's wrong pixels inside a map covering 0.8 to 5.5% of the image.
 - **Opt-in promise:** `judge_with_reference.py:judge_with_reference_accept` adds, for 3D with one or two masks, a calibrated `quality` (isotonic, `calibrate.py`,
-  `calibration.json`) and Accept from E12's cut-offs on the reference's Dice (vesicles 0.759 / 0.754 / 0.739, placenta 0.814 / 0.803 / 0.766 for cautious / balanced / lenient);
+  `calibration_loop.json`, from `../e17/recalibrate.py`) and Accept from cut-offs on the loop-trained reference's Dice set on sealed volumes (vesicles 0.762 / 0.758 / 0.751, placenta 0.823 / 0.819 / 0.799 for cautious / balanced / lenient);
   never Reject. Cross-fitted (truth = vote): cautious accepts 43% of vesicle and 50% of placenta masks with 5 to 6% bad. On the labelled volumes (deployed model, real labels):
   cautious accepts 12 of 40 vesicle masks, 11 from the better tier (true Dice 0.86 to 0.90, one at 0.81), and 14 of 20 placenta masks (true Dice 0.85 to 0.91; the deployed
   model scores a little higher than the half-trained one the cut-offs came from, so it accepts more). Passes `check-judge`. The team decides whether to promise anything.
@@ -34,5 +34,5 @@ the Dice of the mask with our own trained 2D U-Net (overnight recipe `u2d_s0`), 
   given vesicle masks (base rate 55 to 65%); for placenta no better than always saying "too thin" (E10). A vesicle volume, reference plus reason: 3 s.
 - **Cautions (independent audit, 16 Dec 11:25):** placenta ordering is not proven better than "the bigger mask is better" (E16: 0.70 vs 0.81 by vote, +0.10, -0.13 to
   +0.30); vesicles clearly are (size -0.08). Never score the deployed weights on their own training data (3D loop and sealed volumes, lamella dev images): in-sample.
-  The opt-in Accept cut-offs come from half-trained models; the deployed model gives higher overlaps, so it will accept more than the stated rates (seen on placenta).
+  Fixed (E17): the opt-in Accept judge now uses a reference trained on loop volumes only, with cut-offs set on the sealed volumes it never saw (`calibration_loop.json`).
 - **Limits:** trained on votes of the given masks, so it copies their style; on a new kind of 3D data it needs retraining. Lamella: no gain (0.79 against loose pieces 0.84).
