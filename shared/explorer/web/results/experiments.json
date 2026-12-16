@@ -1451,6 +1451,17 @@
 "result": "Reference or self-fit, about level, both above size: on all volumes size 0.70, reference 0.81, self-fit 0.81, reference + self-fit 0.88, size + reference 0.87. Chosen inside folds (mostly reference + self-fit): held-out 0.82, no better than the reference alone (0.81). Keep the reference alone (simplest); self-fit is an equal fallback without weights. Few volumes. e16/report_e16b.md",
 "status": "info",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "11:42",
+"who": "Will (day run)",
+"ds": "all",
+"name": "E18 which single recipe makes the best reference? all 11 overnight recipes, chosen inside volume folds, against u2d_s0 (the app reference)",
+"why": "check the app picked a good model",
+"result": "u2d_s0 is fine: any well-trained 2D model does as well. Vesicles: 2D seeds 0.73-0.74, 3D models worse (0.42-0.60), 2D-in-three-directions broken (0.26); fold choice (u2d_s1/s2) +0.007 (-0.037 to +0.046). Placenta: all 0.78-0.83 except low resolution (0.64); fold choice (2D three directions) +0.018 (-0.005 to +0.044). Keep u2d_s0. e18/report_e18.md",
+"status": "dropped",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }
