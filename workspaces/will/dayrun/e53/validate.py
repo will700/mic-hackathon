@@ -32,7 +32,8 @@ def run_case(c, ds):
     img, given, own, part, gt = A.load(c, ds)
     if part not in ("sealed", "labelled"): return
     assert J.base_models.file(ds), "weights missing: set MASKCHECK_MODELS"
-    orig = J._reference_probs; memo = {}
+    if not hasattr(J, "_true_reference_probs"): J._true_reference_probs = J._reference_probs
+    orig = J._true_reference_probs; memo = {}   # a fresh memo per volume
     J._reference_probs = lambda image, obj: memo[obj] if obj in memo else memo.setdefault(obj, orig(image, obj))   # one image per case: compute once
     rows = []
     for kind, ids in mod.draw_ids(c, ds):
