@@ -482,6 +482,23 @@ export async function mount(root) {
         ], { min: 0.4, max: 1, ref: 0.5, fmt: (v) => v.toFixed(2) }),
         h('p', { class: 'metric', style: { marginTop: '8px' } }, 'A judge in the app\'s format: workspaces/will/overnight/judge/. Full report at the top of docs/notes/2026-12-15-overnight-plan.md.'))),
 
+    // ---- day run, 16 Dec: checks for one mask (docs/notes/2026-12-16-day-run-ml-checks.md)
+    h('h2', {}, 'Day run: one mask needs a reference model'),
+    h('p', { class: 'what' }, h('b', {}, 'Tested: '), 'machine-learning checks for a single mask, on the masks we were given first: ready-made segmenters (SAM2, micro-sam), pretrained image features (SAM2 encoder, DINOv2), reverse classification accuracy, and our own trained models as a reference. Real answers on the 7 labelled volumes, looked at once.'),
+    h('div', { class: 'ds' },
+      h('div', { class: 'figs', style: { gridTemplateColumns: 'repeat(2, 1fr)' } },
+        fig('day_wrong', [h('b', {}, 'One given vesicle mask, against the answer.'), ' Blue: vesicles it missed']),
+        fig('day_ref', [h('b', {}, 'Where it differs from our reference model.'), ' The same rings, found without the answer or any other mask'])),
+      h('div', {},
+        h('p', { class: 'verdict' }, 'For one 3D mask, compare it with a model we trained.'),
+        h('p', {}, 'A small 2D network trained on the vote of the given masks of other volumes orders single given masks far better than any one-mask check. One such model is as good as eleven, stable over seeds, and holds on noisy or blurred images. With two masks it picks the better one, where agreement cannot. Its map finds 75% of a vesicle mask\'s wrong voxels in the first 10% of the volume. Ready-made segmenters and pretrained features catch our own models\' mistakes but not the given masks\'. Lamella: nothing beats "few loose pieces" for one mask.'),
+        h('p', { class: 'metric' }, 'Ordering given masks one at a time, real answers (Spearman inside a volume; 5 vesicle and 2 placenta volumes, very uncertain)'),
+        bars([
+          ['Reference model, placenta', 0.955], ['Reference model, vesicles', 0.66], ['Judge v5 one mask, vesicles', 0.27, true], ['Judge v5 one mask, placenta', 0.10, true],
+          ['SAM2 / DINOv2 checks, best', 0.60, true], ['Agreement, all 8 vesicle masks (for comparison)', 0.88],
+        ], { min: -0.2, max: 1, fmt: (v) => v.toFixed(2) }),
+        h('p', { class: 'metric', style: { marginTop: '8px' } }, 'Code and weights: workspaces/will/dayrun/reference/. Brief and every number: docs/notes/2026-12-16-day-run-ml-checks.md.'))),
+
     // ---- product meaning
     h('h2', {}, 'What this means for the tool'),
     h('div', { class: 'jobs' },
