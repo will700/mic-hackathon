@@ -1286,6 +1286,17 @@
 "result": "The one-mask reference map is as good as all-mask disagreement. Wrong voxels found at 5 / 10 / 20% of the volume: vesicles 38 / 61 / 86% (all masks 36 / 58 / 85%; random 15 / 31 / 58%), placenta 14 / 26 / 44% (15 / 27 / 46%; 5 / 11 / 21%), SynapseNet with real labels 14 / 26 / 44% (15 / 26 / 46%; 6 / 12 / 23%). 42 + 16 + 55 volumes. e6/report_e6own.md",
 "status": "kept",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "10:53",
+"who": "Will (day run)",
+"ds": "lamella",
+"name": "E6c where to look with ONE given lamella model mask: map from our 8 fold models (trained on other folds corrected masks) vs the judge current one-mask map (self-fit)",
+"why": "question 8 for lamella with one mask",
+"result": "The reference map finds more, sooner: wrong pixels found at 5 / 10 / 20% of the image 54 / 80 / 97% (judge self-fit map 34 / 72 / 98%; the other two given masks 67 / 88 / 98%; random among border blocks 30 / 59 / 96%). 396 masks, 42 sequences. In the app it would need lamella model weights (the overnight fold models saved masks only). e6/report_e6lam.md",
+"status": "kept",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }
