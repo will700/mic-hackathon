@@ -28,7 +28,8 @@ know which belong together. The web call has no such gap. "Sent back" is empty i
 
 1. **Which judge goes in?** Will's overnight run ends with a simple one: with several masks, how much they agree; with one mask, the average of the simple checks. **No pillars in
    the calculation.** Report and five decisions: the top of `docs/notes/2026-12-15-overnight-plan.md`. It runs in the app as it is, marked as a placeholder, with its limits for
-   each mode. A placenta volume with 10 masks takes 94 s on Yoel's laptop, of which about 60 s are the app's own reading and pictures. If we say yes, two things are left: move its files into
+   each mode. **Not settled for lamella:** there it uses another check than agreement, which does worse on the three given models ("Check before agreeing" in
+   `docs/notes/2026-12-15-judge-design-decision.md`). A placenta volume with 10 masks takes 94 s on Yoel's laptop, of which about 60 s are the app's own reading and pictures. If we say yes, two things are left: move its files into
    `shared/app/`, and pick sample images it asks about (it accepts almost all of ours, so the tour would have nothing to ask). Will's run made a list of candidates.
 2. **When the tool itself sends an image back, what should the lab do?** It cannot say whether the image or the masks are to blame, so `next_step` is empty. Can the judge say?
    If not, I suggest "segment again" first, as it costs less than a new image.
