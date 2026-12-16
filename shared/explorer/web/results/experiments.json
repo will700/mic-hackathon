@@ -1891,6 +1891,17 @@
 "result": "Confirmed on 58 volumes: the reference orders small sets better. Vesicles, order: 3 masks 0.55 vs agreement 0.38; 5 masks 0.59 vs 0.55, first is best 40% (35-44%) vs 22% (18-27%). Placenta: 3 masks 0.61 vs 0.46; 5: first best 49% vs 30%. 2 masks: reference picks the better 70-76% (agreement 50-54%). Average of ranks in between. With all masks agreement stays best (E5; Fred). New function judge_with_reference_accept_small (3-5 masks ordered by the reference, Accept check on the new first mask; passes check-judge; CryoET030 with 3 masks puts the best, real Dice 0.90, first). e36/report_e36.md",
 "status": "kept",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "17:28",
+"who": "Will (day run)",
+"ds": "lamella",
+"name": "E37 (test queue, expert review P1-4): energy_l1 border count with np.roll wrap-around (as shipped) vs interior borders only, 132 dev images, 20 seeds, alone and after one piece",
+"why": "does the wrap-around bug change the lamella order?",
+"result": "No, harmless: it adds a median of 17 border pixels per mask (max 528 of ~400,000); the pick changes in about 0.1 image per seed; corrected mask first 59.7% / 66.3% per image and 50.0% / 55.5% per sequence either way (difference +0.0%). Fixing it is tidy but changes nothing measurable. e37/report_e37.md",
+"status": "info",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }

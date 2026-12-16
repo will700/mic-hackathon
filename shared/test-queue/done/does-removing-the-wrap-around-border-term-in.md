@@ -7,3 +7,4 @@
 - **Needs:** the workstation
 - **Owner:** Will (day run), since 2026-12-16
 - **Source:** docs/notes/2026-12-16-expert-review.md (P1-4)
+- **Result:** 2026-12-16. Harmless: interior-only borders change the pick in ~0.1 image per seed; corrected-first 66.3% / 55.5% (with one piece) either way. Details: `workspaces/will/dayrun/e37/report_e37.md`
