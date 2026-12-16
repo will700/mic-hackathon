@@ -46,6 +46,7 @@ team numbers on all 132 dev images.** The 37 locked holdout images are not used 
 | No stray enclosed islands ($\ge 50$ px, allowing `vacuum` in `Pt`), stacked with one piece | look (65) -> **locked check (67)** | 6 on look; **1 locked on check** | look: v5 53.7%, v6 **71.1%** (+10.2 pts); **check: v5 62.9% (0.0), v6 53.8% (-6.0 pts)** | check: v5 62.9%, v6 59.8% | **no** (failed check half; 7/67 check proofread masks have real enclosed patches) |
 | Sharper blur ($\sigma=1,3$), covariance floor ($0.05I$), vertical curtaining lines | look, n = 65 | 5 (5 seeds) | curtaining +1.4 pts (50.3%); sharper 40.8% (-8.1); floor 39.5% (-9.4) | 39.2 images, 48.9% | **no** (worse or unproven noise) |
 | Mask 2D Fourier high-frequency power (smoothest or roughest mask) | look, n = 65 | 2 | 23% smoothest, 14% roughest | 25% luck | **no** (favours `model_1`) |
+| A small network trained per image on the pixels all masks agree on, scoring the disputed pixels (`visual-puzzles/ws_gpu_ttt_lamella.py`, run on Will's workstation 16 Dec, 19:52) | look, n = 65 | 6 (3 networks, each alone and added to v6) | best with v6: 56.9% per image, 55.7% per sequence (fixes 5, breaks 12); alone 40.0%, 44.2% | v6 (before Yoel's 19:00 change) 67.7%, 60.9% | **no** (check half not touched; `shared/compute/results/fred-gpu-ttt-lamella/report.md`) |
 
 ### Borders against lines in the image (`lines/lines_test.py`)
 - Combining any of the 31 with version 5 (average of ranks, or choosing between its top two) stays below version 5 alone.
