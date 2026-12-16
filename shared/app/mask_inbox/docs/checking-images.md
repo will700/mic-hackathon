@@ -39,8 +39,8 @@ If new images come in while you look at the list, nothing moves. A line says how
 
 | You see | Means |
 |---|---|
-| Filled red with a white outline and a number | Likely wrong: most of the other masks say something else there |
-| Red stripes | Less clear: only some of the others disagree |
+| Red | The other masks disagree there. Light red is half of them, dark red is all of them |
+| A white outline with a number | Likely wrong, as most of the others disagree |
 
 The list beside the image says what is wrong: "It says Lamella, both others Background." Point at a line to light up its place, or click it to go there. With one or two masks there is too little to compare with, so the tool shows the largest doubts.
 

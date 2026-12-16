@@ -1419,12 +1419,9 @@ console.log(JSON.stringify({ out, locked, calls: DEMO.calls, models: await ask('
 
 
 def test_first_page():
-    """It is short, and what it says about how good the tool is, is what the docs say."""
-    code = (HERE / "mask_inbox/web/start.js").read_text(encoding="utf-8"); page, = re.findall(r"const HOW_GOOD = `(.*?)`;", code); doc = (HERE / "mask_inbox/docs/what-it-cannot-do.md").read_text(encoding="utf-8")
-    row = lambda name: re.search(rf"^\| \*\*{name}.*?\| (.*?) \|", doc, re.M)[1]
-    told = re.search(r"on (\d+) lamella images.* (\d+) in 100 of the masks it accepted", page).groups()
-    assert told == tuple(re.search(r"\d+", row(x))[0] for x in ("Tested on", "Bad masks among those")) and "Worse with other models" in page, told
-    assert "## How good it is" in doc and len(re.search(r"ONE_LINE = '(.+)'", code)[1].split()) < 16, "one short sentence"
+    """One short sentence, three ways in, and the credit that the licence of the picture asks for."""
+    code = (HERE / "mask_inbox/web/start.js").read_text(encoding="utf-8")
+    assert len(re.search(r"ONE_LINE = '(.+)'", code)[1].split()) < 16 and code.count("${way(") == 3 and "Berger and Darrow" in code and "licenses/by/4.0" in code
 
 
 def test_find_a_folder():

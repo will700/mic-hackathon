@@ -180,7 +180,6 @@ window.DEMO = (() => {
     <main class="start demo-start">
       ${WHAT}
       <div class="pair">${KIND === 'lamella' || !D.counts.lamella ? `<a class="btn main big" href="?${KIND}#/">${begun ? 'Go on' : `Watch it judge ${count(KIND)}`}${icon('next')}</a>` : `<a class="btn main big" href="?lamella#/">Watch it judge ${count('lamella')}${icon('next')}</a>`}<button class="btn big" data-demo="tour">${icon('info')}Take the tour</button></div>
-      ${HOW_GOOD}
       <section><h2>What is in the images?</h2><ul class="demo-kinds">${have().map((k) => `<li><a href="?${k}#/"><img src="demo/${k}.webp" width="192" height="128" alt=""><span><b>${D.state.objects[k]}, ${count(k)}</b>${ABOUT[k][1]}</span>${icon('next', 18)}</a></li>`).join('')}</ul></section>
       <section><h2>On your own images</h2><p>This demo shows finished results and cannot open your files or connect to a lab. The tool does both, on your own computer, and your images stay there. ${link('docs/#quick-start', 'How to install it')}</p></section>
       <div class="small subtle">${have().map((k) => `<p>${D.state.objects[k]}: ${D.credits[k].text} ${link(D.credits[k].url, D.credits[k].where)}, ${link(D.credits[k].terms, D.credits[k].licence)}.</p>`).join('')}<p>We made the pictures smaller, and added the red. What you answer here stays in this browser. Icons: ${link('https://runeicons.com', 'Rune Icons')}, Apache 2.0.</p></div>

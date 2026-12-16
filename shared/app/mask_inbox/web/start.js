@@ -1,11 +1,9 @@
 // The first page, #/start: what the tool is, and the three ways in. And #/open, where a person opens a folder of their own, one step at a time.
-// It uses $, esc, icon, ask and others from app.js. The demo (shared/app/demo) shows WHAT and HOW_GOOD on its own first page.
+// It uses $, esc, icon, ask and others from app.js. The demo (shared/app/demo) shows WHAT on its own first page.
 const ONE_LINE = 'Accepts the good masks, sends back the bad ones and asks you about the rest.';
 const WHAT = `<div class="hero"><div><h1>Segmentation check</h1><p>${ONE_LINE}</p><p>No right answer needed.</p></div>
     <figure><div><img src="start-image.webp" width="520" height="390" alt="A microscope image of a thin slab. There is a small dark hole in it."><span>Image</span></div>
       <div><img src="start-mask.webp" width="520" height="390" alt="The same image with the mask on it. The slab is green, also over the hole. The hole is marked red."><span>Mask of a model</span><em>Likely wrong</em></div></figure></div>`;
-// The numbers are those of docs/what-it-cannot-do.md, and a check compares them
-const HOW_GOOD = `<p class="good">Tested on 132 lamella images: about 4 in 100 of the masks it accepted were bad. Worse with other models. <a href="docs/#what-it-cannot-do/how-good-it-is" target="_blank" title="Opens in a new tab">How good it is</a></p>`;
 const SIGN = { play: '<path d="M7 5L18 12L7 19Z"/>', folder: '<path d="M3 7C3 5.9 3.9 5 5 5H9L11.5 7.5H19C20.1 7.5 21 8.4 21 9.5V17C21 18.1 20.1 19 19 19H5C3.9 19 3 18.1 3 17Z"/>', link: '<path d="M8 8L4 12L8 16M16 8L20 12L16 16M13.5 6L10.5 18"/>' };
 const way = (sign, title, line, rest) => `<${/href/.test(rest) ? 'a' : 'button'} class="way ${/data-blue/.test(rest) ? 'main' : ''}" ${rest}><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SIGN[sign]}</svg><b>${title}</b><span>${line}</span></${/href/.test(rest) ? 'a' : 'button'}>`;
 const folderName = (path) => path.split(/[\\/]/).filter(Boolean).at(-1) || path;
@@ -22,7 +20,7 @@ function start() {
       ${way('folder', 'Open your own folder', 'Your images stay on this computer', 'href="#/open"')}
       ${way('link', 'Connect your lab', 'New images come in by themselves', 'href="#/connect"')}</nav>
     <p class="warn" role="alert" id="oops" hidden></p>
-    <footer>${HOW_GOOD}<p>Picture: <a href="https://doi.org/10.5281/zenodo.24786597" target="_blank" rel="noopener">Berger and Darrow</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, red added</p></footer>
+    <footer><p>Picture: <a href="https://doi.org/10.5281/zenodo.24786597" target="_blank" rel="noopener">Berger and Darrow</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, red added</p></footer>
   </main>`;
   $('#try').onclick = async (e) => { const b = e.currentTarget; b.disabled = true; const x = await trySample(true); if (x && b.isConnected) { b.disabled = false; $('#oops').hidden = false; $('#oops').innerHTML = `${icon('alert')}<span>${esc(x)}</span>`; } };
 }

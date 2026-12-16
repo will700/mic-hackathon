@@ -34,10 +34,14 @@ const MODES = {  // how often the tool asks a person
 const CLASS_NOTE = { Lamella: 'the thin slab', Platinum: 'protective layer on its edge', Crack: 'a crack or hole', Vacuum: 'empty space', Background: 'what surrounds it', Vesicle: 'a small round bubble', Tissue: 'part of the placenta tree' };
 const DEMO = window.DEMO;  // the public demo, shared/app/demo: this same page with finished results, and a script in the place of the tool
 const SAMPLE = !!DEMO || location.pathname.startsWith('/sample/');
-const CLASS_RGB = [null, ...COLOURS.classes], SINGLE = COLOURS.one, RED = COLOURS.doubt.at(-1);  // colours.js
+const CLASS_RGB = [null, ...COLOURS.classes], SINGLE = COLOURS.one;  // colours.js
 // To a colour-blind person a crack looks like the lamella, and platinum like vacuum. So a crack also has dots, and platinum has level lines. Wherever a whole mask is drawn
 const signed = (c) => CLASSES[c.object]?.length > 2;  // our own materials. Those a person named have better colours
 const dotted = (c, k, x, y) => { const fat = Math.max(1, Math.round(c.size[0] / 500)); return signed(c) && (k === 3 ? x % (4 * fat) < fat && y % (4 * fat) < fat : k === 1 && y % (5 * fat) < fat); };
+// The doubt of a pixel: 0, or 1 to 63 for a value from 0.5 to 1 (judging.py). Light is little, dark is much, so nobody needs to see that it is red
+const DOUBT = Array.from({ length: 64 }, (_, n) => { const at = Math.max(0, (n - 1) / 62) * (COLOURS.doubt.length - 1), k = Math.min(COLOURS.doubt.length - 2, Math.floor(at)); return COLOURS.doubt[k].map((a, i) => Math.round(a + (at - k) * (COLOURS.doubt[k + 1][i] - a))); });
+const worth = (n) => .5 + n / 126, share = (x) => String(+x.toFixed(2));
+const KEY = 'image';  // where the key of the colours is: 'image' (on its corner, like the scale bar of a microscope), 'under' (below the image) or 'panel' (above the text)
 
 
 /* Talking to the tool. It holds the truth: this page asks for news and sends what the person says. Nothing is kept here. */
@@ -439,7 +443,7 @@ function caseView(c, checking) {
   const [W, H] = c.size;
   $('.view').innerHTML = `<div class="frame waiting" style="--ar:${W / H}"><div class="zoom"><canvas role="img" width="${W}" height="${H}"></canvas><svg viewBox="0 0 ${W} ${H}"></svg></div><div class="pins"></div></div>
     <div class="pair" hidden>${['A', 'B'].map((n) => `<figure><canvas role="img" aria-label="Picture ${n}"></canvas><figcaption>${n}</figcaption></figure>`).join('')}</div>
-    <div class="map" style="--ar:${W / H}" hidden><canvas width="${W}" height="${H}"></canvas><svg viewBox="0 0 ${W} ${H}"></svg></div>`;
+    <div class="map" style="--ar:${W / H}" hidden><canvas width="${W}" height="${H}"></canvas><svg viewBox="0 0 ${W} ${H}"></svg></div><output id="value" hidden></output>`;
   $('.under').innerHTML = `${c.slices > 1 ? `<div class="jump"><span><span class="num" id="z-now"></span><small>Tall bars have more to check</small></span><div class="track"><div class="bars">${'<i></i>'.repeat(c.slices)}</div><input type="range" min="0" max="${c.slices - 1}" aria-label="Slice"></div><button class="btn" id="back-z" hidden></button></div>` : ''}
     <div class="choice looks" role="radiogroup" aria-label="What to show">${Object.entries(LOOKS).map(([k, n]) => `<button role="radio" data-look="${k}">${n}</button>`).join('')}</div>
     <span class="zoomer"><button class="btn icon-only" id="out" aria-label="Zoom out">−</button><button class="btn icon-only" id="in" aria-label="Zoom in">+</button><button class="btn" id="whole">Whole image</button></span>
@@ -448,6 +452,32 @@ function caseView(c, checking) {
   const legend = [...$('.keys').children].map((e) => e.outerHTML), inIt = {};
   const has = (k) => (inIt[`${sel()}:${k}`] ??= st.data[sel()].some((v) => (v & 15) === k)) || told(c).some((t) => means(t.f, t.v) === k);  // the key names only what is in the mask
   const frame = $('.frame'), zoom = $('.zoom');
+  const others = c.masks.length - 1;  // with two others or more, the value is the share of them that disagree. With fewer it is what the judge thinks
+  const steps = others > 1 ? Array.from({ length: others }, (_, k) => (k + 1) / others).filter((x) => x >= .5) : [];
+  const shade = (x) => `rgb(${DOUBT[Math.min(63, Math.max(1, Math.round(126 * (x - .5))))].join(' ')})`;
+  const scaleBar = () => `<div class="doubt"><b>${others > 1 ? 'Other masks that disagree' : 'Doubt of the tool'}</b><div class="bar" role="img" aria-label="From light red for 0.5 to dark red for 1. Less than 0.5 has no colour"><i></i>${steps.length ? steps.map((x) => `<i style="background:${shade(x)}"></i>`).join('') : `<i style="background:linear-gradient(90deg, ${[.5, .75, 1].map(shade).join(', ')})"></i>`}</div><div class="ticks"><span>0</span><span>0.5</span><span>1</span></div></div>`;
+  function keyAt() {  // never on A, as it would hide a part of A and not of B. And not on a numbered place
+    const at = KEY === 'image' && ab() ? 'under' : KEY, el = $('.keys'), to = { image: $('.view'), under: $('.under'), panel: $('.case') }[at];
+    if (el.parentNode !== to) to.append(el);
+    el.className = `keys at-${at}`;
+    const b = el.getBoundingClientRect(); if (at === 'image' && [...document.querySelectorAll('.pins .pin')].some((p) => { const q = p.getBoundingClientRect(); return q.right > b.left && q.left < b.right && q.bottom > b.top; })) el.classList.add('right');
+  }
+  // The value under the pointer, on the error map
+  frame.addEventListener('pointermove', (e) => {
+    const [x, y] = at01(e), n = st.value?.(Math.min(W - 1, Math.max(0, Math.floor((st.x + x / st.k) * W))), Math.min(H - 1, Math.max(0, Math.floor((st.y + y / st.k) * H)))), el = $('#value');
+    el.hidden = !n; if (!n) return;
+    const k = Math.round(worth(n) * others); el.textContent = others > 1 ? `${share(k / others)} (${k} of ${others} masks)` : share(worth(n));
+    const b = $('.view').getBoundingClientRect(); el.style.transform = `translate(${Math.min(b.width - el.offsetWidth - 4, e.clientX - b.left + 14)}px, ${Math.max(4, e.clientY - b.top - 34)}px)`;
+  });
+  frame.addEventListener('pointerleave', () => { $('#value').hidden = true; });
+  // The value of each place: the mean of its pixels
+  const values = {};
+  function worths() {
+    const j = sel(); if (!st.data || !$('[data-worth]')) return;
+    if (!values[j]) { const sum = new Float64Array(64), many = new Float64Array(64); for (const n of st.data[j]) { const p = n >> 4 & 63; if (p) { sum[p] += worth(n >> 10); many[p] += 1; } } values[j] = [...sum].map((s, p) => s / many[p]); }
+    document.querySelectorAll('[data-worth]').forEach((el) => { const x = values[j][+el.dataset.worth + 1]; el.textContent = x ? String(+x.toFixed(1)) : ''; });
+    const all = [...document.querySelectorAll('[data-worth]')]; if (others < 2 && all.every((x) => x.textContent === all[0].textContent)) document.querySelectorAll('.worth, .worth-head').forEach((x) => x.remove());  // the same number everywhere says nothing
+  }
 
   /* A or B: the place twice, as this mask has it and as the others have it. Which is which is never said, and nothing in the page tells it.
      The order comes from the place itself, so it is the same when they come back. Why: workspaces/yoel/review-order/EVAL-2.md */
@@ -618,16 +648,17 @@ function caseView(c, checking) {
   function draw() {
     const g = $('.zoom canvas').getContext('2d');
     if (st.img) c.slices > 1 ? g.drawImage(st.img, st.z % 8 * W, Math.floor(st.z / 8) * H, W, H, 0, 0, W, H) : g.drawImage(st.img, 0, 0, W, H);
-    const view = look_(), two_ = ab();
+    const view = look_(), two_ = ab(); st.value = null;
     frame.hidden = two_; $('.pair').hidden = $('#plain').hidden = !two_; $('.view').classList.toggle('both', two_);
     (two_ ? $('.under') : $('.view')).append($('.map'));  // beside the pictures it would hide a part of one of them
     if (st.data && view !== 'none') {
       const fix = view !== 'before' && fixed().length ? corrected(sel()) : null, v = fix ? fix.out : st.data[sel()], o = st.z * W * H, px = new ImageData(W, H), many = c.classes.length > 2;
       const error = view === 'error', checked = c.masks[sel()].flags.map((f, i) => answers()[`${sel()}:${i}`] != null);  // they looked there, so it is not in doubt any more
+      if (error) st.value = (x, y) => { const n = v[o + y * W + x]; return checked[(n >> 4 & 63) - 1] ? 0 : n >> 10; };
       const put = (i, [r, g, b], a) => { px.data[i * 4] = r; px.data[i * 4 + 1] = g; px.data[i * 4 + 2] = b; px.data[i * 4 + 3] = a; };
       for (let i = 0; i < W * H; i++) {
         const k = v[o + i] & 15, doubt = error && !checked[(v[o + i] >> 4 & 63) - 1] ? v[o + i] >> 10 : 0;
-        if (doubt) { put(i, RED, doubt > 31 ? 200 : (i % W + Math.floor(i / W)) % 8 < 3 ? 190 : 60); continue; }  // filled where the judge's map is over 0.75, striped below. So nobody needs to see red, or takes it for a crack
+        if (doubt) { put(i, DOUBT[doubt], 225); continue; }
         if (!k) continue;
         const edge = (i % W < W - 1 && (v[o + i + 1] & 15) !== k) || (i + W < W * H && (v[o + i + W] & 15) !== k);
         if (error) { if (edge) put(i, [215, 215, 215], 150); continue; }  // only where the mask has its borders. Red is the one colour here, or a crack would look like a mistake
@@ -640,14 +671,14 @@ function caseView(c, checking) {
     $('.map canvas').getContext('2d').drawImage($('.zoom canvas'), 0, 0);
     document.querySelectorAll('[data-look]').forEach((b) => { const k = b.dataset.look; b.setAttribute('aria-checked', k === view); b.hidden = k === 'before' ? !fixed().length : k === 'error' && st.step !== 'result'; if (k === 'mask') b.textContent = fixed().length ? 'Corrected' : 'Mask'; });
     $('.looks').hidden = asking();  // while asking there is the plain image: it says nothing about any mask
-    $('.keys').innerHTML = view === 'none' && !two_ ? '' : (view === 'error' ? '<span class="key" style="--c:var(--error)">Likely wrong</span><span class="key striped">Less clear</span>' : '') + (view === 'error' ? [] : st.data ? legend.filter((_, k) => has(k + 1)) : legend).join('');
+    $('.keys').innerHTML = view === 'none' && !two_ ? '' : (view === 'error' ? [scaleBar()] : st.data ? legend.filter((_, k) => has(k + 1)) : legend).join('');
     if (c.slices > 1) {
       const p = c.masks[sel()].profile, most = Math.max(...p, 1), f = flags()[st.flag];
       document.querySelectorAll('.bars i').forEach((el, i) => { el.style.height = `${100 * p[i] / most}%`; el.className = i === st.z ? 'on' : ''; });
       $('.jump input').value = st.z; $('#z-now').textContent = `Slice ${slice(st.z)} of ${c.raw[2]}`;
       $('#back-z').hidden = !(st.step === 'check' && f && f.z !== st.z); if (f) $('#back-z').textContent = `Back to place ${nth(st.flag)}`;
     }
-    place();
+    place(); keyAt();
   }
   function outlines() {  // apart from draw(), as pointing at a place in the list only changes these
     const own = st.step === 'name' && st.line.points && { path: `M${st.line.points.map((q) => q.map((v) => v.toFixed(1)).join(' ')).join('L')}Z` }, lit = own || (st.step === 'check' ? flags()[st.flag] : st.lit);
@@ -790,8 +821,8 @@ function caseView(c, checking) {
     const j = sel(), n = c.masks[j].flags.length;
     if (told(c).length) return `<div class="part"><h3>Your answers</h3>${shown1().map((x) => { const v = verdict(x), here_ = c.classes[x.f.by[j]]; return spotRow(x.m, x.i, `<span class="pin ${v}">${mark(x)}</span>`, v === 'fixed' ? `Was ${esc(norm(here_))}, now ${esc(word(x.f, x.v))}.` : `You said ${esc(word(x.f, x.v))}.${v === 'unsure' ? ' Nothing changed.' : ` Mask ${j + 1} says ${v === 'right' ? 'the same' : esc(norm(here_))}.`}`, v === 'fixed' && !locked() ? `<button class="link" data-back="${x.m}:${x.i}" aria-label="Put place ${count_(x)} back as it was">Put back</button>` : ''); }).join('')}</div>`;
     if (!n) return '';
-    const many = (k, w) => (n < MOST ? plural(k, w) : `${k} or more ${w}s`), rows = doubts(j).map(({ f, i }, k) => spotRow(j, i, `<span class="pin">${k + 1}</span>`, against(f, j))).join(''), left = n - doubts(j).length;
-    if (r !== 'accept' && first(c, c.masks[j])) return `<div class="part"><h3>Where ${c.masks.length > 1 ? `mask ${j + 1}` : 'it'} ${compared(c) ? 'is likely' : 'may be'} wrong</h3>${rows}${left ? `<p class="small subtle">And ${many(left, 'less clear place')}.</p>` : ''}</div>`;
+    const many = (k, w) => (n < MOST ? plural(k, w) : `${k} or more ${w}s`), rows = doubts(j).map(({ f, i }, k) => spotRow(j, i, `<span class="pin">${k + 1}</span>`, against(f, j), `<span class="worth num" data-worth="${i}"></span>`)).join(''), left = n - doubts(j).length;
+    if (r !== 'accept' && first(c, c.masks[j])) return `<div class="part"><h3>Where ${c.masks.length > 1 ? `mask ${j + 1}` : 'it'} ${compared(c) ? 'is likely' : 'may be'} wrong</h3><span class="worth-head">${others > 1 ? 'Disagree' : 'Doubt'}</span>${rows}${left ? `<p class="small subtle">And ${many(left, 'less clear place')}.</p>` : ''}</div>`;
     return `<div class="part"><details id="doubts" ${st.doubts ? 'open' : ''}><summary>${r !== 'accept' ? many(n, 'less clear place') : `${many(n, 'place')} in doubt`}${icon('down')}</summary>${rows}</details></div>`;
   }
   function panel() {
@@ -856,7 +887,7 @@ function caseView(c, checking) {
     if ($('#remove')) $('#remove').onclick = () => spotIs(null);
     if ($('#undo')) $('#undo').onclick = async () => { if (st.last.spot) { const { spot, was } = st.last; const { before, list, on } = st.last; if (await tell([spotLine(spot, was?.path, was?.says ?? null), ...(before ? answerLines(c, before) : [])]) && here_()) { st.last = null; if (before) { st.mask = on; pick(list[0]); } else result(); } return; } if (!await tell(answerLines(c, st.last.before)) || !here_()) return; const i = st.last.list[0]; st.mask = +Object.keys(st.last.before)[0].split(':')[0]; st.last = null; pick(i); };
     if ($('#more')) $('#more').onclick = () => answer([...same(st.last.list[0])], st.last.v);
-    wire();
+    wire(); worths();
     press.shown = performance.now();
     if (had) $('.panel h2').focus({ preventScroll: true });  // a keyboard user carries on where they were
   }
@@ -887,7 +918,7 @@ function caseView(c, checking) {
   st.z = flags()[0]?.z ?? Math.floor(c.slices / 2);
   checking && r === 'review' && open() >= 0 ? pick(open()) : result();
   const img = new Image(); img.onload = () => { st.img = img; frame.classList.remove('waiting'); if ($('.frame') === frame) draw(); }; img.onerror = () => { frame.classList.remove('waiting'); if ($('.frame') === frame) $('.under').insertAdjacentHTML('afterbegin', '<span>The image could not be loaded. Reload the page to try again.</span>'); }; img.src = picture(c, 'webp');
-  unpack(c).then((d) => { st.data = d; if ($('.frame') === frame) draw(); }, () => { if ($('.frame') === frame) $('.under').insertAdjacentHTML('afterbegin', '<span>The masks could not be loaded. Reload the page to try again.</span>'); });
+  unpack(c).then((d) => { st.data = d; if ($('.frame') === frame) { draw(); worths(); } }, () => { if ($('.frame') === frame) $('.under').insertAdjacentHTML('afterbegin', '<span>The masks could not be loaded. Reload the page to try again.</span>'); });
 }
 // What the judge says about a mask, in its order: any number of checks, any names. One that is the same for every image tells nothing
 const dull = (key) => { const l = ALL.filter((c) => c.masks.length).map((c) => best(c).reasons.find((r) => r.key === key)?.reason); return l.length > 5 && l.every((x) => x === l[0]); };

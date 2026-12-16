@@ -162,11 +162,11 @@ kbd { font: var(--regular) var(--t-12)/1 var(--font); color: var(--subtle); bord
 .note .link, .note .btn { flex: none; white-space: nowrap; }
 .note .link:empty { display: none; }
 .code { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: var(--r-2); background: var(--fill); font: var(--t-13)/1.5 var(--mono); color: var(--ink); overflow-x: auto; white-space: pre; }
-.key { display: inline-flex; align-items: center; gap: 6px; font-size: var(--t-12); }
-.key::before { content: ""; width: 10px; height: 10px; border-radius: 2px; background: var(--c); }
+.key { display: inline-flex; align-items: center; gap: 8px; font-size: var(--t-16); }
+.key::before { content: ""; width: 20px; height: 20px; border-radius: 4px; background: var(--c); }
 /* The same patterns as on the image: dots in a crack, level lines in platinum. Not for colour-blind people only */
-.patterned .key[style*="--class-3"]::before, .patterned .swatch[style*="--class-3"] { --p: var(--class-3); background: radial-gradient(circle at 1.5px 1.5px, var(--p) 1.2px, transparent 1.5px) 0 0 / 3.5px 3.5px, color-mix(in srgb, var(--p) 45%, transparent) !important; }
-.patterned .key[style*="--class-1"]::before, .patterned .swatch[style*="--class-1"] { --p: var(--class-1); background: repeating-linear-gradient(var(--p) 0 1.5px, color-mix(in srgb, var(--p) 50%, transparent) 1.5px 3.5px) !important; }
+.patterned .key[style*="--class-3"]::before, .patterned .swatch[style*="--class-3"] { --p: var(--class-3); background: radial-gradient(circle at 2px 2px, var(--p) 1.4px, transparent 1.7px) 0 0 / 5px 5px, color-mix(in srgb, var(--p) 45%, transparent) !important; }
+.patterned .key[style*="--class-1"]::before, .patterned .swatch[style*="--class-1"] { --p: var(--class-1); background: repeating-linear-gradient(var(--p) 0 1.5px, color-mix(in srgb, var(--p) 50%, transparent) 1.5px 5px) !important; }
 
 /* Layout of the screens */
 .top { display: flex; align-items: center; gap: var(--s-4); min-height: 56px; padding: 0 var(--s-5); background: var(--paper); border-bottom: 1px solid var(--line); }
@@ -258,7 +258,7 @@ li:first-child .row { border-top: 0; }
 .map canvas, .map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .map rect { fill: none; stroke: #fff; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .under { display: flex; align-items: center; gap: var(--s-2) var(--s-4); flex-wrap: wrap; padding: var(--s-3) var(--s-4); border-top: 1px solid var(--stage-line); }
-.under .keys { display: flex; gap: var(--s-3); flex-wrap: wrap; color: var(--stage-subtle); margin-left: auto; }
+
 .jump { flex: 1 0 100%; display: grid; grid-template-columns: 104px minmax(0, 1fr) 124px; gap: var(--s-3); align-items: center; font-size: var(--t-13); }
 .jump small { display: block; font-size: var(--t-12); color: var(--stage-subtle); line-height: 1.3; }
 .jump .bars { cursor: pointer; }
@@ -346,8 +346,7 @@ details[open]:not(#export) > summary .icon { transform: rotate(180deg); }
 .go-on { display: flex; align-items: center; justify-content: space-between; gap: var(--s-5); padding: 20px 28px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); }
 .go-on b { display: block; font-size: var(--t-20); font-weight: var(--medium); color: var(--ink); overflow-wrap: anywhere; }
 .go-on span { font-size: var(--t-16); }
-.welcome footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-2) var(--s-6); font-size: var(--t-14); }
-.welcome footer p + p { color: var(--subtle); }
+.welcome footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-2) var(--s-6); margin-top: 8vh; font-size: var(--t-12); color: var(--subtle); }
 .btn.large { min-height: 52px; padding: 0 28px; font-size: var(--t-16); }
 /* Opening a folder (start.js) */
 .opening { max-width: 1080px; margin: 0 auto; padding: var(--s-7) 60px; display: grid; gap: var(--s-4); font-size: var(--t-16); justify-items: start; }
@@ -404,7 +403,6 @@ details[open]:not(#export) > summary .icon { transform: rotate(180deg); }
   .under { padding: var(--s-2) var(--s-3); }
   .acts { margin-right: -8px; }
   .top > .btn.quiet:first-child { margin-left: -8px; }
-  .under .keys:empty { display: none; }
   #whole:disabled { display: none; }  /* room for all buttons in one line */
   .jump { grid-template-columns: 1fr; gap: 0; }
   .jump .btn { grid-column: 1; }
@@ -572,8 +570,26 @@ body:has(.connect) #lab { display: none; }  /* this page says it itself */
 .part .rank { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: var(--s-2); }
 .rank button { display: grid; align-content: center; min-height: 44px; padding: 4px 12px; border: 1px solid var(--line); border-radius: var(--r-2); background: none; font-size: var(--t-13); text-align: left; line-height: 1.35; }
 .spot .swatch { display: inline-block; width: 10px; height: 10px; margin-right: 4px; border-radius: 2px; }
-.key.striped::before { background: repeating-linear-gradient(135deg, var(--error) 0 2px, transparent 2px 4px); }
-.under .keys { flex: 1 0 100%; min-height: 18px; margin: 0; order: 1; }  /* a row of its own, so the image never moves when the key gets longer */
+/* The key of the colours. KEY in app.js says where it is */
+.keys { display: flex; flex-wrap: wrap; gap: var(--s-1) 20px; color: var(--stage-text); }
+.keys:empty { display: none !important; }
+.keys.at-image { position: absolute; left: var(--s-4); bottom: var(--s-4); z-index: 1; display: grid; gap: 6px; padding: 10px 14px; border-radius: var(--r-2); background: rgb(0 0 0 / .72); pointer-events: none; }
+.keys.at-image.right { left: auto; right: var(--s-4); }
+.keys.at-under { flex: 1 0 100%; min-height: 24px; order: -1; }
+.case:has(> .keys.at-panel) { grid-template-rows: auto minmax(0, 1fr); }
+.case:has(> .keys.at-panel) > .stage { grid-row: 1 / 3; }
+.keys.at-panel { grid-column: 2; grid-row: 1; padding: var(--s-3) var(--s-5); background: var(--paper); color: var(--ink); border-left: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.doubt { width: 260px; font-size: var(--t-14); }
+.doubt b { font-weight: var(--medium); }
+.doubt .bar { display: flex; height: 16px; margin: 6px 0 2px; border-radius: 3px; overflow: hidden; box-shadow: 0 0 0 1px rgb(255 255 255 / .45); }
+.doubt .bar i { flex: 1; }
+.doubt .bar i:first-child { flex: 0 0 50%; }
+.doubt .ticks { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
+#value { position: absolute; left: 0; top: 0; z-index: 2; padding: 3px 8px; border-radius: 6px; background: var(--paper); color: var(--ink); font-size: var(--t-13); font-weight: var(--medium); font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
+.spot:has(.worth) { gap: 0; }
+.worth { margin-right: var(--s-3); color: var(--ink); font-size: var(--t-13); font-weight: var(--medium); }
+.part:has(.worth-head) { position: relative; }
+.worth-head { position: absolute; right: var(--s-5); top: var(--s-4); font-size: var(--t-13); line-height: 1.4; color: var(--subtle); }
 .wrong-area.less { opacity: .4; }
 .reasons { padding-inline: 0; }
 
@@ -602,7 +618,10 @@ body:has(.connect) #lab { display: none; }  /* this page says it itself */
   .part:has(.pick) .question { margin-top: var(--s-3); }
 }
 @media (max-width: 900px) {  /* under the image: as few rows as it can be, so that the question is on the screen too */
-  .under .keys { flex: 1 1 200px; gap: 2px var(--s-3); }
+  .keys.at-image { left: 8px; bottom: 8px; padding: 6px 10px; gap: 2px; }
+  .key { font-size: var(--t-13); }
+  .key::before { width: 12px; height: 12px; }
+  .doubt { width: 180px; }
   .view.both ~ .under #whole { display: none; }
   .foot .link.plain { display: block; width: fit-content; margin-inline: auto; }
   #tour .tip.low { padding: 10px var(--s-4); }  /* over the header, so that both pictures and the answers stay free */

@@ -52,11 +52,12 @@ try:
         page.keyboard.press("u"); page.wait_for_timeout(1000); page.screenshot(path=f"{out}/answered.png")
         said = [says for c in state()["cases"] for says in c["said"].get("flags", {}).values()]
         # the result, and its error map: grey, and red is the only colour in it
-        page.locator("#now").click(); page.wait_for_timeout(600); page.locator("[data-look=error]").click(); page.wait_for_timeout(300); page.screenshot(path=f"{out}/result.png"); ruler("result")
+        page.locator("#now").click(); page.wait_for_timeout(600); page.locator("[data-look=error]").click(); page.wait_for_timeout(300); page.screenshot(path=f"{out}/result.png"); ruler("result"); assert page.locator(".doubt .bar i").count() == 3, "the scale of the error map"  # nothing, half of the two others, both
         other = page.evaluate("""() => { const c = document.querySelector('.zoom canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) n += Math.abs(d[i + 1] - d[i + 2]) > 24; return n; }""")
         # every image of the sample opens with a result in words
         for c in [c for c in state()["cases"] if c["status"] == "done"]:
             page.goto(f"{address}#/case/{c['id']}"); page.wait_for_function("id => document.querySelector('.top h1')?.textContent === id && document.querySelector('.panel .head')?.textContent && !document.querySelector('.waiting')", arg=c["id"], timeout=15000)
+        page.goto(f"{address}#/case/img_0034"); page.locator("[data-worth]", has_text="1").first.wait_for(timeout=15000); assert page.locator("[data-worth]").first.inner_text() in ("1", "0.9"), "the value of a place"
         # the other screens: nothing lies over their buttons (trial: would this click arrive?)
         page.goto(address.replace("sample/", "")); [page.locator(".way").nth(i).click(trial=True, timeout=5000) for i in range(3)]; ruler("start"); page.screenshot(path=f"{out}/start.png")
         page.goto(address.replace("sample/", "#/open")); page.locator("#choose").click(trial=True, timeout=5000); page.locator("#folder").click(); page.wait_for_selector("#there button", timeout=5000); ruler("open"); page.screenshot(path=f"{out}/open.png")
