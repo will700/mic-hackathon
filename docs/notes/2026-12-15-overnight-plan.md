@@ -42,7 +42,7 @@ models on 55 SynapseNet tomograms (another microscope, **real labels**). 16 labe
 | 8 Where to look | All maps together, 10% of the area: lamella 63%, vesicles 58%, placenta 23% of wrong pixels (random near borders 15 / 17 / 10%); on 3D disagreement alone is as good; darkness adds nothing |
 | 9 Is the reason true? | From the vote of the other masks: mostly yes (above); from the weakest check: no (17 to 53%) |
 | 10 A new dataset | One-mask recipe chosen on the other objects carries over (lamella 0.92, placenta 0.94, vesicles 0.90, SynapseNet 0.95 / 0.88 without its broken model) |
-| 11 Do we believe it? | `workspaces/will/overnight/design/explanations.html` (11 cases explained three ways) and three visual rounds in `visual/visual-log.md` |
+| 11 Do we believe it? | `workspaces/will/overnight/design/explanations.html` (11 cases explained three ways) and four visual rounds in `visual/visual-log.md` |
 | 12 Judge router (R7) | **Do not ship** (below) |
 | 13 Design of the judge | No pillars in the calculation; the simplest recipe by number of masks (D1 to D9 in the decision sheet) |
 
@@ -52,6 +52,10 @@ The image router never beat the fixed recipe on cases it never saw: vesicles +0.
 less loss, is ruled out), placenta identical, lamella level with the **shuffled-features control** (so any difference is not from the image).
 R1 found nothing to route (the check that wins on half of a case's masks does worse on the other half: lamella -0.0012, vesicles -0.034).
 Calibration from one checked lamella frame: no gain (-0.0001, -0.0005 to +0.0001); not testable on 3D (needs checked blocks).
+
+**Also found (M2, a lead):** one 3D mask shows whether a slice-by-slice or a full-3D method made it, on model families never seen in training
+(SynapseNet 0.99, vesicles 0.81, placenta 0.72 right; chance 0.5), mostly from how much it jumps between slices. It could tell a model builder
+"this looks slice-by-slice; its mistakes are of that kind". `workspaces/will/overnight/design/m2.py`.
 
 **Known failure modes** (`workspaces/will/overnight/notes/failures.md`): agreement distrusts the odd one out when most masks come from one
 kind of model, even when the odd one is right (placenta WL018); blocky masks with wrong classes inside regions slip through on lamella; with
