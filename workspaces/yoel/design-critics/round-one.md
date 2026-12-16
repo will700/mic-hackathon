@@ -1,8 +1,9 @@
 # Design critics, round one: the app before the polish
 
-_2026-12-16, Yoel with Claude. Source: three adversarial agents on a frozen copy of the app (132 lamella dev images, judge version 5), their claims checked by the overseer. Status: editor and designer in, human factors to come._
+_2026-12-16, Yoel with Claude. Source: three adversarial agents on a frozen copy of the app (132 lamella dev images, judge version 5), their claims checked by the overseer. Status: complete; fixes are being built._
 
-**The worst finding: one outline can hold several materials, so the first question has no right answer.** It was only visible with the real judge.
+**The two worst findings, both only visible with the real judge:** honest answers can get the worst mask accepted, as a question names only what the top mask says. And one outline can hold several materials, so the
+question has no right answer.
 
 ## The ruthless editor (what should not be there?)
 
@@ -42,3 +43,21 @@ Found the two worst points on their own as well: one outline over several materi
 
 **Must not change:** the greys, the near-black stage, the one solid blue button, the three lists with large counts, the question screen (one question, two large answers, the rest dark), Undo in the header, the
 focus ring, the "You are done" screen, the docs page.
+
+## The human-factors specialist (where does the screen lead to a wrong decision?)
+
+Worked through nine images like a tired expert. "Wrong" and "bad" are measured against the corrected masks, used only for checking. Pictures: `data/_work/shots/critics/safety/` on Yoel's laptop.
+
+| Finding | Checked by the overseer | Decision |
+|---|---|---|
+| **A question names only the top mask's answer.** On `img_0003` three honest answers accept the worst of three masks (98.7% right, the best has 99.7%). In 163 of 219 places one material is named; in 160 of these another mask disagrees | Yes, in the code (`others` only when most of the other masks agree) | B, first job: offer every answer any mask gives, not saying whose |
+| **The answer "Background" was lost.** Class 0 counted as no answer. It is the true answer at 19 places where this could happen, in 17 of 49 images | Yes, reproduced in a check | Fixed |
+| "Not sure" disappears: two answers and two "Not sure" read as "agrees with both of your answers", with a blue Accept | Not rerun | B: say it, and no blue Accept |
+| A held key decides images nobody saw: holding A for 1.5 s accepted seven | No `repeat` test in the code | B: one press, one action; the next image opens on its first question |
+| "The best of 3" is false in 30 of 82 accepted images | Same cause as the editor's finding | B |
+| A wrong correction gets a tick | Not rerun | B: marked as changed, can be put back |
+| In 70 of 219 places no material fills 70% | Seen on `img_0034` | B: one place per disagreement, then measure again |
+| Nobody is led to the accepted images, and 3 of 82 are bad | Not rerun | B: leaf through them, least certain first |
+| Tint and dimming hide the comparison | Not rerun | B: plain image while asking |
+| An older decision cannot be undone; the list loses its place | Not rerun | B; C |
+| "The important part is done" and "no clear mistake was found" will be read as "safe" | Agreed: 13 of 26 bad masks stay bad after perfect answers to the sure places | B: say what is left, and never a blue Accept when nothing was answered |
