@@ -9,12 +9,24 @@ on from `workspaces/will/dayrun/STATE.md`. **To stop it:** `touch data/_work/day
 
 ## Morning brief
 
-_Rewritten by the day-run Claude after every finished experiment and at least every 90 minutes. Last: 16 Dec 14:30 UK. Every number with its interval: `workspaces/will/dayrun/results.tsv`;
+_Rewritten by the day-run Claude after every finished experiment and at least every 90 minutes. Last: 16 Dec 14:35 UK. Every number with its interval: `workspaces/will/dayrun/results.tsv`;
 tables `report.md` (truth = vote), `report_final.md` (real labels, looked at once), `e5/` to `e9/`; the deliverable `reference/README.md`._
 
 **Answer: for one or two given 3D masks, compare each with a reference model we trained; it is built, tested and ready for the judge's owner.** A small 2D U-Net
 trained on the vote of the given masks of *other* volumes; a mask's Dice with it needs no other given mask. `workspaces/will/dayrun/reference/reference_check.py`
 `ref_agree(image, mask, ctx, object=...)` (overnight technique format; weights 31 MB per object on the workstation; 80 s to train, 3 s a volume).
+
+**Since 13:50 (afternoon run, tests from `shared/test-queue`):**
+- **The app ships `judge_with_reference_accept`. Its promise holds on the given masks, and on real model masks for placenta and lamella, not for vesicles** (E22, E23, risk-coverage figure on the Results tab).
+  Our own models' vesicle masks agree with the reference and with each other far more than given masks do: one mask, balanced accepts 83% with 48% bad; no cut fixes it without accepting
+  no given mask. Proposal for Will and Yoel: `judge_with_reference_accept_safe` (vesicles always Review). Placenta: 0 to 7% bad in every configuration. Lamella: rarely accepts our models' masks, never one below 99% right.
+- **End to end on all 67 given volumes (E26):** the shipped judge's order equals the draft submission CSV in 67 of 67; vesicles 47 of 47 accepted (labelled firsts within 0.014 Dice of the best);
+  placenta 17 accepted, Review for WL006, WL007 (the disputed pair) and WL009.
+- **Lamella first place: Fred's one-piece rule is in the shipped judge** (E24: +5.6 points per sequence over 20 seeds, never worse; end to end 65.9% / 55.8% against 59.1% / 50.1%). The lamella reject step
+  rounding slip is fixed in the wrapper (33 given masks sent back, 97% bad; waiting for Will's yes, as it changed verdicts after his rule).
+- **16-bit lamella (E21):** no check finds the corrected mask there (best chosen in folds 14%, luck 25%): send to Review.
+- **A general judge for any object (E27):** `reference/judge_general.py`, no settings: from one real model mask it spots bad masks at 0.91 SynapseNet, 0.75 mitochondria (all masks 0.97, 0.83); at luck on one given 3D mask.
+- **Dropped:** counting near-duplicate placenta masks once (E28, worse on real labels).
 
 **Which check, when** (given masks; order = Spearman inside a volume; real labels on the 7 labelled volumes unless marked "vote"):
 
@@ -37,7 +49,7 @@ trained on the vote of the given masks of *other* volumes; a mask's Dice with it
   labelled volumes have been looked at several times today; for placenta the reference is not proven better than mask size (E16), while for vesicles it clearly is
   (size -0.08, reference 0.73); never score the deployed references on their own training volumes (3D loop and sealed, lamella dev images); the Accept cut-offs were set
   on half-trained models (fixed in E17: a loop-trained reference with cut-offs set on the sealed volumes; they moved by at most 0.03). Details: `results.tsv`, `e16/report_e16.md`.
-- **Try it in the app:** `workspaces/will/dayrun/reference/judge_with_reference.py:judge_with_reference` = judge v5 unchanged, except vesicles and placenta with
+- **In the app (shipped since 13:55 as `judge_with_reference_accept`):** `workspaces/will/dayrun/reference/judge_with_reference.py:judge_with_reference` = judge v5, except vesicles and placenta with
   one or two masks are ordered, explained and mapped by the reference, and lamella with one or two masks gets the lamella reference's map (order unchanged). Passes
   `check-judge` and runs end to end with `maskcheck run`; needs only `onnxruntime` added (2 s a vesicle volume on CPU).
 - **Where to look, one mask:** blocks where the mask differs from the reference hold 75% of a vesicle mask's wrong voxels in the first 10% of the volume
