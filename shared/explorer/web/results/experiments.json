@@ -1330,6 +1330,17 @@
 "result": "Skipped on purpose: the challenge vesicles are mouse-brain cryo-ET under CC0 and may come from the same public sources SynapseNet trained on, so it could have seen our volumes (a leak we cannot rule out); our own reference already does the job. Same reason for MemBrain-seg, which also marks all membranes rather than the vesicle labels.",
 "status": "dropped",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "10:57",
+"who": "Will (day run)",
+"ds": "lamella",
+"name": "Lamella, all 3 given model masks: agreement alone vs with our fold-model reference as a fourth other mask (spot the worst quarter)",
+"why": "does the reference help lamella with several masks?",
+"result": "No, it hurts: agreement 0.93 (0.87-0.96, reproduces Yoel), reference alone 0.79, both 0.84; difference -0.086 (-0.232 to +0.003). Lamella with 3+ masks: agreement alone (spot) and energy_l1 (order), as judge v5 / Yoel. e5/report_lamella_several.md",
+"status": "dropped",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }
