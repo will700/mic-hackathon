@@ -5,6 +5,7 @@
       cases/           per case: the entry (.json, written last, so it means "judged"), the picture, a thumbnail, the packed masks
       answers.jsonl    what the person said. Lines are only ever added
       corrected/       copies of accepted masks, with what the person said filled in (correct.py)
+      approved/        the way out: one mask for each accepted image, kept up to date (approved.py)
       scores.csv       one row per mask
       decisions.csv    one row per case: the tool's verdict and the person's, who wins
       messages.jsonl   for a lab: what it is told (lab.py)
@@ -14,6 +15,7 @@ import collections, contextlib, csv, datetime, io, itertools, json, multiprocess
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
 from concurrent.futures.process import BrokenProcessPool
 from . import FORMAT, NAME, OBJECTS, Problem, correct, judging, readers
+from .approved import Approved
 from .judging import MODES, swap_in
 
 NEXT = ("image again", "segment again")
@@ -57,6 +59,10 @@ def read_lines(f):
     return out
 
 
+class Busy(Problem):
+    pass
+
+
 class Lock:
     """One run per results folder. The system lets go of it when the process ends, however it ends."""
     def __init__(self, path):
@@ -81,7 +87,7 @@ class Lock:
 
     def busy(self):
         self.f.close()
-        raise Problem(f"Another run is working in {self.path.parent}. Stop that one first.")
+        raise Busy(f"Another run is working in {self.path.parent}. Stop that one first.")
 
     def close(self):
         self.f.close()
@@ -94,6 +100,7 @@ class Store:
         self.run, self.cases, self.revs, self.rev, self.lines, self.heard, self.seen, self.warning = {}, {}, {}, 0, [], 0, None, None
         self.moved, self.wrote, self.born, self.known, self.saved = time.time(), 0, {}, 0, 0
         self.arrived = []  # the last cases that came in, for the page
+        self.approved = Approved(self)
         try:
             if create:
                 theirs = [n for n in OURS if (self.path / n).exists()]
@@ -105,12 +112,15 @@ class Store:
         except OSError as e:
             raise Problem(f"Results cannot be saved in {self.path}: {e.strerror or e}. Choose another place for them.")
         self.read()
+        self.approved.load()
+        self.approved.live = True
 
     def put(self, entry):
         with self.lock:
             if self.cases.get(entry["id"]) != entry:
                 self.rev += 1
                 self.cases[entry["id"]], self.revs[entry["id"]] = entry, self.rev
+                self.approved.drop(entry)
 
     def read(self, deep=True):
         with self.lock:
@@ -213,7 +223,7 @@ class Store:
                 line, m = stand[-1], self.which(c, stand[-1])
                 out[id].update(outcome=line["outcome"], next=line.get("next_step") or "", **({} if m is None else {"mask": m}))
                 if line.get("corrected"):
-                    out[id]["corrected"] = {k: line["corrected"][k] for k in ("file", "places", "pixels", "key")}
+                    out[id]["corrected"] = {k: line["corrected"][k] for k in ("file", "places", "pixels", "key", "digest") if k in line["corrected"]}
             elif held := "answers" if (id, c.get("files")) in reopened else self.held(c, stand, found.get(id, {}), spots.get(id, {})):
                 out.setdefault(id, {"flags": {}})["held"] = held
                 if held == "changed":
@@ -332,7 +342,13 @@ class Store:
                     raise Problem("That is neither an answer nor a decision.")
                 done.append({**new, "files": c["files"], "judge": c["judge"], "placeholder_scores": c["placeholder_scores"]})
             before = {x["case"]: self.said(x["case"]).get(x["case"], {}).get("corrected") for x in done if x["kind"] == "decision"}
-            add_lines(self.path / "answers.jsonl", done)
+            try:
+                with self.approved.alone():
+                    self.approved.before(done)  # a mask that is not accepted any more leaves the folder first
+                    add_lines(self.path / "answers.jsonl", done)
+            except BaseException:
+                self.approved.kick()  # nothing was said, so what left comes back
+                raise
             self.listen()
             for id, old in before.items():  # a corrected mask that is not accepted any more must not lie there as if it were
                 new = self.said(id).get(id, {}).get("corrected")
@@ -409,6 +425,10 @@ class Store:
                 for n, f in s.get("spots", {}).items():  # drawn by the person
                     c = self.cases[id]
                     rows.append([id, "", f"drawn {n}", 1, " ".join(str(min(v * c["step"][0], c["raw"][i % 2])) for i, v in enumerate(f["box"])), "", "", c["classes"][f["says"]], c["placeholder_scores"]])
+        return self.csv(rows)
+
+    @staticmethod
+    def csv(rows):
         buf = io.StringIO()
         # A cell that starts like a formula would run in a spreadsheet, and file names come from anywhere
         csv.writer(buf, lineterminator="\n").writerows([f"'{v}" if isinstance(v, str) and v[:1] in ("=", "+", "-", "@") else v for v in row] for row in rows)
@@ -424,6 +444,7 @@ class Store:
                 except OSError as e:  # never an error for the person: it is made from the other files, so nothing is lost
                     why = f"{e.strerror or e}." if not isinstance(e, PermissionError) else "It is open in another program. Close it there." if os.name == "nt" else f"This account may not write in {self.path}."
                     self.warning = f"{name}.csv could not be updated. {why}"
+            self.approved.kick()
 
     def write(self, force=True):
         """run.json and the two tables. They hold every case, so during a run they are written once a second at most."""

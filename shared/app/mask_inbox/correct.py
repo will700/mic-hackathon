@@ -93,5 +93,5 @@ def write(store, c, j, key):
     data = io.BytesIO()
     tifffile.imwrite(data, new, compression="zlib", description=about if about.isascii() else None, metadata=None)
     swap_in(to, data.getvalue())
-    return {"file": f"corrected/{source}/{file.name}", "places": len(todo), "pixels": int((new != old).sum()), "key": key,
+    return {"file": f"corrected/{source}/{file.name}", "places": len(todo), "pixels": int((new != old).sum()), "key": key, "digest": readers.stamp(to),
             "changes": [{"place": which, "box": [min(v * f, c["raw"][i % 2]) for i, v in enumerate(place["box"])], "to": c["classes"][k]} for which, place, k in todo]}

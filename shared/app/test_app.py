@@ -1363,6 +1363,130 @@ def test_settings_and_agents():
     server.shutdown(); server.server_close()
 
 
+def approved_setup(name, n=4):
+    """Images c0 to c3: the tool accepts the first two, asks about c2 and sends c3 back. Which one it is, is in the first pixel."""
+    f = folder(name, n)
+    for i, v in enumerate((10, 10, 60, 110)[:n]):
+        im = picture(i)[0]; im[0, 0] = v; save(f / f"images/c{i}.tif", im)
+    spec = judge_file("by-pixel", "def judge(image, masks, *a):\n    r = good(image, masks, None, v='accept' if image[0, 0] < 50 else 'review' if image[0, 0] < 100 else 'reject')\n    r['verdict']['cautious'] = 'reject' if image[0, 0] > 100 else 'review'\n"
+                      "    for x in r['masks'][:1]: x['map'] = np.zeros(image.shape); x['map'][95:115, 5:30] = 1\n    return r\n")
+    s = go(f, spec=spec); s.approved.settle()
+    say = lambda id, s=s, **d: s.say([{"kind": "decision", "case": id, "files": s.cases[id]["files"], "judge": s.cases[id]["judge"], **d}])
+    return f, spec, s, say, f / "results/approved"
+
+
+tifs = lambda way: {p.name: p.read_bytes() for p in way.glob("*") if p.suffix in (".tif", ".tiff")}
+origins = lambda way: {r["file"]: (r["source"], r["accepted_by"], r["corrected"]) for r in csv.DictReader(open(way / "approved.csv"))}
+
+
+def test_approved_masks():
+    """One mask for each accepted image, and never another one: the way out of the tool."""
+    f, spec, s, say, way = approved_setup("way-out"); mask = lambda m, i: (f / f"masks/model_{m}/c{i}.tif").read_bytes(); left = way / "NOT-COMPLETE.txt"
+    before = {p: (p.read_bytes(), p.stat().st_mtime_ns) for d in ("images", "masks") for p in (f / d).rglob("*.tif")}
+    assert tifs(way) == {"c0.tif": mask(1, 0), "c1.tif": mask(1, 1)} and origins(way) == {"c0.tif": ("model_1", "tool", "False"), "c1.tif": ("model_1", "tool", "False")} and "1 image waits for a person: c2." in left.read_text()
+    # they decide: it is there. They take it back: it is gone before that is written down, and the folder says that it is not complete
+    say("c2", outcome="accept", mask=2); s.approved.settle(); assert tifs(way)["c2.tif"] == mask(2, 2) and origins(way)["c2.tif"] == ("model_2", "person", "False") and not left.exists()
+    say("c2", outcome="accept", mask=3); assert tifs(way).get("c2.tif") in (None, mask(3, 2)); s.approved.settle(); assert tifs(way)["c2.tif"] == mask(3, 2)
+    real = results.add_lines
+
+    def look(file, lines): assert "c2.tif" not in tifs(way) and left.exists(), "it was still there when the decision was written"; real(file, lines)
+    def full(*_): assert "c2.tif" not in tifs(way); raise OSError(28, "No space left on device")
+    try:
+        results.add_lines = full
+        try: say("c2", outcome=None); raise AssertionError("said to be saved")
+        except OSError: pass
+        s.approved.settle(); assert tifs(way)["c2.tif"] == mask(3, 2) and not left.exists(), "not saved, so it is still accepted"
+        results.add_lines = look; say("c2", outcome=None)
+    finally:
+        results.add_lines = real
+    s.say([{"kind": "mode", "mode": "cautious"}]); assert tifs(way) == {}, "the tool accepts nothing in this mode"
+    s.approved.settle(); assert "3 images wait" in left.read_text() and origins(way) == {}; s.say([{"kind": "mode", "mode": "balanced"}]); s.approved.settle(); assert len(tifs(way)) == 2
+    c = s.cases["c1"]; place = {"kind": "answer", "case": "c1", "files": c["files"], "judge": c["judge"], "mask": 1, "place": 1}
+    s.say([{**place, "says": 3}]); assert set(tifs(way)) == {"c0.tif"}, "they found a mistake in it"
+    s.say([{"kind": "decision", "case": "c1", "files": c["files"], "judge": c["judge"], "outcome": "accept", "mask": 1, "corrected": "0:0=3"}]); s.approved.settle()
+    fixed = (f / "results/corrected/model_1/c1.tif").read_bytes(); assert tifs(way)["c1.tif"] == fixed != mask(1, 1) and origins(way)["c1.tif"] == ("model_1", "person", "True")
+    # a program writes into a file here, saves its own version, and adds one: theirs stays theirs, ours stays right, the originals are never touched
+    with open(way / "c0.tif", "r+b") as x: x.seek(0); x.write(b"broken")
+    save(way / "c1.tif", np.ones((9, 9), np.uint8)); save(way / "extra.tif", np.ones((9, 9), np.uint8)); theirs = {n: (way / n).read_bytes() for n in ("c0.tif", "c1.tif")}
+    s.approved.settle(look=True); assert tifs(way)["c0.tif"] == mask(1, 0) and tifs(way)["c1.tif"] == fixed and "extra.tif" in tifs(way) and tifs(f / "results/not-approved") == theirs and "extra.tif" in s.approved.trouble
+    (way / "extra.tif").unlink(); save(way / "c2.tif", np.ones((9, 9), np.uint8)); say("c2", outcome="accept", mask=1); s.approved.settle(); assert tifs(way)["c2.tif"] == mask(1, 2) and "c2.tif" in tifs(f / "results/not-approved")
+    (way / "c0.tif").unlink(); s.approved.settle(look=True); assert tifs(way)["c0.tif"] == mask(1, 0) and s.approved.trouble is None
+    assert {p: (p.read_bytes(), p.stat().st_mtime_ns) for p in before} == before and all(os.stat(way / n).st_nlink == 1 for n in tifs(way))
+    # a copy of the whole folder has other dates, and lists get lost. That is no reason to call our files somebody else's
+    n = len(tifs(f / "results/not-approved")); [os.utime(p) for p in way.glob("*.tif")]; s.approved.settle(look=True); (f / "results/.approved.json").unlink(); Store(f / "results").approved.settle(); assert len(tifs(way)) == 3 and len(tifs(f / "results/not-approved")) == n
+    # their files change after the decision. While a page is open, and while the tool is closed
+    save(f / "masks/model_1/c2.tif", np.roll(picture()[1], 5, 1)); s.approved.settle(look=True); assert set(tifs(way)) == {"c0.tif", "c1.tif"} and "c2" in left.read_text()
+    im = picture(7)[0]; im[0, 0] = 10; save(f / "images/c0.tif", im); s = go(f, spec=spec); s.approved.settle(); assert set(tifs(way)) == {"c1.tif"}, "new image, old masks"
+    s.put({"id": "c1", "status": "waiting", "object": "lamella", "files": "new"}); assert tifs(way) == {}, "it is judged again, so nothing holds"
+    # like the image, also when the mask ends otherwise, and when a disk takes two names for one
+    g = TMP / "names"; im, m = picture(); [save(g / "images" / n, im) for n in ("a.tiff", "ä b.TIF")]; [save(g / f"masks/m{k}" / n, m) for k in range(3) for n in ("a.tif", "ä b.TIF")]
+    t = go(g, spec=judge_file("yes3", "def judge(*a): return good(*a)\n")); t.approved.settle(); assert len(tifs(g / "results/approved")) == 1 and [p.name for p in (g / "results/approved").glob("*.TIF")], list((g / "results/approved").iterdir())
+    t.approved.paths = {"X": {"image": pathlib.Path("X.tif")}, "x": {"image": pathlib.Path("x.tif")}}; assert t.approved.names()["X"] == "X.tif" and t.approved.names()["x"].lower() != "x.tif"
+
+
+def test_approved_killed():
+    """Killed at any point of any change: what is in the folder is accepted and right, or it is not there. And the next start finishes the work."""
+    f, spec, s, say, way = approved_setup("way-killed")
+    real = {(x, k): getattr(x, k) for x, k in ((os, "replace"), (os, "rename"), (os, "unlink"), (os, "fsync"), (os, "utime"), (pathlib.Path, "touch"))}
+    steps = [lambda s: say("c2", s, outcome="accept", mask=2), lambda s: say("c2", s, outcome="accept", mask=3), lambda s: say("c2", s, outcome=None), lambda s: say("c2", s, outcome="reject", next_step="image again"), lambda s: say("c2", s, outcome=None), lambda s: s.say([{"kind": "mode", "mode": "cautious"}]), lambda s: s.say([{"kind": "mode", "mode": "balanced"}]), lambda s: say("c0", s, outcome="reject", next_step="segment again")]
+    for at, step in enumerate(steps):
+        start = TMP / f"way-start{at}"; shutil.copytree(f / "results", start)
+        for stop in range(60):
+            shutil.rmtree(f / "results"); shutil.copytree(start, f / "results"); s = Store(f / "results"); left = [stop]
+
+            def dying(act):
+                def do(*a, **k):
+                    if left[0] <= 0: left[0] = -1; raise OSError(5, "killed")
+                    left[0] -= 1; return act(*a, **k)
+                return do
+            for k, act in real.items(): setattr(*k, dying(act))
+            try:
+                try: step(s)
+                except (OSError, Problem): pass
+                s.approved.settle()
+            finally:
+                for k, act in real.items(): setattr(*k, act)
+            now = Store(f / "results"); want = {f"{i}.tif": (f / f"masks/{w['source']}/{i}.tif").read_bytes() for i, w in now.approved.wanted().items()}; there = tifs(way)
+            assert all(want.get(n) == b for n, b in there.items()), (at, stop, set(there), set(want))
+            assert there == want and not now.count()["review"] or (way / "NOT-COMPLETE.txt").exists(), (at, stop, "it looks complete")
+            if "c2.tif" in there:  # the first thing they do now is to take it back
+                shutil.copytree(f / "results", f / "again"); [say("c2", x, outcome=None) for x in [Store(f / "again")]]; gone = "c2.tif" not in tifs(f / "again/approved"); Store(f / "again").approved.settle(); shutil.rmtree(f / "again"); assert gone, (at, stop, "a file of ours was not known as ours")
+            now.approved.settle(); assert tifs(way) == want and not list((f / "results/.approving").glob("*.tmp")) and {n: tuple(v)[:1] for n, v in origins(way).items()}.keys() == want.keys(), (at, stop)
+            if left[0] >= 0: break
+        else:
+            raise AssertionError("this must run until nothing is left to interrupt")
+
+
+def test_approved_two_windows():
+    """Two windows decide about the same image at once, again and again. After each decision nothing lies there that is not accepted any more."""
+    f, spec, s, say, way = approved_setup("way-two"); masks = {m: (f / f"masks/model_{m}/c2.tif").read_bytes() for m in (1, 2, 3)}
+    windows = s, Store(f / "results"); wrong = []
+
+    def person(w, seed):
+        rng = np.random.default_rng(seed)
+        for _ in range(25):
+            m = int(rng.integers(0, 4)); say("c2", w, **({"outcome": "accept", "mask": m} if m else {"outcome": None}))
+            with w.approved.alone():  # nobody is in the middle of something
+                w.listen(); now = w.said("c2").get("c2", {}).get("mask"); there = tifs(way).get("c2.tif")
+                if there is not None and (now is None or there != masks[now + 1]): wrong.append((seed, now))
+    # exactly between two steps of the other one: after the copy is made, and while a decision is being written
+    a, b = windows; b.approved.settle(); commit, write, batches = a.approved.commit, results.add_lines, []
+
+    def late(batch):
+        if "c2" in batch: batches.append(1); say("c2", b, outcome=None); commit(batch); assert "c2.tif" not in tifs(way), "put there after it was taken back"
+        else: commit(batch)
+    a.approved.commit = late; say("c2", a, outcome="accept", mask=1); a.approved.settle(); a.approved.commit = commit; b.approved.settle(); assert batches and not a.approved.trouble, a.approved.trouble
+    say("c2", a, outcome="accept", mask=1); a.approved.settle(); held = dict(a.approved.have); tmp = f / "copy.tmp"
+
+    def slow(file, lines):
+        results.add_lines = write; shutil.copy2(f / "masks/model_1/c2.tif", tmp); other = threading.Thread(target=commit, args=({"c2": (held["c2"], tmp)},)); other.start(); time.sleep(.3)
+        assert "c2.tif" not in tifs(way), "put back while the decision was being written"; write(file, lines); late_.append(other)
+    results.add_lines, late_ = slow, []; say("c2", b, outcome=None); late_[0].join(); assert "c2.tif" not in tifs(way); b.approved.settle()
+    both = [threading.Thread(target=person, args=(w, k)) for k, w in enumerate(windows)]; [t.start() for t in both]; [t.join() for t in both]; assert not wrong, wrong
+    for w in windows: w.approved.settle()
+    now = Store(f / "results").said("c2").get("c2", {}).get("mask"); assert tifs(way).get("c2.tif") == (None if now is None else masks[now + 1])
+
+
 if __name__ == "__main__":
     try:
         for name, test in list(globals().items()):

@@ -222,23 +222,30 @@ def question(flags, names, one):
             return "The masks disagree. " + (f"Is it {', '.join(most)} or {last}?" if len(names) > 2 else f"{names[1]} or not?")
 
 
-def swap_in(path, data):
+def insist(act):
+    """On Windows a file that another program has open cannot be moved or deleted. Often that lasts a moment."""
+    for wait in (.05, .2, 1):
+        try:
+            return act()
+        except PermissionError:
+            time.sleep(wait)
+    return act()
+
+
+def swap_in(path, data, beside=None):
     """Write beside, then rename: a reader sees the old file or the new one, never half of one."""
-    tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
+    tmp = (beside or path.parent) / f"{path.name}.{os.getpid()}.tmp"
     try:
         with open(tmp, "wb") as f:
             f.write(data)
     except OSError:  # a full disk: half a file would only take up more of it
         tmp.unlink(missing_ok=True)
         raise
-    for wait in (.05, .2, 1, None):
-        try:
-            return os.replace(tmp, path)
-        except PermissionError:  # Windows, while another program has the file open
-            if wait is None:
-                tmp.unlink(missing_ok=True)
-                raise
-            time.sleep(wait)
+    try:
+        insist(lambda: os.replace(tmp, path))
+    except PermissionError:
+        tmp.unlink(missing_ok=True)
+        raise
 
 
 def file_name(id):
