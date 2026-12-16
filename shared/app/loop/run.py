@@ -25,7 +25,8 @@ FIRST, LAST = "0004 0007 0022 0034".split(), "0018 0044 0054 0060 0102 0067 0059
 ORDER = sorted((f.stem for f in (HERE / "sample/images").glob("*.tif")), key=lambda i: (FIRST + [None] + LAST).index(i[4:] if i[4:] in FIRST + LAST else None))
 ORDER[3:3] = SCENE
 SPOILED = {"img_0007", "img_0044", "img_0102", "img_0129"}
-PACE, QUICK, WORK = 5.5, 2.4, 2  # seconds between two images, between two of one scene, and for a segmentation
+PACE, QUICK, WORK = 5.5, 2.4, 2  # seconds between two images, after one of CLOSE, and for a segmentation
+CLOSE = set(SCENE[:-1])
 SLOW = 1     # --slow 4: everything at a quarter of the speed. A recording of that, played four times as fast, has no missing frames
 TRIES = 2            # times the tool may send a case back before it goes on the pile for training. A person may as often as they like
 COLOURS = np.array([[0, 0, 0], [0xf5, 0xa6, 0x23], [0x2e, 0x9e, 0x4f], [0xe5, 0x38, 0x3b], [0xf2, 0xd2, 0x1b]])  # --class-1 to 4 in style.css
@@ -101,7 +102,7 @@ class Loop:
                 if self.todo and self.clock >= self.next:
                     case = self.todo.pop(0)
                     due.append((0, self.image, case))
-                    self.next = self.clock + (QUICK if case in SCENE[:-1] else PACE)
+                    self.next = self.clock + (QUICK if case in CLOSE else PACE)
             for _, act, *what in due:
                 try:
                     act(*what)
@@ -285,9 +286,13 @@ if __name__ == "__main__":
     ap.add_argument("--port", type=int, default=8330)
     ap.add_argument("--no-browser", action="store_true")
     ap.add_argument("--check", action="store_true", help="run it fast, without a page, and check where each image ends")
+    ap.add_argument("--short", action="store_true", help="only the six images of the short film")
     ap.add_argument("--slow", type=float, default=1, help="for a recording: play everything this many times slower, then speed the video up")
     args = ap.parse_args()
     SLOW = args.slow
+    if args.short:
+        ORDER, PACE, QUICK, WORK = ["img_0007", "img_0022", *SCENE], 4.2, 1, 1.4  # the first one alone, so that people see it sent back and better
+        CLOSE.add("img_0022")
     if args.check:
         sys.exit(check())
     s, bound = start(args.port)

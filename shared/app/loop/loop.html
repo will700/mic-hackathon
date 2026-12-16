@@ -37,6 +37,13 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 #tray button:hover { box-shadow: 0 0 0 3px var(--ink); }
 #tool { padding: 0; overflow: hidden; border: 2px solid var(--ink); box-shadow: 0 12px 40px rgb(0 0 0 / .12); }
 #tool iframe { border: 0; transform-origin: 0 0; will-change: transform; display: block; background: var(--page); }
+/* Seen from outside, the tool's own screen is too small to read. So this says in large letters what it does now, until the camera goes in */
+#now { position: absolute; inset: 0; display: grid; grid-template-columns: 296px 1fr; gap: 28px; align-items: center; padding: 0 32px; background: var(--paper); transition: opacity calc(.5s * var(--slow, 1)); }
+#now img { width: 296px; aspect-ratio: 3 / 2; border-radius: 8px; background: var(--fill); object-fit: cover; }
+#now h2 { font-size: 24px; }
+#now b { display: block; margin-top: 12px; font-size: 34px; line-height: 1.15; font-weight: var(--medium); color: var(--ink); }
+#now p { font-size: 19px; min-height: 1.4em; }
+.inside #now { opacity: 0; }
 #enter { position: absolute; inset: 0; border: 0; width: 100%; background: transparent; cursor: zoom-in; display: grid; place-items: center; }
 #enter span { opacity: 0; transition: opacity .15s; background: var(--ink); color: var(--paper); font-size: 18px; font-weight: var(--medium); padding: 10px 18px; border-radius: 8px; }
 #enter:hover span, #enter:focus-visible span { opacity: 1; }
@@ -65,7 +72,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
     <section class="node" id="scope"><h2>Microscope</h2><p class="subtle">Replayed</p><img class="shot" alt="" hidden><p class="says">Starting</p></section>
     <section class="node" id="seg"><h2>Segmentation</h2><p class="subtle">Three models. Replayed</p><img class="shot" alt="" hidden><p class="says">Waiting for an image</p></section>
     <section class="node" id="tray"><h2><span class="big num">0</span> waiting for a person</h2><div class="grid"></div></section>
-    <section class="node" id="tool"><iframe src="/" title="The segmentation check, running"></iframe><button id="enter" aria-label="Open the segmentation check"><span>Open</span></button></section>
+    <section class="node" id="tool"><iframe src="/" title="The segmentation check, running"></iframe><div id="now"><img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><div><h2>Segmentation check</h2><b>Ready</b><p>Waiting for the first masks</p></div></div><button id="enter" aria-label="Open the segmentation check"><span>Open</span></button></section>
     <section class="node" id="accept"><span class="big num">0</span><h2>Accepted</h2><p>The mask is used, and milling goes on.</p><div class="grid"></div></section>
     <section class="node" id="pile"><span class="big num">0</span><h2>Set aside</h2><p>Another try did not help. Good examples to train on.</p><div class="grid"></div></section>
   </div>
@@ -166,15 +173,6 @@ const freeze = (stop) => document.querySelectorAll('.trip').forEach((c) => c.get
 const wait = (t) => new Promise((ok) => setTimeout(ok, t * SLOW));
 const page = () => frame.contentDocument;
 const rowOf = (id) => page().querySelector(`#list li[data-id="${id}"] a`);
-// The image is opened from the tool's own list, and you see which line is pressed
-async function open(id) {
-  const row = rowOf(id);
-  if (!row) { frame.contentWindow.location.hash = `#/case/${id}`; return; }
-  row.style.cssText = 'outline: 4px solid var(--go); outline-offset: -4px; background: #eef4ff';
-  move(row, [{ scale: 1 }, { scale: .98 }, { scale: 1 }], .45, 'ease-in-out');
-  await wait(450);
-  await blend(() => (rowOf(id) || row).click());
-}
 // One screen of the tool turns into the next, without a blank moment in between. Done when the next one is there, while it still blends
 async function blend(act) {
   const d = page(), was = d.location.hash, next = async () => { act(); for (let i = 0; i < 40 && d.location.hash === was; i += 1) await new Promise((ok) => setTimeout(ok, 25)); await new Promise((ok) => setTimeout(ok, 60)); };
@@ -191,9 +189,9 @@ async function enter(id) {
   document.body.classList.add('inside');
   freeze(true);
   buttons(); frame.focus({ preventScroll: true });
-  if (id) { await open(id); await wait(700); }  // seen on the canvas first, so it is clear what we go to
+  if (id) { frame.contentWindow.location.hash = `#/case/${id}`; await wait(700); }  // it is there before we arrive
   if (going !== me) return;  // they went back before it began
-  await fly(near(), 2.6);
+  await fly(near(), SHORT ? 1.8 : 2.6);
 }
 async function leave() {
   going = null;
@@ -231,13 +229,14 @@ function say(text) {
   hand.classList.toggle('up', at.y > innerHeight - 130);
   move(b, [{ opacity: 0, scale: .95 }, { opacity: 1, scale: 1 }], .45, LAND);
 }
+const SHORT = location.hash === '#short', HURRY = SHORT ? .6 : 1;  // the short film: one look, one answer
 async function point(find, text, read = 1500) {  // go there, say why, and give people time to read it
   const el = find();
   if (!el || !acting) throw 0;
   say('');
   await glideTo(spot(el));
   say(text);
-  await wait(read);
+  await wait(read * HURRY);
   if (!acting) throw 0;
 }
 async function press(el) {
@@ -246,7 +245,6 @@ async function press(el) {
   move(el, [{ scale: 1 }, { scale: .96 }, { scale: 1 }], .45, 'ease-in-out');
   await wait(320);
 }
-const button = (text) => () => [...page().querySelectorAll('button, a')].find((b) => b.textContent.includes(text));
 const doc = (s) => () => page().querySelector(s);
 async function seen_(find, secs = 12) {  // the tool needs a moment for its next screen
   for (let i = 0; i < secs * 20; i += 1) { if (!acting) throw 0; const el = find(); if (el && !el.disabled && el.offsetWidth) return el; await new Promise((ok) => setTimeout(ok, 50)); }
@@ -271,16 +269,20 @@ async function demo() {
   say(''); hand.hidden = false;
   buttons();
   try {
-    await whole();
-    await point(() => $('#tray .big'), 'The tool is not sure about these, so they wait for a person.', 2600);
-    await point(() => rowOf(one), 'The person opens one.', 1500);
+    if (!SHORT) {
+      await whole();
+      await point(() => $('#tray .big'), 'The tool is not sure about these, so they wait for a person.', 2600);
+    }
+    await point(() => $(`#tray [data-case="${one}"]`), SHORT ? 'The tool is not sure about these. A person looks.' : 'The person opens one.', SHORT ? 2600 : 1500);
     await press();
     say('');
     await enter(one);
     // 1. One look is enough, and the tool offers the same place again
-    await tap(doc('[data-look="error"]'), 'Where could the mask be wrong? Darker red: more likely.', 1800);
-    await blend(() => doc('[data-look="error"]')().click());
-    await wait(2600);
+    if (!SHORT) {
+      await tap(doc('[data-look="error"]'), 'Where could the mask be wrong? Darker red: more likely.', 1800);
+      await blend(() => doc('[data-look="error"]')().click());
+      await wait(2600);
+    }
     await tap(doc('[data-do="accept"]'), 'Nothing here is clearly wrong. The person accepts the mask.', 2200);
     say('');
     await blend(() => doc('[data-do="accept"]')().click());
@@ -306,18 +308,20 @@ async function demo() {
       if (first) await tap(doc(side), 'The next image opens with a question. Which border fits it better?', 4200); else { say(''); await glideTo(spot(doc(side)())); await press(doc(side)()); }
       doc(side)().click();
       await wait(850);
+      if (SHORT) { if (asks()) { say(''); await tap(doc('#now'), '', 0); doc('#now')().click(); await wait(700); } break; }
     }
     const done = () => page().querySelector('[data-do="corrected"], [data-do="accept"]');
-    await tap(done, 'The mask now fits the answers. The person accepts it.', 2800);
+    await seen_(done);
+    await tap(done, doc('[data-do="corrected"]')() ? 'The mask now fits the answers. The person accepts it.' : 'The mask that fits the answer is now first. The person accepts it.', 2800);
     say('');
     await blend(() => done().click());
-    await wait(900);
-    await point(() => $('#out'), 'Back to the loop, to see where they go.', 1600);
+    await wait(900 * HURRY);
+    await point(() => $('#out'), SHORT ? '' : 'Back to the loop, to see where they go.', SHORT ? 0 : 1600);
     await press($('#out'));
     say('');
     hand.style.opacity = 0;
     await leave();
-    document.body.dataset.shown = 'yes';  // for record.mjs
+    document.body.dataset.shown = 'yes'; document.body.dataset.took = Math.round(performance.now() / 1000 / SLOW);  // for record.mjs
   } catch (e) { if (e) { document.body.dataset.shown = e.message; throw e; } } finally { if (held && state.paused) await post('pause'); acting = false; hand.hidden = true; hand.style.opacity = ''; buttons(); }
 }
 for (const what of ['pointerdown', 'keydown']) addEventListener(what, (e) => { if (acting && e.isTrusted) { acting = false; hand.hidden = true; } }, true);  // the person takes over
@@ -367,6 +371,11 @@ async function travel(line, src, label, seconds = 1.5) {
   card.remove();
   if (![...document.querySelectorAll('.trip')].some((c) => c.style.offsetPath === card.style.offsetPath)) path.classList.remove('on');
 }
+function now(text, c, src) {  // what the tool does
+  $('#now b').textContent = text; $('#now p').textContent = c; $('#now img').src = src;
+  move($('#now b'), [{ opacity: 0 }, { opacity: 1 }], .3, 'ease-out');
+}
+const SAID = { accept: 'Accepted', review: 'Needs a person', masks: 'Sent back', image: 'Sent back', pile: 'Set aside' };
 function says(node, text, src) {
   $(`#${node} .says`).textContent = text;
   if (src) { const i = $(`#${node} .shot`); i.hidden = false; i.src = src; land(i, .97); }
@@ -387,8 +396,10 @@ async function step(e, seen) {
   }
   if (e.kind === 'masks') {
     says('seg', e.planted ? `${c}: we planted a mistake in this first try` : t > 1 ? `${c}, try ${t}` : `3 masks for ${c}`, masks);
-    return go('masks', masks, t > 1 ? `Try ${t}` : '', 1.5);
+    await go('masks', masks, t > 1 ? `Try ${t}` : '', 1.5);
+    return now('Judging', t > 1 ? `${c}, try ${t}` : c, masks);
   }
+  now(SAID[e.to], e.person ? `${c}, by a person` : c, masks);
   const was = place.get(c);
   if (was) { place.delete(c); lists(); }
   if (e.to === 'masks' || e.to === 'image') {
@@ -439,7 +450,7 @@ $('#pause').onclick = () => post('pause');
 $('#again').onclick = () => post('again');
 $('#check').onclick = () => enter([...place].find(([, p]) => p.to === 'review')[0]);
 $('#tray').onclick = (e) => { const b = e.target.closest('[data-case]'); if (b) enter(b.dataset.case); };
-if (location.hash === '#show') { const t = setInterval(() => { if ([...place.values()].filter((p) => p.to === 'review').length > 4) { clearInterval(t); setTimeout(demo, ms(1500)); } }, 300); document.body.classList.add('film'); }  // by itself, for a recording, once the four of one place and another one wait
+if (['#show', '#short'].includes(location.hash)) { const t = setInterval(() => { if ([...place.values()].filter((p) => p.to === 'review').length > 4 && place.get('img_0007')?.to === 'accept') { clearInterval(t); setTimeout(demo, ms(1500 * HURRY)); } }, 300); document.body.classList.add('film'); }  // by itself, for a recording, once the four of one place and another one wait
 whole(false); lists();
 (async function go() { await poll(); setTimeout(go, 400); })();
 </script>

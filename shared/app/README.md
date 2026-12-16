@@ -205,6 +205,9 @@ middle is the real one, running: click it to go in, decide about an image, and "
 To film that: `node shared/app/loop/record.mjs OUT.mp4`. 1920 x 1080, about 1 minute 45 seconds, and it ends by itself. It plays the page slowly (`run.py --slow 8`) and speeds the film up, so nothing stutters: allow 15 minutes, and nothing else heavy beside
 it. If the story does not play to its end, the command says so and fails.
 
+With `--short` behind it, the same loop in about 40 seconds, for a video: one image is sent back and gets better, the images that look the same, one A or B, and back. Seen from outside, the tool is covered by a card that says in large letters what it does now, as its own screen is
+too small to read there. The card goes away as the camera goes in.
+
 - **Real:** the tool, its judge, each decision, and the web calls between the tool and the rest (`POST /cases`, and the messages of `--notify`). `loop/run.py` is also an example of a lab's side of them.
 - **Replayed:** the microscope and the segmentation hand out the sample's files. Nothing is connected to an instrument and no model is trained, so do not say so in a talk. The dashed line to training is a next step, not built.
 - **Planted:** in the first try of 4 images we cut a piece out of each mask, so that a second try can be accepted. The canvas says so at that moment.
