@@ -2243,6 +2243,17 @@
 "result": "Yes, still weak at 6: average minus STAPLE +0.13 (+0.08 to +0.18); level from 7 (-0.03). Real labels at 6 (E41b) and own masks (5, 7) level, so moving the switch to 7 costs nothing measured. Truth favours agreement (median first even at 8, reverse of real labels). e54/report_e54.md",
 "status": "kept",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "23:25",
+"who": "Will (day run)",
+"ds": "all",
+"name": "Day run stopped: STOP file present (Will started the Night 2 runner). Last experiments E41 to E54 pushed",
+"why": "",
+"result": "",
+"status": "info",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }
