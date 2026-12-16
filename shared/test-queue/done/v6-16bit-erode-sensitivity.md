@@ -7,3 +7,4 @@
 - **Needs:** workstation (day run)
 - **Owner:** Will (day run)
 - **Source:** none
+- **Result:** 2026-12-16. Robust to erode_r (63-68% per image for every r from 1 to 5; r=0 42%), but only 6 sequences: 70% per sequence, interval 37-98% Details: `workspaces/will/dayrun/e49/report_e49.md`
