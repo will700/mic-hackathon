@@ -2,6 +2,10 @@
 
 Only Will and Will's agents write here. Everyone can read it. Rules: `AGENTS.md`, "Workspaces".
 
+## `audit-checks/`: overfitting & combination audits for Judge v6 and `judge100` (16 Dec, done)
+
+Verified Judge v6's 1-mask lamella 5-check physical score (0.891 AUROC on our own 8 trained models), placenta image-coupled score across all 20 given + 11 own volumes, lamella 4-mask combinations on Fred's untouched `check` half, and `judge100` (`img` & `set`) generalization to our own 8 models (`img` collapses to 19.5% vs 25% chance; `set` 48.6%, own-8 AUROC 0.589 vs v6's 0.891). Details: `audit-checks/README.md`.
+
 ## `dayrun/`: day-2 ML checks, reference models & shipped judge proposals (16 Dec)
 
 Headless workstation run E1–E36 (`docs/notes/2026-12-16-day-run-ml-checks.md`, `dayrun/STATE.md`, `dayrun/results.tsv`).
