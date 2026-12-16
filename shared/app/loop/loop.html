@@ -47,7 +47,18 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 .trip b { position: absolute; left: 50%; top: calc(100% + 5px); transform: translateX(-50%); white-space: nowrap; background: var(--ink); color: var(--paper); font-size: 14px; font-weight: var(--medium); padding: 2px 9px; border-radius: 6px; }
 .bar { position: fixed; z-index: 2; left: 0; right: 0; top: 0; height: 56px; display: flex; align-items: center; gap: var(--s-2); padding: 0 var(--s-4); background: var(--paper); border-bottom: 1px solid var(--line); }
 .bar .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 var(--s-2); }
-@media (prefers-reduced-motion: reduce) { #world.fly { transition: none; } }
+/* The pointer of "Show a check". It presses the real buttons, so nobody has to guess why the screen changes */
+#hand { position: fixed; z-index: 4; left: 0; top: 0; pointer-events: none; transition: transform 1.3s cubic-bezier(.45, 0, .25, 1), opacity .3s; }
+#hand svg { display: block; width: 34px; height: 34px; margin: -3px 0 0 -5px; filter: drop-shadow(0 2px 4px rgb(0 0 0 / .4)); transition: scale .12s; transform-origin: 5px 3px; }
+#hand.press svg { scale: .78; }
+#hand i { position: absolute; left: -24px; top: -24px; width: 48px; height: 48px; border-radius: 50%; border: 4px solid var(--go); opacity: 0; }
+#hand.press i { animation: ring .6s ease-out; }
+@keyframes ring { from { opacity: 1; scale: .2; } to { opacity: 0; scale: 1.5; } }
+#hand b { position: absolute; left: 34px; top: 22px; width: max-content; max-width: 340px; background: var(--ink); color: var(--paper); font-size: 17px; line-height: 1.35; font-weight: var(--medium); padding: 8px 14px; border-radius: 8px; box-shadow: 0 4px 16px rgb(0 0 0 / .3); }
+#hand b:empty { display: none; }
+#hand.left b { left: auto; right: 24px; }
+#hand.up b { top: auto; bottom: 46px; }
+@media (prefers-reduced-motion: reduce) { #hand { transition: none; } #world.fly { transition: none; } }
 </style>
 
 <main id="canvas" aria-label="The loop, as a canvas">
@@ -61,11 +72,13 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
     <section class="node" id="pile"><span class="big num">0</span><h2>Set aside for training</h2><p>Sent back, and another try did not help.</p><div class="grid"></div></section>
   </div>
 </main>
+<div id="hand" hidden><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 2l7.5 19 2.6-7.9L21 10.5z" fill="#1f1f1f" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg><b role="status"></b></div>
 <header class="bar">
   <button class="btn" id="out" hidden>Back to the loop</button>
   <span class="brand">The loop</span>
   <span class="grow small subtle" id="line" role="status"></span>
   <button class="btn quiet" id="fit">Whole loop</button>
+  <button class="btn" id="demo" hidden>Show a check</button>
   <button class="btn" id="pause">Pause</button>
   <button class="btn" id="again">Start again</button>
   <button class="btn main" id="check" hidden></button>
@@ -118,27 +131,107 @@ function whole(fly = true) {
 const IN = 2600, OUT = 2000, LOOK = 900;  // ms. LOOK: the tool opens the image on the canvas first, and only then we move
 let going;
 const freeze = (stop) => document.querySelectorAll('.trip').forEach((c) => c.getAnimations().forEach((a) => a.effect.getKeyframes().some((k) => 'offsetDistance' in k) && (stop ? a.pause() : a.play())));
-function enter(id) {
-  if (id) frame.contentWindow.location.hash = `#/case/${id}`;
+const wait = (ms) => new Promise((ok) => setTimeout(ok, still ? Math.min(ms, 900) : ms));
+const page = () => frame.contentDocument;
+const rowOf = (id) => page().querySelector(`#list li[data-id="${id}"] a`);
+// The image is opened from the tool's own list, and you see which line is pressed
+async function open(id) {
+  const row = rowOf(id);
+  if (!row) { frame.contentWindow.location.hash = `#/case/${id}`; return; }
+  row.style.cssText = 'outline: 4px solid var(--go); outline-offset: -4px; background: #eef4ff';
+  await wait(700);
+  (rowOf(id) || row).click();
+}
+async function enter(id) {
+  const me = going = {};
   inside = true;
   document.body.classList.add('inside');
   freeze(true);
   buttons(); frame.focus({ preventScroll: true });
   world.style.setProperty('--fly', `${IN}ms`);
-  going = setTimeout(() => { cam = { z: innerWidth / W, x: 0, y: 56 }; show(true); }, still ? 0 : id ? LOOK : 300);
+  if (id) await open(id);
+  await wait(id ? LOOK : 300);
+  if (going !== me) return;  // they went back before it began
+  cam = { z: innerWidth / W, x: 0, y: 56 };
+  show(true);
+  await wait(IN);
 }
 function leave() {
-  clearTimeout(going);
+  going = null;
   world.style.setProperty('--fly', `${OUT}ms`);
   inside = false;
   document.body.classList.remove('inside');
   whole();
   // What the tool did by itself meanwhile is simply there. What the person decided is shown
   const late = missed; missed = [];
-  setTimeout(() => { if (inside) { missed = [...late, ...missed]; return; } world.style.removeProperty('--fly'); freeze(false); late.forEach((e) => happen(e, e.person)); }, still ? 0 : OUT + 200);
-  frame.contentWindow.location.hash = '#/';  // so the canvas shows the list move
-  buttons(); $('#enter').focus({ preventScroll: true });
+  setTimeout(() => { if (inside) { missed = [...late, ...missed]; return; } world.style.removeProperty('--fly'); freeze(false); frame.contentWindow.location.hash = '#/'; late.forEach((e) => happen(e, e.person)); }, still ? 0 : OUT + 200);
+  buttons(); if (!acting) $('#enter').focus({ preventScroll: true });
 }
+
+/* "Show a check": a pointer does one check, on the real tool, and says what it does */
+const hand = $('#hand');
+let acting = false;
+function spot(el) {  // where something is on the screen, also inside the tool
+  const b = el.getBoundingClientRect();
+  if (el.ownerDocument === document) return { x: b.left + b.width * .6, y: b.top + b.height * .6 };
+  const f = frame.getBoundingClientRect(), k = f.width / frame.contentWindow.innerWidth;
+  return { x: f.left + (b.left + Math.min(b.width * .5, 420)) * k, y: f.top + (b.top + b.height * .6) * k };
+}
+function put({ x, y }) {
+  hand.classList.toggle('left', x > innerWidth - 400);
+  hand.classList.toggle('up', y > innerHeight - 130);
+  hand.style.transform = `translate(${x}px, ${y}px)`;
+}
+async function point(find, text, read = 1500) {  // go there, say why, and give people time to read it
+  const el = find();
+  if (!el || !acting) throw 0;
+  $('b', hand).textContent = '';
+  put(spot(el));
+  await wait(1300);
+  $('b', hand).textContent = text;  // on arrival, so it never moves while people read it
+  await wait(read);
+  if (!acting) throw 0;
+}
+async function press() {
+  hand.classList.remove('press'); void hand.offsetWidth; hand.classList.add('press');
+  await wait(260);
+  setTimeout(() => hand.classList.remove('press'), 500);
+}
+const button = (text) => () => [...page().querySelectorAll('button, a')].find((b) => b.textContent.includes(text));
+async function demo() {
+  const first = [...place].find(([id, p]) => p.to === 'review' && rowOf(id));
+  if (acting || inside || !first) return;
+  const id = first[0];
+  acting = true;
+  const held = !state.paused;  // nothing else moves meanwhile, in the loop or in the tool's list
+  if (held) await post('pause');
+  hand.hidden = false; $('b', hand).textContent = '';
+  put({ x: innerWidth * .62, y: innerHeight * .9 });
+  buttons(); whole();
+  try {
+    await wait(900);
+    await point(() => $(`#tray [data-case="${id}"]`), 'The tool is not sure about this image, so it waits for a person.', 3000);
+    await point(() => rowOf(id), 'The person opens it from the list in the tool.', 2200);
+    await press();
+    $('b', hand).textContent = '';
+    await enter(id);
+    await point(() => page().querySelector('.frame .pin'), 'Red is where this mask is likely wrong.', 2600);
+    await point(button('Redo the masks'), 'The person agrees, and asks for new masks.', 2200);
+    await press(); button('Redo the masks')().click();
+    await wait(900);
+    const left = page().querySelector('.case');  // it shows the next image if one is waiting, else the list
+    $('b', hand).textContent = left ? 'Saved. The tool moves on to the next image.' : 'Saved. Nothing else waits, so the tool shows its list again.';
+    await wait(2600);
+    await point(() => $('#out'), 'Back to the loop, to see where the image goes.', 2000);
+    await press();
+    $('b', hand).textContent = '';
+    hand.style.opacity = 0;
+    leave();
+    await wait(OUT);
+  } catch (e) { if (e) throw e; } finally { if (held && state.paused) await post('pause'); acting = false; hand.hidden = true; hand.style.opacity = ''; buttons(); }
+}
+for (const what of ['pointerdown', 'keydown']) addEventListener(what, (e) => { if (acting && e.isTrusted) { acting = false; hand.hidden = true; } }, true);  // the person takes over
+
 canvas.addEventListener('wheel', (e) => {
   e.preventDefault();
   if (inside) return;
@@ -228,12 +321,13 @@ function lists() {
 function buttons() {
   const n = [...place.values()].filter((p) => p.to === 'review').length;
   $('#out').hidden = !inside;
-  $('#fit').hidden = $('#pause').hidden = $('#again').hidden = inside;
-  $('#check').hidden = inside || !n;
+  $('#fit').hidden = $('#pause').hidden = $('#again').hidden = inside || acting;
+  $('#check').hidden = inside || acting || !n;
+  $('#demo').hidden = inside || acting || !n;
   $('#check').textContent = n === 1 ? 'Check 1 image' : `Check ${n} images`;
   $('#pause').textContent = state.paused ? 'Go on' : 'Pause';
   const taken = (state.total || 0) - (state.left || 0);
-  $('#line').textContent = state.gone ? 'The program behind this page has stopped.' : inside ? 'This is the real tool, running. What you decide goes back into the loop.' : state.paused ? 'Paused' : `${taken} of ${state.total || 20} images taken. The tool, its judge and its decisions are real. The microscope and the segmentation replay files.`;
+  $('#line').textContent = state.gone ? 'The program behind this page has stopped.' : inside ? 'This is the real tool, running. What you decide goes back into the loop.' : acting ? 'A check, step by step. The rest of the loop waits.' : state.paused ? 'Paused' : `${taken} of ${state.total || 20} images taken. The tool, its judge and its decisions are real. The microscope and the segmentation replay files.`;
 }
 async function poll() {
   try {
@@ -247,11 +341,13 @@ async function poll() {
 const post = (what) => fetch(`/loop/${what}`, { method: 'POST' }).then(poll);
 $('#enter').onclick = () => enter();
 $('#out').onclick = leave;
+$('#demo').onclick = demo;
 $('#fit').onclick = () => whole();
 $('#pause').onclick = () => post('pause');
 $('#again').onclick = () => post('again');
 $('#check').onclick = () => enter([...place].find(([, p]) => p.to === 'review')[0]);
 $('#tray').onclick = (e) => { const b = e.target.closest('[data-case]'); if (b) enter(b.dataset.case); };
+if (location.hash === '#show') { const t = setInterval(() => { if ([...place.values()].some((p) => p.to === 'review')) { clearInterval(t); setTimeout(demo, 1500); } }, 300); }  // by itself, for a recording
 whole(false); lists();
 (async function go() { await poll(); setTimeout(go, 400); })();
 </script>

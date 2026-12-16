@@ -126,6 +126,10 @@ Do not break these. Each has a check in `test_app.py`.
 `uv run shared/app/loop/run.py` opens a canvas with the whole loop: microscope, segmentation, this tool, and the ways out of it. The tool in the middle is the real one, running: click it to go in, decide about an
 image, and "Back to the loop" shows your decision travel on. 20 images, about two minutes. `--check` runs it fast without a page and checks where each image ends.
 
+**"Show a check"** plays one check by itself: a pointer opens an image from the tool's list, shows the red, asks for new masks and goes back, and says at each step what it does. It presses the real buttons, and the rest
+of the loop waits meanwhile. Touch a key or the mouse to take over. The address `/loop/#show` starts it as soon as an image waits for a person, for a recording. Record with the computer's own screen recorder:
+`agent-browser record` leaves out the moments where nothing moves, so everything seems to jump.
+
 - **Real:** the tool, its judge, each decision, and the web calls between the tool and the rest (`POST /cases`, and the messages of `--notify`). `loop/run.py` is also an example of a lab's side of them.
 - **Replayed:** the microscope and the segmentation hand out the sample's files. Nothing is connected to an instrument and no model is trained, so do not say so in a talk. The dashed line to training is a next step, not built.
 - **Planted:** in the first try of 4 images we cut a piece out of each mask, so that a second try can be accepted. The canvas says so at that moment.
