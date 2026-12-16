@@ -1,0 +1,9 @@
+# Which vesicle volumes should a lab check first: the worst, random ones, or those in the middle?
+
+- **Added:** 2026-12-16, Yoel
+- **Why it matters:** Decides what the app asks about first when a lab brings a new model. If the middle or random wins early, the first five checks change; if not, the order stays as it is.
+- **How:** lab_calib_models.py (E32b) with the checked volumes chosen in three orders instead of at random only: lowest score first, random, and next to the point halfway between good and bad answers so far (function play in workspaces/yoel/lab-learns/learns.py). k = 3, 5, 10; answers wrong 0, 10, 20%. Report accepted share of the whole list and bad among those.
+- **Time:** 30 min
+- **Needs:** the workstation (reference scores)
+- **Owner:** nobody yet
+- **Source:** workspaces/yoel/lab-learns/README.md

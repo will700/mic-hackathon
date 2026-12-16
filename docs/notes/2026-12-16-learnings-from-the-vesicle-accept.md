@@ -30,3 +30,6 @@ The test for both is in the queue: `does-a-lab-s-own-limit-work-for`.
 for vesicles, with 3 to 5 checked volumes and right answers, the median lab ends under 10% bad for all 11 models and accepts about half (46 to 54%); the shipped limit
 accepts 88 to 100% of most models' masks with 19 to 43% bad. With 20% of the answers wrong it accepts less (32 to 36%) and the two mostly-bad models end above 10%.
 Placenta: 3 volumes, 69% accepted, 0% bad. Truth is the vote of the given masks (fair leave-one-out line), not real labels. `workspaces/will/dayrun/e32/report_e32b.md`.
+
+**Also tested (Yoel's Claude, 16 Dec 16:15), `workspaces/yoel/lab-learns/README.md`:** with real labels and the general judge's score it works on SynapseNet and only partly on mitochondria. Asking about the worst masks first teaches the tool almost nothing in the first
+five checks; asking near the middle does. For a lab with one lamella model, one answer says a lot about the rest of a milling series. On the app's own list of today, with three models, it does not.
