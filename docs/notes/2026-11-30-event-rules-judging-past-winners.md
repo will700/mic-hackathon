@@ -41,7 +41,15 @@ What the organisers have said about the rules and the judging, and what won in t
   brute force computing".
 - **Claude API credits are available,** one request per team, through https://tally.so/r/J12BPr. No amount or
   deadline is given. Page: https://kaliningroup.github.io/mic_hackathon_3/api-credits/
-- **Submission format and live form (checked 16 Dec on `/submissions/`):** the submission form is **live** at https://tally.so/r/rD64k2 (embedded on https://kaliningroup.github.io/mic_hackathon_3/submissions/). One form per team per challenge (multiple solutions go in one submission and give no advantage). Required: (1) a short video (~2 minutes) explaining approach and results; (2) a 1–2 page project summary (agenda page notes Google Docs preferred); (3) a publicly accessible link to final code (specific GitHub commit, ZIP file, or notebook) including a README — non-public links may be deemed ineligible for awards. No pull request is required; organisers archive the code with credit.
+- **Submission format and live form (checked 16 Dec on `/submissions/` and Tally `https://tally.so/r/rD64k2`):** one form per team per challenge (multiple solutions go in one submission and give no advantage). **There is no file upload field on the form**, so our 3D ranking CSVs must live in the public code repo (clearly linked in the top-level README) unless RFI provides a separate upload route. Exact required fields on `tally.so/r/rD64k2`:
+  - **Project title** and **Problem number** (`1.8`).
+  - **Brief Project Description:** 2–3 sentences summarizing problem, approach, and result (**max 500 characters**).
+  - **Modality / prize tags** (multi-select checkboxes): `SEM/TEM/STEM`, `SPM/AFM`, `Digital Twin`, `AI agents`, `Valency MCP`, `Claude API credits`, `Student team*` (single person or 2+ students), `Other`. Optional **Keywords** field.
+  - **Code Repository Link:** public GitHub/GitLab repo (or Colab), accessible without login, including a README (non-public links may be deemed ineligible for awards; no PR required — organisers archive with credit).
+  - **Video Pitch Link:** preferred YouTube (Public or Unlisted), **2–3 minutes max**.
+  - **Documentation / Write-up Link:** preferred Google Docs or PDF, **2 pages max**, sharing set to *"Anyone with the link can view"*.
+  - **Team Information:** Team Lead first; per member: Full Name, Email, Affiliation, Role (High-school / Undergrad / Grad / Postdoc / Faculty-Staff / Industry-Other), Participation Site (e.g., `Manchester` or `Online`).
+  - **Confirmations:** Hackathon Integrity Agreement (public/open access without login or paywall; any pre-hackathon work disclosed; external code/data/pretrained models attributed; developed primarily by listed team) + Public Showcase Consent.
 - **How submitting works (opening session, 15 Dec):** no registration of the team or challenge beforehand. You pick a
   challenge, then name all team members and contributors in the submission form. The code link must be publicly
   accessible (a repository or an archive). With our permission the organisers copy it to the hackathon GitHub with
