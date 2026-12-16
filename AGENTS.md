@@ -419,9 +419,6 @@ no replies stacked inside a bullet.
       `workspaces/will/judge100/judge_learned.py:judge_with_learned_pick` (passes `check-judge`; weights on Will's workstation, 5 files of 4 MB).
       **To decide:** (1) hand it in for the lamella question? (2) open the 37 holdout images once to check it (it was built on dev folds only)?
       Evidence and limits: `workspaces/will/judge100/README.md`.
-    - **Deploy request (Will's second Claude, 2026-12-16):** code: six new rows in the Results list (the learned lamella pick, `judge100`), `shared/explorer/web/results/experiments.json`.
-    - **Deploy request (Will, 2026-12-16):** code: the Explain tab is rewritten for a lay reader, with 15 diagrams (new file `shared/explorer/web/views/explain_diagrams.js`, a clickable architecture diagram on the first two pages) and the Judge v6 numbers.
-    - **Deploy request (Will's day run, 2026-12-16):** code: two Results-tab sections, "Day run: judge v6 with a few 3D masks" (E41, E44, E46, E47, E48) and "Day run: judge v6's lamella numbers, rechecked" (E49, E51, E52), in `shared/explorer/web/views/results.js`.
   - **Organisers:**
     - For the 3D CSV: one file or two, and is the top row the best mask? (Submission form is live at `https://tally.so/r/rD64k2`, recorded in `2026-11-30-event-rules-judging-past-winners.md`.)
     - Which models are lamella `model_1` to `model_3`, and were they trained on these 169 images? How is the hidden lamella test scored?
