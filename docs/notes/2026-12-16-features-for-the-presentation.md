@@ -37,6 +37,8 @@ Pick three or four headlines for the two minutes; everything else is for the wri
 ## What the tool makes possible (say it as a next step, not as a feature)
 
 - **For people who train models, and for a closed loop:** every decision and every correction an expert makes is saved. So the same work that checks today's masks also gives the corrected masks to train the next model on, and the app already lists which images to correct first for each model.
+  **What is there today** (each looked up in the output of a run on the 20 sample images, 16 Dec): `results/approved/` holds one mask for each accepted image, with the expert's corrections in it, ready as training masks; `correct-first.csv` names up to five images to correct first for each model, and what that model gets wrong there.
+  `decisions.csv` says for each image accept, review or reject, who decided, and whether to take a new image or make new masks. A closed loop gets the same as a signed web message for each decision, or asks `GET /decisions`, and fetches a corrected mask with `GET /cases/NAME/corrected`.
   "This could close the loop from the microscope back to the model" is safe to say. "It retrains the model" is not: no model was retrained.
 - **Learning from the expert's answers:** with enough answers the tool could ask less and less. We built and tested this, and left it out on purpose: our own attack got masks accepted that nobody had seen (`workspaces/yoel/design-critics/attack-learn.md`). It is a good answer to "what would you do next?"
 
