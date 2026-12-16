@@ -34,7 +34,8 @@ Scores in this folder are **not comparable** with team numbers on all 132 dev im
 All results, also those that did not work: `docs/notes/2026-12-16-fred-lamella-failures.md`.
 
 - `lines/`: do borders follow lines in the image (`lines_test.py`), carry on straight (`sides_test.py`), and should faint ones count less
-  (`weights_test.py`)? `report.py` compares a scores file with version 5; `figure.py` draws img_0121.
+  (`weights_test.py`)? `why_0121.py` and `cap_test.py`: which pixels decide version 5's pick.
+  `report.py` compares a scores file with version 5; `figure.py` draws img_0121.
 - `failures.py`: how the judge's pick differs from the proofread mask on every failure.
 
 Not in git: `web/` (dataset images), pictures, and Fred's tags.

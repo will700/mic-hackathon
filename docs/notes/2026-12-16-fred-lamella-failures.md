@@ -3,7 +3,7 @@
 2026-12-16, Fred. Source: runs on Fred's laptop, code in `workspaces/fred/failures/` and `workspaces/fred/standalone/`. Status: ongoing; tagging the failures comes next.
 
 None of today's new ideas clearly beats judge version 5. Checking that borders follow lines in the image does not work in any of 39 versions;
-counting faint borders less is a candidate, not a result.
+counting faint borders less is a candidate, not a result. Version 5 gets much of its skill from hairline strips along borders, and from a side effect that rejects masks with stray cracks.
 
 ## Read this first: these numbers use Fred's own split
 
@@ -30,6 +30,8 @@ team numbers on all 132 dev images.** The 37 locked holdout images are not used 
 | Sides carry on in a straight line where the edge is faint | look, n = 65 | 8 | 22 images, 29% per sequence | 38 images, 48% | no |
 | Faint Pt sides count less in version 5 | look, n = 65 | 4 | 37 images, 48% per sequence | 38 images, 48% | no |
 | Every disputed place counts by how visible its edge is | look, n = 65 | 1 | 40 images, 48%; with the one piece rule 42 images, 51% | 38 images, 48%; with the rule 39 images, 49% | candidate, below the bar |
+| No single pixel can cost more than 10, 5 or 3 points | look, n = 65 | 3 | 27 images, 26% per sequence | 38 images, 48% | no, much worse |
+| Disputed strips thinner than 3 px do not count | look, n = 65 | 1 | 16 images, 17% per sequence | 38 images, 48% | no, much worse |
 
 ### Borders against lines in the image (`lines/lines_test.py`)
 - Combining any of the 31 with version 5 (average of ranks, or choosing between its top two) stays below version 5 alone.
@@ -48,6 +50,15 @@ team numbers on all 132 dev images.** The 37 locked holdout images are not used 
   samplings the gain shrinks: 50% against 49% per sequence. Not scored on the check half.
 - Pt sides alone: leaving them out makes the wrong pick's lead bigger on img_0121. No line is visible there, but brightness still differs a little across it.
 - Other objects: nothing in the weighting is specific to lamellae, but it is untested elsewhere. The straight sides idea is for lamellae only.
+
+### What version 5 really uses (`lines/why_0121.py`, `lines/cap_test.py`)
+- On img_0121 the pick (model_2) leads the proofread mask by 665 points of about 247,000. One strip of 28 pixels (half resolution) at the edge of the vacuum gives it 937.
+- Such hairline strips are noise on that image but not in general: without them version 5 falls to luck or below (table above).
+- **A side effect acts as a "no stray cracks" rule.** If fewer than 20 pixels are called cracks by all four masks, version 5 has no model of cracks and gives
+  every crack pixel -1,000,000,000 points, so any mask with a few crack pixels loses. This hits 26 masks in 12 of the 65 look images (often about 12 pixels):
+  model_1 12 times, model_3 10, model_2 2, the proofread mask 2 (img_0067, img_0140).
+- Without that penalty version 5 gets about 32 of 65 images instead of 38, and 43% per sequence instead of 48%. So it helps, by accident. It should be a rule with a
+  name, so that the judge can give it as a reason, and it would wrongly reject a mask that alone finds a real small crack.
 
 ## Tools
 - A failure viewer, in Jupyter and as a private web page: look half only, with a place to tag causes. How to run it: `workspaces/fred/failures/README.md`.
