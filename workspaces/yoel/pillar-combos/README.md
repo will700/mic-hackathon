@@ -27,5 +27,6 @@ user. "Bad" is the worst quarter by pixel accuracy (below 99.57%). AUROC: 1 is p
 - **3D spot check from Will's tables, not searched:** agreement means the same across volumes (0.91 vesicles, 0.98
   placenta, pooled). No one-mask technique gets above 0.46 there.
 - **Are the pillars real groups?** `pillar_similarity.py` (added 15 Dec). Result: `docs/notes/2026-12-15-pillars-and-chains.md`.
+- **Does the overnight judge work on the three given models?** `given_models_check.py` (16 Dec). Result: "Check before agreeing" in `docs/notes/2026-12-15-judge-design-decision.md`.
 - **Limits:** almost all lamella masks are over 99% right, so "bad" is relative. Pieces and perimeter may partly
   measure how hard the image is.

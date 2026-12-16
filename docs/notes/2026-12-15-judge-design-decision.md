@@ -125,6 +125,26 @@ masks disagree; the three kinds of evidence stay on screen as headings but play 
 **What would change our minds.** A judge router that beats Fixed on a dataset with many more sequences; pillars beating random groupings on
 new data; or the recipe failing on the sealed or labelled volumes (see the report).
 
+**Check before agreeing (16 Dec, 08:10, Yoel with Claude): lamella does not match the summary yet.** Code: `workspaces/yoel/pillar-combos/given_models_check.py`.
+
+- **The judge does not use agreement on lamella.** The text above and the draft entry say "several masks: agreement". `params.json` uses loose pieces (`shape_frag`) there, and
+  for two or three placenta masks it uses self-fit. Agreement is used for vesicles, and for placenta from four masks up.
+- **The 0.94 to 0.98 on held-back data is 3D only.** Lamella had no held-back test, because its holdout is shut.
+- **On the three lamella models we were given, the scores are lower.** The overnight pool is 11 masks per image, 8 of them ours and some weak on purpose, so bad ones are easier
+  to spot. Same 132 images, only the 396 given masks, bad = their worst quarter (quality below 0.9956), 95% intervals over 42 sequences:
+
+  | Check | Spot |
+  |---|---|
+  | Agreement among the three given models | **0.93** (0.87 to 0.96) |
+  | Recommended for several masks: loose pieces | 0.84 (0.73 to 0.91) |
+  | Recommended for one mask: average of all checks | 0.74 (0.60 to 0.85) |
+  | Control: the image's average score | 0.73 (0.57 to 0.84) |
+
+  Agreement beats loose pieces by 0.09 (0.01 to 0.18). The one-mask average is level with the control, so here it mostly says which *image* is hard. Loose pieces alone look better than that average, by 0.09
+  (-0.02 to 0.24), which is not proven.
+- **Limit:** nearly all given masks are good. Only 5 of 396 fall below the judge's own "bad" line (0.9747), so this test is about small differences.
+- **Suggestion:** agree the design (no pillars, no router). Use agreement for several lamella masks, as the summary says, and set its limits on given-style masks. Keep the placeholder flag on for lamella until then.
+
 **Draft entry for `docs/decisions.md` (not added; for the team at 09:00):**
 
 ```
