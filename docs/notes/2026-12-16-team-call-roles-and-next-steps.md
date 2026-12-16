@@ -88,17 +88,19 @@ The gain over version 5 is +0.12 per sequence (+0.01 to +0.24), and first place 
 
 ## What the calls said about the app
 
-_Added 16 Dec by Yoel's Claude after reading both calls again for the product side. "Today" was checked in `shared/app/`._
+_Added 16 Dec by Yoel's Claude after reading both calls again for the product side. "Today" was checked in `shared/app/`. Names corrected the same day: the transcript mixes up the three people who shared a microphone, so they are worked out from what was said and stay uncertain where marked `[?]`._
 
 | Said on the call | Today in the app | What follows |
 |---|---|---|
 | Every 3D case goes to Review, so the tool saves the expert no time (Giorgia) | The app shows what the judge says | Needs the Accept limit from the day run (`workspaces/will/dayrun/e19/report_e19.md`) in the judge |
-| The error map did not say enough, and it has two colours where lamella has five (Giorgia, Fred) | The error map shows red for "likely wrong" and drops the material colours. What each mask says there only appears once you check that place | Keep the material visible and say what is wrong at each place |
-| Show the worst first: the place most likely to be wrong, then the next (Will) | Places go by size, biggest first | Open. The judge's map has a value from 0 to 1 at every pixel, but the app only keeps "above 0.5", so it can sort by how sure the judge is. Compare both orders with the measure in "Ideas raised" below |
+| The error map did not say enough, and it has two colours where lamella has five (most likely Yoel and Fred `[?]`) | The error map shows red for "likely wrong" and drops the material colours. What each mask says there only appears once you check that place | Keep the material visible and say what is wrong at each place |
+| Show the worst first: the place most likely to be wrong, then the next (Will). But if big, easy mistakes always come first, the expert may never reach the hard ones (most likely Yoel `[?]`) | Places go by size, biggest first | Open. The judge's map has a value from 0 to 1 at every pixel, but the app only keeps "above 0.5", so it can sort by how sure the judge is. Compare both orders with the measure in "Ideas raised" below |
 | Dim images, cracks and folds should move up the queue (Will) | Images with the most doubt come first. Nothing looks for these conditions | Wait until the judge can report them |
 | "I'm still confused how review, accept and reject works" (Fred) | Each tab of the inbox has a line on what it means | Ask Fred what is unclear before changing it |
 | We have to hand in a CSV with one `file` column, best mask first in each volume | `scores.csv` has the ranking in our own columns | A second export in the organisers' format |
 | Drawing around a missed mistake: liked by Giorgia | Built | Nothing |
+| The app should not depend on how the judge works, so either can change alone (most likely Yoel `[?]`) | Built: any judge in the agreed format plugs in | Nothing |
+| Show the organisers the product once it works, and have them use it (call of 15 Dec, 17:04) | The app works. No contact is recorded in this repository | Someone writes to them. Who and how: `2026-12-15-ambitious-ideas.md`, "people to contact" |
 
 ## Second call (12:01): look at the masks ourselves
 
