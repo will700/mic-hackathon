@@ -358,7 +358,6 @@ Keep this short. Replace stale lines; don't add to them.
   - **Giorgia:** with Will, the write-up, video and explanation page, about two of the four deliverables each (call, 16 Dec). Also looked into the 16-bit images. Now working out which physics checks exist and what each does (second call).
   - **Next check-in:** when the explanation page exists, about 13:30 UK on 16 Dec.
 - **Open questions:**
-  - **Deploy request (Will, 16 Dec):** code and data: Results tab, new section "Day run: does Accept keep its promise on real model masks?" with a risk-coverage figure (`results/day_risk.webp`).
   - **All four (from Yoel, 16 Dec): build so that it also works on objects we never designed for.** On the call this was for after the hackathon; Yoel now proposes it for everyone's work, after the four expected outputs on the given data.
     Much of it holds already on outside data (one shared recipe, unchanged: 0.95 on SynapseNet, 0.79 on mitochondria), but the judge and the app only accept our three objects.
     **Will:** a setting in the judge for an unknown object? **Fred:** say for each lamella fix if it fits other objects. **Giorgia:** mark each physics check as "any object" or "needs a number for this object".
