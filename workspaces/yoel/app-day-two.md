@@ -148,3 +148,4 @@ the web calls are described in OpenAPI, the server is a normal container with on
 - 14:30: agent F: the page "Where your models go wrong" is in (link under the number of images, from 10 images and three models, or two with answers). Each claim on it was checked against the corrected masks
   (`workspaces/yoel/model-page/README.md`): the main mistake is right for 3 of 3 models, and 14 of 15 images to correct first are among that model's worst fifth. The inbox line "model_2 drew the best mask most often" was wrong and is gone.
   Not in the public demo: the link hides itself there.
+- 16:41 (overseer): tried `f0ec119` in a browser: the page on the models, A or B, and the key A pressed 12 times in a row (5 answers, nothing accepted). All fine. E is done (Windows and Linux passed on `d4333ba`): start `gh workflow run app.yml --ref main` once more when the last agent has landed. A stranger agent follows the setup prompts now.
