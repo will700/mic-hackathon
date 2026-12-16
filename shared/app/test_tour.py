@@ -13,14 +13,28 @@ from playwright.sync_api import sync_playwright
 
 HERE = pathlib.Path(__file__).resolve().parent
 ask = argparse.ArgumentParser()
-ask.add_argument("--judge"); ask.add_argument("--url", help="the first page of the public demo, instead of the tool"); ask.add_argument("--size", type=int); ask.add_argument("--way"); ask.add_argument("--channel", default="chrome")
+ask.add_argument("--judge"); ask.add_argument("--url", help="the first page of the public demo, instead of the tool"); ask.add_argument("--size", type=int); ask.add_argument("--way"); ask.add_argument("--no-skip", action="store_true", help="without Skip and Escape at every step"); ask.add_argument("--channel", default="chrome")
 ask.add_argument("--out", type=pathlib.Path, default=HERE.parents[1] / "data/_work/shots/tour")
 args = ask.parse_args()
 SIZES = [s for s in ((1280, 800), (1440, 900), (1920, 1080)) if args.size in (None, s[0])]
 
 # Every frame: where the tip and the ring are, so that nothing can move and settle between two looks
 RECORD = """() => { window.frames_ = []; const look = () => { const t = document.querySelector('#tour'), r = (x) => { const b = x.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom].map((v) => Math.round(v * 2) / 2); };
-  if (t && !t.hidden && !t.querySelector('.ring').hidden) { const el = TOUR[tour.i].on(), b = el && around(el, TOUR[tour.i].more?.()); if (el) frames_.push({ says: tour.shown, tip: r(t.querySelector('.tip')), ring: r(t.querySelector('.ring')), el: [b.left, b.top, b.right, b.bottom].map((v) => Math.round(v * 2) / 2), at: performance.now() }); } requestAnimationFrame(look); }; look(); }"""
+  if (t && !t.hidden && !t.querySelector('.ring').hidden) { const el = TOUR[tour.i].on(), b = el && around(el, TOUR[tour.i].more?.()); if (el) frames_.push({ says: tour.shown, tip: r(t.querySelector('.tip')), ring: r(t.querySelector('.ring')), el: [b.left, b.top, b.right, b.bottom].map((v) => Math.round(v * 2) / 2), page: JSON.stringify([...document.querySelectorAll('#app .part, #app #list li')].map((x) => Math.round(x.getBoundingClientRect().top))), at: performance.now() }); } requestAnimationFrame(look); }; look(); }"""
+# What of the page is covered in part by the tip, or crossed by the ring: every line of text, letter by letter, and in the panel every button, pin and scale
+CUT = """() => {
+  const box = document.querySelector('#tour'), tip = box.querySelector('.tip').getBoundingClientRect(), g = box.querySelector('.ring'), b = g.hidden ? null : g.getBoundingClientRect(), out = [], names = [];
+  const seen = (x, n) => { const c = n.closest('.scroll')?.getBoundingClientRect(), t = c ? Math.max(x.top, c.top) : x.top, e = c ? Math.min(x.bottom, c.bottom) : x.bottom; return x.width > 2 && e - t > 2 && { left: x.left, right: x.right, top: t, bottom: e }; };
+  const meet = (x, y, m) => x.left < y.right - m && x.right > y.left + m && x.top < y.bottom - m && x.bottom > y.top + m, whole = (x, y) => x.left >= y.left - 2 && x.right <= y.right + 2 && x.top >= y.top - 2 && x.bottom <= y.bottom + 2;
+  const look = (x, what) => { if (!x) return; if (meet(x, tip, 1) && !whole(x, tip)) out.push(`the tip covers a part of "${what}"`); if (b) { const o = { left: b.left - 4, top: b.top - 4, right: b.right + 4, bottom: b.bottom + 4 }, i = { left: b.left, top: b.top, right: b.right, bottom: b.bottom }; if (meet(x, o, 4) && !whole(x, i)) out.push(`the ring runs through "${what}"`); } };
+  for (const n of document.querySelectorAll('#app *')) if (n.checkVisibility()) for (const t of n.childNodes) if (t.nodeType === 3 && t.data.trim()) { const l = document.createRange(); l.selectNodeContents(t); for (const x of l.getClientRects()) look(seen(x, n), t.data.trim()); }
+  for (const n of document.querySelectorAll('.panel button, .panel .pin, .panel .scale, .top .note')) if (n.getClientRects().length) { const x = seen(n.getBoundingClientRect(), n); if (x && meet(x, tip, 1) && !whole(x, tip)) out.push(`the tip covers a part of ${n.id || n.className}`); }
+  for (const n of document.querySelectorAll('[data-tab]')) { const a = n.querySelector('b').getBoundingClientRect(), z = n.querySelector('.name').getBoundingClientRect(); look({ left: a.left, right: z.right, top: a.top, bottom: a.bottom }, n.textContent.trim()); }
+  const said = [...box.querySelectorAll('h2, h2 + p')].map((x) => x.textContent).join(' ');
+  for (const n of document.querySelectorAll('#app button, #app a, #app summary')) { const name = [...n.childNodes].filter((x) => x.tagName !== 'KBD').map((x) => x.textContent).join('').trim(), x = n.getBoundingClientRect(); if (!/[A-Za-z]/.test(name) || !x.width || (name === 'A' && !document.querySelector('[data-ab]'))) continue;
+    if (b && new RegExp(`(^|[^\\w])${name.replace(/[^\\w ]/g, '.')}($|[^\\w])`).test(said) && !whole(x, { left: b.left - 4, top: b.top - 4, right: b.right + 4, bottom: b.bottom + 4 })) out.push(`the tip names the button ${name}, which is not in the ring`); }
+  return [...new Set(out)];
+}"""
 NOW = """() => {
   const box = document.querySelector('#tour'); if (!box) return { over: true };
   const rect = (x) => { const b = x.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom }; }, tip = box.querySelector('.tip'), ring = box.querySelector('.ring');
@@ -46,7 +60,7 @@ def judged_by(name, to):
 
 class Walk:
     def __init__(self, page, home, size, way, out):
-        self.page, self.home, self.size, self.way, self.out, self.k, self.n, self.seen, self.clicks, self.tips = page, home, size, way, out, 0, 0, None, 0, []
+        self.page, self.home, self.size, self.way, self.out, self.k, self.n, self.seen, self.clicks, self.tips, self.flip = page, home, size, way, out, 0, 0, None, 0, [], False
 
     def wrong(self, why, s=None):
         self.page.screenshot(path=f"{self.out}/WRONG.png")
@@ -56,6 +70,9 @@ class Walk:
         """What is there once it holds still."""
         until, before = time.monotonic() + 60, None
         while time.monotonic() < until:
+            if self.page.evaluate("tour.flip"):  # the mask as it was, for a moment, before the corrected one
+                if not self.flip: self.flip = True; assert self.page.locator("[data-look=before][aria-checked=true]").count(); self.shot({"none": True, "why": "The mask before their answers, for a moment"})
+                before = None; self.page.wait_for_timeout(100); continue
             s = self.page.evaluate(NOW); key = json.dumps({k: s.get(k) for k in ("tip", "ring", "head", "text", "over", "none", "page")})
             if key == before and (not s.get("none") or self.page.locator("[data-ab], .answers, .foot, [data-again]").count()):
                 return s
@@ -68,10 +85,15 @@ class Walk:
         if min(tip["l"], tip["t"], W - tip["r"], H - tip["b"]) < 0: self.wrong(f"T3: the tip is not whole in the window: {tip}", s)
         if s["n"] < self.n: self.wrong(f"the counter went back from {self.n} to {s['n']}", s)
         self.n = s["n"]
-        if s["lost"]: return
-        if min(ring["l"], ring["t"], W - ring["r"], H - ring["b"]) < 4: self.wrong(f"T1: the ring is cut by the window: {ring}", s)
+        if s["lost"]:
+            if cut := self.page.evaluate(CUT): self.wrong(f"T3: {'; '.join(cut)}", s)
+            return
+        if W - max(tip["r"], ring["r"] + 4) < 11.5: self.wrong(f"T1: too near to the edge of the window: tip {W - tip['r']:.0f}, ring {W - ring['r'] - 4:.0f}", s)
+        if s["n"] == 7 and abs(tip["r"] - ring["r"] - 4) > .6: self.wrong(f"T1: the ring and the tip do not end on one line: {ring['r'] + 4} and {tip['r']}", s)
+        if cut := self.page.evaluate(CUT): self.wrong(f"T3: {'; '.join(cut)}", s)
+        if min(ring["l"], ring["t"], W - ring["r"], H - ring["b"]) < 15.5: self.wrong(f"T1: the ring is cut by the window: {ring}", s)
         far = [el["l"] - ring["l"], el["t"] - ring["t"], ring["r"] - el["r"], ring["b"] - el["b"]]
-        if max(far) - min(far) > .6 or min(far) < 0: self.wrong(f"T1: the ring is not at the same distance on all sides: {[round(x, 1) for x in far]}", s)
+        if max(far) - min(far) > .6 or min(far) < -4: self.wrong(f"T1: the ring is not at the same distance on all sides: {[round(x, 1) for x in far]}", s)
         if s["radius"][1] and abs(s["radius"][0] - s["radius"][1] - far[0]) > .6: self.wrong(f"T1: the corners do not fit: {s['radius']}", s)
         for name, b in s["inside"]:
             if el["l"] < b["l"] - 1 or el["t"] < b["t"] - 1 or el["r"] > b["r"] + 1 or el["b"] > b["b"] + 1: self.wrong(f"T2: {s['what']} is only half to be seen, as {name} cuts it: {el} in {b}", s)
@@ -86,9 +108,10 @@ class Walk:
         # T4: from the first frame of this tip, everything is where it stays, as long as the thing itself does not move
         frames = [f for f in self.page.evaluate("frames_") if f["says"] == self.page.evaluate("tour.shown")]
         for a, b in zip(frames, frames[1:]):
-            if a["el"] == b["el"] and (a["ring"] != b["ring"] or a["tip"] != b["tip"]): self.wrong(f"T4: moved while nothing under it did: ring {a['ring']} to {b['ring']}, tip {a['tip']} to {b['tip']}", s)
+            if a["el"] == b["el"] and a["page"] == b["page"] and (a["ring"] != b["ring"] or a["tip"] != b["tip"]): self.wrong(f"T4: moved while nothing under it did: ring {a['ring']} to {b['ring']}, tip {a['tip']} to {b['tip']}", s)
         still = [f for f in frames if f["at"] > frames[0]["at"] + 400]
         if s["n"] > 1 and still and any(f["el"] != still[0]["el"] for f in still): self.wrong(f"T4: {s['what']} itself moved under the pointer, 0.4 s after the tip came: {still[0]['el']} to {still[-1]['el']}", s)
+        if "corrected" in s["head"] and not self.flip: self.wrong("it speaks of the corrected mask, and did not show the one before", s)
         # T5: the words are true now
         said = f"{s['head']} {s['text']}"
         if s["n"] == 2:
@@ -116,7 +139,7 @@ class Walk:
 
     def shot(self, s, name=""):
         self.k += 1; f = self.out / f"{self.size[0]}-{self.way}-{self.k:02}{name}.png"; self.page.wait_for_timeout(200); self.page.screenshot(path=str(f))
-        self.tips.append((f, f"{s['n']} of {s['of']}", s["head"], s["text"]) if not s.get("none") else (f, "", "no tip", ""))
+        self.tips.append((f, f"{s['n']} of {s['of']}", s["head"], s["text"]) if not s.get("none") else (f, "", s.get("why", "They answer by themselves"), ""))
 
     def press(self, what, key=None):
         """As a person does it: not before the eye has been there, with the mouse on it, or with the key."""
@@ -184,7 +207,7 @@ def sheet(tips, to):
     out = Image.new("RGB", (cols * (w + gap) + gap, rows * cell + gap), "white"); d = ImageDraw.Draw(out)
     for k, (f, n, head, text) in enumerate(tips):
         x, y = gap + k % cols * (w + gap), gap + k // cols * cell; out.paste(Image.open(f).convert("RGB").resize((w, h), Image.LANCZOS), (x, y)); d.rectangle((x - 1, y - 1, x + w, y + h), outline="#bbb")
-        d.text((x, y + h + 10), f"{n}   {head}" if n else "(no tip: they answer by themselves)", font=font(24), fill="black"); d.text((x, y + h + 44), textwrap.fill(text, 76), font=font(20), fill="#555")
+        d.text((x, y + h + 10), f"{n}   {head}" if n else f"No tip. {head}", font=font(24), fill="black"); d.text((x, y + h + 44), textwrap.fill(text, 76), font=font(20), fill="#555")
     out.save(to)
 
 
@@ -201,7 +224,7 @@ try:
                 if args.way in (None, way):
                     walk = Walk(page, home, size, way, out).go()
                     if size[0] == 1440 and way == "first": sheet(walk.tips, out / "sheet.png")
-        if not args.way:  # Skip, and Escape, at every step
+        if not args.way and not args.no_skip:  # Skip, and Escape, at every step
             for n in range(1, 8):
                 for how in ("Escape", "#tour-x"):
                     Walk(page, home, SIZES[0], "first", pathlib.Path(tempfile.mkdtemp())).go(stop=n)

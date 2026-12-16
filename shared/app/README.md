@@ -111,7 +111,7 @@ Every text as it was, with the verdict and the number of words for each screen: 
   the tool judges, what it settled, why this image needs you, the questions, what the answers did, a whole series at once, and the way out. Each must be true whatever the judge said and the person answered. The number only goes
   up. Who leaves the page gets "Go on", and a reload goes on where it was.
 - **Whoever changes a step, or a screen that it points at,** runs `uv run shared/app/test_tour.py` (10 minutes; `--size 1440 --way first` takes half a minute). It walks the tour in Chrome in six ways at three sizes, measures
-  the ring, the tip and the words at every step, and puts the pictures into `data/_work/shots/tour`. `--judge v5` walks it with another judge.
+  the ring, the tip and the words at every step (no line of text is covered in part, and a button that a tip names is inside the ring), and puts the pictures into `data/_work/shots/tour`. `--judge v5` walks it with another judge.
 - **The tour never touches your own data.** The sample is a page of its own, `/sample/`, with its own run in a temporary folder. Your run carries on, and you come back to where you were.
 - The sample always uses our own judge without the model files, also with `--judge`, so it looks the same on every computer.
 

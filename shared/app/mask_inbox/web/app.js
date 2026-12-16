@@ -703,6 +703,10 @@ function caseView(c, checking) {
   // What was corrected lights up and settles, so the eye finds it
   function glow() {
     if (!fixed().length) return;
+    if (tour.on && !tour.flip && !matchMedia('(prefers-reduced-motion: reduce)').matches) {  // in the tour they first see the mask as it was. The tip comes after that
+      tour.flip = true; st.view = 'before'; draw();
+      return setTimeout(() => { if ($('.frame') === frame && st.view === 'before') { st.view = null; draw(); glow(); } tour.flip = false; }, 1200);
+    }
     const from = performance.now(), still_ = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const step = (t) => { const x = still_ ? 1 : Math.min(1, (t - from) / 900); st.glow = Math.round(240 - 60 * x * x); if ($('.frame') !== frame || st.step !== 'result') return; draw(); if (x < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
@@ -956,14 +960,14 @@ const tourCase = () => waits().reduce((a, c) => (clear_(c) > (a ? clear_(a) : 0)
 const TOUR = [  // on: what the tip is about, and more: what is framed with it. lit: what stays light, if that is more. keep: what the tip must not cover. at: the page. until: what ends it. go: what its button does
   { n: 1, at: () => '#/', on: () => $('#live .working') || $('.routes'), text: () => ['The tool judges every mask', 'It needs no right answer for that.'], until: () => !running() && performance.now() - tour.since > 2500 },
   { n: 2, at: () => '#/', on: () => $('.routes'), text: () => { const need = inRoute('review').length; return [`${ALL.length - need} of ${plural(ALL.length, 'image')} are done`, `You check only the other ${need}.`]; }, go: () => { location.hash = caseAt(tour.id); } },
-  { n: 3, at: () => caseAt(tour.id), on: () => $('.frame:not([hidden]):not(.waiting)'), more: () => '.keys', text: () => ['This one needs you', 'Red is where its mask is likely wrong.'], go: () => $('#again')?.click(), until: () => !!$('[data-pick]') || answered() > 0 || settled(tour.id) },
-  { n: 4, at: () => caseAt(tour.id), on: () => (answered() ? null : $('.answers') || $('.foot .main')), lit: '.case', by: '.panel .part', keep: '.panel .part:first-child, .pair, .frame, .keys',  // for the first question. Then they know
+  { n: 3, at: () => caseAt(tour.id), on: () => $('.frame:not([hidden]):not(.waiting)'), more: () => '.keys', keep: '.panel .part:first-child', text: () => ['This one needs you', 'Red is where its mask is likely wrong.'], go: () => $('#again')?.click(), until: () => !!$('[data-pick]') || answered() > 0 || settled(tour.id) },
+  { n: 4, at: () => caseAt(tour.id), on: () => (answered() ? null : $('.answers') || $('.foot .main')), lit: '.case', keep: '.panel .part:first-child, .pair, .frame, .keys',  // for the first question. Then they know
     text: () => ($('.answers.pick') ? ['Only a person can tell', 'Look at both, then press A or B.'] : $('.answers') ? ['Only a person can tell', 'Look, then press your answer.'] : ['These places are still open', 'Look at them first.']), until: () => settled(tour.id) || answered() > 0 && !!$('.panel .head') },
-  { n: 5, at: () => caseAt(tour.id), on: () => ($('.panel .head') ? way_() || $('.foot .btn') : null), more: () => (way_() ? '' : '.foot .btn'), lit: '.case', by: '#scores', keep: '.frame, .keys, .looks, .foot, .panel .part:first-child, .panel .part:last-child',
-    text: () => { const b = way_(); return b?.dataset.do === 'corrected' ? ['Your answers corrected the mask', 'Press Before to compare, then accept.'] : b ? ['This mask fits your answers', 'Accept it.'] : $('.foot .main') ? ['Some places are still open', 'Look again, or decide now.'] : ['No mask is clearly right', 'Accept one anyway, or send the image back.']; }, until: () => settled(tour.id) },
+  { n: 5, at: () => caseAt(tour.id), on: () => ($('.panel .head') && !tour.flip ? way_() || $('.foot .btn') : null), more: () => (way_() ? '' : '.foot .btn'), lit: '.case', keep: '.frame, .keys, .looks, .foot, .panel .part:not(#scores)',
+    text: () => { const b = way_(); return b?.dataset.do === 'corrected' ? ['Your answers corrected the mask', 'Accept it.'] : b ? ['This mask fits your answers', 'Accept it.'] : $('.foot .main') ? ['Some places are still open', 'Look again, or decide now.'] : ['No mask is clearly right', 'Accept one anyway, or send the image back.']; }, until: () => settled(tour.id) },
   { n: 6, at: () => caseAt(tour.like), on: () => ($('.panel .head') ? way_() || $('.foot [data-do="accept"]') : null), lit: '.case', keep: '.frame, .keys, .looks, .foot', text: () => ['Here is another image', 'Does the mask fit? Then accept it.'], until: () => !tour.like || settled(tour.like) },
   { n: 6, at: () => seriesLink(tour.like), on: () => $('#take'), lit: '.series', keep: '.series > *', text: () => ['One look for a whole series', 'Then accept them all at once.'], until: () => !tour.like || !opens(CASES[tour.like]) },
-  { n: 7, at: () => '#/', on: () => $('#export'), text: () => [`${plural(inRoute('accept').length, 'mask')} ${inRoute('accept').length === 1 ? 'is' : 'are'} approved`, 'Find them under Export. A lab\'s software can send images and collect masks by itself.'], go: () => tourEnd() },
+  { n: 7, at: () => '#/', on: () => $('#export'), edge: true, text: () => [`${plural(inRoute('accept').length, 'mask')} ${inRoute('accept').length === 1 ? 'is' : 'are'} approved`, 'Find them under Export. A lab\'s software can send images and collect masks by itself.'], go: () => tourEnd() },
 ];
 const LOST = { text: () => ['The tour is still on', ''], go: () => { location.hash = TOUR[tour.i].at(); } };  // they went to another page: it waits there, and leads back
 function tourStart(kept) {  // kept: what it had reached before a reload
@@ -1004,26 +1008,55 @@ function tourFrame() {  // follows the lit part on every frame, so scrolling, re
     if ($('#tour-x')) $('#tour-x').onclick = () => tourEnd(true);
     if ($('#tour-lab')) $('#tour-lab').onclick = () => { memory('tour', false); location.assign('/#/connect'); };
     if (step.go) { $('#tour-n').onclick = () => { step.go(); if (tour.on && !lost) tour.i += 1; }; if (!lost) $('#tour-n').focus({ preventScroll: true }); }
-    if (!same) { tour.size = ''; if (!matchMedia('(prefers-reduced-motion: reduce)').matches) [tip, ring].forEach((x) => x.animate([{ opacity: 0 }, { opacity: 1 }], 160)); }
+    if (!same) { tour.size = tour.sign = ''; tour.wide = 0; if (!matchMedia('(prefers-reduced-motion: reduce)').matches) [tip, ring].forEach((x) => x.animate([{ opacity: 0 }, { opacity: 1 }], 160)); }
   }
   [...box.children].forEach((x) => { if (x !== tip) x.hidden = lost; }); $('.cover', box).hidden = !tour.info;
-  const w = tip.offsetWidth, h = tip.offsetHeight, put = (x, y) => { tip.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`; };
-  if (lost) return put((W - w) / 2, H - h - 12);
-  if (tour.size !== size) { tour.size = size; if (b.top < 12 || b.bottom > H - 12) { el.scrollIntoView({ block: 'center' }); return; } }
-  // The ring: at the same distance on all sides, and whole, also around something at the edge of the window. 8 pixels in all, as the buttons stand that far apart
-  const p = Math.max(0, Math.min(4, b.left - 4, b.top - 4, W - b.right - 4, H - b.bottom - 4)), r = { left: b.left - p, top: b.top - p, right: b.right + p, bottom: b.bottom + p };
-  const set = (n, x, y, x2, y2) => Object.assign(n.style, { left: `${x}px`, top: `${y}px`, width: `${Math.max(0, x2 - x)}px`, height: `${Math.max(0, y2 - y)}px` });
-  set(ring, r.left, r.top, r.right, r.bottom); set($('.cover', box), r.left, r.top, r.right, r.bottom); ring.style.borderRadius = `${(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 4) + p}px`;
-  // Some steps need more than the thing they point at: to answer a question you must see the image
-  const l = step.lit ? $(step.lit).getBoundingClientRect() : r, [a, c, d, e] = box.children, air = step.lit ? 24 : 0;
-  set(a, 0, 0, W, l.top); set(c, 0, l.bottom, W, H); set(d, 0, l.top, l.left - air, l.bottom); set(e, l.right + air, l.top, W, l.bottom);
-  // The tip: below, above, left or right, at the first place where it covers nothing that they need now, else where it covers least
-  const keep = [r, ...(step.keep ? [...document.querySelectorAll(step.keep)].map((x) => x.getBoundingClientRect()).filter((x) => x.width) : [])], spots = [];
-  const by = step.by && $(step.by)?.getBoundingClientRect(); if (by) spots.push([(by.left + by.right - w) / 2, by.top + g]);
-  for (const q of by ? [by, r] : [r]) { const mid = (q.left + q.right - w) / 2; spots.push([mid, q.bottom + g], [mid, q.top - g - h], [q.left - g - w, q.top], [q.right + g, q.top], [q.left - g - w, q.bottom - h], [q.right + g, q.bottom - h]); }
-  spots.push([W - w - 12, 12], [12, 12], [W - w - 12, H - h - 12], [12, H - h - 12]);
-  const over = ([x, y]) => keep.reduce((n, k) => n + Math.max(0, Math.min(x + w, k.right) - Math.max(x, k.left)) * Math.max(0, Math.min(y + h, k.bottom) - Math.max(y, k.top)), 0);
-  put(...spots.map(([x, y]) => [Math.min(W - w - 12, Math.max(12, x)), Math.min(H - h - 12, Math.max(12, y))]).reduce((m, s_) => (over(s_) < over(m) ? s_ : m)));
+  let r = { left: 0, top: 0, right: 0, bottom: 0 };
+  if (!lost) {
+    if (tour.size !== size) { tour.size = size; if (b.top < 12 || b.bottom > H - 12) { el.scrollIntoView({ block: 'center' }); return; } }
+    // The ring: at the same distance on all sides, and 12 pixels from the edge of the window. 8 pixels in all, as the buttons stand that far apart
+    const p = Math.max(-4, Math.min(4, Math.min(b.left, b.top, W - b.right, H - b.bottom) - 16)), set = (n, x, y, x2, y2) => Object.assign(n.style, { left: `${x}px`, top: `${y}px`, width: `${Math.max(0, x2 - x)}px`, height: `${Math.max(0, y2 - y)}px` });
+    r = { left: b.left - p, top: b.top - p, right: b.right + p, bottom: b.bottom + p };
+    set(ring, r.left, r.top, r.right, r.bottom); set($('.cover', box), r.left, r.top, r.right, r.bottom); ring.style.borderRadius = `${Math.max(2, (parseFloat(getComputedStyle(el).borderTopLeftRadius) || 4) + p)}px`;
+    // Some steps need more than the thing they point at: to answer a question you must see the image
+    const l = step.lit ? $(step.lit).getBoundingClientRect() : r, [a, c, d, e] = box.children, air = step.lit ? 24 : 0;
+    set(a, 0, 0, W, l.top); set(c, 0, l.bottom, W, H); set(d, 0, l.top, l.left - air, l.bottom); set(e, l.right + air, l.top, W, l.bottom);
+  }
+  // The tip covers nothing that they need now, and no line of text in part: that looks broken. On a phone there is no room for both, and the image comes first. On an image it is as wide as the panel beside it
+  const side = !lost && W > 900 && $('.case .panel')?.getBoundingClientRect(); const wide = (x) => { tip.style.width = x ? `${x}px` : ''; tip.style.maxWidth = x ? 'none' : ''; };
+  wide(side ? side.width - 24 : step.edge && tour.wide);
+  let w = tip.offsetWidth, h = tip.offsetHeight; const all = units(), keep = step.keep ? [...document.querySelectorAll(step.keep)].map((x) => x.getBoundingClientRect()).filter((x) => x.width) : [];
+  const sign = `${says} ${size} ${[...all, ...keep].map((x) => `${Math.round(x.left - r.left)} ${Math.round(x.top - r.top)}`)}`;
+  if (tour.sign !== sign) {
+    const same = tour.sign?.startsWith(`${says} ${size} `), meets = (x, y, k, m = 0) => Math.max(0, Math.min(x + w, k.right) - Math.max(x, k.left) + m) * Math.max(0, Math.min(y + h, k.bottom) - Math.max(y, k.top) + m);
+    const bad = ([x, y]) => [...keep, r].reduce((n, k) => n + meets(x, y, k, 8), 0) + (W > 900 ? 1e6 : 1) * all.filter((k) => meets(x, y, k) > 1 && (k.left < x - 1 || k.right > x + w + 1 || k.top < y - 1 || k.bottom > y + h + 1)).length;
+    const held = same && [r.left + tour.put[0], r.top + tour.put[1]];
+    if (!held || bad(held)) {
+      const spots = [], fit = ([x, y]) => [Math.min(W - w - 12, Math.max(12, x)), Math.min(H - h - 12, Math.max(12, y))];
+      if (side) { const from = r.left > side.left ? r.top - h - g : side.top; for (let y = side.top + 12; y <= side.bottom - h - 12; y += 1) spots.push([side.left + 12, y]); spots.sort((m, n) => Math.abs(m[1] - from) - Math.abs(n[1] - from)); } else {
+        const mid = (r.left + r.right - w) / 2, near = []; for (let x = 0; x <= 240; x += 6) for (let y = 0; y <= 48; y += 6) near.push([x, y], [-x, y]); near.sort((m, n) => m[0] ** 2 + m[1] ** 2 - n[0] ** 2 - n[1] ** 2);  // a little to the side, or further away
+        const from = lost ? [[(W - w) / 2, H - h - 12, 0, -1]] : [[mid, r.bottom + g, 0, 1], [mid, r.top - g - h, 0, -1], [r.left - g - w, r.bottom - h, -1, -1], [r.right + g, r.top, 1, 1], [W - w - 12, 12, -1, 1], [12, H - h - 12, 1, -1]];
+        for (const [x, y, , down] of from) for (const [i, j] of near) spots.push([x + i, y + j * down]);
+      }
+      let least = Infinity, now = 0; const look = (l) => { for (const s_ of l) { const n = bad(s_); if (n < least) { least = n; tour.wide = now; tour.put = [s_[0] - r.left, s_[1] - r.top]; } if (!n) return true; } };
+      if (step.edge && W > 900) {  // it ends where the ring ends. So its width gives way
+        for (const x of [0, 320, 360, 400, 440, 480, 520]) { now = x; wide(x); w = tip.offsetWidth; h = tip.offsetHeight; if (look(Array.from({ length: 13 }, (_, i) => fit([r.right + 4 - w, r.bottom + g + 4 * i])))) break; }
+        wide(tour.wide); w = tip.offsetWidth; h = tip.offsetHeight;
+      } else look(spots.map(fit));
+    }
+    tour.sign = sign;
+  }
+  tip.style.transform = `translate(${Math.round(r.left + tour.put[0])}px, ${Math.round(r.top + tour.put[1])}px)`;
+}
+// What on the page must not be covered in part: each line of text, and what belongs together in the panel
+function units() {
+  const out = [], words = document.createTreeWalker($('#app'), NodeFilter.SHOW_TEXT), line = document.createRange(), add = (x, node) => {
+    const clip = node.closest('.scroll')?.getBoundingClientRect(), top = clip ? Math.max(x.top, clip.top) : x.top, bottom = clip ? Math.min(x.bottom, clip.bottom) : x.bottom;
+    if (x.width > 2 && bottom - top > 2 && bottom > 0 && top < innerHeight) out.push({ left: x.left, right: x.right, top, bottom }); };
+  while (words.nextNode()) { const n = words.currentNode; if (!n.data.trim() || !n.parentElement.checkVisibility()) continue; line.selectNodeContents(n); for (const x of line.getClientRects()) add(x, n.parentElement); }
+  document.querySelectorAll('.panel :is(button, .scale, .pin), .top .note').forEach((x) => add(x.getBoundingClientRect(), x));
+  document.querySelectorAll('[data-tab]').forEach((x) => { const from = $('b', x).getBoundingClientRect(), to = $('.name', x).getBoundingClientRect(); add({ left: from.left, right: to.right, top: from.top, bottom: from.bottom, width: to.right - from.left }, x); });  // a number and its name
+  return out;
 }
 
 function render() {
