@@ -5,4 +5,4 @@ memory: 48G
 gpu: 24G
 hours: 1
 outputs: workspaces/yoel/judge-audit/out_ref_25d
-status: pending
+status: running (started 17:48 UTC under 48G RAM / 24G GPU cap, commit 37039d58)
