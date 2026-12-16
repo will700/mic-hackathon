@@ -7,3 +7,4 @@
 - **Needs:** nothing
 - **Owner:** Will (day run), since 2026-12-16
 - **Source:** workspaces/will/dayrun/e22/report_e22_fix.md
+- **Result:** 2026-12-16. Roughly, not a guarantee: one model's vesicle masks, 5 checked volumes: median 32% accepted, 7% bad, 13% of labs above 10%; 11 mixed models need ~10 volumes and a stricter cut (median 6% bad, 24% of labs above 10%). Placenta: 3 volumes enough (0% bad). Details: `workspaces/will/dayrun/e32/report_e32.md`

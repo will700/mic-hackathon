@@ -1759,6 +1759,17 @@
 "result": "No: all its gain is on 8-bit (per sequence 54.1% -> 60.6%, 36 sequences); 16-bit unchanged at luck (25.1%, 6 sequences). Supports sending 16-bit lamella to Review for first place (E21). e24/by_bits.py",
 "status": "info",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "14:47",
+"who": "Will (day run)",
+"ds": "all",
+"name": "E32 (test queue, added by the day run): a lab sets its own one-mask vesicle Accept limit from k checked volumes of its own model masks (our 11 models' masks; reference = cross-half model; truth = vote); 200 draws per k; two tries (cut for 10% and for 5% bad on the checked volumes, promise 10%)",
+"why": "E22 broke the given-mask limits on model output: can a lab restore Accept by checking a few volumes?",
+"result": "Roughly, not as a guarantee. One model's masks, 5 checked volumes: median 32% accepted, 7% bad, but 13% of labs end above 10% (10% above 20%). Masks from 11 mixed models: 10 checked volumes with the stricter cut: median 30% accepted, 6% bad, 24% of labs above 10%; with the plain cut about half the labs end above 10%. Placenta (contrast): one model, 3 volumes, 69% accepted, 0% bad. Say: vesicle Accept for your own model needs about 5 to 10 checked volumes and still varies. e32/report_e32.md, report_e32_cal5.md",
+"status": "info",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }
