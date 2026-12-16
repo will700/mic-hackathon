@@ -27,7 +27,6 @@ maskcheck run my-images --object lamella
 ```csv my-images/results/decisions.csv
 case,outcome,decided_by,mask,next_step,tool_said,mode,placeholder_scores,source,corrected
 img_0022,review,,,,review,balanced,False,,
-img_0101,reject,tool,,,reject,balanced,False,,
 img_0159,accept,tool,1,,accept,balanced,False,model_1,
 ```
 
@@ -81,10 +80,10 @@ If you changed files since the last run, run the tool again first. It then check
 The best mask of each image comes first.
 
 ```csv my-images/results/scores.csv
-case,rank,mask,source,rank_score,quality,places_to_check,placeholder_scores,image_fit,disagreement
-img_0127,1,2,model_2,75.0,89.1,2,False,75.0,99.7
-img_0127,2,1,model_1,50.0,98.8,2,False,50.0,99.8
-img_0127,3,3,model_3,25.0,96.5,2,False,25.0,99.7
+case,rank,mask,source,rank_score,quality,places_to_check,placeholder_scores,image_fit,physics,disagreement
+img_0127,1,2,model_2,75.0,89.1,2,False,75.0,98.6,99.7
+img_0127,2,1,model_1,50.0,98.8,2,False,50.0,100.0,99.8
+img_0127,3,3,model_3,25.0,96.5,2,False,25.0,100.0,99.7
 ```
 
 | Column | Meaning |
@@ -103,7 +102,7 @@ img_0127,3,3,model_3,25.0,96.5,2,False,25.0,99.7
 - **Which mask of this image is the best?** Use `rank`. Do not sort the masks of one image by `quality`: the best mask can have a lower one than the second, as in this example.
 - **Which images are the worst?** Sort the rows with rank 1 by `quality`, lowest first.
 
-For lamellae with three or more masks, the two come from different checks. The order says which mask fits the image best where the masks differ. The quality says how much the mask agrees with the others: 80 means that of the masks we tested with that much agreement, 80 in 100 were good.
+For lamellae with three or more masks, the two come from different checks. Masks whose lamella is in one piece come first, and then the one that fits the image best where the masks differ. The quality says how much the mask agrees with the others: 80 means that of the masks we tested with that much agreement, 80 in 100 were good.
 
 The names of the reasons come from the judge and can change. A column is there only if the judge used that reason. Let your software read the columns by name, and expect others. Today they are `image_fit` (fits the image), `physics` (right shape) and `disagreement`. Take care with the last one: a **high** number means that the mask agrees with the others.
 

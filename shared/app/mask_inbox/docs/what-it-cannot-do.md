@@ -26,7 +26,7 @@ Measured on the images and masks of the hackathon, for which the right answer is
 | **Bad masks among those** | About 3 in 100 | None | None |
 | **Order of the masks,** 0 is luck and 1 is perfect | See below | 0.89 | 0.93 |
 
-For lamellae, a mask counts as bad if it is worse than three quarters of the masks we had. That is strict: more than 0.4% of its pixels are wrong. For the order, we added a mask that a person had corrected to the three. The tool put that one first in 59% of the images. With luck it would be 25%.
+For lamellae, a mask counts as bad if it is worse than three quarters of the masks we had. That is strict: more than 0.4% of its pixels are wrong. For the order, we added a mask that a person had corrected to the three. The tool put that one first in 66% of the images. With luck it would be 25%.
 
 **Expect it to do worse on your images,** for these reasons:
 

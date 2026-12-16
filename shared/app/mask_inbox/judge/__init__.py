@@ -4,7 +4,7 @@ overnight_judge.py (version 5). The maths and the limits are theirs, unchanged. 
 know our notes. How to bring in a newer version: shared/app/README.md. How good it is: docs/notes/2026-12-16-best-results-by-deliverable.md.
 
 Three or more masks: the masks are compared with each other.
-  Lamella: ordered by how well each mask fits the image. The score comes from how far the first one agrees with the others.
+  Lamella: masks whose lamella is in one piece come first (Fred's rule), then by how well each mask fits the image. The score comes from how far the first one agrees with the others.
   Volumes: ordered by agreement. The first one is accepted if it agrees with the others at least as much as the good ones we have seen.
 One or two masks: a person decides, as there is too little to compare. With a reference model (models.py), each mask of a volume is
 compared with the one our own model draws, and accepted from a limit."""
@@ -14,6 +14,7 @@ from . import checks, models
 
 N = json.loads((pathlib.Path(__file__).parent / "numbers.json").read_text())  # made by shared/app/judge_numbers.py
 MODES = ("cautious", "balanced", "lenient")
+ONE_PIECE = 0.001  # at most this share of a lamella may lie outside its biggest piece
 CFG = {"lamella": dict(fg=[2], frag=[1, 2, 3, 4], layer=(1, 2), spacing=(1, 1), down=2, what="lamella"),
        "vesicle": dict(fg=[1], frag=[1], spacing=(2, 1, 1), down=1, what="vesicle"),
        "placenta": dict(fg=[1], frag=[1], spacing=(1, 1, 1), down=2, what="tissue")}
@@ -56,10 +57,13 @@ def several_flat(image, masks):
     cfg = CFG["lamella"]; img, ms = prepare(image, masks, cfg, True); n, L, out = len(ms), N["lamella"], []
     agree = [float(np.mean([(m == o).mean() for j, o in enumerate(ms) if j != i])) for i, m in enumerate(ms)]
     order = checks.energy(img, ms).argsort().argsort()
+    share = [checks.loose(m, 2) for m in masks]; split = [s > ONE_PIECE for s in share]
+    behind = [s and not all(split) for s in split]
     for i, m in enumerate(ms):
         place, quality = (order[i] + 1) / (n + 1), unit(np.interp(agree[i], L["iso_x"], L["iso_y"]))
-        out.append(one_mask(place, quality, back(np.mean([o != m for j, o in enumerate(ms) if j != i], 0).astype(np.float32), cfg["down"], image.shape),
+        out.append(one_mask(place / (n + 1) if behind[i] else place, quality, back(np.mean([o != m for j, o in enumerate(ms) if j != i], 0).astype(np.float32), cfg["down"], image.shape),
                             fit=(place, f"Where the masks differ, {'this one fits the image best' if order[i] == n - 1 else 'another one fits the image better'}."),
+                            shape=(1 - min(100 * share[i], 1), f"The lamella is in pieces: {100 * share[i]:.1f}% of it lies outside its biggest piece." if split[i] else "The lamella is in one piece."),
                             others=(agree[i], f"On average, {100 * agree[i]:.1f}% of its pixels are the same as in the other masks.")))
     top = int(np.argmax([r["rank_score"] for r in out])); q = out[top]["quality"]
     return {"masks": out, "verdict": {m: "accept" if q >= L["accept_from"][m] else "reject" if q <= L["reject_below"] else "review" for m in MODES},

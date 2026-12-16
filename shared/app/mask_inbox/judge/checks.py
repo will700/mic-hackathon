@@ -164,6 +164,12 @@ def shape_frame(mask, ctx, **k):
     return result(-v, f"Near the sides of each slice, {v:.1f} times as much is marked as in the whole volume.")
 
 
+def loose(mask, c):
+    """The share of a material that lies outside its biggest piece."""
+    sizes = np.bincount(ndi.label(mask == c)[0].ravel())[1:]
+    return float(1 - sizes.max() / sizes.sum()) if len(sizes) else 1.0
+
+
 def weighted_vote(mask, others, fits):
     """The overlap (Dice) of a mask with a vote of the others, in which a mask that fits the image counts for more. A voxel needs a third of the votes."""
     w = np.clip(np.asarray(fits, float), 1e-3, None) ** 4

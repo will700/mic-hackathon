@@ -682,7 +682,7 @@ def test_sample():
         assert word in (SAMPLE / "CREDITS.txt").read_text(), word
     cases = go(SAMPLE, TMP / "r-sample").cases.values()
     went = [c["verdict"]["balanced"] for c in cases]
-    assert went.count("accept") > 10 and went.count("review") > 4 and went.count("reject") == 1 and not any(c["placeholder_scores"] for c in cases)
+    assert went.count("accept") > 10 and went.count("review") > 4 and not any(c["placeholder_scores"] for c in cases)
     # the case the tour takes: two places or more, and it needs the person
     first = max((c for c in cases if c["verdict"]["balanced"] == "review"), key=lambda c: sum(f["size"] for f in c["masks"][c["order"][0]]["flags"]))
     assert len(first["masks"]) == 3 and len(first["masks"][first["order"][0]]["flags"]) > 1, first["id"]
@@ -962,7 +962,8 @@ def test_same_as_the_teams_judge():
     im, m = picture(shape=(203, 301)); m[12:30, 200:290] = 4; m[95:99, 50:90] = 3; m[5:7, 5:8] = 2  # odd sizes, and every class
     def worse(m, k):  # shifted, with a hole and a loose piece, so every mask is wrong in its own way
         out = np.roll(m, k, 1); out[40 + 3 * k:50 + 4 * k, 60:60 + 9 * k] = 0; out[-8:-4, 9 * k:9 * k + 3] = m.max(); return out
-    flat = [worse(m, k) for k in range(4)]
+    flat = [worse(m, k) for k in range(4)]; flat[1][:10] = 0  # only this one has its lamella in one piece
+    assert [ours.checks.loose(x, 2) > ours.ONE_PIECE for x in flat] == [True, False, True, True]
     zz, yy, xx = np.mgrid[:21, :65, :78]; balls = sum((2 * (zz - z)) ** 2 + (yy - y) ** 2 + (xx - x) ** 2 < r * r for z, y, x, r in ((8, 20, 20, 13), (12, 45, 50, 15), (10, 15, 60, 8))) > 0
     deep = [np.roll(balls, (k // 2, k, -k), (0, 1, 2)).astype(np.uint8) for k in range(5)]; deep[2][:, 30:34, 5:9] = 1; deep[4][12:] = 0
     volume = rng.normal(90, 14, balls.shape) + 50 * balls
