@@ -139,7 +139,7 @@ Do not break these. Each has a check in `test_app.py`.
 | `mask_inbox/judge/` | The judge that comes with the tool |
 | `judge_numbers.py` | Brings in a new version of it |
 | `mask_inbox/__init__.py` | The working name (one constant) and the kinds of object |
-| `mask_inbox/web/` | The page. It started as a copy of `workspaces/yoel/mockup/app`. Its rules: `design-system.html` there. The font Inter 4.1 is in it as `inter.woff2`: weights 400 to 600 and the Latin, Greek and arrow characters, made with `fonttools`. Licence beside it |
+| `mask_inbox/web/` | The page. It started as a copy of `workspaces/yoel/mockup/app`. Its rules: `design-system.html` there. The font Inter 4.1 is in it as `inter.woff2`: weights 400 to 600, sizes 14 to 32 (large letters are narrower) and the Latin, Greek and arrow characters, made with `fonttools`. Licence beside it |
 | `mask_inbox/docs/` | The docs, and the page that shows them. Also as plain text: `maskcheck docs`, and `/llms.txt` for coding agents, both made from the list of pages. `coding-agent.md` is also the source of the skill that `maskcheck skill` writes |
 | `mask_inbox/look.py` | `maskcheck check-folder`: did every image find its masks, and a picture of what the class numbers mean |
 | `server/` | The container, its compose file, the service for a computer without Docker, and `try.sh`, which follows the docs page on a throw-away Linux computer |

@@ -697,7 +697,7 @@ function caseView(c, checking) {
     if (r === 'reject') return ['The tool sent this back', 'No mask is good enough. It needs a new image or new masks, unless you accept one.'];
     const places_ = first(c, best(c)), more = c.limit && (c.problem || !places_ && !compared(c)) ? ` ${c.limit}` : '';  // else it stands with the checks
     if (compared(c) && !places_) return ['Nothing stands out, so look for yourself', `Nowhere do most of the other masks disagree with mask ${top + 1}. They can all share a mistake.${more}`];
-    return ['The tool is not sure, so you decide', `${one ? 'This mask' : `${name} looks best, but it`} ${compared(c) ? 'is likely' : 'may be'} wrong in ${plural(places_, 'place')}, shown in red.${more}`.replace(/^This mask may be wrong in 0 places, shown in red\. /, '')];
+    return ['The tool is not sure. You decide.', `${one ? 'This mask' : `${name} looks best, but it`} ${compared(c) ? 'is likely' : 'may be'} wrong in ${plural(places_, 'place')}, shown in red.${more}`.replace(/^This mask may be wrong in 0 places, shown in red\. /, '')];
   }
   const scale = () => {  // one line from 0 to 100 with the limits of this mode, if the judge says where they are
     if (!c.cuts?.[mode]) return '';
