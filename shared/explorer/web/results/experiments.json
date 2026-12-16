@@ -1814,6 +1814,17 @@
 "result": "Trade-off as expected: on the 3 given model masks balanced accepts 68% with 2.2% bad (shipped: 63%, 3.6%) and its first mask is right on 99.73% of pixels (v5 99.60%; changed in 89 images); but it finds the corrected mask among the 4 given only 30% per image (shipped 66%). Use it for pools of model outputs (a lab), keep image fit for the organisers' corrected-mask test. e24/report_judge_with_reference_accept_agree.md",
 "status": "info",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "14:51",
+"who": "Will (day run)",
+"ds": "lamella",
+"name": "E23c: E23 with the agreement variant (judge_with_reference_accept_agree)",
+"why": "does ordering by agreement fix the lamella Accept on model-only pools?",
+"result": "No change there: 3 random own masks, balanced still accepts 11%, 34% (per draw) to 47% (per sequence) below the strict line, none below 99% right; the strict line is relative to the given models and 86% of our masks fall under it. Pools with given masks improve: 2 given + 1 own balanced 30% accepted, 3.2% bad (shipped 26%, 8.2%); 3 given 68%, 4.1% per sequence. e23/report_e23c.md",
+"status": "info",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }

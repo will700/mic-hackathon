@@ -41,7 +41,7 @@ def load(i):
 def run_case(i):
     f = f"{OUT}/{i}.json"
     if os.path.exists(f): return
-    from judge_with_reference import judge_with_reference_accept as J
+    import judge_with_reference as JR; J = getattr(JR, os.environ.get("JUDGE", "judge_with_reference_accept"))
     img, given, own, truth = load(i); allm = {**given, **own}; o, g = sorted(own), sorted(given)
     rng = np.random.default_rng(int(i[4:]))
     cfg = [("one", [str(rng.choice(o))]) for _ in range(2)] + [("rand3", list(rng.choice(o, 3, replace=False))) for _ in range(3)]
