@@ -1968,6 +1968,17 @@
 "result": "No, it hurts on v6: per image 67.7% -> 55.4%, per sequence 60.9% -> 50.8%; 2 images fixed, 10 broken (7 sequences); 16-bit unchanged. Dropped as agreed in the item; the check half was not used. e43/report_e43_look.md",
 "status": "dropped",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "18:50",
+"who": "Will (day run)",
+"ds": "all",
+"name": "Restart (day run, after the 5-hour usage limit stopped it at about 18:20): E41 vesicle worker killed after finishing all 47 volumes; placenta continues with 4 workers",
+"why": "",
+"result": "",
+"status": "info",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }

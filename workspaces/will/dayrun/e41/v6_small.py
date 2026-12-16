@@ -65,6 +65,14 @@ def report():
         for (k, rule), g in D.groupby(["k", "rule"]):
             v = g.groupby("case")[["rho", "best", "lost"]].mean()
             out.append(f"| {k} | {rule} | {v.rho.mean():.2f} | {v.best.mean():.0%} | {v.lost.mean():.3f} |")
+        out += ["", "Difference from v6 as it is, order (95% interval from redrawing volumes):", ""]
+        rng = np.random.default_rng(0)
+        for k, g in D.groupby("k"):
+            p = g.groupby(["case", "rule"]).rho.mean().unstack()
+            for rule in ("reference", "average of reference and agreement ranks"):
+                d = (p[rule] - p["v6 as it is"]).values
+                bs = [rng.choice(d, len(d)).mean() for _ in range(2000)]
+                out.append(f"- {k} masks, {rule}: {d.mean():+.2f} ({np.percentile(bs, 2.5):+.2f} to {np.percentile(bs, 97.5):+.2f})")
         out.append("")
     txt = "\n".join(out); open(os.path.join(HERE, "report_e41.md"), "w").write(txt); print(txt)
 
