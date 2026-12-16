@@ -201,7 +201,7 @@ def walk(page):
     tool = Tool(f)
     with flow("F4 and H3: the page and the terminal say the same, also while the page is open"):
         assert numbers(page, f) == (1, 1, 1); tool.stop()
-        g = some("plain", GOOD, ASKS); cli("run", g, "--object", "lamella"); tool = Tool(g); tool.done(2); some("plain", GOOD2); cli("run", g); until(lambda: tool.state()["run"]["approved"]["ready"] == 2, 5, "the page after a run in the terminal"); tool.stop()
+        g = some("plain", GOOD, ASKS); cli("run", g, "--object", "lamella"); tool = Tool(g); tool.done(2); some("plain", GOOD2); cli("run", g); until(lambda: tool.state()["run"]["approved"]["ready"] == 2, 3, "the page after a run in the terminal"); tool.stop()
         some("mine", GOOD2, ASKS2); assert "2 accepted, 2 need a person, 1 sent back." in cli("run", f)[1]; tool = Tool(f)
         tool.decide(ASKS, mask=2); tool.decide(BAD, "reject", next_step="image again"); tool.decide(GOOD, "reject", next_step="segment again"); until(lambda: tool.state()["run"]["approved"]["ready"] == 2)
         assert numbers(page, f) == (2, 1, 2)
