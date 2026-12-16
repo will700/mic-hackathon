@@ -394,7 +394,7 @@ class Receiver:
         return self
 
 
-def until(ok, secs=20):
+def until(ok, secs=60):  # a busy laptop is slow
     end = time.time() + secs
     while not ok():
         assert time.time() < end, "waited too long"

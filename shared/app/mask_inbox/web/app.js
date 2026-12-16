@@ -274,6 +274,13 @@ async function download(name) {  // the tool makes these files, so the page and 
 }
 
 /* Case */
+// An answer or a decision counts only if the question or result it is about has been on the screen for a moment, and the press began on
+// it. Else a double click or a held key also settles the next image, which nobody has seen. The one rule for mouse, touch and keys
+const press = { at: 0, held: false, shown: 0 };  // shown: when the panel last changed
+addEventListener('pointerdown', () => { press.at = performance.now(); press.held = false; }, true);
+addEventListener('keydown', (e) => { press.held = e.repeat; if (!e.repeat) press.at = performance.now(); }, true);
+addEventListener('keyup', () => { press.held = false; }, true);
+const meant = () => { const t = performance.now(), from = t - press.at < 1000 ? press.at : t; return !press.held && from - press.shown > 400; };  // a click without a press comes from a screen reader
 let shown = null, loaded = {};  // loaded: the masks of the case on screen. One case at a time, as a volume takes tens of megabytes here
 function unpack(c) {
   const from = picture(c, 'masks.gz');
@@ -290,7 +297,7 @@ function caseView(c, checking) {
   const r = route(c), queueNow = inRoute(r), at = queueNow.indexOf(c);
   const link = (x) => `#/case/${encodeURIComponent(x.id)}${route(x) === 'review' ? '/check' : ''}`;  // a new image opens on its first question
   const go = (k) => queueNow[k] && link(queueNow[k]);
-  const st = { mask: said(c).mask ?? c.order[0] ?? 0, z: 0, flag: -1, step: 'result', view: null, pick: null, open: false, last: null, glow: 180, since: performance.now(), round: {}, lit: null, doubts: false, line: null, data: null, img: null, k: 1, x: 0, y: 0 };
+  const st = { mask: said(c).mask ?? c.order[0] ?? 0, z: 0, flag: -1, step: 'result', view: null, pick: null, open: false, last: null, glow: 180, round: {}, lit: null, doubts: false, line: null, data: null, img: null, k: 1, x: 0, y: 0 };
   const flags = () => c.masks[st.mask]?.flags || [];
   const answers = () => said(c).flags || {};
   const fkey = (i) => `${st.mask}:${i}`, got = (i) => answers()[fkey(i)];
@@ -311,6 +318,7 @@ function caseView(c, checking) {
 
   /* Decide: three ways out, each says what happens next */
   async function settle(what) {
+    if (!meant()) return;
     const before = { ...said(c) }, { files } = c, list = inRoute('review'), at = list.indexOf(c), yes = what === 'accept' || what === 'corrected', m = yes ? sel() : 0;
     if (!await tell([decisionLine(c, yes ? { outcome: 'accept', mask: m, corrected: what === 'corrected' && { key: fixKey(c, m) } } : { outcome: 'reject', next: what })])) return;
     note = { text: yes ? `${c.id}: mask ${m + 1} accepted${what === 'corrected' ? ', with your corrections' : ''}.` : `${c.id}: sent back. Next step: ${STEP[what]}.`, label: 'Undo decision', act: async () => {
@@ -328,6 +336,7 @@ function caseView(c, checking) {
   if (c.status === 'failed') {
     $('.view').innerHTML = `<p class="nothing">There is no image to show.</p>`; $('.under').remove();
     $('.panel').innerHTML = `<div class="scroll"><div class="part"><h2>${esc(c.why)}</h2><p>${esc(c.error)}</p><p>${esc(c.fix)}</p></div></div><div class="foot">${back}</div>`;
+    press.shown = performance.now();
     keys = (e) => { const what = { I: 'image again', M: 'segment again' }[e.key.toUpperCase()]; if (what && !e.metaKey && !e.ctrlKey && !e.altKey) settle(what); };
     return wire();
   }
@@ -485,7 +494,7 @@ function caseView(c, checking) {
     Object.assign(st, { step: 'check', more: false, arrived: true, flag: i, pick: null, view: null, lit: null });
     panel(); aim(f);
   }
-  function result(_, keep = null) { Object.assign(st, { step: 'result', pick: keep, view: null, lit: null, k: 1, since: performance.now() }); glide(); const p = places()[0]; if (p) st.z = p.f.z; panel(); draw(); glow(); }
+  function result(_, keep = null) { Object.assign(st, { step: 'result', pick: keep, view: null, lit: null, k: 1 }); glide(); const p = places()[0]; if (p) st.z = p.f.z; panel(); draw(); glow(); }
   // What was corrected lights up and settles, so the eye finds it
   function glow() {
     if (!fixed().length) return;
@@ -513,6 +522,7 @@ function caseView(c, checking) {
   const word = (f, v) => { const k = means(f, v); return v === 'unsure' ? 'not sure' : k == null ? 'a mix' : norm(!k && c.classes.length < 3 ? two(f)[1][0] : c.classes[k]); };
   async function answer(list, v) {
     if (v === 'more' || v === 'less') { st.more = v === 'more'; return panel(); }
+    if (!meant()) return;
     if (typeof v === 'number') v = v === flags()[list[0]].says ? 'mask' : v === flags()[list[0]].others ? 'others' : v;
     const before = Object.fromEntries(list.map((i) => [fkey(i), got(i) ?? null]));
     if (!await tell(answerLines(c, Object.fromEntries(list.map((i) => [fkey(i), v]))))) return;
@@ -525,6 +535,7 @@ function caseView(c, checking) {
   function drawing() { st.step = 'draw'; st.line = { on_: sel() }; st.last = null; st.view = null; panel(); draw(); }
   function name_(id) { const f = said(c).spots[id]; st.step = 'name'; st.line = { id, on_: sel(), says: f.says, points: f.path.slice(1, -1).split('L').map((p) => p.split(' ').map(Number)) }; panel(); draw(); }
   async function spotIs(k) {
+    if (!meant()) return;
     const { id, points, on_ } = st.line, old = id && said(c).spots?.[id], before = new Set(Object.keys(said(c).spots || {}));
     if (!await tell([spotLine(id, points?.map(raw), k)])) return;
     const now_ = id ?? +Object.keys(said(c).spots || {}).find((x) => !before.has(x));
@@ -649,6 +660,7 @@ function caseView(c, checking) {
     if ($('#undo')) $('#undo').onclick = async () => { if (st.last.spot) { const { spot, was } = st.last; if (await tell([spotLine(spot, was?.path, was?.says ?? null)])) { st.last = null; result(); } return; } if (!await tell(answerLines(c, st.last.before))) return; const i = st.last.list[0]; st.mask = +Object.keys(st.last.before)[0].split(':')[0]; st.last = null; pick(i); };
     if ($('#more')) $('#more').onclick = () => answer([...same(st.last.list[0])], st.last.v);
     wire();
+    press.shown = performance.now();
     if (had) $('.panel h2').focus({ preventScroll: true });  // a keyboard user carries on where they were
   }
   keys = (e) => {
@@ -660,7 +672,7 @@ function caseView(c, checking) {
     const say = st.step === 'check' ? digit ?? [...choices(flags()[st.flag]), ...extra(flags()[st.flag])].find(([n, v]) => String(keyOf(n, v)) === k)?.[1] : null;
     const way = st.step === 'result' && { A: $('[data-do="corrected"]') ? '[data-do="corrected"]' : '[data-do="accept"]', C: '#again', D: '#missed', I: '[data-do="image again"]', M: '[data-do="segment again"]' }[k];
     if (say != null) answer([st.flag], say).then(() => $('.panel h2')?.focus({ preventScroll: true }));
-    else if (way && $(way)) { if (performance.now() - st.since > 500) $(way).click(); }  // too soon to have seen this screen
+    else if (way && $(way)) $(way).click();
     else if (e.key === '+' || e.key === '=') $('#in').click(); else if (e.key === '-') $('#out').click();
     else if (c.slices > 1 && /^Arrow(Left|Right)$/.test(e.key) && !e.target.matches('input')) { st.z = Math.min(c.slices - 1, Math.max(0, st.z + (e.key === 'ArrowLeft' ? -1 : 1))); draw(); }
     else return;
