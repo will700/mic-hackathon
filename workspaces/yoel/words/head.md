@@ -1,43 +1,41 @@
 # Every text in the app, and which ones go
 
-_2026-12-16, for Yoel, by the agent for words. Source: a walk through the running app and its code. Status: **step 1 is done:** this list, the docs and the rule. **Step 2 waits** for the agents C, G and K: then the changes go into the page and the command line._
+_2026-12-16, for Yoel, by the agent for words. Source: a walk through the running app before and after, and its code. Status: **done and on `main`,** but for "Connect your lab" (agent G takes the words below for the new page) and the judge's own sentences (agent I)._
 
-On the screens, {left} of the words would go. The docs lost a quarter of theirs today, outside the code. The rule for each text is in `shared/app/README.md`, "Words in the app".
+The screens have {left} fewer words, and the docs a quarter fewer, outside the code. The rule for each text is in `shared/app/README.md`, "Words in the app". Six screens before and after: `data/_work/shots/words/before-after.png`.
 
 - **A word** is anything with a letter in it that a person sees, at 1280 pixels, with every list cut to three rows. Names of images, folders and models do not count, and neither do commands to copy.
 - **"Keep"** also stands at texts that another agent owns, such as the sentences of the judge (agent I).
-- **To count again:** `folders.py` makes the test folders, `capture.py` walks through the screens into `screens.json`, and `make.py` writes this page. The changes are in the four files `cuts*.txt`.
+- **To count again:** `folders.py` makes the test folders, `capture.py` walks through the screens into `screens.json`, and `make.py` writes this page. With `-v` it says where the app and the list differ. `shots.py` and `sheet.py` make the pictures. The changes are in the four files `cuts*.txt`.
 
 ## The ten biggest cuts
 
 1. **The line under "6 images need you"** (how many were judged and settled). The three lists carry these numbers.
-2. **What each list means,** and the second names "(Review)" and "(Rejected)". One name for each thing.
+2. **What each list means.** The name says it.
 3. **The sentence under a result** that counts what fits, what is open and what is left. The ranking says "fits 3 of 3", and the blue button says what is left.
 4. **"Image is bad", "masks are bad"** under "Retake the image" and "Redo the masks".
 5. **"It says ..., mask 1 says the same"** in each line about a place. "Background, both others Lamella" is enough.
-6. **"The tool accepted mask 2. It found no reason to ask you."** in every row of Accepted, and "No mask is good enough." in every row of Sent back.
+6. **The path of the folder** on the page where it is opened, often two lines long. It shows when somebody points at the title.
 7. **The explanations in the Export menu** and of the modes. What stays: "More mistakes can slip through."
 8. **"Not connected",** under a notice that says the tool has stopped.
-9. **On "Connect your lab":** the line under the title once it is connected, "No image has come in yet" beside an empty list, and two lines about asking.
+9. **"Open another folder" and "Connect your lab" in the inbox.** The name at the top leads to the first page, which has both.
 10. **On the page about models:** how the comparison works. One sentence stays, and the limit: a mistake that all models make does not show.
 
-## Not sure, for Yoel
+## Decided on the way
 
-- **"(Review)" and "(Rejected)"** are the words of the challenge (accept, review, reject). Somebody who compares the app with the brief may look for them. They stay in the docs and the files.
-- **"No right answer needed."** on the first page. No button needs it, but it is what the challenge is about. It stays.
-- **"Ranking" in the inbox.** Nobody decides anything by "1, 3, 2" in a list. It stays for now, as the challenge asks for a ranking.
-- **The names of the materials** ("the thin slab") stay on the sample only. Who brings their own images knows them.
-- **The tour** goes from six steps to five: "That image is off your list" says what the person sees.
-- **"Open another folder" and "Connect your lab"** leave the inbox, as the name at the top now leads to the first page, which has both.
-
-## Found on the way
-
-- The link "Docs" on the screen with images that look the same led to a page that does not exist. Fixed (`web/series.js`).
-- A run in the terminal says "1 need a person", and a mask with a wrong class number gets the same sentence once for each model.
+- **Stay, by Yoel:** "(Review)" and "(Rejected)", the words of the challenge, and the four columns of the inbox with Ranking. Also "No right answer needed."
+- **The names of the materials** ("the thin slab") stay where a person has to name one.
+- **The tour** has five steps. "That image is off your list" said what the person sees.
+- **"With a short tour" came back:** without it the blue card on the first page had a hole.
+- **"Which one fits the image better?"** stays whole, as "better" alone does not say fits what.
 
 ## Words on each screen
 
 {screens}
+
+"Connect your lab" is as it was. This is what it has today:
+
+{lab}
 
 ## Words of the command line
 

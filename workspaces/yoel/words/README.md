@@ -1,154 +1,153 @@
 # Every text in the app, and which ones go
 
-_2026-12-16, for Yoel, by the agent for words. Source: a walk through the running app and its code. Status: **step 1 is done:** this list, the docs and the rule. **Step 2 waits** for the agents C, G and K: then the changes go into the page and the command line._
+_2026-12-16, for Yoel, by the agent for words. Source: a walk through the running app before and after, and its code. Status: **done and on `main`,** but for "Connect your lab" (agent G takes the words below for the new page) and the judge's own sentences (agent I)._
 
-On the screens, 40% of the words would go. The docs lost a quarter of theirs today, outside the code. The rule for each text is in `shared/app/README.md`, "Words in the app".
+The screens have 37% fewer words, and the docs a quarter fewer, outside the code. The rule for each text is in `shared/app/README.md`, "Words in the app". Six screens before and after: `data/_work/shots/words/before-after.png`.
 
 - **A word** is anything with a letter in it that a person sees, at 1280 pixels, with every list cut to three rows. Names of images, folders and models do not count, and neither do commands to copy.
 - **"Keep"** also stands at texts that another agent owns, such as the sentences of the judge (agent I).
-- **To count again:** `folders.py` makes the test folders, `capture.py` walks through the screens into `screens.json`, and `make.py` writes this page. The changes are in the four files `cuts*.txt`.
+- **To count again:** `folders.py` makes the test folders, `capture.py` walks through the screens into `screens.json`, and `make.py` writes this page. With `-v` it says where the app and the list differ. `shots.py` and `sheet.py` make the pictures. The changes are in the four files `cuts*.txt`.
 
 ## The ten biggest cuts
 
 1. **The line under "6 images need you"** (how many were judged and settled). The three lists carry these numbers.
-2. **What each list means,** and the second names "(Review)" and "(Rejected)". One name for each thing.
+2. **What each list means.** The name says it.
 3. **The sentence under a result** that counts what fits, what is open and what is left. The ranking says "fits 3 of 3", and the blue button says what is left.
 4. **"Image is bad", "masks are bad"** under "Retake the image" and "Redo the masks".
 5. **"It says ..., mask 1 says the same"** in each line about a place. "Background, both others Lamella" is enough.
-6. **"The tool accepted mask 2. It found no reason to ask you."** in every row of Accepted, and "No mask is good enough." in every row of Sent back.
+6. **The path of the folder** on the page where it is opened, often two lines long. It shows when somebody points at the title.
 7. **The explanations in the Export menu** and of the modes. What stays: "More mistakes can slip through."
 8. **"Not connected",** under a notice that says the tool has stopped.
-9. **On "Connect your lab":** the line under the title once it is connected, "No image has come in yet" beside an empty list, and two lines about asking.
+9. **"Open another folder" and "Connect your lab" in the inbox.** The name at the top leads to the first page, which has both.
 10. **On the page about models:** how the comparison works. One sentence stays, and the limit: a mistake that all models make does not show.
 
-## Not sure, for Yoel
+## Decided on the way
 
-- **"(Review)" and "(Rejected)"** are the words of the challenge (accept, review, reject). Somebody who compares the app with the brief may look for them. They stay in the docs and the files.
-- **"No right answer needed."** on the first page. No button needs it, but it is what the challenge is about. It stays.
-- **"Ranking" in the inbox.** Nobody decides anything by "1, 3, 2" in a list. It stays for now, as the challenge asks for a ranking.
-- **The names of the materials** ("the thin slab") stay on the sample only. Who brings their own images knows them.
-- **The tour** goes from six steps to five: "That image is off your list" says what the person sees.
-- **"Open another folder" and "Connect your lab"** leave the inbox, as the name at the top now leads to the first page, which has both.
-
-## Found on the way
-
-- The link "Docs" on the screen with images that look the same led to a page that does not exist. Fixed (`web/series.js`).
-- A run in the terminal says "1 need a person", and a mask with a wrong class number gets the same sentence once for each model.
+- **Stay, by Yoel:** "(Review)" and "(Rejected)", the words of the challenge, and the four columns of the inbox with Ranking. Also "No right answer needed."
+- **The names of the materials** ("the thin slab") stay where a person has to name one.
+- **The tour** has five steps. "That image is off your list" said what the person sees.
+- **"With a short tour" came back:** without it the blue card on the first page had a hole.
+- **"Which one fits the image better?"** stays whole, as "better" alone does not say fits what.
 
 ## Words on each screen
 
-| Screen | Words now | Words after | Left |
+| Screen | Before | Now | Left |
 |---|---|---|---|
-| First page | 65 | 57 | 88% |
+| First page | 65 | 61 | 94% |
 | Open a folder | 45 | 35 | 78% |
 | Open a folder: wrong path | 52 | 42 | 81% |
 | Folder found: one mask each | 54 | 37 | 69% |
 | Folder found | 37 | 29 | 78% |
 | Folder found: lamella chosen | 43 | 35 | 81% |
 | Folder found: both folds open | 48 | 35 | 73% |
-| Folder found: other numbers | 58 | 40 | 69% |
-| Folder found: another object | 103 | 63 | 61% |
-| Inbox | 113 | 56 | 50% |
-| Inbox: judging | 106 | 58 | 55% |
-| Inbox: no progress | 113 | 64 | 57% |
-| Inbox: paused | 109 | 55 | 50% |
-| Inbox: stopped | 120 | 55 | 46% |
-| Inbox: failed | 113 | 59 | 52% |
-| Inbox: just finished | 116 | 57 | 49% |
-| Inbox: menu of the modes | 154 | 79 | 51% |
-| Inbox: Export | 203 | 109 | 54% |
-| Inbox: Accepted | 96 | 48 | 50% |
-| Inbox: Sent back | 93 | 45 | 48% |
-| Notice: the tool has stopped | 135 | 70 | 52% |
-| Notice: an agent waits | 127 | 64 | 50% |
-| Notice: an agent goes on in 9 seconds | 122 | 65 | 53% |
-| Notice: handed back | 125 | 62 | 50% |
-| Notice: the lab does not answer | 134 | 64 | 48% |
-| Notice: notes of the tool | 142 | 71 | 50% |
-| Image: result, needs you | 134 | 83 | 62% |
-| Image: what the tool checked | 194 | 143 | 74% |
-| Question: A or B | 77 | 65 | 84% |
-| Question: after an answer | 83 | 70 | 84% |
-| Question: name the material | 82 | 63 | 77% |
-| Draw | 49 | 35 | 71% |
-| Image: result, some places open | 131 | 82 | 63% |
-| Image: your answers fit | 138 | 90 | 65% |
-| Image: your answers changed the ranking | 131 | 84 | 64% |
-| Image: with your corrections | 133 | 101 | 76% |
-| Next image after a decision | 86 | 74 | 86% |
-| Image: you accepted it | 104 | 84 | 81% |
-| Image: you sent it back | 117 | 86 | 74% |
-| Image: no clear mistake | 111 | 74 | 67% |
-| Question: what is inside the outline | 51 | 42 | 82% |
-| Image: the tool accepted it | 101 | 67 | 66% |
-| Image: the tool sent it back | 152 | 97 | 64% |
+| Folder found: other numbers | 58 | 41 | 71% |
+| Folder found: another object | 103 | 64 | 62% |
+| Inbox | 113 | 61 | 54% |
+| Inbox: judging | 106 | 63 | 59% |
+| Inbox: no progress | 113 | 69 | 61% |
+| Inbox: paused | 109 | 60 | 55% |
+| Inbox: stopped | 120 | 60 | 50% |
+| Inbox: failed | 113 | 64 | 57% |
+| Inbox: just finished | 116 | 61 | 53% |
+| Inbox: menu of the modes | 154 | 83 | 54% |
+| Inbox: Export | 203 | 113 | 56% |
+| Inbox: Accepted | 96 | 53 | 55% |
+| Inbox: Sent back | 93 | 50 | 54% |
+| Notice: the tool has stopped | 135 | 80 | 59% |
+| Notice: an agent waits | 127 | 69 | 54% |
+| Notice: an agent goes on in 9 seconds | 122 | 70 | 57% |
+| Notice: handed back | 125 | 67 | 54% |
+| Notice: the lab does not answer | 134 | 75 | 56% |
+| Notice: notes of the tool | 142 | 76 | 54% |
+| Image: result, needs you | 134 | 81 | 60% |
+| Image: what the tool checked | 194 | 141 | 73% |
+| Question: A or B | 77 | 66 | 86% |
+| Question: after an answer | 83 | 71 | 86% |
+| Question: name the material | 82 | 62 | 76% |
+| Draw | 49 | 34 | 69% |
+| Image: result, some places open | 131 | 80 | 61% |
+| Image: your answers fit | 138 | 88 | 64% |
+| Image: your answers changed the ranking | 131 | 82 | 63% |
+| Image: with your corrections | 133 | 102 | 77% |
+| Next image after a decision | 86 | 75 | 87% |
+| Image: you accepted it | 104 | 85 | 82% |
+| Image: you sent it back | 117 | 84 | 72% |
+| Image: no clear mistake | 111 | 72 | 65% |
+| Question: what is inside the outline | 51 | 41 | 80% |
+| Image: the tool accepted it | 101 | 64 | 63% |
+| Image: the tool sent it back | 152 | 95 | 62% |
 | Where your models go wrong | 162 | 131 | 81% |
 | Images that look the same | 65 | 45 | 69% |
 | Images that look the same: one large | 10 | 7 | 70% |
-| Inbox: others look the same | 123 | 61 | 50% |
-| Inbox: you are done | 106 | 44 | 42% |
+| Inbox: others look the same | 123 | 66 | 54% |
+| Inbox: you are done | 106 | 49 | 46% |
 | Tour: step 1 | 17 | 15 | 88% |
 | Tour: step 2 | 11 | 7 | 64% |
 | Tour: step 3 | 14 | 12 | 86% |
 | Tour: step 4 | 12 | 10 | 83% |
-| Tour: step 5 | 20 | 0 | 0% |
-| Tour: step 6 | 15 | 7 | 47% |
-| One mask: inbox | 183 | 84 | 46% |
+| Tour: step 5 | 20 | 7 | 35% |
+| One mask: inbox | 183 | 96 | 52% |
 | One mask: image 1 | 79 | 47 | 59% |
 | One mask: image 2 | 79 | 47 | 59% |
 | An image that could not be read | 64 | 40 | 62% |
-| First page: with a folder open | 71 | 63 | 89% |
+| First page: with a folder open | 71 | 67 | 94% |
 | Where your models go wrong: nothing to say | 30 | 26 | 87% |
-| Volume: inbox | 77 | 29 | 38% |
-| Volume: image 1 | 85 | 48 | 56% |
-| Volume: image 2 | 93 | 53 | 57% |
-| Volume: question | 43 | 27 | 63% |
-| Another object: inbox | 117 | 55 | 47% |
-| Another object: image 1 | 98 | 55 | 56% |
-| Another object: image 2 | 101 | 58 | 57% |
-| Another object: question | 38 | 32 | 84% |
-| Connect your lab: first page | 82 | 59 | 72% |
-| Connect your lab: on this computer | 140 | 72 | 51% |
-| Connect your lab: fold open | 141 | 73 | 52% |
-| Connect your lab: our network | 120 | 69 | 58% |
-| Connect your lab: somewhere else | 100 | 56 | 56% |
-| Connect your lab: our network, with a key | 210 | 127 | 60% |
-| Connect your lab: somewhere else, with a key | 228 | 132 | 58% |
-| Connect your lab: address saved | 170 | 88 | 52% |
-| Connect your lab: test failed | 184 | 102 | 55% |
-| Connect your lab: change the address | 162 | 80 | 49% |
-| Connect your lab: change or disconnect | 73 | 47 | 64% |
-| **Together** | **7,823** | **4,702** | **60%** |
+| Volume: inbox | 77 | 32 | 42% |
+| Volume: image 1 | 85 | 47 | 55% |
+| Volume: image 2 | 93 | 52 | 56% |
+| Volume: question | 43 | 31 | 72% |
+| Another object: inbox | 117 | 63 | 54% |
+| Another object: image 1 | 98 | 57 | 58% |
+| Another object: image 2 | 101 | 54 | 53% |
+| Another object: question | 38 | 29 | 76% |
+| **Together** | **6,198** | **3,913** | **63%** |
+
+"Connect your lab" is as it was. This is what it has today:
+
+| Screen | Before | Now | Left |
+|---|---|---|---|
+| Connect your lab: first page | 82 | 78 | 95% |
+| Connect your lab: on this computer | 140 | 140 | 100% |
+| Connect your lab: fold open | 141 | 141 | 100% |
+| Connect your lab: our network | 120 | 120 | 100% |
+| Connect your lab: somewhere else | 100 | 100 | 100% |
+| Connect your lab: our network, with a key | 210 | 210 | 100% |
+| Connect your lab: somewhere else, with a key | 228 | 228 | 100% |
+| Connect your lab: address saved | 170 | 170 | 100% |
+| Connect your lab: test failed | 184 | 184 | 100% |
+| Connect your lab: change the address | 162 | 162 | 100% |
+| Connect your lab: change or disconnect | 73 | 73 | 100% |
+| **Together** | **1,610** | **1,606** | **100%** |
 
 ## Words of the command line
 
-| Screen | Words now | Words after | Left |
+| Screen | Before | Now | Left |
 |---|---|---|---|
 | maskcheck --help | 403 | 292 | 72% |
-| maskcheck run --help | 224 | 159 | 71% |
-| maskcheck view --help | 96 | 64 | 67% |
-| maskcheck serve --help | 185 | 137 | 74% |
-| maskcheck check-folder --help | 89 | 69 | 78% |
-| maskcheck check-judge --help | 50 | 43 | 86% |
-| maskcheck demo --help | 44 | 39 | 89% |
-| maskcheck sample --help | 29 | 29 | 100% |
-| maskcheck docs --help | 29 | 29 | 100% |
-| maskcheck skill --help | 29 | 29 | 100% |
+| maskcheck run --help | 224 | 165 | 74% |
+| maskcheck view --help | 96 | 69 | 72% |
+| maskcheck serve --help | 185 | 136 | 74% |
+| maskcheck check-folder --help | 89 | 63 | 71% |
+| maskcheck check-judge --help | 50 | 37 | 74% |
+| maskcheck demo --help | 44 | 33 | 75% |
+| maskcheck sample --help | 29 | 25 | 86% |
+| maskcheck docs --help | 29 | 24 | 83% |
+| maskcheck skill --help | 29 | 26 | 90% |
 | maskcheck runn | 19 | 19 | 100% |
 | maskcheck run one | 20 | 20 | 100% |
 | maskcheck run one --object lamela | 22 | 22 | 100% |
 | maskcheck run nowhere --object lamella | 7 | 7 | 100% |
 | maskcheck view one | 12 | 12 | 100% |
-| maskcheck run one --object lamella | 196 | 178 | 91% |
-| maskcheck run one --object lamella (again) | 144 | 126 | 88% |
+| maskcheck run one --object lamella | 196 | 171 | 87% |
+| maskcheck run one --object lamella (again) | 144 | 119 | 83% |
 | maskcheck check-folder one --object lamella | 102 | 87 | 85% |
 | maskcheck check-folder lamella --object lamella --picture check.png | 56 | 48 | 86% |
 | maskcheck run deep --object vesicle | 59 | 50 | 85% |
 | maskcheck run other --object other:Nucleus | 85 | 63 | 74% |
-| maskcheck one --object lamella --timeout 2h | 27 | 13 | 48% |
+| maskcheck one --object lamella --timeout 2h | 27 | 16 | 59% |
 | maskcheck --object lamella | 5 | 5 | 100% |
 | maskcheck run lamella --object lamella --error-maps best --pictures best | 207 | 194 | 94% |
-| **Together** | **2,139** | **1,734** | **81%** |
+| **Together** | **2,139** | **1,703** | **80%** |
 
 ## Words in the docs
 
@@ -187,7 +186,7 @@ Each text stands under the first screen that shows it. `N` is any number, `IMAGE
 | Mask of a model | shorter | Mask |
 | Likely wrong | keep |  |
 | Try it on sample images | keep |  |
-| With a short tour | cut |  |
+| With a short tour | keep |  |
 | Open your own folder | keep |  |
 | Your images stay on this computer | keep |  |
 | Connect your lab | keep |  |
@@ -283,12 +282,12 @@ Each text stands under the first screen that shows it. `N` is any number, `IMAGE
 | The tool judged N images and settled N on its own. Where your models go wrong | shorter | Where your models go wrong |
 | Start checking | keep |  |
 | Needs you | keep |  |
-| (Review) | cut |  |
+| (Review) | keep |  |
 | The tool is not sure. You decide. | cut |  |
 | Accepted | keep |  |
 | The best mask is used. | cut |  |
 | Sent back | keep |  |
-| (Rejected) | cut |  |
+| (Rejected) | keep |  |
 | Needs a new image or new masks. | cut |  |
 | Error map | keep |  |
 | Image, the worst first | shorter | Image |
@@ -299,7 +298,7 @@ Each text stands under the first screen that shows it. `N` is any number, `IMAGE
 | Biggest doubts | keep |  |
 | Is it platinum or lamella? | shorter | Platinum or lamella? |
 | Is it lamella or background? | shorter | Lamella or background? |
-| Images and masks: Casper Berger and Michele Darrow, Zenodo N, CC BY N. We made them smaller. | shorter | Berger and Darrow, CC BY N, made smaller |
+| Images and masks: Casper Berger and Michele Darrow, Zenodo N, CC BY N. We made them smaller. | shorter | Images and masks: Berger and Darrow, CC BY N, made smaller |
 
 ### Inbox: judging
 
@@ -343,7 +342,7 @@ Each text stands under the first screen that shows it. `N` is any number, `IMAGE
 
 | Words | Verdict | New words |
 |---|---|---|
-| Finished. N images judged | shorter | Finished |
+| Finished. N images judged | cut |  |
 
 ### Inbox: menu of the modes
 
@@ -365,7 +364,7 @@ Each text stands under the first screen that shows it. `N` is any number, `IMAGE
 |---|---|---|
 | For your software | keep |  |
 | N approved masks, ready to use | shorter | N approved masks |
-| N images still need you. Opens the folder. | shorter | N images still need you. |
+| N images still need you. Opens the folder. | shorter | N images still need you |
 | Error maps | keep |  |
 | Where the best masks may be wrong: as TIFF files and as tables, with positions and values. | shorter | TIFF files, and tables of places and values |
 | Decisions | keep |  |
@@ -420,7 +419,7 @@ Each text stands under the first screen that shows it. `N` is any number, `IMAGE
 
 | Words | Verdict | New words |
 |---|---|---|
-| Your lab's address, https://lab.example, does not answer, as no program is listening there. N messages wait. The tool keeps trying. See why | shorter | https://lab.example does not answer. N messages wait. See why |
+| Your lab's address, https://lab.example, does not answer, as no program is listening there. N messages wait. The tool keeps trying. See why | shorter | https://lab.example does not answer, as no program is listening there. N messages wait. See why |
 
 ### Notice: notes of the tool
 
@@ -445,7 +444,7 @@ Each text stands under the first screen that shows it. `N` is any number, `IMAGE
 | Send back | keep |  |
 | Ask you | keep |  |
 | Accept | keep |  |
-| Masks, best first | shorter | Best first |
+| Masks, best first | shorter | Ranking |
 | Mask N | keep |  |
 | model_N | keep |  |
 | What the tool checked in mask N | shorter | What it checked |
@@ -486,7 +485,7 @@ Each text stands under the first screen that shows it. `N` is any number, `IMAGE
 | Hold to see the plain image | shorter | Hold for the plain image |
 | P | keep |  |
 | Place N of N | cut |  |
-| Which one fits the image better? | shorter | Which one fits better? |
+| Which one fits the image better? | keep |  |
 | Your answer corrects what is between the corners. | keep |  |
 | Neither fits, name the material | keep |  |
 | E | keep |  |
@@ -500,7 +499,7 @@ Each text stands under the first screen that shows it. `N` is any number, `IMAGE
 
 | Words | Verdict | New words |
 |---|---|---|
-| Place N: you chose A. | shorter | You chose A. |
+| Place N: you chose A. | shorter | You chose A |
 | Undo answer | keep |  |
 
 ### Question: name the material
@@ -535,7 +534,7 @@ Each text stands under the first screen that shows it. `N` is any number, `IMAGE
 | Mask N fits what you saw | keep |  |
 | It fits your answer. N place is still open. N place is not checked yet. | cut |  |
 | Undo last answer | shorter | Undo answer |
-| Masks, closest to your answers first | shorter | Closest to your answers first |
+| Masks, closest to your answers first | shorter | Ranking by your answers |
 | fits N of N | keep |  |
 | You said background. Mask N says the same. | shorter | You said background |
 | You said not sure. Nothing changed. | shorter | Not sure |
@@ -564,7 +563,7 @@ Each text stands under the first screen that shows it. `N` is any number, `IMAGE
 | Before | keep |  |
 | Mask N, with your corrections | keep |  |
 | N places changed, shown brighter in the image. Mask N fits without changes. N less clear places are left. | shorter | N places changed. Mask N fits without changes. |
-| Was background, now lamella. | shorter | Background, now lamella |
+| Was background, now lamella. | other words | Was background, now lamella |
 | Put back | keep |  |
 | Accept mask N with my corrections | shorter | Accept with my corrections |
 | Accept without my corrections | keep |  |
@@ -573,7 +572,7 @@ Each text stands under the first screen that shows it. `N` is any number, `IMAGE
 
 | Words | Verdict | New words |
 |---|---|---|
-| : mask N accepted, with your corrections. | keep |  |
+| : mask N accepted, with your corrections. | other words | : mask N accepted, with your corrections |
 | Undo decision | keep |  |
 
 ### Image: you accepted it
@@ -612,7 +611,7 @@ Each text stands under the first screen that shows it. `N` is any number, `IMAGE
 | The tool accepted mask N | keep |  |
 | This mask is used, unless you decide otherwise. | cut |  |
 | N places in doubt | keep |  |
-| Check one place | keep |  |
+| Check one place | shorter | Check N place |
 
 ### Image: the tool sent it back
 
@@ -678,7 +677,7 @@ Each text stands under the first screen that shows it. `N` is any number, `IMAGE
 |---|---|---|
 | Nothing needs you | keep |  |
 | You are done | cut |  |
-| All N images have an outcome. N masks are approved. Decisions, scores and your answers are under Export. | shorter | N masks are approved. |
+| All N images have an outcome. N masks are approved. Decisions, scores and your answers are under Export. | shorter | N masks are approved |
 | Open the approved masks | keep |  |
 
 ### Tour: step 1
@@ -715,11 +714,8 @@ Each text stands under the first screen that shows it. `N` is any number, `IMAGE
 
 | Words | Verdict | New words |
 |---|---|---|
-| N of N | cut |  |
 | That image is off your list | cut |  |
 | You can open it again and change your mind. | cut |  |
-| Skip the tour | cut |  |
-| Next | cut |  |
 
 ### Tour: step 6
 
@@ -736,7 +732,7 @@ Each text stands under the first screen that shows it. `N` is any number, `IMAGE
 | Open another folder | cut |  |
 | The tool judged N images. | cut |  |
 | N other thing is in these folders and not a TIFF, MRC or PNG file, so left out: images/notes.docx. | shorter | Left out, as not TIFF, MRC or PNG: images/notes.docx. |
-| N images have only one or two masks, and the extra file for those is not here. So the tool cannot say where they are wrong. How to get the file: Docs, Your folder, One or two masks. | shorter | The extra file for one or two masks is missing, so the tool cannot say where they are wrong. How to get it |
+| N images have only one or two masks, and the extra file for those is not here. So the tool cannot say where they are wrong. How to get the file: Docs, Your folder, One or two masks. | shorter | The extra file for one or two masks is missing, so the tool cannot say where they are wrong. How to get it: Docs, Your folder, One or two masks. |
 | Looks worst. N more like it | keep |  |
 | With one mask, the tool cannot say where it is wrong. Look for yourself. | shorter | Look for yourself |
 | cannot tell | keep |  |
@@ -757,6 +753,7 @@ Each text stands under the first screen that shows it. `N` is any number, `IMAGE
 
 | Words | Verdict | New words |
 |---|---|---|
+| Lamella | cut |  |
 | There is no image to show. | cut |  |
 | The image could not be read. It may be damaged, or not a TIFF, MRC or PNG file. | keep |  |
 | Fix the file and run the tool again. The image then comes back here by itself. | shorter | Fix the file and run the tool again. |
@@ -787,6 +784,7 @@ Each text stands under the first screen that shows it. `N` is any number, `IMAGE
 
 | Words | Verdict | New words |
 |---|---|---|
+| Vesicles | cut |  |
 | Vesicle | keep |  |
 | Slice N of N | keep |  |
 | Tall bars have more to check | cut |  |
@@ -801,7 +799,7 @@ Each text stands under the first screen that shows it. `N` is any number, `IMAGE
 
 | Words | Verdict | New words |
 |---|---|---|
-| a small round bubble | cut |  |
+| a small round bubble | keep |  |
 | Not a vesicle | keep |  |
 
 ### Another object: image 1
@@ -1138,8 +1136,6 @@ Each text stands under the first screen that shows it. `N` is any number, `IMAGE
 | end with 3 if images still need a person, instead of 0 | shorter | end with 3 if images need a person |
 | images judged at the same time (default: up to 4). Big volumes always run one by one | shorter | images judged at the same time (default: up to 4) |
 | a judge of your own, in place of the one that comes with the tool | shorter | use a judge of your own |
-| the folder with your images and masks | cut |  |
-| the folder with your images, or the one with the results | cut |  |
 | print what happened as one JSON object, and everything else on stderr | shorter | print one JSON object on stdout, and all else on stderr |
 | keep going and judge new images as they land | other words | keep going, and judge new images as they come |
 | your own address, which is told each decision | shorter | send each decision to this address |

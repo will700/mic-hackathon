@@ -1,5 +1,5 @@
-"""Makes README.md, the table of every text, from screens.json (capture.py) and the lists of changes: python3 workspaces/yoel/words/make.py"""
-import ast, json, pathlib, re
+"""Makes README.md, the table of every text, from screens.json and screens-after.json (capture.py), terminal.json and the lists of changes: python3 workspaces/yoel/words/make.py"""
+import ast, json, pathlib, re, subprocess, sys
 from norm import norm, words
 HERE = pathlib.Path(__file__).resolve().parent; APP = HERE.parents[2] / "shared/app/mask_inbox"
 
@@ -12,7 +12,7 @@ def changes(name):
     return some
 
 
-CUTS, screens = changes("cuts.txt"), json.loads((HERE / "screens.json").read_text())
+CUTS, screens, real = changes("cuts.txt"), json.loads((HERE / "screens.json").read_text()), json.loads((HERE / "screens-after.json").read_text())
 used = set()
 def after(screen, text):
     for key in (f"[{screen}] {text}", text):
@@ -31,20 +31,27 @@ for name, lines in screens.items():
         old = norm(line); new = after(name, old); was += words(line); now += words(new)
         if (old, new) not in seen:
             seen.add((old, new)); parts.setdefault(name, []).append((old, verdict(old, new)))
+    if name in real:  # what the app shows now, and where the list says something else
+        now = sum(map(words, real[name])); says = {after(name, norm(x)) for x in lines} - {""}; shows = {norm(x) for x in real[name]}
+        if "-v" in sys.argv and not name.startswith("Connect") and (says ^ shows): print(f"## {name}\n  list only: {sorted(says - shows)}\n  app only:  {sorted(shows - says)}")
+    else: now = 0
     counts.append((name, was, now))
 if left := set(CUTS) - used:
     print("in cuts.txt, but on no screen:", *sorted(left), sep="\n  ")
 
 # the command line, as it is printed
-import sys
-terminal, T = json.loads((HERE / "terminal.json").read_text()), changes("cuts-terminal.txt"); tused = set()
+terminal, T, printed = json.loads((HERE / "terminal.json").read_text()), changes("cuts-terminal.txt"), json.loads((HERE / "terminal-after.json").read_text()); tused = set()
 for name, text in terminal.items():
     t = norm(text); new = t
     for a, b in sorted(T.items(), key=lambda x: -len(x[0])):
         if (a := norm(a) if "N" not in a else a) in new: new = new.replace(a, norm(b or "")); tused.add(a)
-    counts.append((name, words(t), words(new)))
+    counts.append((name, words(t), words(norm(printed[name]))))
 if left := {a for a in T if (norm(a) if "N" not in a else a) not in tused}:
     print("in cuts-terminal.txt, but not printed:", *sorted(left), sep="\n  ")
+
+
+BEFORE = "86bed2a"  # the app as it was
+was_ = lambda f: subprocess.run(["git", "show", f"{BEFORE}:./{f.relative_to(APP).as_posix()}"], cwd=APP, capture_output=True, text=True).stdout
 
 
 def messages():
@@ -52,7 +59,7 @@ def messages():
     for f in sorted(APP.rglob("*.py")):
         if f.name in ("cli.py", "judgement.py") or f.parent.name == "judge":
             continue
-        tree = ast.parse(f.read_text(encoding="utf-8")); skip = set()
+        tree = ast.parse(was_(f)); skip = set()
         for n in ast.walk(tree):
             if isinstance(n, (ast.Module, ast.FunctionDef, ast.ClassDef)) and n.body and isinstance(n.body[0], ast.Expr): skip.add(id(n.body[0].value))
             if isinstance(n, ast.JoinedStr): skip |= {id(v) for v in ast.walk(n) if v is not n}
@@ -70,16 +77,16 @@ def messages():
 
 short = {}
 for name, was, now in counts: short.setdefault(name, (was, now))
-page = [(n, a, b) for n, a, b in counts if not n.startswith("maskcheck")]; term = [(n, a, b) for n, a, b in counts if n.startswith("maskcheck")]
+page = [(n, a, b) for n, a, b in counts if b and not n.startswith(("maskcheck", "Connect"))]; lab = [(n, a, b) for n, a, b in counts if n.startswith("Connect")]; term = [(n, a, b) for n, a, b in counts if n.startswith("maskcheck")]
 total = lambda l: f"| **Together** | **{sum(a for _, a, _ in l):,}** | **{sum(b for *_, b in l):,}** | **{100 * sum(b for *_, b in l) / sum(a for _, a, _ in l):.0f}%** |"
-numbers = lambda l: "| Screen | Words now | Words after | Left |\n|---|---|---|---|\n" + "\n".join(f"| {n} | {a} | {b} | {100 * b / a:.0f}% |" for n, a, b in l if a) + "\n" + total(l)
+numbers = lambda l: "| Screen | Before | Now | Left |\n|---|---|---|---|\n" + "\n".join(f"| {n} | {a} | {b} | {100 * b / a:.0f}% |" for n, a, b in l if a) + "\n" + total(l)
 unreached = []
 for line in (HERE / "cuts-unreached.txt").read_text().splitlines():
     if line.startswith("## "): unreached.append((line[3:], []))
     elif line and line[0] != "#": old, arrow, new = line.partition(" =>"); unreached[-1][1].append((old, verdict(old, new.strip() if arrow else None)))
 head = (HERE / "head.md").read_text()
 docs = json.loads((HERE / "docs.json").read_text())
-body = head.replace("{left}", f"{100 - 100 * sum(b for *_, b in page) / sum(a for _, a, _ in page):.0f}%").replace("{screens}", numbers(page)).replace("{terminal}", numbers(term)).replace("{docs}", "| Page | Words before | Words now | Left |\n|---|---|---|---|\n" + "\n".join(f"| {k} | {a} | {b} | {100 * b / a:.0f}% |" for k, (a, b) in docs.items()))
+body = head.replace("{left}", f"{100 - 100 * sum(b for *_, b in page) / sum(a for _, a, _ in page):.0f}%").replace("{screens}", numbers(page)).replace("{terminal}", numbers(term)).replace("{lab}", numbers(lab)).replace("{docs}", "| Page | Words before | Words now | Left |\n|---|---|---|---|\n" + "\n".join(f"| {k} | {a} | {b} | {100 * b / a:.0f}% |" for k, (a, b) in docs.items()))
 body += "\n## Every text: the screens\n\nEach text stands under the first screen that shows it. `N` is any number, `IMAGE` the name of an image, `PATH` a folder.\n"
 for name, rows in parts.items(): body += f"\n### {name}\n\n{table(rows)}\n"
 body += "\n## Every text: the page, in rare states\n"

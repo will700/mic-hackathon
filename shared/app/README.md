@@ -73,7 +73,7 @@ uvx --from path/to/mic-hackathon/shared/app maskcheck      installed from a copy
 - **Only simple markdown:** headings, paragraphs, lists of one level, tables, quotes, code blocks, pictures, links, bold and code. Anything else fails the checks.
 - **As a website without the tool:** put the files of `mask_inbox/web` in a folder, and `mask_inbox/docs` inside it as `docs`. The docs use only `style.css` from there. They need a
   web server, as a browser does not let a page opened from disk read other files.
-- The three pictures show the sample, at 1280 x 800, saved 1440 wide.
+- **The four pictures** show the page at 1280 x 800. After a change of the page, `workspaces/yoel/words/docs_pictures.py` takes them again.
 
 ## Words in the app
 

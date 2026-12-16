@@ -22,8 +22,6 @@ also save pictures to look at: each image with its mask in colour, and with its 
 end with 3 if images still need a person, instead of 0 => end with 3 if images need a person
 images judged at the same time (default: up to 4). Big volumes always run one by one => images judged at the same time (default: up to 4)
 a judge of your own, in place of the one that comes with the tool => use a judge of your own
-the folder with your images and masks =>
-the folder with your images, or the one with the results =>
 print what happened as one JSON object, and everything else on stderr => print one JSON object on stdout, and all else on stderr
 keep going and judge new images as they land => keep going, and judge new images as they come
 your own address, which is told each decision => send each decision to this address
