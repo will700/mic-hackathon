@@ -8,7 +8,7 @@ Sessions without a browser: `uv run workspaces/yoel/monkey/by_hand.py workspaces
 **In short:** 6,270 random steps in 22 runs, 920 random actions against `approved/`, and nine sessions by hand. 20 finds. Five were serious: one double click, or one key held or tapped on, accepted images nobody had looked at (1, 4, 16), a decision that
 the page called "not saved" counted (2), and an accepted mask was not the one on the screen (12). All five are fixed and were played again. The last full round, on 5dadfea (16:39), found nothing new.
 
-**Not tried:** whole volumes (only pieces of two vesicle volumes, 300 x 300 pixels, 25 and 40 slices), placenta, Safari and Firefox, Windows and Linux, a real phone or finger (only a window of that size), the container, the public demo, `--wait`,
+**Not tried:** whole volumes (only pieces of two vesicle volumes, 300 x 300 pixels, 8 and 40 slices), placenta, Safari and Firefox, Windows and Linux, a real phone or finger (only a window of that size), the container, the public demo, `--wait`,
 "Another object" (not on `main` yet), thousands of real TIFF images, and a real Mac folder window (a stand-in answered, so that nothing opened on the screen).
 
 ## What broke
@@ -36,7 +36,7 @@ the page called "not saved" counted (2), and an accepted mask was not the one on
 | 19 | **Leave the last question of the tour for the inbox** (browser back, or "All images"): the tip stays, says "What changed is brighter in the image. Accept it to finish" and frames nothing. The tour's loop has died with a `TypeError`. "Skip the tour" and the page itself still work | `replays/tour-left-in-the-middle.json` | 5dadfea | C, `app.js` `tourFrame`: `step.on` can be an empty text, so `const el = step.on ? $(step.on) : null` | open |
 | 20 | Other computers: 60 silent lines opened by somebody without a key keep the lab's own call out. It was dropped after 11 s. They end after 30 s each | `people/no_key.py`, at the end | 9d7f49e | G, `server.py` `Second` | open, small |
 
-**Not settled yet,** seen once by the dumb monkey and perhaps its own mistake: a decision in the file that the monkey did not count (seed 11, step 217, on 36a86bf). Not seen again in the 4,120 steps since.
+**Not settled yet,** seen once by the dumb monkey and perhaps its own mistake: a decision in the file that the monkey did not count (seed 11, step 217, on 36a86bf). Not seen again in the 4,920 steps since.
 
 ## Not a bug
 
