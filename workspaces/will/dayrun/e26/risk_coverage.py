@@ -4,7 +4,7 @@
 # ///
 """Test queue item risk-coverage-curve: share accepted (coverage) against share bad among the accepted (risk), as Zenk 2025 plots it, for the judge's
 Accept score, on the masks we were GIVEN (blue) and on masks from our OWN trained models (orange: real model mistakes, E22/E23). Dots: the shipped
-balanced cut. Lamella: 3 masks, the first mask's agreement score (E23 cache: given3 vs rand3). Vesicles, placenta: one mask, overlap with the @loop
+balanced cut. Lamella: 3 masks, the first mask's agreement score (E23b cache, the judge as shipped at 14:25: given3 vs rand3). Vesicles, placenta: one mask, overlap with the @loop
 reference (sealed volumes only; given: e22fix cache, own: E22 'one' draws). Bad lines as E12 / E23. Counted per mask (not per sequence).
 usage (repo root): uv run workspaces/will/dayrun/e26/risk_coverage.py  -> shared/explorer/web/results/day_risk.webp, e26/report_risk.md"""
 import glob, json, os, sys
@@ -27,7 +27,7 @@ def curve(score, bad):
 Q = E.truth_table().set_index("mask_id"); panels = {}
 # lamella
 R = []
-for f in glob.glob(f"{E.DW}/e23/*.json"):
+for f in glob.glob(f"{E.DW}/e23b/*.json"):
     d = json.load(open(f))
     for r in d["rows"]:
         if r["config"] in ("given3", "rand3"):

@@ -1737,6 +1737,17 @@
 "result": "No. Vesicles, balanced: shipped-style (one reference) given 49% accepted / 10% bad, model masks 80% / 42%; with two references given 35% / 9%, model masks 80% / 42%. Placenta fine either way (model masks 4% bad). Our models agree with any reference trained on the vote far more than with the vote itself: a shared bias of learned models, not of one family. Vesicle Accept stays off for real model output (proposal judge_with_reference_accept_safe). e31/report_e31.md",
 "status": "dropped",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "14:44",
+"who": "Will (day run)",
+"ds": "lamella",
+"name": "E23b: E23 rerun with the judge as shipped now (one-piece rule, reject-step fix)",
+"why": "keep the lamella promise numbers current",
+"result": "Same picture: given 3 balanced 63% accepted, 2.6% bad per sequence (0-5.7%); 3 own masks 11% accepted, 50% bad by the strict line (8 sequences), none below 99% right in any mode (lenient was 0.9% before); 2 given + 1 own balanced 26% / 8.2%. Risk figure now uses this run. e23/report_e23b.md",
+"status": "info",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }

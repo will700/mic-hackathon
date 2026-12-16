@@ -1,7 +1,7 @@
 # Risk-coverage: share accepted against share bad among accepted
 
-- Lamella, 3 masks (first mask), masks we were given: 132 masks, 23% bad overall; at the shipped balanced cut 62% accepted, 4% bad among them
-- Lamella, 3 masks (first mask), masks from our own models: 396 masks, 80% bad overall; at the shipped balanced cut 11% accepted, 40% bad among them
+- Lamella, 3 masks (first mask), masks we were given: 132 masks, 19% bad overall; at the shipped balanced cut 63% accepted, 4% bad among them
+- Lamella, 3 masks (first mask), masks from our own models: 396 masks, 78% bad overall; at the shipped balanced cut 11% accepted, 38% bad among them
 - Vesicle, one mask, masks we were given: 112 masks, 26% bad overall; at the shipped balanced cut 40% accepted, 7% bad among them
 - Vesicle, one mask, masks from our own models: 154 masks, 53% bad overall; at the shipped balanced cut 81% accepted, 42% bad among them
 - Placenta, one mask, masks we were given: 50 masks, 26% bad overall; at the shipped balanced cut 62% accepted, 3% bad among them

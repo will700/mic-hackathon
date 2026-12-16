@@ -14,7 +14,7 @@ import numpy as np, tifffile
 
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(os.path.join(HERE, "../../../.."))
 sys.path.insert(0, os.path.join(HERE, "../reference"))
-OUT = os.path.join(REPO, "data/_work/dayrun/e23"); W = os.path.join(REPO, "data/_work/overnight")
+OUT = os.environ.get("E23_OUT", os.path.join(REPO, "data/_work/dayrun/e23")); W = os.path.join(REPO, "data/_work/overnight")
 SP = json.load(open(os.path.join(REPO, "shared/splits/lamella_split.json")))
 FOLD = {i: int(f.split("_")[1]) for f, ids in SP["dev_folds"].items() for i in ids}; CL = {i: c["cluster_id"] for c in SP["clusters"] for i in c["ids"]}
 LREC = ["l_s0", "l_s1", "l_short", "l_small", "l_lowres", "l_8bit", "l_few", "l_noaug"]
@@ -83,7 +83,7 @@ def report():
             out.append(f"| {cfg} | {len(g)} | {m} ({t:.0%}) | {g[m].mean():.0%} | {cell} | {pd_} | {ab} |")
     w = R[R.balanced & R.config.isin(["rand3", "seeds3", "all8", "g2o1"])].sort_values("acc").head(10)
     out += ["", "10 worst accepted (balanced, own-mask configurations):", ""] + [f"- {r.image} ({r.seq}) {r.config}, top {r.top}: {r.acc:.4f}" for r in w.itertuples()]
-    txt = "\n".join(out); open(os.path.join(HERE, "report_e23.md"), "w").write(txt); print(txt)
+    txt = "\n".join(out); open(os.path.join(HERE, f"report_{os.path.basename(OUT)}.md"), "w").write(txt); print(txt)
 
 
 if __name__ == "__main__":
