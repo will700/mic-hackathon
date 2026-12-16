@@ -31,7 +31,8 @@ For lamellae, a mask counts as bad if it is worse than three quarters of the mas
 **Expect it to do worse on your images,** for these reasons:
 
 - **The tests are small,** above all for volumes. The limits for lamellae were set on these same images.
-- **Masks from other models are harder.** We tried lamella masks from eight models of our own. The tool then accepted few images, and almost half of what it accepted was bad by the strict rule above. None of those masks had more than 1% of its pixels wrong.
+- **For vesicles, do not rely on an Accept yet.** On masks from eleven models of our own, the tool accepted most volumes. With one or two masks, about half of what it accepted was bad. With three or more it was about 1 in 4. For placenta it was at most 1 in 14.
+- **Lamella masks from other models are harder too.** We tried masks from eight models of our own. The tool then accepted few images, and almost half of what it accepted was bad by the strict rule above. None of those masks had more than 1% of its pixels wrong.
 - **If all models make the same mistake, the tool cannot see it.** With three or more masks, it trusts what they agree on.
 - **The size of a pixel matters.** It was tested on lamella images about 1,500 pixels wide. On the same images at half the size it settled 10 of 132 differently, and often put another mask first.
 - **16-bit lamella images:** of four masks, it found the best one in 1 of 3 images. With luck it would be 1 of 4.

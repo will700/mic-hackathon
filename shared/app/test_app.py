@@ -975,7 +975,10 @@ def test_same_as_the_teams_judge():
             import onnxruntime
             if weights.is_dir():
                 cases += [(object, image, some_, theirs.judge_with_reference_accept, ours.built_in_judge) for some_ in (masks[:1], masks[3:4], masks[1:3])]
-    os.environ["MASKCHECK_MODELS"] = str(weights)
+    os.environ["MASKCHECK_MODELS"] = str(weights); keep = ours.NEVER_ACCEPT
+    safe = lambda *a: (setattr(ours, "NEVER_ACCEPT", ("vesicle",)), ours.built_in_judge(*a), setattr(ours, "NEVER_ACCEPT", keep))[1]; safe.__name__ = "never accept vesicles"
+    alike = [deep[0]] * 3; assert ours.built_in_judge(volume, alike, "vesicle")["verdict"]["balanced"] == "accept" or keep
+    cases.append(("vesicle", volume, alike, theirs.judge_with_reference_accept_safe, safe))
     try:
         for object, image, masks, a, b in cases:
             a, b, what = a(image, [m.copy() for m in masks], object), judging.check(b(image, [m.copy() for m in masks], object), masks), f"{object}, {len(masks)} masks, {b.__name__}"

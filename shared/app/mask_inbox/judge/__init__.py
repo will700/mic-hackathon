@@ -15,6 +15,9 @@ from . import checks, models
 N = json.loads((pathlib.Path(__file__).parent / "numbers.json").read_text())  # made by shared/app/judge_numbers.py
 MODES = ("cautious", "balanced", "lenient")
 ONE_PIECE = 0.001  # at most this share of a lamella may lie outside its biggest piece
+# Objects that are never accepted. Will's judge_with_reference_accept_safe has vesicles here, as on masks from our own models up to half of what it
+# accepted was bad (workspaces/will/dayrun/e22). To switch to it: NEVER_ACCEPT = ("vesicle",)
+NEVER_ACCEPT = ()
 CFG = {"lamella": dict(fg=[2], frag=[1, 2, 3, 4], layer=(1, 2), spacing=(1, 1), down=2, what="lamella"),
        "vesicle": dict(fg=[1], frag=[1], spacing=(2, 1, 1), down=1, what="vesicle"),
        "placenta": dict(fg=[1], frag=[1], spacing=(1, 1, 1), down=2, what="tissue")}
@@ -67,7 +70,7 @@ def several_flat(image, masks):
                             shape=(1 - min(100 * share[i], 1), f"The lamella is in pieces: {100 * share[i]:.1f}% of it lies outside its biggest piece." if split[i] else "The lamella is in one piece."),
                             others=(agree[i], f"On average, {100 * agree[i]:.1f}% of its pixels are the same as in the other masks.")))
     top = int(np.argmax([r["rank_score"] for r in out])); q = out[top]["quality"]
-    return {"masks": out, "verdict": {m: "accept" if q >= L["accept_from"][m] else "reject" if q <= L["reject_below"] else "review" for m in MODES},
+    return {"masks": out, "verdict": {m: "accept" if q >= L["accept_from"][m] else "reject" if q <= L["reject_below"] + 5e-5 else "review" for m in MODES},
             "why": f"The best mask is the same as the others in {100 * agree[top]:.1f}% of its pixels. Of the masks we tested with that much agreement, {100 * q:.0f} in 100 were good."}
 
 
@@ -118,18 +121,24 @@ def few_with_model(image, masks, object):
             "why": f"The {'mask' if len(masks) == 1 else 'better mask'} overlaps by {best:.3f} with the one our own model drew. The tool accepts from " + ", ".join(f"{cuts[m]} ({m})" for m in MODES) + "."}
 
 
+def careful(out, object):
+    if object in NEVER_ACCEPT and "accept" in out["verdict"].values():
+        out.update(verdict=dict.fromkeys(MODES, "review"), why=out["why"] + " But for this kind of image that has not proved safe, so the tool asks you.")
+    return out
+
+
 def without_models(image, masks, object, spacing=None):
     """The judge as it is on a computer without the reference models. The sample uses this one, so it looks the same everywhere."""
     if len(masks) < 3:
         return few(image, masks, object)
-    return several_flat(image, masks) if object == "lamella" else several_deep(image, masks, object)
+    return several_flat(image, masks) if object == "lamella" else careful(several_deep(image, masks, object), object)
 
 
 def built_in_judge(image, masks, object, spacing=None):
     if len(masks) > 2 or not models.file(object):
         return without_models(image, masks, object, spacing)
     if object != "lamella":
-        return few_with_model(image, masks, object)
+        return careful(few_with_model(image, masks, object), object)
     out, ref = few(image, masks, object), models.reference(image, object)  # lamella: the model says where to look, and not how good the mask is
     for m, r in zip(masks, out["masks"]):
         seen = models.compare(m, ref, object)

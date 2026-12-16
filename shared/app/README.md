@@ -37,8 +37,9 @@ uvx --from path/to/mic-hackathon/shared/app maskcheck      installed from a copy
 - **To bring in a new version** (some minutes):
   1. `uv run shared/app/judge_numbers.py` takes over the new numbers, and shows what changed in his code since the last time, with the name of our file for it.
   2. Make the same change in that file by hand. New sentences must make sense to someone who does not know our notes.
-  3. `uv run --with onnxruntime shared/app/test_app.py team` runs his judge and ours on 24 small cases. It fails when a number, a verdict or a map differs. Without `onnxruntime` and the model files it
-     compares 15 of them. A new version is judged again by itself in every results folder.
+  3. `uv run --with onnxruntime shared/app/test_app.py team` runs his judge and ours on 25 small cases. It fails when a number, a verdict or a map differs. Without `onnxruntime` and the model files it
+     compares 16 of them. A new version is judged again by itself in every results folder.
+- **Open, for Yoel:** vesicles can be taken off Accept, as Will proposes since 16 Dec, 14:23 (`judge_with_reference_accept_safe`). In our copy that is one word: `NEVER_ACCEPT` in `judge/__init__.py`.
 - **The model files** for one or two masks are on the release [`judge-weights`](https://github.com/will700/mic-hackathon/releases/tag/judge-weights). `mask_inbox/judge/models.py` holds their address
   and their digests. For the check above: `gh release download judge-weights --dir data/_work/judge-weights`. The package `onnxruntime` is the extra `models` and not always installed, as it has no version
   for Macs with an Intel chip.
@@ -59,7 +60,7 @@ uvx --from path/to/mic-hackathon/shared/app maskcheck      installed from a copy
 ## The sample and the tour
 
 - **20 small lamella images,** each with the masks of three models, in `mask_inbox/sample` (7 MB). All are from our dev set. The masks a person corrected are not in there.
-- **The judge accepts 13, asks about 6 and sends 1 back,** in balanced mode. That is close to the whole set: over all 132 dev images at this size it accepts 89, asks about 41 and sends 2 back.
+- **The judge accepts 12, asks about 6 and sends 2 back,** in balanced mode. That is close to the whole set: over all 132 dev images at this size it accepts 89, asks about 41 and sends 2 back.
 - **Half the size is not what the judge was measured on.** Against the full size, 10 of the 132 images go to another list, and in 100 another mask comes first, as the fit to the image is measured in
   pixels. So do not quote numbers from the sample.
 - **Credit and licence:** `mask_inbox/sample/CREDITS.txt`. We made them half as wide and half as high. `uv run shared/app/make_sample.py` makes them again from `data/fibsem`.
