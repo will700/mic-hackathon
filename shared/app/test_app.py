@@ -1423,7 +1423,7 @@ def test_settings_and_agents():
     # the skill: in the shared format, with the same words as the prompts on the docs page
     out = run_("skill", TMP / "skills"); text = (TMP / "skills" / NAME / "SKILL.md").read_text(); _, head, body = text.split("---\n", 2); fields = dict(x.split(": ", 1) for x in head.splitlines())
     assert out.returncode == 0 and fields["name"] == NAME and re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", NAME) and len(fields["description"]) <= 1024 and ": " not in fields["description"] and len(fields["compatibility"]) <= 500, head
-    jobs = [b for kind, _, b in FENCE.findall((DOCS / "coding-agent.md").read_text()) if kind == "prompt"]; assert len(jobs) == 3 == len(re.findall(r"^## ", body, re.M)) == len(re.findall(r"^- \*\*", body, re.M)) and all(b.strip() in body for b in jobs) and "```" not in body
+    jobs = [b for kind, _, b in FENCE.findall((DOCS / "coding-agent.md").read_text()) if kind == "prompt"]; assert len(jobs) == 4 == len(re.findall(r"^## ", body, re.M)) == len(re.findall(r"^- \*\*", body, re.M)) and all(b.strip() in body for b in jobs) and "```" not in body
     # one address of the repository, so that moving it is one command
     home, name = REPOSITORY, REPOSITORY.rsplit("/", 1)[1]; assert home == home.rstrip("/") and home.startswith("https://github.com/")
     for f in [*DOCS.glob("*.md"), *(HERE / "server" / x for x in ("Dockerfile", "compose.yaml", "example.env", "maskcheck.service"))]:

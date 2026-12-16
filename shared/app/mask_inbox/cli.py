@@ -386,13 +386,15 @@ def skill():
     jobs = re.findall(r"^## ([^\n]+)\n\n([^\n]+)\n\n```prompt\n(.*?)```$", text, re.M | re.S)
     return f"""---
 name: {NAME}
-description: Sets up and uses {NAME}, the tool that says which segmentation masks of microscope images cannot be trusted, without the right answer. Use it when somebody wants to check, rank or review masks of lamellae, vesicles or placenta tissue, to arrange images and masks in the folders, file names, file types and class numbers that {NAME} needs, to connect a segmentation pipeline to it, or to run it on a lab computer.
+description: Segments microscope images and checks the masks with {NAME}, the tool that says which masks cannot be trusted, without the right answer. Only the images that need a person go to the person. Use it when somebody wants masks of lamellae, vesicles or placenta tissue, wants to check, rank or review masks, to arrange images and masks in the folders, file names, file types and class numbers that {NAME} needs, to connect a segmentation pipeline to it, or to run it on a lab computer.
 compatibility: Needs a terminal and uv. Reads the docs of {NAME} from the installed tool.
 ---
 
 # {NAME}
 
-Find the job that fits what the person wants, and do that one. If none fits, ask. In each job, "I", "me" and "my" are the person you work for.
+The first job is the usual one: make masks, check them, and go round until nothing is open. Do another one if it fits better what the person wants. If none fits, ask. In each job, "I", "me" and "my" are the person you work for.
+
+**In every job: you never answer the review questions of {NAME}, and you never decide about an image. Only the person does.**
 
 {chr(10).join(f"- **{name}.** {when}" for name, when, _ in jobs)}
 

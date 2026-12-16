@@ -48,7 +48,7 @@ Leave it running, and open `http://localhost:8321` in your browser. To stop, pre
 
 Save them in `data/images` and `data/masks`, as in [Your folder](your-folder.md#the-files). The tool finds them by itself.
 
-Or let your software [send them](sending-images.md). On the lab computer it uses `http://localhost:8321/cases`. For other computers, set `MASKCHECK_PASSWORD` in `.env`, and type `docker compose up -d` again. The address is then `http://lab-computer:8400/cases`, [with the password](sending-images.md#from-another-computer).
+Or let your software [send them](sending-images.md). On the lab computer it uses `http://localhost:8321/cases`. For other computers, set `MASKCHECK_PASSWORD` in `.env`, and type `docker compose up -d` again. In the container, this takes the place of the button "Let other computers send images". The address is then `http://lab-computer:8400/cases`, [with the password](sending-images.md#from-another-computer).
 
 To be told each decision, set `MASKCHECK_NOTIFY` to [your own address](receiving-decisions.md), or set it on the page "Connect your lab". The address and the signing secret are kept in `data/.config`. If your program runs on the lab computer, outside the container, the address starts with `http://host.docker.internal`, and the program must listen on `0.0.0.0`.
 
