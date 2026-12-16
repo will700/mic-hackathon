@@ -23,6 +23,47 @@
           "board": true
         },
         {
+          "h": "Reading the table, row by row"
+        },
+        "Each cell holds our best number and, in small print, what it stands on. **Green:** it works, measured on the masks we were given, against real answers. **Grey:** it works, but measured on other masks or against the vote. **Yellow:** weak, or tested but not switched on in the judge. The row names link to the full page for each ask.",
+        {
+          "list": [
+            {
+              "t": "1. Quality score: does a bad mask get a bad score?",
+              "lines": [
+                "**The number is spot.** Call the worst quarter of the masks bad. Take one bad mask and one good mask at random. Spot is how often the bad one has the worse score: 0.5 is a coin flip, 1 is every time.",
+                "**Lamella 0.93:** the score is how much a mask agrees with the other two model masks. **One mask: 0.84** is what is left when there is nothing to compare with and the tool counts loose pieces instead.",
+                "**Vesicles and placenta 0.94 to 0.98, grey:** measured on masks from models we trained ourselves, with the vote of the given masks standing in for the answer. So it shows the idea works in 3D, not how we do on the given masks. Those are graded by their order, in row 2."
+              ]
+            },
+            {
+              "t": "2. Ranking: is the best mask first?",
+              "lines": [
+                "**Two different numbers share this row.** Lamella is a percentage: how often our first pick is the mask a person corrected, where luck is 25%. Vesicles and placenta are **order**: how close our order of one volume's masks is to the true order, where 0 is luck and 1 is the true order. Order is not a percentage.",
+                "**Lamella 60%:** by image fit. It is 50% when each milling sequence counts once. The four masks differ by about 0.2% of their pixels, so this is our harshest yardstick.",
+                "**Vesicles 0.89, placenta 0.93:** by agreement among the 8 or 10 given masks, on the 5 and 2 volumes that have a real answer. The organisers score the hidden rest, so these are an estimate. **One mask** is the order when masks arrive one at a time and each is compared with our reference model."
+              ]
+            },
+            {
+              "t": "3. Error maps: does the map point at the mistakes?",
+              "lines": [
+                "**The number:** sort the picture by the map, most suspicious first, and look only at the first 10% of the area. What share of the truly wrong pixels is in there? **Random** is the same share for random places near borders, which is where mistakes live.",
+                "**Lamella 63%, vesicles 58%:** a person who looks at a tenth of the picture meets about 6 in 10 of the wrong pixels, three to four times what random places give.",
+                "**Placenta 23%, yellow:** only about twice random. The map is weak there.",
+                "All three are measured on masks from models we trained, not on the given masks, so the mistakes are real model mistakes and the cells are grey, not green."
+              ]
+            },
+            {
+              "t": "4. Review queue: what can an expert skip?",
+              "lines": [
+                "**Two numbers that pull against each other:** the share of masks accepted with nobody looking (time saved), and the share of bad masks among them (the price).",
+                "**Lamella 68%:** two of every three model masks are accepted unseen, and 5.9% of those are bad. The limits were set on some images and measured on others.",
+                "**Vesicles 97%, placenta 92%, yellow:** a test, not what the tool does today. In each volume, accept the first-ranked mask if it agrees enough with the others. It was accepted in 97% and 92% of volumes and none of those was bad (42 and 16 volumes against the vote; 7 of 7 good where a real answer exists). **Today the judge sends every 3D case to Review.**"
+              ]
+            }
+          ]
+        },
+        {
           "h": "Three words for three numbers"
         },
         "Each one is a mark for our judge, from luck to perfect. Where we use it and how it is worked out:",
@@ -1854,12 +1895,12 @@
         "metric": "wrong pixels inside the first 10% of area marked",
         "cells": [
           [
-            "win",
+            "mark",
             "63%",
             "random: 15%"
           ],
           [
-            "win",
+            "mark",
             "58%",
             "random: 17%"
           ],
