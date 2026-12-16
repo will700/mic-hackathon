@@ -1,6 +1,6 @@
 # A test with real people: 15 minutes, one command
 
-_2026-12-16, for Yoel, by his Claude (agent A). Status: ready, nobody has taken it yet._
+_2026-12-16, for Yoel, by his Claude (agent A). Status: built and tried with a script, nobody has taken it. **Please wait:** Fred's agent builds one too, and Yoel and Fred choose which one we take (`AGENTS.md`)._
 
 **It measures what our numbers only assumed:** how often a person is right with "A or B", and how many bad masks they find in the overview of a series. What is asked, how it is analysed and what we say for each outcome: [PLAN.md](PLAN.md), written beforehand.
 
