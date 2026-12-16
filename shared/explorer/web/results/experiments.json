@@ -1363,6 +1363,17 @@
 "result": "Two are enough to spot bad masks: 18 sealed volumes, real labels, spot worst quarter 0.91 (0.80-1.00) with 2 or 5 volumes vs 0.96 with 18; without the broken models 0.92 / 0.91 / 0.92, level. 60 s training each. Ordering close masks stays weak (0.10-0.20). e9/evaluate_e9.py",
 "status": "kept",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "11:05",
+"who": "Will (day run)",
+"ds": "vesicles",
+"name": "train_own.py: a lab builds its own reference from an app-format folder of volumes with several masks; tested end to end on 2 vesicle volumes (CryoET001, CryoET002, 8 given masks each), then ref_agree(object=\"myves\") on the 5 labelled volumes, one given mask at a time (real labels, looked at once)",
+"why": "turn E9 into a feature: new data, no labels",
+"result": "Works end to end (61 s training, ONNX, onnxruntime scoring). Order inside a volume 0.44 (0.26 / 0.60 / 0.31 / 0.57 / 0.48) from only 2 volumes: below our full reference (0.66 from 63 volumes) but above judge v5 one mask (0.27) and the one-mask average (-0.09). reference/train_own.py, reference/own_eval.py",
+"status": "kept",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }

@@ -25,6 +25,9 @@ the Dice of the mask with our own trained 2D U-Net (overnight recipe `u2d_s0`), 
   never Reject. Cross-fitted (truth = vote): cautious accepts 43% of vesicle and 50% of placenta masks with 5 to 6% bad. On the labelled volumes (deployed model, real labels):
   cautious accepts 12 of 40 vesicle masks, 11 from the better tier (true Dice 0.86 to 0.90, one at 0.81), and 14 of 20 placenta masks (true Dice 0.85 to 0.91; the deployed
   model scores a little higher than the half-trained one the cut-offs came from, so it accepts more). Passes `check-judge`. The team decides whether to promise anything.
+- **New data, no labels: `train_own.py FOLDER NAME`.** Give it a folder in the app's layout with a few volumes that have 3 or more masks; it trains a reference on their
+  per-voxel majority (about 60 s) and writes `NAME_u2d_s0.{pt,onnx}`; then `ref_agree(..., object=NAME)`. From only 2 vesicle volumes it ordered single given masks on the
+  labelled volumes at 0.44 (our full reference 0.66, judge v5 0.27); on SynapseNet, 2 volumes spotted bad masks at 0.91 (E9b). `own_eval.py` repeats the test.
 - **Weights:** `data/_work/dayrun/reference/{ves,pla}_u2d_s0.pt` and `.onnx` (`export_onnx.py`) on Will's workstation (29 to 31 MB each, not in git). Rebuild: `uv run train_reference.py ves` and `pla` (80 s each
   on the GPU, trained on the vote of the given masks of all 63 non-labelled volumes, never the labelled ones).
 - **Reason** (`kind`, and named in `reason`): the main kind of difference from the reference (missed objects, extra objects, too thick, too thin). Right for 88 to 91% of

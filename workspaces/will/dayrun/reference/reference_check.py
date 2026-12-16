@@ -20,7 +20,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "../../../.."))
 WEIGHTS = os.environ.get("REF_WEIGHTS", os.path.join(REPO, "data/_work/dayrun/reference"))
-FILE = {"vesicle": "ves_u2d_s0", "placenta": "pla_u2d_s0", "lamella": "lam_l_s0"}
+FILE = {"vesicle": "ves_u2d_s0", "placenta": "pla_u2d_s0", "lamella": "lam_l_s0"}   # any other object: <object>_u2d_s0 (train_own.py)
 LAMELLA_CLASSES = ["Background", "Platinum", "Lamella", "Crack", "Vacuum"]
 _NETS = {}
 
@@ -38,7 +38,7 @@ def _net(obj):
         import torch
         sys.path.insert(0, os.path.join(REPO, "workspaces/will/overnight/track1"))
         import train3d as T
-        ck = torch.load(os.path.join(WEIGHTS, f"{FILE[obj]}.pt"), map_location="cpu", weights_only=False)
+        ck = torch.load(os.path.join(WEIGHTS, f"{FILE.get(obj, obj + '_u2d_s0')}.pt"), map_location="cpu", weights_only=False)
         net = T.UNet(2, ck["R"]["base"], [2, 2, 2, 2])
         if obj == "lamella": net.out = torch.nn.Conv2d(ck["R"]["base"], 5, 1)
         net.load_state_dict(ck["state"])
@@ -49,7 +49,7 @@ def _net(obj):
                 return net(torch.from_numpy(x).to(dev)).float().cpu().numpy()
     except ImportError:
         import onnxruntime as ort
-        s = ort.InferenceSession(os.path.join(WEIGHTS, f"{FILE[obj]}.onnx"), providers=["CPUExecutionProvider"])
+        s = ort.InferenceSession(os.path.join(WEIGHTS, f"{FILE.get(obj, obj + '_u2d_s0')}.onnx"), providers=["CPUExecutionProvider"])
         run = lambda x: s.run(None, {"x": x})[0]
     _NETS[obj] = run
     return run
