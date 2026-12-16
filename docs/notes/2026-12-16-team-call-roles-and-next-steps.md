@@ -1,9 +1,9 @@
-# Team call of 16 Dec, morning: roles, what we agreed, and answers to what we left open
+# Team calls of 16 Dec: roles, what we agreed, and answers to what we left open
 
-_2026-12-16, Yoel with Claude. Source: the call at 10:24 UK (90 minutes, all four), read in full from a machine transcript, then checked against our
-notes, code and data. Several people shared one microphone, so who said what is uncertain in places. Status: complete. The transcript itself is not in the repo._
+_2026-12-16, Yoel with Claude. Source: the calls at 10:24 (90 minutes) and 12:01 UK (16 minutes), all four present, read in full from machine transcripts, then checked against our
+notes, code and data. Several people shared one microphone, so who said what is uncertain in places. Status: complete. The transcripts themselves are not in the repo._
 
-We keep judge version 5 and improve it, with one job each. Most questions the call left open already have an answer, below, and two things said on the call about the metrics are wrong.
+We keep judge version 5 and improve it, with one job each. Most questions the call left open already have an answer, below, and some things said on the call about the metrics are wrong. The second call was about looking at the masks ourselves: last section.
 
 ## Who does what
 
@@ -30,7 +30,7 @@ Next talk: when the explanation page exists, about two hours after the call (aro
 | Question | Answer |
 |---|---|
 | What is an "ROI" in the CSV? | For 3D, one volume: rank the masks inside each volume, not across volumes. The organisers' text and what is still unclear: "What we submit for the 3D sets" in `2026-12-15-challenge-1.8-brief-and-data.md`. It is not a material such as vacuum or crack. That text covers 3D only |
-| Why do all 3D cases go to Review? | We built it that way. Version 5 gives no quality number for 3D, because our limits did not carry over to the given masks, so it never accepts or rejects. Scores "stuck in the middle" are not the cause. **A fix exists for one or two masks:** `judge_with_reference_accept` accepts 43% of vesicle and 50% of placenta masks with 5 to 6% bad, where "bad" is measured against the vote (`2026-12-16-day-run-ml-checks.md`). Three or more masks, our real case, still needs limits set on the given masks |
+| Why do all 3D cases go to Review? | We built it that way. Version 5 gives no quality number for 3D, because our limits did not carry over to the given masks, so it never accepts or rejects. Scores "stuck in the middle" are not the cause. **A fix exists for one or two masks:** `judge_with_reference_accept` accepts 43% of vesicle and 50% of placenta masks with 5 to 6% bad, where "bad" is measured against the vote (`2026-12-16-day-run-ml-checks.md`). **For three or more masks, our real case, Will's day run has since tested a limit** (12:10): the mask that agreement puts first is almost never bad, so Accept looks safe. Not in the judge yet. Numbers and caveat: `workspaces/will/dayrun/e19/report_e19.md` |
 | Why is the full lamella order weak when the first pick is good? | Two jobs, two checks. Image fit finds the corrected mask, agreement orders the model masks. Using each for its own job fixes most of it: next section |
 | Are the dark images the problem? | On lamella, not for picking the corrected mask. It is the 16-bit images: next section. Dark places do cause more mistakes in the model masks (`2026-12-15-error-conditions.md`) |
 | Would stretching the contrast help? | Unlikely. Image fit already rescales each image, and a plain stretch changes nothing after that. Levelling and brightness matching gave no gain (`2026-12-15-fred-smallest-set-and-standalone.md`). Curved changes such as gamma are untested |
@@ -85,3 +85,43 @@ The gain over version 5 is +0.12 per sequence (+0.01 to +0.24), and first place 
 - **Claude looking at suspicious places,** or choosing which checks to run. An extra at most, untested.
 - **Ask people in the field** how they segment and what they call a good mask. Nobody took this on.
 - **Name for the tool:** "What the segmentation?" was suggested.
+
+## Second call (12:01): look at the masks ourselves
+
+**The idea (Giorgia):** we do not look at the data enough. On many placenta volumes a person can see which mask is best. Note it down, and use it to check our ranking where there is no label.
+
+- **Agreed in spirit: looking should lead to rules.** When the good masks share something we can see, write it as a check that works on any mask. The product still needs no one to look first.
+- **Fred's and Will's caution:** none of us is a specialist, so our picks are a check on the judge, not a true answer. A list for our own volumes does not help on new data.
+- **Claude can look too (Will).** On WL014 it put candidates 9 and 2 first, close to Fred's pick, and the judge does the same. Will has since tested this blind: it finds the best mask in 4 of 4 rankings, but orders
+  the list worse than the judge (`2026-12-16-claude-looks-placenta.md`). Using an agent inside the product was not agreed. Giorgia recalled that we ruled it out; the ledger says no black box and no chatbot.
+
+| Who | Next |
+|---|---|
+| Giorgia | Work out which physics checks exist and what each one does (the list below is a start) |
+| Yoel `[?]` | Look through the masks, note what good ones share, and turn it into checks |
+| Will | Claude as a second pair of eyes: done, see above |
+| Fred `[?]` | Offered to "take over from that", right after we talked about the vesicles, then quoted 67%, which is a lamella number. So it is unclear whether vesicles come on top of the lamella failures |
+
+### Do our checks already look for odd shapes and fuzzy areas?
+
+Giorgia remembered the organisers listing "no geometric shapes, no random fuzzy areas" as signs of a good 3D mask. **We could not find that text** on the placenta and lamella Zenodo pages, the challenge board, or in our
+notes. The vesicle page would not load. `[?]` Giorgia: where was it? The idea is right either way: the given placenta masks do have hard-edged squares and discs (`2026-12-15-placenta-first-look.md`).
+
+| What you see | Do we check it? | Does it work? |
+|---|---|---|
+| Straight faces, parts of balls | Tested in the placenta sweep (`flat_face`, `sphere_cap`), not in the judge | No: about 0 for ordering masks with made-up damage (`2026-12-15-placenta-signal-sweep.md`) |
+| Square and round bites | Yes, when there are three or more masks: "chunks missing" | Names the main damage right for 19 of 20 labelled masks (`2026-12-16-placenta-damage-kinds.md`). A proposal, not in the judge |
+| Rough or fuzzy borders | `shape_rough`, in the one-mask average | Not tested alone against fuzzy areas |
+| Loose specks | `shape_frag`, in the one-mask average | Best single check on lamella. Not safe on placenta, where a true label has 525 pieces |
+| Mask drawn along the frame | `shape_frame`, 3D only | Helps on vesicles |
+| Smooth blobs in the wrong place | Only by comparing masks | No one-mask check sees them (`workspaces/will/overnight/visual/visual-log.md`, round 4) |
+
+So with several placenta masks, comparing them already finds the odd shapes. The gap is one mask alone. A new shape check is worth a try there, not for the ranking we submit.
+
+### If we label by eye (Claude's suggestion, not agreed)
+
+1. **Start with WL006 and WL007.** Our two best rules order them in opposite ways and there is no label, so a person's look decides something we must submit.
+2. **Two people, separately, before seeing the judge's order,** with the masks shuffled. Otherwise we only confirm what the judge says.
+3. **Include WL011 and WL019, for people who have not seen their answers.** They show how good our eye is.
+4. **Write down only the best mask, the worst mask and why.** The reason is what can become a check.
+5. **Call it "picked by eye" in the write-up,** never ground truth.

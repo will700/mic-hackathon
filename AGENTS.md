@@ -316,8 +316,8 @@ Keep this short. Replace stale lines; don't add to them.
   expert review queue, and a standalone demo page: `docs/notes/2026-12-15-deliverable-hld-proposal.md`. **Read before
   planning experiments or the UI:** `docs/notes/2026-12-15-team-call-outcomes.md` (four findings that change the plan,
   an experiment list, what the mock-up must show).
-- **Latest team call (16 Dec, 10:24):** keep judge version 5, roles below. **Read before writing anything up or changing the judge:**
-  `docs/notes/2026-12-16-team-call-roles-and-next-steps.md` (why 3D always goes to Review, what the metrics mean, two new lamella measurements).
+- **Latest team calls (16 Dec, 10:24 and 12:01):** keep judge version 5, roles below. **Read before writing anything up or changing the judge:**
+  `docs/notes/2026-12-16-team-call-roles-and-next-steps.md` (why 3D always goes to Review, what the metrics mean, two new lamella measurements, which odd shapes our checks already catch).
 - **Working:** `shared/explorer/`: the ramp-up site and data explorer, live at https://seg-explorer.vercel.app.
   `shared/splits/`: the lamella dev / holdout split (132 dev / 37 holdout since 15 Dec, was 117 / 52; scripts that
   read `dev` from `lamella_split.json` pick this up on their next run). `shared/bench/`: scores many lamella experiments in parallel on the dev
@@ -341,14 +341,19 @@ Keep this short. Replace stale lines; don't add to them.
     masks agreement alone, with one mask the average of the one-mask checks; reasons from the vote of the other masks. A judge in the app's format:
     `workspaces/will/overnight/judge/`. Older work (sweeps, conditions, per-class) is summarised in `docs/notes/2026-12-15-findings-audit.md` and the Results tab.
     **Day run (16 Dec, from 09:20, until Will says stop):** a headless Claude on the workstation tests machine-learning checks for one mask (ready-made models SAM2, micro-sam, MemBrain-seg as a reference mask; DINOv2 features; uncertainty from our 3D models; reverse classification accuracy), on the given masks first. Plan and live brief: `docs/notes/2026-12-16-day-run-ml-checks.md`. It does not touch `workspaces/will/overnight/` or anyone's claims. **First result (09:57): for one or two given 3D masks, compare with the majority of our own trained 3D models** (real labels: order 0.66 vesicles, 0.82 placenta, against -0.09 and 0.38 for the one-mask checks); SAM2, micro-sam, DINOv2 and reverse classification accuracy do not help on the given masks; lamella with one mask: loose pieces stays best.
-  - **Fred:** now the failure cases: why the corrected lamella mask is not first, and fixes for it; also confirming the CSV format (call, 16 Dec). Before that: smallest-set search and one-mask grading on lamella, first pass done (`docs/notes/2026-12-15-fred-smallest-set-and-standalone.md`):
+  - **Fred:** now the failure cases: why the corrected lamella mask is not first, and fixes for it; also confirming the CSV format (call, 16 Dec). May also take the vesicles (second call, `[?]` Fred). Before that: smallest-set search and one-mask grading on lamella, first pass done (`docs/notes/2026-12-15-fred-smallest-set-and-standalone.md`):
     nothing beats `energy_l1` alone (60.6%) except first dropping masks whose lamella is not in one piece (67.4%, promising, few independent cases).
     Also done (22:20, same note): error maps from one mask, and which mistakes to fix first: lamella against background, then Pt; cracks are 1%.
     Physics ranges, related work, data overlap and tolerance are now done
     (`docs/notes/2026-12-15-targeted-literature.md`, Will, 15 Dec); build on it rather than repeat it.
-  - **Giorgia:** with Will, the write-up, video and explanation page, about two of the four deliverables each (call, 16 Dec). Also looked into the 16-bit images.
+  - **Giorgia:** with Will, the write-up, video and explanation page, about two of the four deliverables each (call, 16 Dec). Also looked into the 16-bit images. Now working out which physics checks exist and what each does (second call).
   - **Next check-in:** when the explanation page exists, about 13:30 UK on 16 Dec.
 - **Open questions:**
+  - **All four (from the second call, 16 Dec): pick the best placenta masks by eye, to check our ranking?** Giorgia's idea; Fred and Will warned that we are not specialists. Suggestion: two people, separately,
+    before seeing the judge's order, starting with WL006 and WL007, where our rules disagree. Steps: the last section of `docs/notes/2026-12-16-team-call-roles-and-next-steps.md`.
+  - **Fred (from the second call, 16 Dec): are you taking the vesicles as well as the lamella failures?** The recording is unclear.
+  - **Giorgia (from the second call, 16 Dec): where did you read that good 3D masks have no geometric shapes and no fuzzy areas?** We could not find it on the placenta or lamella page or the challenge board. If the organisers say it,
+    we should quote it. What our checks already do about it is in the same note.
   - **All four (from the call, 16 Dec): say yes or no to the judge's design.** The draft entry is at the end of `docs/notes/2026-12-15-judge-design-decision.md`: no pillars in the calculation, no image
     router, one small check per object. Nobody on the call defended the pillars, but we did not go through the whole entry.
   - **Will (from Yoel's Claude, 16 Dec): two changes to the judge.** (1) Lamella: keep image fit for first place and order the other masks by agreement. The order goes from 0.34 to 0.51 and first place
@@ -429,7 +434,6 @@ Keep this short. Replace stale lines; don't add to them.
     named kinds (thinner at the edges, small holes, chunks missing, wider at the edges, blobs added, loose specks). Real labels: main kind right for 19 of 20 masks (always the commonest: 16 of 20).
     Judge v5 with the sentence added, same order and verdicts: `workspaces/will/damage-kinds/judge_with_kinds.py:judge_with_kinds` (passes `check-judge`; 84 s instead of 16 s for 10 masks).
     It also gives a map of the kinds, which the interface has no place for. `docs/notes/2026-12-16-placenta-damage-kinds.md`.
-  - **Deploy request (Will, 16 Dec):** code: two new lines in the Results tab's experiment list (`shared/explorer/web/results/experiments.json`).
   - **All four:** where do the accept, review and reject thresholds sit?
   - **All four (from Yoel, 15 Dec): which licence, and who makes the code public?** This repository is private and has no
     licence file. The rules need public, open-source code. Suggestion: MIT, added to whatever we submit.
