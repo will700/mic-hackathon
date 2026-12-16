@@ -64,6 +64,10 @@ pick and sometimes better (Dice against the truth: placenta 0.85 against 0.81, S
 mask, found with the truth, 0.92 / 0.87 / 0.86). A plain vote is unsafe when one model is broken (SynapseNet 0.82). Lamella was settled on
 15 Dec: no repair feature. Suggest: an optional "combined mask" (score-weighted vote) for 3D, not region-by-region repair. `workspaces/will/overnight/repair.py`.
 
+**The heavy yardstick (a small 3D CNN on the image and one mask, trained on our real model masks):** no better than the simple checks.
+One mask, spot the worst quarter: vesicles 0.74 (simple 0.83 to 0.86), placenta 0.98 (0.99), SynapseNet 0.94 (0.87 plain average, 0.95 recipe).
+Staying simple costs nothing we can measure. `workspaces/will/overnight/neural_yard.py`, `design/neural_compare.py`.
+
 **Known failure modes** (`workspaces/will/overnight/notes/failures.md`): agreement distrusts the odd one out when most masks come from one
 kind of model, even when the odd one is right (placenta WL018); blocky masks with wrong classes inside regions slip through on lamella; with
 one mask, a drawing style unlike most masks is flagged although it is good (the given lamella models); extra rings on vesicles go unnoticed.
