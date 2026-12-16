@@ -175,7 +175,7 @@ Read on-a-lab-computer, your-folder and what-it-cannot-do.
 
 ASK ME all of this at once, and wait for my answer:
 1. Which computer is it, and may you go there with ssh? Use the name and the key that I give you.
-2. What is in the images?
+2. What is in the images, and what does each number in the masks mean?
 3. Where should the folder with images and results be? Show me the disks of that computer and how full they are. It must not be a network drive.
 4. Should other computers send images to it? If not, leave that closed.
 5. Where should backups go, and how often?

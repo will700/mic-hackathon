@@ -11,6 +11,7 @@ services:
     user: ${MASKCHECK_USER:-1000:1000}
     environment:
       MASKCHECK_OBJECT: ${MASKCHECK_OBJECT:?Say in the file .env what is in the images}
+      MASKCHECK_NUMBERS: ${MASKCHECK_NUMBERS:-}
       MASKCHECK_MODE: ${MASKCHECK_MODE:-}
       MASKCHECK_WORKERS: ${MASKCHECK_WORKERS:-}
       MASKCHECK_NOTIFY: ${MASKCHECK_NOTIFY:-}

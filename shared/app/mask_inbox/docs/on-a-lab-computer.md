@@ -20,7 +20,7 @@ cp example.env .env
 mkdir data
 ```
 
-Say in `.env` what is in your images. If `id -u` does not print 1000, set `MASKCHECK_USER` too. Then:
+Say in `.env` what is in your images, and what the numbers in your masks mean if they are not [ours](your-folder.md#class-numbers). If `id -u` does not print 1000, set `MASKCHECK_USER` too. Then:
 
 ```sh
 docker compose up -d
