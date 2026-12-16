@@ -354,7 +354,8 @@ no replies stacked inside a bullet.
 - **In progress** (one line per person):
   - **Yoel:** the app, day two, several agents at once. Plan and log: `workspaces/yoel/app-day-two.md`.
   - **Will:** with Giorgia, the write-up, the video and the Explain tab. The day run goes on beside it
-    (`docs/notes/2026-12-16-day-run-ml-checks.md`).
+    (`docs/notes/2026-12-16-day-run-ml-checks.md`). From 16:30, a second Claude with Will: can a small network learn to pick the corrected
+    lamella mask of the 4 (trained on other milling sequences)? Running on the workstation: `workspaces/will/judge100/`.
   - **Fred:** why the corrected lamella mask is not first, and fixes for it: `docs/notes/2026-12-16-fred-lamella-failures.md`. Also
     confirming the CSV format with the organisers.
   - **Giorgia:** with Will, the write-up and video, about two of the four expected outputs each. Listing which physics checks exist and
