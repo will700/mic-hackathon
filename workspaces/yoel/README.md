@@ -22,7 +22,6 @@ Only Yoel and Yoel's Claude write here. Everyone can read it. Rules: `AGENTS.md`
 `lab-learns/`: can a person's first checks save later ones (16 Dec)? Yes for a lab with one model: a limit of its own, and one answer for a whole series of near-identical images. Not on the app's list of today.
 `adaptive-triage/`: streaming triage & 3D region prioritization (16 Dec, all 5 tests complete). Includes Test 5 (Scene Overview After Accept with zero unseen accepts: cuts full reviews 100%→53.5–56.7%, 4.7–5.5% bad in accepted, entire 95% CI ≤9.3%), Test 4 (validates `judging.py`'s `sure_then_big` in 3D: 97–100% real bugs in top-5 regions on Placenta and Cryo-ET vesicles), Rank-CUSUM drift alert (50–82% detection, 2–8% false alarms), and standalone interactive replay `arena.html`.
 `words/`: every text in the app, which ones go, and the words for each screen before and after (16 Dec). The changes to the page are not in yet.
-
 `model-page/`: is the app's page "Where your models go wrong" true? Its main claims hold on lamella. **Worth a look:** which mask the judge puts first when there are only the three model masks (16 Dec).
 `second-opinion/`: scoring one lamella mask with a small trained network (16 Dec). Failed, dropped.
 
