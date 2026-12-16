@@ -15,6 +15,11 @@ Headless workstation run E1–E36 (`docs/notes/2026-12-16-day-run-ml-checks.md`,
 
 Judge version 5's order for all 67 volumes in the organisers' format, checked as files. `submission-3d/README.md`.
 
+## `explain-artifact/`: the Explain tab as a claude.ai artifact (16 Dec)
+
+A stand-alone copy of the Explain tab for reading or sharing without a deploy: link, how to rebuild and update it in `explain-artifact/README.md`
+(`build.py` makes it from `shared/explorer/web/`; the tab there stays the home of every word and number).
+
 ## `explain-figs/`: real numbers behind the Explain tab's demos (16 Dec)
 
 `make_technique_videos.py` renders a short looping clip per technique for that page (`results/tkv_*.mp4`: the picture, two masks, what the technique looks at, its number; needs ffmpeg, 2 minutes). `make_technique_figs.py` runs every technique of the judge's library on one lamella image (img_0155: a bad model mask and a good mask) and draws what each looks at, for the page "Techniques in pictures"
