@@ -15,8 +15,8 @@ from . import checks, models
 N = json.loads((pathlib.Path(__file__).parent / "numbers.json").read_text())  # made by shared/app/judge_numbers.py
 MODES = ("cautious", "balanced", "lenient")
 ONE_PIECE = 0.001  # at most this share of a lamella may lie outside its biggest piece
-# Objects that are never accepted. Will's judge_with_reference_accept_safe has vesicles here, as on masks from our own models up to half of what it
-# accepted was bad (workspaces/will/dayrun/e22). To switch to it: NEVER_ACCEPT = ("vesicle",)
+# Objects that are never accepted. Will's judge_with_reference_accept_safe has vesicles here, as on masks from our own models 21 to 39% of what it
+# accepted was bad (workspaces/will/dayrun/e22). Yoel decided on 16 Dec that they keep their Accept: sending every volume to a person is the bottleneck this tool is there to remove
 NEVER_ACCEPT = ()
 CFG = {"lamella": dict(fg=[2], frag=[1, 2, 3, 4], layer=(1, 2), spacing=(1, 1), down=2, what="lamella"),
        "vesicle": dict(fg=[1], frag=[1], spacing=(2, 1, 1), down=1, what="vesicle"),

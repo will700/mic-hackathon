@@ -73,7 +73,7 @@ the web calls are described in OpenAPI, the server is a normal container with on
 - 15:00 (another thread, Yoel's idea): a canvas that shows the whole loop around the running tool, `shared/app/loop/` (README, "The loop, for a talk or a video"). It changes nothing in `mask_inbox/`, but uses `server.App`, `server.Handler` and `server.Server`: after a change there, run `uv run shared/app/loop/run.py --check`.
 - 15:00: Yoel said yes to "A or B" in the review-order thread, if naming the material, drawing and "Not sure" stay. Added as job N, after B.
 - 15:00: Will's day run (E22, E31, E35): no Accept limit set on the given masks holds for masks from other models, except for placenta. So for a lab's own models an Accept is not a promise. The app says so where accepted
-  images are listed (A). Whether vesicles go off Accept is Yoel's to decide.
+  images are listed (A). (Vesicles: decided later, see below.)
 - 15:03: Yoel asked whether anybody had looked at the command line as a user. The overseer walked through it from nothing. It installs in seconds and its answers are clear, but:
   1. **The way out is missing.** To use the accepted masks, a person must run a Python script from the docs (`accepted.py`). Wanted: the accepted masks, corrected ones included, as files in one folder, kept up to date, and the same in the Export menu.
   2. **`maskcheck run` ends with "6 need a person" and does not say what to do.** Print the command that opens them.
@@ -104,3 +104,5 @@ the web calls are described in OpenAPI, the server is a normal container with on
 - 15:45 (B): "sure" counts the other masks now, and no longer the judge's weighted map (`FORMAT` is 5). Next: "A or B".
 - 15:32: Yoel: how does the loop close when a person's coding agent runs the tool? Nothing told the agent that the person is done. K adds a command that opens the page, waits, ends by itself after the last decision and prints
   one JSON object with what to do next; H's skill runs the circle: segment, check, ask the person, redo what was sent back, again. The agent never answers the review questions itself.
+- 15:42: **Yoel: vesicles keep their Accept.** Sending every volume to a person brings back the bottleneck the tool is there to remove, and the judge is the teammates' work. `NEVER_ACCEPT` stays empty. The page and the docs say that the
+  limits did not hold for a lab's own models, with Will's corrected numbers.
