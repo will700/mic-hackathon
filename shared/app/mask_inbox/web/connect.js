@@ -43,6 +43,7 @@ const STEPS = ['Where does your software run?', 'Send one image', 'Hear the deci
 const steps = (x) => [ready(x), !!x.theirs, !!x.told], allDone = (x) => x.on && steps(x).every(Boolean);
 function labDraw(x) {
   if (lab.moving) return labMove(x);
+  drawn(x);
   const done = steps(x), card = allDone(x) ? connected(x) : !x.on && x.was ? wasConnected(x) : '';
   lab.open ||= card && x.on ? -1 : !ready(x) ? 1 : !x.arrived ? 2 : 3;
   const setUp = `<ol class="steps">${STEPS.map((name, i) => { const n = i + 1, open = lab.open === n; return `<li class="${open ? 'open' : ''}"><h2><button type="button" data-step="${n}" aria-expanded="${open}" ${n > 1 && !x.on ? 'disabled' : ''}>
@@ -166,7 +167,7 @@ function wayIn(x) {
   if ($('#outer')) $('#outer').onsubmit = (e) => { e.preventDefault(); act('outer', { address: $('#outer-to').value }); };
 }
 // What other computers did, in words. Times are the first or the last, whichever says more
-const KNOCK = { image: (k) => (k.times > 1 ? `${plural(k.times, 'image')} from ${esc(k.from)}, the last at ${clock(k.last)}` : `First image from ${esc(k.from)}, ${clock(k.first)}`),
+const KNOCK = { image: (k) => (k.times > 1 ? `${plural(k.times, 'upload')} from ${esc(k.from)}, the last at ${clock(k.last)}` : `First image from ${esc(k.from)}, ${clock(k.first)}`),
   asked: (k) => `${esc(k.from)} got in and asked, ${clock(k.last)}`, refused: (k) => `${esc(k.from)} was refused, ${clock(k.last)}: ${esc(k.why)}` };
 const knock = (k) => `<li>${icon(k.what === 'image' || k.what === 'asked' ? 'accept' : 'alert')}<span>${(KNOCK[k.what] || ((y) => `${esc(y.from)} ${esc(y.why)}, ${clock(y.last)}`))(k)}</span></li>`;
 
@@ -198,9 +199,15 @@ function labLive(x, was) {
   put('#out-state', !x.to ? (waits ? `${waits} for an address.` : '') : x.trouble ? `${icon('alert')}<span>It ${esc(x.trouble)}. ${waits ? `${waits}. ` : ''}${x.stopped ? 'The tool has stopped sending. A test message that arrives starts it again.' : 'The tool keeps trying.'}</span>` : waits ? `${waits} to be sent.` : '');
   put('#log', x.log.map((y) => `<li><span class="num">${clock(y.time)}</span><span>${y.way === 'in' ? `${esc(y.case)} arrived` : `${esc(y.case)}: ${y.outcome === 'review' ? 'message sent, needs a person' : `decision sent, ${SENT[y.outcome]}`}`}</span></li>`).join('') || '<li class="subtle">Nothing yet</li>');
   if (x.sent && !$('#lab-save')) $('#lab-test')?.classList.remove('main');
-  const kept = (y) => JSON.stringify([y.folder, y.object, y.called, y.to, y.given, y.outside && [y.outside.start, y.outside.address, y.outside.where], !!y.arrived, !!y.theirs, !!y.told]);
-  if (was?.on && kept(was) !== kept(x) && !lab.changing && !$('#lab-said')?.textContent && !document.activeElement?.matches('.connect input')) { if (!was.arrived && x.arrived && lab.open === 2) lab.open = 3; if (!allDone(was) && allDone(x)) lab.setup = !!(lab.key || lab.secret); labDraw(x); labLive(x); }  // a step is done, or something was changed in another window
+  const said = $('#lab-said');  // the answer to a test goes when there is newer news, as it hides the live line under it and keeps the page from being drawn
+  if (said?.textContent && lab.said && Date.now() - lab.said.at > 5000 && lab.said.then !== newest(x)) said.innerHTML = '';
+  const d = lab.drawn;
+  if (d && d.kept !== kept(x) && !lab.changing && !said?.textContent && !document.activeElement?.matches('.connect input')) { if (!d.arrived && x.arrived && lab.open === 2) lab.open = 3; if (!d.done && allDone(x)) lab.setup = !!(lab.key || lab.secret); labDraw(x); labLive(x); }  // a step is done, or something was changed in another window
 }
+// What the page was drawn for. Compared with that and not with the last news, so a change that comes while somebody types is not lost
+const kept = (y) => JSON.stringify([y.folder, y.object, y.called, y.to, y.given, y.outside && [y.outside.start, y.outside.address, y.outside.where], !!y.arrived, !!y.theirs, !!y.told]);
+const newest = (y) => JSON.stringify([kept(y), y.trouble, y.sent]);
+const drawn = (x) => { lab.drawn = x.on ? { kept: kept(x), arrived: x.arrived, done: allDone(x) } : null; };
 
 /* The tool calls the lab's address */
 function labOut(x) {
@@ -214,7 +221,7 @@ function labOut(x) {
       <div class="pair"><button type="button" class="btn big${first ? ' main' : ''}" id="lab-test">Send a test message</button>${x.given ? '' : '<button type="button" class="btn quiet big" id="lab-change">Change address</button>'}${x.secret === 'given' || lab.secret ? '' : `<button type="button" class="btn quiet big" id="lab-sign">${x.secret === 'new' ? 'Show the signing secret' : 'New signing secret'}</button>`}</div>`}
     <div id="lab-said" role="status"></div><p class="small" id="out-state"></p>
     <p class="small"><a href="docs/#receiving-decisions" target="_blank" title="Opens in a new tab">More about messages</a></p>`;
-  const said = (html) => { if ($('#lab-said')) $('#lab-said').innerHTML = html; }, again = async (changing) => { lab.changing = changing; const y = await ask('lab'); if (!y.error && $('#out')) { labOut(y); labLive(y); lab.says = y; } return y; };
+  const said = (html) => { lab.said = { at: Date.now(), then: newest(lab.says) }; if ($('#lab-said')) $('#lab-said').innerHTML = html; }, again = async (changing) => { lab.changing = changing; const y = await ask('lab'); if (!y.error && $('#out')) { drawn(y); labOut(y); labLive(y); lab.says = y; } return y; };
   const sign = async (fresh) => { const r = await ask('secret', { new: fresh }); if (r.error) return said(oopsLine(r.error)); Object.assign(lab, { secret: r.secret, renewed: fresh }); await again(false); };
   const save = async (address) => { const r = await ask('address', { address }); if (r.error) return said(oopsLine(r.error)); Object.assign(lab, { tested: null, secret: '' }); if ((await again(false)).secret === 'new') await sign(false); };
   if (asks) $('#lab-save').onsubmit = (e) => { e.preventDefault(); const to = $('#lab-to').value.trim(); to ? save(to) : said(oopsLine('Type the address first.')); };

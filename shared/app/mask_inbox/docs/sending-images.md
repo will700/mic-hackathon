@@ -139,11 +139,12 @@ You get an error status and one sentence, and nothing is saved.
 | 400 | Something in the upload is wrong. Correct it before you send again |
 | 401 | The key is missing or wrong |
 | 403 | The call came from a web page, or did not use `127.0.0.1` or `localhost` |
-| 404 | The address is wrong, there is no such case, or the tool was not started with `serve` |
+| 404 | The address is wrong, there is no such case, or no lab is connected |
 | 411 | The upload does not say how long it is (`Content-Length`) |
 | 413 | More than 1 GB. Save the files in the folder instead |
 | 429 | This computer sent a wrong key a moment ago. Try again in a second |
 | 500 | The tool could not save it, for example as the disk is full. Send it again later |
+| 503 | The tool was started again, and nobody has clicked **Go on** yet. Send it again later |
 
 - **No answer at all?** Send the same case again. Sending it twice does no harm.
 - **A damaged file** is taken, and goes to a person with the reason.

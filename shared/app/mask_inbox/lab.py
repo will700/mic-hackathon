@@ -365,11 +365,11 @@ def prompt(base, folder, run, start=None):
     return f"""{first}
 
 THE TOOL RUNS ALREADY, and I have its page open. Connect my code to this one:
-- Address: {base}   (images to /cases, decisions from /decisions, its docs at /docs/)
+- Address: {base}   (images to /cases, decisions from /decisions{", its docs at /docs/" if start is None else ""})
 - It keeps the images in {folder}
 - In the images: {run["called"]}. The numbers in the masks: {numbers}. If my masks say something else, stop and tell me: I change it on the page.
 {f"- {f'The key begins with {start}.' if start else 'The key is the password I gave the tool.'} I put it into the environment variable {NAME.upper()}_KEY where my code runs. If it is not there, ask me to do that. Do not ask for the key itself." if start is not None else "- It needs no key, as my code runs on the same computer."}
-Never start, stop or change this one, and write nothing into its folder by hand. For the tests with sample images start a copy of your own, on another new folder and with --port 0, and stop only that copy. The last step, with one of my own images, goes to the one that runs: send it there and fetch its decision from there. Its page then shows both, so I see that it works. If my code has a receiver instead, tell me its address. I save it on the page.
+Never start, stop or change this one, and write nothing into its folder by hand. For the tests with sample images start a copy of your own, on another new folder and with --port 0, which takes any free port. When you start it again for test 5, give it the port it had. Stop only that copy. The last step, with one of my own images, goes to the one that runs: send it there and fetch its decision from there. Its page then shows both, so I see that it works. If my code has a receiver instead, tell me its address. I save it on the page.
 
 {rest}"""
 

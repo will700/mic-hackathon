@@ -110,7 +110,7 @@
       }
      },
      "404": {
-      "description": "The address is wrong, or the tool does not take cases",
+      "description": "The address is wrong, or no lab is connected to the tool",
       "content": {
        "application/json": {
         "schema": {
@@ -141,6 +141,16 @@
      },
      "500": {
       "description": "The tool could not save it. Send it again later",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "The tool was started again, and nobody has clicked Go on at its page yet. Try again later",
       "content": {
        "application/json": {
         "schema": {
@@ -187,6 +197,26 @@
      },
      "403": {
       "description": "The call came from a web page, or used another name for this computer than 127.0.0.1 or localhost",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "No lab is connected to the tool",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "The tool was started again, and nobody has clicked Go on at its page yet. Try again later",
       "content": {
        "application/json": {
         "schema": {
@@ -277,6 +307,16 @@
         }
        }
       }
+     },
+     "503": {
+      "description": "The tool was started again, and nobody has clicked Go on at its page yet. Try again later",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
      }
     }
    }
@@ -335,6 +375,16 @@
      },
      "404": {
       "description": "There is no corrected mask for this case",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "The tool was started again, and nobody has clicked Go on at its page yet. Try again later",
       "content": {
        "application/json": {
         "schema": {
@@ -406,6 +456,26 @@
      },
      "403": {
       "description": "The call came from a web page, or used another name for this computer than 127.0.0.1 or localhost",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "No lab is connected to the tool",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "The tool was started again, and nobody has clicked Go on at its page yet. Try again later",
       "content": {
        "application/json": {
         "schema": {

@@ -140,7 +140,7 @@ CHOOSE from the docs the way that fits answer 4, and tell me in two lines which 
 BUILD, as little as possible and in the style of my code:
 - A sender, called where the masks are saved. If the tool does not answer, my pipeline must go on, and the image is sent later.
 - The way back you chose. Start from the code in the docs, and do everything the page asks for: check that a message is from the tool, act once on a decision that comes twice, ignore an older version, and save a decision before you confirm it.
-- A switch that is off at first. While it is off, my code only writes down what it would do.
+- A switch for acting on decisions, off at first. While it is off, images are sent and decisions come back, but my code only writes down what it would do with them.
 
 RULES
 - Never delete, move or overwrite my images and masks, also not after a decision. The tool gets copies.

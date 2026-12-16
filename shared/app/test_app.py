@@ -1405,7 +1405,10 @@ def test_openapi():
     got("/cases/c1/corrected", 200, "image/tiff"); app.runner.stop(); sent(202, upload(2), "c1"); assert got("/cases/c1", 200)["event"] == "waiting"
     second = listen(app, "127.0.0.1:0", "open sesame"); threading.Thread(target=second.serve_forever, daemon=True).start(); q = second.server_address[1]; got("/cases", 401, p=q); got("/cases/c1", 401, p=q); got("/cases/c1/corrected", 401, p=q); got("/decisions", 401, p=q); got("/cases", 200, p=q, Authorization="Bearer open sesame")
     got("/cases", 401, p=q, Authorization="Bearer open"); [got(x, 429, p=q, Authorization="Bearer open sesame") for x in ("/cases", "/cases/c1", "/cases/c1/corrected", "/decisions")]; sent(429, upload(1), p=q)
-    app.outbox.test(); hooks = [("test" if m["event"] == "test" else "message", m, sorted(k for k in h_ if k.startswith("webhook-"))) for m, (h_, _) in zip(r.got, r.raw)]; assert {h_[0] for h_ in hooks} == {"test", "message"}
+    app.outbox.test(); door, app.door = app.door, None  # started again, and nobody has clicked yet: its software must go on trying. With 404 it would stop for good
+    for was, code in (({"folder": "", "object": "", "called": "", "results": "", "since": "", "numbers": {}, "contact": None, "told": None}, 503), (None, 404)): lab.note(was); [got(x, code) for x in ("/cases", "/cases/c1", "/cases/c1/corrected", "/decisions")]; sent(code, upload(1))
+    app.door = door
+    hooks = [("test" if m["event"] == "test" else "message", m, sorted(k for k in h_ if k.startswith("webhook-"))) for m, (h_, _) in zip(r.got, r.raw)]; assert {h_[0] for h_ in hooks} == {"test", "message"}
     # every answer that is described was really given, and nothing else. Every field too
     described = {(path, way, int(code)) for path, ways in api["paths"].items() for way, x in ways.items() for code in x["responses"]}; assert described == {x[:3] for x in seen}, described ^ {x[:3] for x in seen}
     for m, schema in [(m, api["components"]["schemas"]["Test" if n == "test" else "Message"]) for n, m, _ in hooks]: assert list(m) == list(schema["properties"])

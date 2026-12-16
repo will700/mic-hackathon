@@ -461,6 +461,8 @@ class App:
             return self.loop[1]
 
     def close(self):
+        if self.door:
+            self.note()  # hear() writes it down once a minute at most
         self.way_in = None
         if self.loop:
             self.loop[0].terminate()
@@ -693,7 +695,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if self.path == "/healthz":  # for Docker, and programs that watch servers. It says nothing about the images
             ok = not (self.app.store and self.app.store.run.get("status") == "failed")
             return self.send({"ok": ok}, code=200 if ok else 503, **{f"X_{NAME}": whose()})  # see running()
-        self.answer(self.tell if self.app.door and (self.cases() is not None or self.news()) else self.get)
+        self.answer((self.tell if self.app.door else self.closed) if self.cases() is not None or self.news() else self.get)
 
     def do_POST(self):
         if self.cases() is not None:
@@ -707,6 +709,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
     def news(self):
         return self.path.partition("?")[0] == "/decisions"
+
+    def closed(self):
+        """No lab is connected here. If one was, a person has to click once after a restart, so its software should go on trying: 503. With 404 it would give up."""
+        if lab.last():
+            return self.refuse("The tool runs, but a person has to click Go on at Connect your lab on its page. Try again later.", 503)
+        return self.refuse(f"No lab is connected here. Click Connect your lab on the page, or start the tool with {NAME} serve.", 404)
 
     def tell(self):
         """For the lab's software: is the tool at work, what holds now for this case, and what was decided since it last asked."""
@@ -741,7 +749,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.connection.settimeout(30)  # a sender that has gone quiet
         try:
             if not self.app.door:
-                return self.no(f"This window does not take cases. Start the tool with {NAME} serve.", 404)
+                return self.closed()
             if self.cases():
                 return self.no("Send cases to /cases, with the name in the field case.", 404)
             boundary = self.headers.get_boundary()
