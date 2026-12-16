@@ -111,7 +111,15 @@ def ref_agree(image, mask, ctx=None, object="vesicle", **k):
     diff = m ^ ref; k = kinds(m, ref); main = int(np.argmax(k))
     reason = (f"Overlap {d:.2f} with our trained reference model. Main difference: {KINDS[main]} "
               f"({100 * k[main] / max(sum(k), 1):.0f}% of the differing voxels; {100 * diff.sum() / max(ref.sum(), 1):.0f}% of the reference's size differs).")
-    return dict(value=d, map=diff.astype(np.float32), reason=reason, kind=KINDS[main])
+    # order_value: Dice minus a small penalty when the mask has more extra than missing voxels against the reference (vesicles only; day run E22:
+    # the reference is too kind to thick vesicle masks; w = 0.05 chosen in volume folds by vote, order 0.725 -> 0.753; real labels, looked at once, 0.61 -> 0.71).
+    # value stays the plain Dice, which the Accept cut-offs were set on.
+    ex, mi = k[1] + k[2], k[0] + k[3]
+    order = d - (THICK_W if object.split("@")[0] == "vesicle" else 0.0) * max(0.0, (ex - mi) / max(ex + mi, 1))
+    return dict(value=d, order_value=float(order), map=diff.astype(np.float32), reason=reason, kind=KINDS[main])
+
+
+THICK_W = 0.05
 
 
 KINDS = ["missed objects", "extra objects", "too thick", "too thin"]

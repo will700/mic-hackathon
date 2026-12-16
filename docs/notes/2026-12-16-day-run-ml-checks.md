@@ -9,7 +9,7 @@ on from `workspaces/will/dayrun/STATE.md`. **To stop it:** `touch data/_work/day
 
 ## Morning brief
 
-_Rewritten by the day-run Claude after every finished experiment and at least every 90 minutes. Last: 16 Dec 14:00 UK. Every number with its interval: `workspaces/will/dayrun/results.tsv`;
+_Rewritten by the day-run Claude after every finished experiment and at least every 90 minutes. Last: 16 Dec 14:15 UK. Every number with its interval: `workspaces/will/dayrun/results.tsv`;
 tables `report.md` (truth = vote), `report_final.md` (real labels, looked at once), `e5/` to `e9/`; the deliverable `reference/README.md`._
 
 **Answer: for one or two given 3D masks, compare each with a reference model we trained; it is built, tested and ready for the judge's owner.** A small 2D U-Net
@@ -20,7 +20,7 @@ trained on the vote of the given masks of *other* volumes; a mask's Dice with it
 
 | Situation | Use | Evidence | Instead of (judge v5 / one-mask checks) |
 |---|---|---|---|
-| Vesicles, 1 mask | reference | order 0.66 (0.53 to 0.75); vote, 42 volumes: 0.72 | 0.27 / -0.09 |
+| Vesicles, 1 mask | reference, with a small penalty for extra voxels (E22, now in `ref_agree`) | order 0.66 (0.53 to 0.75); vote, 42 volumes: 0.72. Penalty (w chosen in folds): vote 0.725 to 0.753 (+0.028, +0.008 to +0.050); real labels 0.61 to 0.71 (5 volumes, looked at once) | 0.27 / -0.09 |
 | Placenta, 1 mask | reference (self-fit is an equal fallback without weights) | real labels: order 0.95, 0.96 (2 volumes), mask size alone 0.90, 0.57; by vote (16 volumes): reference 0.81, self-fit 0.81, size 0.70; a combination chosen in folds gains nothing held out (0.82). Prefer the reference to size: a smooth blob in the wrong place lowers the reference's score in 98% of masks, size rewards it (E20) | 0.10 / 0.38 |
 | 3D, 2 masks | reference (agreement gives both the same number) | vote: Dice lost by the pick 0.004 vesicles, 0.002 placenta (random 0.020, 0.031) | |
 | 3D, 3+ masks: Accept? | yes, the top mask by agreement when its agreement is at least the lowest seen (vesicles 0.748, placenta 0.792) | top is bad in 0 of 58 volumes with all masks (vote), 3-5% with 3 masks; real labels 7 of 7 good (E19) | always Review |
@@ -50,7 +50,7 @@ trained on the vote of the given masks of *other* volumes; a mask's Dice with it
   bad among them (25% bad overall). Cut-offs in `e12/report_e12.md`; not switched on (the team decides promises). Lamella, one mask (E12b): the lamella reference
   keeps a promise better than loose pieces (cautious: 52% accepted with 7% bad, against 14% with 17%; its cut does not carry across folds).
 - **Trust:** stable over training seeds (within 0.02); strong noise or blur lowers vesicle order from 0.76 to 0.60 (still far above 0.16). Given vesicle masks come in two
-  quality tiers; the reference separates the tiers but orders masks inside a tier by noise (its worst volume, 0.33). Nothing added to it helps (self-fit, edges, SAM2: level); a stricter (thinner) reference is not a reliable gain (+0.02, -0.00 to +0.04). It is too kind to vesicle masks that are too thick (11 of the 15 bad masks it trusts). Any well-trained 2D model serves (E18: the best of 11 recipes chosen in folds adds +0.007 vesicles, +0.018 placenta; 3D models are worse on vesicles).
+  quality tiers; the reference separates the tiers but orders masks inside a tier by noise (its worst volume, 0.33). Nothing added to it helps (self-fit, edges, SAM2: level); a stricter (thinner) reference is not a reliable gain (+0.02, -0.00 to +0.04). It was too kind to vesicle masks that are too thick (11 of the 15 bad masks it trusts); a small penalty for extra voxels fixes part of it (E22). Any well-trained 2D model serves (E18: the best of 11 recipes chosen in folds adds +0.007 vesicles, +0.018 placenta; 3D models are worse on vesicles).
 - **Ready-made segmenters (SAM2, micro-sam, two tries) and pretrained features (SAM2 encoder, DINOv2): no use on the given masks** (0.39 to 0.71), though they catch our own
   models' real mistakes (0.88 to 0.97). SAM2 features in `energy_l1` lower the corrected-lamella hit rate (-7 points per sequence). Reverse classification accuracy: dead.
   MemBrain-seg skipped: it marks all membranes, not the vesicle labels, and its training data may overlap the vesicle data.

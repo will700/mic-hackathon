@@ -24,11 +24,11 @@ def _dice(a, b):
     return float(2 * (a & b).sum() / s) if s else 1.0
 
 
-def _reference_only(image, masks, object):
+def _reference_only(image, masks, object, with_dice=False):
     """3D with one or two masks, without running v5's one-mask checks (they no longer order anything here): about 3 s a vesicle volume instead of 25."""
-    ctx, results = {}, []
+    ctx, results, dice = {}, [], []
     for i, m in enumerate(masks):
-        r = ref_agree(image, m, ctx, object=object); sc = float(min(max(r["value"], 0.0), 1.0))
+        r = ref_agree(image, m, ctx, object=object); sc = float(min(max(r["order_value"], 0.0), 1.0)); dice.append(float(r["value"]))
         dis = None
         if len(masks) == 2:
             d = _dice(m, masks[1 - i]); dis = {"score": d, "reason": f"Overlap {d:.2f} with the other mask (two masks cannot say which is right; the reference decides the order)."}
@@ -36,7 +36,8 @@ def _reference_only(image, masks, object):
                         "pillars": {"image_fit": {"score": sc, "reason": "Compared with our trained reference model (a model of what this object looks like in such images). " + r["reason"]},
                                     "physics": None, "disagreement": dis}})
     verdict, _ = O._review(object, len(masks), "")
-    return {"masks": results, "verdict": verdict, "why": "Ordered by overlap with our trained reference model, which needs no other mask; no promise yet, so a person decides."}
+    out = {"masks": results, "verdict": verdict, "why": "Ordered by overlap with our trained reference model, which needs no other mask; no promise yet, so a person decides."}
+    return (out, dice) if with_dice else out
 
 
 def judge_with_reference(image, masks, object, spacing=None):
@@ -74,10 +75,10 @@ def judge_with_reference_accept(image, masks, object, spacing=None):
         return judge_with_reference(image, masks, object, spacing)
     if len(masks) >= 3:
         return _accept_several(image, masks, object, spacing)
-    out = _reference_only(image, masks, object + "@loop")   # the model the cut-offs were set for
-    c = _CAL[object]; best = max(r["rank_score"] for r in out["masks"])
-    for r in out["masks"]:
-        r["quality"] = float(np.clip(np.interp(r["rank_score"], c["x"], c["y"]), 0, 1))
+    out, dice = _reference_only(image, masks, object + "@loop", with_dice=True)   # the model the cut-offs were set for
+    c = _CAL[object]; best = max(dice)   # cut-offs and quality were set on the plain Dice; the order uses the E22 thickness penalty
+    for r, d in zip(out["masks"], dice):
+        r["quality"] = float(np.clip(np.interp(d, c["x"], c["y"]), 0, 1))
     out["verdict"] = {m: ("accept" if best >= c["dice_cuts"][m] else "review") for m in ("cautious", "balanced", "lenient")}
     out["why"] = (f"Ordered by overlap with our trained reference model, which needs no other mask; accepted from an overlap of {c['dice_cuts']['cautious']} "
                   f"(cautious), {c['dice_cuts']['balanced']} (balanced), {c['dice_cuts']['lenient']} (lenient), else a person decides.")

@@ -1572,6 +1572,17 @@
 "result": "Nothing works there: no check is reliably above luck (25%) on 16-bit. Best raw: SAM2 47% per sequence (14% to 83%), boundary smoothness 39% (11% to 72%), energy_l1 26% (0% to 59%); our fold models 0%. Chosen honestly (on 5 of the 6 sequences, scored on the 6th): 14% per sequence. So option (a), border smoothness on 16-bit, is not supported by these 6 sequences; suggest (b): keep one rule and send 16-bit lamella to Review for first place. e21/report_e21.md",
 "status": "info",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "13:53",
+"who": "Will (day run)",
+"ds": "all",
+"name": "E22 one given vesicle mask: penalise extra voxels against the reference (Dice - w * max(0, (extra - missing) / (extra + missing))), w chosen in 5 volume folds by order",
+"why": "E13: the reference is too kind to too-thick vesicle masks",
+"result": "Small real gain for vesicles. Vote (42 volumes): order 0.725 -> 0.753 held out, +0.028 per volume (+0.008 to +0.050); spot 0.705 -> 0.747; folds chose w 0.02 or 0.05. Real labels (5 labelled volumes, w = 0.05 fixed before looking, looked at once): 0.61 -> 0.71 (4 of 5 better, 1 level). Placenta: no gain (folds chose 0), so vesicles only. Now in reference_check.ref_agree as order_value (value stays the Dice the Accept cut-offs use) and in judge_with_reference; passes check-judge. e22/report_e22.md",
+"status": "kept",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }
