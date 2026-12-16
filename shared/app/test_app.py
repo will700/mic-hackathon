@@ -520,6 +520,7 @@ def test_server():
     app.runner.thread.join()
     s = json.loads(ask("/api/state")[1]); assert s["run"]["status"] == "finished" and s["run"]["done"] == 2 and len(s["cases"]) == 2
     assert json.loads(ask(f"/api/state?since={s['rev']}&boot={s['boot']}")[1])["cases"] == []
+    assert ask("/docs/")[0] == 200 and all(ask(f"/docs/{x}")[0] == 404 for x in ("../server.py", "nothing.md", "server.py", "%2e%2e/server.py"))
     assert ask("/results/cases/c0.webp")[0] == 200 and ask("/results/decisions.csv")[0] == 200
     (f / "results/cases/link.webp").symlink_to(secret)
     for path in ("/../run.py", "/engine/server.py", "/results/cases/../run.json", "/results/cases/..%2f..%2fsecret.txt", "/results/cases/%2e%2e/run.json", "/results/run.json", "/results/cases/link.webp", "/results/cases/c0.json", "//etc/passwd", "/results/cases//etc/passwd"):
@@ -753,6 +754,9 @@ def test_package():
     try:
         address = p.stdout.readline().split()[-1]; assert address.endswith("/sample/"), address
         assert b"app.js" in urllib.request.urlopen(address).read()
+        docs = address.replace("sample/", "docs"); assert b"docs.js" in urllib.request.urlopen(docs).read()  # sent on to docs/
+        for f in DOCS.iterdir():
+            assert urllib.request.urlopen(f"{docs}/{f.name}").read() == f.read_bytes(), f.name
         state = lambda: json.loads(urllib.request.urlopen(address + "api/state").read())["run"]
         until = time.time() + 60
         while state()["status"] == "running" and time.time() < until:

@@ -52,8 +52,9 @@ For each row with `accept`, it is the file `masks/<source>/<case>.tif`. This lis
 import csv, pathlib
 
 folder = pathlib.Path("my-images")
-with open(folder / "results" / "decisions.csv", newline="", encoding="utf-8-sig") as table:
-    for row in csv.DictReader(table):
+table = folder / "results" / "decisions.csv"
+with open(table, newline="", encoding="utf-8-sig") as file:
+    for row in csv.DictReader(file):
         if row["outcome"] == "accept":
             mask = folder / "masks" / row["source"] / f"{row['case']}.tif"
             print(mask, "" if mask.exists() else "(not found: is it a .tiff file?)")

@@ -404,4 +404,5 @@ details[open] > summary .icon { transform: rotate(180deg); }
 }
 .only-small { display: none; }
 @media (max-width: 900px) { .only-small { display: inline; } }
-@media (max-width: 900px) { .top { gap: var(--s-1); } .top .brand { font-size: var(--t-13); } }
+@media (max-width: 900px) { .top { gap: var(--s-1); } .top .brand { font-size: var(--t-13); line-height: 1.25; white-space: normal; } }  /* two lines, so the buttons all fit on a phone */
+@media (max-width: 380px) { .top .btn { padding: 0 5px; } }

@@ -13,7 +13,7 @@ function inline(s) {
   return esc(s).replace(/`([^`]+)`/g, (_, c) => `\0${code.push(c) - 1}\0`)
     .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<a class="shot" href="$2" target="_blank"><img src="$2" alt="$1"></a>')
     .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, t, to) => { const m = to.match(/^([\w-]+)\.md(?:#(.+))?$/); return m ? `<a href="#${m[1]}${m[2] ? `/${m[2]}` : ''}">${t}</a>` : `<a href="${to}" target="_blank" rel="noopener">${t}</a>`; })
-    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\0(\d+)\0/g, (_, n) => `<code>${code[n]}</code>`);
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\0(\d+)\0/g, (_, n) => `<code>${code[n].replace(/[^ ]*-[^ ]*/g, (w) => (w.length < 30 ? `<span>${w}</span>` : w))}</code>`);
 }
 const STARTS = /^(```|#|\||> |- |\d+\. )/;
 function html(md, name) {

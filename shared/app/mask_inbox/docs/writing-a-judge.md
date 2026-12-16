@@ -17,7 +17,7 @@ def my_judge(image, masks, object, spacing=None):
             "quality": None,
             "pillars": {
                 "image_fit": None,
-                "physics": {"score": marked, "reason": f"{100 * marked:.0f}% of the image is marked."},
+                "physics": {"score": marked, "reason": f"{100 * marked:.0f}% is marked."},
                 "disagreement": None,
             },
             "map": None,
@@ -104,21 +104,26 @@ import numpy as np
 LIMITS = {"cautious": (0.95, 0.10), "balanced": (0.80, 0.20), "lenient": (0.60, 0.30)}
 
 def deciding_judge(image, masks, object, spacing=None):
-    """A pixel is doubtful if this mask says something else there than the first mask."""
+    """A pixel is doubtful if the first mask says something else there."""
     results = []
     for mask in masks:
         doubtful = mask != masks[0]
         quality = float(1 - doubtful.mean())
-        agree = {"score": quality, "reason": f"{100 * doubtful.mean():.1f}% of the image differs from the first mask."}
+        agree = {"score": quality, "reason": f"{100 * doubtful.mean():.1f}% differs from the first mask."}
         results.append({
             "rank_score": quality,
             "quality": quality,
-            "pillars": {"image_fit": None, "physics": None, "disagreement": agree if len(masks) > 1 else None},
+            "pillars": {
+                "image_fit": None,
+                "physics": None,
+                "disagreement": agree if len(masks) > 1 else None,
+            },
             "map": doubtful.astype(np.float32),
         })
     best = max(result["quality"] for result in results)
-    verdict = {mode: "accept" if best >= accept else "reject" if best < back else "review"
-               for mode, (accept, back) in LIMITS.items()}
+    verdict = {}
+    for mode, (accept, back) in LIMITS.items():
+        verdict[mode] = "accept" if best >= accept else "reject" if best < back else "review"
     return {"masks": results, "verdict": verdict, "why": "Compared with the first mask."}
 
 deciding_judge.cuts = LIMITS

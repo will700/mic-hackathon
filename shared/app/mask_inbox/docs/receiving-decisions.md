@@ -16,13 +16,15 @@ last = json.loads(FILE.read_text()) if FILE.exists() else {}
 
 def act(message):
     """Your own work goes here. Doing it twice must do no harm."""
-    print(message["case"], "version", message["version"], message["outcome"], message["mask"] or message["next_step"] or "", flush=True)
+    what = message["mask"] or message["next_step"] or ""
+    print(message["case"], "version", message["version"], message["outcome"], what, flush=True)
 
 class Receiver(BaseHTTPRequestHandler):
     def do_POST(self):
         message = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         case = message["case"]
-        if case not in last or message["version"] > last[case]["version"]:  # not a repeat, and not an old one
+        # Act only on a newer version. Anything else is a repeat, or out of date
+        if case not in last or message["version"] > last[case]["version"]:
             act(message)
             last[case] = message
             NEW.write_text(json.dumps(last))
@@ -115,7 +117,7 @@ Nothing is lost. The tool sends the same message again after 1 second, then 2, t
 ## Your address
 
 - **If the receiver runs on another computer than the tool,** write `"0.0.0.0"` instead of `"127.0.0.1"` in its last line. Then other computers can reach it.
-- **On a real system, use HTTPS** and put a secret in the address, so that nobody else can send you decisions: `--notify "https://lab.example/decisions?key=..."`. Your receiver must check it. A name and password also work: `https://name:password@lab.example/decisions`.
+- **On a real system, use HTTPS** and put a secret in the address, so that nobody else can send you decisions: `--notify "https://lab.example/decisions?key=..."`. Your receiver must check it: the standard library gives it as `self.path`. A name and password also work: `https://name:password@lab.example/decisions`.
 - **A new address** gets what was not delivered yet and everything after that. It does not get what the old address already had.
 - **If you add `--notify` to results you already have,** you get one message for each image.
 

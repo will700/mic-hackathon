@@ -35,6 +35,7 @@ html { scroll-padding-top: calc(var(--head) + var(--s-5)); }
 #page ul, #page ol { padding-left: 22px; }
 #page li + li { margin-top: 6px; }
 #page code { font-family: var(--mono); font-size: .88em; color: var(--ink); }
+#page code span { white-space: nowrap; }  /* an option like --object stays in one piece */
 #page :not(pre) > code { padding: 2px 5px; background: #efefef; border-radius: var(--r-1); }
 blockquote { margin: 0; padding: var(--s-3) var(--s-4); background: var(--paper); border: 1px solid var(--line); border-left: 3px solid var(--ink); border-radius: var(--r-1); }
 #copy-page { position: absolute; right: 0; top: calc(var(--s-6) + 3px); margin: 0; }
@@ -42,6 +43,7 @@ blockquote { margin: 0; padding: var(--s-3) var(--s-4); background: var(--paper)
 .block > p { padding: 10px var(--s-4); border-bottom: 1px solid var(--line); line-height: 1.4; padding-right: 84px; }
 .block pre { margin: 0; padding: 14px var(--s-4); overflow-x: auto; overflow-wrap: normal; line-height: 1.55; }
 .block > .btn { position: absolute; top: 5px; right: 5px; min-height: 30px; }
+.block > pre:first-child + .btn { top: 10px; right: 10px; }
 .block pre:first-child:not(:last-child) { margin-right: 76px; }
 .wide { overflow-x: auto; overflow-wrap: normal; }
 #page table { width: 100%; border-collapse: collapse; font-size: var(--t-14); line-height: 1.5; }
@@ -50,7 +52,7 @@ blockquote { margin: 0; padding: var(--s-3) var(--s-4); background: var(--paper)
 #page td:first-child code { white-space: nowrap; }
 .shot img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--r-2); }
 .near { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); padding-top: var(--s-7); }
-.near .btn { display: grid; justify-items: start; gap: 0; padding: 10px var(--s-4); white-space: normal; }
+.near .btn { display: grid; justify-content: stretch; justify-items: start; gap: 0; padding: 10px var(--s-4); white-space: normal; }
 .near .btn:last-child { justify-items: end; text-align: right; }
 .near small { color: var(--subtle); font-weight: var(--regular); }
 
@@ -59,12 +61,17 @@ blockquote { margin: 0; padding: var(--s-3) var(--s-4); background: var(--paper)
   #menu { display: inline-flex; }
   .docs { display: block; padding: 0 var(--s-4); }
   #side { display: none; }
-  #side.open { display: block; position: fixed; inset: var(--head) 0 0; z-index: 3; max-height: none; padding: var(--s-5) var(--s-4); background: var(--page); }
+  #side.open { display: block; align-self: stretch; position: fixed; inset: var(--head) 0 0; z-index: 3; max-height: none; padding: var(--s-5) var(--s-4); background: var(--page); }
   #side a { font-size: var(--t-16); min-height: 44px; }
   #side .field { font-size: var(--t-16); min-height: 44px; }
   #page { padding-top: var(--s-5); }
   #page h1 { font-size: 26px; padding-right: 104px; }
   #copy-page { top: var(--s-5); }
   #page :is(th, td) { padding-right: var(--s-3); }
-  .wide table { min-width: 420px; }
+  .wide:has(th:nth-child(5)) table { min-width: 420px; }
+  /* A table of two columns becomes a list: the name, and what it means under it */
+  table:not(:has(tr > :nth-child(3))) :is(tbody, tr, td) { display: block; }
+  table:not(:has(tr > :nth-child(3))) thead { display: none; }
+  #page table:not(:has(tr > :nth-child(3))) td:first-child { padding-bottom: 2px; border: 0; color: var(--ink); }
+  #page table:not(:has(tr > :nth-child(3))) td:last-child { padding-top: 0; }
 }

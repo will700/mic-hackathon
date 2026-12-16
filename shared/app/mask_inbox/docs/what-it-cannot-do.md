@@ -1,5 +1,7 @@
 # What it cannot do
 
+Read this before you trust an Accept.
+
 ## It does not know the right answer
 
 The tool never sees a correct mask. It looks for signs that a mask is wrong. So a mask can look fine to the tool and still be wrong, above all when every model makes the same mistake.

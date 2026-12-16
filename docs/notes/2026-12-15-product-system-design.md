@@ -89,6 +89,7 @@ my-images/
 
 - 2D or 3D TIFF. A mask holds one class number per pixel and has the same shape as its image.
 - One mask folder is enough. The folder names are shown to the person and never reach the judge.
+- All rules, the class numbers and what is refused: `shared/app/mask_inbox/docs/your-folder.md`.
 - The three hackathon datasets keep their own layout and get their own small reader.
 
 ### 2. What Judge returns
@@ -111,7 +112,7 @@ def judge(image, masks, object, spacing=None):
         "why": str}                      # one sentence for the queue
 ```
 
-Check yours with `shared/interface/judgement.py`. It says in words what is wrong. All scores run from 0 to 1.
+How to write one, with examples to copy: `shared/app/mask_inbox/docs/writing-a-judge.md`. Check yours with `shared/interface/judgement.py`, or with `maskcheck check-judge` where the tool is installed. It says in words what is wrong. All scores run from 0 to 1.
 
 - **Two scores, because they are two jobs.** Ranking the masks of one case works on all three datasets. A score that means
   the same across cases, which Accept and Reject need, exists for lamella only so far.
@@ -124,42 +125,20 @@ Check yours with `shared/interface/judgement.py`. It says in words what is wrong
 
 ### 3. The results folder: what the page and the command line share
 
-`run.json` holds which judge ran, whether its scores are placeholders, and one entry per case: object, size, class names, the
-masks with their scores and reasons, the order, the three verdicts, and the **places to check**. Pictures and packed masks sit
-next to it.
+**The files and their columns are described in the docs:** `shared/app/mask_inbox/docs/reading-the-results.md`. The reasons behind them:
 
-Each case is written as soon as it is judged, and `run.json` lists every case as waiting, running, done or failed. That is what lets
-the page show a run while it happens, and lets a stopped run continue.
-
-Flag makes each place from the error map. A place has a slice, an outline, its size, the class **this mask says** and the class
-**most other masks say** (or none). The page needs both classes, because it asks the person "what is inside the line?" and
-offers the two as answers, without saying which mask claims what. A place also lists the class **every** mask gives there. One answer
-then scores all the masks, so a person's answers can show that a different mask is the better one.
-
-`answers.jsonl` gets one line per answer or decision, and lines are never changed. `decisions.csv` is made from both:
-
-`case, outcome, decided_by, mask, next_step, tool_said, mode, placeholder_scores`
-
-`scores.csv` has one row per mask, best first in each case, so anyone can score our ranking without opening the app:
-
-`case, rank, mask, source, score, comparable_between_cases, image_fit, physics, disagreement, places_to_check, placeholder_scores`
-
-**As built (15 Dec, night, `shared/app/`):** reasons are a list, so in `scores.csv` their columns come last, one for each name the judge gives. Pictures, packed
-masks and one file per case are in `cases/`. Details: `shared/app/README.md`.
+- **Each case is written as soon as it is judged,** and `run.json` lists every case as waiting, running, done or failed. That lets the page show a run while it happens, and lets
+  a stopped run continue.
+- **A place to check lists the class this mask says, the class most others say, and the class every mask says there.** The page asks "what is inside the line?" and offers the two
+  as answers, without saying which mask claims what. One answer then scores all the masks, so it can show that a different mask is the better one.
+- **`answers.jsonl` is only added to,** and `decisions.csv` is made from it and from the cases.
+- **`scores.csv` has one row per mask,** so anyone can score our ranking without opening the app. Reasons are a list, so their columns come last.
+- **`source` in `decisions.csv`** (added 16 Dec, last column) is the folder of the accepted mask. With only a mask number, nobody could find the file without a second table.
 
 ### 4. The commands (`maskcheck` is a working name)
 
-| Command | Does |
-|---|---|
-| `maskcheck` | Opens the inbox, where you choose a folder and the kind of object, and watch it fill |
-| `maskcheck run my-images/ --object lamella` | The same without a page. Judges every case, writes `results/` and `decisions.csv`. Run it again and it continues where it stopped |
-| `maskcheck run my-images/ --object lamella --watch` | Keeps going: judges each new image as it lands in the folder |
-| `maskcheck serve my-images/ --object lamella --notify <address>` | For a lab: the inbox, the watched folder and `POST /cases` in one program. Each decision goes to the lab's address |
-| `maskcheck view results/` | Opens the inbox on an existing run. Answers are saved into `results/` and `decisions.csv` is updated |
-| `maskcheck demo` | The same on a few small images that come with the tool |
-
-A run ends with a one-line count: accepted, needs a person, sent back, could not be read. It returns an error code only if it could not
-run at all, or if a case could not be read.
+`maskcheck --help` lists them. How to use them: the docs, `shared/app/mask_inbox/docs/`. `check-judge` and `sample` were added on 16 Dec: without them, someone with only the
+installed tool could not check a judge or try an example.
 
 ### Who can build what
 
@@ -172,7 +151,8 @@ run at all, or if a case could not be read.
 ## Plugging into an automated lab
 
 _Added 15 Dec (Yoel's idea, worked out with Claude). **Built on 16 Dec** as `maskcheck serve` (`shared/app/`), with the placeholder judge. It adds
-to the interface above and changes nothing in it. How to use it, with examples: `shared/app/README.md`, "Plug it into a lab"._
+to the interface above and changes nothing in it. How to use it, with each field and examples: `sending-images.md` and `receiving-decisions.md` in
+`shared/app/mask_inbox/docs/`. Below are the reasons._
 
 The lab runs our tool on its own server. It is one program: the inbox page, the judge and a small web address that other software can
 call. We never control a microscope. The lab's own software does that, and we tell it what we decided.
@@ -190,14 +170,8 @@ call. We never control a microscope. The lab's own software does that, and we te
 | The watched folder, in the layout of format 1 | Big volumes, and software that can only save files |
 | `POST /cases` with the image and its masks | Software that can make a web call. The answer is the case's name, at once. The files are saved into the watched folder, so there is one way in. The kind of object is set once, when the tool starts |
 
-**Decisions go out, one way.** The lab gives us one web address (`--notify <address>`), and we call it each time something is settled:
+**Decisions go out, one way.** The lab gives us one web address (`--notify <address>`), and we call it each time something is settled, or joins the inbox.
 
-```json
-{"event": "decided", "case": "grid3_lamella7", "version": 1, "outcome": "accept", "mask": "model_2",
- "decided_by": "tool", "next_step": null, "mode": "balanced", "why": "Nothing stands out.", "placeholder_scores": true}
-```
-
-- **`event`** is `needs_person` when a case joins the inbox, so the lab can send a chat message, and `decided` when it is settled.
 - **Why a call and not a reply:** most cases settle in seconds, but some wait hours for a person. The lab's software must not sit and wait.
 - **`version` goes up** when the outcome changes, or when new files of the case are judged. The highest version counts.
 - **What to send is worked out from the results folder,** so undo, another window and a restart all come out right. Each message is kept in `messages.jsonl`.
