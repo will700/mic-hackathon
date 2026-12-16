@@ -33,6 +33,8 @@ Of 19 flows, 9 were as expected and 10 are repaired. None is open. The check tha
 `shared/app/test_flows_folder.py`: 18 steps in about 40 seconds, limit 3 minutes. A1 to A5 and B1 to B14, with the tool killed and started again in the middle. On the code before the repairs it fails at A1, A3, A4, B2, B4, B5, B8 (with A5), B12, B13 and B14.
 `test_app.py last_folder` and `copy` check the rules under it without a browser.
 
+**The whole suite** ran behind the lock at `a16265a2`: 77 checks passed. One failed, `the page knows the lab`: it expected the old answer 404 where the tool says 503 now. `ce17e085` has corrected it, and it passes. The net also passes with judge v6.
+
 ## Not done, and good to know
 
 - **The folder window of the computer was never pressed.** Neither on a Mac nor on Windows: a stand-in answered in its place.
