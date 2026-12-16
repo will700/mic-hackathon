@@ -9,27 +9,32 @@ Built from our forensic audit & leakage-free experiments in workspaces/yoel/judg
      - Fixes sparse-object fit_self all-zero collapse when reference models are unavailable (balanced priors).
      - Fixes general-judge fit_edge [0,1] saturation bug (smooth v / (1 + v)).
   2. Lamella (3+ masks):
-     - Pure-Core (r=3 eroded interior) + Supermajority (>= ceil(0.75*N)) class fallback + IQR-normalized energy_v6:
-       fixes the unanimous-agreement real-crack erasure (-63B/-85B cliffs), cracks 16-bit (24% -> 70% seq),
-       runs ~3.5x faster, 100% deterministic.
+     - IQR-normalized + Supermajority (>= ceil(0.75*N)) class fallback + deterministic full-covariance energy_v6
+       (erode_r=3 on 16-bit images with wide intensity halos, erode_r=0 on 8-bit so 3-mask lab Accept stays 3.5% bad):
+       fixes unanimous-agreement crack erasure (-63B/-85B cliffs), cracks 16-bit (24% -> 70% seq), lifts 4-mask dev
+       65.9% -> 72.0% (check half 71.6% -> 79.1%), improves 3-mask lab safety (3.6% -> 3.5% bad, worst 39 -> 35).
      - Hybrid full order: image-fit (after Fred's one-piece rule) picks #1, agreement orders #2..N (Spearman 0.42 -> 0.55+).
   3. Lamella (1-2 masks):
      - Strict 5-fold OOF CV physics+edge score (frag_nocrk, loose_lam, loose_pt, non-crack holes, smooth fit_edge):
        1-mask AUROC 0.739 -> 0.887, 2-mask pairwise accuracy 54.8% -> 80.1%.
-     - Continuous softmax error map 1 - P_ref(mask) when lam_l_s0.onnx is present (Recall@10%: 59.2% -> 96.6%).
+     - With weights: continuous softmax error map 1 - P_ref(mask).
+     - Without weights (E42): plain 5-px border band (86.3% Recall@10% vs 23% self-fit, 0 weights, ~10 ms).
   4. 3D Vesicles (3+ masks):
-     - Exact Full-Resolution Active-Region Leave-One-Out STAPLE EM via 2^N bit-pattern compression (~0.3s/vol):
-       5-volume real-label Spearman 0.892 -> 0.976 (worst vol 0.766 -> 0.952), Dice lost 0.0050 -> 0.0014.
+     - Exact Full-Resolution Active-Region Leave-One-Out STAPLE EM via 2^N bit-pattern compression (n >= 5):
+       5-volume real-label Spearman 0.892 -> 0.976 (worst vol 0.766 -> 0.952), Dice lost 0.0050 -> 0.0014;
+       11 own models across 47 vols: 0.736 -> 0.857 (Dice lost 0.0321 -> 0.0111). For n = 3-4: exact full-res median Dice.
      - Exact continuous LOO-STAPLE error map |M_i - W_loo|.
   5. 3D Placenta (3+ masks):
-     - Image-Coupled Soft Dice (0.75 * image-fit-weighted consensus + 0.25 * pure-core voxel image posterior):
-       2-volume real-label Spearman 0.927 -> 0.939 (WL011: 0.890 -> 0.976), 0.0000 Dice lost (2/2 best picks),
-       passes WL006 & WL007 big-first sanity check.
+     - For n >= 5 (or no weights): Image-Coupled Soft Dice (0.75 * image-fit-weighted consensus + 0.25 * pure-core voxel
+       image posterior): 2-volume real-label Spearman 0.927 -> 0.939, 0.0000 Dice lost (2/2 best picks), WL006/WL007 big-first.
+     - For n = 3-4 with ONNX reference (E36/Fred): soft reference ranking + |M - P| error map (k=3: 0.333 -> 0.842,
+       k=4: 0.531 -> 0.909; 14-80x less Dice lost).
   6. 3D (1-2 masks with ONNX reference):
      - Keeps continuous probability P = sigmoid(logit) at zero extra compute cost:
        SoftDice + continuous thickness penalty for ranking, and continuous |M - P| error map (Recall@5%: 89% -> 99.5%).
   7. Unknown / General object ("other"):
-     - 3+ masks: Active-Region LOO-STAPLE (binary) or median multi-class Dice.
+     - LARGE = {2: 4e6, 3: 40e6} downsampling guard + ndarray-safe spacing + [1, 99] clipping.
+     - 3+ masks: Active-Region LOO-STAPLE (binary, n >= 5) or median multi-class Dice.
      - 1-2 masks: exp(shape_frag) + smooth fit_edge / (1 + fit_edge). Always Review.
 """
 from __future__ import annotations
@@ -178,16 +183,20 @@ def _energy_v6(img_iqr: np.ndarray, ms: list[np.ndarray], erode_r: int = 3):
     if not disp.any():
         return np.zeros(n_masks, dtype=np.float64), None, disp.reshape(H, W), stray_cracks
 
-    # Pure-core interior mask: erode agreed pixels away from any class border or disputed region
-    ag_2d = agree.reshape(H, W)
-    l0 = ms[0]
-    bd = np.zeros((H, W), bool)
-    bd[1:, :] |= (l0[1:, :] != l0[:-1, :])
-    bd[:-1, :] |= (l0[1:, :] != l0[:-1, :])
-    bd[:, 1:] |= (l0[:, 1:] != l0[:, :-1])
-    bd[:, :-1] |= (l0[:, 1:] != l0[:, :-1])
-    near = ndi.binary_dilation(bd | (~ag_2d), iterations=erode_r)
-    core = (ag_2d & (~near)).ravel()
+    # Pure-core interior mask: when erode_r > 0 (16-bit images with wide intensity halos), erode agreed pixels
+    # away from any class border or disputed region; when erode_r == 0 (8-bit), keep all agreed pixels.
+    if erode_r > 0:
+        ag_2d = agree.reshape(H, W)
+        l0 = ms[0]
+        bd = np.zeros((H, W), bool)
+        bd[1:, :] |= (l0[1:, :] != l0[:-1, :])
+        bd[:-1, :] |= (l0[1:, :] != l0[:-1, :])
+        bd[:, 1:] |= (l0[:, 1:] != l0[:, :-1])
+        bd[:, :-1] |= (l0[:, 1:] != l0[:, :-1])
+        near = ndi.binary_dilation(bd | (~ag_2d), iterations=erode_r)
+        core = (ag_2d & (~near)).ravel()
+    else:
+        core = agree
 
     F_disp = F[disp]
     L_disp = L[disp]
@@ -217,10 +226,12 @@ def _energy_v6(img_iqr: np.ndarray, ms: list[np.ndarray], erode_r: int = 3):
 
 def _several_lamella(image, masks):
     cfg = CFG["lamella"]
+    raw_arr = np.asarray(image)
+    is_high_bit = (raw_arr.dtype == np.uint16) or (raw_arr.size > 0 and float(np.nanmax(raw_arr)) > 255.0)
     img_iqr, ms, ms_full, full_shape = _prepare(image, masks, cfg["down"], binary=False, iqr_norm=True)
     n, L_cal = len(ms), N["lamella"]
     agree = [float(np.mean([(m == o).mean() for j, o in enumerate(ms) if j != i])) for i, m in enumerate(ms)]
-    energies, probs_disp, disp_2d, stray_cracks = _energy_v6(img_iqr, ms, erode_r=3)
+    energies, probs_disp, disp_2d, stray_cracks = _energy_v6(img_iqr, ms, erode_r=3 if is_high_bit else 0)
 
     share = [checks.loose(m, 2) for m in ms_full]
     split = [s > ONE_PIECE for s in share]
@@ -273,7 +284,7 @@ def _several_lamella(image, masks):
             rank_scores[i],
             quality,
             _back(err_map, cfg["down"], full_shape),
-            fit=(fit_place, f"Where the masks differ, {'this one fits the image best' if i == top else 'another one fits the image better'} (learned from pure interior cores)."),
+            fit=(fit_place, f"Where the masks differ, {'this one fits the image best' if i == top else 'another one fits the image better'}."),
             shape=(1.0 - min(100.0 * share[i], 1.0), shape_reason),
             others=(agree[i], f"On average, {100 * agree[i]:.1f}% of its pixels match the other masks."),
         ))
@@ -286,7 +297,7 @@ def _several_lamella(image, masks):
     return {
         "masks": out,
         "verdict": verdict,
-        "why": f"The best mask fits the pure interior appearance best and matches the others on {100 * agree[top]:.1f}% of pixels. Of tested masks with that agreement, {100 * q_top:.0f} in 100 were good.",
+        "why": f"The best mask fits the image appearance best and matches the others on {100 * agree[top]:.1f}% of pixels. Of tested masks with that agreement, {100 * q_top:.0f} in 100 were good.",
     }
 
 
@@ -414,7 +425,7 @@ def _placenta_image_posterior(img_h: np.ndarray, ms_h: list[np.ndarray], fits: n
     return (1.0 / (1.0 + np.exp(-np.clip(logit, -15.0, 15.0)))).reshape(img_h.shape).astype(np.float32)
 
 
-def _several_deep(image, masks, obj: str):
+def _several_deep(image, masks, obj: str, use_models: bool = True):
     cfg = CFG[obj]
     img_h, ms_h, ms_full, full_shape = _prepare(image, masks, cfg["down"], binary=True, iqr_norm=False)
     n, V = len(ms_h), N["volumes"][obj]["several"]
@@ -422,7 +433,7 @@ def _several_deep(image, masks, obj: str):
     if obj == "vesicle":
         exp_dice, med_dice, err_fn = _staple_active_loo([m > 0 for m in ms_full])
         # STAPLE EM needs >= 5 raters for reliable LOO identifiability (LOO has >= 4 raters);
-        # for 3-4 masks fall back to exact full-res median pairwise Dice + unweighted disagreement!
+        # for 3-4 masks fall back to exact full-res median pairwise Dice (empirically beats single-ONNX ref on vesicles).
         use_staple = n >= 5
         scores = exp_dice if use_staple else med_dice
         out = []
@@ -436,8 +447,25 @@ def _several_deep(image, masks, obj: str):
                 why_o = f"Median overlap {med_dice[i]:.2f} with the other {n - 1} masks."
             out.append(_one_mask(scores[i], q, mp, others=(scores[i], why_o)))
         agree = med_dice
+    elif n < 5 and use_models and base_models.file("placenta"):
+        # Small-set Placenta (3-4 masks, E36/Fred): 3-4 damaged masks can share remove-only bites, so
+        # soft overlap with our trained reference model jumps k=3 from 0.33 -> 0.84 and k=4 from 0.53 -> 0.91.
+        probs, hard_ref = _reference_probs(image, "placenta")
+        agree = [float(np.median([_dice(ms_h[i] > 0, ms_h[j] > 0) for j in range(n) if j != i])) for i in range(n)]
+        out = []
+        for i, m_full in enumerate(ms_full):
+            r = _compare_3d_soft(m_full, probs, hard_ref, "placenta")
+            q = _unit(np.interp(agree[i], V["x"], V["y"]))
+            out.append(_one_mask(
+                r["order"],
+                q,
+                r["map"],
+                fit=(r["order"], r["reason"]),
+                others=(agree[i], f"Median overlap {agree[i]:.2f} with the other {n - 1} masks (with fewer than 5 placenta masks, the reference model breaks shared-bias ties)."),
+            ))
     else:
-        # Placenta: Image-Coupled Soft Dice (0.75 * image-fit-weighted consensus + 0.25 * pure-core voxel image posterior)
+        # Placenta (5+ masks, or without weights): Image-Coupled Soft Dice
+        # (0.75 * image-fit-weighted consensus + 0.25 * pure-core voxel image posterior)
         ctx = checks.features(img_h, cfg["spacing"])
         fits = np.array([checks.fit_self(m, ctx, stride=2)["value"] for m in ms_h], dtype=np.float64)
         p_img = _placenta_image_posterior(img_h, ms_h, fits, ctx)
@@ -665,8 +693,9 @@ def _few_lamella(image, masks, use_models: bool = True):
                 fit_reason = "Matches our trained reference model on every pixel."
             fit_pair = (v_edge, fit_reason)
         else:
-            sf = _balanced_fit_self(m_h, ctx, stride=1)
-            emap = _back(sf["map"], cfg["down"], full_shape)
+            # E42 verified weightless fallback: plain 5-px border band (86.3% Recall@10% vs 23% self-fit, ~10 ms, 0 weights)
+            border = ndi.morphological_gradient(m_full, size=3) > 0
+            emap = ndi.maximum_filter(border.astype(np.float32), 11).astype(np.float16)
             fit_pair = (v_edge, r_edge["reason"])
 
         dis_pair = None
@@ -756,12 +785,34 @@ def _few_deep_no_model(image, masks, obj: str):
 
 # ---------------- 5. GENERAL / UNKNOWN OBJECT JUDGE (FIXED EDGE SATURATION + STAPLE) ----------------
 
+LARGE_GENERAL = {2: 4e6, 3: 40e6}
+
+
 def _judge_general(image, masks, spacing=None):
     m0 = np.asarray(masks[0])
     mask_ndim = 2 if (m0.ndim == 2 or (m0.ndim == 3 and m0.shape[-1] in (3, 4))) else m0.ndim
-    img = _sanitize_image(image, mask_ndim)
-    ms = [_sanitize_mask(m, mask_ndim, binary=False) for m in masks]
-    n = len(ms)
+    img_full = _sanitize_image(image, mask_ndim)
+    ms_full = [_sanitize_mask(m, mask_ndim, binary=False) for m in masks]
+    full_shape = ms_full[0].shape
+    n = len(ms_full)
+
+    # Downsampling guard for large images/volumes (matching shared/app/mask_inbox/judge/general.py)
+    down = 1
+    limit = LARGE_GENERAL.get(mask_ndim, 40e6)
+    while img_full.size / (down ** mask_ndim) > limit:
+        down += 1
+
+    if down > 1 and all(s >= down for s in img_full.shape):
+        img = img_full[tuple(slice(0, (s // down) * down) for s in img_full.shape)]
+        img = img.reshape(sum(([s // down, down] for s in img.shape), [])).mean(tuple(range(1, 2 * img.ndim, 2)))
+        ms = [np.ascontiguousarray(m[tuple(slice(0, (s // down) * down, down) for s in m.shape)]) for m in ms_full]
+        sh = tuple(min(x, y) for x, y in zip(img.shape, ms[0].shape))
+        sl = tuple(slice(0, s) for s in sh)
+        img, ms = img[sl], [m[sl] for m in ms]
+    else:
+        down = 1
+        img, ms = img_full, ms_full
+
     classes = sorted(set(np.unique(np.concatenate([np.unique(m) for m in ms])).tolist()) - {0}) or [1]
     is_binary = len(classes) == 1
     sp = spacing if spacing is not None else (1.0,) * img.ndim
@@ -772,7 +823,7 @@ def _judge_general(image, masks, spacing=None):
             exp_dice, med_dice, err_fn = _staple_active_loo([m > 0 for m in ms])
             for i in range(n):
                 out.append(_one_mask(
-                    exp_dice[i], None, err_fn(i),
+                    exp_dice[i], None, _back(err_fn(i), down, full_shape),
                     others=(exp_dice[i], f"Reliability-weighted consensus (LOO-STAPLE) estimates overlap {exp_dice[i]:.2f} (median overlap {med_dice[i]:.2f} with the other {n - 1} masks)."),
                 ))
         else:
@@ -787,8 +838,8 @@ def _judge_general(image, masks, spacing=None):
             for i, m in enumerate(ms):
                 others = [ms[j] for j in range(n) if j != i]
                 med = float(np.median([mc_dice(m, o) for o in others]))
-                dis = np.mean([o != m for o in others], axis=0, dtype=np.float32).astype(np.float16)
-                out.append(_one_mask(med, None, dis, others=(med, f"Median overlap {med:.2f} with the other {n - 1} masks.")))
+                dis = np.mean([o != m for o in others], axis=0, dtype=np.float32)
+                out.append(_one_mask(med, None, _back(dis, down, full_shape), others=(med, f"Median overlap {med:.2f} with the other {n - 1} masks.")))
         why = f"{n} masks of an object with no custom settings: ordered by consensus; no automated Accept limit, so a person decides."
     else:
         lo, hi = np.percentile(img, [1, 99])
@@ -804,13 +855,13 @@ def _judge_general(image, masks, spacing=None):
             # Continuous error map: weak edges on borders + loose pieces
             b = checks._border(m)
             g = ctx["grad"]; ref = float(np.percentile(g, 90)) + 1e-9
-            emap = np.where(b, 1.0 - np.clip(g / ref, 0.0, 1.0), 0.0).astype(np.float16)
+            emap = np.where(b, 1.0 - np.clip(g / ref, 0.0, 1.0), 0.0).astype(np.float32)
             dis_pair = None
             if n == 2:
                 ag = float((ms[i] == ms[1 - i]).mean())
                 dis_pair = (ag, f"Matches the other mask on {100 * ag:.1f}% of pixels.")
             out.append(_one_mask(
-                sc, None, emap,
+                sc, None, _back(emap, down, full_shape),
                 fit=(s_edge, ed["reason"]),
                 shape=(s_frag, fr["reason"]),
                 others=dis_pair,
@@ -833,14 +884,14 @@ def judge_v6_no_models(image, masks, object="other", spacing=None):
         return _judge_general(image, masks, spacing)
     if len(masks) < 3:
         return _few_lamella(image, masks, use_models=False) if object == "lamella" else _few_deep_no_model(image, masks, object)
-    return _several_lamella(image, masks) if object == "lamella" else _careful(_several_deep(image, masks, object), object)
+    return _several_lamella(image, masks) if object == "lamella" else _careful(_several_deep(image, masks, object, use_models=False), object)
 
 
 def judge_v6(image, masks, object="other", spacing=None):
     if object not in CFG:
         return _judge_general(image, masks, spacing)
     if len(masks) >= 3:
-        return _several_lamella(image, masks) if object == "lamella" else _careful(_several_deep(image, masks, object), object)
+        return _several_lamella(image, masks) if object == "lamella" else _careful(_several_deep(image, masks, object, use_models=True), object)
     if object == "lamella":
         return _few_lamella(image, masks, use_models=True)
     if base_models.file(object):

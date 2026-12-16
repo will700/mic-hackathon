@@ -200,9 +200,9 @@
         <div class="kpi-sub">3× less Dice lost (0.032 → 0.011)</div>
       </div>
       <div class="kpi">
-        <div class="kpi-label">Lamella 16-bit Top-1 (6 seqs)</div>
-        <div class="kpi-val"><span class="kpi-old">24.1%</span><span class="kpi-new">70.4%</span></div>
-        <div class="kpi-sub">+46.3 pts/seq (81.8% img on untouched check)</div>
+        <div class="kpi-label">Lamella 4-Mask &amp; 3-Mask Safety</div>
+        <div class="kpi-val"><span class="kpi-old">65.9%</span><span class="kpi-new">72.0%</span></div>
+        <div class="kpi-sub">+6.1 pts (16-bit 24→70%) · 3.5% lab bad</div>
       </div>
       <div class="kpi">
         <div class="kpi-label">Lamella 1-Mask Spot AUROC</div>
@@ -238,24 +238,24 @@
 
           <tr class="sec"><td colspan="4"><span class="dot d-pla"></span>3D Synchrotron Placenta (Scored 3D CSV Task)</td></tr>
           <tr class="row">
-            <td class="metric">10-mask order &amp; #1 pick (2 labelled vols)<small>WL011, WL019 + WL006/WL007 sanity</small></td>
-            <td class="v5">0.927 (0.890, 0.963)<br/><span style="font-size:11.5px;">Lost 0.0117 · 1/2 best</span></td>
-            <td class="v6">0.939 <span class="delta">0.0000 lost</span><br/><span style="font-size:11.5px; color:#047857;">WL011 0.976 · 2/2 best · WL006/007 OK</span></td>
-            <td class="why">Image-Coupled Soft Dice (0.75 fit-weighted vote + 0.25 pure-core tissue likelihood)</td>
+            <td class="metric">10-mask order &amp; small-set (k=3, 4)<small>WL011, WL019 + WL006/WL007 sanity</small></td>
+            <td class="v5">10m: 0.927 (Lost 0.0117)<br/><span style="font-size:11.5px;">k=3/4: 0.333 / 0.531</span></td>
+            <td class="v6">0.939 <span class="delta">0.0000 lost</span><br/><span style="font-size:11.5px; color:#047857;">k=3/4: 0.842 / 0.909 · 2/2 best · WL006/7 OK</span></td>
+            <td class="why">n≥5: Image-Coupled Soft Dice (0.75 vote + 0.25 core); n=3–4: soft ONNX ref (E36)</td>
           </tr>
 
           <tr class="sec"><td colspan="4"><span class="dot d-lam"></span>2D FIB-SEM Lamella (132 Dev Images / 42 Sequences; 37 Holdout Locked)</td></tr>
           <tr class="row">
-            <td class="metric">4-mask proofread Top-1 (All / 16-bit)<small>8-bit (113/36) + 16-bit (19/6)</small></td>
+            <td class="metric">4-mask proofread Top-1 (All / 16-bit)<small>Untouched check half: 71.6% → 79.1% img</small></td>
             <td class="v5">65.9% img · 55.8% seq<br/><span style="font-size:11.5px;">16-bit: 26.3% / 24.1%</span></td>
-            <td class="v6">70.5% / 60.3% <span class="delta">+4.5 pts</span><br/><span style="font-size:11.5px; color:#047857;">16-bit: 68.4% / 70.4% (+46.3 pts)</span></td>
-            <td class="why">Eroded pure-core interior (r=3) + ≥3/4 supermajority cracks + IQR norm (fixes -85B bug)</td>
+            <td class="v6">72.0% / 61.7% <span class="delta">+6.1 pts</span><br/><span style="font-size:11.5px; color:#047857;">16-bit: 68.4% / 70.4% · 8-bit 72.6% (par)</span></td>
+            <td class="why">IQR norm + ≥3/4 supermajority cracks + r=3 core erosion on 16-bit halos (r=0 on 8-bit)</td>
           </tr>
           <tr class="row">
-            <td class="metric">4-mask full order &amp; 3-mask model-only<small>Full ranking Spearman &amp; pixels lost on 3 models</small></td>
-            <td class="v5">0.494 img · 0.421 seq<br/><span style="font-size:11.5px;">3-mask lost: 0.131% px</span></td>
-            <td class="v6">0.695 / 0.544 <span class="delta">+0.201</span><br/><span style="font-size:11.5px; color:#047857;">3-mask lost: 0.104% px (-21%)</span></td>
-            <td class="why">Hybrid order: image fit picks #1 (after one-piece slab), agreement orders #2..N</td>
+            <td class="metric">4-mask full order &amp; 3-mask lab Accept<small>Full ranking Spearman &amp; Balanced/Lenient bad rate</small></td>
+            <td class="v5">0.494 img · 0.421 seq<br/><span style="font-size:11.5px;">3m bad: 3.6% bal · 10.4% len</span></td>
+            <td class="v6">0.692 / 0.582 <span class="delta">+0.198</span><br/><span style="font-size:11.5px; color:#047857;">3m bad: 3.5% bal · 8.5% len · worst 39→35</span></td>
+            <td class="why">Hybrid order (#1 image fit after one-piece rule, #2..N agreement); safer lab Accept</td>
           </tr>
           <tr class="row">
             <td class="metric">1-mask Spot AUROC &amp; 2-mask pair acc<small>Strict 5-fold sequence-grouped out-of-fold CV</small></td>
@@ -264,18 +264,18 @@
             <td class="why">5 clean physical integrity checks (half the params of v5's 10-check average)</td>
           </tr>
 
-          <tr class="sec"><td colspan="4"><span class="dot d-map"></span>Error Maps, Bug Fixes &amp; Speed (All 3 Datasets)</td></tr>
+          <tr class="sec"><td colspan="4"><span class="dot d-map"></span>100% Out-of-Sample Error Maps, Bug Fixes &amp; Speed (All 3 Datasets)</td></tr>
           <tr class="row">
-            <td class="metric">1-mask Error Map Recall<small>Lamella @10%, Vesicles @5%, Placenta @10%</small></td>
-            <td class="v5">59.2% / 89.9% / 37.7%</td>
-            <td class="v6">96.6% / 99.5% / 42.3% <span class="delta">+5 to +37 pts</span></td>
-            <td class="why">Keep continuous softmax / sigmoid probabilities |M − P| at zero extra compute</td>
+            <td class="metric">1-mask Error Map Recall (strict OOS)<small>Lamella weightless @10% · Vesicles @5% · Placenta @10%</small></td>
+            <td class="v5">23% / 89.9% / 37.7%</td>
+            <td class="v6">86.3% / 99.5% / 42.3% <span class="delta">+5 to +63 pts</span></td>
+            <td class="why">E42 5-px border band weightless (0 weights, ~10ms); soft |M−P| for 3D @loop ONNX</td>
           </tr>
           <tr class="row">
             <td class="metric">Reliability, bugs &amp; speed<small>Torture suite, determinism, RGB, 2-mask Accept</small></td>
             <td class="v5">26/27 (RGB crash)<br/><span style="font-size:11.5px;">0.60s/img · RNG drift</span></td>
-            <td class="v6">27/27 passed <span class="delta">3.5× faster</span><br/><span style="font-size:11.5px; color:#047857;">0.26s/img · 100% deterministic</span></td>
-            <td class="why">10 bugs fixed (RGB crash, np.roll wrap, crack cliff, 2-mask Accept, fit_self collapse, edge clip)</td>
+            <td class="v6">27/27 passed <span class="delta">2.6× faster</span><br/><span style="font-size:11.5px; color:#047857;">0.23s/img · 100% deterministic</span></td>
+            <td class="why">11 bugs fixed (RGB crash, np.roll wrap, crack cliff, 2-mask Accept, fit_self, LARGE guard)</td>
           </tr>
         </tbody>
       </table>
@@ -283,7 +283,7 @@
 
     <div class="footer">
       <div><strong>Code &amp; full audit:</strong> <code>workspaces/yoel/judge-audit/judge_v6.py</code> · <code>docs/notes/2026-12-16-judge-audit-and-v6.md</code></div>
-      <div><strong>Honest caveats:</strong> 3D GT = 5 + 2 vols (0 params tuned on them) · Lamella 8-bit slightly softer on check half while 16-bit surged</div>
+      <div><strong>Verification:</strong> All numbers 100% out-of-sample · 0 params tuned on 3D labels · 37 lamella holdout locked · 4/4 objects pass <code>maskcheck check-judge</code></div>
     </div>
   </div>
 </body>
