@@ -57,7 +57,7 @@ THINGS = r"""(() => { const seen = {}; window.__things = [...document.querySelec
 LOOK = r"""(() => {
   const out = [], W = innerWidth, seen = (x) => x.checkVisibility({ opacityProperty: true, visibilityProperty: true }), tag = (x) => `${x.localName}${x.id ? '#' + x.id : ''}${x.className?.trim ? '.' + x.className.trim().split(/\s+/).join('.') : ''}`;
   if (document.documentElement.scrollWidth > W + 1) out.push(['page wider than the window', `${document.documentElement.scrollWidth} in ${W}`]);
-  const inside = (x, px, py) => { for (let p = x.parentElement; p; p = p.parentElement) { const s = getComputedStyle(p); if (s.overflow !== 'visible') { const b = p.getBoundingClientRect(); if (px < b.left || px > b.right || py < b.top || py > b.bottom) return false; } } return true; };
+  const inside = (x, px, py) => { for (let p = x.parentElement; p; p = p.parentElement) { const s = getComputedStyle(p); if (s.overflow !== 'visible') { const b = p.getBoundingClientRect(); if (px < b.left + 1 || px > b.right - 1 || py < b.top + 1 || py > b.bottom - 1) return false; } } return true; };
   const floats = (x) => { for (let p = x; p; p = p.parentElement) if (/sticky|fixed/.test(getComputedStyle(p).position)) return true; return false; };
   for (const x of document.querySelectorAll('#app *, .tip *')) {
     const words = [...x.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim()); if (!words.length || !seen(x) || x.closest('svg,option')) continue;
