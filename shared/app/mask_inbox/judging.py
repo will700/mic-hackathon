@@ -331,15 +331,15 @@ def judge_arrays(case, kind, judge, cuts, entry, seen):
         raise Problem(kinds.misfit(kind["name"], kind["deep"]), "", "Open the folder again and choose another object, or use --object.")
     if not case["masks"]:
         raise Problem("There is no mask for this image.", "No folder in masks has a file with the same name.")
-    masks, sources, trouble = [], [], []
+    masks, sources, trouble, todo = [], [], [], []
     for source, path in case["masks"]:
         try:
             masks.append(readers.mask(path, source, image.shape, names, seen, meaning))
             sources.append(source)
         except Problem as e:
-            trouble.append(str(e))
+            trouble.append(str(e)); todo += e.args[2:]
     if not masks:
-        raise Problem(trouble[0], " ".join(trouble[1:]))
+        raise Problem(trouble[0], " ".join(trouble[1:]), *todo[:1])
 
     # Small copies for the page, made before the judge runs, so nothing it does to the arrays can change what a person sees.
     deep = image.ndim == 3

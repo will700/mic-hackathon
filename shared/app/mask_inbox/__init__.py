@@ -38,7 +38,10 @@ def version():
 
 
 class Problem(Exception):
-    """Something went wrong and a person can act on it. The message is shown to them as it is."""
+    """Something went wrong and a person can act on it. The message is shown to them as it is. Problem(what is wrong, details, what to do)"""
+
+    def __str__(self):  # else two or three parts are printed as a tuple
+        return str(self.args[0]) if self.args else ""
 
 
 def say_utf8():

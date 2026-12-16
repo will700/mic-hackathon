@@ -1580,9 +1580,12 @@ def test_numbers():
     s.say([{**line, "kind": "decision", "outcome": "accept", "mask": m + 1}])
     # two numbers swapped means other masks: judged again, and the decision is asked for again. A number that nobody explained is never accepted
     s = go(theirs, numbers={"500": "lamella", "10": "platinum"}); assert s.cases["c0"]["files"] != c["files"] and s.said()["c0"]["held"] == "changed"
-    m = theirs / "masks/model_1/c1.tif"; a = tifffile.imread(m); a[0, :5] = 7; save(m, a); s = go(theirs, numbers={"500": "platinum", "10": "lamella"}); assert "uses class number 7" in s.cases["c1"]["why"] and set(s.cases["c1"]["verdict"].values()) == {"review"}
+    m = theirs / "masks/model_1/c1.tif"; a = tifffile.imread(m); a[0, :5] = 7; save(m, a); s = go(theirs, numbers={"500": "platinum", "10": "lamella"}); assert s.cases["c1"]["why"].endswith("uses class number 7, and nobody has said what that means.") and set(s.cases["c1"]["verdict"].values()) == {"review"}
     found = kinds.survey(theirs, ["c1"], seconds=0); assert found["numbers"] == [0, 10, 500] and found["case"] == "c0" and len(__import__("base64").b64decode(found["at"])) == np.prod(found["size"])
     assert kinds.survey(theirs)["numbers"] == [0, 7, 10, 500]; before[m] = m.read_bytes(); assert all(f.read_bytes() == x for f, x in before.items()), "a file of the lab was changed"
+    for f in theirs.glob("masks/*/c1.tif"):  # no mask of it can be read: the files are fine, so what to do is to say what 7 is
+        a = tifffile.imread(f); a[0, :5] = 7; save(f, a)
+    s = go(theirs, numbers={"500": "platinum", "10": "lamella"}); assert s.cases["c1"]["status"] == "failed" and s.cases["c1"]["fix"].startswith("Open the folder again")
     # several numbers for one thing, one number for nothing, and a set of one thing in which only some numbers count
     k = kinds.kind("lamella", numbers={"1": "Lamella", "2": "lamella", "9": "background"}); assert kinds.ours(k) == {0: 0, 1: 2, 2: 2, 9: 0}
     assert kinds.kind("lamella", numbers={str(i): c for i, c in enumerate(OBJECTS["lamella"]["classes"])})["tag"] == "lamella", "these are ours"
