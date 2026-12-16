@@ -1935,6 +1935,17 @@
 "result": "Collapsing copies helps where they exist: WL011 (real label) order 0.890 -> 0.951 and its best mask comes first (0.912 instead of 0.888); WL010 (vote) 0.779 -> 0.816; WL019 unchanged (0.963). Only 3 volumes, WL011's label already looked at: thin evidence for a principled fix (a copy should not vote twice). It would change the placenta submission rows of those 3 volumes: Will's call. e40/report_e40.md",
 "status": "info",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "17:32",
+"who": "Will (day run)",
+"ds": "placenta",
+"name": "Expert review: the placenta vote threshold (>= 1/3 of the others) was chosen with WL011's label in view; can it be re-checked on the 16 unlabelled volumes?",
+"why": "the placenta CSV order rests on it",
+"result": "Not run: not testable without labels. On unlabelled volumes the truth is a vote of the other given masks, so a threshold matching the truth's own wins by construction (at 1/2 the check and the truth are almost the same quantity). Only new labels would settle it; the audit's note stands (only >= 3 picks the best in both labelled volumes; odds of luck about 1 in 3).",
+"status": "dropped",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }
