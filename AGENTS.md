@@ -318,8 +318,9 @@ Keep this short. Replace stale lines; don't add to them.
   an experiment list, what the mock-up must show).
 - **Latest team calls (16 Dec, 10:24 and 12:01):** keep judge version 5, roles below. **Read before writing anything up or changing the judge:**
   `docs/notes/2026-12-16-team-call-roles-and-next-steps.md` (why 3D always goes to Review, what the metrics mean, two new lamella measurements, which odd shapes our checks already catch).
-- **Best results in one table (16 Dec, Will):** the organisers' four expected outputs, the metric for each, our best number per dataset and what we tested:
-  `docs/notes/2026-12-16-best-results-by-deliverable.md`. Use it for the write-up and the video; change a number in its own note first, then there.
+- **The explanation page exists (16 Dec, Will): the Explain tab of the explorer** (`shared/explorer/web/explain.json`, words and numbers; `views/explain.js`). One page per expected output of the
+  challenge: what the tool does, how we measure it (with demos on real masks), our number, how to say it, and a check question; then the four checks, what we tested and dropped, and questions a judge may ask.
+  The same numbers as one table: `docs/notes/2026-12-16-best-results-by-deliverable.md`. Change a number in its own note first, then in both. **Giorgia, Fred, Yoel: please read it and fix what is wrong or unclear.**
 - **Working:** `shared/explorer/`: the ramp-up site and data explorer, live at https://seg-explorer.vercel.app.
   `shared/splits/`: the lamella dev / holdout split (132 dev / 37 holdout since 15 Dec, was 117 / 52; scripts that
   read `dev` from `lamella_split.json` pick this up on their next run). `shared/bench/`: scores many lamella experiments in parallel on the dev
@@ -351,6 +352,7 @@ Keep this short. Replace stale lines; don't add to them.
   - **Giorgia:** with Will, the write-up, video and explanation page, about two of the four deliverables each (call, 16 Dec). Also looked into the 16-bit images. Now working out which physics checks exist and what each does (second call).
   - **Next check-in:** when the explanation page exists, about 13:30 UK on 16 Dec.
 - **Open questions:**
+  - **Deploy request (Will, 16 Dec):** code: new Explain tab (`views/explain.js`, `explain.json`, `results/explain.json`, three `results/kinds_*.webp` pictures, one line in `app.js`).
   - **All four (from the second call, 16 Dec): pick the best placenta masks by eye, to check our ranking?** Giorgia's idea; Fred and Will warned that we are not specialists. Suggestion: two people, separately,
     before seeing the judge's order, starting with WL006 and WL007, to check the order Will now suggests there. Steps: the last section of `docs/notes/2026-12-16-team-call-roles-and-next-steps.md`.
   - **Fred (from the second call, 16 Dec): are you taking the vesicles as well as the lamella failures?** The recording is unclear.

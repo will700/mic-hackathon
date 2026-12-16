@@ -1,0 +1,407 @@
+// Explain tab: the organisers' four asks, one page each: what the tool does, how we measure it, our number, how to say it.
+// All words and numbers live in ../explain.json so teammates can fix them without touching code. The demos use real masks:
+// results/explain.json, built by workspaces/will/explain-figs/make_explain_data.py.
+import { h, icon, isPhone } from '../lib.js';
+
+const CSS = `
+.xp [hidden] { display: none !important; }
+.xp .rail button { align-items: flex-start; min-height: 44px; }
+.xp .rail .t { flex: 1; }
+.xp .rail small { display: block; color: var(--muted); font-size: 12px; }
+.xp .rail .left { padding: 10px 12px; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.xp .stage > * { max-width: 72ch; }
+.xp .stage > .wide { max-width: 940px; }
+.xp h1 { font-size: 26px; margin: 2px 0 12px; }
+.xp h2 { margin: 30px 0 8px; }
+.xp .stepper { display: none; gap: 8px; margin-bottom: 12px; }
+.xp .stepper select { flex: 1; min-width: 0; }
+.xp .asks { margin: 0 0 14px; padding: 10px 14px; background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--ink); border-radius: var(--radius); }
+.xp .asks small { display: block; color: var(--muted); font-size: 12px; margin-bottom: 2px; }
+.xp .asks q { font-size: 16px; font-weight: 500; quotes: none; }
+.xp .lede { font-size: 17px; }
+.xp .rule { border-left: 3px solid var(--ink); padding-left: 12px; font-weight: 500; }
+.xp code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--surface); padding: 1px 4px; border-radius: 3px; }
+.xp table { margin: 0 0 12px; font-size: 14px; }
+.xp .pics { display: grid; gap: 8px; margin: 0 0 12px; }
+.xp figure { margin: 0; min-width: 0; }
+.xp figcaption { font-size: 13px; padding: 6px 0 0; color: var(--muted); }
+.xp figcaption b { color: var(--ink); font-weight: 600; }
+
+.xp .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin: 0 0 14px; }
+.xp .tile { background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--good); border-radius: var(--radius); padding: 12px 14px; }
+.xp .tile.weak { border-left-color: #c9a227; }
+.xp .tile.mark { border-left-color: var(--muted); }
+.xp .tile .v { font-size: 28px; font-weight: 600; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.xp .tile .s { font-size: 12px; color: var(--muted); margin: 2px 0 6px; text-transform: uppercase; letter-spacing: .04em; }
+.xp .tile p { margin: 0; font-size: 13px; color: var(--muted); }
+.xp .tile p b { color: var(--ink); }
+
+.xp .steps3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 0 14px; }
+.xp .steps3 > div { background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--good); border-radius: var(--radius); padding: 10px 12px; }
+.xp .steps3 > div:nth-child(2) { border-top-color: #c9a227; }
+.xp .steps3 > div:nth-child(3) { border-top-color: var(--bad); }
+.xp .steps3 b { display: block; font-size: 16px; }
+.xp .steps3 span { font-size: 13px; color: var(--muted); }
+
+.xp .say { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; margin: 0 0 14px; font-size: 14px; }
+.xp .say .hd { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); padding: 0 2px; }
+.xp .say .y, .xp .say .n { padding: 9px 12px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--good); }
+.xp .say .n { border-left-color: var(--bad); color: var(--muted); }
+
+.xp details { border-top: 1px solid var(--line); }
+.xp details:last-of-type { border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+.xp summary { cursor: pointer; padding: 11px 0; min-height: 44px; font-weight: 500; }
+.xp details p { margin: 0 0 12px; }
+.xp .item { border-top: 1px solid var(--line); padding: 12px 0 2px; }
+.xp .item h3 { font-size: 17px; margin-bottom: 6px; }
+.xp .item p { margin-bottom: 6px; }
+
+.xp .q { border-top: 1px solid var(--line); padding: 16px 0 2px; margin-top: 22px; }
+.xp .q .kick { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 4px; }
+.xp .ask { font-weight: 500; margin-bottom: 8px; }
+.xp .opts { display: grid; gap: 6px; margin-bottom: 8px; }
+.xp .opt { justify-content: flex-start; text-align: left; min-height: 44px; white-space: normal; }
+.xp .fb { min-height: 22px; }
+.xp .fb.good b { color: var(--good); } .xp .fb.bad b { color: var(--bad); }
+
+.xp .board { display: grid; grid-template-columns: 11.5em repeat(3, minmax(0, 1fr)); gap: 6px; margin: 4px 0 8px; }
+.xp .board .hd { font-size: 13px; color: var(--muted); padding: 0 4px; align-self: end; }
+.xp .board a.rowh { text-decoration: none; align-self: center; font-weight: 600; font-size: 14px; padding: 4px 0; }
+.xp .board a.rowh:hover b { text-decoration: underline; }
+.xp .board a.rowh span { display: block; font-weight: 400; font-size: 12px; color: var(--muted); }
+.xp .cell { border-radius: var(--radius); padding: 9px 12px; background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--good); }
+.xp .cell.weak { border-left-color: #c9a227; }
+.xp .cell.mark { border-left-color: var(--muted); }
+.xp .cell .v { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.xp .cell .t { font-size: 12px; color: var(--muted); }
+.xp .legend { display: flex; gap: 6px 16px; font-size: 12px; color: var(--muted); flex-wrap: wrap; margin-bottom: 12px; }
+.xp .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+
+.xp .demo { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin: 0 0 14px; }
+.xp .demo .cap { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 8px; }
+.xp .demo svg { display: block; width: 100%; max-width: 720px; height: auto; overflow: visible; }
+.xp .demo .axis { font-size: 12px; color: var(--muted); margin: 2px 0 8px; }
+.xp .demo svg text { font-family: var(--font); fill: var(--muted); }
+.xp .demo .tools { margin: 10px 0 6px; }
+.xp .demo .out { font-size: 14px; min-height: 44px; margin: 0; }
+.xp .demo .out b { font-variant-numeric: tabular-nums; }
+.xp .demo .fine { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
+.xp .demo .big { font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1; }
+.xp .demo .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+.xp .demo .stats > div { border-left: 3px solid var(--line); padding-left: 10px; }
+.xp .demo .stats span { display: block; font-size: 12px; color: var(--muted); }
+.xp .demo input[type="range"] { width: 100%; max-width: 720px; display: block; accent-color: var(--ink); }
+.xp .gain .row { display: grid; grid-template-columns: 5.5em minmax(0, 1fr) 13em; gap: 10px; align-items: center; padding: 5px 0; font-size: 14px; }
+.xp .gain .track { position: relative; height: 22px; background: var(--bg); border-radius: 3px; }
+.xp .gain .fill { position: absolute; inset: 0 auto 0 0; background: var(--ink); border-radius: 3px; }
+.xp .gain .rnd { position: absolute; top: -3px; bottom: -3px; border-left: 2px dashed var(--bad); }
+.xp .gain .n { font-variant-numeric: tabular-nums; font-size: 13px; color: var(--muted); }
+.xp .gain .n b { color: var(--ink); font-size: 15px; }
+.xp .yard .bar2 { display: flex; height: 34px; border-radius: 3px; overflow: hidden; margin: 6px 0; }
+.xp .yard .same { flex: 1; background: #b9c0bb; display: flex; align-items: center; padding: 0 10px; font-size: 13px; }
+.xp .yard .diff { flex: 0 0 3px; background: var(--bad); }
+.xp .yard .lab { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+.xp .yard .lab b { color: var(--bad); }
+.xp .foot { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--line); }
+.xp .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 760px) {
+  .xp .rail { display: none; }
+  .xp .stepper { display: flex; }
+  .xp .say { grid-template-columns: 1fr; }
+  .xp .say .hd { display: none; }
+  .xp .say .n { margin-bottom: 8px; }
+  .xp .say .n::before { content: 'Not: '; font-weight: 600; color: var(--bad); }
+  .xp .steps3 { grid-template-columns: 1fr; }
+  .xp .board { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .xp .board > span:first-child { display: none; }
+  .xp .board a.rowh { grid-column: 1 / -1; margin-top: 8px; }
+  .xp .cell { padding: 7px 8px; border-left-width: 4px; }
+  .xp .cell .v { font-size: 17px; }
+  .xp .cell .t { font-size: 11px; }
+  .xp .demo { padding: 12px; }
+  .xp .demo .stats { grid-template-columns: 1fr; gap: 6px; }
+  .xp .gain .row { grid-template-columns: 4.6em minmax(0, 1fr); }
+  .xp .gain .n { grid-column: 2; }
+  .xp .pics.narrow { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+}
+`;
+
+const KEY = 'explain.v1';
+
+/** "plain **bold** `code` [label](href)" -> nodes */
+function rich(s) {
+  const out = [];
+  let last = 0;
+  for (const m of String(s).matchAll(/\*\*([^*]+)\*\*|`([^`]+)`|\[([^\]]+)\]\(([^)]+)\)/g)) {
+    out.push(s.slice(last, m.index));
+    out.push(m[1] ? h('b', {}, m[1]) : m[2] ? h('code', {}, m[2]) : h('a', m[4].startsWith('#') ? { href: m[4] } : { href: m[4], target: '_blank', rel: 'noopener' }, m[3]));
+    last = m.index + m[0].length;
+  }
+  out.push(s.slice(last));
+  return out;
+}
+const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const svg = (markup) => { const t = document.createElement('template'); t.innerHTML = markup.trim(); return t.content.firstChild; };
+const pc = (x, d = 0) => `${(100 * x).toFixed(d)}%`;
+
+/** Average ranks (ties share a rank), then Pearson on the ranks = Spearman. */
+function spearman(a, b) {
+  const rank = (v) => { const o = v.map((x, i) => [x, i]).sort((p, q) => p[0] - q[0]); const r = Array(v.length);
+    for (let i = 0; i < o.length;) { let j = i; while (j + 1 < o.length && o[j + 1][0] === o[i][0]) j++; for (let k = i; k <= j; k++) r[o[k][1]] = (i + j) / 2 + 1; i = j + 1; } return r; };
+  const ra = rank(a), rb = rank(b), n = a.length, m = (n + 1) / 2;
+  let sab = 0, saa = 0, sbb = 0;
+  for (let i = 0; i < n; i++) { sab += (ra[i] - m) * (rb[i] - m); saa += (ra[i] - m) ** 2; sbb += (rb[i] - m) ** 2; }
+  return saa && sbb ? sab / Math.sqrt(saa * sbb) : 0;
+}
+
+// ---------- demos on real masks ----------
+
+/** The 396 given lamella model masks as dots: left = disputes many pixels with the other two (worse score). */
+function strip(spot, { line = null, pick = null } = {}) {
+  const ph = isPhone(), W = ph ? 340 : 640, H = 182, L = 8, Rr = 8, lo = Math.log10(0.0008), hi = Math.log10(0.06), fs = ph ? 11 : 12;
+  const x = (agree) => { const d = Math.min(0.06, Math.max(0.0008, 1 - agree)); return W - Rr - ((Math.log10(d) - lo) / (hi - lo)) * (W - L - Rr); };
+  const jit = (i) => ((i * 7919) % 97) / 97;
+  let dots = '';
+  spot.masks.forEach(([ag, , bad], i) => {
+    const y = bad ? 34 + jit(i) * 36 : 98 + jit(i) * 52;
+    dots += `<circle cx="${x(ag).toFixed(1)}" cy="${y.toFixed(1)}" r="${ph ? 2.3 : 3.2}" fill="${bad ? '#c9372c' : '#7d858c'}" fill-opacity="${bad ? 0.8 : 0.55}"/>`;
+  });
+  let extra = '';
+  if (line != null) {
+    const lx = x(line);
+    extra += `<rect x="0" y="18" width="${lx}" height="140" fill="#c9a227" fill-opacity="0.13"/><line x1="${lx}" x2="${lx}" y1="12" y2="160" stroke="#16181a" stroke-width="2"/>
+      <text x="${Math.max(4, lx - 6)}" y="12" text-anchor="end" font-size="${fs}">a person looks</text><text x="${Math.min(W - 4, lx + 6)}" y="12" font-size="${fs}">accepted</text>`;
+  }
+  if (pick) {
+    const [b, g] = pick.map((i) => ({ cx: x(spot.masks[i][0]), cy: spot.masks[i][2] ? 34 + jit(i) * 36 : 98 + jit(i) * 52 }));
+    extra += `<line x1="${b.cx}" y1="${b.cy}" x2="${g.cx}" y2="${g.cy}" stroke="#16181a" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <circle cx="${b.cx}" cy="${b.cy}" r="7" fill="#c9372c" stroke="#16181a" stroke-width="2"/><circle cx="${g.cx}" cy="${g.cy}" r="7" fill="#7d858c" stroke="#16181a" stroke-width="2"/>`;
+  }
+  const ticks = (ph ? [0.05, 0.01, 0.002] : [0.05, 0.02, 0.01, 0.005, 0.002, 0.001]).map((d) => `<line x1="${x(1 - d)}" x2="${x(1 - d)}" y1="160" y2="165" stroke="#6b7075"/><text x="${x(1 - d)}" y="178" text-anchor="middle" font-size="${fs}">${+(d * 100).toFixed(1)}%</text>`).join('');
+  return svg(`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Each dot is one mask. Bad masks, in red, sit to the left: they dispute more pixels with the other two masks.">
+    <text x="${W - 2}" y="${line != null ? 30 : 24}" text-anchor="end" font-size="${fs}" style="fill:#c9372c;font-weight:600">bad masks (worst quarter)</text>
+    <text x="2" y="92" font-size="${fs}" style="font-weight:600">good masks</text>
+    ${dots}${extra}<line x1="0" x2="${W}" y1="160" y2="160" stroke="#dfe1de"/>${ticks}</svg>`);
+}
+
+function demoPairs(real) {
+  const spot = real.spot, M = spot.masks;
+  const bad = M.map((m, i) => (m[2] ? i : -1)).filter((i) => i >= 0), good = M.map((m, i) => (m[2] ? -1 : i)).filter((i) => i >= 0);
+  let n = 0, ok = 0, pick = null;
+  const plot = h('div', {}), out = h('p', { class: 'out', role: 'status' }, 'Each dot is one real mask. Draw a pair: one bad mask, one good one.');
+  const draw = (times) => {
+    for (let k = 0; k < times; k++) {
+      const b = bad[Math.floor(Math.random() * bad.length)], g = good[Math.floor(Math.random() * good.length)];
+      n++; ok += M[b][0] < M[g][0] ? 1 : M[b][0] === M[g][0] ? 0.5 : 0; pick = [b, g];
+    }
+    const [b, g] = pick, right = M[b][0] < M[g][0];
+    plot.replaceChildren(strip(spot, { pick }));
+    out.replaceChildren(
+      ...(times === 1 ? ['The bad mask disputes ', h('b', {}, pc(1 - M[b][0], 2)), ' of its pixels, the good one ', h('b', {}, pc(1 - M[g][0], 2)), '. ',
+        h('b', { style: { color: right ? 'var(--good)' : 'var(--bad)' } }, right ? 'The bad one scores worse: right. ' : 'The good one scores worse: wrong. ')] : []),
+      'So far right in ', h('b', {}, `${+ok.toFixed(1)} of ${n}`), ' pairs: ', h('b', {}, (ok / n).toFixed(2)), '. Over all ', (bad.length * good.length).toLocaleString('en-GB'), ' possible pairs: ', h('b', {}, spot.auroc.toFixed(2)), '.');
+  };
+  plot.append(strip(spot));
+  return h('div', { class: 'demo wide' },
+    h('p', { class: 'cap' }, `Try it: ${M.length} real lamella masks from 3 models, scored by agreement`), plot,
+    h('div', { class: 'tools' }, h('button', { class: 'btn', onclick: () => draw(1) }, 'Draw a pair'), h('button', { class: 'btn', onclick: () => draw(100) }, 'Draw 100'),
+      h('button', { class: 'btn', onclick: () => { n = ok = 0; pick = null; plot.replaceChildren(strip(spot)); out.replaceChildren('Each dot is one real mask. Draw a pair: one bad mask, one good one.'); } }, 'Reset')),
+    h('p', { class: 'axis' }, 'Across: the share of its pixels a mask disputes with the other two. Further left is a worse score.'),
+    out,
+    h('p', { class: 'fine' }, `Bad = under ${pc(spot.bad_below, 1)} of pixels right, the worst quarter of these masks. The colours use the answer; the positions do not.`));
+}
+
+function demoThreshold(real) {
+  const spot = real.spot, M = spot.masks, n = M.length, nbad = M.filter((m) => m[2]).length;
+  const sorted = M.map((m) => m[0]).sort((a, b) => b - a);
+  const plot = h('div', {}), stats = h('div', { class: 'stats' });
+  const range = h('input', { type: 'range', min: 5, max: 100, step: 1, value: 68, 'aria-label': 'Share of masks accepted' });
+  const set = () => {
+    const share = +range.value / 100, t = sorted[Math.min(n - 1, Math.max(0, Math.round(share * n) - 1))];
+    const acc = M.filter((m) => m[0] >= t), badIn = acc.filter((m) => m[2]).length;
+    plot.replaceChildren(strip(spot, { line: share >= 1 ? 0 : t }));
+    const stat = (v, label, colour) => h('div', { style: { borderLeftColor: colour } }, h('div', { class: 'big' }, v), h('span', {}, label));
+    stats.replaceChildren(
+      stat(pc(acc.length / n), 'of masks accepted: nobody looks', 'var(--good)'),
+      stat(pc(badIn / acc.length, 1), 'of the accepted are bad: the price', 'var(--bad)'),
+      stat(pc((nbad - badIn) / nbad), 'of all bad masks reach a person', '#c9a227'));
+  };
+  range.addEventListener('input', set); set();
+  return h('div', { class: 'demo wide' },
+    h('p', { class: 'cap' }, `Try it: move the Accept line across ${n} real lamella masks`), plot,
+    h('p', { class: 'axis' }, 'Across: the share of its pixels a mask disputes with the other two. Further left is a worse score.'),
+    range, stats,
+    h('p', { class: 'fine' }, 'Counted on these same masks, so slightly kind. With the line set on other folds, balanced mode accepts 68% with 5.9% bad.'));
+}
+
+function demoOrder(real, methods) {
+  const O = real.order, T = O.masks.map((m) => m.true_dice);
+  let cur = methods[0].key, perm = null;
+  const plot = h('div', {}), out = h('p', { class: 'out', role: 'status' });
+  const btns = methods.map((m) => h('button', { class: 'btn', 'aria-pressed': 'false', onclick: () => { cur = m.key; perm = null; draw(); } }, m.label));
+  const rnd = h('button', { class: 'btn', 'aria-pressed': 'false', onclick: () => { cur = null; perm = shuffle(O.masks.map((_, i) => i)); draw(); } }, 'A random order');
+  function draw() {
+    const score = cur ? O.masks.map((m) => m[cur]) : (() => { const s = []; perm.forEach((i, r) => { s[i] = -r; }); return s; })();
+    const idx = O.masks.map((_, i) => i);
+    const ours = [...idx].sort((a, b) => score[b] - score[a]), truth = [...idx].sort((a, b) => T[b] - T[a]);
+    const rho = spearman(score, T);
+    const ph = isPhone(), W = ph ? 340 : 640, rowH = 30, top = 30, xl = ph ? 122 : 214, xr = ph ? 218 : 426, y = (r) => top + r * rowH + rowH / 2, nm = (i) => `${ph ? '' : 'mask '}${O.masks[i].name.replace('pred_', '')}`;
+    let s = `<text x="${xl - 10}" y="14" text-anchor="end" font-size="12" style="font-weight:600;fill:#16181a">${ph ? 'Our order' : 'Our order (no answer used)'}</text><text x="${xr + 10}" y="14" font-size="12" style="font-weight:600;fill:#16181a">${ph ? 'True order (Dice)' : 'True order (Dice with the answer)'}</text>`;
+    ours.forEach((i, r) => {
+      const tr = truth.indexOf(i), d = Math.abs(tr - r), col = d === 0 ? '#1f8a4c' : d >= 3 ? '#c9372c' : '#8a9096';
+      s += `<line x1="${xl}" y1="${y(r)}" x2="${xr}" y2="${y(tr)}" stroke="${col}" stroke-width="${d === 0 ? 3 : 2}" stroke-opacity="0.85"/>
+        <circle cx="${xl}" cy="${y(r)}" r="4" fill="${col}"/><circle cx="${xr}" cy="${y(tr)}" r="4" fill="${col}"/>
+        <text x="${xl - 10}" y="${y(r) + 4}" text-anchor="end" font-size="13" style="fill:#16181a">${r + 1}.  ${nm(i)}${cur ? `  <tspan style="fill:#6b7075">${score[i].toFixed(3)}</tspan>` : ''}</text>
+        <text x="${xr + 10}" y="${y(tr) + 4}" font-size="13" style="fill:#16181a">${tr + 1}.  ${nm(i)}  <tspan style="fill:#6b7075">${T[i].toFixed(3)}</tspan></text>`;
+    });
+    plot.replaceChildren(svg(`<svg viewBox="0 0 ${W} ${top + 8 * rowH + 4}" role="img" aria-label="Lines join each mask's place in our order to its place in the true order. Spearman ${rho.toFixed(2)}.">${s}</svg>`));
+    btns.forEach((b, k) => b.setAttribute('aria-pressed', String(methods[k].key === cur))); rnd.setAttribute('aria-pressed', String(!cur));
+    const m = methods.find((x) => x.key === cur);
+    out.replaceChildren(h('span', { class: 'big' }, rho.toFixed(2)), ' Spearman on this tomogram. ',
+      ...(m ? [`${m.label}: ${m.note}. Average over the 5 labelled tomograms: `, h('b', {}, m.avg), '.'] : ['A random order lands anywhere around 0. Press again: it jumps about, which is why 5 volumes is not many.']));
+  }
+  draw();
+  return h('div', { class: 'demo wide' },
+    h('p', { class: 'cap' }, `Try it: the 8 given masks of vesicle tomogram ${O.volume}, real scores`),
+    h('div', { class: 'tools', style: { marginTop: '0' } }, btns, rnd), plot, out,
+    h('p', { class: 'fine' }, 'Green: same place in both orders. Red: three or more places off. Flat lines are what we want.'));
+}
+
+function demoGain(doc) {
+  return h('div', { class: 'demo gain' },
+    h('p', { class: 'cap' }, 'Wrong pixels found by looking at the first 10% of the area'),
+    doc.gain.map((g) => h('div', { class: 'row' }, h('b', {}, g.name),
+      h('div', { class: 'track' }, h('div', { class: 'fill', style: { width: `${g.map}%` } }), h('div', { class: 'rnd', style: { left: `${g.random}%` } })),
+      h('div', { class: 'n' }, h('b', {}, `${g.map}%`), ` · random ${g.random}% · ×${(g.map / g.random).toFixed(1)}`))),
+    h('p', { class: 'fine' }, 'Dashed line: random places near borders. Measured on masks from models we trained, so the mistakes are real model mistakes.'));
+}
+
+function demoYardstick() {
+  return h('div', { class: 'demo yard' },
+    h('p', { class: 'cap' }, 'The best model mask against the corrected one, a typical lamella image'),
+    h('div', { class: 'bar2' }, h('div', { class: 'same' }, '99.82% of pixels: identical'), h('div', { class: 'diff' })),
+    h('div', { class: 'lab' }, h('span', {}, '1.57 million pixels'), h('span', {}, h('b', {}, '0.18% differ'), ' (drawn wider than true, so you can see it)')),
+    h('p', { class: 'fine' }, 'In 27 of the 132 images the difference is under 0.1%: a few border pixels. Finding the corrected mask means finding that sliver and deciding who is right about it.'));
+}
+
+export async function mount(root, params = []) {
+  const [docR, realR] = await Promise.all([fetch('explain.json'), fetch('results/explain.json')]);
+  if (!docR.ok) { root.append(h('div', { class: 'empty' }, h('h2', {}, 'The explanations are missing'), h('p', {}, 'web/explain.json could not be loaded.'))); return; }
+  const doc = await docR.json();
+  const real = realR.ok ? await realR.json() : null;
+  const sections = doc.sections;
+  let st = { a: {} };
+  try { st = { ...st, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { /* private mode: kept for this visit only */ }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* same */ } };
+  const order = new Map();
+  let current = null;
+  const questions = (s) => s.parts.filter((b) => b.q);
+  const done = (s) => questions(s).length > 0 && questions(s).every((q) => st.a[q.id] != null);
+
+  function table(t) {
+    return h('div', { class: 'scroll-x wide' }, h('table', {},
+      t.head && h('thead', {}, h('tr', {}, t.head.map((c) => h('th', {}, rich(c))))),
+      h('tbody', {}, t.rows.map((r) => h('tr', {}, r.map((c) => h('td', {}, rich(String(c)))))))));
+  }
+  function figure(f) {
+    const well = h('div', { class: 'well' });
+    const img = h('img', { src: `results/${f.img}.webp`, alt: String(f.cap || '').replace(/\*\*/g, ''), loading: 'lazy' });
+    img.addEventListener('error', () => well.replaceWith(h('p', { class: 'note muted' }, `Picture missing (${f.img}).`)));
+    well.append(img);
+    return h('figure', {}, well, h('figcaption', {}, rich(f.cap || '')));
+  }
+  function pics(list) {
+    const narrow = list.some((f) => f.img.startsWith('lamella_'));   // tall, thin crops: keep them small
+    return h('div', { class: `pics wide${narrow ? ' narrow' : ''}`, style: { gridTemplateColumns: `repeat(${list.length}, minmax(0, ${narrow ? 170 : 300}px))` } }, list.map(figure));
+  }
+  function board() {
+    const B = doc.board;
+    return h('div', { class: 'wide' },
+      h('div', { class: 'board' }, h('span'), B.cols.map((c) => h('div', { class: 'hd' }, c)),
+        B.rows.flatMap((r) => [h('a', { class: 'rowh', href: `#/explain/${r.to}` }, h('b', {}, r.name), h('span', {}, r.metric)),
+          ...r.cells.map(([cls, v, t]) => h('div', { class: `cell ${cls}` }, h('div', { class: 'v' }, v), h('div', { class: 't' }, t)))])),
+      h('div', { class: 'legend' }, B.legend.map(([cls, t]) => h('span', {}, h('i', { style: { background: cls === 'win' ? 'var(--good)' : cls === 'weak' ? '#c9a227' : 'var(--muted)' } }), t))));
+  }
+  function choice(q) {
+    if (!order.has(q.id)) order.set(q.id, shuffle(q.options.map((_, i) => i)));
+    const fb = h('p', { class: 'fb', role: 'status' });
+    const show = (i) => {
+      const o = q.options[i];
+      btns.forEach((b, k) => b.setAttribute('aria-pressed', String(order.get(q.id)[k] === i)));
+      fb.className = `fb ${o.ok ? 'good' : 'bad'}`;
+      fb.replaceChildren(h('b', {}, o.ok ? 'Right. ' : 'Not quite. '), ...rich(o.why));
+    };
+    const btns = order.get(q.id).map((i) => h('button', { class: 'btn opt', 'aria-pressed': 'false', onclick: () => {
+      if (st.a[q.id] == null) { st.a[q.id] = i; save(); drawRail(); }
+      show(i);
+    } }, rich(q.options[i].t)));
+    if (st.a[q.id] != null && q.options[st.a[q.id]]) show(st.a[q.id]);
+    return h('div', { class: 'q' }, h('p', { class: 'kick' }, 'Check yourself'), h('p', { class: 'ask' }, rich(q.q)), h('div', { class: 'opts' }, btns), fb);
+  }
+  function demo(name) {
+    if (name === 'gain') return demoGain(doc);
+    if (name === 'yardstick') return demoYardstick();
+    if (!real) return h('p', { class: 'note muted' }, 'Demo data missing (results/explain.json).');
+    if (name === 'pairs') return demoPairs(real);
+    if (name === 'threshold') return demoThreshold(real);
+    if (name === 'order') return demoOrder(real, doc.order_methods);
+    return null;
+  }
+  function block(b) {
+    if (typeof b === 'string') return h('p', {}, rich(b));
+    if (b.h) return h('h2', {}, b.h);
+    if (b.rule) return h('p', { class: 'rule' }, rich(b.rule));
+    if (b.table) return table(b.table);
+    if (b.imgs) return pics(b.imgs);
+    if (b.board) return board();
+    if (b.demo) return demo(b.demo);
+    if (b.tiles) return h('div', { class: 'tiles wide' }, b.tiles.map((t) => h('div', { class: `tile ${t.cls || ''}` }, h('div', { class: 'v' }, t.v), h('div', { class: 's' }, t.small), h('p', {}, rich(t.t)))));
+    if (b.steps) return h('div', { class: 'steps3 wide' }, b.steps.map(([t, p]) => h('div', {}, h('b', {}, t), h('span', {}, p))));
+    if (b.say) return h('div', {}, h('h2', {}, 'Say it right'),
+      h('div', { class: 'say wide' }, h('div', { class: 'hd' }, 'Say'), h('div', { class: 'hd' }, 'Not'), b.say.flatMap(([y, n]) => [h('div', { class: 'y' }, rich(y)), h('div', { class: 'n' }, rich(n))])));
+    if (b.asked) return h('div', {}, b.asked.map(([q, a]) => h('details', {}, h('summary', {}, q), h('p', {}, rich(a)))));
+    if (b.list) return h('div', {}, b.list.map((x) => h('div', { class: 'item' }, h('h3', {}, x.t), x.lines.map((s) => h('p', {}, rich(s))))));
+    if (b.q) return choice(b);
+    return null;
+  }
+
+  const rail = h('nav', { class: 'rail', 'aria-label': 'Explain sections' });
+  const select = h('select', { 'aria-label': 'Section', onchange: () => go(select.value) });
+  const stage = h('div', { class: 'stage' });
+  const go = (id) => { location.hash = `#/explain/${id}`; };
+  const step = (d) => { const i = sections.indexOf(current) + d; if (sections[i]) go(sections[i].id); };
+
+  function drawRail() {
+    const withQ = sections.filter((s) => questions(s).length), n = withQ.filter(done).length;
+    rail.replaceChildren(h('div', { class: 'left num' }, n === withQ.length ? 'Every check answered' : `${n} of ${withQ.length} checks answered`),
+      ...sections.map((s) => h('button', { 'aria-current': s === current ? 'true' : null, onclick: () => go(s.id) },
+        h('span', { class: 't' }, s.title, h('small', {}, s.sub)), done(s) && [icon('check', 16), h('span', { class: 'sr' }, 'answered')])));
+    select.replaceChildren(...sections.map((s) => h('option', { value: s.id, selected: s === current }, s.title + (done(s) ? ' (answered)' : ''))));
+  }
+  function draw(s) {
+    current = s;
+    const i = sections.indexOf(s), prev = sections[i - 1], next = sections[i + 1];
+    stage.replaceChildren(...[
+      h('div', { class: 'stepper' },
+        h('button', { class: 'btn', disabled: !prev, 'aria-label': 'Previous section', onclick: () => step(-1) }, icon('prev')), select,
+        h('button', { class: 'btn', disabled: !next, 'aria-label': 'Next section', onclick: () => step(1) }, icon('next'))),
+      h('h1', {}, s.title.replace(/^\d\. /, '')),
+      s.ask && h('div', { class: 'asks' }, h('small', {}, `The organisers ask, expected output ${s.title[0]} of 4`), h('q', {}, s.ask)),
+      s.intro && h('p', { class: 'lede' }, rich(s.intro)),
+      ...s.parts.map(block),
+      h('div', { class: 'foot' },
+        prev ? h('button', { class: 'btn', onclick: () => step(-1) }, icon('prev'), prev.title) : h('span'),
+        next && h('button', { class: 'btn', onclick: () => step(1) }, `Next: ${next.title}`, icon('next'))),
+    ].flat().filter(Boolean));
+    drawRail();
+    stage.scrollTop = 0; root.scrollTop = 0;
+  }
+  function route(p = []) {
+    const s = sections.find((x) => x.id === p[0]) || current || sections[0];
+    if (s !== current) draw(s);
+  }
+
+  root.append(h('style', {}, CSS), h('div', { class: 'split xp' }, rail, stage));
+  route(params);
+  return { route };
+}

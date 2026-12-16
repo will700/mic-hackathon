@@ -34,7 +34,7 @@ candidates from bad ones without the answer, plus a list of techniques borrowed 
 
 **State (15 Dec):** tabs: Learn (start here: a 26-minute question-first path that assumes no background), Task and
 Samples (the challenge and the three samples in pictures, by Will), Lamella, Vesicles, Placenta, Techniques. Anyone
-can edit: one file per tab in `explorer/web/views/`; the Learn lessons are data in `explorer/web/learn.json`.
+can edit: one file per tab in `explorer/web/views/`; the Learn lessons are data in `explorer/web/learn.json`, and the Explain tab's words and numbers in `explorer/web/explain.json`.
 
 **Run it locally** (only needed to change it; needs the datasets in `data/`, see the top-level `README.md`, and
 [uv](https://docs.astral.sh/uv/)):

@@ -6,6 +6,11 @@ Only Will and Will's agents write here. Everyone can read it. Rules: `AGENTS.md`
 
 Judge version 5's order for all 67 volumes in the organisers' format, checked as files. `submission-3d/README.md`.
 
+## `explain-figs/`: real numbers behind the Explain tab's demos (16 Dec)
+
+`make_explain_data.py` writes `shared/explorer/web/results/explain.json`: agreement and true accuracy of the 396 given lamella model masks (reproduces the 0.93), and the
+scores of the 8 given masks of CryoET008 from `pick-best/`. 10 s, label files only. The tab itself is `shared/explorer/web/views/explain.js` with its words in `explain.json`.
+
 ## `pick-best/`: picking the best given vesicle mask, every saved method side by side (16 Dec)
 
 58 label-free methods on the 5 labelled tomograms, grouped by what they compare the mask with: the other masks (order about 0.9), a reference model (0.66), or

@@ -13,15 +13,17 @@ volumes, 8 masks each. Placenta: 2 labelled volumes, 10 masks each. Brackets are
 | Deliverable (organisers' words) | What we measure | Lamella | Vesicles | Placenta | In judge version 5? |
 |---|---|---|---|---|---|
 | **1. Automated assessment of segmentation quality without ground truth** | **Spot:** can the score tell the worst quarter of masks from the rest? (AUROC: 0.5 is luck, 1 is perfect) | **0.93** (0.87 to 0.96) with the 3 model masks, by agreement. **0.84** (0.73 to 0.91) from one mask, by loose pieces. Control using the image alone: 0.73 | **0.94 to 0.98** by agreement, on masks from models we trained (held-back volumes, truth = vote). **0.97** on another microscope with real labels (SynapseNet) | As vesicles. The given 3D masks are graded by their order: row 2 | Lamella: yes. 3D: no quality number yet |
-| **2. Ranking of all predictions provided for each tomogram** | **3D, order:** does our order of the masks inside a volume match their true Dice? (Spearman: 0 is luck, 1 is perfect.) **This is what the organisers score.** **Lamella, corrected mask first:** how often the top pick of the 4 is the corrected one (luck 25%) | **59 to 61%** per image, **50%** per sequence (37 to 63%), by image fit. Order of all 4: 0.34, or 0.51 with image fit for first place and agreement for the rest | **0.89** with all 8 masks, by agreement (worst volume 0.77). **0.66** (0.53 to 0.75) with one mask, against our reference model | **0.93** with all 10 masks (0.89 and 0.96). **0.95 and 0.96** with one mask, against our reference model (mask size alone: 0.90 and 0.57) | Several masks: yes. One 3D mask: built, not switched on (version 5 alone gets 0.27 and 0.10). The CSV to submit is not written |
+| **2. Ranking of all predictions provided for each tomogram** | **3D, order:** does our order of the masks inside a volume match their true Dice? (Spearman: 0 is luck, 1 is perfect.) **This is what the organisers score.** **Lamella, corrected mask first:** how often the top pick of the 4 is the corrected one (luck 25%) | **59 to 61%** per image, **50%** per sequence (37 to 63%), by image fit. Order of all 4: 0.34, or 0.51 with image fit for first place and agreement for the rest | **0.89** with all 8 masks, by agreement (worst volume 0.77). **0.66** (0.53 to 0.75) with one mask, against our reference model | **0.93** with all 10 masks (0.89 and 0.96). **0.95 and 0.96** with one mask, against our reference model (mask size alone: 0.90 and 0.57) | Several masks: yes. One 3D mask: built, not switched on (version 5 alone gets 0.27 and 0.10). A tested draft of the CSV to submit exists (`workspaces/will/submission-3d/`) |
 | **3. Quality metrics and/or spatial maps identifying potentially incorrect regions** | **Map:** share of a mask's wrong pixels inside the 10% of the area the map marks first (measured on masks from models we trained). **Reason:** how often the mistake we name is the real main one | **63%** (random places near borders: 15%) | **58%** (17%). Reason for one mask right for 88 to 91% of given masks | **23%** (10%): weak. Reason right for 19 of 20 given masks (always naming the commonest: 16 of 20) | Map: yes. Reason from the other masks: yes. Placenta kinds and one-mask reasons: proposed |
 | **4. A strategy for prioritizing datasets or regions requiring expert review** | **Accept, Review or Reject:** the share of masks accepted with no person looking, and the share of bad masks among them (aim: 5 to 10%) | Accepts **68%** of model masks with **5.9% bad**. Its Rejects are truly bad 87% of the time | Tested limit: accept the top mask by agreement. It is bad in **0 of 42** volumes (truth = vote) and good in 5 of 5 on real labels | Same limit: bad in **0 of 16** volumes (vote), good in 2 of 2 on real labels | Lamella: yes. 3D: every case goes to Review; the limit is tested, not switched on |
 
 **Which check gives each number**
 
 - **Agreement:** a mask's overlap with the other masks of the same image or volume. Needs three or more masks.
-- **Image fit (`energy_l1`):** how well the mask's regions and borders match the picture. Needs no other mask.
-- **Loose pieces (`shape_frag`):** small stray pieces in the mask. Needs no other mask.
+- **Image fit (`energy_l1`):** it learns what each material looks like from the pixels where all the masks agree, then scores each mask by how well its labels match that look in the disputed places,
+  less a small cost for long borders. Needs the set of masks. _(Corrected 16 Dec 13:40: this line said it needs no other mask.)_
+- **Loose pieces (`shape_frag`):** small stray pieces in the mask. Needs no other mask. It is the best single one-mask check on lamella (0.84); judge version 5 with one mask still averages ten
+  one-mask checks, which gets 0.74, level with the image alone (0.73).
 - **Reference model:** a small 2D U-Net we trained on the vote of the given masks of other volumes. A mask's score is its overlap with the model's output. This makes agreement possible with one mask.
 
 **Where each number comes from**
@@ -71,9 +73,11 @@ volumes, 8 masks each. Placenta: 2 labelled volumes, 10 masks each. Brackets are
 
 ## Not tested or not built yet
 
-- **The CSV we submit for 3D** (one `file` column, best first in each volume). Nobody writes it yet.
+- **The CSV we submit for 3D** (one `file` column, best first in each volume): a tested draft from judge version 5 exists for all 67 volumes (`workspaces/will/submission-3d/`). Not handed in; the format questions for the organisers are open.
 - **The lamella holdout** (37 images): shut. It is not a clean test for image fit (`2026-12-15-findings-audit.md`).
-- **Placenta WL006 and WL007:** our two best rules order them opposite ways and there is no label (`2026-12-16-claude-looks-placenta.md`).
+- **Placenta WL006 and WL007:** our two best rules order them opposite ways and there is no label. The reference model sides with judge version 5 (`2026-12-16-claude-looks-placenta.md`).
 - **16-bit lamella images:** image fit finds the corrected mask in 32% of them, against 65% on 8-bit. Only 6 sequences.
 - **Which places an expert sees first:** the app sorts by size. Sorting by how sure the judge is has not been compared.
 - **Fred's "lamella in one piece first" (67%):** promising, about 4 independent sequences, not in the judge.
+
+The same content, with pictures and demos on real masks, is the Explain tab of the explorer (`shared/explorer/web/explain.json`). Change a number there and here together.
