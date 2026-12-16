@@ -20,26 +20,34 @@ Built from our forensic audit & leakage-free experiments in workspaces/yoel/judg
      - With weights: continuous softmax error map 1 - P_ref(mask).
      - Without weights (E42): plain 5-px border band (86.3% Recall@10% vs 23% self-fit, 0 weights, ~10 ms).
   4. 3D Vesicles (3+ masks):
-     - Exact Full-Resolution Active-Region Leave-One-Out STAPLE EM via 2^N bit-pattern compression (n >= 5):
-       5-volume real-label Spearman 0.892 -> 0.976 (worst vol 0.766 -> 0.952), Dice lost 0.0050 -> 0.0014;
-       11 own models across 47 vols: 0.736 -> 0.857 (Dice lost 0.0321 -> 0.0111). For n = 3-4: exact full-res median Dice.
-     - Exact continuous LOO-STAPLE error map |M_i - W_loo|.
+     - Exact content-based deduplication (E47/E40): identical masks (comparing binarised content, not file bytes) are
+       judged once and share one score — eliminates STAPLE's 18%/49%/51% copy-gaming vulnerability.
+     - For n in (3, 4, 5) distinct masks with ONNX reference (Fred/E41/E46): permutation-invariant average of soft
+       reference rank and median-overlap rank (cures k=5 given collapse 0.19 -> 0.59, labelled 0.46 -> 0.72, lifts
+       5-mask Accept 40% -> 58% with 0% bad, level with STAPLE on own models 0.83-0.86). Without weights: exact median Dice.
+     - For n >= 6 distinct masks: Exact Full-Resolution Active-Region Leave-One-Out STAPLE EM via 2^N bit-pattern
+       compression (5-vol real GT: 0.976, worst 0.952, Dice lost 0.0014, 4/5 best; 11 own models / 47 vols: 0.857).
   5. 3D Placenta (3+ masks):
-     - For n >= 5 (or no weights): Image-Coupled Soft Dice (0.75 * image-fit-weighted consensus + 0.25 * pure-core voxel
-       image posterior): 2-volume real-label Spearman 0.927 -> 0.939, 0.0000 Dice lost (2/2 best picks), WL006/WL007 big-first.
-     - For n = 3-4 with ONNX reference (E36/Fred): soft reference ranking + |M - P| error map (k=3: 0.333 -> 0.842,
-       k=4: 0.531 -> 0.909; 14-80x less Dice lost).
+     - Exact content-based deduplication (E40/E47) + for n in (3, 4, 5) distinct masks with ONNX reference: average of
+       soft reference rank and median-overlap rank (given 0.39-0.57 -> 0.66-0.74 while protecting own-model pools).
+     - For n >= 6 distinct masks (or no weights): deduplicated image-fit-weighted consensus (weight fit_self^4, threshold
+       >= 1/3 to reconstruct remove-only tissue bites) + continuous weighted-disagreement error map |M_i - cons_i|:
+       2-vol real GT Spearman 0.927 -> 0.957 (WL011 0.951, WL019 0.963, 0.0000 Dice lost, 2/2 best, WL010 0.902,
+       WL006/WL007 big-first, garbage-proof, 2x faster).
   6. 3D (1-2 masks with ONNX reference):
      - Keeps continuous probability P = sigmoid(logit) at zero extra compute cost:
        SoftDice + continuous thickness penalty for ranking, and continuous |M - P| error map (Recall@5%: 89% -> 99.5%).
   7. Unknown / General object ("other"):
-     - LARGE = {2: 4e6, 3: 40e6} downsampling guard + ndarray-safe spacing + [1, 99] clipping.
-     - 3+ masks: Active-Region LOO-STAPLE (binary, n >= 5) or median multi-class Dice.
-     - 1-2 masks: exp(shape_frag) + smooth fit_edge / (1 + fit_edge). Always Review.
+     - LARGE = {2: 4e6, 3: 40e6} downsampling guard + ndarray-safe spacing + [1, 99] clipping + content deduplication.
+     - 3+ masks: Active-Region LOO-STAPLE (binary, n >= 5 — verified optimal on SynapseNet 55 vols & MitoEM 21 vols in E44)
+       or median multi-class Dice.
+     - 1-2 masks: exp(shape_frag) + smooth fit_edge / (1 + fit_edge) + weak-border-edge map (verified in E50). Always Review.
 """
 from __future__ import annotations
 
+import copy
 import functools
+import hashlib
 import json
 import os
 import pathlib
@@ -387,42 +395,32 @@ def _staple_active_loo(masks_bin: list[np.ndarray], n_iter: int = 30, bg_cap: fl
     return exp_dice, med_dice, error_map
 
 
-def _placenta_image_posterior(img_h: np.ndarray, ms_h: list[np.ndarray], fits: np.ndarray, ctx: dict) -> np.ndarray:
-    """Pure-core self-supervised voxel tissue likelihood P(I_v | tissue vs bg) learned from high-confidence consensus."""
-    w = np.clip(fits, 1e-3, None) ** 4
-    cons = sum(wi * (m > 0).astype(np.float32) for wi, m in zip(w, ms_h)) / max(float(w.sum()), 1e-9)
-    F = np.stack([ctx[k].ravel() for k in ("g1", "g4", "lstd", "grad")], 1).astype(np.float64)
-    F = (F - F.mean(0)) / (F.std(0) + 1e-6)
+def _avg_ranks(x) -> np.ndarray:
+    """Average ranks in [1..n], 1 = lowest (tie-aware, 100% permutation-invariant)."""
+    arr = np.asarray(x, dtype=np.float64)
+    order = np.argsort(arr, kind="mergesort")
+    ranks = np.empty(len(arr), dtype=np.float64)
+    ranks[order] = np.arange(1, len(arr) + 1, dtype=np.float64)
+    for v in np.unique(arr):
+        t = arr == v
+        if t.sum() > 1:
+            ranks[t] = ranks[t].mean()
+    return ranks
 
-    fg_core = ndi.binary_erosion(cons >= 0.75, iterations=1).ravel()
-    bg_core = ndi.binary_erosion(cons <= 0.15, iterations=1).ravel()
-    if fg_core.sum() < 50:
-        fg_core = (cons >= 0.5).ravel()
-    if bg_core.sum() < 50:
-        bg_core = (cons < 0.2).ravel()
-    if fg_core.sum() < 20 or bg_core.sum() < 20:
-        return cons
 
-    def fit_gauss(mask_idx):
-        p = np.flatnonzero(mask_idx)
-        # Deterministic strided subsample if huge (zero RNG -> 100% deterministic & permutation-invariant!)
-        if len(p) > 30000:
-            step = max(1, len(p) // 30000)
-            p = p[::step][:30000]
-        Z = F[p]
-        mu = Z.mean(0)
-        C = np.atleast_2d(np.cov(Z.T)) + 1e-2 * np.eye(4)
-        return mu, np.linalg.inv(C), np.linalg.slogdet(C)[1]
-
-    mu1, ci1, ld1 = fit_gauss(fg_core)
-    mu0, ci0, ld0 = fit_gauss(bg_core)
-    d1 = F - mu1
-    ll1 = -0.5 * (np.einsum("ij,jk,ik->i", d1, ci1, d1) + ld1)
-    d0 = F - mu0
-    ll0 = -0.5 * (np.einsum("ij,jk,ik->i", d0, ci0, d0) + ld0)
-    pi = float(np.clip(cons.mean(), 0.05, 0.95))
-    logit = (ll1 - ll0) + np.log(pi / (1.0 - pi))
-    return (1.0 / (1.0 + np.exp(-np.clip(logit, -15.0, 15.0)))).reshape(img_h.shape).astype(np.float32)
+def _content_key(mask, obj: str) -> str:
+    """Exact content hash (E47): compares binarised content for binary 3D objects (so 0/1 == 0/255),
+    and sanitized label values otherwise, including shape."""
+    a = np.asarray(mask)
+    if obj in ("vesicle", "placenta"):
+        b = a > 0
+        payload = str(b.shape).encode() + np.packbits(b).tobytes()
+    else:
+        if a.ndim == 3 and obj == "lamella":
+            a = a[..., 0] if a.shape[-1] in (3, 4) else a[0]
+        u = np.ascontiguousarray(a.astype(np.uint8))
+        payload = str(u.shape).encode() + u.tobytes()
+    return hashlib.sha1(payload).hexdigest()
 
 
 def _several_deep(image, masks, obj: str, use_models: bool = True):
@@ -430,12 +428,60 @@ def _several_deep(image, masks, obj: str, use_models: bool = True):
     img_h, ms_h, ms_full, full_shape = _prepare(image, masks, cfg["down"], binary=True, iqr_norm=False)
     n, V = len(ms_h), N["volumes"][obj]["several"]
 
+    # Small-set 3D (3-5 distinct masks) with ONNX reference (Fred / E41 / E46):
+    # Average of soft-reference rank and median-overlap rank (permutation-invariant tie-breaking).
+    if n in (3, 4, 5) and use_models and base_models.file(obj):
+        probs, hard_ref = _reference_probs(image, obj)
+        ref_lbl = ndi.label(hard_ref[::2, ::2, ::2] if (obj == "placenta" and hard_ref.size > 8_000_000) else hard_ref)[0]
+        ref_res = [_compare_3d_soft(m_full, probs, hard_ref, obj, ref_labels=ref_lbl) for m_full in ms_full]
+        ref_ord = np.array([r["order"] for r in ref_res], dtype=np.float64)
+        ms_ag = ms_full if obj == "vesicle" else ms_h
+        agree = np.array([
+            float(np.median([_dice(ms_ag[i] > 0, ms_ag[j] > 0) for j in range(n) if j != i]))
+            for i in range(n)
+        ], dtype=np.float64)
+        # Rank average in (0, 1] with permutation-invariant continuous tie-breaker (never slot order!)
+        avg_rk = (_avg_ranks(ref_ord) + _avg_ranks(agree)) / (2.0 * n)
+        scores = np.clip(avg_rk * 0.999 + 0.001 * (0.5 * ref_ord + 0.5 * agree), 0.0, 1.0)
+
+        out = []
+        for i in range(n):
+            dis = np.mean([ms_h[j] != ms_h[i] for j in range(n) if j != i], axis=0, dtype=np.float32)
+            dis_full = _back(dis, cfg["down"], full_shape)
+            emap = (0.5 * dis_full.astype(np.float32) + 0.5 * ref_res[i]["map"].astype(np.float32)).astype(np.float16)
+            q = _unit(np.interp(agree[i], V["x"], V["y"]))
+            out.append(_one_mask(
+                scores[i],
+                q,
+                emap,
+                fit=(ref_ord[i], ref_res[i]["reason"]),
+                others=(agree[i], f"Median overlap {agree[i]:.2f} with the other {n - 1} masks (with {n} masks, ranked by average of reference and overlap ranks)."),
+            ))
+        top = int(np.argmax([r["rank_score"] for r in out]))
+        ok = bool(agree[top] >= V["accept_floor"])
+        verdict = dict.fromkeys(MODES, "accept" if ok else "review")
+        why = (
+            f"With {n} masks, ordered by the average of each mask's rank against our reference model and its rank by overlap with the others. "
+            f"The best mask overlaps the others by {agree[top]:.2f} (median). "
+            + (f"The tool accepts from {V['accept_floor']:.2f}." if ok else f"Below {V['accept_floor']:.2f} the tool asks you.")
+        )
+        return {"masks": out, "verdict": verdict, "why": why}
+
     if obj == "vesicle":
         exp_dice, med_dice, err_fn = _staple_active_loo([m > 0 for m in ms_full])
-        # STAPLE EM needs >= 5 raters for reliable LOO identifiability (LOO has >= 4 raters);
-        # for 3-4 masks fall back to exact full-res median pairwise Dice (empirically beats single-ONNX ref on vesicles).
-        use_staple = n >= 5
-        scores = exp_dice if use_staple else med_dice
+        # Without ONNX weights, STAPLE EM needs >= 6 raters on vesicles (E41b showed k=5 given collapses to 0.19);
+        # for 3-5 masks without weights, fall back to exact full-res median Dice (tie-broken by mean Dice).
+        use_staple = n >= 6
+        if not use_staple:
+            # Exact mean pairwise Dice tie-breaker (zero exact ties, permutation-invariant)
+            ms_b = [m > 0 for m in ms_full]
+            mean_d = np.array([
+                float(np.mean([_dice(ms_b[i], ms_b[j]) for j in range(n) if j != i]))
+                for i in range(n)
+            ], dtype=np.float64)
+            scores = np.clip(med_dice * 0.9995 + 0.0005 * mean_d, 0.0, 1.0)
+        else:
+            scores = exp_dice
         out = []
         for i in range(n):
             q = _unit(np.interp(med_dice[i], V["x"], V["y"]))
@@ -447,28 +493,11 @@ def _several_deep(image, masks, obj: str, use_models: bool = True):
                 why_o = f"Median overlap {med_dice[i]:.2f} with the other {n - 1} masks."
             out.append(_one_mask(scores[i], q, mp, others=(scores[i], why_o)))
         agree = med_dice
-    elif n < 5 and use_models and base_models.file("placenta"):
-        # Small-set Placenta (3-4 masks, E36/Fred): 3-4 damaged masks can share remove-only bites, so
-        # soft overlap with our trained reference model jumps k=3 from 0.33 -> 0.84 and k=4 from 0.53 -> 0.91.
-        probs, hard_ref = _reference_probs(image, "placenta")
-        agree = [float(np.median([_dice(ms_h[i] > 0, ms_h[j] > 0) for j in range(n) if j != i])) for i in range(n)]
-        out = []
-        for i, m_full in enumerate(ms_full):
-            r = _compare_3d_soft(m_full, probs, hard_ref, "placenta")
-            q = _unit(np.interp(agree[i], V["x"], V["y"]))
-            out.append(_one_mask(
-                r["order"],
-                q,
-                r["map"],
-                fit=(r["order"], r["reason"]),
-                others=(agree[i], f"Median overlap {agree[i]:.2f} with the other {n - 1} masks (with fewer than 5 placenta masks, the reference model breaks shared-bias ties)."),
-            ))
     else:
-        # Placenta (5+ masks, or without weights): Image-Coupled Soft Dice
-        # (0.75 * image-fit-weighted consensus + 0.25 * pure-core voxel image posterior)
+        # Placenta (6+ masks, or without weights): deduplicated image-fit-weighted vote (weight fit_self^4, >= 1/3)
+        # Reconstructs one-sided remove-only tissue bites (WL011 0.951, WL019 0.963, mean 0.957, 0.0000 lost, WL010 0.902, WL006/7 OK).
         ctx = checks.features(img_h, cfg["spacing"])
         fits = np.array([checks.fit_self(m, ctx, stride=2)["value"] for m in ms_h], dtype=np.float64)
-        p_img = _placenta_image_posterior(img_h, ms_h, fits, ctx)
         del ctx
         w = np.clip(fits, 1e-3, None) ** 4
         agree = [float(np.median([_dice(ms_h[i] > 0, ms_h[j] > 0) for j in range(n) if j != i])) for i in range(n)]
@@ -477,17 +506,17 @@ def _several_deep(image, masks, obj: str, use_models: bool = True):
             rest = [j for j in range(n) if j != i]
             w_sum = max(float(sum(w[j] for j in rest)), 1e-9)
             cons_i = sum(w[j] * (ms_h[j] > 0).astype(np.float32) for j in rest) / w_sum
-            p_fused = np.clip(0.75 * cons_i + 0.25 * p_img, 0.0, 1.0)
+            vote_i = cons_i >= (1.0 / 3.0)
             mi = ms_h[i] > 0
-            rk = _soft_dice(mi, p_fused)
-            emap = np.abs(mi.astype(np.float32) - p_fused)
+            rk = _dice(mi, vote_i)
+            emap = np.abs(mi.astype(np.float32) - cons_i)
             q = _unit(np.interp(agree[i], V["x"], V["y"]))
             out.append(_one_mask(
                 rk,
                 q,
                 _back(emap, cfg["down"], full_shape),
                 fit=(fits[i], f"A simple classifier learned from this mask reproduced {100 * fits[i]:.0f}% of it from the scan."),
-                others=(rk, f"Soft overlap {rk:.2f} with the image-coupled consensus of the other {n - 1} masks (median overlap: {agree[i]:.2f})."),
+                others=(rk, f"Overlap {rk:.2f} with the image-fit-weighted consensus of the other {n - 1} masks (median overlap: {agree[i]:.2f})."),
             ))
 
     top = int(np.argmax([r["rank_score"] for r in out]))
@@ -560,7 +589,7 @@ def _reference_probs(image, obj: str):
     return probs, (probs >= 0.5)
 
 
-def _compare_3d_soft(mask: np.ndarray, probs: np.ndarray, hard_ref: np.ndarray, obj: str):
+def _compare_3d_soft(mask: np.ndarray, probs: np.ndarray, hard_ref: np.ndarray, obj: str, ref_labels=None):
     """Compare a 3D mask against continuous reference probability P:
     - value: plain hard Dice (matches calibration_loop.json Accept cut-offs!)
     - order: SoftDice(m, P) minus continuous thickness penalty (vesicles)
@@ -575,12 +604,16 @@ def _compare_3d_soft(mask: np.ndarray, probs: np.ndarray, hard_ref: np.ndarray, 
     mi = float(probs[~m].sum())
     order = soft_d - tw * max(0.0, (ex - mi) / max(ex + mi, 1.0))
 
-    # Main mistake kind for plain-English reason
-    lo, _ = ndi.label(hard_ref)
-    missed = (lo > 0) & ~np.isin(lo, np.unique(lo[m & (lo > 0)]))
-    lm, _ = ndi.label(m)
-    extra = (lm > 0) & ~np.isin(lm, np.unique(lm[hard_ref & (lm > 0)]))
-    kinds = [int(missed.sum()), int(extra.sum()), int((m & ~hard_ref & ~extra).sum()), int((hard_ref & ~m & ~missed).sum())]
+    # Main mistake kind for plain-English reason (half-res on large placenta volumes + reusable ref_labels -> ~5x faster)
+    if obj == "placenta" and m.size > 8_000_000:
+        ms, rs = m[::2, ::2, ::2], hard_ref[::2, ::2, ::2]
+    else:
+        ms, rs = m, hard_ref
+    lo = ref_labels if ref_labels is not None else ndi.label(rs)[0]
+    missed = (lo > 0) & ~np.isin(lo, np.unique(lo[ms & (lo > 0)]))
+    lm, _ = ndi.label(ms)
+    extra = (lm > 0) & ~np.isin(lm, np.unique(lm[rs & (lm > 0)]))
+    kinds = [int(missed.sum()), int(extra.sum()), int((ms & ~rs & ~extra).sum()), int((rs & ~ms & ~missed).sum())]
     reason = (
         f"Compared with our trained reference model: soft overlap {soft_d:.2f} (binary overlap {hard_d:.2f})."
         + (f" Main difference: {base_models.KINDS[int(np.argmax(kinds))]}." if any(kinds) else "")
@@ -716,11 +749,12 @@ def _few_lamella(image, masks, use_models: bool = True):
 def _few_deep_with_model(image, masks, obj: str):
     """1-2 mask 3D with soft-probability ONNX reference + FIXED 2-mask Accept check (checks top-ranked mask!)."""
     probs, hard_ref = _reference_probs(image, obj)
+    ref_lbl = ndi.label(hard_ref[::2, ::2, ::2] if (obj == "placenta" and hard_ref.size > 8_000_000) else hard_ref)[0]
     c = N["volumes"][obj]
     ms_clean = [_sanitize_mask(m, 3, binary=True) for m in masks]
     out, hard_dices = [], []
     for i, m in enumerate(ms_clean):
-        r = _compare_3d_soft(m, probs, hard_ref, obj)
+        r = _compare_3d_soft(m, probs, hard_ref, obj, ref_labels=ref_lbl)
         hard_dices.append(r["value"])
         d_other = _dice(m > 0, ms_clean[1 - i] > 0) if len(ms_clean) == 2 else None
         out.append(_one_mask(
@@ -879,24 +913,45 @@ def _careful(out, obj: str):
     return out
 
 
-def judge_v6_no_models(image, masks, object="other", spacing=None):
-    if object not in CFG:
+def _dispatch_unique(image, masks, obj: str, spacing, use_models: bool):
+    if obj not in CFG:
         return _judge_general(image, masks, spacing)
-    if len(masks) < 3:
-        return _few_lamella(image, masks, use_models=False) if object == "lamella" else _few_deep_no_model(image, masks, object)
-    return _several_lamella(image, masks) if object == "lamella" else _careful(_several_deep(image, masks, object, use_models=False), object)
+    if len(masks) >= 3:
+        return _several_lamella(image, masks) if obj == "lamella" else _careful(_several_deep(image, masks, obj, use_models=use_models), obj)
+    if obj == "lamella":
+        return _few_lamella(image, masks, use_models=use_models)
+    if use_models and base_models.file(obj):
+        return _careful(_few_deep_with_model(image, masks, obj), obj)
+    return _few_deep_no_model(image, masks, obj)
+
+
+def _run_deduped(image, masks, obj: str, spacing, use_models: bool):
+    """Judge exact content-identical masks once (E47/E40); copies share the same score, map and reasons."""
+    if len(masks) <= 1:
+        return _dispatch_unique(image, masks, obj, spacing, use_models)
+    keys = [_content_key(m, obj) for m in masks]
+    first = {}
+    for i, k in enumerate(keys):
+        first.setdefault(k, i)
+    uniq = sorted(first.values())
+    if len(uniq) == len(masks):
+        return _dispatch_unique(image, masks, obj, spacing, use_models)
+    U = [masks[i] for i in uniq]
+    out = _dispatch_unique(image, U, obj, spacing, use_models)
+    pos = {i: p for p, i in enumerate(uniq)}
+    res = copy.copy(out)
+    res["masks"] = [copy.copy(out["masks"][pos[first[k]]]) for k in keys]
+    n_dup = len(masks) - len(U)
+    res["why"] = out["why"] + f" {n_dup} of the {len(masks)} masks {'is a copy' if n_dup == 1 else 'are copies'} of another and {'was' if n_dup == 1 else 'were'} judged once."
+    return res
+
+
+def judge_v6_no_models(image, masks, object="other", spacing=None):
+    return _run_deduped(image, masks, object, spacing, use_models=False)
 
 
 def judge_v6(image, masks, object="other", spacing=None):
-    if object not in CFG:
-        return _judge_general(image, masks, spacing)
-    if len(masks) >= 3:
-        return _several_lamella(image, masks) if object == "lamella" else _careful(_several_deep(image, masks, object, use_models=True), object)
-    if object == "lamella":
-        return _few_lamella(image, masks, use_models=True)
-    if base_models.file(object):
-        return _careful(_few_deep_with_model(image, masks, object), object)
-    return _few_deep_no_model(image, masks, object)
+    return _run_deduped(image, masks, object, spacing, use_models=True)
 
 
 def cuts(object, masks):
