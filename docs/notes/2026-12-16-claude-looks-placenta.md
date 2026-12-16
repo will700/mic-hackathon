@@ -61,6 +61,25 @@ In both volumes eight masks mark 1 to 5% of the block and two mark 67 to 89%.
   masks mark one small bright object. In the labelled volumes the true label covers 85 to 86% of the block. That favours the big masks, but the
   big masks' outlines are streaky. `[?]` organisers: what is the label in WL006 and WL007?
 
+### A model that never saw them sides with the big masks (added 16 Dec, 13:25)
+
+: the day run's loop reference model, trained on the vote of the given masks of 11 other
+placenta volumes (not WL006, WL007, WL011 or WL019), run on both odd volumes.
+
+| Volume | The model marks | Overlap (Dice) with the two big masks | With the eight small masks |
+|---|---|---|---|
+| WL006 | 80% of the block | 0.84, 0.86 | 0.02 to 0.04 |
+| WL007 | 69% of the block | 0.84, 0.86 | 0.06 to 0.10 |
+
+- **Controls:** on WL011 and WL019 it marks 87% and 82% (true labels 85% and 86%) and puts the truly best mask first in both; on two ordinary
+  volumes (WL013, WL015) it marks 41% and 43%, as their best-agreeing masks do. So it does not simply mark everything.
+- **So three things now say the big masks are right:** judge version 5, this model, and the share of tissue in the labelled volumes. Against:
+  the vote rules, which only count heads, and one low-confidence look by Claude on WL007.
+- **Not proof.** The model learned "tissue is the textured material" from the same kind of masks, as the judge's image weighting does. Only the
+  organisers or a specialist can settle it.
+- **What follows for the 3D CSV:** order placenta with judge version 5, not with "at least 3 of the others". The vote rule gains 0.05 in order
+  on the two labelled volumes and would turn these two volumes upside down.
+
 ## How to use this
 
 - **Not as the ranker.** The judge orders better, costs nothing and gives the same answer twice.

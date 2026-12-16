@@ -448,6 +448,7 @@ Keep this short. Replace stale lines; don't add to them.
   - **All four and organisers (from Will, 16 Dec): placenta WL006 and WL007 are ordered opposite ways by our two best rules.** Eight masks mark 1 to 5% of the block, two mark 67 to 89%.
     Judge v5 puts the two big masks first; overlap with 'at least 3 of the others' (best on the labelled volumes) puts them last. No label. The scan looks like solid tissue, which favours the big
     masks. Whoever builds the 3D CSV must choose. `docs/notes/2026-12-16-claude-looks-placenta.md`.
+    **Added 13:25:** a reference model trained on 11 other volumes marks 80% and 69% of these blocks and overlaps the big masks at 0.84 to 0.86 (small ones under 0.10). Suggest judge v5's order for the placenta CSV.
   - **All four (from Will, 16 Dec): Claude as a judge by eye, tested on placenta.** Blind agents on shuffled pictures plus label-free numbers pick the truly best mask in 4 of 4 rankings
     (2 labelled volumes) but order the list at 0.80 against 0.93 for judge v5, and repeat runs disagree. Not a ranker; maybe a second opinion on first place. Same note.
   - **All four:** vision model as judge on disputed lamella patches of 20 px or more: untested, benchmark only, low
