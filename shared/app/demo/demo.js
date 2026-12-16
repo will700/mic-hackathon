@@ -2,7 +2,7 @@
 // would make to server.py, from files that build.py made beforehand. What the visitor says stays in their browser.
 // said(), heard() and tables() do the same as Store in mask_inbox/results.py. test_app.py ("demo") compares the two.
 window.DEMO ??= (() => {  // own.js is first, when somebody opens their own folder
-  const KINDS = ['lamella', 'series', 'vesicle', 'placenta'], STEP = { lamella: 450, series: 450, vesicle: 1500, placenta: 1500 };  // how long one image takes in the replay
+  const KINDS = ['lamella', 'vesicle', 'placenta'], STEP = { lamella: 300, vesicle: 1500, placenta: 1500 };  // how long one image takes in the replay
   const asked = location.search.slice(1).split('&')[0], KIND = KINDS.includes(asked) ? asked : 'lamella';
   const COPY = location.search.endsWith('&tour');  // the tour of somebody who has answers already: it runs on a set of its own, so theirs stay as they are
 
@@ -186,7 +186,7 @@ window.DEMO ??= (() => {  // own.js is first, when somebody opens their own fold
   addEventListener('storage', (e) => { if (e.key === key(KIND)) { S = load(KIND); writer = null; boot = Math.random().toString(36).slice(2); } });  // they answered in another tab
 
   /* What only the demo shows: a strip above the inbox, the first page, and where the images come from */
-  const NAMES = (k) => D.state.objects[k] || 'Same scene';
+  const NAMES = (k) => D.state.objects[k];
   const have = () => KINDS.filter((k) => D.counts[k]);
   const bar = () => (D && !landing() && !/^#\/(case|series)\//.test(location.hash) ? `<div class="notice sample demo" id="demo-bar">${inside()}</div>` : '');
   const inside = () => (COPY ? '<span>The tour runs on a copy of the images. Your own answers are kept.</span><a href="?lamella#/">Back to them</a>' : `<nav aria-label="What is in the images">${have().map((k) => `<a href="?${k}#/" ${k === KIND ? 'aria-current="page"' : ''}>${NAMES(k)}</a>`).join('')}</nav>

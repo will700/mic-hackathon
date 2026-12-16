@@ -21,15 +21,15 @@ REPO = SHARED.parent
 PUBLIC = False  # True as soon as strangers can open our repository. Then the first page and the docs say again how to install the tool
 NOT_PUBLIC = "The code will be public with our submission"  # until then
 FIRST, UNCLEAR = ("img_0004", "img_0147"), "img_0022"  # these arrive first: one that is accepted, then a clear question. And one left out, as it would open the list with a question that a newcomer cannot see
-# What is in the demo. The lamella images are those of the app's own sample but one, here at full size. For the volumes: which of their masks came in (None:
+SCENE = ("img_0013", "img_0057", "img_0074", "img_0078")  # one scene, as in the app's sample: with the mask of one model the tool always asks, and after an Accept the others come in one overview. The last step but one of the tour
+# What is in the demo. The lamella images are those of the app's own sample page but one, here at full size. For each image: which masks came in (None:
 # all of them). One volume came with a single mask, as a lab with one model has it. Nothing the judge said was changed.
 PICKS = {
-    "lamella": sorted((f.stem for f in (HERE.parent / "mask_inbox/sample/images").glob("*.tif") if f.stem != UNCLEAR), key=lambda id: (id not in FIRST, id)),
-    "series": ["img_0078", "img_0013", "img_0025", "img_0057", "img_0074", "img_0106"],  # one scene, with the mask of one model: after an Accept the others come in one overview
+    "lamella": {**{id: None for id in sorted((f.stem for f in (HERE.parent / "mask_inbox/sample/images").glob("*.tif") if f.stem != UNCLEAR), key=lambda id: (id not in FIRST, id))}, **{id: ["model_1"] for id in SCENE}},
     "vesicle": {"CryoET010": None, "CryoET009": [1], "CryoET045": None},
     "placenta": {"WL001": None, "WL009": None},
 }
-DATA = {"lamella": "fibsem", "series": "fibsem", "vesicle": "cryoet/CryoET_Synaptic_Vesicle", "placenta": "placenta/Hackathon"}
+DATA = {"lamella": "fibsem", "vesicle": "cryoet/CryoET_Synaptic_Vesicle", "placenta": "placenta/Hackathon"}
 # As registered with the three records (api.datacite.org, read 16 Dec 2026)
 CREDITS = {
     "lamella": {"text": "Images and masks by Casper Berger and Michele Darrow,", "where": "Zenodo 24786597", "url": "https://doi.org/10.5281/zenodo.24786597", "licence": "CC BY 4.0", "terms": "https://creativecommons.org/licenses/by/4.0/"},
@@ -49,24 +49,16 @@ PARTS = {"numpy": None, "pillow": None, "lazy-loader": None, "packaging": None, 
 
 
 def folder(kind, work):
-    """A folder that holds only our picks, as links, in the organisers' own layout. So the app's reader for it does the rest: dev images only, and never the mask a person corrected."""
+    """A folder that holds only our picks, as links. For the lamellae the app's reader of the organisers' folder chooses: dev images only, and never the mask a person corrected."""
     data, to, picks = REPO / "data" / DATA[kind], work / kind / "input", PICKS[kind]
     shutil.rmtree(to, ignore_errors=True)
     to.mkdir(parents=True)
-    if kind == "series":
+    if kind == "lamella":
         for c in readers.scan(data)["cases"]:
             if c["id"] in picks:
-                for part, f in (("images", c["image"]), ("masks/model_1", dict(c["masks"])["model_1"])):
+                for part, f in (("images", c["image"]), *((f"masks/{s}", f) for s, f in c["masks"] if s in (picks[c["id"]] or ("model_1", "model_2", "model_3")))):
                     (to / part).mkdir(parents=True, exist_ok=True)
                     (to / part / f"{c['id']}.tif").symlink_to(f.resolve())
-    elif kind == "lamella":
-        with open(data / "data.csv", newline="") as f, open(to / "data.csv", "w", newline="") as out:
-            rows = csv.DictReader(f)
-            table = csv.DictWriter(out, rows.fieldnames)
-            table.writeheader()
-            table.writerows(r for r in rows if r["image_id"] in picks)
-        for name in ("key.csv", "data"):
-            (to / name).symlink_to((data / name).resolve())
     else:
         for part in ("image", "segmentations"):
             (to / part).mkdir()
@@ -84,7 +76,7 @@ def judged(kind, work, judge):
     if not made.exists() or made.read_text() != now:
         shutil.rmtree(to, ignore_errors=True)
     store = Store(to, create=True)
-    runner = Runner(store, folder(kind, work), "lamella" if kind == "series" else kind, judge, on_case=lambda c: print(f"  {c['id']}: {c['verdict']['balanced']}, {c['seconds']} s. {c['why']}", flush=True))
+    runner = Runner(store, folder(kind, work), kind, judge, on_case=lambda c: print(f"  {c['id']}: {c['verdict']['balanced']}, {c['seconds']} s. {c['why']}", flush=True))
     runner.start().thread.join()
     ids = set(PICKS[kind])
     bad = [c["id"] for c in store.cases.values() if c["id"] in ids and c["status"] != "done"]
@@ -133,7 +125,7 @@ def originals(out, kind, store, cases):
                 continue
             url = f"results/cases/{c['file']}.{here}"
             files.append([f"cases/{c['file']}.{there}", url, (out / url).stat().st_size])
-    run = {k: v for k, v in store.run.items() if k != "folder"}
+    run = {k: v for k, v in store.run.items() if k != "folder"} | {"other_models": False}
     ids = {c["id"] for c in cases}
     (out / "demo/export").mkdir(exist_ok=True)
     (out / f"demo/export/{kind}.json").write_text(json.dumps({"run": run, "cases": [c for c in store.cases.values() if c["id"] in ids], "files": files}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
@@ -173,7 +165,7 @@ def site(out, results, picks=PICKS):
         cases = [cases[id] for id in (picks[kind] if picks else cases)]  # they arrive in this order
         for c in cases:
             c.pop("said", None)
-        state["run"].update(folder="", results="", notes=[], warning=None, error=None, serves=False, lab=None, approved=None, queue=None, why="", series=None, drop=None)  # the approved masks are big files, and not in the demo
+        state["run"].update(folder="", results="", notes=[], warning=None, error=None, serves=False, lab=None, approved=None, queue=None, why="", series=None, drop=None, other_models=False)  # the last: these are the organisers' masks, on which the judge was measured. The approved masks are big files, and not in the demo
         counts[kind] = len(cases)
         for c in cases:
             assert c["file"] not in seen, f"two kinds have an image called {c['file']}"
@@ -194,9 +186,6 @@ def site(out, results, picks=PICKS):
         f = out / f"demo/{kind}.json"
         data = {"counts": counts, **json.loads(f.read_text(encoding="utf-8"))}
         f.write_text(json.dumps({"build": hashlib.sha1(json.dumps(data["cases"]).encode()).hexdigest()[:12], **data}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-
-
-CREDITS["series"] = CREDITS["lamella"]
 
 
 def fetch(url, digest, to):
@@ -298,7 +287,7 @@ def check(out, dev=frozenset(json.loads((SHARED / "splits/lamella_split.json").r
     for kind, d in data.items():
         for c in d["cases"]:
             for m in c["masks"]:
-                if not re.fullmatch(r"model_[123]" if kind in ("lamella", "series") else r"pred_\w+", m["source"] or ""):
+                if not re.fullmatch(r"model_[123]" if kind == "lamella" else r"pred_\w+", m["source"] or ""):
                     raise SystemExit(f"NOT READY: {c['id']} has a mask from {m['source']!r}, which is not one of the models.")
     listed = {url for k in data for _, url, _ in json.loads((out / f"demo/export/{k}.json").read_text(encoding="utf-8"))["files"] if url}
     came = {f.relative_to(out).as_posix() for f in every if f.is_file() and "demo/files/" in f.as_posix()}
@@ -313,7 +302,7 @@ def check_corrected(data, out):
     at = REPO / "data/fibsem"
     who = {r["image_id"]: r for r in csv.DictReader(open(at / "key.csv", newline=""))}
     where = {r["image_id"]: r for r in csv.DictReader(open(at / "data.csv", newline=""))}
-    for c in [c for k in ("lamella", "series") if k in data for c in data[k]["cases"]]:
+    for c in [c for k in ("lamella",) if k in data for c in data[k]["cases"]]:
         slot = next(s for s in "ABCD" if who[c["id"]][s] == "proofread")
         W, H = c["size"]
         theirs = judging.shrink(np.atleast_3d(tifffile.imread(at / where[c["id"]][f"label_{slot}"])).transpose(2, 0, 1), 1, c["step"][0], "most")[0]
