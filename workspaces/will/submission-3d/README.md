@@ -12,6 +12,7 @@ _Will with Claude. Status: DRAFT, tested; not the team's submission until the fo
   the only volumes where the order is in doubt are placenta WL006 and WL007 (`docs/notes/2026-12-16-claude-looks-placenta.md`). Note: Yoel's Judge v6 candidate (`docs/notes/2026-12-16-judge-audit-and-v6.md`) reaches 0.98 vesicles / 0.94 placenta; if adopted by the team, regenerate these CSVs from it.
 - **Still open:** the format is our reading of the organisers' text (one file or two, top row best, file name without folder).
   To switch the order of a dataset, change the sort key in `make_csv.py` (the cached scores hold the judge, the vote rule and median overlap).
-- `truth_metric_check.py` -> `truth_metric_report.md`: the judge's order scored against six ways of measuring true quality (Dice, IoU, precision,
-  recall, surface Dice, object F1) on the 7 labelled volumes. Holds for overlap (0.89, 0.93) and for borders on vesicles (0.87); not for borders on
-  placenta (0.34) or object counts (about 0.1). The organisers do not say which measure they use.
+- `truth_metric_check.py` -> `truth_metric_report.md`: the draft CSV order and raw judge v5 score tested against overlap (Dice, IoU, precision,
+  recall), anisotropic interior surface Dice (`border_value=True`, `sampling=(2,1,1)` on vesicles), `-HD95`, filled-vesicle Dice, and true 1-to-1
+  instance F1 on the 7 labelled volumes. Holds for voxel overlap (0.88–0.91 vesicles, 0.92–0.93 placenta) and moderately for anisotropic vesicle
+  borders (0.62); weak for `-HD95` (0.25, 0.16), placenta interior borders (0.32), filled-vesicle Dice (0.28–0.30) and 1-to-1 instance F1 (0.38–0.40, -0.34). The organisers do not say which measure they use.

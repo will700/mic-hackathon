@@ -94,6 +94,7 @@ def _one_piece_first(masks, out):
 
 
 judge_with_reference.cuts_by = O.overnight_judge.cuts_by
+judge_with_reference.cuts = O.overnight_judge.cuts
 judge_with_reference.placeholder = True   # a proposal until the team agrees
 
 
@@ -139,6 +140,7 @@ def _accept_several(image, masks, object, spacing):
 
 
 judge_with_reference_accept.cuts_by = judge_with_reference.cuts_by
+judge_with_reference_accept.cuts = judge_with_reference.cuts
 judge_with_reference_accept.placeholder = True
 
 
@@ -157,6 +159,7 @@ def judge_with_reference_accept_safe(image, masks, object, spacing=None):
 
 
 judge_with_reference_accept_safe.cuts_by = judge_with_reference.cuts_by
+judge_with_reference_accept_safe.cuts = judge_with_reference.cuts
 judge_with_reference_accept_safe.placeholder = True
 
 
@@ -184,6 +187,7 @@ def judge_with_reference_accept_agree(image, masks, object, spacing=None):
 
 
 judge_with_reference_accept_agree.cuts_by = judge_with_reference.cuts_by
+judge_with_reference_accept_agree.cuts = judge_with_reference.cuts
 judge_with_reference_accept_agree.placeholder = True
 
 
@@ -213,4 +217,43 @@ def judge_with_reference_accept_small(image, masks, object, spacing=None):
 
 
 judge_with_reference_accept_small.cuts_by = judge_with_reference.cuts_by
+judge_with_reference_accept_small.cuts = judge_with_reference.cuts
 judge_with_reference_accept_small.placeholder = True
+
+
+# ---- bug-fix proposal (16 Dec expert review, docs/notes/2026-12-16-expert-review.md): fixes verified v5/accept bugs without changing judge_with_reference_accept in place.
+def judge_with_reference_accept_fixed(image, masks, object, spacing=None):
+    """judge_with_reference_accept with verified bug fixes:
+    1. 2-mask 3D Accept checks dice[top] (the #1-ranked mask) rather than max(dice) across both masks.
+    2. 16-bit lamella images route safely to Review (E21: energy_l1 is 26%/seq on 16-bit).
+    3. Safely handles 3-channel RGB-stored greyscale 2D images and ensures float32 maps.
+    Note: keeps the rounded lamella accept_from limits unchanged (E38 proved full precision would admit unchecked steps with 29-65% bad).
+    """
+    arr = np.asarray(image)
+    is_u16 = arr.dtype == np.uint16
+    if object == "lamella" and arr.ndim == 3 and arr.shape[-1] in (3, 4):
+        arr = arr[..., 0]
+    if object in ("vesicle", "placenta") and len(masks) <= 2:
+        out, dice = _reference_only(arr, masks, object + "@loop", with_dice=True)
+        c = _CAL[object]
+        for r, d in zip(out["masks"], dice):
+            r["quality"] = float(np.clip(np.interp(d, c["x"], c["y"]), 0, 1))
+        top = int(np.argmax([r["rank_score"] for r in out["masks"]]))
+        top_dice = dice[top]
+        out["verdict"] = {m: ("accept" if top_dice >= c["dice_cuts"][m] else "review") for m in ("cautious", "balanced", "lenient")}
+        out["why"] = (f"Ordered by overlap with our trained reference model; the {'mask' if len(masks) == 1 else 'top-ranked mask'} overlaps by {top_dice:.3f}, "
+                      f"accepted from {c['dice_cuts']['cautious']} (cautious), {c['dice_cuts']['balanced']} (balanced), {c['dice_cuts']['lenient']} (lenient), else a person decides.")
+        return out
+    out = judge_with_reference_accept(arr, masks, object, spacing)
+    if object == "lamella" and len(masks) >= 3 and is_u16:
+        out["verdict"] = {m: "review" for m in ("cautious", "balanced", "lenient")}
+        out["why"] += " 16-bit lamella image: image fit is unreliable here (E21), so a person decides."
+    for r in out["masks"]:
+        if r["map"] is not None and np.asarray(r["map"]).dtype == bool:
+            r["map"] = np.asarray(r["map"], dtype=np.float32)
+    return out
+
+
+judge_with_reference_accept_fixed.cuts_by = judge_with_reference.cuts_by
+judge_with_reference_accept_fixed.cuts = judge_with_reference.cuts
+judge_with_reference_accept_fixed.placeholder = True

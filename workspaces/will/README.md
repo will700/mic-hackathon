@@ -2,6 +2,15 @@
 
 Only Will and Will's agents write here. Everyone can read it. Rules: `AGENTS.md`, "Workspaces".
 
+## `dayrun/`: day-2 ML checks, reference models & shipped judge proposals (16 Dec)
+
+Headless workstation run E1–E36 (`docs/notes/2026-12-16-day-run-ml-checks.md`, `dayrun/STATE.md`, `dayrun/results.tsv`).
+- `reference/`: `judge_with_reference.py` (`judge_with_reference_accept` shipped in `shared/app/`, plus proposals `_safe`, `_agree`, `_small`, `_fixed`), `reference_check.py`, `judge_general.py`, `train_own.py`.
+
+## `judge100/`: supervised learned lamella picker ablation (16 Dec, running)
+
+5-fold dev CV checking whether a small CNN trained on other milling sequences beats hand-made rules (`mask`-only drawing-style control vs `img` vs `set`). `judge100/README.md`.
+
 ## `submission-3d/`: draft ranking CSVs for the 3D task, with a test (16 Dec, draft)
 
 Judge version 5's order for all 67 volumes in the organisers' format, checked as files. `submission-3d/README.md`.

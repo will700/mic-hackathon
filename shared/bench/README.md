@@ -74,4 +74,6 @@ reports its row. Leave `run.py` alone." One file per idea means agents cannot ov
 Change `run.py` however you need. After a change, `experiments/chance.py` should still print exactly 25.0% and
 2.50. If you change how the numbers are computed, rows already in `results.tsv` no longer compare with new ones.
 
+_Updated 2026-12-16 (Will): printed leaderboard now sorts by `by seq` (cluster mean) and shows sequence-level SE (`±seqSE`) plus 8-bit / 16-bit per-sequence accuracy; `results.tsv` columns are unchanged for backward compatibility._
+
 Lamella only for now. Vesicles and placenta need their own loader and score.

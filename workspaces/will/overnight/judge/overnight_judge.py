@@ -179,6 +179,7 @@ def overnight_judge(image, masks, object, spacing=None):
 
 # Cut-offs exist only for lamella with 3 or more masks (all other cases go to Review): (accept from, reject at or below) per mode.
 overnight_judge.cuts_by = {"lamella": {"three_or_more": {m: (PL["accept_from"][m], PL["reject_below"]) for m in ("cautious", "balanced", "lenient")}}}
+overnight_judge.cuts = lambda object, masks: overnight_judge.cuts_by["lamella"]["three_or_more"] if object == "lamella" and masks > 2 else None
 overnight_judge.placeholder = True  # until the team agrees at 09:00 on 16 Dec (Yoel)
 # The app notices changes only in .py and .json files beside this one. After changing ../techniques.py, rerun make_judge.py
 # (it rewrites params.json, with a new version), so old results are judged again.
