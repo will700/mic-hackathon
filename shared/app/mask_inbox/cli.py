@@ -89,7 +89,7 @@ def copy_sample(args):
         raise Problem(f"{to} is already there. Choose a name for a new folder.")
     except (OSError, shutil.Error) as e:
         raise Problem(f"The sample could not be saved in {to}. {getattr(e, 'strerror', None) or e}")
-    print(f"Six lamella images with masks are in {to}. Where they come from: {to / 'CREDITS.txt'}")
+    print(f"20 lamella images with masks are in {to}. Where they come from: {to / 'CREDITS.txt'}")
     return 0
 
 

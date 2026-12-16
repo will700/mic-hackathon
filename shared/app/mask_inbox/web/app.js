@@ -698,7 +698,7 @@ memory('tour', false);
 const tourCase = () => (running() ? null : inRoute('review').sort((a, b) => toCheck(b) - toCheck(a)).find((c) => c.status === 'done' && c.masks.length > 1 && best(c).flags.length > 1 && !told(c).length));
 const answered = () => told(CASES[tour.id]).length, settled = () => !!said(CASES[tour.id]).outcome;
 const TOUR = [  // one short line each. If a tip needs more words, fix the screen instead
-  { on: '#live', text: ['The tool checks every image by itself', 'This bar shows how far it is.'] },  // six small images are done in seconds, so it must read well after that too
+  { on: '#live', text: ['The tool checks every image by itself', 'This bar shows how far it is.'] },  // small images are done in seconds, so it must read well after that too
   { on: '.routes', text: ['Every image goes into one of these lists', '<b>Needs you</b> is your to-do list.'] },
   { get on() { return `#list li[data-id="${CSS.escape(tour.id)}"]`; }, text: ['One row is one image', 'Red marks likely mistakes.'] },
   { on: '#head .main', text: ['Blue is your next step', 'Click it.'], until: () => /\/check$/.test(location.hash) },

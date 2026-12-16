@@ -105,9 +105,9 @@ def send(case, files, address="http://127.0.0.1:8321/cases", password=None):
         raise RuntimeError(json.load(e)["error"])
 
 if __name__ == "__main__":
-    print(send("grid4", {"image": "my-images/images/img_0155.tif",
-                         "model_1": "my-images/masks/model_1/img_0155.tif",
-                         "model_2": "my-images/masks/model_2/img_0155.tif"}))
+    print(send("grid4", {"image": "my-images/images/img_0084.tif",
+                         "model_1": "my-images/masks/model_1/img_0084.tif",
+                         "model_2": "my-images/masks/model_2/img_0084.tif"}))
 ```
 
 ```sh

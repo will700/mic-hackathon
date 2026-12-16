@@ -27,6 +27,7 @@ maskcheck run my-images --object lamella
 ```csv my-images/results/decisions.csv
 case,outcome,decided_by,mask,next_step,tool_said,mode,placeholder_scores,source,corrected
 img_0022,review,,,,review,balanced,False,,
+img_0101,reject,tool,,,reject,balanced,False,,
 img_0159,accept,tool,1,,accept,balanced,False,model_1,
 ```
 
@@ -81,9 +82,9 @@ The best mask of each image comes first.
 
 ```csv my-images/results/scores.csv
 case,rank,mask,source,rank_score,quality,places_to_check,placeholder_scores,image_fit,disagreement
-img_0131,1,3,model_3,75.0,51.2,6,False,75.0,99.0
-img_0131,2,1,model_1,50.0,51.2,6,False,50.0,99.1
-img_0131,3,2,model_2,25.0,3.6,6,False,25.0,98.4
+img_0127,1,2,model_2,75.0,89.1,2,False,75.0,99.7
+img_0127,2,1,model_1,50.0,98.8,2,False,50.0,99.8
+img_0127,3,3,model_3,25.0,96.5,2,False,25.0,99.7
 ```
 
 | Column | Meaning |
@@ -99,7 +100,7 @@ img_0131,3,2,model_2,25.0,3.6,6,False,25.0,98.4
 
 **`rank_score` and `quality` are two different numbers, so take care which one you sort by.**
 
-- **Which mask of this image is the best?** Use `rank`. Do not sort the masks of one image by `quality`: the best mask can have a lower one than the second.
+- **Which mask of this image is the best?** Use `rank`. Do not sort the masks of one image by `quality`: the best mask can have a lower one than the second, as in this example.
 - **Which images are the worst?** Sort the rows with rank 1 by `quality`, lowest first.
 
 For lamellae with three or more masks, the two come from different checks. The order says which mask fits the image best where the masks differ. The quality says how much the mask agrees with the others: 80 means that of the masks we tested with that much agreement, 80 in 100 were good.

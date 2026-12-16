@@ -1,6 +1,6 @@
 # The app: open a folder, watch it judge, answer the few questions it has
 
-_2026-12-16, Yoel with Claude. Status: works from raw files to saved decisions on all three datasets, and with a lab's own software. It runs our team's judge since 16 Dec, 15:00._
+_2026-12-16, Yoel with Claude. Status: works from raw files to saved decisions on all three datasets, and with a lab's own software. It runs our team's judge since 16 Dec, 14:15._
 
 **To use it, read [the docs](mask_inbox/docs/README.md).** They come with the tool, in the folder `mask_inbox/docs`, and open from "Docs" at the top of its page. This file is for people
 who work **on** the tool.
@@ -58,7 +58,10 @@ uvx --from path/to/mic-hackathon/shared/app maskcheck      installed from a copy
 
 ## The sample and the tour
 
-- **Six small lamella images,** each with the masks of three models, in `mask_inbox/sample` (1.7 MB). All are from our dev set. The masks a person corrected are not in there.
+- **20 small lamella images,** each with the masks of three models, in `mask_inbox/sample` (7 MB). All are from our dev set. The masks a person corrected are not in there.
+- **The judge accepts 13, asks about 6 and sends 1 back,** in balanced mode. That is close to the whole set: over all 132 dev images at this size it accepts 89, asks about 41 and sends 2 back.
+- **Half the size is not what the judge was measured on.** Against the full size, 10 of the 132 images go to another list, and in 100 another mask comes first, as the fit to the image is measured in
+  pixels. So do not quote numbers from the sample.
 - **Credit and licence:** `mask_inbox/sample/CREDITS.txt`. We made them half as wide and half as high. `uv run shared/app/make_sample.py` makes them again from `data/fibsem`.
 - **The tour starts only when someone clicks "Take the tour"** at the top of the inbox. Opening the sample does not start it.
 - **The tour never touches your own data.** The sample is a page of its own, `/sample/`, with its own run in a temporary folder. Your run carries on, and you come back to where you were.

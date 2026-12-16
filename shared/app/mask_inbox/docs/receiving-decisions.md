@@ -48,7 +48,7 @@ maskcheck sample my-images
 maskcheck serve my-images --object lamella --port 8321 --notify "http://127.0.0.1:9000/decisions"
 ```
 
-The receiver prints one line for each of the six images. Decide about one in the inbox, and the next version arrives.
+The receiver prints one line for each of the 20 images. Decide about one in the inbox, and the next version arrives.
 
 ```text output
 img_0022 version 1 review

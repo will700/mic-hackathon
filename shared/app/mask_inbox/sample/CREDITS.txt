@@ -4,7 +4,7 @@ Source   Berger, C. and Darrow, M. (2026). Machine Learning for Microscopy Hacka
          machine-learning based cryo-FIB lamella segmentation. Zenodo. https://doi.org/10.5281/zenodo.24786597
 Licence  Creative Commons Attribution 4.0 (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
 
-What is here: 6 of its 169 images, each with the masks that three models (model_1, model_2, model_3) drew.
+What is here: 20 of its 169 images, each with the masks that three models (model_1, model_2, model_3) drew.
 
 What we changed
 - Images and masks are half as wide and half as high. An image pixel is the mean of 2 x 2 pixels. A mask pixel is one of the 2 x 2.

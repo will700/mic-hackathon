@@ -42,7 +42,7 @@ If the terminal does not know `maskcheck` afterwards, type `uv tool update-shell
 maskcheck demo
 ```
 
-Your browser opens with six small images. For a short tour, click **Take the tour** at the top. The first start takes some seconds longer. Nothing you do on the sample is kept.
+Your browser opens with 20 small images. For a short tour, click **Take the tour** at the top. The first start takes some seconds longer. Nothing you do on the sample is kept.
 
 To stop the tool, click on the terminal and press Ctrl-C.
 
@@ -82,7 +82,7 @@ Open the page on the results later with `maskcheck view my-images/results`. All 
 
 ## A folder to practise on
 
-This copies the six sample images to a new folder. Every example in these pages works on it.
+This copies the 20 sample images to a new folder. Every example in these pages works on it.
 
 ```sh
 maskcheck sample my-images

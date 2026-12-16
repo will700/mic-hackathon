@@ -4,12 +4,16 @@
 # ///
 """Makes mask_inbox/sample from the lamella set in data/fibsem: uv run shared/app/make_sample.py
 
-The images were chosen by eye. With the placeholder judge the tour runs on img_0022: three places to check, and then a mask to accept. The reader gives dev images only and never the mask a person corrected. Nothing is changed but the size."""
+The images were chosen by eye, so that they do not look alike: most are accepted, some need a person, and one is really bad. How the judge sees
+them is in README.md, "The sample and the tour". The reader gives dev images only and never the mask a person corrected. Nothing is changed but the size."""
 import json, pathlib, shutil
 import tifffile
 from mask_inbox import HERE, readers
 
-IDS = ["img_0022", "img_0096", "img_0131", "img_0147", "img_0155", "img_0159"]
+ACCEPTED = "0004 0007 0018 0044 0054 0060 0067 0102 0127 0129 0133 0157 0159"
+ASKS = "0019 0022 0084 0096 0147 0169"
+BAD = "0101"
+IDS = [f"img_{n}" for n in f"{ACCEPTED} {ASKS} {BAD}".split()]
 
 cases = {c["id"]: c for c in readers.scan(HERE.parents[2] / "data/fibsem")["cases"]}
 for part in ("images", "masks"):

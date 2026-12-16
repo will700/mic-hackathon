@@ -674,15 +674,15 @@ def test_sample():
     files = [f for f in SAMPLE.rglob("*") if f.is_file()]
     found = readers.scan(SAMPLE)
     ids = {c["id"] for c in found["cases"]}
-    assert len(ids) == 6 and ids <= set(split["dev"]) and not ids & set(split["holdout"]), ids
+    assert len(ids) == 20 and ids <= set(split["dev"]) and not ids & set(split["holdout"]), ids
     assert found["sources"] == ["model_1", "model_2", "model_3"] and all(len(c["masks"]) == 3 for c in found["cases"]) and not found["notes"], found
-    assert len(files) == 25 and sum(f.stat().st_size for f in files) < 3e6, "something else came along with the sample"
+    assert len(files) == 81 and sum(f.stat().st_size for f in files) < 8e6, "something else came along with the sample"
     assert all(b"proofread" not in f.read_bytes() and not any(i.encode() in f.read_bytes() for i in split["holdout"]) for f in files)
     for word in ("CC BY 4.0", "24786597", "Berger", "half as wide"):
         assert word in (SAMPLE / "CREDITS.txt").read_text(), word
     cases = go(SAMPLE, TMP / "r-sample").cases.values()
     went = [c["verdict"]["balanced"] for c in cases]
-    assert went.count("accept") and went.count("review") and not any(c["placeholder_scores"] for c in cases)
+    assert went.count("accept") > 10 and went.count("review") > 4 and went.count("reject") == 1 and not any(c["placeholder_scores"] for c in cases)
     # the case the tour takes: two places or more, and it needs the person
     first = max((c for c in cases if c["verdict"]["balanced"] == "review"), key=lambda c: sum(f["size"] for f in c["masks"][c["order"][0]]["flags"]))
     assert len(first["masks"]) == 3 and len(first["masks"][first["order"][0]]["flags"]) > 1, first["id"]
@@ -893,7 +893,7 @@ def test_package():
         until = time.time() + 60
         while state()["status"] == "running" and time.time() < until:
             time.sleep(.2)
-        assert (state()["status"], state()["done"]) == ("finished", 6), state()
+        assert (state()["status"], state()["done"]) == ("finished", 20), state()
     finally:
         p.terminate(); p.wait(20)
     assert not list((TMP / "far").iterdir()), "it left something in the folder it was started from"
