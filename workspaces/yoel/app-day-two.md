@@ -67,3 +67,4 @@ the web calls are described in OpenAPI, the server is a normal container with on
   folder `$XDG_CONFIG_HOME/maskcheck` between starts. Otherwise a new container makes a new signing secret, and the lab's software refuses its messages. The page shows `http://127.0.0.1:PORT/cases` as the address to send to.
   **Also for H:** when your docs page is there, add the quiet line to `web/connect.js`, right after the last `</details>` in `labOn`: `<p class="small"><a href="docs/#NAME" target="_blank" title="Opens in a new tab">Let a coding agent set this up</a></p>`.
   It is not in yet, as the link would lead nowhere.
+- 14:37: Yoel on the lab page: the software that makes the masks usually runs on another machine, so a 127.0.0.1 address is of no use. G goes on: "Let other computers send images" with an API key on the page, and asking for decisions as an equal way to being called.
