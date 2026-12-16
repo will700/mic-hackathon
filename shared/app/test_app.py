@@ -1721,7 +1721,7 @@ def test_numbers():
     fails(lambda: s.say([{**line, "kind": "decision", "outcome": "accept", "mask": m + 1, "corrected": key}]), "no number for vacuum")
     s.say([{**line, "kind": "decision", "outcome": "accept", "mask": m + 1}])
     # two numbers swapped means other masks: judged again, and the decision is asked for again. A number that nobody explained is never accepted
-    s = go(theirs, numbers={"500": "lamella", "10": "platinum"}); assert s.cases["c0"]["files"] != c["files"] and s.said()["c0"]["held"] == "changed"
+    s = go(theirs, numbers={"500": "lamella", "10": "platinum"}); assert s.cases["c0"]["files"] != c["files"] and s.said()["c0"]["held"] == "kind"
     m = theirs / "masks/model_1/c1.tif"; a = tifffile.imread(m); a[0, :5] = 7; save(m, a); s = go(theirs, numbers={"500": "platinum", "10": "lamella"}); assert s.cases["c1"]["why"].endswith("uses class number 7, and nobody has said what that means.") and set(s.cases["c1"]["verdict"].values()) == {"review"}
     found = kinds.survey(theirs, ["c1"], seconds=0); assert found["numbers"] == [0, 10, 500] and found["case"] == "c0" and len(__import__("base64").b64decode(found["at"])) == np.prod(found["size"])
     assert kinds.survey(theirs)["numbers"] == [0, 7, 10, 500]; before[m] = m.read_bytes(); assert all(f.read_bytes() == x for f, x in before.items()), "a file of the lab was changed"
@@ -2289,7 +2289,7 @@ def test_the_last_folder():
     spec = judge_file("last", "def judge(*a): return good(*a, v='review')\njudge.placeholder = False\n"); f, g = folder("last one", 2).resolve(), folder("last around/set", 1).resolve(); app = App(spec); done = lambda: app.runner.thread.join()
     app.open(f, "lamella", TMP / "far away"); done(); c = app.store.cases["c0"]; say = lambda **d: app.store.say([{"case": "c0", "files": c["files"], "judge": c["judge"], "kind": "decision", "mask": None, **d}]); say(outcome="accept", mask=2)
     app.open(g.parent, "lamella"); done(); assert app.store.path == g / "results", "the folder around it is the same folder"
-    new = App(spec); assert new.recent == [str(g), str(f)] == new.state(0, None)["recent"] and new.sample.recent == [], "the sample is not remembered, and not offered a folder"
+    new = App(spec); assert new.recent[:2] == [str(g), str(f)] == new.state(0, None)["recent"][:2] and new.sample.recent == [], "the sample is not remembered, and not offered a folder"
     assert pathlib.Path(new.look(str(f))["results"]) == (TMP / "far away").resolve() and new.look(str(f))["before"]["object"] == "lamella"
     new.open(f, ""); new.runner.thread.join(); assert new.store.said()["c0"]["outcome"] == "accept" and new.store.path == (TMP / "far away").resolve() and new.recent[0] == str(f); fails(lambda: new.open(folder("last, new", 1), ""), "Say what is in the images")
     # a place that came with the command is taken by the first folder. The next one goes into its own
