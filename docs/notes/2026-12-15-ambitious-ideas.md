@@ -40,6 +40,8 @@ copies, that the lamella masks are 99% identical, and that the best signal diffe
 
 ## Test on other kinds of segmentation, not only microscopy like ours
 
+_16 Dec: Yoel proposes this for everyone now. What already carries over, and what the judge needs first: `2026-12-16-judge-for-any-object.md`._
+
 _Added 15 Dec (Will with Claude). Not agreed._ Track 1 of the overnight plan already lists outside data that looks like ours
 (vesicles, a branching tree, mitochondria). This goes further: run the same tool on segmentation problems we never designed
 for. If it still ranks masks and spots bad ones there, the claim changes from "a QC tool for these three datasets" to "a QC
