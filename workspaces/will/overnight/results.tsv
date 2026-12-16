@@ -45,3 +45,4 @@ time	experiment	why	result	seconds	kept
 03:08	visual round 4: placenta, real labels	why one placenta mask fails	vote = label 0.98-0.99; the worst model paints smooth blobs that one-mask checks accept; diagnosis only	300	yes
 03:09	Results tab: every overnight check in the full list	results-to-explorer routine	17 checks in a new 'Real model masks (overnight)' tab, from per_tech.json; checked 1280/390 px, no errors	300	yes
 03:09	M2: 2D or 3D method from one mask	track 5b	leave one recipe family out: SynapseNet 0.99, vesicles 0.81, placenta 0.72 (chance ~0.5); strongest sign: jumps between slices; fails on 2D-three-directions (smooth across slices, looks 3D). A lead (few families)	120	yes
+03:10	M1: suggest a method from the mask's main mistake	track 5b	worse than always suggesting the best method: vesicles -0.20 (-0.24 to -0.17), placenta -0.07 (-0.15 to +0.01), SynapseNet -0.001 (level). The method with least of one mistake kind is lopsided. Do not ship	60	no

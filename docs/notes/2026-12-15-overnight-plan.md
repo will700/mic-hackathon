@@ -55,7 +55,9 @@ Calibration from one checked lamella frame: no gain (-0.0001, -0.0005 to +0.0001
 
 **Also found (M2, a lead):** one 3D mask shows whether a slice-by-slice or a full-3D method made it, on model families never seen in training
 (SynapseNet 0.99, vesicles 0.81, placenta 0.72 right; chance 0.5), mostly from how much it jumps between slices. It could tell a model builder
-"this looks slice-by-slice; its mistakes are of that kind". `workspaces/will/overnight/design/m2.py`.
+"this looks slice-by-slice; its mistakes are of that kind". `workspaces/will/overnight/design/m2.py`. **But (M1) do not suggest a method from the
+mask's main mistake:** that does worse than always suggesting the best method (vesicles -0.20 Dice, placenta -0.07, SynapseNet level), because the
+method with the least of one kind of mistake is lopsided. `m1.py`.
 
 **Known failure modes** (`workspaces/will/overnight/notes/failures.md`): agreement distrusts the odd one out when most masks come from one
 kind of model, even when the odd one is right (placenta WL018); blocky masks with wrong classes inside regions slip through on lamella; with
