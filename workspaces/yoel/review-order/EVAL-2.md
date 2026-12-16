@@ -57,7 +57,8 @@ by the table in section 1, about 10 points fewer mistakes is worth about one mor
 
 ## Proposed
 
-Show A and B next to each other for the sure places, with "not sure" beside them. Before that, one of us answers about 20 places each way: that says more than more agents would.
+Show A and B next to each other for the sure places, as the quick first answer. **Yoel (16 Dec): only if the expert keeps every finer option.** So on the same screen: "Neither, name the material" (today's question), "Draw it myself"
+(the drawing that exists already) and "Not sure". Nothing is taken away. Before that, one of us answers about 20 places each way: that says more than more agents would.
 This changes the decision of 16 Dec ("the app does not say what any mask shows there"), so it needs Yoel's yes.
 
 ## Corrections made on the way
