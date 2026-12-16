@@ -7,3 +7,4 @@
 - **Needs:** workstation (day run)
 - **Owner:** Will (day run)
 - **Source:** none
+- **Result:** 2026-12-16. Keep STAPLE in judge_general: on SynapseNet real labels with real model masks it beats median overlap from 4 masks on (all 11: 0.88 vs 0.57); weak only on the given vesicle/placenta masks Details: `workspaces/will/dayrun/e44/report_e44.md`
