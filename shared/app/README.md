@@ -132,6 +132,22 @@ image, and "Back to the loop" shows your decision travel on. 20 images, about tw
 - **The lab's rule, not the tool's:** sent back once, try again. Sent back twice, set it aside for training. This is for a reason: on the two really bad sample images (0034, 0084), removing loose pieces
   did not help, and all 7 other dev frames that look like them were sent back too (16 Dec, half size, three masks). So trying again for ever is of no use there; the model has to learn them.
 
+## Files or a database
+
+Results are plain files, and that is enough up to about 10,000 images in one folder. Measured with copies of the sample's results, half of them decided, on an 8-core Mac:
+
+| Images in the folder | 100 | 1,000 | 10,000 |
+|---|---|---|---|
+| Open the folder again | 9 ms | 91 ms | 1.0 s |
+| Save one decision | 1 ms | 11 ms | 113 ms |
+| Look for news, every two seconds | under 1 ms | 4 ms | 46 ms |
+| Write `run.json` and the tables again | 6 ms | 131 ms | 619 ms |
+| Size of `run.json`, which the page loads once | 0.6 MB | 5.8 MB | 58 MB |
+
+- **What gets slow is not `answers.jsonl`.** It is that `run.json` and `decisions.csv` are written whole after each change, once a second at most. The first thing to do is to write `run.json` less often when it is big.
+- **SQLite** would save a decision in under 1 ms at any size, write only what changed, and let two programs write at once. It would cost files that a person can read and repair, a backup that is only a copy, a way to
+  bring old folders over, and all places in `results.py` and `lab.py` that read lines. It is no better on a network drive. Not worth it for one person. Look again at more than 10,000 images in a folder, or when a team uses it.
+
 ## Not built yet
 
 Pinch zoom on a phone, and masks in anything but TIFF.
