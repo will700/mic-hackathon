@@ -15,7 +15,8 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(os.path.join(HERE, "../../../.."))
 sys.path.insert(0, os.path.join(REPO, "workspaces/will/overnight/track1")); sys.path.insert(0, os.path.join(HERE, "../e1"))
-OUT = os.path.join(REPO, "data/_work/dayrun/e9")
+NV = int(os.environ.get("NVOL", "0"))   # E9b: train on only the first NV volumes (0 = all)
+OUT = os.path.join(REPO, "data/_work/dayrun/e9" if not NV else f"data/_work/dayrun/e9n{NV}")
 
 if __name__ == "__main__":
     import torch
@@ -24,6 +25,7 @@ if __name__ == "__main__":
     split = json.load(open(f"{T.T1}/split.json"))
     tr = sorted(c for c, v in split.items() if v["dataset"] == "syn" and v["part"] == "loop" and v["half"] == 1)
     te = sorted(c for c, v in split.items() if v["dataset"] == "syn" and v["part"] == "sealed")
+    if NV: tr = tr[:NV]
     vols = []
     for c in tr:
         img, masks = volume(c, "synapse")
@@ -34,5 +36,5 @@ if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     for c in te:
         img, masks = volume(c, "synapse"); ref = T.predict(net, R, "syn", np.ascontiguousarray(img)) >= 0.5
-        res = {k: dict(source=s, self_ref=float(2 * ((m > 0) & ref).sum() / max((m > 0).sum() + ref.sum(), 1))) for k, (s, m) in masks.items()}
+        res = {k: dict(source=s, **{("self_ref" if not NV else f"self_ref_n{NV}"): float(2 * ((m > 0) & ref).sum() / max((m > 0).sum() + ref.sum(), 1))}) for k, (s, m) in masks.items()}
         json.dump(dict(case=c, masks=res), open(f"{OUT}/{c}.json", "w")); print(c, flush=True)
