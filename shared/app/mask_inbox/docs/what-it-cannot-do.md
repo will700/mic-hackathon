@@ -123,7 +123,7 @@ A judge has no time limit. After a minute without news, the page and the termina
 ## Who can see what
 
 - **Your images and masks** stay on your computer. The tool sends them nowhere.
-- **One download:** with the extra `models` installed, the tool fetches a model file from GitHub, once.
+- **One download:** for images with one or two masks, the tool fetches a model file from GitHub, once.
 - **The page** opens only on the same computer, or [through SSH](on-a-lab-computer.md#open-the-page-from-your-desk). Everyone who is logged in there while the tool runs can see it, decide, and change the lab's address.
 - **Decisions leave the computer only if you ask for it,** [with `--notify` or on the page "Connect your lab"](receiving-decisions.md). A message holds the image's name and the decision, and no picture.
 - **Other computers can send images only after you let them in,** on the page "Connect your lab" or with [`--listen`](sending-images.md#from-another-computer) and a password. They see no picture and no page.

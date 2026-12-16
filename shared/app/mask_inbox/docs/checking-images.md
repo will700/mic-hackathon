@@ -18,16 +18,9 @@ The blue button opens the next image. You can start while others are still being
 
 ### What comes next
 
-The worst of all waiting images comes first. Beside its name stands why:
+The worst of all waiting images comes first, and a few words beside its name say why. Every fifth one is the image that has **waited longest**. **3 more like it** counts the waiting images of the same scene.
 
-| It says | Meaning |
-|---|---|
-| **Looks worst,** or **Lowest score** | With one mask for each image: its mask looks worse than all others that wait |
-| **Biggest doubts** | With more masks: the other masks disagree with it over the largest places |
-| **Waited longest** | Every fifth image is the one that has waited longest |
-| **3 more like it** | Three other images that wait show the same scene |
-
-New images never move the list while you look at it. **Update the list** puts them in.
+New images never move the list while you look at it: press **Update the list**.
 
 ## The error map
 
@@ -55,7 +48,7 @@ Beside the image it says what is wrong. Point at a line to light up its place, o
 
 **"What is inside the outline?"** comes instead if you have one or two masks, or if the others do not agree.
 
-Only the clear places are asked about. The less clear ones wait behind a button. If it says **No clear mistake**, look for yourself as well: all masks can share a mistake.
+The less clear places wait behind a button. If no place is clear, look for yourself as well: all masks can share a mistake.
 
 **One answer counts for every mask.** The mask that fits your answers best moves to first place.
 
@@ -88,8 +81,6 @@ This counts for every mask, like an answer. Click its mark in the image to chang
 Your decision always wins, also over an image that the tool accepted or sent back. If you find a mistake in a mask that the tool accepted, the image moves to **Needs you**.
 
 **After a decision your answers are locked.** **Undo decision** opens them again, at any time.
-
-The lists **Accepted** and **Sent back** start with the images the tool was least sure about.
 
 ### When the images get worse
 

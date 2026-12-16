@@ -1,0 +1,17 @@
+# Messages that Python writes, for the page, the terminal and a lab's software. A part as it is => the new one. {…} is a value. What is not in here stays
+{…} mask{…} no image with the same name, so {…} left out: {…}{…}. => Left out, as they have no image: {…}{…}.
+{…} name{…} not UTF-8 text, so left out. Rename {…}: {…}{…}. => Left out, as their names are not UTF-8 text: {…}{…}. Rename them.
+{…} other thing{…} in these folders and not a TIFF, MRC or PNG file, so left out: {…}{…}. => Left out, as not TIFF, MRC or PNG: {…}{…}.
+Some images are MRC files and their masks are not, or the other way round. Some programs turn a picture upside down between the two. Check on the first image that the mask is the right way up. => Some images are MRC files and their masks are not, or the other way round. Check on the first image that the mask is the right way up.
+There are no folders inside masks. Put each model's masks in a folder of its own. => Put each model's masks in a folder of its own, inside masks.
+Fix the file and run the tool again. The image then comes back here by itself. => Fix the file and run the tool again.
+The results folder {…} cannot be found. Was a disk or a stick taken out? Put it back, as nothing can be saved until then. => The results folder {…} cannot be found, so nothing can be saved. Was a disk or a stick taken out?
+You decide about every image. The tool has no limits for this object, so it only puts the masks in order and marks places to look at. => You decide about every image. The tool only ranks the masks and marks places.
+{…} image{…} only one or two masks, and the extra file for those is not here. So the tool cannot say where they are wrong{…}. How to get the file: Docs, Your folder, One or two masks. => The extra file for one or two masks is missing, so the tool cannot say where they are wrong{…}. How to get it: Docs, Your folder, One or two masks.
+This window works for your lab, on {…}. To check another folder, start {…} once more, or disconnect your lab first. => This window works for your lab. To check another folder, start {…} once more, or disconnect your lab.
+Your agent has carried on already. To change something, open the folder again. => Your agent has carried on already. Open the folder again to change something.
+This page compares models, so it needs masks of two or more, each in a folder with the model's name. => This needs the masks of two or more models, each in a folder with its name.
+This page compares models on flat images. It does not work for volumes yet. => This does not work for volumes yet.
+There are too few images to say where a model goes wrong. It takes {…} or more. => This needs {…} images or more.
+With two models, nobody can tell which one is wrong. Answer questions in the inbox, then look here again. => With two models, nobody can tell which one is wrong. Answer questions first, then look here again.
+Look at the files of this image and run the tool again. => Check its files and run the tool again.

@@ -6,8 +6,8 @@ import json, os, pathlib, subprocess, sys, time
 
 REPO, WORK, OUT = pathlib.Path(__file__).resolve().parents[3], pathlib.Path(sys.argv[1]).resolve(), pathlib.Path(sys.argv[2])
 ENV = {**os.environ, "XDG_CONFIG_HOME": str(WORK / "config")}  # not the settings of whoever runs this
-SEEN = """(() => {  // a list counts with its first three rows
-  const extra = [...document.querySelectorAll('#list li:nth-child(n+4), .folders button:nth-child(n+4), .spots .pin:nth-child(n+4)')], was = extra.map((x) => x.style.display);
+SEEN = """(() => {  // a list counts with its first three rows. What only a screen reader hears does not count
+  const extra = [...document.querySelectorAll('#list li:nth-child(n+4), .folders button:nth-child(n+4), .spots .pin:nth-child(n+4)'), ...[...document.querySelectorAll('body *')].filter((x) => x.offsetWidth === 1 && getComputedStyle(x).position === 'absolute')], was = extra.map((x) => x.style.display);
   extra.forEach((x) => (x.style.display = 'none'));
   const open = document.querySelector('dialog[open]'), tip = document.querySelector('#tour .tip'), fields = [...document.querySelectorAll('input[placeholder]')].filter((x) => x.getClientRects().length).map((x) => x.placeholder);
   const text = (open || document.body).innerText; extra.forEach((x, i) => (x.style.display = was[i]));
@@ -104,16 +104,11 @@ def sample(at):
 
 def series(at):
     go(at + 'sample/'); until("RUN && RUN.status === 'finished' && $('#list li')", most=120); time.sleep(2)
-    # accept one that others look like
-    lead = js("(ALL.find((c) => c.slices === 1 && c.masks.length && !said(c).outcome && route(c) === 'review' && c.id !== tourCase()?.id) || {}).id")
-    for lead in js("inRoute('review').map((c) => c.id)"):
-        case(at, lead)
-        if js("!!$('[data-do=\"accept\"]')"):
-            slow('[data-do="accept"]', 2)
-            if js("location.hash.startsWith('#/series')"):
-                until("$('#take') && !$('#take').disabled"); shot("Images that look the same"); js("$('.enlarge').click()", .6); shot("Images that look the same: one large"); js("$('#large').close()"); slow("#take", 2); break
-    js("location.hash = '#/'", .8)
-    if js("!!offer()"): shot("Inbox: others look the same")
+    # the sample has no scene with several images that wait, so the tool's news is made up
+    js("""(async () => { const c = inRoute('review')[0]; await tell([decisionLine(c, { outcome: 'accept', mask: c.order[0] })]); clearTimeout(sync.timer); note = null;
+      RUN.series = { case: c.id, like: inRoute('review').slice(0, 4).map((x) => x.id) }; location.hash = seriesLink(c.id); })()""", 3)
+    until("$('#take') && !$('#take').disabled"); shot("Images that look the same"); js("$('.enlarge').click()", .8); shot("Images that look the same: one large"); js("$('#large').close(); location.hash = '#/'", .8)
+    shot("Inbox: others look the same"); js("location.reload()", 3)
     js("(async () => { for (const c of inRoute('review')) await tell([decisionLine(c, c.masks.length ? { outcome: 'accept', mask: c.order[0] } : { outcome: 'reject', next: 'image again' })]); tab = 'review'; note = null; queue(); })()", 3); shot("Inbox: you are done")
 
 

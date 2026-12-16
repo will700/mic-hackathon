@@ -105,7 +105,6 @@ print(doubt.shape, f"{(doubt > 0).mean():.1%} of the pixels are in doubt")
 
 - **Which mask?** The accepted one, or else the one ranked first. `--error-maps all` saves one for every mask.
 - **After your answers:** a place you have looked at is not in doubt any more and becomes 0.
-- **As fine as the page:** images over 768 pixels wide, and volumes, come in small blocks.
 - **Made when you ask.** It does not follow later decisions.
 
 ## Pictures to look at

@@ -19,15 +19,13 @@ my-images/
 
 - **One folder in `masks` for each model,** with a name you choose. Three or more are best: [with one or two](your-folder.md#one-or-two-masks), a person decides about nearly every image.
 - **A mask has the name of its image.** The types can differ: `grid1.mrc` and `grid1.tif` match.
-- **An image may lack some masks,** like `grid2` here.
 
-An image together with its masks is called a **case** in the result files. Its name is the file name without the ending.
+The result files call an image with its masks a **case**. Its name is the file name without the ending.
 
 ## The files
 
 | | Image | Mask |
 |---|---|---|
-| File type | TIFF, MRC or PNG | TIFF, MRC or PNG |
 | Size | One flat image for lamellae, one volume for vesicles and placenta. Either for another object | The same as its image |
 | Content | One grey value for each pixel. Whole or decimal numbers | One class number for each pixel |
 
