@@ -318,6 +318,8 @@ Keep this short. Replace stale lines; don't add to them.
   an experiment list, what the mock-up must show).
 - **Latest team calls (16 Dec, 10:24 and 12:01):** keep judge version 5, roles below. **Read before writing anything up or changing the judge:**
   `docs/notes/2026-12-16-team-call-roles-and-next-steps.md` (why 3D always goes to Review, what the metrics mean, two new lamella measurements, which odd shapes our checks already catch).
+- **Best results in one table (16 Dec, Will):** the organisers' four expected outputs, the metric for each, our best number per dataset and what we tested:
+  `docs/notes/2026-12-16-best-results-by-deliverable.md`. Use it for the write-up and the video; change a number in its own note first, then there.
 - **Working:** `shared/explorer/`: the ramp-up site and data explorer, live at https://seg-explorer.vercel.app.
   `shared/splits/`: the lamella dev / holdout split (132 dev / 37 holdout since 15 Dec, was 117 / 52; scripts that
   read `dev` from `lamella_split.json` pick this up on their next run). `shared/bench/`: scores many lamella experiments in parallel on the dev
