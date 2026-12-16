@@ -468,7 +468,6 @@ Keep this short. Replace stale lines; don't add to them.
     named kinds (thinner at the edges, small holes, chunks missing, wider at the edges, blobs added, loose specks). Real labels: main kind right for 19 of 20 masks (always the commonest: 16 of 20).
     Judge v5 with the sentence added, same order and verdicts: `workspaces/will/damage-kinds/judge_with_kinds.py:judge_with_kinds` (passes `check-judge`; 84 s instead of 16 s for 10 masks).
     It also gives a map of the kinds, which the interface has no place for. `docs/notes/2026-12-16-placenta-damage-kinds.md`.
-  - **Deploy request (Will, 16 Dec):** code: Explain tab (the judge page rebuilt and moved to second place, the four checks on the first page, "What we did and tested" third with a table of how far to trust each number) and new lines in the Results tab's experiment list.
   - **All four:** where do the accept, review and reject thresholds sit?
   - **All four (from Yoel, 15 Dec): which licence, and who makes the code public?** This repository is private and has no
     licence file. The rules need public, open-source code. Suggestion: MIT, added to whatever we submit.
