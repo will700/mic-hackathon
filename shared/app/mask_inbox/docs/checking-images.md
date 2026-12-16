@@ -49,8 +49,8 @@ Beside the image it says what is wrong. Point at a line to light up its place, o
 **Which one fits the image better, A or B?** One is the mask you are checking, the other is what the other masks have there. Which is which stays secret. They differ only between the white corners.
 
 - **See the image without colour:** hold `P`.
-- **Neither, name the material:** choose from all materials. **A mix** is for a place with more than one.
-- **Draw it myself:** for when the edge should be somewhere else.
+- **Neither fits, name the material:** choose from all materials. **A mix** is for a place with more than one.
+- **Neither fits, draw the edge:** for when the edge should be somewhere else.
 - **Not sure** is a good answer. The place stays open, and you can come back to it.
 
 **"What is inside the outline?"** comes instead if you have one or two masks, or if the others do not agree.
