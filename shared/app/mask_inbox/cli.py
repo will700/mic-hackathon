@@ -6,10 +6,12 @@
     maskcheck run FOLDER --object lamella --watch keeps judging new images as they land
     maskcheck view RESULTS                        opens the inbox on a run you already have
     maskcheck serve FOLDER --object lamella       for a lab: the inbox, a watched folder, and cases by web call
+    maskcheck check-judge FILE.py:FUNCTION        tells you whether a judge of your own fits
+    maskcheck sample FOLDER                       copies the sample images to a new folder, to try things on
 
 In the repository, "uv run shared/app/run.py" does the same as "maskcheck".
 """
-import argparse, os, pathlib, signal, sys, threading, time, webbrowser
+import argparse, os, pathlib, shutil, signal, sys, threading, time, webbrowser
 from . import NAME, OBJECTS, PASSWORD, Problem
 
 
@@ -68,6 +70,46 @@ def serve_lab(app, args):
     return page(app, args)
 
 
+def copy_sample(args):
+    """Something to try the commands on, for people who have no folder ready."""
+    from . import HERE
+    to = pathlib.Path(args.folder).expanduser()
+    try:
+        shutil.copytree(HERE / "sample", to, copy_function=shutil.copyfile)
+    except FileExistsError:
+        raise Problem(f"{to} is already there. Choose a name for a new folder.")
+    except (OSError, shutil.Error) as e:
+        raise Problem(f"The sample could not be saved in {to}. {getattr(e, 'strerror', None) or e}")
+    print(f"Six lamella images with masks are in {to}. Where they come from: {to / 'CREDITS.txt'}")
+    return 0
+
+
+def check_judge(args):
+    """Calls a judge on something small and checks what it returns. A crash is shown in full, which a run does not do."""
+    import numpy as np
+    from . import HERE, readers
+    from .judging import check, load_judge
+    judge, about = load_judge(args.judge_file)
+    if args.object == "lamella":
+        case, classes = readers.scan(HERE / "sample")["cases"][0], OBJECTS["lamella"]["classes"]
+        image, spacing = readers.image(case["image"])
+        masks = [readers.mask(path, source, image.shape, classes) for source, path in case["masks"]]
+    else:  # a small made-up volume: a grey ball in noise, and three masks of it that are not the same size
+        far, spacing = np.sqrt(sum(np.square(a - n / 2) for a, n in zip(np.ogrid[:24, :64, :64], (24, 64, 64)))), None
+        image = (np.random.default_rng(0).normal(90, 10, far.shape) + 60 * (far < 10)).astype(np.uint8)
+        masks = [(far < r).astype(np.uint8) for r in (9, 10, 11)]
+    for some in (masks, masks[:1]):
+        began = time.monotonic()
+        said = judge(image.copy(), [m.copy() for m in some], args.object, spacing)
+        try:
+            check(said, some)
+        except Exception as e:
+            raise Problem(f"With {len(some)} mask{'s' * (len(some) > 1)}: {'the judge returned nothing' if said is None else e}.")
+        print(f"With {len(some)} mask{'s' * (len(some) > 1)}: ok ({time.monotonic() - began:.1f} s). Balanced mode: {said['verdict']['balanced']}. {said['why']}")
+    print(f"{about['name']} fits. " + ("Its scores count as placeholders, until its file says: " + f"{about['name']}.placeholder = False" if about["placeholder"] else "Its scores count as real."))
+    return 0
+
+
 def run(args):
     from . import readers
     from .results import Runner, Store
@@ -79,7 +121,7 @@ def run(args):
 
     def line(c):
         where = "could not be judged" if c["status"] == "failed" else {"accept": "accept", "review": "needs a person", "reject": "send back"}[store.decision(c, store.said().get(c["id"], {}), store.mode())[0]]
-        print(f"[{len(store.judged())}/{len(store.cases)}] {c['id']}: {where}. {c['why']} ({c['seconds']} s)", flush=True)
+        print(f"[{len(store.judged())}/{len(store.cases)}] {c['id']}: {where}. {' '.join(filter(None, [c['why'], c.get('error')]))} ({c['seconds']} s)", flush=True)
 
     runner = Runner(store, folder, args.object, args.judge, args.workers, args.watch, line)
     placeholder_note(runner.judge)
@@ -132,6 +174,10 @@ def main():
     s.add_argument("--notify", metavar="URL", help="your own address, which is told each decision")
     s.add_argument("--listen", metavar="HOST:PORT", help=f"a second address that takes cases from other computers. Needs a password in {PASSWORD}")
     sub.add_parser("demo", parents=[web], help="open the inbox on sample images that come with the tool, with a short tour")
+    c = sub.add_parser("check-judge", help="check that a judge of your own returns what the tool needs")
+    c.add_argument("judge_file", metavar="FILE.py:FUNCTION")
+    c.add_argument("--object", default="lamella", choices=list(OBJECTS), help="what to call it on: the sample image for lamella (the default), or a small made-up volume")
+    sub.add_parser("sample", help="copy the sample images to a new folder, to try things on").add_argument("folder")
     v = sub.add_parser("view", parents=[both, web], help="open the inbox on results you already have")
     v.add_argument("folder", metavar="RESULTS")
     if len(sys.argv) == 2 and pathlib.Path(sys.argv[1]).expanduser().is_dir():  # a natural first try
@@ -144,6 +190,10 @@ def main():
             raise Problem("--workers must be 1 or more.")
         if args.do == "run":
             return run(args)
+        if args.do == "sample":
+            return copy_sample(args)
+        if args.do == "check-judge":
+            return check_judge(args)
         from .server import App
         from .judging import load_judge
         load_judge(args.judge)  # says at once if it is no good

@@ -1,0 +1,20 @@
+# Docs
+
+The tool checks masks that a model drew on microscope images, without knowing the right answer. These pages come with the tool: click "Docs" at the top of its page.
+
+## Start
+
+- [Quick start](quick-start.md): install it, try the sample, open your own images
+- [Your folder](your-folder.md): where images and masks go, and what is refused
+- [Checking images](checking-images.md): the inbox, the questions, and how to decide
+- [Reading the results](reading-the-results.md): the files you get, and which mask to use
+- [What it cannot do](what-it-cannot-do.md): read this before you trust an Accept
+
+## For labs
+
+- [Sending images](sending-images.md): from your own software, by web call
+- [Receiving decisions](receiving-decisions.md): at your own web address
+
+## For developers
+
+- [Writing a judge](writing-a-judge.md): replace the part that gives the scores

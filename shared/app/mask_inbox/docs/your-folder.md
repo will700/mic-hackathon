@@ -1,0 +1,100 @@
+# Your folder
+
+The tool reads a folder with images and masks. It never changes those files.
+
+## The layout
+
+```text
+my-images/
+  images/
+    grid1.tif
+    grid2.tif
+  masks/
+    model_1/
+      grid1.tif
+      grid2.tif
+    model_2/
+      grid1.tif
+```
+
+- **`images`** holds the microscope images.
+- **`masks`** holds one folder for each model. One model is enough. The folder names are yours, and the page shows them.
+- **A mask has the same file name as its image.** `grid1.tif` and `grid1.tiff` also match.
+- **An image may have fewer masks than the others,** like `grid2` here.
+
+The file name without `.tif` is the name of the image. The result files call it the **case**: one image together with its masks.
+
+## The files
+
+| | Image | Mask |
+|---|---|---|
+| File type | TIFF (`.tif` or `.tiff`) | TIFF |
+| Size | One flat image, or one volume | The same as its image |
+| Content | One grey value for each pixel. Whole or decimal numbers | One class number for each pixel |
+
+Compressed TIFF files are fine.
+
+## Class numbers
+
+You say once for the whole folder what is in the images. That sets what the numbers in the masks mean.
+
+| Object | `--object` | 0 | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|---|---|
+| Lamella | `lamella` | Background | Platinum | Lamella | Crack | Vacuum |
+| Vesicles | `vesicle` | Background | Vesicle | | | |
+| Placenta | `placenta` | Background | Tissue | | | |
+
+For vesicles and placenta, every number above 0 counts as 1. So a mask with 0 and 255 works, and so does one that gives each vesicle its own number.
+
+The tool knows only these three kinds of object.
+
+## What goes wrong, and what happens
+
+An image that cannot be judged is never accepted. It waits under **Needs you** with the reason. Correct the file and run the tool again.
+
+| What is wrong | What the tool says |
+|---|---|
+| No mask has the image's name | There is no mask for this image. |
+| The file is damaged, or not a TIFF | The image could not be read. It may be damaged, or not a TIFF file. |
+| A colour image, or several channels | The image is in colour or has several channels. The tool needs one grey image. |
+| Every pixel is the same | The image is blank. Every pixel has the same value. |
+| The mask has another size | The mask from model_1 is 80 x 50 and the image is 80 x 60. |
+| The mask holds probabilities such as 0.3 | The mask from model_1 does not hold whole class numbers. |
+| A number the object does not have | The mask from model_1 uses class number 8. This kind of object has classes 0 to 4. |
+| Nothing is marked | The mask from model_1 is empty. Nothing is marked in it. |
+
+If one of several masks is bad, the others are still judged. But a person decides about that image.
+
+Files that are not TIFF, and masks without an image, are left out. The inbox says how many, and names some of them.
+
+## Where results go
+
+Into `results` inside your folder. To choose another place, open "Results are saved in the folder itself" on the start page, or use `--results`:
+
+```sh
+maskcheck run my-images --object lamella --results elsewhere
+```
+
+One results folder belongs to one folder of images.
+
+## New and changed files
+
+- **Run again:** the tool judges only what is new or changed.
+- **You changed a file after you decided about its image:** the image comes back to you, with the reason. After "Retake the image" or "Redo the masks", the new files are judged like a new image.
+- **Judge images as they arrive:** add `--watch` to `maskcheck run`. The tool waits until a new image's files have stopped changing. If the image has fewer masks than there are models, it waits half a minute for the rest.
+
+## Big volumes
+
+A volume needs memory of about its number of pixels × (the bytes of one image pixel + 2 × the number of masks + 2). For 512 × 512 × 512 pixels of one byte and 10 masks, that is about 3 GB. If it is more than four fifths of the computer's memory, the tool does not start on that volume and says so. Big volumes are judged one at a time.
+
+The page shows a small copy: flat images up to 768 pixels wide, volumes up to 64 slices of 256 pixels. The judge gets the full size.
+
+## The three data sets of the hackathon
+
+You can open these as they were downloaded. The tool knows their layout.
+
+| Data | Folder to open holds | Works |
+|---|---|---|
+| Lamella | `data.csv` and `key.csv` | Only inside our repository, as some images are kept for a final check. The masks that a person corrected are left out |
+| Vesicles | `image` and `segmentations` | Anywhere |
+| Placenta | `image` and `segmentations` | Anywhere |

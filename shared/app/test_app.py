@@ -3,10 +3,10 @@
 # dependencies = ["numpy", "tifffile", "imagecodecs", "pillow", "scipy", "scikit-image"]
 # ///
 """Checks the parts that can break: uv run shared/app/test_app.py   (about a minute, makes its own small images, needs no dataset. The last check needs uv, and a network the first time)"""
-import csv, gzip, http.client, http.server, io, json, os, pathlib, re, shutil, signal, socket, subprocess, sys, tempfile, threading, time, tomllib, urllib.request, zipfile
+import concurrent.futures, contextlib, csv, gzip, http.client, http.server, io, json, os, pathlib, re, shutil, signal, socket, subprocess, sys, tempfile, threading, time, tomllib, urllib.request, zipfile
 import numpy as np
 import tifffile
-from mask_inbox import NAME, PASSWORD, Problem, judging, lab, readers
+from mask_inbox import NAME, OBJECTS, PASSWORD, Problem, judging, lab, readers
 from mask_inbox.results import Runner, Store, read_lines
 from mask_inbox.server import App, listen, serve
 
@@ -182,6 +182,13 @@ def test_judges():
     s = go(g, spec=judge_file("dies", body), workers=3)
     assert {i: c["status"] for i, c in s.cases.items()} == {"c0": "done", "c1": "done", "c2": "failed", "c3": "done", "c4": "done"}, {i: c["why"] for i, c in s.cases.items()}
     fails(lambda: judging.load_judge(judge_file("syntax", "def judge(:\n")), "could not be loaded"); fails(lambda: judging.load_judge("nothing.py:judge"), "no judge")
+    # check-judge says what is wrong, shows a crash in full, and what a judge prints in a run is seen
+    ours = lambda *a: subprocess.run([sys.executable, HERE / "run.py", *map(str, a)], capture_output=True, text=True)
+    for name, code, words in (("ok", 0, ("With 3 masks: ok", "With 1 mask: ok", "count as real")), ("mark", 0, ("judge.placeholder = False",)), ("wrong", 1, ("With 3 masks: mask 0 rank_score",)), ("none", 1, ("returned nothing",)), ("raises", 1, ("line 5, in judge",))):
+        out = ours("check-judge", f"{TMP / 'judges' / name / 'j.py'}:judge", "--object", "placenta" if name == "ok" else "lamella")
+        assert out.returncode == code and all(w in out.stdout + out.stderr for w in words), out
+    out = ours("run", f, "--object", "lamella", "--results", TMP / "r-talks", "--judge", judge_file("talks", "def judge(*a): print('hello from the judge'); return good(*a)\n")); assert "hello from the judge" in out.stdout, out
+    out = ours("run", f, "--object", "lamella", "--results", TMP / "r-says", "--judge", f"{TMP / 'judges/raises/j.py'}:judge"); assert "ValueError: no <b>luck</b>" in out.stdout, out
     # the whole product runs on the interface's own smallest judge
     s = go(f, TMP / "r-stand", spec=f"{HERE.parent / 'interface/judgement.py'}:stand_in")
     assert all(c["status"] == "done" and set(c["verdict"].values()) == {"review"} for c in s.cases.values())
@@ -377,6 +384,7 @@ def agree(store, got=None):
     for id, r in rows.items():
         m = last[id]
         assert (r["outcome"], r["decided_by"] or None, r["next_step"] or None, sources[id][int(r["mask"]) - 1] if r["mask"] else None) == (m["outcome"], m["decided_by"], m["next_step"], m["mask"]), (r, m)
+        assert r["source"] == (m["mask"] or "")
         assert (m["event"] == "needs_person") == (m["outcome"] == "review") and m["placeholder_scores"] is (r["placeholder_scores"] == "True")
 
 
@@ -582,6 +590,139 @@ def test_tour_leaves_yours_alone():
     assert not [p for p in SAMPLE.iterdir() if p.name not in ("images", "masks", "CREDITS.txt")], "the tour wrote into the sample itself"
     fails(lambda: serve(App(), port), str(port), "Leave out --port"); fails(lambda: serve(App(), 99999), "Leave out --port")
     temporary = pathlib.Path(app.sample.temporary.name); server.shutdown(); server.server_close(); app.close(); assert not temporary.exists()
+
+
+DOCS = HERE / "mask_inbox/docs"
+FENCE = re.compile(r"^```(\w+) ?(.*)\n((?:.*\n)*?)```$", re.M)
+slug = lambda s: re.sub(r"[^\w -]", "", s.lower()).replace(" ", "-")
+
+
+def test_docs_read_well():
+    """Links lead somewhere, and the pages use only the markdown that docs.js can show."""
+    pages = {f.stem: f.read_text() for f in DOCS.glob("*.md")}
+    listed = re.findall(r"^- \[.+?\]\((.+?)\.md\): ", pages["README"], re.M); assert sorted(listed) == sorted(set(pages) - {"README"}), "README.md is the list of pages"
+    for name, text in pages.items():
+        bare = FENCE.sub("", text); plain = re.sub(r"`[^`\n]+`", "x", bare)
+        assert "```" not in bare and text.startswith("# ") and text.count("—") == 0, name
+        odd = re.search(r"^[ \t]+\S|^[*+] |^#{4}|<\w|(?<!\*)\*(?!\*)|__|\b(simply|just)\b", plain, re.M); assert not odd, (name, odd)
+        heads = re.findall(r"^#+ (.+)", bare, re.M); assert len(heads) == len(set(map(slug, heads))), f"{name} has the same heading twice"
+        for to in re.findall(r"\]\(([^)]+)\)", plain):
+            page, _, at = to.partition("#")
+            if not to.startswith("https://"):
+                assert (DOCS / page).is_file() and (not at or at in map(slug, re.findall(r"^#+ (.+)", pages[page[:-3]], re.M))), (name, to)
+    assert all(f"| `{k}` | {' | '.join(o['classes'])} |" in pages["your-folder"] for k, o in OBJECTS.items()), "the class numbers"
+    # what the tool says about a bad file is what the page says it says
+    f, (im, m) = folder("bad-files", 8, ("model_1",)), picture(shape=(60, 80))
+    m[10:40, 10:40] = 2
+    for k, (image, mask) in enumerate(((im, None), (None, m), (np.stack([im] * 3, -1), m), (im * 0, m), (im, m[:50]), (im, m * .3), (im, m * 4), (im, m * 0))):
+        (f / f"images/c{k}.tif").write_bytes(b"hello") if image is None else save(f / f"images/c{k}.tif", image)
+        (f / f"masks/model_1/c{k}.tif").unlink() if mask is None else save(f / f"masks/model_1/c{k}.tif", mask)
+    table = pages["your-folder"].split("## What goes wrong")[1].split("\n## ")[0]
+    said = [c["why"] for c in go(f).cases.values()]; rows = [r.split("|")[2].strip() for r in table.splitlines() if r.startswith("|")][2:]
+    assert len(said) == len(rows) and all(s.startswith(r) for s, r in zip(said, rows)), [*zip(said, rows)]
+
+
+class Reader:
+    """Someone who follows one page in an empty folder, and types every block as it is printed. Only the ports are others, as these may be in use."""
+    def __init__(self, page):
+        self.page, self.here, self.running, self.out, self.text = page, TMP / "docs" / page, {}, "", (DOCS / f"{page}.md").read_text()
+        self.here.mkdir(parents=True); bin = TMP / "docs-bin"; self.env = {**os.environ, "PATH": f"{bin}{os.pathsep}{os.environ['PATH']}"}
+        holes = [socket.create_server(("127.0.0.1", 0)) for _ in range(3)]
+        self.other = dict(zip(("8321", "8400", "9000"), (str(h.getsockname()[1]) for h in holes))) | {"0.0.0.0": "127.0.0.1", "lab-computer": "127.0.0.1"}
+        [h.close() for h in holes]
+        if "sample my-images" not in self.text:
+            shutil.copytree(SAMPLE, self.here / "my-images")
+
+    def ours(self, s):
+        for a, b in self.other.items():
+            s = s.replace(a, b)
+        return s
+
+    def heard(self):
+        return self.out + "".join(f.read_text() for f in self.here.glob("*.said"))
+
+    def stop(self, *which):
+        for k in which or list(self.running):
+            if p := self.running.pop(k, None):
+                os.killpg(p.pid, signal.SIGTERM); p.wait(20)
+
+    def follow(self):
+        try:
+            for kind, label, body in FENCE.findall(self.text):
+                getattr(self, f"{kind}_")(label, self.ours(body))
+            return self
+        except BaseException as e:
+            self.stop()
+            raise AssertionError(f"{self.page}.md: {e!r}\n{self.heard()[-1500:]}") from e
+
+    def sh_(self, label, body):
+        if "uv tool" in body or "astral.sh" in body:
+            return  # installs. Done by hand, and test_package installs the same thing
+        stays = next((k for k in ("receiver.py", "serve", "demo") if k in body), "page" if body.strip() == NAME else None)
+        if not stays:
+            p = subprocess.run(["bash", "-ec", body], cwd=self.here, env=self.env, capture_output=True, text=True, timeout=60); self.out += p.stdout + p.stderr
+            assert p.returncode == 0 and '"error"' not in p.stdout, (body, p.stdout, p.stderr)
+            return
+        self.stop(stays)
+        said = self.here / f"{len(list(self.here.glob('*.said')))}.said"
+        with open(said, "w") as out:
+            p = self.running[stays] = subprocess.Popen(["bash", "-ec", body], cwd=self.here, env=self.env, stdout=out, stderr=subprocess.STDOUT, start_new_session=True)
+        until(lambda: p.poll() is not None or (self.knock() if stays == "receiver.py" else "Press Ctrl-C" in said.read_text())); assert p.poll() is None, f"{body} did not start"
+        if stays in ("demo", "page"):
+            self.stop(stays)
+
+    def knock(self):
+        with contextlib.suppress(OSError):
+            socket.create_connection(("127.0.0.1", int(self.other["9000"])), 1).close()
+            return True
+
+    def python_(self, label, body):
+        f = self.here / label.removeprefix("at the end of "); assert f.suffix == ".py", f"a block of Python needs the name of its file: {label!r}"
+        f.write_text((f.read_text() if f.exists() else "") + body)
+
+    def csv_(self, label, body):
+        head, *rows = body.splitlines(); there = (self.here / label).read_text().splitlines()
+        assert head == there[0] and set(rows) <= set(there), (label, there)
+
+    def json_(self, label, body):
+        x = json.loads(body)
+        if label == "message":
+            until(lambda: x in [y["message"] for y in read_lines(self.here / "my-images/results/messages.jsonl") if y["kind"] == "message"])
+        elif label == "answer":
+            assert json.dumps(x, separators=(",", ":")) in self.out
+        else:
+            assert label == "error" and x["error"] in (HERE / "mask_inbox/lab.py").read_text(), label
+
+    def text_(self, label, body):
+        if label == "output":
+            until(lambda: all(line in self.heard() for line in body.splitlines()))
+
+    powershell_ = lambda self, label, body: None
+
+
+def test_docs_run():
+    """Every code block in the docs, run as printed."""
+    if os.name == "nt" or not all(map(shutil.which, ("bash", "curl", "uv"))):
+        return print("    skipped: needs bash, curl and uv")
+    (TMP / "docs-bin").mkdir(); (TMP / "docs-bin/tool.py").write_text(f"import sys, webbrowser\nsys.path.insert(0, {str(HERE)!r})\nwebbrowser.open = lambda *a: True\nif __name__ == '__main__':\n    from mask_inbox.cli import main\n    sys.exit(main())\n")
+    (TMP / "docs-bin" / NAME).write_text(f'#!/bin/sh\nexec "{sys.executable}" "{TMP}/docs-bin/tool.py" "$@"\n'); (TMP / "docs-bin" / NAME).chmod(0o755)
+    readers_ = {f.stem: Reader(f.stem) for f in DOCS.glob("*.md")}
+    with concurrent.futures.ThreadPoolExecutor(4) as pool:
+        done = [pool.submit(r.follow) for r in readers_.values()]
+    try:
+        [d.result() for d in done]
+        r = readers_["sending-images"]
+        rows = lambda: {x["case"] for x in csv.DictReader(open(r.here / "cases/results/decisions.csv"))}
+        until(lambda: rows() == {"grid3", "grid4", "grid5"})
+        assert {f.parent.name for f in (r.here / "cases/masks").glob("*/grid3.tif")} == {"model_1", "model_3"} and len(list((r.here / "cases/replaced").rglob("*.tif"))) == 3
+        r = readers_["writing-a-judge"]; r.sh_("", f"{NAME} check-judge my_judge.py:my_judge"); assert "count as real" in r.out
+        # the receiver does the right thing with a repeat and with an old version
+        r = readers_["receiving-decisions"]; message = lambda v: {"case": "img_0022", "version": v, "outcome": "review", "mask": None, "next_step": None}
+        for v in (3, 3, 2, 1, 4):
+            q = urllib.request.Request(f"http://127.0.0.1:{r.other['9000']}/decisions", json.dumps(message(v)).encode()); assert urllib.request.urlopen(q).status == 204
+        assert re.findall(r"^img_0022 version (\d)", r.heard(), re.M) == ["1", "3", "4"] and json.loads((r.here / "last_messages.json").read_text())["img_0022"]["version"] == 4
+    finally:
+        [r.stop() for r in readers_.values()]
 
 
 def test_package():

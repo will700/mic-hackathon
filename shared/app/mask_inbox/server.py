@@ -5,6 +5,7 @@ from . import HERE, NAME, OBJECTS, Problem, judging, lab, readers
 from .results import Lock, Runner, Store
 
 WEB = {"/": "index.html", "/app.js": "app.js", "/style.css": "style.css"}
+DOCS = {"html": "text/html", "js": "text/javascript", "css": "text/css", "md": "text/plain", "webp": "image/webp"}  # the docs folder is also a website of its own
 PICTURE = re.compile(r"/results/cases/([A-Za-z0-9_-]+\.(?:webp|thumb\.webp|masks\.gz))")
 QUIET = 60  # seconds without news before the page says so, or five times the slowest case so far if that is longer
 
@@ -233,6 +234,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if path in WEB:
             name = WEB[path]
             return self.send((HERE / "web" / name).read_bytes(), f"{mimetypes.guess_type(name)[0]}; charset=utf-8")
+        if path == "/docs":
+            return self.send(b"", "text/plain", 301, Location="/docs/")
+        m = re.fullmatch(rf"/docs/([\w-]+\.({'|'.join(DOCS)}))?", path)
+        if m and (f := HERE / "docs" / (m[1] or "index.html")).is_file():
+            kind = DOCS[m[2] or "html"]
+            return self.send(f.read_bytes(), kind if kind.startswith("image") else f"{kind}; charset=utf-8")
         if path == "/api/state":
             return self.send(app.state(int(ask.get("since", "0")) if ask.get("since", "0").isdigit() else 0, ask.get("boot")))
         m = PICTURE.fullmatch(path)

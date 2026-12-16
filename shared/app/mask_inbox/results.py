@@ -270,9 +270,12 @@ class Store:
     def table(self, name):
         said, mode, pc = self.said(), self.mode(), lambda x: "" if x is None else round(100 * x, 1)
         if name == "decisions":
-            rows = [["case", "outcome", "decided_by", "mask", "next_step", "tool_said", "mode", "placeholder_scores"]]
+            rows = [["case", "outcome", "decided_by", "mask", "next_step", "tool_said", "mode", "placeholder_scores", "source"]]
             listed = [c for c in self.cases.values() if c["status"] in ("done", "failed") or said.get(c["id"], {}).get("outcome")]
-            rows += [[c["id"], *self.decision(c, said.get(c["id"], {}), mode), mode, c.get("placeholder_scores", self.run.get("placeholder_scores", True))] for c in listed]
+            for c in listed:
+                what = self.decision(c, said.get(c["id"], {}), mode)
+                source = c["masks"][what[2] - 1]["source"] if what[2] and c.get("masks") else ""  # none while the case is being judged again
+                rows.append([c["id"], *what, mode, c.get("placeholder_scores", self.run.get("placeholder_scores", True)), source])
         elif name == "scores":
             # One column for each reason the judge gave, whatever they are called, after the columns that are always there
             keys = list(dict.fromkeys(r["key"] for c in self.judged() for m in c["masks"] for r in m["reasons"]))

@@ -74,6 +74,7 @@ def start_worker():
     """Stop together with the app, also when it is killed, so nothing keeps writing behind its back."""
     import multiprocessing as mp, signal
     signal.signal(signal.SIGINT, signal.SIG_IGN)  # Ctrl-C is for the app, which then stops us
+    sys.stdout.reconfigure(line_buffering=True)   # we are killed at the end, and what a judge printed would be lost
     parent = mp.parent_process()
     threading.Thread(target=lambda: (parent.join(), os._exit(1)), daemon=True).start()
 
