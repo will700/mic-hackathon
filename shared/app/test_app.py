@@ -779,6 +779,59 @@ FENCE = re.compile(r"^```(\w+) ?(.*)\n((?:.*\n)*?)```$", re.M)
 slug = lambda s: re.sub(r"[^\w -]", "", s.lower()).replace(" ", "-")
 
 
+def test_where_models_go_wrong():
+    """Three models on 12 images of 12 scenes. fine is right. dark marks a crack where the slab is darkest. spill marks the slab too far
+    out, in 9 images, and most in c3. c4 to c6 show one scene."""
+    from mask_inbox import models
+    judge = judge_file("models", "def judge(image, masks, object, spacing=None):\n    out = good(image, masks, object, spacing)\n"
+                       "    for m, x in zip(masks, out['masks']): x['map'] = (m != masks[1]).astype(float)\n    return out\n")
+
+    def make(name, sources, n=12):
+        f = TMP / name
+        for i in range(n):
+            rng = np.random.default_rng(5 if i in (4, 5, 6) else i)
+            im = np.kron(rng.integers(60, 200, (6, 8)), np.ones((20, 20))) + np.random.default_rng(i).normal(0, 2, (120, 160))
+            m = np.zeros((120, 160), np.uint8); m[20:100, 20:140] = 2
+            im[20:60, 20:60] = 20; im[60:100, 60:140] += 40
+            dark, spill = m.copy(), m.copy()
+            dark[25:50, 25:50] = 3
+            spill[20:80 if i == 3 else 40, 140:152] = 2 if i < 9 else 0
+            save(f / f"images/c{i}.tif", im.clip(0, 255).astype(np.uint8))
+            for s, x in zip(sources, (dark, m, spill)):
+                save(f / f"masks/{s}/c{i}.tif", x)
+        return go(f, spec=judge)
+    s = make("models", ("dark", "fine", "spill"))
+    r = models.report(s); by = {m["model"]: m for m in r["models"]}
+    assert r["images"] == 12 and [m["model"] for m in r["models"]] == ["dark", "spill", "fine"], r
+    assert by["dark"]["says"] == "Marks Crack where the others say Lamella, mostly in dark parts of the image." and by["dark"]["more"] == "In 12 of 12 images.", by["dark"]
+    assert by["spill"]["says"] == "Marks Lamella where the others say Background." and by["spill"]["more"] == "In 9 of 12 images.", by["spill"]
+    assert by["fine"]["first"] == [] and "Too few" in by["fine"]["says"], "it blames a model that was never outvoted"
+    first = by["spill"]["first"]
+    assert first[0]["case"] == "c3" and len(first) == 5 and s.cases["c3"]["masks"][first[0]["mask"]]["source"] == "spill" and first[0]["marks"], first
+    assert all(sum(x["case"] in ("c4", "c5", "c6") for x in m["first"]) <= 1 for m in r["models"]) and any(len(x["like"]) == 2 for x in first), "frames of one scene are listed one by one"
+    # the person's word counts more than the other masks: fine is wrong in c0, and spill is right there
+    c = s.cases["c0"]; j = next(j for j, m in enumerate(c["masks"]) if m["source"] == "spill")
+    s.say([{"kind": "answer", "case": "c0", "files": c["files"], "judge": c["judge"], "mask": j + 1, "place": 1, "says": "mask"}])
+    r = models.report(s); by = {m["model"]: m for m in r["models"]}
+    assert r["answers"] == 1 and by["spill"]["more"] == "In 8 of 12 images." and by["fine"]["wrong"] and not by["fine"]["first"] and "Too few" in by["fine"]["says"], by
+
+    app = App(sample=False); app.show(s.path); server = serve(app, 0); threading.Thread(target=server.serve_forever, daemon=True).start()
+    get = lambda path: urllib.request.urlopen(f"http://127.0.0.1:{server.server_address[1]}{path}").read()
+    assert json.loads(get("/api/models"))["models"] and b"modelsPage" in get("/models.js")
+    rows = list(csv.DictReader(io.StringIO(get("/results/correct-first.csv").decode("utf-8-sig")))); server.shutdown(); server.server_close()
+    assert rows[0]["model"] == "dark" and rows[0]["order"] == "1" and rows[0]["compared_with"] == "the other masks", rows[0]
+
+    # where it cannot know, it says so and nothing else
+    two = make("two models", ("dark", "fine"))
+    assert "two models" in models.report(two)["nothing"]
+    for c in list(two.cases.values())[:6]:
+        j = next(j for j, m in enumerate(c["masks"]) if m["source"] == "dark")
+        two.say([{"kind": "answer", "case": c["id"], "files": c["files"], "judge": c["judge"], "mask": j + 1, "place": 1, "says": "others"}])
+    r = models.report(two); assert r["models"][0]["says"].startswith("Marks Crack where you say Lamella") and "In 6 of 12" in r["models"][0]["more"] and {x["from"] for x in r["models"][0]["first"]} == {"your answers"}, r
+    for name, sources, n, word in (("one model", ("dark",), 12, "two or more"), ("numbers", ("pred_1", "pred_2", "pred_3"), 12, "two or more"), ("a few", ("dark", "fine", "spill"), 4, "too few")):
+        s = make(name, sources, n); r = models.report(s); assert list(r) == ["nothing"] and word in r["nothing"] and len(models.table(s)) == 1, r
+
+
 def test_docs_read_well():
     """Links lead somewhere, and the pages use only the markdown that docs.js can show."""
     pages = {f.stem: f.read_text() for f in DOCS.glob("*.md")}

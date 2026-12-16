@@ -118,6 +118,9 @@ counts as wrong where it differs from them. Works on 2D and 3D. It is meant for 
   for it is generic.
 - Cases are images, not sequences: near-identical frames make the "in N% of cases" share look firmer than it is.
 
+- **In the app since 16 Dec** (Yoel with Claude): the page "Where your models go wrong", changed after a check against the corrected masks. What holds and what was left out:
+  `workspaces/yoel/model-page/README.md`.
+
 ## What it means for the tool
 
 - **A condition map is a label-free warning light.** Darkness, low contrast or softness, glow at edges, cracks and

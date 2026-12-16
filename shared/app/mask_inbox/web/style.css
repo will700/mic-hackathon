@@ -200,7 +200,6 @@ kbd { font: var(--regular) var(--t-12)/1 var(--font); color: var(--subtle); bord
 .working progress::-webkit-progress-bar { background: var(--line); }
 .working progress::-webkit-progress-value { background: var(--ink); transition: width .32s linear; }
 .working progress::-moz-progress-bar { background: var(--ink); }
-#models { margin-top: var(--s-4); }
 .routes { display: grid; grid-template-columns: 1.5fr 1fr 1fr; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-2); overflow: hidden; }
 .routes button { display: grid; grid-template-columns: auto 1fr; column-gap: var(--s-3); align-items: center; text-align: left; padding: var(--s-4) var(--s-5); border: 0; border-left: 1px solid var(--line); background: none; color: var(--text); }
 .routes button:first-child { border-left: 0; }

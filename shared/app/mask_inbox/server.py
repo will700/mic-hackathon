@@ -3,10 +3,12 @@ list of what is inside a folder the person chose. For a lab it also takes in cas
 import hashlib, hmac, http.server, ipaddress, json, os, pathlib, re, secrets, shlex, shutil, socket, subprocess, sys, tempfile, threading, time, unicodedata, urllib.parse
 from . import FORMAT, HERE, NAME, OBJECTS, PASSWORD, SECRET, Problem, docs, judging, lab, readers
 from .results import Lock, Runner, Store, now
+from . import models
 
 WEB = {"/": "index.html", **{f"/{x}": x for x in ("app.js", "connect.js", "style.css", "inter.woff2", "start-image.webp", "start-mask.webp")}}
 KEPT = {"woff2": "font/woff2", "webp": "image/webp"}  # the browser keeps these for a day, so the letters are there at once
 DOCS = {"html": "text/html", "js": "text/javascript", "css": "text/css", "md": "text/plain", "json": "application/json", "webp": "image/webp"}  # the docs folder is also a website of its own. Not from mimetypes: on Windows any program can change what that says, and then the page stays empty
+WEB |= {"/models.js": "models.js", "/models.css": "models.css"}
 PICTURE = re.compile(r"/results/cases/([A-Za-z0-9_-]+\.(?:webp|thumb\.webp|masks\.gz))")
 FROM = {"network": "0.0.0.0", "else": "127.0.0.1"}  # who reaches the second address: the network, or only what runs here and passes calls on, such as Tailscale or a web server
 BOXED = bool(os.environ.get(f"{NAME.upper()}_HOST"))  # in a container. It does not know the address others use, and what opens a port is in its settings
@@ -579,6 +581,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self.send(app.state(int(ask.get("since", "0")) if ask.get("since", "0").isdigit() else 0, ask.get("boot")))
         if path == "/api/lab":
             return self.send(app.ends(self.server.server_address[1]))
+        if store and path == "/api/models":
+            return self.send(models.report(store))
+        if store and path == "/results/correct-first.csv":
+            return self.send(store.csv(models.table(store)).encode("utf-8-sig"), "text/csv; charset=utf-8", Content_Disposition='attachment; filename="correct-first.csv"')
         m = PICTURE.fullmatch(path)
         if store and m:
             f = store.path / "cases" / m[1]

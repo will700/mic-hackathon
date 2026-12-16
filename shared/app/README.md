@@ -13,6 +13,7 @@ who work **on** the tool.
 | Connect a lab's software | [Sending images](mask_inbox/docs/sending-images.md), [Receiving decisions](mask_inbox/docs/receiving-decisions.md) |
 | Run it on a lab computer, in a container | [On a lab computer](mask_inbox/docs/on-a-lab-computer.md) |
 | Let Claude Code, Cursor or another agent set it up | [Set it up with a coding agent](mask_inbox/docs/coding-agent.md): prompts to paste |
+| Know what to retrain a model on | [Where your models go wrong](mask_inbox/docs/your-models.md) |
 | Plug in a judge | [Writing a judge](mask_inbox/docs/writing-a-judge.md) |
 | Know its limits, and what was never tested | [What it cannot do](mask_inbox/docs/what-it-cannot-do.md) |
 
@@ -118,6 +119,7 @@ Do not break these. Each has a check in `test_app.py`.
   The key is random, shown once and kept as a hash. It stays on after a restart, and the inbox says so.
 - **A lab can be disconnected, or moved to another folder or kind of object, on the page.** What came in stays, a decision about another kind goes back to the person, and the version numbers go on, or the lab's software would take new decisions for old ones.
 - **Software that asks misses nothing:** `GET /decisions?after=` gives every newest decision once or more, and none that is out of date.
+- **The page about the models says nothing it cannot know.** Too few images, two models without answers, or masks that only have numbers: it says so, and nothing else.
 - **A message to the lab can come twice, and never not at all.** It is in `messages.jsonl` before it is sent.
 - **Another address changes only where messages go.** What waits goes to the new one. What the old one confirmed is not sent again. Without an address, messages wait.
 - **Messages to the lab follow [Standard Webhooks](https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md),** signed with a secret that is shown once. `docs/openapi.json` describes every web call, and a check compares it with what the tool answers.
@@ -134,6 +136,7 @@ Do not break these. Each has a check in `test_app.py`.
 | `mask_inbox/judging.py` | One case: read, judge, check, find the places, write |
 | `mask_inbox/results.py` | The results folder, what the person said, and the run |
 | `mask_inbox/approved.py` | The way out: `results/approved`, with one mask for each accepted image. Its first lines say why copies and no links |
+| `mask_inbox/models.py`, `web/models.js` | Where each model goes wrong, from what is in the results folder. Method from Will. Checked against the truth: `workspaces/yoel/model-page/` |
 | `mask_inbox/server.py` | The page's server, and the web address for cases |
 | `mask_inbox/lab.py` | A lab's two ends: uploads into the folder, decisions out to its address. The page for both is `web/connect.js` |
 | `mask_inbox/judge/` | The judge that comes with the tool |

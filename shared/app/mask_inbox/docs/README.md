@@ -8,6 +8,7 @@ The tool checks masks that a model drew on microscope images, without knowing th
 - [Your folder](your-folder.md): where images and masks go, and what is refused
 - [Checking images](checking-images.md): the inbox, the questions, and how to decide
 - [Reading the results](reading-the-results.md): the folder with the masks to use, and the files around it
+- [Where your models go wrong](your-models.md): what to correct and retrain on first
 - [What it cannot do](what-it-cannot-do.md): read this before you trust an Accept
 - [Set it up with a coding agent](coding-agent.md): prompts to paste into Claude Code, Cursor or another one
 

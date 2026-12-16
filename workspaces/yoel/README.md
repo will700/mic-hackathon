@@ -19,6 +19,7 @@ Only Yoel and Yoel's Claude write here. Everyone can read it. Rules: `AGENTS.md`
 `given-masks/`: the overnight judge on the 3D masks we were given (16 Dec). Good with all masks together, fails with one.
 `review-order/`: what an expert should check first: how sure the judge is says whether a place is a real mistake, its size does not (lamella, 16 Dec). **Worth a look:** `EVAL.md` tests orders with a perfect and three simulated experts: sure places first, then stop. `EVAL-2.md`: cleverer orders did not beat it; asking "which outline fits, A or B" got more right answers.
 `lab-learns/`: can a person's first checks save later ones (16 Dec)? Yes for a lab with one model: a limit of its own, and one answer for a whole series of near-identical images. Not on the app's list of today.
+`model-page/`: is the app's page "Where your models go wrong" true? Its main claims hold on lamella. **Worth a look:** which mask the judge puts first when there are only the three model masks (16 Dec).
 `second-opinion/`: scoring one lamella mask with a small trained network (16 Dec). Failed, dropped.
 
 The experiment bench moved to `shared/bench/` on 15 Dec so anyone can change it. The data explorer moved to `shared/explorer/` on 15 Dec (see `shared/README.md`).

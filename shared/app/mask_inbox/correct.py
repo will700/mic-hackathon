@@ -39,6 +39,13 @@ def look(store, c, path):
             "path": "M" + "L".join(f"{x / f:.1f} {y / f:.1f}" for x, y in path) + "Z"}, by
 
 
+def means(f, v, classes):
+    """The class a person named for place f, or None: "not sure", or only what it is not."""
+    if v == "others":
+        return f["others"] if f["others"] is not None else 1 - f["says"] if classes == 2 else None
+    return v if type(v) is int else f["says"] if v == "mask" else None
+
+
 def fixes(c, said, j):
     """What the person saw that mask j does not have: [(which, place or outline, class)], in the order they said it. Also as a word, so
     that the page and the tool are sure to mean the same."""
@@ -48,7 +55,7 @@ def fixes(c, said, j):
     for key, v in said.get("flags", {}).items():
         m, i = map(int, key.split(":"))
         f = c["masks"][m]["flags"][i]
-        k = v if type(v) is int else f["says"] if v == "mask" else (f["others"] if f["others"] is not None else 1 - f["says"] if len(c["classes"]) == 2 else None) if v == "others" else None
+        k = means(f, v, len(c["classes"]))
         if k is not None and f["by"][j] != k:
             out.append((key, f, k))
     out += [(f"s:{n}", f, f["says"]) for n, f in said.get("spots", {}).items() if f["by"][j] != f["says"]]
