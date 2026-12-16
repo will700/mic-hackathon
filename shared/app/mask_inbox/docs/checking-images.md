@@ -27,7 +27,7 @@ You can start while the tool is still checking other images. The blue button ope
 | You see | Means |
 |---|---|
 | Filled red with a white outline and a number | Likely wrong: most of the other masks say something else there |
-| Red stripes | A small doubt: only some of the others disagree |
+| Red stripes | Less clear: only some of the others disagree |
 
 The list beside the image says what is wrong: "It says Lamella, both others Background." Point at a line to light up its place, or click it to go there. With one or two masks there is too little to compare with, so the tool shows the largest doubts.
 
@@ -47,7 +47,7 @@ The list beside the image says what is wrong: "It says Lamella, both others Back
 
 In a volume, both pictures show the same slice, and the bar under them moves through the slices.
 
-**It asks about the clear places only,** the ones where most of the other masks disagree. The small doubts wait behind the button **Check small doubts**. If no place is clear, it asks nothing and you look for yourself. That does not mean the mask is right, as all masks can share a mistake.
+**It asks about the clear places only,** the ones where most of the other masks disagree. The less clear ones wait behind a button, **Check less clear places**. If no place is clear, it asks nothing and you look for yourself. That does not mean the mask is right, as all masks can share a mistake.
 
 **One answer counts for every mask.** The tool knows what each mask has at that place. So after your answers the masks are put in a new order: the one that agrees with you most often comes first.
 

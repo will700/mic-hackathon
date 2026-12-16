@@ -171,7 +171,7 @@ kbd { font: var(--regular) var(--t-12)/1 var(--font); color: var(--subtle); bord
 .top .grow { flex: 1; min-width: 0; display: flex; justify-content: center; }
 .acts { display: flex; align-items: center; gap: var(--s-1); margin-right: -12px; }  /* the last word ends where the page ends */
 .top > .btn.quiet:first-child { margin-left: -12px; }
-.brand { font-weight: var(--medium); color: var(--ink); text-decoration: none; white-space: nowrap; }
+.brand { display: inline-flex; align-items: center; gap: 0 .35em; min-height: var(--tap); font-weight: var(--medium); color: var(--ink); text-decoration: none; white-space: nowrap; }
 
 /* Queue */
 .queue { max-width: 1120px; margin: 0 auto; padding: var(--s-6) var(--s-5) var(--s-7); }
@@ -545,4 +545,9 @@ body:has(.connect) #lab { display: none; }  /* this page says it itself */
   #tour .tip.low { padding: 10px var(--s-4); }  /* over the header, so that both pictures and the answers stay free */
   #tour .tip.low h2 + p { display: none; }
   #tour .tip.low > div { margin-top: 0; }
+}
+@media (max-width: 380px) {  /* the smallest phones, and a phone at a larger letter size: the buttons get a line of their own */
+  .top:has(.acts) { height: auto; min-height: 56px; flex-wrap: wrap; padding-block: var(--s-2); }
+  .top:has(.acts) .grow:empty { display: none; }
+  .acts { margin-left: -5px; }
 }

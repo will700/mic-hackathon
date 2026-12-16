@@ -293,11 +293,11 @@ def work(case, object, spec, out):
         pictures = judge_files(case, object, judge, about["cuts"], entry)
     except Problem as e:
         why, *more = e.args
-        entry.update(status="failed", why=why, error=more[0] if more else "", fix=more[1] if len(more) > 1 else "Fix the file and run the tool again. The case then comes back here by itself.")
+        entry.update(status="failed", why=why, error=more[0] if more else "", fix=more[1] if len(more) > 1 else "Fix the file and run the tool again. The image then comes back here by itself.")
         pictures = {}
     except Exception as e:  # a file or a judge did something nobody thought of. It may cost this case, never the run
         traceback.print_exc()
-        entry.update(status="failed", why="This case could not be judged.", error=f"{type(e).__name__}: {e}"[:400], fix="Look at the files of this case and run the tool again.",
+        entry.update(status="failed", why="This image could not be judged.", error=f"{type(e).__name__}: {e}"[:400], fix="Look at the files of this image and run the tool again.",
                      masks=[], order=[], verdict=dict.fromkeys(MODES, "review"))
         pictures = {}
     entry["seconds"] = round(time.monotonic() - began, 2)
@@ -345,11 +345,11 @@ def judge_arrays(case, object, judge, cuts, entry, seen):
     lo, hi = np.percentile(grey, (.5, 99.5))
     grey = (np.clip((grey - lo) / max(hi - lo, 1e-9), 0, 1) * 255).astype(np.uint8)
 
-    crash = "The case is fine, the judge is not. Fix the judge and run the tool again."
+    crash = "The image is fine, the judge is not. Fix the judge and run the tool again."
     try:
         said = judge(image, list(masks), object, spacing)
     except (Exception, SystemExit) as e:
-        raise Problem("The judge failed on this case.", f"{type(e).__name__}: {e}"[:400], crash)
+        raise Problem("The judge failed on this image.", f"{type(e).__name__}: {e}"[:400], crash)
     try:
         check(said, masks)
     except Exception as e:

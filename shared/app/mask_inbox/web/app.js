@@ -246,8 +246,8 @@ function strip() {
     : r.status === 'running' ? ['spin', `Checking image ${Math.min(r.done + 1, r.total)} of ${r.total}`, [on, r.seconds_left && `About ${lasting(r.seconds_left)} left`].filter(Boolean).join('. '), 'pause', 'Pause']
     : r.status === 'watching' ? ['still', 'Waiting for new images', `${plural(r.done, 'image')} checked so far.`]
     : r.status === 'paused' ? ['still', `Paused. ${at} images checked`, 'What is done is saved.', 'continue', 'Continue']
-    : r.status === 'failed' ? ['alert', `The run failed. ${at} images checked`, r.error, 'continue', 'Try again']
-    : r.status === 'stopped' ? ['alert', `The run stopped. ${at} images checked`, 'The tool was closed before it was done. What is done is saved.', 'continue', 'Continue']
+    : r.status === 'failed' ? ['alert', `Something went wrong. ${at} images checked`, r.error, 'continue', 'Try again']
+    : r.status === 'stopped' ? ['alert', `Stopped. ${at} images checked`, 'The tool was closed before it was done. What is done is saved.', 'continue', 'Continue']
     : sync.watched ? ['accept', `Finished. ${plural(r.total, 'image')} checked`, ALL.some((c) => c.status === 'failed') ? `${ALL.filter((c) => c.status === 'failed').length} could not be judged. They are under Needs you.` : 'Every image has a result.'] : [];
   if (!title) { el.innerHTML = ''; return; }
   if (el.dataset.look !== `${look}${act}` || !$('.working')) {
@@ -508,7 +508,7 @@ function caseView(c, checking) {
   const places = () => (st.step === 'check' ? flags().map((f, i) => ({ m: st.mask, i, f })).filter(({ i }) => got(i) != null || i === st.flag || due(st.mask).includes(i))
     : [...shown1(), ...(asked() ? [] : doubts(sel()).map(({ f, i }) => ({ m: sel(), i, f })).filter((x) => answers()[`${x.m}:${x.i}`] == null))]);
   const shown1 = () => told(c).filter((x) => x.v !== 'else' || !drawn(x.f));  // a place they drew themselves is there once, as their drawing
-  // The places that the result names: what the tool asks about, or else its small doubts
+  // The places that the result names: what the tool asks about, or else the less clear ones
   const doubts = (j) => c.masks[j].flags.map((f, i) => ({ f, i })).slice(0, first(c, c.masks[j]) || ROUND);
   // Places on this slice. The one being asked about stays visible on every slice, dashed, so the eye keeps its spot.
   // The other places wait in the panel, so only one thing on the image asks for attention.
@@ -583,7 +583,7 @@ function caseView(c, checking) {
     $('.map canvas').getContext('2d').drawImage($('.zoom canvas'), 0, 0);
     document.querySelectorAll('[data-look]').forEach((b) => { const k = b.dataset.look; b.setAttribute('aria-checked', k === view); b.hidden = k === 'before' ? !fixed().length : k === 'error' && st.step !== 'result'; if (k === 'mask') b.textContent = fixed().length ? 'Corrected' : 'Mask'; });
     $('.looks').hidden = asking();  // while asking there is the plain image: it says nothing about any mask
-    $('.keys').innerHTML = view === 'none' && !two_ ? '' : (view === 'error' ? '<span class="key" style="--c:var(--error)">Likely wrong</span><span class="key striped">Small doubt</span>' : '') + (st.data ? legend.filter((_, k) => has(k + 1)) : legend).join('');
+    $('.keys').innerHTML = view === 'none' && !two_ ? '' : (view === 'error' ? '<span class="key" style="--c:var(--error)">Likely wrong</span><span class="key striped">Less clear</span>' : '') + (st.data ? legend.filter((_, k) => has(k + 1)) : legend).join('');
     if (c.slices > 1) {
       const p = c.masks[sel()].profile, most = Math.max(...p, 1), f = flags()[st.flag];
       document.querySelectorAll('.bars i').forEach((el, i) => { el.style.height = `${100 * p[i] / most}%`; el.className = i === st.z ? 'on' : ''; });
@@ -729,8 +729,8 @@ function caseView(c, checking) {
     if (told(c).length) return `<div class="part"><h3>Your answers</h3>${shown1().map((x) => { const v = verdict(x), here_ = c.classes[x.f.by[j]]; return spotRow(x.m, x.i, `<span class="pin ${v}">${mark(x)}</span>`, v === 'fixed' ? `Was ${norm(here_)}, now ${word(x.f, x.v)}.` : `You said ${word(x.f, x.v)}.${v === 'unsure' ? ' Nothing changed.' : ` Mask ${j + 1} says ${v === 'right' ? 'the same' : norm(here_)}.`}`, v === 'fixed' && !locked() ? `<button class="link" data-back="${x.m}:${x.i}" aria-label="Put place ${count_(x)} back as it was">Put back</button>` : ''); }).join('')}</div>`;
     if (!n) return '';
     const many = (k, w) => (n < MOST ? plural(k, w) : `${k} or more ${w}s`), rows = doubts(j).map(({ f, i }, k) => spotRow(j, i, `<span class="pin">${k + 1}</span>`, against(f, j))).join(''), left = n - doubts(j).length;
-    if (r !== 'accept' && first(c, c.masks[j])) return `<div class="part"><h3>Where ${c.masks.length > 1 ? `mask ${j + 1}` : 'it'} ${compared(c) ? 'is likely' : 'may be'} wrong</h3>${rows}${left ? `<p class="small subtle">And ${many(left, 'smaller doubt')}.</p>` : ''}</div>`;
-    return `<div class="part"><details id="doubts" ${st.doubts ? 'open' : ''}><summary>${r !== 'accept' ? many(n, 'small doubt') : `${many(n, 'doubt')} that did not change this`}${icon('down')}</summary>${rows}</details></div>`;
+    if (r !== 'accept' && first(c, c.masks[j])) return `<div class="part"><h3>Where ${c.masks.length > 1 ? `mask ${j + 1}` : 'it'} ${compared(c) ? 'is likely' : 'may be'} wrong</h3>${rows}${left ? `<p class="small subtle">And ${many(left, 'less clear place')}.</p>` : ''}</div>`;
+    return `<div class="part"><details id="doubts" ${st.doubts ? 'open' : ''}><summary>${r !== 'accept' ? many(n, 'less clear place') : `${many(n, 'place')} in doubt`}${icon('down')}</summary>${rows}</details></div>`;
   }
   function panel() {
     const had = document.activeElement?.closest('.panel'), n = flags().length;
@@ -763,7 +763,7 @@ function caseView(c, checking) {
       const check = open_ && left ? `<button class="btn tall ${!stuck ? 'main' : ''}" id="again">${icon('flag')}Check ${plural(left, t ? 'more place' : 'place')}<kbd>C</kbd></button>` : '';
       const reask = open_ && !left && vague ? `<button class="btn tall main" id="reask">${icon('flag')}Look again at ${vague === 1 ? 'the open place' : `the ${vague} open places`}<kbd>C</kbd></button>` : '';
       // Asking about these gained little in our test, and cost something when the person was wrong. So it is there, and quiet
-      const n = open_ ? Math.min(ROUND, rest) : Math.min(ROUND, left + rest), calm = !check && n && !locked() ? `<button class="btn quiet" id="again">${icon('flag')}Check ${n === 1 ? 'one' : n} ${c.masks[on].flags[unseen(on)[0]].sure ? `${t ? 'more ' : ''}${n === 1 ? 'place' : 'places'}` : `small ${n === 1 ? 'doubt' : 'doubts'}`}${reask ? '' : '<kbd>C</kbd>'}</button>` : '';
+      const n = open_ ? Math.min(ROUND, rest) : Math.min(ROUND, left + rest), calm = !check && n && !locked() ? `<button class="btn quiet" id="again">${icon('flag')}Check ${n === 1 ? 'one' : n} ${c.masks[on].flags[unseen(on)[0]].sure ? `${t ? 'more ' : ''}${n === 1 ? 'place' : 'places'}` : `less clear ${n === 1 ? 'place' : 'places'}`}${reask ? '' : '<kbd>C</kbd>'}</button>` : '';
       main = `<div class="part"><h2 class="head" tabindex="-1">${head}</h2><p>${esc(text)}</p>${st.last ? '<button class="link" id="undo">Undo last answer</button>' : ''}${said(c).outcome ? `<button class="link" id="reopen">Undo my decision${told(c).length ? ' to change my answers' : ''}</button>` : ''}${c.slices > 1 || check || locked() ? '' : `<button class="link" id="missed">Mark a mistake it missed</button>`}</div><div class="part">${ranking()}</div>${spots()}`;
       foot = `${open_ && t && stuck ? '<p class="small">This is your call. The mask is wrong in places you checked.</p>' : ''}${check}${reask}${fix}${accept}${calm}<p class="small subtle or">${r === 'reject' ? 'What should happen next?' : 'Or send it back'}</p>${back}`;
     }
@@ -869,7 +869,7 @@ function start() {
       <h3 id="kind-h">What is in the images?</h3>${f.guess ? '' : '<p class="small" id="pick">Pick one to start.</p>'}
       <div class="choice" role="radiogroup" aria-labelledby="kind-h">${Object.entries(OBJECT).map(([k, n]) => `<button role="radio" data-kind="${k}" aria-checked="${k === f.guess}">${n}</button>`).join('')}</div>
       <details class="where"><summary>Results are saved in the folder itself${icon('down')}</summary><label class="small" for="results">Save them here</label><input class="field" id="results" autocomplete="off" spellcheck="false" value="${esc(f.results)}"></details>
-      ${RUN && RUN.status === 'running' && RUN.mine ? `<p class="warn">${icon('alert')}<span>This pauses the run that is going now. Open its folder again to carry on.</span></p>` : ''}
+      ${RUN && RUN.status === 'running' && RUN.mine ? `<p class="warn">${icon('alert')}<span>The images that are being checked now will wait. Open their folder again to carry on.</span></p>` : ''}
       <button class="btn big" id="begin" disabled>Start checking${icon('next')}</button>`;
     if (!f.results.startsWith(f.folder)) $('.where summary').firstChild.textContent = 'Where results are saved';
     $('#found').hidden = false;

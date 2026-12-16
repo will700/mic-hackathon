@@ -340,9 +340,9 @@ class Store:
                     continue
                 c = self.cases.get(line.get("case"))
                 if not c or c["status"] not in ("done", "failed") or line.get("files") != c["files"] or line.get("judge") != c["judge"]:
-                    raise Problem("This case has changed since you opened it. Look at it again before you decide.")
+                    raise Problem("This image or its masks changed since you opened it. Look at it again before you decide.")
                 if kind == "decision" and "saw" in line and line["saw"] != self.said(c["id"]).get(c["id"], {}).get("outcome"):
-                    raise Problem("This case was decided in another window a moment ago. Look at it again.")
+                    raise Problem("This image was decided in another window a moment ago. Look at it again.")
                 if kind == "decision":
                     open_[c["id"]] = not line.get("outcome")
                 elif not open_.get(c["id"], not self.said(c["id"]).get(c["id"], {}).get("outcome")):  # else the mask that was accepted and the one on the screen are two
@@ -772,7 +772,7 @@ class Runner:
             self.store.write(force=False)
         self.on_case(entry)
 
-    def crashed(self, case, why="The judge crashed on this case.", error="Its process stopped without a message. Often the computer ran out of memory.",
+    def crashed(self, case, why="The judge crashed on this image.", error="Its process stopped without a message. Often the computer ran out of memory.",
                 fix="Fix the judge, or close other programs, and run the tool again."):
         entry = {"id": case["id"], "file": judging.file_name(case["id"]), "status": "failed", "object": self.object, "files": case["files"], "judge": self.judge["version"],
                  "placeholder_scores": self.judge["placeholder"], "classes": OBJECTS[self.object]["classes"], "masks": [], "order": [], "verdict": dict.fromkeys(MODES, "review"),
