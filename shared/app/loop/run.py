@@ -17,8 +17,10 @@ from scipy import ndimage
 from mask_inbox import HERE, OBJECTS, Problem, readers, server
 
 PAGE = pathlib.Path(__file__).with_name("loop.html")
-# In this order. Two that no model gets right (0034, 0084), and some that the tool asks about
-ORDER = [f"img_{n}" for n in "0004 0007 0022 0018 0034 0044 0054 0019 0060 0102 0067 0059 0084 0127 0129 0096 0157 0147 0159 0169".split()]
+# What is in the sample, in this order, so that each way out is seen early. Two that no model gets right (0034, 0084), and six that the tool asks about.
+# An image that is new in the sample comes in the middle
+FIRST, LAST = "0004 0007 0022 0018 0034 0044 0054".split(), "0060 0102 0067 0059 0084 0127 0129 0096 0157 0147 0159 0169".split()
+ORDER = sorted((f.stem for f in (HERE / "sample/images").glob("*.tif")), key=lambda i: (FIRST + [None] + LAST).index(i[4:] if i[4:] in FIRST + LAST else None))
 SPOILED = {"img_0007", "img_0044", "img_0102", "img_0129"}
 PACE, WORK = 5, 1.8  # seconds between two images, and for a segmentation
 TRIES = 2            # times the tool may send a case back before it goes on the pile for training. A person may as often as they like
