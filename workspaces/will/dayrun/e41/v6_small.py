@@ -74,7 +74,7 @@ def report():
                 bs = [rng.choice(d, len(d)).mean() for _ in range(2000)]
                 out.append(f"- {k} masks, {rule}: {d.mean():+.2f} ({np.percentile(bs, 2.5):+.2f} to {np.percentile(bs, 97.5):+.2f})")
         out.append("")
-    txt = "\n".join(out); open(os.path.join(HERE, "report_e41.md"), "w").write(txt); print(txt)
+    txt = "\n".join(out); open(os.path.join(HERE, "report_e41_tables.md"), "w").write(txt); print(txt)
 
 
 if __name__ == "__main__":

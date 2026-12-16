@@ -7,3 +7,4 @@
 - **Needs:** workstation or CPU (Will day run or Yoel)
 - **Owner:** Will (day run), since 2026-12-16
 - **Source:** workspaces/fred/fewer-masks/fred_3d_v6_smallsets.py; workspaces/will/dayrun/e36/report_e36.md
+- **Result:** 2026-12-16. Yes: Fred's average of reference and median-overlap ranks beats judge v6 for 3-5 given 3D masks (vesicles +0.09/+0.04/+0.46, placenta +0.12/+0.23/+0.13 order); v6's STAPLE at exactly 5 vesicle masks orders at 0.19 vs median 0.57 (real labels 0.46 vs 0.78); from 6 masks keep v6 Details: `workspaces/will/dayrun/e41/report_e41.md`
