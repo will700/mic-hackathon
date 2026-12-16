@@ -343,7 +343,8 @@ def test_corrected():
     old = (f / "results/answers.jsonl").read_bytes(); line = next(x for x in read_lines(f / "results/answers.jsonl") if x["kind"] == "answer")  # a file from before that rule: back to the person, never accepted in silence
     with open(f / "results/answers.jsonl", "a") as a: a.write(json.dumps({**line, "says": 4, "person_says": "Vacuum"}) + "\n")
     t = Store(f / "results"); assert t.said("a")["a"]["held"] == "answers" and "corrected" not in t.said("a")["a"] and next(csv.DictReader(t.table("decisions").splitlines()))["outcome"] == "review"
-    (f / "results/answers.jsonl").write_bytes(old)
+    t.say([undo]); assert not out.exists(), "a corrected mask that nobody accepts any more was left there"
+    (f / "results/answers.jsonl").write_bytes(old); s = Store(f / "results")
     s.say([undo, new]); assert not out.exists() and "outcome" not in said()
     fails(lambda: accept("0:0=2"), "answers changed"); accept("0:0=4"); assert (tifffile.imread(out)[501:560, 601:701] == 4).all(); s.say([undo])
     for says, n in (("unsure", 0), ("mask", 0), ("others", 1)):

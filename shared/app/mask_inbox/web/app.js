@@ -289,12 +289,13 @@ async function download(name) {  // the tool makes these files, so the page and 
 /* Case */
 // An answer or a decision counts only if the question or result it is about has been on the screen for a moment, and the press began on
 // it. Else a double click or a held key also settles the next image, which nobody has seen. The one rule for mouse, touch and keys
-const press = { at: 0, held: false, shown: 0, slow: false };  // shown: when the panel last changed. slow: to a result right after a question, where the same key means something else
-addEventListener('pointerdown', () => { press.at = performance.now(); press.held = false; }, true);
-addEventListener('keydown', (e) => { press.held = e.repeat; if (!e.repeat) press.at = performance.now(); }, true);
+const press = { at: 0, held: false, shown: 0, slow: false, twice: false };  // shown: when the panel last changed. slow: to a result right after a question, where the same key means something else
+addEventListener('pointerdown', () => { press.at = performance.now(); press.held = press.twice = false; }, true);
+addEventListener('mousedown', (e) => { press.twice = e.detail > 1; }, true);  // the second of a double click, however slow the person has set it
+addEventListener('keydown', (e) => { press.held = e.repeat; press.twice = false; if (!e.repeat) press.at = performance.now(); }, true);
 addEventListener('keyup', (e) => { press.held = false; ups?.(e); }, true);
 addEventListener('blur', () => ups?.({ key: 'P' }));
-const meant = () => { const t = performance.now(), from = t - press.at < 1000 ? press.at : t; return !press.held && from - press.shown > (press.slow ? 1000 : 400); };  // a click without a press comes from a screen reader
+const meant = () => { const t = performance.now(), from = t - press.at < 1000 ? press.at : t; return !press.held && !press.twice && from - press.shown > (press.slow ? 1000 : 400); };  // a click without a press comes from a screen reader
 let shown = null, loaded = {};  // loaded: the masks of the case on screen. One case at a time, as a volume takes tens of megabytes here
 function unpack(c) {
   const from = picture(c, 'masks.gz');

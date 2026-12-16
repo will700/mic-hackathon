@@ -369,7 +369,8 @@ class Store:
                 else:
                     raise Problem("That is neither an answer nor a decision.")
                 done.append({**new, "files": c["files"], "judge": c["judge"], "placeholder_scores": c["placeholder_scores"]})
-            stuck, before = [], {x["case"]: self.said(x["case"]).get(x["case"], {}).get("corrected") for x in done if x["kind"] == "decision"}
+            # The last corrected file of each case, also if its decision does not hold any more
+            stuck, before = [], {x["case"]: next((y["corrected"] for y in reversed(self.lines) if y["kind"] == "decision" and y.get("case") == x["case"] and y.get("corrected")), None) for x in done if x["kind"] == "decision"}
             try:
                 with self.approved.alone():
                     self.approved.before(done)  # a mask that is not accepted any more leaves the folder first
