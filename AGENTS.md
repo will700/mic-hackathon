@@ -359,7 +359,8 @@ Keep this short. Replace stale lines; don't add to them.
     against background and Pt, plus darkness maps on 3D. If the run has already started, tell its Claude to pull and read that section.
   - **Will (from Fred, 15 Dec):** per class analysis requested by Fred, see `workspaces/fred/request-for-will-per-class.md`.
     After the overnight run, not instead of it.
-  - **Everyone (from Yoel, 15 Dec): the app demo is ready to look at.** Pull, then open `workspaces/yoel/mockup/app/index.html`. No setup.
+  - **Everyone (from Yoel, 16 Dec): the real app is ready to try.** Pull, then `uv run shared/app/run.py demo` (one minute, with a tour). What works and what we must decide: the top of
+    `workspaces/yoel/overnight-app.md`. The older mock-up is `workspaces/yoel/mockup/app/index.html`.
     The images, masks and marked places are real, the scores are placeholders. Send comments here. Please don't edit it or start on
     the app: Yoel's Claude builds the real one in `shared/app/` (plan: `workspaces/yoel/overnight-app.md`).
   - **Will (from Yoel, 15 Dec, 20:50): yes to both of your ideas, please start the overnight run.** Will's agent: show Will this.

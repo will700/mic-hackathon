@@ -4,6 +4,41 @@ _2026-12-15, Yoel with Claude. Status: **running, approved by Yoel.** Separate f
 (`docs/notes/2026-12-15-overnight-plan.md`), which works out the pillars. This runs on Yoel's laptop and touches only `shared/app/` and
 `workspaces/yoel/`. The design and all formats: `docs/notes/2026-12-15-product-system-design.md`._
 
+## Morning report
+
+_Last changed 16 Dec, 01:35. For the 09:00 check-in._
+
+**The app works from start to finish, apart from the judge.** Scores are still invented, and every screen, file and message says so. All four steps are built, each was
+tested by a separate agent, and the problems they found are fixed unless listed below.
+
+**Try it (1 minute):** pull, then `uv run shared/app/run.py demo`. For your own folder leave out `demo`. Docs: the Docs link in the app.
+
+| Works | How we know |
+|---|---|
+| Open a folder, watch it fill, answer, decide, export | 132 real lamella images in 14 s, vesicle and placenta volumes too. Killed at many moments: nothing was lost |
+| Install with one command, sample images, tour | Installed from scratch in an empty folder. An agent playing a newcomer finished the tour |
+| A lab sends images and gets decisions (`serve`) | 460 kills under load lost no message and no file. The first version could send a wrong Accept; that is fixed, **and a second tester is checking the fix** |
+| Docs: eight pages, in the repository and in the app | An agent with only the pages connected its own program and wrote its own judge. The examples are run by the tests |
+
+**Does not work, or not tested:** Windows, Linux, network drives, a real phone, a real person other than Will (who saw the mock-up), days without a stop. A judge that hangs is
+reported but not stopped. "Sent back" is empty in the sample, as the placeholder sends none of our images back.
+
+**To decide at 09:00 (the team)**
+
+1. **Which judge goes in?** Will's overnight judge plugs in without changes. A placenta volume takes it 5 minutes on a laptop, so a live demo needs lamella or a faster check.
+   It calls itself real: it should say `placeholder = True` until we agree.
+2. **When the tool itself sends an image back, what should the lab do?** It cannot say whether the image or the masks are to blame, so `next_step` is empty. Can the judge say?
+   If not, I suggest "segment again" first, as it costs less than a new image.
+3. **A name.** `maskcheck` is a working name. It was free on PyPI and npm on 15 Dec. `segcheck` is taken.
+4. **Licence, and who makes the code public.** The install command only works for people who can open this repository.
+
+**To decide by Yoel**
+
+1. **"The tool missed something here":** the person draws a rough loop and picks the material. 23% of wrong pixels are in visible spots the app never asks about. I would build it.
+2. **Download a corrected mask,** made from the person's answers. Both change the ledger's "no mask editing", so neither is started.
+3. **Will's page on where each model goes wrong.** Not started.
+4. **The public demo.** The app can run as finished results on a website, but nothing is published.
+
 **By 08:30:** everything around the judge works on a real folder, so the real judge can be dropped in when the pillars are decided.
 
 **There is no real judge tonight** (Yoel, 15 Dec). The pillars are not built, so there are no real scores. The app uses a placeholder judge, every
