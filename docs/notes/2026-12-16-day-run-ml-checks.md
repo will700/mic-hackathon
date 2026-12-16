@@ -9,7 +9,7 @@ on from `workspaces/will/dayrun/STATE.md`. **To stop it:** `touch data/_work/day
 
 ## Morning brief
 
-_Rewritten by the day-run Claude after every finished experiment and at least every 90 minutes. Last: 16 Dec 12:40 UK. Every number with its interval: `workspaces/will/dayrun/results.tsv`;
+_Rewritten by the day-run Claude after every finished experiment and at least every 90 minutes. Last: 16 Dec 13:00 UK. Every number with its interval: `workspaces/will/dayrun/results.tsv`;
 tables `report.md` (truth = vote), `report_final.md` (real labels, looked at once), `e5/` to `e9/`; the deliverable `reference/README.md`._
 
 **Answer: for one or two given 3D masks, compare each with a reference model we trained; it is built, tested and ready for the judge's owner.** A small 2D U-Net
@@ -21,7 +21,7 @@ trained on the vote of the given masks of *other* volumes; a mask's Dice with it
 | Situation | Use | Evidence | Instead of (judge v5 / one-mask checks) |
 |---|---|---|---|
 | Vesicles, 1 mask | reference | order 0.66 (0.53 to 0.75); vote, 42 volumes: 0.72 | 0.27 / -0.09 |
-| Placenta, 1 mask | reference (self-fit is an equal fallback without weights) | real labels: order 0.95, 0.96 (2 volumes), mask size alone 0.90, 0.57; by vote (16 volumes): reference 0.81, self-fit 0.81, size 0.70; a combination chosen in folds gains nothing held out (0.82) | 0.10 / 0.38 |
+| Placenta, 1 mask | reference (self-fit is an equal fallback without weights) | real labels: order 0.95, 0.96 (2 volumes), mask size alone 0.90, 0.57; by vote (16 volumes): reference 0.81, self-fit 0.81, size 0.70; a combination chosen in folds gains nothing held out (0.82). Prefer the reference to size: a smooth blob in the wrong place lowers the reference's score in 98% of masks, size rewards it (E20) | 0.10 / 0.38 |
 | 3D, 2 masks | reference (agreement gives both the same number) | vote: Dice lost by the pick 0.004 vesicles, 0.002 placenta (random 0.020, 0.031) | |
 | 3D, 3+ masks: Accept? | yes, the top mask by agreement when its agreement is at least the lowest seen (vesicles 0.748, placenta 0.792) | top is bad in 0 of 58 volumes with all masks (vote), 3-5% with 3 masks; real labels 7 of 7 good (E19) | always Review |
 | Vesicles, 3+ masks | agreement | 0.88 order; adding the reference costs a little (vote: -0.019 spot) | |
