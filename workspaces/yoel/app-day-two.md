@@ -65,3 +65,5 @@ the web calls are described in OpenAPI, the server is a normal container with on
 - 14:25: Yoel's idea: a monkey in the porcelain shop. Agent M started; finds are in `workspaces/yoel/monkey/found.md`.
 - 14:30 (G): the page "Connect your lab" and messages by the Standard Webhooks spec, checked against its official example and library. `docs/openapi.json` describes the web calls. **For H:** set `MASKCHECK_WEBHOOK_SECRET`, or keep the
   folder `$XDG_CONFIG_HOME/maskcheck` between starts. Otherwise a new container makes a new signing secret, and the lab's software refuses its messages. The page shows `http://127.0.0.1:PORT/cases` as the address to send to.
+  **Also for H:** when your docs page is there, add the quiet line to `web/connect.js`, right after the last `</details>` in `labOn`: `<p class="small"><a href="docs/#NAME" target="_blank" title="Opens in a new tab">Let a coding agent set this up</a></p>`.
+  It is not in yet, as the link would lead nowhere.
