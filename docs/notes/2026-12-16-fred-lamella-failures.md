@@ -2,8 +2,19 @@
 
 2026-12-16, Fred. Source: runs on Fred's laptop, code in `workspaces/fred/failures/` and `workspaces/fred/standalone/`. Status: ongoing; tagging the failures comes next.
 
-None of today's new ideas clearly beats judge version 5. Checking that borders follow lines in the image does not work in any of 39 versions;
-counting faint borders less is a candidate, not a result. Version 5 gets much of its skill from hairline strips along borders, and from a side effect that rejects masks with stray cracks.
+None of today's new lamella border ideas beat judge version 5 or v6; Fred's verified wins that carry into the judges are listed in the summary table below.
+
+## Fred's verified contributions for optimising the judges (tracker)
+
+_Labelled as Fred's work so Will and Yoel can track what to keep or fold into Judge v6 and `shared/app/`._
+
+| Fred's contribution | What it does / what it found | Evidence | Status in judges |
+|---|---|---|---|
+| **1. Fred's one-piece lamella rule** | Masks with >0.1% of lamella outside its biggest piece go last | +5.6 to +6.8 pts/seq, 0 broken (`standalone/shape_rules.py`, Will E24) | **In Judge v5, Judge v6, and `judge100`** (81.8% -> 84.8%) |
+| **2. Fred's 2–5 mask 3D rule** | Use reference model / average rank instead of agreement when a volume has only 2–5 masks | 5 labelled vols (`fewer-masks/fred_3d_v6_smallsets.py`, k=3: 0.541 -> 0.640); confirmed on 58 vols in Will **E36** | Ready in `judge_with_reference_accept_small`; **testing in Judge v6 now (Will E41)** |
+| **3. Fred's weightless 1-mask error-map check (E42)** | Exposed Judge v6's weightless fallback catching only 23% of wrong pixels at 10% area (Fred step map 85%; plain border band 86%) | Will **E42** (`workspaces/will/dayrun/e42/report_e42.md`) | **Recommended for Judge v6:** swap weightless `fit_self` fallback to plain border band (+63 pts) |
+| **4. Fred's stray-crack discovery** | Found v5's accidental `-1e9` crack penalty on `<20` unanimously agreed crack px | `failures/lines/why_0121.py` | Named as a reason in **Judge v5**; led to supermajority (`>= 3/4`) crack fix in **Judge v6** |
+| **5. Fred's look/check half split & overfitting audits** | Kept lamella rule-building honest (`failures/split.csv`); caught in-sample 96.6% v6 error map & 2.5D E22 gap | `docs/notes/2026-12-16-overfitting-audit-recent-models.md` | Used to validate **Judge v6**; triggered `yoel-one-mask-folds.req` and `ws_ref_25d_staple.py` fixes |
 
 ## Read this first: these numbers use Fred's own split
 
@@ -29,7 +40,7 @@ team numbers on all 132 dev images.** The 37 locked holdout images are not used 
 | Borders follow image lines: strength, direction, Fourier, edges blurred by 1 to 8 px | look, n = 65 | 31 | 23 images; another version 33% per sequence | 38 images, 48% | no |
 | Sides carry on in a straight line where the edge is faint | look, n = 65 | 8 | 22 images, 29% per sequence | 38 images, 48% | no |
 | Faint Pt sides count less in version 5 | look, n = 65 | 4 | 37 images, 48% per sequence | 38 images, 48% | no |
-| Every disputed place counts by how visible its edge is | look, n = 65 | 1 | 40 images, 48%; with the one piece rule 42 images, 51% | 38 images, 48%; with the rule 39 images, 49% | candidate, below the bar |
+| Every disputed place counts by how visible its edge is | look, n = 65 | 1 (+ Will E43 on v6) | v5 + 1pc: 42 imgs, 51% (5 seeds 50.4%); **v6 (Will E43): 55.4% img, 50.8% seq** | v5 + 1pc 49%; **v6 60.9% seq** | **no, dropped** (hurts v6 by -10.1 pts, fixes 2 / breaks 10) |
 | No single pixel can cost more than 10, 5 or 3 points | look, n = 65 | 3 | 27 images, 26% per sequence | 38 images, 48% | no, much worse |
 | Disputed strips thinner than 3 px do not count | look, n = 65 | 1 | 16 images, 17% per sequence | 38 images, 48% | no, much worse |
 | No stray enclosed islands ($\ge 50$ px, allowing `vacuum` in `Pt`), stacked with one piece | look (65) -> **locked check (67)** | 6 on look; **1 locked on check** | look: v5 53.7%, v6 **71.1%** (+10.2 pts); **check: v5 62.9% (0.0), v6 53.8% (-6.0 pts)** | check: v5 62.9%, v6 59.8% | **no** (failed check half; 7/67 check proofread masks have real enclosed patches) |
