@@ -546,6 +546,21 @@ export async function mount(root) {
         ], { min: 0, max: 1, fmt: (v) => v.toFixed(2) }),
         h('p', { class: 'metric', style: { marginTop: '8px' } }, 'Real labels, 5 vesicle volumes: Fred\'s rule 0.72, v6 0.44. workspaces/will/dayrun/e41/report_e41.md, e44/, e46/, e47/, e48/.'))),
 
+    // ---- day run, 16 Dec evening: judge v6's lamella numbers rechecked (workspaces/will/dayrun/e49, e51, e52)
+    h('h2', {}, 'Day run: judge v6\'s lamella numbers, rechecked'),
+    h('p', { class: 'what' }, h('b', {}, 'Tested: '), 'judge v6 unchanged, by a second agent, on the 132 dev images: one given model mask at a time, pairs of them, and the 16-bit images, with the settings v6 chose varied or fitted again in folds.'),
+    h('div', {},
+      h('div', {},
+        h('p', { class: 'verdict' }, 'v6\'s lamella claims hold, and beat our earlier checks.'),
+        h('p', {}, 'With one mask, v6\'s five shape and edge features spot the worst quarter better than "few loose pieces" (0.89 with its scales fitted in folds). With two masks it picks the better one 78% of the time per milling sequence. On 16-bit images it finds the corrected mask far above luck for every setting of its one tuned number, but only 6 sequences stand behind that, so the range is wide.'),
+        h('p', { class: 'metric' }, 'Lamella, given masks (luck: 0.50 for one and two masks, 0.25 for the corrected mask first)'),
+        bars([
+          ['One mask, spot the worst quarter: v6 (AUROC)', 0.888], ['One mask: few loose pieces (earlier best)', 0.837, true],
+          ['Two masks, better one first: v6 (per sequence)', 0.78], ['Two masks: borders on real edges (earlier)', 0.735, true],
+          ['16-bit, corrected mask first: v6 (per sequence, 37 to 98%)', 0.704], ['16-bit: judge v5', 0.241, true],
+        ], { min: 0, max: 1, fmt: (v) => v.toFixed(2) }),
+        h('p', { class: 'metric', style: { marginTop: '8px' } }, 'workspaces/will/dayrun/e49/, e51/, e52/ (reports with intervals).'))),
+
     // ---- product meaning
     h('h2', {}, 'What this means for the tool'),
     h('div', { class: 'jobs' },
