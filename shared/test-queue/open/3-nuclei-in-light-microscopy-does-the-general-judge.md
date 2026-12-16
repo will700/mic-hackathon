@@ -5,5 +5,5 @@
 - **How:** One small 2D set from the table in the source note, after checking its licence and that it has real labels. Candidates from 3 or more public models or thresholding. Report spot and order, per image.
 - **Time:** 2 hours
 - **Needs:** the general judge (the item above)
-- **Owner:** nobody yet
+- **Owner:** Will (day run), since 2026-12-16
 - **Source:** docs/notes/2026-12-15-ambitious-ideas.md, the section on other kinds of segmentation
