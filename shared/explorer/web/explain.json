@@ -770,6 +770,14 @@
             [
               "What will we score on the hidden answers?",
               "Nobody knows. 0.89 and 0.93 stand on 5 and 2 volumes that we have looked at many times. What we did check: the draft CSV scores the same on them as the judge does (vesicles 0.89, placenta 0.92, because a list cannot tie two identical masks), and the same file upside down scores -0.89 and -0.92. So nothing is lost or flipped between the judge and the file."
+            ],
+            [
+              "The true order comes from Dice. What if the organisers measure quality another way?",
+              "They do not say which measure they use. Our Dice is computed right: three separate scripts agree, and IoU gives the identical order. But the score does depend on the measure. Against surface Dice, which looks only at borders, vesicles stay at 0.87 and placenta drops to 0.34. Against a count of whole objects found, both fall to about 0.1. So 0.89 and 0.93 hold if the true ranking is by overlap, which is the usual choice. We have asked the organisers."
+            ],
+            [
+              "Is first place not the real test?",
+              "For lamella it is the only test, and it needs no measure at all: the corrected mask is the answer. For 3D the organisers ask for the whole order. Our first pick is the truly best mask in 3 of 7 volumes, and where it is not, it is 0.003 to 0.023 Dice below the best: the top masks are nearly tied, so first place is a noisy count of 7."
             ]
           ]
         },

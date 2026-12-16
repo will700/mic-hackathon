@@ -1616,6 +1616,17 @@
 "result": "Corrected mask first among the 4 given: 65.9% per image, 55.8% per sequence (v5 59.1%, 50.1%). Accept with the 3 given models unchanged (balanced 63% with 3.6% bad, v5 62% with 3.7%); the top of the 3 given models is right on 99.68% of pixels (v5 99.60%), changed in 16 images. Physics pillar now says whether the lamella is in one piece. Passes check-judge. e24/report_e24_judge.md",
 "status": "kept",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "14:19",
+"who": "Will",
+"ds": "3D",
+"name": "Does the 3D order score depend on how true quality is measured? Judge v5's order against Dice, IoU, precision, recall, surface Dice and object F1 with the real labels",
+"why": "Will asked whether the order looks good only because of our own Dice; the organisers do not name their measure",
+"result": "It depends on the measure. Dice and IoU: 0.89 vesicles, 0.93 placenta (identical order, so the Dice is not a bug). Surface Dice (borders within 1 voxel): 0.87 vesicles, 0.34 placenta. Object F1 (whole pieces found and real): 0.14 and -0.06. Precision or recall alone: -0.47 to 0.90. So the numbers hold if the organisers rank by overlap, and for borders on vesicles only. First pick is the best by Dice in 3 of 7 volumes. 7 volumes, crude object measure. workspaces/will/submission-3d/truth_metric_report.md",
+"status": "info",
+"source": "workspaces/will/submission-3d/truth_metric_report.md"
 }
 ]
 }

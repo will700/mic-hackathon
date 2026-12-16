@@ -46,6 +46,8 @@ volumes, 8 masks each. Placenta: 2 labelled volumes, 10 masks each. Brackets are
 - **Lamella choices were made on the dev images,** so expect a little less on new ones. The 37 holdout images are still shut, and the organisers test on 169 images we do not have.
 - **Placenta, one mask:** the reference model is not proven better than "the bigger mask is better" on labels. It does see a misplaced blob, which size rewards.
 
+- **The 3D order depends on how true quality is measured** (`workspaces/will/submission-3d/truth_metric_report.md`, 16 Dec). The organisers do not name their measure. Judge version 5's order against six measures of each mask's quality, real labels: Dice and IoU 0.89 vesicles and 0.93 placenta (identical, as they must be); surface Dice (borders within 1 voxel) 0.87 and 0.34; a count of whole objects found 0.14 and -0.06. So our numbers hold for overlap measures and for borders on vesicles, not for borders on placenta or for object counts. The first pick is the truly best mask by Dice in 2 of 5 and 1 of 2 volumes.
+
 ## What we tested
 
 137 experiments are logged, each with its result, on the Results tab of https://seg-explorer.vercel.app (`shared/explorer/web/results/experiments.json`).
