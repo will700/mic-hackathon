@@ -66,11 +66,11 @@ def feats(im, ms):
     b = torch.zeros_like(ms, dtype=torch.bool); b[:, :-1] |= ms[:, :-1] != ms[:, 1:]; b[:, :, :-1] |= ms[:, :, :-1] != ms[:, :, 1:]
     w = F.max_pool2d(b[:, None].float(), 17, 1, 8)
     xs = [oh]
-    if MODE in ("img", "set"): xs.append(im[None, None].expand(4, 1, -1, -1))
+    if MODE in ("img", "set"): xs.append(im[None, None].expand(len(ms), 1, -1, -1))
     if MODE in ("set", "pool"):
-        xs.append((oh.sum(0, keepdim=True) - oh) / 3)
+        xs.append((oh.sum(0, keepdim=True) - oh) / (len(ms) - 1))
         dis = (ms != ms[:1]).any(0)[None, None].float()
-        w = torch.maximum(w, F.max_pool2d(dis, 17, 1, 8).expand(4, 1, -1, -1))
+        w = torch.maximum(w, F.max_pool2d(dis, 17, 1, 8).expand(len(ms), 1, -1, -1))
     return torch.cat(xs, 1), w
 
 
@@ -100,10 +100,11 @@ def run_fold(data, tr, te, seed, return_net=False):
     if return_net: return net
     with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16):
         for i in te:
-            im, ms = gpu[i]; s = 0
+            im, ms = gpu[i]; s = 0; s3 = 0   # s3: the 3 model masks alone, as a lab without a corrected mask has them
             for fl in (False, True):
                 x, w = feats(im.flip(-1) if fl else im, ms.flip(-1) if fl else ms); s = s + net(x.contiguous(memory_format=torch.channels_last), w).float()
-            out[i] = (s / 2).cpu().numpy()
+                x, w = feats(im.flip(-1) if fl else im, (ms.flip(-1) if fl else ms)[1:]); s3 = s3 + net(x.contiguous(memory_format=torch.channels_last), w).float()
+            out[i] = np.concatenate([(s / 2).cpu().numpy(), (s3 / 2).cpu().numpy()])
     return out
 
 
@@ -117,14 +118,14 @@ if __name__ == "__main__":
             pool = all_ids if GROUP == "bits" else ids; tr = [i for i in pool if fold[i] != k]; te = [i for i in pool if fold[i] == k]
             for i, s in run_fold(data, tr, te, seed * 10 + k).items(): scores[i].append(s)
             print(f"seed {seed} fold {k} done {time.time() - t0:.0f}s", flush=True)
-        ok = np.array([int(np.argmax(scores[i][-1]) == 0) for i in ids])
+        ok = np.array([int(np.argmax(scores[i][-1][:4]) == 0) for i in ids])
         ps = np.mean([np.mean([o for o, i in zip(ok, ids) if seq[i] == c]) for c in sorted({seq[i] for i in ids})])
         print(f"  seed {seed}: corrected mask first {100 * ok.mean():.1f}% per image, {100 * ps:.1f}% per sequence", flush=True)
     with open(os.path.join(OUT, f"pick_{MODE}{'_bits' if GROUP == 'bits' else ''}{f'_s{SEED0}' if SEED0 else ''}.csv"), "w", newline="") as f:
-        w = csv.writer(f); w.writerow(["image_id", "sequence", "bits", "fold", "seed"] + ROLES)
+        w = csv.writer(f); w.writerow(["image_id", "sequence", "bits", "fold", "seed"] + ROLES + ["three_" + r for r in ROLES[1:]])
         for i in ids:
             for sd, s in enumerate(scores[i]): w.writerow([i, seq[i], bits[i], fold[i], SEED0 + sd] + [f"{v:.4f}" for v in s])
-    mean = {i: np.mean(scores[i], 0) for i in ids}; ok = np.array([int(np.argmax(mean[i]) == 0) for i in ids]); seqs = sorted({seq[i] for i in ids})
+    mean = {i: np.mean(scores[i], 0)[:4] for i in ids}; ok = np.array([int(np.argmax(mean[i]) == 0) for i in ids]); seqs = sorted({seq[i] for i in ids})
     per = np.array([np.mean([o for o, i in zip(ok, ids) if seq[i] == c]) for c in seqs]); rng = np.random.default_rng(0)
     bs = [per[rng.integers(0, len(per), len(per))].mean() for _ in range(5000)]
     print(f"MODE {MODE}, seeds averaged: corrected mask first {100 * ok.mean():.1f}% per image; per sequence {100 * per.mean():.1f}% "
