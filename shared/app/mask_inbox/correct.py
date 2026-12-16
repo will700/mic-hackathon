@@ -1,0 +1,97 @@
+"""A corrected copy of a mask: every place where the person saw something else is filled with what they saw. The lab's own file is only read.
+
+The page shows the same on its small copy (fixes() and corrected() in app.js). What is written here has the size of the original.
+"""
+import gzip, io, pathlib
+import numpy as np
+import tifffile
+from PIL import Image, ImageDraw
+from scipy import ndimage as ndi
+from . import Problem, readers
+from .judging import swap_in
+
+
+def small(store, c):
+    """(masks, height, width) as the page has them: class | place << 4 | likely wrong << 7."""
+    W, H = c["size"]
+    try:
+        return np.frombuffer(gzip.decompress((store.path / "cases" / f"{c['file']}.masks.gz").read_bytes()), np.uint8).reshape(len(c["masks"]), H, W)
+    except (OSError, ValueError, EOFError):
+        raise Problem("The results of this image cannot be read any more. Run the tool again on this folder.")
+
+
+def inside(path, width, height, scale=1):
+    """The pixels within an outline that a person drew, the line itself included."""
+    picture = Image.new("1", (width, height))
+    ImageDraw.Draw(picture).polygon([(x / scale - .5, y / scale - .5) for x, y in path], fill=1, outline=1)
+    return np.asarray(picture)
+
+
+def look(store, c, path):
+    """An outline the way the page needs it, and which class each mask has most of inside it."""
+    (W, H), f = c["size"], c["step"][0]
+    region = inside(path, W, H, f)
+    if region.sum() < 4:
+        raise Problem("That is too small. Zoom in and draw it again.")
+    ys, xs = np.nonzero(region)
+    by = {m["source"]: int(np.bincount(a[region] & 15).argmax()) for m, a in zip(c["masks"], small(store, c))}
+    return {"z": 0, "box": [int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1], "size": int(region.sum()),
+            "path": "M" + "L".join(f"{x / f:.1f} {y / f:.1f}" for x, y in path) + "Z"}, by
+
+
+def fixes(c, said, j):
+    """What the person saw that mask j does not have: [(which, place or outline, class)], in the order they said it. Also as a word, so
+    that the page and the tool are sure to mean the same."""
+    out = []
+    if c.get("slices") != 1:
+        return out, ""
+    for key, v in said.get("flags", {}).items():
+        m, i = map(int, key.split(":"))
+        f = c["masks"][m]["flags"][i]
+        k = v if type(v) is int else f["says"] if v == "mask" else (f["others"] if f["others"] is not None else 1 - f["says"] if len(c["classes"]) == 2 else None) if v == "others" else None
+        if k is not None and f["by"][j] != k:
+            out.append((key, f, k))
+    out += [(f"s:{n}", f, f["says"]) for n, f in said.get("spots", {}).items() if f["by"][j] != f["says"]]
+    return out, ";".join(f"{key}={k}" for key, _, k in out)
+
+
+def write(store, c, j, key):
+    """Make the corrected copy of mask j. Returns what the results say about it."""
+    said = store.said(c["id"]).get(c["id"], {})
+    todo, now = fixes(c, said, j)
+    if not todo or now != key:
+        raise Problem("Your answers changed in another window. Look at the image again before you accept it.")
+    source = c["masks"][j]["source"]
+    case = next((x for x in readers.scan(pathlib.Path(store.run["folder"]), empty=True)["cases"] if x["id"] == c["id"]), None)
+    file = dict(case["masks"]).get(source) if case else None
+    if not file or readers.stamp(file) != readers.content(c["files"], source):
+        raise Problem("The file of this mask changed or is gone, so it cannot be corrected. Run the tool again on this folder.")
+    old, about = readers._read(file, f"The mask from {source}")
+    new, (X, Y, _), f = old.copy(), c["raw"], c["step"][0]
+    page = small(store, c)
+    try:
+        marks = np.unpackbits(np.frombuffer(gzip.decompress((store.path / "cases" / f"{c['file']}.marks.gz").read_bytes()), np.uint8), count=len(page) * Y * X).reshape(len(page), Y, X).astype(bool)
+    except (OSError, ValueError, EOFError):
+        raise Problem("The results of this image cannot be read any more. Run the tool again on this folder.")
+    marked = old[old > 0]
+    on = np.unique(marked, return_counts=True) if len(c["classes"]) == 2 else None  # a mask of one thing may be written with 255
+    changes, lines = np.zeros(old.shape, bool), {str(x["spot"]): x for x in store.lines if x["kind"] == "spot" and x.get("case") == c["id"]}
+    for which, place, k in todo:
+        a, b = which.split(":")
+        if a == "s":
+            region = inside(lines[b]["path"], X, Y)
+        else:
+            # The small copy says which place, and the marks at full size where exactly. One pixel of the copy further out, as it
+            # rounds the edge away, but never into another place
+            number = page[int(a)] >> 4 & 7
+            near = (number == int(b) + 1) | ndi.binary_dilation(number == int(b) + 1, np.ones((3, 3))) & (number == 0)
+            region = np.repeat(np.repeat(near, f, 0), f, 1)[:Y, :X] & marks[int(a)]
+        new[region] = k if on is None or not k else on[0][on[1].argmax()]
+        changes |= region
+    to = store.path / "corrected" / source / file.name
+    to.parent.mkdir(parents=True, exist_ok=True)
+    data = io.BytesIO()
+    tifffile.imwrite(data, new, compression="zlib", description=about if about.isascii() else None, metadata=None)
+    swap_in(to, data.getvalue())
+    return {"file": f"corrected/{source}/{file.name}", "places": len(todo), "pixels": int((new != old).sum()), "key": key,
+            "changes": [{"place": which, "box": [min(v * f, c["raw"][i % 2]) for i, v in enumerate(place["box"])], "to": c["classes"][k]} for which, place, k in todo]}

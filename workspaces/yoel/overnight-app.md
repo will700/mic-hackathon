@@ -38,10 +38,11 @@ know which belong together. The web call has no such gap. "Sent back" is empty i
 
 **To decide by Yoel**
 
-1. **"The tool missed something here":** the person draws a rough loop and picks the material. 23% of wrong pixels are in visible spots the app never asks about. I would build it.
-2. **Download a corrected mask,** made from the person's answers. Both change the ledger's "no mask editing", so neither is started.
-3. **Will's page on where each model goes wrong.** Not started.
-4. **The public demo.** The app can run as finished results on a website, but nothing is published.
+1. **Done, 16 Dec, 08:25 (Yoel said yes): correcting a mask.** After the answers the app shows the mask with every wrong place filled with the right material, and the person can accept that
+   copy. They can also draw around a mistake the tool did not ask about. In the ledger. With a perfect expert it improves all 60 of the weakest masks it changes (half of their
+   wrong pixels), and 12 of 13 of the best ones (15%): `workspaces/yoel/draw-value/README.md`. Flat images only.
+2. **Will's page on where each model goes wrong.** Not started.
+3. **The public demo.** The app can run as finished results on a website, but nothing is published.
 
 **By 08:30:** everything around the judge works on a real folder, so the real judge can be dropped in when the pillars are decided.
 

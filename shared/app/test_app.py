@@ -7,7 +7,7 @@ import concurrent.futures, contextlib, csv, gzip, http.client, http.server, io, 
 import numpy as np
 import tifffile
 from PIL import Image
-from mask_inbox import NAME, OBJECTS, PASSWORD, Problem, judging, lab, readers
+from mask_inbox import NAME, OBJECTS, PASSWORD, Problem, correct, judging, lab, readers
 from mask_inbox.results import Runner, Store, read_lines
 from mask_inbox.server import App, listen, serve
 
@@ -115,7 +115,7 @@ def test_readers_and_failures():
     assert all(x["placeholder_scores"] for x in c.values())
     # a mask file is read back as it was drawn (size 160 x 120 is shown at full size)
     e = c["c0"]
-    shown = np.frombuffer(gzip.decompress((f / f"results/cases/{e['file']}.masks.gz").read_bytes()), np.uint8).reshape(3, 120, 160) & 127
+    shown = np.frombuffer(gzip.decompress((f / f"results/cases/{e['file']}.masks.gz").read_bytes()), np.uint8).reshape(3, 120, 160) & 15
     assert (shown[0] == tifffile.imread(f / "masks/model_1/c0.tif")).all()
     (TMP / "nothing").mkdir(); fails(lambda: readers.scan(TMP / "nothing"), "images, and masks")
     (TMP / "outer").mkdir(); shutil.move(folder("inner", 1), TMP / "outer/inner"); go(TMP / "outer"); assert len(readers.scan(TMP / "outer")["cases"]) == 1, "its own results folder got in the way"
@@ -301,6 +301,41 @@ def test_person_wins():
     c = s.cases["c0"]; c["masks"], c["order"] = c["masks"][1:], [0, 1]; s.tables(); assert row()["mask"] == "1"
     fails(lambda: Runner(Store(f / "results"), f, "vesicle"), "your decisions")
     (f / "images/c3.tif").unlink(); assert "no longer" in go(f, spec=later).run["notes"][-1]
+
+
+def test_corrected():
+    """A mask is corrected exactly where the person said so, at full size, in a copy. Never for other answers than the ones on screen."""
+    f, im = TMP / "correct", picture(shape=(1000, 1600)); pic, good = im
+    good[300:700, 400:1100] = 2; good[300:340, 400:1100] = 1; bad = good.copy(); bad[501:560, 601:701] = 0  # odd edges, so a correction of the half-size copy would show
+    save(f / "images/a.tif", pic); save(f / "masks/m1/a.tif", bad); save(f / "masks/m2/a.tif", good); save(f / "masks/m3/a.tif", good)
+    marks = judge_file("marks", "def judge(image, masks, *a):\n    r = good(image, masks, None, v='review')\n    for x, m in zip(r['masks'], masks): x['map'] = (m != masks[-1]).astype(float)\n    return r\n")
+    s = go(f, spec=marks); out = f / "results/corrected/m1/a.tif"; c = lambda: s.cases["a"]; base = lambda: {"case": "a", "files": c()["files"], "judge": c()["judge"]}; row = lambda: next(csv.DictReader(open(f / "results/decisions.csv")))
+    accept = lambda key, m=1: s.say([{**base(), "kind": "decision", "outcome": "accept", "mask": m, "corrected": key}]); said = lambda: s.said("a").get("a", {})
+    assert c()["step"][0] == 3 and [len(m["flags"]) for m in c()["masks"]] == [1, 0, 0]; before = (f / "masks/m1/a.tif").read_bytes()
+    fails(lambda: accept("0:0=2"), "answers changed")                                  # nothing was said yet
+    s.say([{**base(), "kind": "answer", "mask": 1, "place": 1, "says": "others"}]); accept("0:0=2")
+    assert (tifffile.imread(out) == good).all() and (f / "masks/m1/a.tif").read_bytes() == before and row()["corrected"] == "corrected/m1/a.tif" and row()["outcome"] == "accept" and said()["corrected"]["pixels"] == 5900
+    s.say([{**base(), "kind": "answer", "mask": 1, "place": 1, "says": 4}]); assert said()["corrected"]["key"] == "0:0=2"  # what was accepted stays as it was
+    fails(lambda: accept("0:0=2"), "answers changed"); accept("0:0=4"); assert (tifffile.imread(out)[501:560, 601:701] == 4).all()
+    for says, n in (("unsure", 0), ("mask", 0), ("others", 1)):
+        s.say([{**base(), "kind": "answer", "mask": 1, "place": 1, "says": says}]); assert len(correct.fixes(c(), said(), 0)[0]) == n, says
+    s.say([{**base(), "kind": "decision", "outcome": None}]); assert not out.exists() and row()["corrected"] == ""      # undone: it does not lie there as if it were accepted
+    # a mistake they drew around themselves counts for every mask
+    spot = lambda path, says=3, n=None: s.say([{**base(), "kind": "spot", "spot": n, "path": path, "says": says}]); box = [[700, 400], [760, 400], [760, 450], [700, 450]]
+    spot(box); key = correct.fixes(c(), said(), 1)[1]; assert key == "0:0=2;s:1=3" or key == "s:1=3", key
+    accept(key, 2); new = tifffile.imread(f / "results/corrected/m2/a.tif"); changed = new != good
+    assert (new[405:445, 705:755] == 3).all() and changed[398:453, 698:763].sum() == changed.sum() and 2900 < changed.sum() < 3200
+    s.say([{**base(), "kind": "decision", "outcome": None}]); spot(None, None, 1); assert not said().get("spots"); spot(box, 1); assert list(said()["spots"]) == [2]
+    for path in ([[0, 0]], [[0, 0], [5, 5], [9999, 1]], "x", [[1, 1], [2, "a"], [3, 3]], [[1, 1], [1.2, 1], [1, 1.2]]): fails(lambda: spot(path))
+    fails(lambda: spot(box, 5)); fails(lambda: s.say([{**base(), "kind": "answer", "mask": 1, "place": 1, "says": 9}]))
+    # the tool never accepts a mask in which they found a mistake, and the file they saw is the one that gets corrected
+    yes = go(f, TMP / "correct-yes", spec=judge_file("yes2", "def judge(*a): return good(*a)\n")); c2 = yes.cases["a"]
+    assert yes.decision(c2, {}, "balanced")[0] == "accept"; yes.say([{"kind": "spot", "case": "a", "files": c2["files"], "judge": c2["judge"], "spot": None, "path": box, "says": 3}]); assert yes.said()["a"]["held"] == "mistake"
+    save(f / "masks/m1/a.tif", good); s.say([{**base(), "kind": "answer", "mask": 1, "place": 1, "says": "others"}]); key = correct.fixes(c(), said(), 0)[1]; fails(lambda: accept(key), "changed or is gone")
+    # a mask of one thing, written with 255
+    g = TMP / "correct-one"; one = (good == 2).astype(np.uint8) * 255; hole = one.copy(); hole[501:560, 601:701] = 0
+    save(g / "images/a.tif", pic); [save(g / f"masks/m{k}/a.tif", m) for k, m in ((1, hole), (2, one), (3, one))]; s2 = go(g, spec=marks, object="vesicle"); c3 = s2.cases["a"]; b3 = {"case": "a", "files": c3["files"], "judge": c3["judge"]}
+    s2.say([{**b3, "kind": "answer", "mask": 1, "place": 1, "says": "others"}]); s2.say([{**b3, "kind": "decision", "outcome": "accept", "mask": 1, "corrected": "0:0=1"}]); assert (tifffile.imread(g / "results/corrected/m1/a.tif") == one).all()
 
 
 def test_watch():
@@ -530,6 +565,11 @@ def test_never_a_wrong_accept():
     code, said = ask("/cases/c4"); assert code == 200 and said.pop("judging") is True and said == last("c4") and ask("/cases/nobody")[0] == 404 and ask("/cases")[1] == {"judging": True, "waiting": 0}
     old = app.store.cases["c4"]; sent = post(port, upload(6), "c4")[1]["files"]; assert sent != said["files"] and ask("/cases/c4")[1]["files"] == sent
     fails(lambda: app.store.say([{"kind": "decision", "case": "c4", "files": old["files"], "judge": old["judge"], "outcome": "accept", "mask": 1}]), "changed"); told("c4", files=sent, outcome="accept")
+    # a corrected mask: the lab hears of it, and can fetch it
+    c = app.store.cases["c4"]; box = [[60, 50], [90, 50], [90, 70], [60, 70]]; base = {"case": "c4", "files": c["files"], "judge": c["judge"]}
+    app.store.say([{**base, "kind": "spot", "spot": None, "path": box, "says": 3}]); assert told("c4", event="needs_person")["corrected"] is None and ask("/cases/c4/corrected")[0] == 404
+    app.store.say([{**base, "kind": "decision", "outcome": "accept", "mask": 1, "corrected": "s:1=3"}]); assert told("c4", outcome="accept", decided_by="person")["corrected"]["places"] == 1
+    with urllib.request.urlopen(f"http://127.0.0.1:{port}/cases/c4/corrected") as a: assert (tifffile.imread(io.BytesIO(a.read()))[52:68, 62:88] == 3).all()
     # 7. a short fault: the run starts again by itself, and the lab is told meanwhile that nobody judges
     (f / "images").rename(f / "away"); until(lambda: app.store.run["status"] == "failed"); assert ask("/cases")[1]["judging"] is False
     (f / "away").rename(f / "images"); post(port, upload(7)); told("c7", outcome="accept"); assert app.store.run["status"] in ("running", "watching")

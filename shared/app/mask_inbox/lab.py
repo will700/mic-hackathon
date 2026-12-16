@@ -231,13 +231,24 @@ def message(store, c, said, mode):
     """What the lab is told about a case. "files" says which files it is about: the same word as in the answer to the upload."""
     outcome, by, mask, step, tool = store.decision(c, said, mode)
     if by == "person":
-        why = "A person accepted it." if outcome == "accept" else f"A person asked for {'a new image' if step == 'image again' else 'new masks'}."
+        why = ("A person corrected it and accepted it." if said.get("corrected") else "A person accepted it.") if outcome == "accept" else f"A person asked for {'a new image' if step == 'image again' else 'new masks'}."
     elif outcome == "review" and said.get("held") in HELD and (tool == "accept" or said["held"] == "changed"):
         why = HELD[said["held"]]
     else:
         why = c["why"] if outcome != "accept" else "The best mask scores above the limit of this mode."  # the judge's sentence can be a question
     return {"event": "needs_person" if outcome == "review" else "decided", "case": c["id"], "version": None, "files": tag(c["files"]), "outcome": outcome, "mask": c["masks"][mask - 1]["source"] if mask else None,
-            "decided_by": by or None, "next_step": step or None, "mode": mode, "why": why, "placeholder_scores": c["placeholder_scores"]}
+            "decided_by": by or None, "next_step": step or None,
+            "corrected": {k: said["corrected"][k] for k in ("places", "pixels")} if outcome == "accept" and said.get("corrected") else None, "mode": mode, "why": why, "placeholder_scores": c["placeholder_scores"]}
+
+
+def corrected(store, name):
+    """The corrected mask that holds now, as a TIFF file, or None."""
+    with store.lock:
+        store.listen()
+        name = next((id for id in store.cases if unicodedata.normalize("NFC", id) == name), name)
+        said = store.said(name).get(name, {}) if name in store.cases else {}
+        file = store.path / said["corrected"]["file"] if said.get("outcome") == "accept" and said.get("corrected") else None
+        return file.read_bytes() if file and file.is_file() else None
 
 
 def ask(store, outbox, name):
@@ -259,7 +270,7 @@ def ask(store, outbox, name):
 class Outbox:
     """Tells the lab what was decided. What to tell is worked out from the results, by comparing each case with the last message about
     it. So it does not matter who decided, in which window, or whether this was running at the time."""
-    SAME = ("outcome", "mask", "decided_by", "next_step", "placeholder_scores")
+    SAME = ("outcome", "mask", "decided_by", "next_step", "corrected", "placeholder_scores")
 
     def __init__(self, store, address):
         try:
@@ -338,7 +349,7 @@ class Outbox:
                 said, mode = s.said(), s.mode()
                 for c in s.judged():
                     m, old = message(s, c, said.get(c["id"], {}), mode), self.last.get(c["id"])
-                    if not old or old["message"].get("files") != m["files"] or any(old["message"][k] != m[k] for k in self.SAME):
+                    if not old or old["message"].get("files") != m["files"] or any(old["message"].get(k) != m[k] for k in self.SAME):
                         m["version"] = old["message"]["version"] + 1 if old else 1
                         new.append({"time": now(), "kind": "message", "message": m})
             if new:

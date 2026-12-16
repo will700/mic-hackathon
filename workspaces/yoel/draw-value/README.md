@@ -21,3 +21,17 @@ We pretend a perfect expert answers every place the app marks, and that the mask
   more of the missed spots. The corrected label stands in for the truth.
 
 Run: `uv run workspaces/yoel/draw-value/answers_vs_drawing.py` from the repository root.
+
+## The app's own correction (16 Dec, 08:40)
+
+Built, and measured with the app's own code at full size (`app_corrections.py`): 132 dev images, a perfect expert, the places the placeholder judge marks, the corrected label as the truth.
+
+| Mask corrected in each image | Corrected | Better / worse | Wrong pixels |
+|---|---|---|---|
+| The one ranked best | 13 of 44 with places | 12 / 1 | 15% fewer |
+| The one ranked worst | 60 of 98 with places | 60 / 0 | 50% fewer |
+
+- **It matters where masks are poor.** The best mask is usually right where the masks disagree, so there is little to correct.
+- **The one that got worse** (img_0094, 1,303 of 1.6 million pixels) has a place with two materials. Changing only the pixels of the wrong material did not help overall, so the simple rule stayed.
+- **Limits:** a real person makes mistakes, and another judge marks other places. The share is of all wrong pixels together, so a few bad masks weigh most.
+

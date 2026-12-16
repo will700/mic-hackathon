@@ -69,6 +69,7 @@ An HTTP `POST` with JSON:
   "mask": "model_3",
   "decided_by": "tool",
   "next_step": null,
+  "corrected": null,
   "mode": "balanced",
   "why": "The best mask scores above the limit of this mode.",
   "placeholder_scores": true
@@ -85,6 +86,7 @@ An HTTP `POST` with JSON:
 | `mask` | After `accept`: the model whose mask to use. Otherwise null |
 | `decided_by` | `tool` or `person`. Null while it waits |
 | `next_step` | After `reject` by a person: `image again` or `segment again`. Null if the tool sent it back, as it cannot tell which |
+| `corrected` | Null, or `{"places": 2, "pixels": 7674}` if a person corrected the mask. Then [fetch the corrected one](sending-images.md#ask-about-a-case) |
 | `mode` | How often the tool asks: `cautious`, `balanced` or `lenient` |
 | `why` | One sentence for people. The words can change, so do not let a program depend on them |
 | `placeholder_scores` | `true`: the scores are invented, so do not act on this |
@@ -93,7 +95,7 @@ An HTTP `POST` with JSON:
 
 | Outcome | Next step | Your software |
 |---|---|---|
-| `accept` | null | Uses the mask of `mask` |
+| `accept` | null | Uses the mask of `mask`, or the corrected one if `corrected` is not null |
 | `review` | null | Waits, and perhaps tells a person |
 | `reject` | `image again` | Takes a new image, makes masks and [sends both](sending-images.md#after-a-decision-image-again) with the same name |
 | `reject` | `segment again` | Makes new masks and [sends those](sending-images.md#after-a-decision-segment-again) with the same name |

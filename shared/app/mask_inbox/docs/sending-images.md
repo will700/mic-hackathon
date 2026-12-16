@@ -78,6 +78,8 @@ curl http://127.0.0.1:8321/cases/grid3
 
 The answer is the newest [message](receiving-decisions.md#the-message) about the case, with `judging` added. Its `event` is `waiting` while new files are not judged yet. `curl http://127.0.0.1:8321/cases` tells whether the tool is at work, and how many cases wait to be judged.
 
+If a person corrected the mask, `http://127.0.0.1:8321/cases/grid3/corrected` gives it as a TIFF file. Otherwise the answer is status 404.
+
 ## From Python
 
 This needs nothing but Python 3.

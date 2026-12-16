@@ -406,3 +406,6 @@ details[open] > summary .icon { transform: rotate(180deg); }
 @media (max-width: 900px) { .only-small { display: inline; } }
 @media (max-width: 900px) { .top { gap: var(--s-1); } .top .brand { font-size: var(--t-13); line-height: 1.25; white-space: normal; } }  /* two lines, so the buttons all fit on a phone */
 @media (max-width: 380px) { .top .btn { padding: 0 5px; } }
+.pin.fixed { background: var(--ink); color: var(--paper); box-shadow: none; }
+.foot .link.plain { justify-self: center; padding: var(--s-1) var(--s-2); }
+#undo + #missed { margin-left: var(--s-4); }

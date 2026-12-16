@@ -127,10 +127,12 @@ def fewer_points(line, far):
 
 
 def places(bad, masks, i, least):
-    """The error map of mask i as a short list of places, biggest first. Each says what every mask has there."""
+    """The error map of mask i as a short list of places, biggest first. Each says what every mask has there. Also a picture with the
+    number of the place in each of its pixels."""
     lab, n = ndi.label(bad, np.ones((3, 3, 3)))
+    number = np.zeros(bad.shape, np.uint8)
     if not n:
-        return []
+        return [], number
     sizes, boxes, found = np.bincount(lab.ravel())[1:], ndi.find_objects(lab), []
     H, W = bad.shape[1:]
     for k in np.argsort(-sizes, kind="stable")[:MOST]:
@@ -138,6 +140,7 @@ def places(bad, masks, i, least):
             break
         box = boxes[k]
         region = lab[box] == k + 1
+        number[box][region] = len(found) + 1
         z = int(region.sum((1, 2)).argmax())
         ys, xs = np.nonzero(region[z])
         y0, x0 = box[1].start, box[2].start
@@ -149,7 +152,7 @@ def places(bad, masks, i, least):
         found.append({"z": box[0].start + z, "box": [int(x0 + xs.min()), int(y0 + ys.min()), int(x0 + xs.max()) + 1, int(y0 + ys.max()) + 1], "size": int(sizes[k]),
                       "path": "M" + "L".join(f"{min(W, max(0, x + x0)):.0f} {min(H, max(0, y + y0)):.0f}" for y, x in line) + "Z",
                       "says": by[i], "others": most if others and most != by[i] and others.count(most) * 2 > len(others) else None, "by": by})
-    return found
+    return found, number
 
 
 def swap_in(path, data):
@@ -254,12 +257,14 @@ def judge_arrays(case, object, judge, entry, seen):
         check(said, masks)
     except Exception as e:
         raise Problem("The judge gave an answer the tool cannot use.", str(e)[:400], crash)
-    bad = np.stack([np.zeros(small.shape[1:], bool) if m["map"] is None else shrink(cube(np.asarray(m["map"]) >= SUSPECT), fz, f, how).astype(bool) for m in said["masks"]])
+    marks = [np.zeros(image.shape, bool) if m["map"] is None else np.asarray(m["map"]) >= SUSPECT for m in said["masks"]]
+    bad = np.stack([shrink(cube(m), fz, f, how).astype(bool) for m in marks])
 
     one = len(masks) == 1
+    found, numbers = zip(*(places(bad[i], small, i, LEAST_ALONE if one else LEAST) for i in range(len(masks))))
     for i, (m, source) in enumerate(zip(said["masks"], sources)):
         entry["masks"].append({"source": source, "rank_score": number(m["rank_score"]), "quality": number(m["quality"]),
-                               "reasons": reasons(m), "flags": places(bad[i], small, i, LEAST_ALONE if one else LEAST), **({"profile": bad[i].sum((1, 2)).tolist()} if deep else {})})
+                               "reasons": reasons(m), "flags": found[i], **({"profile": bad[i].sum((1, 2)).tolist()} if deep else {})})
     order = sorted(range(len(masks)), key=lambda i: -said["masks"][i]["rank_score"])
     best = entry["masks"][order[0]]
     D, H, W = grey.shape
@@ -277,4 +282,7 @@ def judge_arrays(case, object, judge, entry, seen):
         sheet[k // ROW * H:k // ROW * H + H, k % ROW * W:k % ROW * W + W] = grey[k]
     x, y, w, h = thumb
     little = np.asarray(Image.fromarray(grey[z, y:y + h, x:x + w]).resize((192, 128), Image.LANCZOS))
-    return {"webp": webp(sheet, 60), "thumb.webp": webp(little, 75), "masks.gz": gzip.compress((small | (bad.astype(np.uint8) << 7)).tobytes(), 6, mtime=0)}
+    return {"webp": webp(sheet, 60), "thumb.webp": webp(little, 75), # One byte for each pixel of the page: the class in the low 4 bits, the number of the place in the next 3, and 1 bit for "likely wrong"
+            "masks.gz": gzip.compress((small | (np.stack(numbers) << 4) | (bad.astype(np.uint8) << 7)).tobytes(), 6, mtime=0),
+            # The same marks at full size, to correct a mask as finely as it was drawn. Flat images only
+            **({} if deep else {"marks.gz": gzip.compress(np.packbits(np.stack(marks)).tobytes(), 6, mtime=0)})}

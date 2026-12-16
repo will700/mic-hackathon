@@ -21,7 +21,7 @@ The real judge is not built yet. A placeholder gives the scores, so that everyth
 
 ## What it leaves to other tools
 
-- **Drawing on masks.** It says where a mask may be wrong. To correct one, use the tool you made it with.
+- **Fine drawing on masks.** It can [fill a place with another material](checking-images.md#the-corrected-mask). There is no brush, and volumes cannot be corrected.
 - **Making masks,** or choosing a model for you.
 - **Saying why an image failed.** When the tool sends an image back, it cannot tell whether the image or the masks are to blame.
 - **Other objects.** It knows lamellae, vesicles and placenta tissue.

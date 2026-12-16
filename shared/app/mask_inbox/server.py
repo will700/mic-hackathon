@@ -199,6 +199,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def tell(self):
         """For the lab's software: is the tool at work, and what holds now for this case."""
         app, name = self.app, unicodedata.normalize("NFC", self.cases())
+        name, _, file = name.partition("/")  # a case's name has no / in it
+        if file:
+            data = file == "corrected" and lab.corrected(app.store, name)
+            return self.send(data, "image/tiff") if data else self.send({"error": "There is no corrected mask for this case." if file == "corrected" else "There is nothing here."}, code=404)
         if name:
             try:
                 if app.judging():

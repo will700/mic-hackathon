@@ -403,8 +403,8 @@ Keep this short. Replace stale lines; don't add to them.
     mask for every mask: 90 fits for 10 masks), now each mask is fitted once; `params.json` carries a version that `make_judge.py` bumps. Timing now (03:30): a real placenta volume takes 15 s with 10 masks and 6 s with one (the self-fit runs on every second voxel per axis: same statistic, values within 0.002). `cuts`: the limits differ by object and number of masks, so one `cuts` would mislead; all of them are in `overnight_judge.cuts_by[object][situation][mode]`. **Tour samples:** with one model_3 mask (as the app's samples), balanced mode sends 22 of 132 dev images to review, including all 5 truly bad ones
     (img_0034, img_0101, img_0023, img_0090, and img_0155, already a sample), and accepts no bad one; with the 3 given masks it accepts all 132 (one is always fine).
     In-sample for lamella, so optimistic. List: `workspaces/will/overnight/judge/sample_candidates_model_3.csv`.
-  - **Yoel (from Will, 15 Dec): let the expert draw on the mask during review?** Not decided. Evidence: answers fix about 34% of wrong lamella pixels,
-    and 23% sit in visible spots the app never asks about. `workspaces/yoel/draw-value/README.md`.
+  - **Will (from Yoel, 16 Dec, 08:25): your drawing request is built.** The app corrects a mask from the answers, and an expert can draw around a mistake it missed. Try: `uv run shared/app/run.py demo`,
+    answer the questions, then "Mark a mistake it missed". What it gains: `workspaces/yoel/draw-value/README.md`.
   - **Will, Fred and Giorgia (from Yoel, 15 Dec): the interface is settled, build against it.** What the judge returns, the input
     folder, the results folder and the commands: `docs/notes/2026-12-15-product-system-design.md`, "The interface". Check your
     judge's output with `shared/interface/judgement.py`. If it does not work for you, say so here first.

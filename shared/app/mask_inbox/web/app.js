@@ -102,13 +102,20 @@ async function tell(lines) {
 }
 const about = (c) => ({ case: c.id, files: c.files, judge: c.judge });
 const answerLines = (c, flags) => Object.entries(flags).map(([k, says]) => { const [m, i] = k.split(':').map(Number); return { kind: 'answer', ...about(c), mask: m + 1, place: i + 1, says }; });
-const decisionLine = (c, d) => ({ kind: 'decision', ...about(c), outcome: d.outcome || null, mask: d.outcome === 'accept' ? d.mask + 1 : null, next_step: d.outcome === 'reject' ? d.next : '', saw: said(c).outcome || null });
+const decisionLine = (c, d) => ({ kind: 'decision', ...about(c), outcome: d.outcome || null, mask: d.outcome === 'accept' ? d.mask + 1 : null, next_step: d.outcome === 'reject' ? d.next : '', saw: said(c).outcome || null, corrected: (d.outcome === 'accept' && d.corrected?.key) || null });
 
 // What the person said is kept apart from what the tool said. The person always wins.
 const said = (c) => c.said || {};
 // Does mask j agree with what the person said about place f? null: cannot tell.
-const agrees = (f, v, j) => (v === 'unsure' ? null : v === 'mask' ? f.by[j] === f.says : v === 'others' ? (f.others != null ? f.by[j] === f.others : f.by[j] !== f.says) : f.by[j] === f.says || f.by[j] === f.others ? false : null);
-const told = (c) => Object.entries(said(c).flags || {}).map(([k, v]) => { const [m, i] = k.split(':').map(Number); return { m, i, v, f: c.masks[m].flags[i] }; });
+const agrees = (f, v, j) => { const k = means(f, v); return k != null ? f.by[j] === k : v === 'others' ? f.by[j] !== f.says : v === 'else' && (f.by[j] === f.says || f.by[j] === f.others) ? false : null; };
+// The class they named. null: "not sure", or only what it is not
+const means = (f, v) => (typeof v === 'number' ? v : v === 'mask' ? f.says : v === 'others' ? f.others ?? (f.by.two ? 1 - f.says : null) : null);
+// Their answers about places, and the spots they drew around themselves (m: 's')
+const told = (c) => [...Object.entries(said(c).flags || {}).map(([k, v]) => { const [m, i] = k.split(':').map(Number), f = c.masks[m].flags[i]; f.by.two = c.classes.length === 2; return { m, i, v, f }; }),
+  ...Object.entries(said(c).spots || {}).map(([i, f]) => ({ m: 's', i: +i, v: f.says, f }))];
+// What mask j must get to fit what they said: the same list as fixes() in correct.py, and the same word for it. Flat images only
+const fixes = (c, j) => (c.slices > 1 ? [] : told(c).filter(({ f, v }) => means(f, v) != null && f.by[j] !== means(f, v)).map((t) => ({ ...t, to: means(t.f, t.v) })));
+const fixKey = (c, j) => fixes(c, j).map((t) => `${t.m}:${t.i}=${t.to}`).join(';');
 const tally = (c, j) => told(c).reduce((t, { f, v }) => { const a = agrees(f, v, j); if (a != null) t[a ? 'right' : 'wrong'] += 1; return t; }, { right: 0, wrong: 0 });
 // Why the tool may not accept this one by itself, whatever its score. The server works it out from everything the person ever said
 const WHY = { changed: (c) => `You ${said(c).earlier === 'accept' ? 'accepted a mask' : 'sent this back'} before. Its files have changed since, so decide again.`, 'sent back': () => 'You sent this same image back before.',
@@ -219,7 +226,7 @@ function patch(c) {  // one case changed: put its row where it belongs and leave
 }
 const row = (c) => {
   const a = said(c), m = c.masks.length && best(c), f = m ? m.flags.length : 0, r = route(c), q = m ? m.quality : null;
-  const line = a.outcome === 'accept' ? `You accepted mask ${a.mask + 1}.` : a.outcome === 'reject' ? `You sent it back. Next step: ${a.next}.`
+  const line = a.outcome === 'accept' ? `You accepted mask ${a.mask + 1}${a.corrected ? `, corrected in ${plural(a.corrected.places, 'place')}` : ''}.` : a.outcome === 'reject' ? `You sent it back. Next step: ${a.next}.`
     : held(c) || (r === 'accept' ? `The tool accepted mask ${c.order[0] + 1}.` : c.why);
   const done = Object.keys(a.flags || {}).filter((k) => k.startsWith(`${c.order[0]}:`)).length, top = c.order.slice(0, 3).map((i) => i + 1).join(', ');
   return `<li data-id="${esc(c.id)}"><a class="row" href="#/case/${encodeURIComponent(c.id)}">${thumb(c)}
@@ -256,7 +263,7 @@ function unpack(c) {
   }) };
   return loaded[from];
 }
-const LOOKS = { mask: 'Mask', error: 'Error map', none: 'Image only' };
+const LOOKS = { mask: 'Mask', before: 'Before', error: 'Error map', none: 'Image only' };
 let keys = null;
 const norm = (v) => v.toLowerCase();
 function caseView(c, checking) {
@@ -264,13 +271,13 @@ function caseView(c, checking) {
   const queueNow = inRoute('review'), at = queueNow.indexOf(c), r = route(c);
   const link = (x) => `#/case/${encodeURIComponent(x.id)}${checking ? '/check' : ''}`;
   const go = (k) => queueNow[k] && link(queueNow[k]);
-  const st = { mask: said(c).mask ?? c.order[0] ?? 0, z: 0, flag: -1, step: 'result', view: null, pick: null, open: false, last: null, data: null, img: null, k: 1, x: 0, y: 0 };
+  const st = { mask: said(c).mask ?? c.order[0] ?? 0, z: 0, flag: -1, step: 'result', view: null, pick: null, open: false, last: null, glow: 120, line: null, data: null, img: null, k: 1, x: 0, y: 0 };
   const flags = () => c.masks[st.mask]?.flags || [];
   const answers = () => said(c).flags || {};
   const fkey = (i) => `${st.mask}:${i}`, got = (i) => answers()[fkey(i)];
   // Still to ask about mask j: not answered yet, and not a spot the person already answered for another mask.
   const apart = (f, g) => f.z !== g.z || f.box[0] > g.box[2] || g.box[0] > f.box[2] || f.box[1] > g.box[3] || g.box[1] > f.box[3];
-  const unseen = (j) => c.masks[j].flags.map((f, i) => i).filter((i) => !answers()[`${j}:${i}`] && told(c).every((t) => t.m === j || apart(t.f, c.masks[j].flags[i])));
+  const unseen = (j) => c.masks[j].flags.map((f, i) => i).filter((i) => answers()[`${j}:${i}`] == null && told(c).every((t) => t.m === j || t.m === 's' || apart(t.f, c.masks[j].flags[i])));
   const open = () => unseen(st.mask)[0] ?? -1;
 
   $('#app').innerHTML = `${notice()}
@@ -283,9 +290,9 @@ function caseView(c, checking) {
 
   /* Decide: three ways out, each says what happens next */
   async function settle(what) {
-    const before = { ...said(c) }, { files } = c, list = inRoute('review'), at = list.indexOf(c), m = what === 'accept' ? sel() : 0;
-    if (!await tell([decisionLine(c, what === 'accept' ? { outcome: 'accept', mask: m } : { outcome: 'reject', next: what })])) return;
-    note = { text: what === 'accept' ? `${c.id}: mask ${m + 1} accepted.` : `${c.id}: sent back. Next step: ${what}.`, label: 'Undo decision', act: async () => {
+    const before = { ...said(c) }, { files } = c, list = inRoute('review'), at = list.indexOf(c), yes = what === 'accept' || what === 'corrected', m = yes ? sel() : 0;
+    if (!await tell([decisionLine(c, yes ? { outcome: 'accept', mask: m, corrected: what === 'corrected' && { key: fixKey(c, m) } } : { outcome: 'reject', next: what })])) return;
+    note = { text: yes ? `${c.id}: ${what === 'corrected' ? 'corrected ' : ''}mask ${m + 1} accepted.` : `${c.id}: sent back. Next step: ${what}.`, label: 'Undo decision', act: async () => {
       if (!await tell([{ ...decisionLine(c, before), files }])) return;  // refused if a lab has sent new files since
       const back = `#/case/${encodeURIComponent(c.id)}`; location.hash === back ? render() : (location.hash = back);
     } };
@@ -322,9 +329,27 @@ function caseView(c, checking) {
   const at01 = (e) => { const b = frame.getBoundingClientRect(); return [(e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height]; };
   $('.view').addEventListener('wheel', (e) => { e.preventDefault(); still(); look(st.k * Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .002)), ...at01(e)); }, { passive: false });
   let grab = null;
-  frame.onpointerdown = (e) => { if (e.target.closest('.pin') || st.k === 1) return; grab = [e.clientX, e.clientY]; frame.setPointerCapture(e.pointerId); still(); };
-  frame.onpointermove = (e) => { if (!grab) return; const b = frame.getBoundingClientRect(); st.x -= (e.clientX - grab[0]) / b.width / st.k; st.y -= (e.clientY - grab[1]) / b.height / st.k; grab = [e.clientX, e.clientY]; place(); };
-  frame.onpointerup = frame.onpointercancel = () => { grab = null; };
+  const spotAt = (e) => { const [x, y] = at01(e); return [Math.min(W, Math.max(0, (st.x + x / st.k) * W)), Math.min(H, Math.max(0, (st.y + y / st.k) * H))]; };
+  const trail = () => { $('.zoom svg').innerHTML = `<path class="halo" d="M${st.line.points.map((p) => p.map((v) => v.toFixed(1)).join(' ')).join('L')}"/><path class="outline lit" d="M${st.line.points.map((p) => p.map((v) => v.toFixed(1)).join(' ')).join('L')}"/>`; };
+  frame.onpointerdown = (e) => {
+    if (st.step === 'draw') { if (e.button) return; e.preventDefault(); frame.setPointerCapture(e.pointerId); st.line.points = [spotAt(e)]; st.line.on = true; return; }
+    if (e.target.closest('.pin') || st.k === 1) return; grab = [e.clientX, e.clientY]; frame.setPointerCapture(e.pointerId); still(); };
+  frame.onpointermove = (e) => {
+    if (st.step === 'draw') {
+      if (!st.line.on) return;
+      for (const x of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) { const p = spotAt(x), q = st.line.points.at(-1); if (Math.hypot(p[0] - q[0], p[1] - q[1]) * st.k > 1.5) st.line.points.push(p); }
+      return trail();
+    }
+    if (!grab) return; const b = frame.getBoundingClientRect(); st.x -= (e.clientX - grab[0]) / b.width / st.k; st.y -= (e.clientY - grab[1]) / b.height / st.k; grab = [e.clientX, e.clientY]; place(); };
+  frame.onpointerup = frame.onpointercancel = (e) => {
+    grab = null;
+    if (st.step !== 'draw' || !st.line.on) return;
+    st.line.on = false;
+    const p = st.line.points, area = Math.abs(p.reduce((a, [x, y], i) => { const [u, v] = p[(i + 1) % p.length]; return a + x * v - u * y; }, 0)) / 2;
+    if (e.type === 'pointercancel' || p.length < 4 || area < 6) { st.line.points = null; return draw(); }  // a click, not an outline
+    while (st.line.points.length > 2000) st.line.points = st.line.points.filter((_, i) => i % 2 === 0);
+    st.step = 'name'; panel(); draw();
+  };
   const still = () => { zoom.style.transition = 'none'; }, glide = () => { zoom.style.transition = ''; };
   $('#in').onclick = () => { glide(); look(st.k * 1.6); }; $('#out').onclick = () => { glide(); look(st.k / 1.6); };
   $('#whole').onclick = () => { glide(); st.k = 1; place(); };
@@ -338,56 +363,78 @@ function caseView(c, checking) {
   const ranked = () => (asked() ? [...c.order].sort((a, b) => { const x = tally(c, a), y = tally(c, b); return (y.right - y.wrong) - (x.right - x.wrong); }) : c.order);
   const sel = () => st.pick ?? (st.step === 'check' ? st.mask : said(c).outcome === 'accept' ? said(c).mask : ranked()[0]);
   // The places on screen: while checking, those of the mask being asked about. In the result, also every place already answered.
-  const places = () => (st.step === 'check' ? flags().map((f, i) => ({ m: st.mask, i, f })).filter(({ i }) => got(i) || i === st.flag || unseen(st.mask).includes(i))
-    : [...told(c), ...(asked() ? [] : c.masks[sel()].flags.map((f, i) => ({ m: sel(), i, f })).filter((x) => !answers()[`${x.m}:${x.i}`]))]);
+  const places = () => (st.step === 'check' ? flags().map((f, i) => ({ m: st.mask, i, f })).filter(({ i }) => got(i) != null || i === st.flag || unseen(st.mask).includes(i))
+    : [...told(c), ...(asked() ? [] : c.masks[sel()].flags.map((f, i) => ({ m: sel(), i, f })).filter((x) => answers()[`${x.m}:${x.i}`] == null))]);
   // Places on this slice. The one being asked about stays visible on every slice, dashed, so the eye keeps its spot.
   // The other places wait in the panel, so only one thing on the image asks for attention.
   const here = () => places().filter(({ f, i }) => (st.step === 'check' ? i === st.flag : f.z === st.z));
-  const verdict = ({ m, i, f }) => { const v = answers()[`${m}:${i}`]; if (!v) return ''; const a = agrees(f, v, sel()); return a == null ? 'unsure' : a ? 'right' : 'wrong'; };
-  const VERDICT = { right: 'the mask is right', wrong: 'the mask is wrong', unsure: 'not sure' }, SIGN = { right: 'accept', wrong: 'x' };
+  const verdict = ({ m, i, f }) => { const v = m === 's' ? f.says : answers()[`${m}:${i}`]; if (v == null) return ''; const a = agrees(f, v, sel()); return a == null ? 'unsure' : a ? 'right' : look_() === 'mask' && fixed().some((x) => x.m === m && x.i === i) ? 'fixed' : 'wrong'; };
+  const VERDICT = { right: 'the mask is right', wrong: 'the mask is wrong', fixed: 'corrected', unsure: 'not sure' }, SIGN = { right: 'accept', wrong: 'x', fixed: 'accept' };
+  // The corrected mask, as the page shows it: [its pixels, which of them changed]. Worked out once for each set of answers
+  let made = {};
+  function corrected(j) {
+    const key = `${j}|${fixKey(c, j)}`;
+    if (made.key !== key) {
+      const out = st.data[j].slice(), changed = new Uint8Array(W * H);
+      for (const { m, i, f, to } of fixes(c, j)) {
+        const region = m === 's' ? within(f.path) : null;
+        for (let y = f.box[1]; y < f.box[3]; y++) for (let x = f.box[0]; x < f.box[2]; x++) {
+          const n = y * W + x;
+          if (region ? region[n * 4 + 3] > 127 : (st.data[m][n] >> 4 & 7) === i + 1) { if ((out[n] & 15) !== to) changed[n] = 1; out[n] = to; }
+        }
+      }
+      made = { key, out, changed };
+    }
+    return made;
+  }
+  const within = (path) => { const t = new OffscreenCanvas(W, H).getContext('2d'); t.fill(new Path2D(path)); return t.getImageData(0, 0, W, H).data; };
   const mark = (x) => { const v = verdict(x); return SIGN[v] ? icon(SIGN[v], 14) : v ? '?' : places().findIndex((y) => y.m === x.m && y.i === x.i) + 1; };
-  const look_ = () => st.view ?? (st.step === 'check' || asked() || !c.masks[sel()].flags.length ? 'mask' : 'error');
+  const fixed = () => (st.step === 'check' ? [] : fixes(c, sel()));
+  const look_ = () => (st.view === 'before' && !fixed().length ? null : st.view) ?? (st.step === 'draw' || st.step === 'name' ? 'mask' : null) ?? (st.step === 'check' || asked() || !c.masks[sel()].flags.length ? 'mask' : 'error');
 
   function place() {  // where the picture sits; cheap, so it can run on every drag step
     st.x = Math.min(1 - 1 / st.k, Math.max(0, st.x)); st.y = Math.min(1 - 1 / st.k, Math.max(0, st.y));
     zoom.style.transform = `scale(${st.k}) translate(${-st.x * 100}%, ${-st.y * 100}%)`;
-    frame.style.setProperty('--k', st.k); frame.style.cursor = st.k > 1 ? 'grab' : ''; frame.style.touchAction = st.k > 1 ? 'none' : '';
+    frame.style.setProperty('--k', st.k); frame.style.cursor = st.step === 'draw' ? 'crosshair' : st.k > 1 ? 'grab' : ''; frame.style.touchAction = st.k > 1 || st.step === 'draw' ? 'none' : '';
     $('.map').hidden = st.k < 1.05;
     const box = $('.map rect'); if (box) { box.setAttribute('x', st.x * W); box.setAttribute('y', st.y * H); box.setAttribute('width', W / st.k); box.setAttribute('height', H / st.k); }
     $('#whole').disabled = $('#out').disabled = st.k === 1;
-    $('.pins').innerHTML = here().map((q) => {
+    $('.pins').innerHTML = (st.step === 'draw' || st.step === 'name' ? [] : here()).map((q) => {
       const { f, i, m } = q, [px, py] = tip(f), x = (px / W - st.x) * st.k, y = (py / H - st.y) * st.k;
       if (x < 0 || x > 1 || y < 0 || y > 1) return '';
       return `<button class="pin ${verdict(q)}" aria-label="Place ${i + 1}${verdict(q) ? `, ${VERDICT[verdict(q)]}` : ''}" aria-current="${st.step === 'check' && i === st.flag}" data-pin="${m}:${i}" style="left:${Math.min(.97, Math.max(.03, x)) * 100}%;top:${Math.min(.96, Math.max(.04, y)) * 100}%">${mark(q)}</button>`;
     }).join('');
-    document.querySelectorAll('[data-pin]').forEach((b) => (b.onclick = () => { const [m, i] = b.dataset.pin.split(':').map(Number); st.mask = m; pick(i); }));
+    document.querySelectorAll('[data-pin]').forEach((b) => (b.onclick = () => { const [m, i] = b.dataset.pin.split(':'); if (m === 's') return name_(+i); st.mask = +m; pick(+i); }));
   }
   function draw() {
     const g = $('.zoom canvas').getContext('2d');
     if (st.img) c.slices > 1 ? g.drawImage(st.img, st.z % 8 * W, Math.floor(st.z / 8) * H, W, H, 0, 0, W, H) : g.drawImage(st.img, 0, 0, W, H);
     const view = look_();
     if (st.data && view !== 'none') {
-      const v = st.data[sel()], ask = st.data[st.mask], o = st.z * W * H, px = new ImageData(W, H);
+      const fix = view === 'mask' && fixed().length ? corrected(sel()) : null, v = fix ? fix.out : st.data[sel()], ask = st.data[st.mask], o = st.z * W * H, px = new ImageData(W, H);
       // While a question is open, the disputed pixels stay uncoloured: the person sees the image and not the mask's answer.
-      const blank = (i) => st.step === 'check' && ask[i] & 128;
+      // Once they answered a place, it shows what they said.
+      const theirs = st.step === 'check' ? flags().map((f, i) => (got(i) == null ? null : means(f, got(i)))) : [];
+      const blank = (i) => st.step === 'check' && ask[i] & 128 && theirs[(ask[i] >> 4 & 7) - 1] == null;
+      const cls = (n) => (st.step === 'check' && ask[n] & 128 ? theirs[(ask[n] >> 4 & 7) - 1] : null) ?? v[n] & 15;
       for (let i = 0; i < W * H; i++) {
         if (view === 'error') { px.data.set(v[o + i] & 128 ? [232, 33, 39, 205] : [0, 0, 0, 40], i * 4); continue; }  // red: likely wrong
-        const k = v[o + i] & 127;
+        const k = cls(o + i);
         if (!k || blank(o + i)) continue;
-        const same = (n) => (v[n] & 127) === k || blank(n);
+        const same = (n) => cls(n) === k || blank(n);
         const edge = (i % W < W - 1 && !same(o + i + 1)) || (i + W < W * H && !same(o + i + W));
-        px.data.set([...(c.classes.length > 2 ? CLASS_RGB[k] : SINGLE), edge ? 255 : 56], i * 4);
+        px.data.set([...(c.classes.length > 2 ? CLASS_RGB[k] : SINGLE), edge ? 255 : fix?.changed[i] ? st.glow : 56], i * 4);
       }
       const t = new OffscreenCanvas(W, H); t.getContext('2d').putImageData(px, 0, 0); g.drawImage(t, 0, 0);
     }
-    const lit = st.step === 'check' && flags()[st.flag];
+    const own = st.step === 'name' && st.line.points && { path: `M${st.line.points.map((q) => q.map((v) => v.toFixed(1)).join(' ')).join('L')}Z` }, lit = own || (st.step === 'check' && flags()[st.flag]);
     const lines = (lit && view !== 'none' ? `<path class="dark" fill-rule="evenodd" d="M0 0H${W}V${H}H0Z${lit.path}"/>` : '')
-      + here().map(({ f }) => `<path class="halo" d="${f.path}"/><path class="outline ${lit ? 'lit' : ''} ${lit && st.arrived ? 'arrive' : ''} ${f.z === st.z ? '' : 'away'}" d="${f.path}"/>`).join('');
+      + (own ? [{ f: { ...own, z: st.z } }] : st.step === 'draw' ? [] : here()).map(({ f }) => `<path class="halo" d="${f.path}"/><path class="outline ${lit ? 'lit' : ''} ${lit && st.arrived ? 'arrive' : ''} ${f.z === st.z ? '' : 'away'}" d="${f.path}"/>`).join('');
     st.arrived = false;
     $('.zoom svg').innerHTML = lines;
     $('.map canvas').getContext('2d').drawImage($('.zoom canvas'), 0, 0); $('.map svg').innerHTML = `${lines}<rect/>`;
-    document.querySelectorAll('[data-look]').forEach((b) => b.setAttribute('aria-checked', b.dataset.look === view));
-    $('.keys').innerHTML = view === 'mask' ? legend : view === 'error' ? '<span class="key" style="--c:var(--error)">Likely wrong</span>' : '';
+    document.querySelectorAll('[data-look]').forEach((b) => { b.setAttribute('aria-checked', b.dataset.look === view); if (b.dataset.look === 'before') b.hidden = !fixed().length; if (b.dataset.look === 'mask') b.textContent = fixed().length ? 'Corrected' : 'Mask'; });
+    $('.keys').innerHTML = view === 'mask' || view === 'before' ? legend : view === 'error' ? '<span class="key" style="--c:var(--error)">Likely wrong</span>' : '';
     if (c.slices > 1) {
       const p = c.masks[sel()].profile, most = Math.max(...p, 1), f = flags()[st.flag];
       document.querySelectorAll('.bars i').forEach((el, i) => { el.style.height = `${100 * p[i] / most}%`; el.className = i === st.z ? 'on' : ''; });
@@ -398,27 +445,53 @@ function caseView(c, checking) {
   }
   function pick(i) {
     const f = flags()[i];
-    st.step = 'check'; st.arrived = true; st.flag = i; st.z = f.z; st.pick = null; st.view = null; glide();
+    st.step = 'check'; st.more = false; st.arrived = true; st.flag = i; st.z = f.z; st.pick = null; st.view = null; glide();
     const w = (f.box[2] - f.box[0]) / W, h = (f.box[3] - f.box[1]) / H;
     st.k = Math.min(2.5, Math.max(1, .3 / Math.max(w, h))); st.x = (f.box[0] + f.box[2]) / 2 / W - .5 / st.k; st.y = (f.box[1] + f.box[3]) / 2 / H - .5 / st.k;
     panel(); draw();
   }
-  function result() { st.step = 'result'; st.pick = null; st.view = null; st.k = 1; glide(); const p = places()[0]; if (p) st.z = p.f.z; panel(); draw(); }
+  function result() { st.step = 'result'; st.pick = null; st.view = null; st.k = 1; glide(); const p = places()[0]; if (p) st.z = p.f.z; panel(); draw(); glow(); }
+  // What was corrected lights up and settles, so the eye finds it
+  function glow() {
+    if (!fixed().length) return;
+    const from = performance.now(), still_ = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const step = (t) => { const x = still_ ? 1 : Math.min(1, (t - from) / 900); st.glow = Math.round(230 - 110 * x * x); if ($('.frame') !== frame || st.step !== 'result') return; draw(); if (x < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
 
   /* Check: one place, one question, answered by looking */
   const two = (f) => (c.classes.length > 2 && f.others != null ? [f.says, f.others].sort((a, b) => !a - !b || a - b).map((k) => [c.classes[k], k === f.says ? 'mask' : 'others'])
-    : ((n, yes) => [[n, yes ? 'mask' : 'others'], [n === 'Vesicle' ? 'Not a vesicle' : `Not ${norm(n)}`, yes ? 'others' : 'mask']])(c.classes[c.classes.length > 2 ? f.says : 1], f.others == null || f.says === 1));
+    : ((n, yes) => [[n, yes ? 'mask' : 'others'], c.classes.length > 2 ? ['Something else', 'more'] : [n === 'Vesicle' ? 'Not a vesicle' : `Not ${norm(n)}`, yes ? 'others' : 'mask']])(c.classes[c.classes.length > 2 ? f.says : 1], f.others == null || f.says === 1));
+  // Every material there is, for "something else" and for a spot they drew
+  const all_ = (but = []) => c.classes.map((n, k) => [n, k]).filter(([, k]) => !but.includes(k));
+  const choices = (f) => (st.more ? all_([f.says, f.others]) : two(f));
+  const answerButtons = (list, now) => list.map(([name, v]) => `<button class="answer" data-say="${v}" aria-pressed="${now === v}">${swatch(name)}<span><b>${name}</b>${CLASS_NOTE[name] || (v === 'more' ? 'choose which' : '')}</span><kbd>${keyOf(name, v)}</kbd></button>`).join('');
+  const value = (v) => (/^\d+$/.test(v) ? +v : v);
   // The same key always means the same thing, whatever order the answers are in.
-  const keyOf = (name, v) => ({ else: 'E', unsure: 'U' }[v] || Math.max(0, c.classes.indexOf(name)));
+  const keyOf = (name, v) => ({ more: 'E', less: 'E', unsure: 'U' }[v] || Math.max(0, c.classes.indexOf(name)));
   const swatch = (name) => { const k = c.classes.indexOf(name); return `<i class="swatch" style="${k > 0 ? `background:var(--class-${c.classes.length > 2 ? k : 'single'})` : ''}"></i>`; };
-  const extra = (f) => (c.classes.length > 2 && f.others != null ? [['Something else', 'else'], ['Not sure', 'unsure']] : [['Not sure', 'unsure']]);
+  const extra = (f) => [...(st.more ? [['Back', 'less']] : c.classes.length > 2 && f.others != null ? [['Something else', 'more']] : []), ['Not sure', 'unsure']];
   const same = (i) => unseen(st.mask).filter((j) => j !== i && flags()[j].says === flags()[i].says && flags()[j].others === flags()[i].others);
-  const word = (i, v) => ({ else: 'something else', unsure: 'not sure' }[v] || norm(two(flags()[i]).find((o) => o[1] === v)[0]));
+  const word = (i, v) => (typeof v === 'number' ? norm(c.classes[v]) : { else: 'something else', unsure: 'not sure' }[v] || norm(two(flags()[i]).find((o) => o[1] === v)[0]));
   async function answer(list, v) {
+    if (v === 'more' || v === 'less') { st.more = v === 'more'; return panel(); }
+    if (typeof v === 'number') v = v === flags()[list[0]].says ? 'mask' : v === flags()[list[0]].others ? 'others' : v;
     const before = Object.fromEntries(list.map((i) => [fkey(i), got(i) ?? null]));
     if (!await tell(answerLines(c, Object.fromEntries(list.map((i) => [fkey(i), v]))))) return;
     st.last = { list, v, before };
     open() >= 0 ? pick(open()) : result();
+  }
+  /* A mistake the tool did not ask about: draw around it, say what it is */
+  const spotLine = (id, path, says) => ({ kind: 'spot', ...about(c), spot: id ?? null, path: path || null, says });
+  const raw = ([x, y]) => [Math.min(c.raw[0], x * c.step[0]), Math.min(c.raw[1], y * c.step[0])];
+  function drawing() { st.step = 'draw'; st.line = {}; st.last = null; st.view = null; panel(); draw(); }
+  function name_(id) { const f = said(c).spots[id]; st.step = 'name'; st.line = { id, says: f.says, points: f.path.slice(1, -1).split('L').map((p) => p.split(' ').map(Number)) }; panel(); draw(); }
+  async function spotIs(k) {
+    const { id, points } = st.line, old = id && said(c).spots?.[id], before = new Set(Object.keys(said(c).spots || {}));
+    if (!await tell([spotLine(id, points?.map(raw), k)])) return;
+    const now_ = id ?? +Object.keys(said(c).spots || {}).find((x) => !before.has(x));
+    st.last = { spot: now_, was: old ? { path: old.path.slice(1, -1).split('L').map((p) => raw(p.split(' ').map(Number))), says: old.says } : null };
+    result();
   }
   const nth = (i) => places().findIndex((x) => x.i === i) + 1;
   const listed = (l) => l.map((j) => places().findIndex((x) => x.i === j) + 1).join(', ').replace(/, (\d+)$/, ' and $1');
@@ -426,7 +499,7 @@ function caseView(c, checking) {
     if (!st.last) return '';
     const { list, v } = st.last, i = list[0], more = v === 'unsure' || v === 'else' ? [] : same(i), n = list.length;
     const what = v === 'unsure' ? `You were not sure about place ${nth(i)}.`
-      : `${n > 1 ? `${n} places` : `Place ${nth(i)}`}: you said ${word(i, v)}. ${v === 'mask' ? `Mask ${st.mask + 1} says the same.` : `Mask ${st.mask + 1} does not, so it is wrong there.`}`;
+      : `${n > 1 ? `${n} places` : `Place ${nth(i)}`}: you said ${word(i, v)}. ${v === 'mask' ? `Mask ${st.mask + 1} says the same.` : `Mask ${st.mask + 1} does not${c.slices > 1 || means(flags()[i], v) == null ? ', so it is wrong there' : ', so it gets corrected there'}.`}`;
     return `<div class="last" role="status"><p>${what}</p><button class="link" id="undo">Undo answer</button>${more.length ? `<button class="link" id="more">Answer ${word(i, v)} for ${more.length === 1 ? 'place' : 'places'} ${listed(more)} too</button>` : ''}</div>`;
   }
   /* Result: what the tool found, changed by what the person said. One conclusion, then the ranking it rests on */
@@ -435,8 +508,10 @@ function caseView(c, checking) {
     const all = n === 1 ? 'your answer' : n === 2 ? 'both of your answers' : `all ${n} of your answers`;
     const rest = unseen(top).length, yet = rest ? ` It has ${plural(rest, 'place')} you have not checked yet.` : '';
     const was = top !== c.order[0] ? ` The tool had ranked mask ${c.order[0] + 1} first.` : '';
-    if (said(c).outcome === 'accept') return [`You accepted mask ${said(c).mask + 1}`, 'You can still change this.'];
+    const fx = fixes(c, top), all_fixed = fx.length && fx.length === w.wrong;
+    if (said(c).outcome === 'accept') return [`You accepted ${said(c).corrected ? 'corrected ' : ''}mask ${said(c).mask + 1}`, 'You can still change this.'];
     if (said(c).outcome) return ['You sent this back', `Next step: ${said(c).next}. You can still change this.`];
+    if (t && all_fixed) return [`${name}, corrected to what you saw`, `${fx.length === 1 ? 'One place' : `${fx.length} places`} changed, shown brighter in the image.${one ? '' : was}${yet}`];
     if (t && !w.right) return [one ? 'This mask does not fit what you saw' : 'No mask fits what you saw', one ? `It is wrong in ${n === 1 ? 'the place' : `all ${n} places`} you checked.` : 'Every mask is wrong in the places you checked.'];
     if (t && !w.wrong) return [`${name} fits what you saw`, `It agrees with ${all}.${was}${yet}`];
     if (t) return [`${name} comes closest to what you saw`, `It agrees with ${w.right} of your ${n} answers.${was}${yet}`];
@@ -470,27 +545,40 @@ function caseView(c, checking) {
         <div class="spots">${places().map((x) => `<button class="pin ${verdict(x)}" data-pick="${x.i}" aria-current="${x.i === st.flag}" aria-label="Place ${x.i + 1}${verdict(x) ? `, ${VERDICT[verdict(x)]}` : ', not checked'}">${mark(x)}</button>`).join('')}</div>
         ${places().some((x) => SIGN[verdict(x)]) ? `<p class="small subtle signs">${icon('accept', 14)} mask is right ${icon('x', 14)} mask is wrong</p>` : ''}
         <h2 class="question" tabindex="-1">What is inside the outline?</h2>
-        <div class="answers">${two(f).map(([name, v]) => `<button class="answer" data-say="${v}" aria-pressed="${got(st.flag) === v}">${swatch(name)}<span><b>${name}</b>${CLASS_NOTE[name] || ''}</span><kbd>${keyOf(name, v)}</kbd></button>`).join('')}</div>
+        <div class="answers">${answerButtons(choices(f), got(st.flag))}</div>
         <div class="others">${extra(f).map(([name, v]) => `<button class="btn quiet" data-say="${v}" aria-pressed="${got(st.flag) === v}">${name} <kbd>${keyOf(name, v)}</kbd></button>`).join('')}</div>
         ${lastLine()}</div>`;
       foot = `<button class="btn quiet" id="now">Stop and see the result</button>`;
+    } else if (st.step === 'draw') {
+      main = `<div class="part"><h2 class="question" tabindex="-1">Draw around the mistake</h2><p>Press, hold and follow its edge. For a small one, zoom in first.</p></div>`;
+      foot = `<button class="btn quiet" id="stop">Cancel</button>`;
+    } else if (st.step === 'name') {
+      main = `<div class="part"><h2 class="question" tabindex="-1">What is inside the outline?</h2><div class="answers">${answerButtons(all_(), st.line.says)}</div>
+        <div class="others"><button class="btn quiet" id="redraw">Draw it again</button>${st.line.id ? '<button class="btn quiet" id="remove">Remove it</button>' : ''}</div></div>`;
+      foot = `<button class="btn quiet" id="stop">Cancel</button>`;
     } else {
       const [head, text] = conclusion(), t = asked(), on = sel(), w = tally(c, on), more = unseen(on), left = t ? more.length : c.masks[on].flags.length;
-      const kept = r === 'accept' && on === (said(c).mask ?? c.order[0]), open_ = r === 'review';
+      const open_ = r === 'review', fx = fixes(c, on), stuck = w.wrong - fx.length;  // stuck: wrong, and they could not say what it is
+      const same_ = r === 'accept' && on === (said(c).mask ?? c.order[0]), kept = same_ && !said(c).corrected, keptFix = same_ && said(c).corrected?.key === fixKey(c, on);
+      const fix = fx.length && !keptFix ? `<button class="btn tall ${!stuck && (!left || !open_) ? 'main' : ''}" data-do="corrected">${icon('accept')}Accept corrected mask ${on + 1}<kbd>A</kbd></button>` : '';
       // One filled button: the next sensible step. Accept only earns it from the person's own answers.
-      const accept = kept ? '' : `<button class="btn tall ${open_ && t && !w.wrong && !left ? 'main' : ''}" data-do="accept">${icon('accept')}Accept mask ${on + 1}${w.wrong ? ' anyway' : ''}<kbd>A</kbd></button>`;
-      const check = left ? `<button class="btn tall ${open_ && !w.wrong ? 'main' : ''}" id="again">${icon('flag')}Check ${t ? `its ${more.length === 1 ? 'other place' : `${more.length} other places`}` : plural(left, 'place')}<kbd>C</kbd></button>` : '';
-      main = `<div class="part"><h2 class="head" tabindex="-1">${head}</h2><p>${esc(text)}</p>${st.last ? '<button class="link" id="undo">Undo last answer</button>' : ''}</div><div class="part">${ranking()}</div>`;
-      foot = `${open_ && t && w.wrong ? '<p class="small">This is your call. The mask is wrong in places you checked.</p>' : ''}${check}${accept}<p class="small subtle or">Or send it back</p>${back}`;
+      const accept = kept ? '' : fx.length ? `<button class="link plain" data-do="accept">Accept it as it came in</button>` : `<button class="btn tall ${open_ && t && !w.wrong && !left ? 'main' : ''}" data-do="accept">${icon('accept')}Accept mask ${on + 1}${w.wrong ? ' anyway' : ''}<kbd>A</kbd></button>`;
+      const check = left ? `<button class="btn tall ${open_ && !stuck ? 'main' : ''}" id="again">${icon('flag')}Check ${t ? `its ${more.length === 1 ? 'other place' : `${more.length} other places`}` : plural(left, 'place')}<kbd>C</kbd></button>` : '';
+      main = `<div class="part"><h2 class="head" tabindex="-1">${head}</h2><p>${esc(text)}</p>${st.last ? '<button class="link" id="undo">Undo last answer</button>' : ''}${c.slices > 1 ? '' : `<button class="link" id="missed">Mark a mistake it missed</button>`}</div><div class="part">${ranking()}</div>`;
+      foot = `${open_ && t && stuck ? '<p class="small">This is your call. The mask is wrong in places you checked.</p>' : ''}${check}${fix}${accept}<p class="small subtle or">Or send it back</p>${back}`;
     }
     $('.panel').innerHTML = `<div class="scroll">${main}</div><div class="foot">${foot}</div>`;
     document.querySelectorAll('[data-pick]').forEach((b) => (b.onclick = () => pick(+b.dataset.pick)));
-    document.querySelectorAll('[data-say]').forEach((b) => (b.onclick = () => answer([st.flag], b.dataset.say)));
+    document.querySelectorAll('[data-say]').forEach((b) => (b.onclick = () => (st.step === 'name' ? spotIs(+b.dataset.say) : answer([st.flag], value(b.dataset.say)))));
     document.querySelectorAll('[data-mask]').forEach((b) => (b.onclick = () => { st.pick = +b.dataset.mask; panel(); draw(); $(`[data-mask="${st.pick}"]`).focus(); }));
     if ($('details', $('.panel'))) $('details', $('.panel')).ontoggle = (e) => { st.open = e.target.open; };
     if ($('#now')) $('#now').onclick = result;
     if ($('#again')) $('#again').onclick = () => { const j = sel(), next = asked() ? unseen(j)[0] : 0; st.mask = j; st.last = null; pick(asked() ? next : Math.max(0, open())); };
-    if ($('#undo')) $('#undo').onclick = async () => { if (!await tell(answerLines(c, st.last.before))) return; const i = st.last.list[0]; st.mask = +Object.keys(st.last.before)[0].split(':')[0]; st.last = null; pick(i); };
+    if ($('#missed')) $('#missed').onclick = drawing;
+    if ($('#stop')) $('#stop').onclick = result;
+    if ($('#redraw')) $('#redraw').onclick = () => { const { id } = st.line; drawing(); st.line = { id }; };
+    if ($('#remove')) $('#remove').onclick = () => spotIs(null);
+    if ($('#undo')) $('#undo').onclick = async () => { if (st.last.spot) { const { spot, was } = st.last; if (await tell([spotLine(spot, was?.path, was?.says ?? null)])) { st.last = null; result(); } return; } if (!await tell(answerLines(c, st.last.before))) return; const i = st.last.list[0]; st.mask = +Object.keys(st.last.before)[0].split(':')[0]; st.last = null; pick(i); };
     if ($('#more')) $('#more').onclick = () => answer([...same(st.last.list[0])], st.last.v);
     wire();
     if (had) $('.panel h2').focus({ preventScroll: true });  // a keyboard user carries on where they were
@@ -498,9 +586,12 @@ function caseView(c, checking) {
   keys = (e) => {
     if (tour.on && tour.info) return;  // a tip is open and covers the screen
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    const k = e.key.toUpperCase(), say = st.step === 'check' && [...two(flags()[st.flag]), ...extra(flags()[st.flag])].find(([n, v]) => String(keyOf(n, v)) === k)?.[1];
-    const way = st.step === 'result' && { A: '[data-do="accept"]', C: '#again', I: '[data-do="image again"]', M: '[data-do="segment again"]' }[k];
-    if (say) answer([st.flag], say).then(() => $('.panel h2')?.focus({ preventScroll: true }));
+    const k = e.key.toUpperCase(), digit = /^\d$/.test(k) && c.classes.length > 2 && +k < c.classes.length ? +k : null;
+    if (st.step === 'draw' || st.step === 'name') { if (k === 'ESCAPE') { e.preventDefault(); result(); } else if (st.step === 'name' && digit != null) { e.preventDefault(); spotIs(digit); } else if (e.key === '+' || e.key === '=') $('#in').click(); else if (e.key === '-') $('#out').click(); return; }
+    // A number always works, also for a material that is not among the two
+    const say = st.step === 'check' ? digit ?? [...choices(flags()[st.flag]), ...extra(flags()[st.flag])].find(([n, v]) => String(keyOf(n, v)) === k)?.[1] : null;
+    const way = st.step === 'result' && { A: $('[data-do="corrected"]') ? '[data-do="corrected"]' : '[data-do="accept"]', C: '#again', D: '#missed', I: '[data-do="image again"]', M: '[data-do="segment again"]' }[k];
+    if (say != null) answer([st.flag], say).then(() => $('.panel h2')?.focus({ preventScroll: true }));
     else if (way && $(way)) $(way).click();
     else if (e.key === '+' || e.key === '=') $('#in').click(); else if (e.key === '-') $('#out').click();
     else if (c.slices > 1 && /^Arrow(Left|Right)$/.test(e.key) && !e.target.matches('input')) { st.z = Math.min(c.slices - 1, Math.max(0, st.z + (e.key === 'ArrowLeft' ? -1 : 1))); draw(); }
@@ -609,7 +700,7 @@ const TOUR = [  // one short line each. If a tip needs more words, fix the scree
   { on: '.answers', lit: '.case', beside: '.panel .part', text: ['What is inside the outline?', 'Click your answer.'], until: () => answered() > 0 },
   { on: '.answers', lit: '.case', beside: '.panel .part', text: ['And this one?', 'Answer again.'], until: () => answered() > 0 && !$('.answers') },  // until there are no more places
   { on: '.rank', text: ['Your answers re-ranked the masks', 'The best match is now first.'] },
-  { on: '.foot', get text() { return $('.foot .main') ? ['Keep following blue', 'You finish by accepting a mask.'] : ['No mask fits all your answers', 'Accept the closest one, or send it back.']; }, until: () => settled() || !!$('.answers') },
+  { on: '.foot', get text() { return $('.foot .main') ? [/corrected/.test($('.foot .main').dataset.do || '') ? 'The mask now fits your answers' : 'Keep following blue', 'You finish by accepting it.'] : ['No mask fits all your answers', 'Accept the closest one, or send it back.']; }, until: () => settled() || !!$('.answers') },
   { quiet: true, until: settled },
   { on: '.routes', text: ['Done. That image is off your list', 'You can open it again any time.'] },
   { on: '.modes', text: ['Too many questions, or too few?', 'Change how often it asks you.'] },

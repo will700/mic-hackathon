@@ -24,10 +24,29 @@ You can start while the tool is still checking other images. The blue button ope
 
 The tool outlines a place where a mask may be wrong, and asks what is inside the outline. The place itself has no colour, so you see the image and not the mask's answer. The page never tells you which mask says what before you answer.
 
+- **Something else** shows the other materials.
 - If you cannot tell, choose **Not sure**. That is a good answer.
 - You can undo each answer, and stop at any time with **Stop and see the result**.
 
 **One answer counts for every mask.** The tool knows what each mask has at that place. So after your answers the masks are put in a new order: the one that agrees with you most often comes first.
+
+## The corrected mask
+
+Where a mask does not match your answer, the tool fills that place with the material you named. You see the result at once, with the changed places brighter. **Before** under the image shows the mask without the changes.
+
+**Accept corrected mask** saves a copy with your corrections. The original file is never changed.
+
+- **The whole place gets one material.** If a place holds two, part of it can come out wrong. Look at the result before you accept it.
+- **Not sure** changes nothing.
+- This works on flat images, and not on volumes yet.
+
+## A mistake the tool missed
+
+1. Choose **Mark a mistake it missed** beside the result.
+2. Draw around the mistake: press, hold and follow its edge. Zoom in first if it is small.
+3. Say what is inside.
+
+Everything inside your line gets that material. To change or remove it, click its mark in the image. What you draw counts for every mask, like an answer.
 
 ## Deciding
 
@@ -35,7 +54,8 @@ The tool outlines a place where a mask may be wrong, and asks what is inside the
 
 | Button | Use it when | Next step in the result files |
 |---|---|---|
-| **Accept mask** | This mask is good enough to use | |
+| **Accept corrected mask** | It is right with your corrections | |
+| **Accept mask,** or **Accept it as it came in** | The mask is good enough without changes | |
 | **Retake the image** | The image is bad | `image again` |
 | **Redo the masks** | The image is fine, the masks are bad | `segment again` |
 
@@ -62,7 +82,8 @@ A change of mode never changes your own decisions. It can move images that only 
 | Question | `0` to `4` | The class with that number. The number stands beside each answer |
 | Question | `E`, `U` | Something else, not sure |
 | Result | `C` | Check the places |
-| Result | `A` | Accept the mask |
+| Result | `A` | Accept the mask, corrected if you changed something |
+| Result | `D` | Draw around a mistake. `Esc` stops |
 | Result | `I`, `M` | Retake the image, redo the masks |
 | Image | `+`, `-` | Zoom. Drag to move |
 | Volume | `←`, `→` | One slice back or on |

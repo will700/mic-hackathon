@@ -9,6 +9,7 @@ The results folder is called `results`, inside the folder you opened. Two tables
 | `answers.jsonl` | Everything a person answered and decided, with the time. Never delete it: it is the only copy |
 | `run.json` | Everything the page shows, for programs |
 | `seen.jsonl` | Which image each mask came with. Do not delete it: the tool needs it to notice old masks on a new image |
+| `corrected/` | Copies of accepted masks [with a person's corrections](checking-images.md#the-corrected-mask) |
 | `cases/` | Small pictures and one file for each image, for the page |
 | `messages.jsonl` | Only in a lab: every [message](receiving-decisions.md) to it, and which ones arrived |
 
@@ -26,9 +27,9 @@ maskcheck run my-images --object lamella
 ## decisions.csv
 
 ```csv my-images/results/decisions.csv
-case,outcome,decided_by,mask,next_step,tool_said,mode,placeholder_scores,source
-img_0022,review,,,,review,balanced,True,
-img_0096,accept,tool,3,,accept,balanced,True,model_3
+case,outcome,decided_by,mask,next_step,tool_said,mode,placeholder_scores,source,corrected
+img_0022,review,,,,review,balanced,True,,
+img_0096,accept,tool,3,,accept,balanced,True,model_3,
 ```
 
 | Column | Meaning |
@@ -42,12 +43,13 @@ img_0096,accept,tool,3,,accept,balanced,True,model_3
 | `mode` | How often the tool asks: `cautious`, `balanced` or `lenient` |
 | `placeholder_scores` | `True`: the scores are invented |
 | `source` | The folder name of the accepted mask, for example `model_3` |
+| `corrected` | If a person corrected the mask: the file to use instead, inside the results folder. Otherwise empty |
 
 An image that is not judged yet has no row.
 
 ## Which mask do I use now?
 
-For each row with `accept`, it is the file `masks/<source>/<case>.tif`. This lists them all. Save it as `accepted.py` next to your folder:
+For each row with `accept`, it is the file `masks/<source>/<case>.tif`, or the one in the column `corrected`. This lists them all. Save it as `accepted.py` next to your folder:
 
 ```python accepted.py
 import csv, pathlib
@@ -58,6 +60,8 @@ with open(table, newline="", encoding="utf-8-sig") as file:
     for row in csv.DictReader(file):
         if row["outcome"] == "accept":
             mask = folder / "masks" / row["source"] / f"{row['case']}.tif"
+            if row["corrected"]:
+                mask = folder / "results" / row["corrected"]
             print(mask, "" if mask.exists() else "(not found: is it a .tiff file?)")
 ```
 

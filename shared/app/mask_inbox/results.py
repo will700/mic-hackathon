@@ -4,6 +4,7 @@
       run.json         which judge, how far it is, and one entry per case
       cases/           per case: the entry (.json, written last, so it means "judged"), the picture, a thumbnail, the packed masks
       answers.jsonl    what the person said. Lines are only ever added
+      corrected/       copies of accepted masks, with what the person said filled in (correct.py)
       scores.csv       one row per mask
       decisions.csv    one row per case: the tool's verdict and the person's, who wins
       messages.jsonl   with --notify: what the lab was told (lab.py)
@@ -12,11 +13,11 @@
 import collections, contextlib, csv, datetime, io, itertools, json, multiprocessing, os, pathlib, threading, time
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
 from concurrent.futures.process import BrokenProcessPool
-from . import FORMAT, NAME, OBJECTS, Problem, judging, readers
+from . import FORMAT, NAME, OBJECTS, Problem, correct, judging, readers
 from .judging import MODES, swap_in
 
 NEXT = ("image again", "segment again")
-SAYS = ("mask", "others", "else", "unsure")
+SAYS = ("mask", "others", "else", "unsure")  # or the number of a class
 OURS = ("run.json", "answers.jsonl", "messages.jsonl", "seen.jsonl", "scores.csv", "decisions.csv")
 
 
@@ -163,18 +164,24 @@ class Store:
     def said(self, only=None):
         """For each case: what the person said that still holds, and why the tool may not accept it ("held"). An answer is about one
         place of one judge, so it holds while the files and the judge are the same. A decision holds while the files are the same."""
-        out, decided, found = {}, {}, {}
+        out, decided, found, spots = {}, {}, {}, {}
         for line in self.lines:
             c = self.cases.get(line.get("case"))
             if not c or line["kind"] == "mode" or not c.get("files") or only and c["id"] != only:
                 continue
             s, files = out.setdefault(c["id"], {"flags": {}}), line.get("files")
+            if line["kind"] == "spot":  # a mistake they drew around themselves. It is about the image, so it holds for every judge
+                image = readers.parts(files)[0]
+                spots.setdefault(c["id"], {}).pop(line["spot"], None)
+                if line.get("says") is not None and image == readers.parts(c["files"])[0]:
+                    spots[c["id"]][line["spot"]] = line
+                continue
             if line["kind"] == "decision":  # only the last one about the same files counts. Undone, the ones about other files stand as before
                 d = decided.setdefault(c["id"], {})
                 d.pop(files, None)
                 d[files] = line
                 continue
-            found.setdefault(c["id"], {})[files, line.get("judge"), line.get("source"), line.get("place")] = line.get("says")
+            found.setdefault(c["id"], {})[files, line.get("judge"), line.get("source"), line.get("place")] = line.get("says") in ("others", "else") or type(line.get("says")) is int and line.get("person_says") != line.get("mask_says")
             m = self.which(c, line)
             if files == c["files"] and m is not None and line.get("judge") == c.get("judge"):
                 key = f"{m}:{line['place'] - 1}"
@@ -186,13 +193,18 @@ class Store:
             if stand and stand[-1].get("files") == c["files"] and (stand[-1]["outcome"] != "accept" or self.which(c, stand[-1]) is not None):
                 line, m = stand[-1], self.which(c, stand[-1])
                 out[id].update(outcome=line["outcome"], next=line.get("next_step") or "", **({} if m is None else {"mask": m}))
-            elif held := self.held(c, stand, found.get(id, {})):
+                if line.get("corrected"):
+                    out[id]["corrected"] = {k: line["corrected"][k] for k in ("file", "places", "pixels", "key")}
+            elif held := self.held(c, stand, found.get(id, {}), spots.get(id, {})):
                 out.setdefault(id, {"flags": {}})["held"] = held
                 if held == "changed":
                     out[id]["earlier"] = stand[-1]["outcome"]
+            mine = {n: line for n, line in spots.get(id, {}).items() if line["files"] == c["files"]}  # about other masks it only counts in held()
+            if mine and c.get("masks"):
+                out[id]["spots"] = {n: {**line["shape"], "says": line["says"], "by": [line["by"].get(m["source"]) for m in c["masks"]]} for n, line in mine.items()}
         return out
 
-    def held(self, c, stand, found):
+    def held(self, c, stand, found, spots):
         """Why the tool may not accept this case by itself, or None. stand: the decisions of a person that nobody took back, about
         earlier files. found: their answers. All of them count, not only the last: what a person turned down once, the tool never takes."""
         image, masks = readers.parts(c.get("files"))
@@ -211,8 +223,11 @@ class Store:
                 return "sent back"
             if was == image and line.get("next_step") == "segment again" and best in old.values():
                 return "turned down"
-        for (files, _, source, _), says in found.items():
-            if says in ("others", "else") and (readers.parts(files)[0], readers.content(files, source)) == (image, best):
+        for (files, _, source, _), wrong in found.items():
+            if wrong and (readers.parts(files)[0], readers.content(files, source)) == (image, best):
+                return "mistake"
+        for line in spots.values():
+            if any(k != line["says"] and readers.content(line["files"], source) == best for source, k in line["by"].items()):
                 return "mistake"
         return "old masks" if self.old_masks(c["id"], c["files"]) else None
 
@@ -262,6 +277,9 @@ class Store:
                 if kind == "decision" and "saw" in line and line["saw"] != self.said(c["id"]).get(c["id"], {}).get("outcome"):
                     raise Problem("This case was decided in another window a moment ago. Look at it again.")
                 new = {"time": now(), "kind": kind, "case": c["id"]}
+                if kind == "spot":
+                    done.append({**new, **self.spot(c, line), "files": c["files"], "judge": c["judge"], "placeholder_scores": c["placeholder_scores"]})
+                    continue
                 m = line.get("mask")
                 if m is not None and not (type(m) is int and 1 <= m <= len(c["masks"])):
                     raise Problem("There is no such mask.")
@@ -270,17 +288,38 @@ class Store:
                     if outcome not in ("accept", "reject", None) or (outcome == "accept") != (m is not None) or (outcome == "reject") != (step in NEXT):
                         raise Problem("That is not a decision.")
                     new.update(outcome=outcome, mask=m, source=m and c["masks"][m - 1]["source"], next_step=step if outcome == "reject" else "")
+                    if line.get("corrected"):
+                        new["corrected"] = correct.write(self, c, m - 1, line["corrected"])
                 elif kind == "answer":
                     p, says = line.get("place"), line.get("says")
-                    if m is None or type(p) is not int or not 1 <= p <= len(c["masks"][m - 1]["flags"]) or says not in (*SAYS, None):
+                    if m is None or type(p) is not int or not 1 <= p <= len(c["masks"][m - 1]["flags"]) or not (says in (*SAYS, None) if type(says) is not int else 0 <= says < len(c["classes"])):
                         raise Problem("That is not an answer.")
                     new.update(mask=m, source=c["masks"][m - 1]["source"], place=p, **self.in_words(c, m - 1, p - 1, says), says=says)
                 else:
                     raise Problem("That is neither an answer nor a decision.")
                 done.append({**new, "files": c["files"], "judge": c["judge"], "placeholder_scores": c["placeholder_scores"]})
+            before = {x["case"]: self.said(x["case"]).get(x["case"], {}).get("corrected") for x in done if x["kind"] == "decision"}
             add_lines(self.path / "answers.jsonl", done)
             self.listen()
+            for id, old in before.items():  # a corrected mask that is not accepted any more must not lie there as if it were
+                new = self.said(id).get(id, {}).get("corrected")
+                if old and (not new or new["file"] != old["file"]):
+                    (self.path / old["file"]).unlink(missing_ok=True)
             self.tables(scores=False)
+
+    def spot(self, c, line):
+        """A mistake that a person drew around, checked, with what each mask has inside it."""
+        n, says, path, (X, Y, _) = line.get("spot"), line.get("says"), line.get("path"), c.get("raw", (0, 0, 0))
+        if says is None and type(n) is int:
+            return {"spot": n, "says": None}
+        if c.get("slices") != 1 or type(says) is not int or not 0 <= says < len(c["classes"]):
+            raise Problem("That cannot be marked here.")
+        if not (isinstance(path, list) and 3 <= len(path) <= 5000 and all(isinstance(p, list) and len(p) == 2 and all(type(v) in (int, float) and 0 <= v <= most for v, most in zip(p, (X, Y))) for p in path)):
+            raise Problem("That outline cannot be used. Draw it again.")
+        shape, by = correct.look(self, c, path)
+        if type(n) is not int:
+            n = 1 + max((x["spot"] for x in self.lines if x["kind"] == "spot" and x.get("case") == c["id"]), default=0)
+        return {"spot": n, "says": says, "person_says": c["classes"][says], "path": [[round(v, 1) for v in p] for p in path], "shape": shape, "by": by}
 
     @staticmethod
     def in_words(c, m, p, says):
@@ -288,7 +327,7 @@ class Store:
         f, names, (step, deep) = c["masks"][m]["flags"][p], c["classes"], c["step"]
         here, there = names[f["says"]], None if f["others"] is None else names[f["others"]]
         return {"slice": f["z"] * deep + 1, "box": [min(v * step, c["raw"][i % 2]) for i, v in enumerate(f["box"])], "mask_says": here, "others_say": there or "",
-                "person_says": {"mask": here, "others": there or f"not {here}", "else": "something else", "unsure": "not sure"}.get(says)}
+                "person_says": {"mask": here, "others": there or f"not {here}", "else": "something else", "unsure": "not sure"}.get(says) if type(says) is not int else names[says]}
 
     # Files for people and other programs
     def judged(self):
@@ -312,12 +351,12 @@ class Store:
     def table(self, name):
         said, mode, pc = self.said(), self.mode(), lambda x: "" if x is None else round(100 * x, 1)
         if name == "decisions":
-            rows = [["case", "outcome", "decided_by", "mask", "next_step", "tool_said", "mode", "placeholder_scores", "source"]]
+            rows = [["case", "outcome", "decided_by", "mask", "next_step", "tool_said", "mode", "placeholder_scores", "source", "corrected"]]
             listed = [c for c in self.cases.values() if c["status"] in ("done", "failed") or said.get(c["id"], {}).get("outcome")]
             for c in listed:
                 what = self.decision(c, said.get(c["id"], {}), mode)
                 source = c["masks"][what[2] - 1]["source"] if what[2] and c.get("masks") else ""  # none while the case is being judged again
-                rows.append([c["id"], *what, mode, c.get("placeholder_scores", self.run.get("placeholder_scores", True)), source])
+                rows.append([c["id"], *what, mode, c.get("placeholder_scores", self.run.get("placeholder_scores", True)), source, said.get(c["id"], {}).get("corrected", {}).get("file", "")])
         elif name == "scores":
             # One column for each reason the judge gave, whatever they are called, after the columns that are always there
             keys = list(dict.fromkeys(r["key"] for c in self.judged() for m in c["masks"] for r in m["reasons"]))
@@ -334,6 +373,9 @@ class Store:
                     (m, p), c = map(int, key.split(":")), self.cases[id]
                     w = self.in_words(c, m, p, says)
                     rows.append([id, m + 1, p + 1, w["slice"], " ".join(map(str, w["box"])), w["mask_says"], w["others_say"], w["person_says"], c["placeholder_scores"]])
+                for n, f in s.get("spots", {}).items():  # drawn by the person
+                    c = self.cases[id]
+                    rows.append([id, "", f"drawn {n}", 1, " ".join(str(min(v * c["step"][0], c["raw"][i % 2])) for i, v in enumerate(f["box"])), "", "", c["classes"][f["says"]], c["placeholder_scores"]])
         buf = io.StringIO()
         # A cell that starts like a formula would run in a spreadsheet, and file names come from anywhere
         csv.writer(buf, lineterminator="\n").writerows([f"'{v}" if isinstance(v, str) and v[:1] in ("=", "+", "-", "@") else v for v in row] for row in rows)
