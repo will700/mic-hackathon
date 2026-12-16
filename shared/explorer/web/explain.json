@@ -31,7 +31,7 @@
             {
               "t": "1. Quality score: does a bad mask get a bad score?",
               "lines": [
-                "**The number is spot.** Call the worst quarter of the masks bad. Take one bad mask and one good mask at random. Spot is how often the bad one has the worse score: 0.5 is a coin flip, 1 is every time.",
+                "**The number is spot: how well the score spots a bad mask.** Call the worst quarter of the masks bad. Show the tool one bad mask and one good one. Spot is how often it gives the bad one the worse score: 0.93 means 93 times in 100, and a coin flip gets 50.",
                 "**Lamella 0.93:** the score is how much a mask agrees with the other two model masks. **One mask: 0.84** is what is left when there is nothing to compare with and the tool counts loose pieces instead.",
                 "**Vesicles and placenta 0.94 to 0.98, grey:** measured on masks from models we trained ourselves, with the vote of the given masks standing in for the answer. So it shows the idea works in 3D, not how we do on the given masks. Those are graded by their order, in row 2."
               ]
@@ -72,15 +72,15 @@
             {
               "name": "Spot",
               "aka": "AUROC",
-              "asks": "Do bad masks get a worse score than good ones?",
+              "asks": "Shown one bad mask and one good mask, does the tool give the bad one the worse score?",
               "used": "Ask 1, quality score. All three sets.",
               "to": "quality",
               "pic": "pairs",
-              "cap": "4 pairs. The bad mask (red) has the worse score in 3 of them: **0.75**.",
+              "cap": "4 pairs, each one bad mask (red) and one good mask (grey). In 3 of them the red one has the worse score, so the tool spotted it. 3 right out of 4: **spot 0.75**.",
               "steps": [
-                "With the answer, call the worst quarter of the masks **bad** and the rest good.",
-                "Pair every bad mask with every good one.",
-                "Count the pairs where the bad mask got the worse score. **Spot is that share of the pairs.**"
+                "We hold the answers, so we can mark the worst quarter of the masks **bad** and the rest **good**. The tool never sees these marks.",
+                "Take one bad mask and one good mask. Did the tool give the bad one the worse score? Then it **spotted** the bad one.",
+                "Repeat for every pair of one bad and one good mask. **Spot is how often the tool was right.** 0.93 means 93 pairs in 100. Guessing is right in 50 of 100, which is why 0.5 is luck."
               ],
               "scale": {
                 "lo": 0.5,
@@ -459,7 +459,7 @@
         {
           "h": "How we measure it: spot"
         },
-        "Call the worst quarter of masks **bad**. Take one bad mask and one good mask at random. **AUROC is how often the bad one has the worse score.** A coin flip gets 0.5.",
+        "Call the worst quarter of masks **bad**. Show the tool one bad mask and one good mask at random. **Spot (AUROC) is how often it gives the bad one the worse score.** 0.93 means 93 times in 100. A coin flip gets 50, so 0.5 is luck.",
         {
           "demo": "pairs"
         },
