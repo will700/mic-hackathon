@@ -322,7 +322,7 @@ details[open]:not(#export) > summary .icon { transform: rotate(180deg); }
 .reasons dt { display: grid; grid-template-columns: 104px 1fr; gap: var(--s-3); align-items: center; font-size: var(--t-13); color: var(--ink); }
 .reasons dd { margin: 2px 0 0; font-size: var(--t-13); }
 /* The first page (start.js): the name, one sentence, a picture, and three ways in. Large, as somebody may look for ten seconds */
-.first { max-width: 1200px; margin: 0 auto; padding: clamp(32px, 9vh, 112px) 60px var(--s-7); display: grid; gap: clamp(32px, 6vh, 64px); }
+.welcome { max-width: 1200px; margin: 0 auto; padding: clamp(32px, 9vh, 112px) 60px var(--s-7); display: grid; gap: clamp(32px, 6vh, 64px); }
 .hero { display: grid; grid-template-columns: minmax(0, 1fr) 580px; gap: 60px; align-items: center; }
 .hero h1 { font-size: var(--t-40); line-height: 1.15; }
 .hero p + p { margin-top: var(--s-1); color: var(--ink); font-weight: var(--medium); }
@@ -346,40 +346,40 @@ details[open]:not(#export) > summary .icon { transform: rotate(180deg); }
 .go-on { display: flex; align-items: center; justify-content: space-between; gap: var(--s-5); padding: 20px 28px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); }
 .go-on b { display: block; font-size: var(--t-20); font-weight: var(--medium); color: var(--ink); overflow-wrap: anywhere; }
 .go-on span { font-size: var(--t-16); }
-.first footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-2) var(--s-6); font-size: var(--t-14); }
-.first footer p + p { color: var(--subtle); }
+.welcome footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-2) var(--s-6); font-size: var(--t-14); }
+.welcome footer p + p { color: var(--subtle); }
 .btn.large { min-height: 52px; padding: 0 28px; font-size: var(--t-16); }
 /* Opening a folder (start.js) */
 .opening { max-width: 1080px; margin: 0 auto; padding: var(--s-7) 60px; display: grid; gap: var(--s-4); font-size: var(--t-16); justify-items: start; }
 .opening h1 { font-size: 1.75rem; }
 .opening h1:focus { outline: none; }
-.opening .path { color: var(--subtle); font-size: var(--t-14); overflow-wrap: anywhere; margin-top: -8px; display: block; }
+.opening .where-is { color: var(--subtle); font-size: var(--t-14); overflow-wrap: anywhere; margin-top: -8px; display: block; }
 .opening .where, .opening #kind { max-width: 640px; }
 .opening h3 { font-size: var(--t-16); color: var(--ink); }
 .opening #kind .choice button { min-height: 44px; padding: 0 18px; font-size: var(--t-16); }
 .opening #kind p, .opening .where { font-size: var(--t-14); }
 .opening .end { display: flex; gap: var(--s-3); margin-top: var(--s-4); }
-.two { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 60px; width: 100%; margin-top: var(--s-3); align-items: start; }
-.two > div { display: grid; gap: var(--s-3); justify-items: start; }
-.two h2 { margin-top: var(--s-5); }
-.two aside h2 { margin-top: 0; }
-.two aside { display: grid; gap: var(--s-3); padding: var(--s-5); border: 1px solid var(--line); border-radius: 12px; background: var(--paper); font-size: var(--t-14); }
-.two pre { margin: 0; font: var(--t-13)/1.7 var(--mono); color: var(--ink); }
-.two pre span { color: var(--subtle); }
+.halves { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 60px; width: 100%; margin-top: var(--s-3); align-items: start; }
+.halves > div { display: grid; gap: var(--s-3); justify-items: start; }
+.halves h2 { margin-top: var(--s-5); }
+.halves aside h2 { margin-top: 0; }
+.halves aside { display: grid; gap: var(--s-3); padding: var(--s-5); border: 1px solid var(--line); border-radius: 12px; background: var(--paper); font-size: var(--t-14); }
+.halves pre { margin: 0; font: var(--t-13)/1.7 var(--mono); color: var(--ink); }
+.halves pre span { color: var(--subtle); }
 .typing { display: flex; gap: var(--s-2); width: 100%; }
 .typing .field { min-height: 52px; font-size: var(--t-16); }
 .typing .btn { min-height: 52px; }
-.rows { width: 100%; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); overflow: hidden; }
-.rows button { display: flex; align-items: center; gap: var(--s-4); width: 100%; min-height: 48px; padding: 8px 16px; border: 0; border-top: 1px solid var(--line); background: none; text-align: left; font-size: var(--t-14); }
-.rows button:first-child { border-top: 0; }
-.rows button:hover { background: var(--fill); }
-.rows button:focus-visible { outline-offset: -3px; }
-.rows b { flex: none; font-weight: var(--medium); color: var(--ink); }
-.rows span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--subtle); direction: rtl; text-align: left; }
-.rows .icon { margin-left: auto; }
-.rows p { padding: 10px 16px; border-top: 1px solid var(--line); font-size: var(--t-13); color: var(--subtle); }
+.folders { width: 100%; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); overflow: hidden; }
+.folders button { display: flex; align-items: center; gap: var(--s-4); width: 100%; min-height: 48px; padding: 8px 16px; border: 0; border-top: 1px solid var(--line); background: none; text-align: left; font-size: var(--t-14); }
+.folders button:first-child { border-top: 0; }
+.folders button:hover { background: var(--fill); }
+.folders button:focus-visible { outline-offset: -3px; }
+.folders b { flex: none; font-weight: var(--medium); color: var(--ink); }
+.folders span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--subtle); direction: rtl; text-align: left; }
+.folders .icon { margin-left: auto; }
+.folders p { padding: 10px 16px; border-top: 1px solid var(--line); font-size: var(--t-13); color: var(--subtle); }
 .btn .spin { width: 16px; height: 16px; border-width: 2px; }
-@media (max-width: 1100px) { .hero { grid-template-columns: 1fr; gap: var(--s-5); } .hero figure { max-width: 580px; } .two { grid-template-columns: 1fr; gap: var(--s-5); } .first, .opening { padding-inline: var(--s-5); } }
+@media (max-width: 1100px) { .hero { grid-template-columns: 1fr; gap: var(--s-5); } .hero figure { max-width: 580px; } .halves { grid-template-columns: 1fr; gap: var(--s-5); } .welcome, .opening { padding-inline: var(--s-5); } }
 @media (max-width: 700px) { .ways { grid-template-columns: 1fr; gap: var(--s-3); } .way { min-height: 0; padding: 20px; } .way svg { margin-bottom: 4px; } .hero h1 { font-size: 2rem; } }
 
 @media (max-width: 900px) {

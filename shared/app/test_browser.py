@@ -21,7 +21,7 @@ RULER = """() => {
   if (all('.answers.pick').length) { same('A and the answers under it', [left('.answers.pick b')[0], ...left('.others.finer .btn')]); same('the keys', [box('.answers.pick kbd', 'right')[1], ...box('.others.finer kbd', 'right')]); }
   same('the panel', [...left('.panel .head, .panel .head + p, #scores h3, #scores summary, #scores .one-score, .panel .part:last-child h3'), ...box('#scores .scale .line, #scores .rank', 'left')]);
   same('the cards of the lab page', all('.picks b').map((x) => word(x).top));
-  same('the three ways in', all('.way b').map((x) => word(x).top)); same('the first page', [...left('.hero h1, .hero p, .first footer p'), ...box('.way:first-child', 'left')]); same('its right edge', box('.way:last-child, .hero figure', 'right'));
+  same('the three ways in', all('.way b').map((x) => word(x).top)); same('the first page', [...left('.hero h1, .hero p, .welcome footer p'), ...box('.way:first-child', 'left')]); same('its right edge', box('.way:last-child, .hero figure', 'right'));
   if (!document.querySelector('.case')) same('the last word at the top', [word([...document.querySelectorAll('.top a, .top summary')].at(-1)).right, document.documentElement.clientWidth - 25]);
   return odd; }"""
 
@@ -60,8 +60,10 @@ try:
         # the other screens: nothing lies over their buttons (trial: would this click arrive?)
         page.goto(address.replace("sample/", "")); [page.locator(".way").nth(i).click(trial=True, timeout=5000) for i in range(3)]; ruler("start"); page.screenshot(path=f"{out}/start.png")
         page.goto(address.replace("sample/", "#/open")); page.locator("#choose").click(trial=True, timeout=5000); page.locator("#folder").click(); page.wait_for_selector("#there button", timeout=5000); ruler("open"); page.screenshot(path=f"{out}/open.png")
-        page.locator("#paste > summary").click(); page.locator("#folder").fill(str(pathlib.Path(__file__).resolve().parent / "mask_inbox/sample")); page.locator("#look").click(); page.locator("#found h2").wait_for(timeout=15000)
-        folds = page.locator(".where > summary").all_inner_texts(); assert [f.strip() for f in folds] == ["Or paste where it is", "Results are saved in the folder itself"], f"the folds of the first page say something else: {folds}"
+        page.locator("#folder").fill(str(pathlib.Path(__file__).resolve().parent / "mask_inbox/sample")); page.locator("#look").click(); page.locator(".opening h1", has_text="20 images in sample").wait_for(timeout=15000)
+        page.locator("[data-kind=lamella]").click(); page.locator("#begin.main", has_text="Judge 20 images").wait_for(timeout=15000); ruler("folder found"); page.screenshot(path=f"{out}/found.png")
+        fold = page.locator("#place > summary").inner_text().strip(); assert fold == "Results are saved in a folder called results inside it", fold
+        page.locator(".brand").click(); page.locator(".hero h1").wait_for(timeout=5000)  # the name leads to the first page
         page.goto(address.replace("sample/", "#/connect")); page.locator("[data-place=network]").click(timeout=5000); page.locator("#turn-on .main").click(trial=True, timeout=5000); page.screenshot(path=f"{out}/connect.png"); page.locator("[data-place=else]").click(); ruler("lab page")
         page.goto(address.replace("sample/", "docs/")); page.wait_for_selector("#page h1"); page.screenshot(path=f"{out}/docs.png")
         assert said == ["unsure"] and not odd and not wrong and not other, "\n".join(map(str, (said, odd, f"{other} pixels of the error map are not grey or red", *wrong)))

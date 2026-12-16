@@ -15,7 +15,7 @@ function start() {
   const need = RUN ? inRoute('review').length : 0;
   $('#app').innerHTML = `${notice()}
   <header class="top"><span class="grow"></span><div class="acts">${docsLink()}</div></header>
-  <main class="first">
+  <main class="welcome">
     ${WHAT}
     ${RUN ? `<div class="go-on"><div><b>${esc(folderName(RUN.folder))}</b><span>${running() ? `${RUN.done} of ${plural(RUN.total, 'image')} judged` : need ? `${plural(need, 'image')} need${need === 1 ? 's' : ''} you` : 'Nothing needs you'}</span></div><a class="btn main big" href="#/">Go on${icon('next')}</a></div>` : ''}
     <nav class="ways" aria-label="Start">${way('play', 'Try it on sample images', 'With a short tour', `id="try" ${RUN ? '' : 'data-blue'}`)}
@@ -40,13 +40,13 @@ function opening(typed = '', oops = '') {  // which folder
   if (asked) { const f = asked; asked = ''; document.documentElement.dataset.pointer = ''; return look(f); }
   const last = used();
   frameOf(`<h1>Open your own folder</h1>
-    <div class="two"><div>
+    <div class="halves"><div>
       <button class="btn main big large" id="choose">Choose a folder${icon('next')}</button>
-      ${last.length ? `<h2>Used before</h2><div class="rows">${last.map((f) => `<button data-used="${esc(f)}"><b>${esc(folderName(f))}</b><span><bdi>${esc(f)}</bdi></span>${icon('next', 18)}</button>`).join('')}</div>` : ''}
+      ${last.length ? `<h2>Used before</h2><div class="folders">${last.map((f) => `<button data-used="${esc(f)}"><b>${esc(folderName(f))}</b><span><bdi>${esc(f)}</bdi></span>${icon('next', 18)}</button>`).join('')}</div>` : ''}
       <h2><label for="folder">Or type where it is</label></h2>
       <form class="typing"><input class="field" id="folder" autocomplete="off" spellcheck="false" placeholder="/" value="${esc(typed)}"><button class="btn big" id="look">Open</button></form>
       <p class="warn" role="alert" id="oops" hidden></p>
-      <div class="rows" id="there" hidden></div></div>
+      <div class="folders" id="there" hidden></div></div>
     <aside><h2>What it needs</h2><pre>my-folder
   images       <span>a.tif  b.tif</span>
   masks
@@ -87,7 +87,7 @@ async function look(folder) {  // what is in it
   const last = f.sources.length - 1, from = f.sources.length > f.most ? '' : f.sources.length > 4 ? `${f.sources.length} models` : f.sources.map((s, i) => `${i ? (i === last ? ' and ' : ', ') : ''}${s}`).join('');
   const inside = ['/', '\\'].some((s) => f.results.startsWith(f.folder + s));
   frameOf(`<h1 tabindex="-1">${plural(f.images, 'image')} in ${esc(folderName(f.folder))}</h1>
-    <p class="path">${esc(f.folder)}</p>
+    <p class="where-is">${esc(f.folder)}</p>
     <p>${!f.sources.length ? 'No masks.' : from ? `Masks from ${esc(from)}.` : `Up to ${plural(f.most, 'mask')} each.`}${f.bare ? ` ${plural(f.bare, 'image')} without a mask: the tool will ask you about ${f.bare === 1 ? 'it' : 'them'}.` : ''}${f.notes.map((n) => ` ${esc(n)}`).join('')}</p>
     <div id="kind"></div>
     <details class="where" id="place"><summary>Results are saved in ${inside ? `a folder called ${esc(folderName(f.results))} inside it` : esc(f.results)}${icon('down')}</summary><label class="small" for="results">Save them here</label><input class="field" id="results" autocomplete="off" spellcheck="false" value="${esc(f.results)}"></details>
