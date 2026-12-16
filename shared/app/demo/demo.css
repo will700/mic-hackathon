@@ -8,3 +8,4 @@
 /* With a visitor's own folder (own.js): no typing of paths, no place for results, and no tour, as that would leave their images */
 .own .typing, .own .halves > div > h2, .own .folders, .own .where-is, .own #place, .own #tour-again { display: none !important; }
 @media (max-width: 900px) { .notice.demo { padding: var(--s-1) var(--s-4); } }
+.exports .card + p { margin-top: var(--s-3); }  /* which parts are too large for the demo */

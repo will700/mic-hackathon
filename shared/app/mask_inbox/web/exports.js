@@ -20,6 +20,7 @@ const exportAsk = () => ({ what: ex.what.join(), since: ex.since === 'days' ? ex
 
 async function exportPage() {
   for (const k of DEMO?.without?.() || []) { delete PARTS[k]; Object.values(USES).forEach((u) => { u[1] = u[1].filter((p) => p !== k); }); }
+  if (USES.train?.[1].join() === USES.software[1].join()) delete USES.train;  // without the images it is the same
   Object.assign(ex, { what: ex.what || [...USES.software[1]], x: null, rev: -1, busy: false, since: '' });
   $('#app').innerHTML = `${notice()}<header class="top">${brand()}<a class="btn quiet" href="#/">${icon('back')}All images</a><span class="grow">${noteHtml()}</span><span class="hide-small">${docsLink('#reading-the-results')}</span></header>
     <main class="queue exports"><div class="queue-head"><div><h1>Export</h1><p id="ex-live"></p></div></div><div class="cols" id="ex-now"></div><div id="ex-past"></div></main>`;
