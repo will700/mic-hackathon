@@ -5,7 +5,8 @@ The results folder is called `results`, inside the folder you opened. **The mask
 | File | Holds |
 |---|---|
 | `approved/` | One mask for each accepted image, [ready to use](reading-the-results.md#the-approved-masks) |
-| `error-maps/` | Where each mask may be wrong, as pictures. [Only if you ask for them](reading-the-results.md#error-maps) |
+| `error-maps/` | Where each mask may be wrong, as files and tables. [Only if you ask for them](reading-the-results.md#error-maps) |
+| `pictures/` | Each image with its mask in colour. [Only if you ask for them](reading-the-results.md#pictures-to-look-at) |
 | `decisions.csv` | One row for each image: what was decided, and which mask to use |
 | `scores.csv` | One row for each mask: rank, score and reasons |
 | `answers.jsonl` | Everything a person answered and decided, with the time. Never delete it: it is the only copy |
@@ -51,35 +52,74 @@ If you changed your own files since the last run, run the tool again first. It t
 
 ## Error maps
 
-The error map that the page shows can be saved as files, to measure with or to show in another program. On the page, click **Export** and then **Error maps**. In the terminal:
+The error map that the page shows can be saved as files, to measure with or to open in another program. On the page, click **Export** and then **Error maps**. In the terminal:
 
 ```sh
 maskcheck run my-images --error-maps best
 ```
 
-This makes one TIFF for each image in `results/error-maps`, with the name and the size of the image. It does not judge anything again.
+It does not judge anything again. In `results/error-maps` you find the same doubt in three forms:
 
-| Value of a pixel | Meaning |
-|---|---|
-| 0 | The tool does not doubt it |
-| 130 to 255 | The tool doubts it. Higher is worse: 255 is most likely wrong |
+| Form | Use it to | File |
+|---|---|---|
+| **Places** | Read what may be wrong, in a spreadsheet | `places.csv`, for all images together |
+| **Pixels** | Work with positions and values | `img_0022.csv.gz`, one for each image |
+| **TIFF** | Open it in Fiji or napari, or compare it with a mask | `img_0022.tif`, with the size of the image |
 
-There is nothing between 0 and 130, as the tool marks a pixel only when its doubt is above one half. The number puts pixels in order. It is not a chance in percent.
+`error-maps.csv` says which file is about which image and mask.
 
-This opens one. Run it with `uv run --with tifffile --with imagecodecs map.py`:
+**The doubt goes from 0 to 1, and high is bad.** 1 is most likely wrong. The tool marks a pixel only from 0.5 on, so nothing lies between 0 and 0.5. The number puts pixels in order. It is not a chance in percent.
+
+### Places
+
+One line for each place, with the number it has on the page:
+
+```csv my-images/results/error-maps/places.csv
+case,mask,source,place,slice,x0,y0,x1,y1,size,value,mask_says,others_say
+img_0022,2,model_2,1,1,352,346,441,372,1022,0.98,Lamella,Platinum
+```
+
+`x0` to `y1` is the box around the place, in pixels of the original image. `size` is its area in pixels, and `value` the mean doubt in it. `others_say` is empty if the other masks do not agree. A place you have already looked at is left out: your answers are under [What a person answered](reading-the-results.md#what-a-person-answered).
+
+### Pixels
+
+One line for each pixel in doubt, and none for the others. The files are compressed. Python, R and many other programs read them as they are:
+
+```text
+case,source,slice,y,x,value
+img_0022,model_2,1,0,498,1.00
+```
+
+`x` and `y` count from 0, and slices from 1, as on the page. For a volume there is one line for each small block of the map, with the first pixel of that block, as the map holds nothing finer.
+
+### TIFF
+
+0 is no doubt, and 130 to 255 is doubt: the value from 0 to 1, times 255. This opens one. Run it with `uv run --with tifffile --with imagecodecs map.py`:
 
 ```python map.py
 import tifffile
 
-doubt = tifffile.imread("my-images/results/error-maps/img_0022.tif")  # high is bad
+doubt = tifffile.imread("my-images/results/error-maps/img_0022.tif") / 255  # from 0 to 1, and high is bad
 print(doubt.shape, f"{(doubt > 0).mean():.1%} of the pixels are in doubt")
 ```
 
-- **Which mask?** The accepted one, so that the map belongs to the file in `approved`. If none is accepted, the one ranked first. `error-maps.csv` says which: its columns are `file`, `case`, `mask`, `source` and `rank`.
+### Good to know
+
+- **Which mask?** The accepted one, so that the map belongs to the file in `approved`. If none is accepted, the one ranked first.
 - **All masks:** `--error-maps all` also saves one for every mask, in a folder for each model.
 - **After your answers:** a place you have looked at, or corrected, is not in doubt any more and becomes 0, as on the page.
 - **The map is as fine as the page.** For images over 768 pixels wide, and for volumes, it consists of small blocks.
 - **It is made when you ask for it,** and does not follow later decisions. Ask again to make it anew.
+
+## Pictures to look at
+
+The masks in `approved` look black in most programs, as their pixels hold the numbers 1 to 4 and not colours. That is right for software. To look at them, click **Export** and then **Pictures**, or type:
+
+```sh
+maskcheck run my-images --pictures best
+```
+
+This makes one PNG for each image in `results/pictures`: on the left the image with the mask in colour, on the right the image with its error map, and below them what the colours mean. Of a volume it shows three slices, among them the one with the most doubt. Corrected masks are drawn as corrected. `--pictures all` makes one for every mask.
 
 ## decisions.csv
 
@@ -142,7 +182,7 @@ In the inbox, **Export** and then **Your answers** saves a table with one row fo
 
 ## For programs
 
-- **What happened, as JSON:** `maskcheck run my-images --json` prints one JSON object at the end, and everything else on stderr. Read `status` first: `finished`, `stopped` or `failed`. `accept` is the number of files that are really in the folder `approved`, and `accepted` lists them. `held_back` counts images that were accepted, but whose mask is not there, for example as its file changed afterwards. `sent_back` gives each image with its `next_step`: `image again`, `segment again`, or `null` if the tool sent it back by itself. It says `"unchanged": true` if the image had been sent back before and its files are still the same. `waiting` lists the images that need a person, and `open` is the command that opens them. `problems` says why for each file that could not be judged, each mask that is held back, and each `file` in `approved` that did not come from this tool. `mode` is how often the tool asks: it stays as you last set it. `error_maps` is the folder with the error maps, if you asked for them with `--error-maps`.
+- **What happened, as JSON:** `maskcheck run my-images --json` prints one JSON object at the end, and everything else on stderr. Read `status` first: `finished`, `stopped` or `failed`. `accept` is the number of files that are really in the folder `approved`, and `accepted` lists them. `held_back` counts images that were accepted, but whose mask is not there, for example as its file changed afterwards. `sent_back` gives each image with its `next_step`: `image again`, `segment again`, or `null` if the tool sent it back by itself. It says `"unchanged": true` if the image had been sent back before and its files are still the same. `waiting` lists the images that need a person, and `open` is the command that opens them. `problems` says why for each file that could not be judged, each mask that is held back, and each `file` in `approved` that did not come from this tool. `mode` is how often the tool asks: it stays as you last set it. `error_maps` and `pictures` are the folders with those files, if you asked for them.
 - **Wait for the person:** `maskcheck my-images --object lamella --wait` judges the folder, opens the page if an image needs a person, and ends by itself ten seconds after the last decision. It then prints the same object. With `--timeout 2h` it waits two hours at most, and `status` is `timeout`. Closing the browser tab does not end it. The person can end it early with "Hand back now": then `status` is `stopped`.
 - **Then do the next round:** make new masks or images for what was sent back, under the same names, and run the same command again. It asks only about what is new.
 - **Is everything there?** The folder `approved` is complete when `NOT-COMPLETE.txt` is not in it.

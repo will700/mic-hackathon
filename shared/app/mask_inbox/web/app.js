@@ -203,7 +203,7 @@ function queue() {
       <div class="sheet"><h2 id="mode-h">How often should it ask you?</h2>
         <div role="radiogroup" aria-labelledby="mode-h">${Object.entries(MODES).map(([k, [n, what]]) => `<button role="radio" data-mode="${k}" aria-checked="${k === mode}"><span><b>${n}</b>${what}</span><span class="num"></span></button>`).join('')}</div>
         <p class="small subtle"><span id="alike"></span>Your own decisions never change.</p></div></details>
-    <details class="menu" id="export"><summary class="btn quiet" aria-label="Export">${icon('export')}<span>Export</span></summary><div class="sheet"><div id="approved"></div>${exportList()}${RUN.approved ? `<button data-maps ${judged().some((c) => c.masks.length) ? '' : 'disabled'}><span><b>Error maps</b>Where the best mask of each image may be wrong, as it is now.</span>${icon(RUN.approved.open ? 'next' : 'export')}</button>` : ''}<p class="small subtle">${SAMPLE ? 'These are the results of the sample images.' : `Always up to date in ${esc(RUN.results)}`}</p></div></details></div></header>
+    <details class="menu" id="export"><summary class="btn quiet" aria-label="Export">${icon('export')}<span>Export</span></summary><div class="sheet"><h2>For your software</h2><div id="approved"></div>${RUN.approved ? saved('error-maps', 'Error maps', 'Where the best masks may be wrong: as TIFF files and as tables, with positions and values.') : ''}${exportList()}${RUN.approved ? `<h2>To look at</h2>${saved('pictures', 'Pictures', 'Each image with its mask in colour, and with its error map.')}` : ''}<p class="small subtle">${SAMPLE ? 'These are the results of the sample images.' : `Masks and tables are always up to date in ${esc(RUN.results)}. Error maps and pictures are as of now.`}</p></div></details></div></header>
   <main class="queue">
     <div class="queue-head" id="head"></div>
     <div id="live"></div>
@@ -219,7 +219,7 @@ function queue() {
   </main>`;
   document.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => { tab = b.dataset.tab; queue(); $(`[data-tab="${tab}"]`).focus(); }));
   document.querySelectorAll('[data-mode]').forEach((b) => (b.onclick = async () => { await tell([{ kind: 'mode', mode: b.dataset.mode }]); queue(); $('.menu.modes').open = true; $(`[data-mode="${mode}"]`).focus(); }));
-  if ($('[data-maps]')) $('[data-maps]').onclick = errorMaps;
+  document.querySelectorAll('[data-save]').forEach((b) => (b.onclick = saveFiles));
   document.querySelectorAll('[data-export]').forEach((b) => (b.onclick = () => download(b.dataset.export)));
   $('#tour-again').onclick = async (e) => { e.currentTarget.disabled = true; const x = await trySample(); if (x) { note = { text: x, label: '', act: () => {}, bad: true }; queue(); } };
   counts(); strip(); approved(); wireNote();
@@ -325,11 +325,14 @@ function approved() {
   }));
 }
 
-async function errorMaps(e) {  // made when they are asked for, so with many images this takes a while
-  if (!RUN.approved.open) { const l = document.createElement('a'); l.href = 'results/error-maps.zip'; l.download = 'error-maps.zip'; l.click(); note = { text: 'The download of the error maps has started.', label: '', act: () => {} }; return queue(); }
-  const b = e.currentTarget; b.disabled = true; $('b', b).textContent = 'Saving the error maps';
-  const x = await ask('maps', {});
-  note = { text: x.error || `${plural(x.maps, 'error map')} saved. The folder is open.`, label: '', act: () => {}, bad: !!x.error }; queue();
+// Error maps and pictures. They are made as things are now, when somebody asks, so with many images this takes a while
+const saved = (what, name, says) => `<button data-save="${what}" ${judged().some((c) => c.masks.length) ? '' : 'disabled'}><span><b>${name}</b>${says}</span>${icon(RUN.approved.open ? 'next' : 'export')}</button>`;
+async function saveFiles(e) {
+  const b = e.currentTarget, what = b.dataset.save, name = $('b', b).textContent;
+  if (!RUN.approved.open) { const l = document.createElement('a'); l.href = `results/${what}.zip`; l.download = `${what}.zip`; l.click(); note = { text: `The download has started: ${name.toLowerCase()}.`, label: '', act: () => {} }; return queue(); }
+  b.disabled = true; $('b', b).textContent = `Saving: ${name.toLowerCase()}`;
+  const x = await ask('maps', { what });
+  note = { text: x.error || `${name} of ${plural(x.maps, 'mask')} saved. The folder is open.`, label: '', act: () => {}, bad: !!x.error }; queue();
 }
 
 const pc = (x) => (x == null ? '' : Math.round(x * 100));

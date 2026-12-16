@@ -633,8 +633,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if store and path == "/results/approved.zip":
             store.approved.settle(look=True)
             return self.pack("approved", store.approved.zip)
-        if store and path == "/results/error-maps.zip":
-            return self.pack("error-maps", lambda out: errormaps.pack(store, out))
+        if store and path in ("/results/error-maps.zip", "/results/pictures.zip"):
+            what = path[9:-4]
+            return self.pack(what, lambda out: errormaps.pack(store, out, what))
         m = re.fullmatch(r"/results/(decisions|scores|answers)\.csv", path)
         if store and m:
             with store.lock:
@@ -666,7 +667,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self.send({"error": "The page sent something the tool does not understand."}, code=400)
         try:
             ask = json.loads(self.rfile.read(size) or b"{}")
-            assert isinstance(ask, dict) and all(isinstance(ask.get(k) or "", str) for k in ("folder", "object", "results", "address", "where"))
+            assert isinstance(ask, dict) and all(isinstance(ask.get(k) or "", str) for k in ("folder", "object", "results", "address", "where", "what"))
             numbers = ask.get("numbers")  # {number in the masks: what it means}
             assert numbers is None or isinstance(numbers, dict) and all(isinstance(v, str) for v in numbers.values())
         except (ValueError, AssertionError):
@@ -689,11 +690,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if not app.store:
             raise Problem("No folder is open.")
         if path == "/api/maps":
-            folder, n = errormaps.write(app.store)
+            what = ask.get("what") or "error-maps"
+            if what not in ("error-maps", "pictures"):
+                raise Problem("There is no such export.")
+            folder, n = errormaps.write(app.store, what=what)
             try:
                 show_folder(folder)
             except (OSError, subprocess.SubprocessError):
-                raise Problem(f"The folder could not be opened. The error maps are in {folder}")
+                raise Problem(f"The folder could not be opened. It is here: {folder}")
             return self.send({"ok": True, "maps": n})
         if path == "/api/handback":
             if not app.wait:

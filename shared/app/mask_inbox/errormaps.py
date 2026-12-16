@@ -1,18 +1,24 @@
-"""results/error-maps: the error map of the page as files, one TIFF for each image, in the size of the image.
+"""What the page draws on an image, as files. Two folders, each made when somebody asks for it and not kept up to date:
 
-    error-maps/a.tif            of the accepted mask, or of the one ranked first if none is accepted
-    error-maps/MODEL/a.tif      of each mask, only when asked for all
-    error-maps/error-maps.csv   which file is about which image and mask
+    results/error-maps/             for software
+        a.tif                       the error map in the size of the image. 0: no doubt. 130 to 255: doubt, and 255 is the worst
+        a.csv.gz                    the same as a list: one line for each pixel in doubt, with its value from 0.5 to 1. For a volume one for each block
+        places.csv                  one line for each place that the page shows
+        error-maps.csv              which file is about which image and mask
+    results/pictures/               to look at
+        a.png                       the image with the mask in colour, and with the error map (pictures.py)
+        pictures.csv
 
-0: no doubt. 130 to 255: the tool doubts this pixel, and 255 is the worst. Made from what the page shows (cases/*.masks.gz), so it is the same
-map, only larger: the blocks of the page's small copy can be seen in it. Written when somebody asks for it, and not kept up to date."""
+Each is about the accepted mask, or the one ranked first if none is accepted. With "all", each mask has its own in a folder for its model.
+All of it is made from cases/*.masks.gz, so it is the same as on the page: the blocks of the page's small copy can be seen in it.
+Of a mask whose map says nothing (blind, see judging.py) there is no error map: a file full of zeros would say that all is well."""
 import csv, gzip, io, unicodedata, zipfile
 import numpy as np
 import tifffile
 from . import Problem, correct, readers
 from .judging import insist, swap_in
 
-TABLE = "error-maps.csv"
+PLACES = "places.csv"
 
 
 def packed(store, c):
@@ -24,88 +30,136 @@ def packed(store, c):
         raise Problem(f"The results of {c['id']} cannot be read any more. Run the tool again on this folder.")
 
 
-def doubt(all_, c, said, j):
-    """The error map of mask j at the size of the page: 0, or 1 to 63. A place where the person has looked is not in doubt any more, and neither is
-    what their answers corrected. The same as draw() and corrected() in app.js."""
-    out = all_[j] >> 10
+def drawn(all_, c, said, j):
+    """Mask j as the page draws it: (its classes, with what the person corrected; how strongly it is doubted: 0, or 1 to 63). A place where the person
+    has looked is not in doubt any more, and neither is what their answers corrected. The same as draw() and corrected() in app.js."""
+    says, out = all_[j] & 15, all_[j] >> 10
     for key in said.get("flags", {}):
         m, i = map(int, key.split(":"))
         if m == j:
             out[(all_[j] >> 4 & 63) == i + 1] = 0
-    for key, place, _ in correct.fixes(c, said, j)[0]:
+    for key, place, k in correct.fixes(c, said, j)[0]:
         m, i = key.split(":")
         if m == "s":
             W, H = c["size"]
-            out[0][correct.inside([tuple(map(float, p.split())) for p in place["path"][1:-1].split("L")], W, H)] = 0
+            region = correct.inside([tuple(map(float, p.split())) for p in place["path"][1:-1].split("L")], W, H)[None]
         else:
-            out[(all_[int(m)] >> 4 & 63) == int(i) + 1] = 0
+            region = (all_[int(m)] >> 4 & 63) == int(i) + 1
+        out[region], says[region] = 0, k
+    return says, out
+
+
+def value(level):
+    """The doubt as a number: 0, or from 0.5 to 1."""
+    return np.where(level, .5 + level / 126, 0)
+
+
+def full(a, c):
+    """At the size of the image."""
+    (X, Y, Z), (f, fz) = c["raw"], c["step"]
+    out = a.repeat(fz, 0)[:Z].repeat(f, 1)[:, :Y].repeat(f, 2)[:, :, :X]
+    return out if Z > 1 else out[0]
+
+
+def lines(level, c, source):
+    """One line for each pixel in doubt. For a volume one for each block of the map, as it holds nothing finer, with its first pixel."""
+    flat = c["slices"] == 1
+    a, (f, fz) = full(level, c)[None] if flat else level, (1, 1) if flat else c["step"]
+    z, y, x = np.nonzero(a)
+    words = [f"{v:.2f}" for v in value(np.arange(64))]
+    head = [c["id"], source, ""]
+    buf = io.StringIO(); csv.writer(buf, lineterminator="").writerow([f"'{v}" if v[:1] in ("=", "+", "-", "@") else v for v in head]); start = buf.getvalue()
+    rows = "".join(f"{start}{s},{p},{q},{words[v]}\n" for s, p, q, v in zip((z * fz + 1).tolist(), (y * f).tolist(), (x * f).tolist(), a[z, y, x].tolist()))
+    return gzip.compress(f"case,source,slice,y,x,value\n{rows}".encode(), 5, mtime=0), len(z)
+
+
+def places(store, c, said, j, level):
+    """One row for each place of this mask where the person has not looked yet."""
+    out, number = [], packed(store, c)[j] >> 4 & 63
+    for p, f in enumerate(c["masks"][j]["flags"]):
+        if f"{j}:{p}" in said.get("flags", {}):
+            continue
+        here, w = level[(number == p + 1) & (level > 0)], store.in_words(c, j, p, None)
+        out.append([c["id"], j + 1, c["masks"][j]["source"], p + 1, w["slice"], *w["box"], f["size"] * c["step"][0] ** 2 * c["step"][1], round(float(value(here).mean()), 2) if here.size else "", w["mask_says"], w["others_say"]])
     return out
 
 
-def full(small, c):
-    """At the size of the image, 0 to 255."""
-    (X, Y, Z), (f, fz) = c["raw"], c["step"]
-    grey = np.where(small, np.round(255 * (.5 + small / 126)), 0).astype(np.uint8)
-    out = grey.repeat(fz, 0)[:Z].repeat(f, 1)[:, :Y].repeat(f, 2)[:, :, :X]
-    return out if c["slices"] > 1 or Z > 1 else out[0]
-
-
-def listed(folder):
+def listed(folder, table):
     """The rows of the table, without the ' that keeps a spreadsheet from running a name as a formula."""
     try:
-        with open(folder / TABLE, newline="", encoding="utf-8") as f:
+        with open(folder / table, newline="", encoding="utf-8") as f:
             return [[v[1:] if v[:2] in ("'=", "'+", "'-", "'@") else v for v in r] for r in csv.reader(f)][1:]
     except OSError:
         return []
 
 
-def write(store, which="best"):
-    """Make them anew. Returns the folder and how many there are. Files that an earlier call made and that are not asked for now go away."""
+def write(store, which="best", what="error-maps"):
+    """Make them anew. Returns the folder and for how many masks there is something. Files that an earlier call made and that are not asked for now go away."""
+    from . import pictures
     with store.lock:
         store.refresh()
         said, mode = store.said(), store.mode()
         cases = [(c, said.get(c["id"], {}), store.decision(c, said.get(c["id"], {}), mode)) for c in store.judged() if c.get("masks") and c["order"]]
-    folder, head, rows, todo, taken = store.path / "error-maps", ["file", "case", "mask", "source", "rank"], [], [], set()
+    maps, folder, table = what == "error-maps", store.path / what, f"{what}.csv"
+    ends = (".tif", ".csv.gz") if maps else (".png",)
+    head, rows, todo, taken = ["file", *(["pixels"] if maps else []), "case", "mask", "source", "rank"], [], [], set()
     for c, mine, (outcome, _, mask, *_) in cases:
-        name = f"{c['id']}.tif"
+        name = c["id"]
         if (flat := unicodedata.normalize("NFC", name).casefold()) in taken:  # on most disks A and a are one file
-            name = f"{c['id']}-{readers.short(c['id'], 8)}.tif"
+            name = f"{c['id']}-{readers.short(c['id'], 8)}"
         taken.add(flat)
         best = mask - 1 if outcome == "accept" and mask else c["order"][0]
         for file, j in [(name, best)] + ([(f"{m['source']}/{name}", j) for j, m in enumerate(c["masks"])] if which == "all" else []):
-            rows.append([file, c["id"], j + 1, c["masks"][j]["source"], c["order"].index(j) + 1])
-            todo.append((c, mine, j, folder / file))
-    with store.approved.hold(".error-maps.lock", 600):
-        before = listed(folder)
-        ours, wanted = {r[0] for r in before}, {r[0] for r in rows}
-        strange = [r[0] for r in rows if r[0] not in ours and (folder / r[0]).exists()]
+            if not (maps and c["masks"][j].get("blind")):
+                rows.append([*(file + end for end in ends), c["id"], j + 1, c["masks"][j]["source"], c["order"].index(j) + 1])
+                todo.append((c, mine, j))
+    files = lambda r: r[:len(ends)]
+    with store.approved.hold(f".{what}.lock", 600):
+        before = listed(folder, table)
+        ours, wanted = {f for r in before for f in files(r)}, {f for r in rows for f in files(r)}
+        strange = [f for r in rows for f in files(r) if f not in ours and (folder / f).exists()]
         if strange:
             raise Problem(f"{folder} holds {strange[0]}, which did not come from this tool. Move it away, and try again.")
         folder.mkdir(exist_ok=True)
-        swap_in(folder / TABLE, store.csv([head, *rows, *(r for r in before if r[0] not in wanted)]).encode())  # first, so that a file of ours is always known as ours
+        swap_in(folder / table, store.csv([head, *rows, *(r for r in before if r[0] not in wanted)]).encode())  # first, so that a file of ours is always known as ours
         for name in ours - wanted:
             insist((folder / name).unlink, True)
-        last, all_, done = None, None, []
-        for row, (c, mine, j, to) in zip(rows, todo):
+        last, all_, done, spots, listed_ = None, None, [], [], set()
+        for row, (c, mine, j) in zip(rows, todo):
             if last != c["id"]:
                 last, all_ = c["id"], packed(store, c)
-            data = io.BytesIO()
-            tifffile.imwrite(data, full(doubt(all_, c, mine, j), c), compression="zlib", metadata=None)
+            says, level = drawn(all_, c, mine, j)
+            if maps:
+                tiff = io.BytesIO()
+                tifffile.imwrite(tiff, full(np.round(255 * value(level)).astype(np.uint8), c), compression="zlib", metadata=None)
+                list_, n = lines(level, c, c["masks"][j]["source"])
+                made, more = (tiff.getvalue(), list_), [n]
+            else:
+                made, more = (pictures.picture(store, c, j, says, level),), []
             now = store.cases.get(c["id"], {})
             if (now.get("files"), now.get("judge"), now.get("status")) != (c["files"], c["judge"], c["status"]):  # judged again meanwhile, so this may be about other files
-                insist(to.unlink, True)
+                for f in files(row):
+                    insist((folder / f).unlink, True)
                 continue
-            to.parent.mkdir(exist_ok=True)
-            swap_in(to, data.getvalue())
-            done.append(row)
-        swap_in(folder / TABLE, store.csv([head, *done]).encode())
+            for f, data in zip(files(row), made):
+                (folder / f).parent.mkdir(exist_ok=True)
+                swap_in(folder / f, data)
+            done.append(row + more)
+            if maps and (c["id"], j) not in listed_:  # with "all" the best one is there twice as a file
+                listed_.add((c["id"], j))
+                spots += places(store, c, mine, j, level)
+        if maps:
+            swap_in(folder / PLACES, store.csv([["case", "mask", "source", "place", "slice", "x0", "y0", "x1", "y1", "size", "value", "mask_says", "others_say"], *spots]).encode())
+        swap_in(folder / table, store.csv([head + (["lines"] if maps else []), *done]).encode())
     return folder, len(done)
 
 
-def pack(store, out):
+def pack(store, out, what="error-maps"):
     """The same as one zip file, written to something that can only be written to."""
-    folder, _ = write(store)
+    folder, _ = write(store, what=what)
     with zipfile.ZipFile(out, "w") as z:
-        z.write(folder / TABLE, f"error-maps/{TABLE}")
-        for name, *_ in listed(folder):
-            z.write(folder / name, f"error-maps/{name}")
+        for name in (f"{what}.csv", *([PLACES] if what == "error-maps" else [])):
+            z.write(folder / name, f"{what}/{name}")
+        for row in listed(folder, f"{what}.csv"):
+            for name in row[:2 if what == "error-maps" else 1]:
+                z.write(folder / name, f"{what}/{name}")
