@@ -1509,14 +1509,14 @@
 },
 {
 "date": "2026-12-16",
-"time": "13:30",
+"time": "13:50",
 "who": "Will",
-"ds": "vesicles",
-"name": "Picking the best of the 8 given vesicle masks: 58 saved label-free methods side by side, grouped by what they compare the mask with (other masks, a reference mask, nothing)",
-"why": "which methods work without a difference from other masks or a reference?",
-"result": "5 labelled tomograms, real labels, nothing tuned. Order inside a volume: vote of the others 0.92, nesting bounds 0.92, median overlap 0.89; our reference U-Net 0.66; with no difference at all the best are brightness explained by the mask (fit_fisher) 0.50 and even membrane thickness 0.44, then a CNN error predictor 0.34 and judge v5 with one mask 0.27. Best of 33 no-difference methods by luck: 0.29 typical, 0.46 at the top 5%, so those two are probably real and weak. Even membrane thickness picks nearly as well as agreement (Dice lost 0.004 against 0.005; random 0.044). SAM2, micro-sam and DINOv2: no use. workspaces/will/pick-best/README.md",
-"status": "info",
-"source": "workspaces/will/pick-best/compare_methods.csv"
+"ds": "3D",
+"name": "Draft 3D submission CSVs from judge v5 (placenta, vesicles), tested as files: format, real labels, agreement with other label-free orders on all 67 volumes",
+"why": "Nobody had built the CSV the 3D task is scored on, and the order had only been scored inside the judge",
+"result": "Format passes (every mask once, volumes together, identical masks adjacent). Rows against real labels: placenta 0.92 (WL011 0.89, WL019 0.96), vesicles 0.89 (0.74 to 0.98), the judge's known numbers; upside down gives the negative, so direction matters and is right. Without labels: on 18 of 20 placenta volumes judge v5 and the vote rule give almost the same order (median 0.99); only WL006 and WL007 differ (0.03, 0.01), and there a reference model that never saw them agrees with the judge (0.98, 1.00). Vesicles: no volume in doubt (lowest 0.64). workspaces/will/submission-3d/test_report.md",
+"status": "kept",
+"source": "workspaces/will/submission-3d/test_report.md"
 }
 ]
 }
