@@ -1407,6 +1407,17 @@
 "result": "Yes. Spot worst quarter 0.96 (0.87-1.00) and order 0.56 (0.05-0.85) with one mask, against the overnight one-mask average 0.72 (0.57-0.83) / 0.35 and even agreement among all the other masks 0.92 / 0.36. The reference itself matches the label at 0.20-0.82 Dice per volume. 12 volumes, 6 tissues: wide intervals. CAVEAT (indirect leak): the models that made its training masks were trained on the labels of the test volumes (half 0), though the reference never saw those images and trained on other tissues; the SynapseNet design (E9) has no such path, so treat this as supporting, E9 as the clean result. e9/report_e9_mito.md",
 "status": "kept",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "11:19",
+"who": "Will (day run)",
+"ds": "all",
+"name": "E9d CLEAN version of E9c (mitochondria): only half-1 volumes, whose labels nobody used; reference trained on the 6 train volumes model-mask majority, tested on the 3 test volumes (one per tissue), real labels",
+"why": "E9c had an indirect label path",
+"result": "No gain on a clean split: spot 0.75 (0.56-0.91), order 0.40, against the one-mask average 0.79 / 0.52 and agreement 0.80 / 0.59. Only 3 volumes and 24 masks, and the reference itself is poor there (Dice with the label 0.04-0.30), so this says little either way; but it means E9c 0.96 cannot be trusted. For a new structure the clean evidence is SynapseNet (E9: 0.96 / 0.91 from 2 volumes). e9/report_e9d_mito_clean.md",
+"status": "dropped",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }

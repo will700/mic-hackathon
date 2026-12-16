@@ -14,6 +14,7 @@ one-mask average on the same masks (workspaces/will/overnight/design_mito, if pr
 import json, os, sys, time
 import numpy as np, pandas as pd
 
+CLEAN = os.environ.get("CLEAN") == "1"
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(os.path.join(HERE, "../../../.."))
 sys.path.insert(0, os.path.join(REPO, "workspaces/will/overnight/track1")); sys.path.insert(0, os.path.join(HERE, "../e1")); sys.path.insert(0, os.path.join(HERE, ".."))
 
@@ -27,6 +28,8 @@ if __name__ == "__main__":
     from sam_checks import volume, W
     split = json.load(open(f"{T.T1}/split.json"))
     tr = sorted(c for c, v in split.items() if v["dataset"] == "mito" and v["half"] == 1); te = sorted(c for c, v in split.items() if v["dataset"] == "mito" and v["half"] == 0)
+    if CLEAN:   # E9d: only half-1 volumes, whose labels nobody used; train on the 'train' volumes, test on the 'test' volumes (one of each tissue)
+        h1 = tr; tr = [c for c in h1 if "_train" in c]; te = [c for c in h1 if "_test" in c]
     vols = []
     for c in tr:
         img, masks = volume(c, "mito"); own = [m > 0 for k, (s, m) in masks.items() if s == "track1"]; vols.append((img, np.mean(own, 0) >= 0.5))
@@ -44,8 +47,8 @@ if __name__ == "__main__":
         S = pd.read_csv(sc).query("n_others == 0 and status == 'ok' and technique in @E.ONE_SIDED").pivot_table(index="mask_id", columns="technique", values="value")
         D = D.merge(S.rank(pct=True).mean(axis=1).rename("one_mask_average"), left_on="mask_id", right_index=True, how="left")
     D["bad"] = D.q < D.q.quantile(.25); D["quality"] = D.q; B = E.boot_groups(D.case.to_numpy())
-    out = [f"# E9c: self-built reference on MitoEM mitochondria (trained on {len(tr)} volumes' model-mask majority; {len(te)} test volumes, {len(D)} masks, real labels)", ""]
+    out = [("# E9d (clean: no label of any volume used anywhere upstream)" if CLEAN else "# E9c") + f": self-built reference on MitoEM mitochondria (trained on {len(tr)} volumes' model-mask majority; {len(te)} test volumes, {len(D)} masks, real labels)", ""]
     for c in ("self_ref", "agree", "one_mask_average"):
         if c in D and D[c].notna().mean() > .9:
             out.append(f"- {c}: spot {E.spot(D, c, B)}, order {E.rank(D, c, D.case)}")
-    txt = "\n".join(out); open(os.path.join(HERE, "report_e9_mito.md"), "w").write(txt); print(txt)
+    txt = "\n".join(out); open(os.path.join(HERE, "report_e9d_mito_clean.md" if CLEAN else "report_e9_mito.md"), "w").write(txt); print(txt)
