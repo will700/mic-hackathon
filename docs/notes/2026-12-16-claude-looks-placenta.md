@@ -35,7 +35,7 @@ Order = rank correlation with the true Dice inside the volume. Lost = true Dice 
 | Bigger mask is better | 2 | 0.74 | 0 of 2 | 0.038 |
 
 - **The look is good at the top and poor in the middle.** With numbers it found the best mask every time, including WL011, where the judge and
-  median overlap pick the third best. Its order of the other nine is worse than the judge's in 3 of 4 rankings.
+  median overlap pick the third best. Its order of the whole list is below the judge's in all 4 rankings (0.56 and 0.85 against 0.89; 0.83 and 0.95 against 0.96).
 - **The numbers matter.** Pictures alone depend on the slices shown: order 0.35 to 0.75, best mask in 2 of 4.
 - **It is not stable.** Claude's four rankings of the same volume agree with each other at 0.75 (WL011) and 0.55 (WL019).
 - **What the look saw that plain agreement misses:** in 7 of 8 rankings the agent said the majority is too thin at the edge of the tissue and
