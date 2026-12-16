@@ -1957,6 +1957,17 @@
 "result": "Fred's map 85% at 10% (81-89%), but a plain border band with no image does as well (86%; Fred minus band -1.2 points, -1.5 to -1.0): the image part adds nothing, the gain is looking near borders. v6's weightless self-fit map 23% (random 10%); v6 with its model 95%. Suggest for v6 without weights: the plain border band (simplest), not Fred's step and not self-fit. e42/report_e42.md",
 "status": "kept",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "18:16",
+"who": "Will (day run)",
+"ds": "lamella",
+"name": "E43 (test queue, Fred): Fred's faint-border weighting (all by seen) inside judge v6's lamella energy (replaced in the script only), corrected mask first among the 4 given, Fred's look half (65 images, 21 sequences)",
+"why": "add it to judge v6?",
+"result": "No, it hurts on v6: per image 67.7% -> 55.4%, per sequence 60.9% -> 50.8%; 2 images fixed, 10 broken (7 sequences); 16-bit unchanged. Dropped as agreed in the item; the check half was not used. e43/report_e43_look.md",
+"status": "dropped",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }

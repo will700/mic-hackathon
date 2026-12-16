@@ -7,3 +7,4 @@
 - **Needs:** CPU (Will day run or Yoel)
 - **Owner:** Will (day run), since 2026-12-16
 - **Source:** workspaces/fred/failures/lines/weights_test.py; docs/notes/2026-12-16-fred-lamella-failures.md
+- **Dropped:** 2026-12-16. Hurts on v6 (look half: 67.7% -> 55.4% per image, 60.9% -> 50.8% per sequence; 2 fixed, 10 broken). Check half not used. workspaces/will/dayrun/e43/report_e43_look.md
