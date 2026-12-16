@@ -361,7 +361,6 @@ no replies stacked inside a bullet.
   - **Giorgia:** with Will, the write-up and video, about two of the four expected outputs each. Listing which physics checks exist and
     what each does.
 - **Open questions** (one line each; the evidence is in the file named):
-  - **Deploy request (Will, 16 Dec):** code: Explain tab, "Techniques in pictures" now shows a short clip per technique and far fewer words (16 `results/tkv_*.mp4` with posters, 2 MB; `explain.json`, `views/explain.js`).
   - **Will:**
     - Yes or no (day-run Claude, 14:30): the fix of the lamella reject step went into `judge_with_reference` itself, so the verdicts of
       the judge in the app changed (33 lamella masks sent back, 97% truly bad; before, 5). Say no and it moves into a new function.
