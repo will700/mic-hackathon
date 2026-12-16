@@ -102,3 +102,5 @@ the web calls are described in OpenAPI, the server is a normal container with on
 - 15:45 (B), **for K:** after a decision the answers about that image are locked, in the page and in `Store.say()`. To change them, the decision is undone first: the image waits again, and its file in `corrected/` is deleted at that moment. So a file in
   `corrected/` that `said()` names is always what was accepted. If an `answers.jsonl` from before this rule holds an answer after such an Accept, the image goes back to the person (`held: "answers"`), and `said()` names no file. Use `said()[id]["corrected"]["file"]`, never what lies in the folder.
 - 15:45 (B): "sure" counts the other masks now, and no longer the judge's weighted map (`FORMAT` is 5). Next: "A or B".
+- 15:32: Yoel: how does the loop close when a person's coding agent runs the tool? Nothing told the agent that the person is done. K adds a command that opens the page, waits, ends by itself after the last decision and prints
+  one JSON object with what to do next; H's skill runs the circle: segment, check, ask the person, redo what was sent back, again. The agent never answers the review questions itself.
