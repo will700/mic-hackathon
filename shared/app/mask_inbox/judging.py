@@ -21,7 +21,7 @@ SUSPECT = 0.5                              # a pixel of the judge's map counts a
 LEAST, LEAST_DEEP, LEAST_ALONE = 200, 60, 4 # smallest place in display pixels: in a flat image, in a volume, and with one mask. Chosen in workspaces/yoel/one-answer
 MOST = 24                                  # how many places to keep. 63 fit in the file. The page asks about a few of them
 DISK = np.hypot(*np.mgrid[-3:4, -3:4]) < 3.5  # a bridge thinner than this, in display pixels, does not join two places
-SURE = 0.75                                # a place is sure when the judge's map is above this on average, and there are two other masks or more. Tested: workspaces/yoel/review-order/EVAL.md
+SURE = 0.75                                # a place is sure when more than this share of the other masks disagree there, on average, and there are two or more. Tested: workspaces/yoel/review-order/EVAL.md
 
 
 # The only place that knows how a judge names its reasons. Everything after it, on screen and in the files, shows a list: any
@@ -136,7 +136,7 @@ def fewer_points(line, far):
 
 
 def heat(v, fz, f):
-    """How strongly the judge marks each block of a map: the sum over its marked pixels, and how many there are."""
+    """How strongly the judge marks each block of a map: the mean of its marked pixels."""
     Z, Y, X = v.shape
     h, w = -(-Y // f), -(-X // f)
     total, count = [], []
@@ -145,7 +145,7 @@ def heat(v, fz, f):
         blocks, on = s.reshape(len(s), h, f, w, f), (s >= SUSPECT).reshape(len(s), h, f, w, f)
         total.append((blocks * on).sum((0, 2, 4)))
         count.append(on.sum((0, 2, 4)))
-    return np.stack(total), np.stack(count)
+    return np.stack(total) / np.maximum(np.stack(count), 1)
 
 
 def apart(bad, masks, i, least):
@@ -180,16 +180,17 @@ def apart(bad, masks, i, least):
     return lab, n
 
 
-def places(bad, masks, i, least, total, count):
+def places(bad, masks, i, least, doubt):
     """The error map of mask i as a short list of places: the sure ones first, the biggest first in each group. Each says what every
-    mask has there. Also a picture with the number of the place in each of its pixels. total and count: from heat()."""
+    mask has there. Also a picture with the number of the place in each of its pixels. doubt: how strong the
+    doubt is in each pixel, from 0 to 1. With two other masks or more it is the share of them that disagree."""
     lab, n = apart(bad, masks, i, least)
     number = np.zeros(bad.shape, np.uint8)
     if not n:
         return [], number
     sizes, boxes, found = np.bincount(lab.ravel())[1:], ndi.find_objects(lab), []
     H, W = bad.shape[1:]
-    strong = np.bincount(lab.ravel(), total.ravel(), n + 1)[1:] / np.maximum(np.bincount(lab.ravel(), count.ravel(), n + 1)[1:], 1)
+    strong = np.bincount(lab.ravel(), doubt.ravel(), n + 1)[1:] / np.maximum(sizes, 1)
     sure = (strong > SURE) & (len(masks) > 2)
     for k in [k for k in np.lexsort((-sizes, ~sure)) if sizes[k] >= least][:MOST]:
         box = boxes[k]
@@ -332,13 +333,14 @@ def judge_arrays(case, object, judge, cuts, entry, seen):
         map = m.pop("map")  # pop: ten maps of a big volume fill a laptop
         map = np.zeros(image.shape, np.float16) if map is None else np.asarray(map)
         marks.append(map >= SUSPECT)
-        warm.append(heat(cube(map), fz, f))
+        # The other masks are counted, not weighed as the judge may do, so that "sure" means what the page says: most of them disagree
+        warm.append(heat(cube(map), fz, f) if len(masks) < 3 else np.mean([small[len(warm)] != m for k, m in enumerate(small) if k != len(warm)], 0, dtype=np.float32))
         del map
     bad = np.stack([shrink(cube(m), fz, f, how).astype(bool) for m in marks])
 
     one = len(masks) == 1
-    found, numbers = zip(*(places(bad[i], small, i, LEAST_ALONE if one else LEAST_DEEP if deep else LEAST, *warm[i]) for i in range(len(masks))))
-    level = np.where(bad, np.clip(np.round([126 * (t / np.maximum(n, 1) - SUSPECT) for t, n in warm]), 1, 63), 0).astype(np.uint16)  # 1 to 63: from 0.5 to 1 in the judge's map
+    found, numbers = zip(*(places(bad[i], small, i, LEAST_ALONE if one else LEAST_DEEP if deep else LEAST, warm[i]) for i in range(len(masks))))
+    level = np.where(bad, np.clip(np.round([126 * (w - SUSPECT) for w in warm]), 1, 63), 0).astype(np.uint16)  # 1 to 63: a doubt from 0.5 to 1
     for i, (m, source) in enumerate(zip(said["masks"], sources)):
         entry["masks"].append({"source": source, "rank_score": number(m["rank_score"]), "quality": number(m["quality"]),
                                "reasons": reasons(m), "flags": found[i], **({"profile": bad[i].sum((1, 2)).tolist()} if deep else {})})

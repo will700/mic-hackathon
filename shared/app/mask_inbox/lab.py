@@ -223,7 +223,7 @@ class Door:
             shutil.rmtree(new)
 
 
-HELD = {"changed": "A person decided about this image before, and the files have changed since.", "sent back": "A person sent this same image back before.",
+HELD = {"answers": "A person accepted a corrected mask and changed the answers after that.", "changed": "A person decided about this image before, and the files have changed since.", "sent back": "A person sent this same image back before.",
         "turned down": "The best mask is one that a person turned down before.", "mistake": "A person found a mistake in the mask the tool ranks first.",
         "old masks": "The image changed after its masks came, so they may not belong to it."}
 
@@ -233,7 +233,7 @@ def message(store, c, said, mode):
     outcome, by, mask, step, tool = store.decision(c, said, mode)
     if by == "person":
         why = ("A person corrected it and accepted it." if said.get("corrected") else "A person accepted it.") if outcome == "accept" else f"A person asked for {'a new image' if step == 'image again' else 'new masks'}."
-    elif outcome == "review" and said.get("held") in HELD and (tool == "accept" or said["held"] == "changed"):
+    elif outcome == "review" and said.get("held") in HELD and (tool == "accept" or said["held"] in ("changed", "answers")):
         why = HELD[said["held"]]
     else:
         why = c["why"] if outcome != "accept" else "The best mask scores above the limit of this mode."  # the judge's sentence can be a question

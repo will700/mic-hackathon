@@ -120,9 +120,9 @@ const fixes = (c, j) => (c.slices > 1 ? [] : told(c).filter(({ f, v }) => means(
 const fixKey = (c, j) => fixes(c, j).map((t) => `${t.m}:${t.i}=${t.to}`).join(';');
 const tally = (c, j) => told(c).reduce((t, { f, v }) => { const a = agrees(f, v, j); if (a != null) t[a ? 'right' : 'wrong'] += 1; return t; }, { right: 0, wrong: 0 });
 // Why the tool may not accept this one by itself, whatever its score. The server works it out from everything the person ever said
-const WHY = { changed: (c) => `You ${said(c).earlier === 'accept' ? 'accepted a mask' : 'sent this back'} before. Its files have changed since, so decide again.`, 'sent back': () => 'You sent this same image back before.',
+const WHY = { answers: () => 'You changed your answers after you accepted this mask. Look at it and decide again.', changed: (c) => `You ${said(c).earlier === 'accept' ? 'accepted a mask' : 'sent this back'} before. Its files have changed since, so decide again.`, 'sent back': () => 'You sent this same image back before.',
   'turned down': () => 'The best mask is one you turned down before.', mistake: (c) => `You found ${mistakes(tally(c, c.order[0]).wrong)} in the mask the tool ranks first.`, 'old masks': () => 'The image changed after its masks came, so they may not belong to it.' };
-const held = (c, m = mode) => { const h = said(c).held; return h && (h === 'changed' || c.verdict[m] === 'accept') ? WHY[h](c) : ''; };
+const held = (c, m = mode) => { const h = said(c).held; return h && (h === 'changed' || h === 'answers' || c.verdict[m] === 'accept') ? WHY[h](c) : ''; };
 const ruling = (c, m = mode) => (held(c, m) ? 'review' : c.verdict[m]);
 const route = (c) => said(c).outcome || ruling(c);
 const STEP = { 'image again': 'Retake the image', 'segment again': 'Redo the masks' };  // the words on the buttons. The files keep the others
@@ -299,6 +299,7 @@ function caseView(c, checking) {
   const go = (k) => queueNow[k] && link(queueNow[k]);
   const st = { mask: said(c).mask ?? c.order[0] ?? 0, z: 0, flag: -1, step: 'result', view: null, pick: null, open: false, last: null, glow: 180, round: {}, lit: null, doubts: false, line: null, data: null, img: null, k: 1, x: 0, y: 0 };
   const flags = () => c.masks[st.mask]?.flags || [];
+  const here_ = () => $('.frame') === frame;  // they may have left while something was being saved
   const answers = () => said(c).flags || {};
   const fkey = (i) => `${st.mask}:${i}`, got = (i) => answers()[fkey(i)];
   // Still to ask about mask j: not answered yet, and not the same disagreement that the person already answered for another mask.
@@ -390,6 +391,7 @@ function caseView(c, checking) {
 
   const tip = (f) => f.path.slice(1, -1).split('L').map((p) => p.split(' ').map(Number)).reduce((a, b) => (b[1] < a[1] ? b : a));
   // Which mask the result is about: the one chosen in the list, else the one that fits the answers best, else the tool's best.
+  const locked = () => !!said(c).outcome;  // once they have decided, their answers stay as they were decided on. Undoing that opens them again
   const asked = () => told(c).filter((t) => t.v !== 'unsure').length;
   const ranked = () => (asked() ? [...c.order].sort((a, b) => { const x = tally(c, a), y = tally(c, b); return (y.right - y.wrong) - (x.right - x.wrong); }) : c.order);
   const sel = () => st.pick ?? (st.step === 'check' ? st.mask : said(c).outcome === 'accept' ? said(c).mask : ranked()[0]);
@@ -442,7 +444,7 @@ function caseView(c, checking) {
       const v = st.step === 'check' ? '' : verdict(q);
       return `<button class="pin ${v}" aria-label="Place ${count_(q)}${v ? `, ${VERDICT[v]}` : ''}" aria-current="${st.step === 'check' && i === st.flag}" data-pin="${m}:${i}" style="left:${Math.min(.97, Math.max(.03, x)) * 100}%;top:${Math.min(.96, Math.max(.04, y)) * 100}%">${mark(q)}</button>`;
     }).join('');
-    document.querySelectorAll('[data-pin]').forEach((b) => (b.onclick = () => { const [m, i] = b.dataset.pin.split(':'); if (m === 's') return name_(+i); if (answers()[`${m}:${i}`] == null && st.step === 'result') return aim(c.masks[m].flags[i]); st.mask = +m; pick(+i); }));
+    document.querySelectorAll('[data-pin]').forEach((b) => (b.onclick = () => { const [m, i] = b.dataset.pin.split(':'); const f = m === 's' ? said(c).spots[i] : c.masks[m].flags[i]; if (locked() || m !== 's' && answers()[`${m}:${i}`] == null && st.step === 'result') return aim(f); if (m === 's') return name_(+i); st.mask = +m; pick(+i); }));
   }
   function draw() {
     const g = $('.zoom canvas').getContext('2d');
@@ -525,7 +527,7 @@ function caseView(c, checking) {
     if (!meant()) return;
     if (typeof v === 'number') v = v === flags()[list[0]].says ? 'mask' : v === flags()[list[0]].others ? 'others' : v;
     const before = Object.fromEntries(list.map((i) => [fkey(i), got(i) ?? null]));
-    if (!await tell(answerLines(c, Object.fromEntries(list.map((i) => [fkey(i), v]))))) return;
+    if (!await tell(answerLines(c, Object.fromEntries(list.map((i) => [fkey(i), v])))) || !here_()) return;
     st.last = { list, v, before };
     open() >= 0 ? pick(open()) : result();
   }
@@ -537,7 +539,7 @@ function caseView(c, checking) {
   async function spotIs(k) {
     if (!meant()) return;
     const { id, points, on_ } = st.line, old = id && said(c).spots?.[id], before = new Set(Object.keys(said(c).spots || {}));
-    if (!await tell([spotLine(id, points?.map(raw), k)])) return;
+    if (!await tell([spotLine(id, points?.map(raw), k)]) || !here_()) return;
     const now_ = id ?? +Object.keys(said(c).spots || {}).find((x) => !before.has(x));
     st.last = { spot: now_, was: old ? { path: old.path.slice(1, -1).split('L').map((p) => raw(p.split(' ').map(Number))), says: old.says } : null };
     result(null, on_);  // they drew on this mask, so this is the one they want to see
@@ -565,7 +567,7 @@ function caseView(c, checking) {
     if (t && !w.wrong) return [`${name} fits what you saw`, `It fits ${n === 1 ? 'your answer' : `your ${n} answers`}.${was}${yet}`];
     if (t) return [top === lead ? `${name} comes closest to what you saw` : `${name} fits part of what you saw`, `It fits ${w.right} of your ${n} answers.${was}${ready}${yet}`];
     if (vague) return ['You were not sure', `${vague === 1 ? 'One place is' : `${vague} places are`} still open.${now ? ` ${plural(now, 'place')} ${now === 1 ? 'is' : 'are'} not checked yet.` : ''} Look at the whole image and decide.`];
-    if (held(c)) return [said(c).held === 'changed' ? 'This image or its masks changed' : 'The tool leaves this one to you', held(c)];
+    if (held(c)) return [said(c).held === 'changed' ? 'This image or its masks changed' : said(c).held === 'answers' ? 'Your answers changed' : 'The tool leaves this one to you', held(c)];
     if (r === 'accept') return [`The tool accepted mask ${top + 1}`, 'This mask is used, unless you decide otherwise.'];
     if (r === 'reject') return ['The tool sent this back', 'No mask is good enough. It needs a new image or new masks, unless you accept one.'];
     const places_ = first(c, best(c)), more = c.limit && (c.problem || !places_ && !compared(c)) ? ` ${c.limit}` : '';  // else it stands with the checks
@@ -599,7 +601,7 @@ function caseView(c, checking) {
   const spotRow = (m, i, pin, text, back_ = '') => `<div class="spot"><button data-at="${m}:${i}">${pin}<span>${text}</span></button>${back_}</div>`;
   function spots() {  // the places of the result, one sentence each. Pointing at one lights it up in the image
     const j = sel(), n = c.masks[j].flags.length;
-    if (told(c).length) return `<div class="part"><h3>Your answers</h3>${told(c).map((x) => { const v = verdict(x), here_ = c.classes[x.f.by[j]]; return spotRow(x.m, x.i, `<span class="pin ${v}">${mark(x)}</span>`, v === 'fixed' ? `Was ${norm(here_)}, now ${word(x.f, x.v)}.` : `You said ${word(x.f, x.v)}.${v === 'unsure' ? ' Nothing changed.' : ` Mask ${j + 1} says ${v === 'right' ? 'the same' : norm(here_)}.`}`, v === 'fixed' ? `<button class="link" data-back="${x.m}:${x.i}" aria-label="Put place ${count_(x)} back as it was">Put back</button>` : ''); }).join('')}</div>`;
+    if (told(c).length) return `<div class="part"><h3>Your answers</h3>${told(c).map((x) => { const v = verdict(x), here_ = c.classes[x.f.by[j]]; return spotRow(x.m, x.i, `<span class="pin ${v}">${mark(x)}</span>`, v === 'fixed' ? `Was ${norm(here_)}, now ${word(x.f, x.v)}.` : `You said ${word(x.f, x.v)}.${v === 'unsure' ? ' Nothing changed.' : ` Mask ${j + 1} says ${v === 'right' ? 'the same' : norm(here_)}.`}`, v === 'fixed' && !locked() ? `<button class="link" data-back="${x.m}:${x.i}" aria-label="Put place ${count_(x)} back as it was">Put back</button>` : ''); }).join('')}</div>`;
     if (!n) return '';
     const many = (k, w) => (n < MOST ? plural(k, w) : `${k} or more ${w}s`), rows = doubts(j).map(({ f, i }, k) => spotRow(j, i, `<span class="pin">${k + 1}</span>`, against(f, j))).join(''), left = n - doubts(j).length;
     if (r !== 'accept' && first(c, c.masks[j])) return `<div class="part"><h3>Where ${c.masks.length > 1 ? `mask ${j + 1}` : 'it'} ${compared(c) ? 'is likely' : 'may be'} wrong</h3>${rows}${left ? `<p class="small subtle">And ${many(left, 'smaller doubt')}.</p>` : ''}</div>`;
@@ -633,8 +635,8 @@ function caseView(c, checking) {
       const accept = kept ? '' : fx.length ? `<button class="link plain" data-do="accept">Accept without my corrections</button>` : `<button class="btn tall ${open_ && t && !w.wrong && !left && !vague ? 'main' : ''}" data-do="accept">${icon('accept')}Accept mask ${on + 1}${w.wrong ? ' anyway' : ''}<kbd>A</kbd></button>`;
       const check = open_ && left ? `<button class="btn tall ${!stuck ? 'main' : ''}" id="again">${icon('flag')}Check ${plural(left, t ? 'more place' : 'place')}<kbd>C</kbd></button>` : '';
       // Asking about these gained little in our test, and cost something when the person was wrong. So it is there, and quiet
-      const n = open_ ? Math.min(ROUND, rest) : Math.min(ROUND, left + rest), calm = !check && n ? `<button class="btn quiet" id="again">${icon('flag')}Check ${n === 1 ? 'one' : n} ${c.masks[on].flags[unseen(on)[0]].sure ? `${t ? 'more ' : ''}${n === 1 ? 'place' : 'places'}` : `small ${n === 1 ? 'doubt' : 'doubts'}`}<kbd>C</kbd></button>` : '';
-      main = `<div class="part"><h2 class="head" tabindex="-1">${head}</h2><p>${esc(text)}</p>${st.last ? '<button class="link" id="undo">Undo last answer</button>' : ''}${said(c).outcome ? '<button class="link" id="reopen">Undo my decision</button>' : ''}${c.slices > 1 || check ? '' : `<button class="link" id="missed">Mark a mistake it missed</button>`}</div>${spots()}<div class="part">${ranking()}</div>`;
+      const n = open_ ? Math.min(ROUND, rest) : Math.min(ROUND, left + rest), calm = !check && n && !locked() ? `<button class="btn quiet" id="again">${icon('flag')}Check ${n === 1 ? 'one' : n} ${c.masks[on].flags[unseen(on)[0]].sure ? `${t ? 'more ' : ''}${n === 1 ? 'place' : 'places'}` : `small ${n === 1 ? 'doubt' : 'doubts'}`}<kbd>C</kbd></button>` : '';
+      main = `<div class="part"><h2 class="head" tabindex="-1">${head}</h2><p>${esc(text)}</p>${st.last ? '<button class="link" id="undo">Undo last answer</button>' : ''}${said(c).outcome ? `<button class="link" id="reopen">Undo my decision${told(c).length ? ' to change my answers' : ''}</button>` : ''}${c.slices > 1 || check || locked() ? '' : `<button class="link" id="missed">Mark a mistake it missed</button>`}</div>${spots()}<div class="part">${ranking()}</div>`;
       foot = `${open_ && t && stuck ? '<p class="small">This is your call. The mask is wrong in places you checked.</p>' : ''}${check}${fix}${accept}${calm}<p class="small subtle or">${r === 'reject' ? 'What should happen next?' : 'Or send it back'}</p>${back}`;
     }
     $('.panel').innerHTML = `<div class="scroll">${main}</div><div class="foot">${foot}</div>`;
@@ -652,12 +654,12 @@ function caseView(c, checking) {
     if ($('#now')) $('#now').onclick = result;
     if ($('#again')) $('#again').onclick = () => { const j = sel(); st.mask = j; st.last = null; if (!due(j).length) st.round[j] = unseen(j).slice(0, ROUND).at(-1) + 1; pick(due(j)[0]); };
     if ($('#missed')) $('#missed').onclick = drawing;
-    if ($('#reopen')) $('#reopen').onclick = async () => { if (await tell([decisionLine(c, {})])) { note = null; render(); } };
-    document.querySelectorAll('[data-back]').forEach((b) => (b.onclick = async () => { const [m, i] = b.dataset.back.split(':'); st.last = null; if (await tell([m === 's' ? spotLine(+i, null, null) : answerLines(c, { [`${m}:${i}`]: 'unsure' })[0]])) result(null, sel()); }));
+    if ($('#reopen')) $('#reopen').onclick = async () => { if (await tell([decisionLine(c, {})]) && here_()) { note = null; render(); } };
+    document.querySelectorAll('[data-back]').forEach((b) => (b.onclick = async () => { const [m, i] = b.dataset.back.split(':'); st.last = null; if (await tell([m === 's' ? spotLine(+i, null, null) : answerLines(c, { [`${m}:${i}`]: 'unsure' })[0]]) && here_()) result(null, sel()); }));
     if ($('#stop')) $('#stop').onclick = () => result(null, st.line.on_);
     if ($('#redraw')) $('#redraw').onclick = () => { const { id } = st.line; drawing(); st.line.id = id; };
     if ($('#remove')) $('#remove').onclick = () => spotIs(null);
-    if ($('#undo')) $('#undo').onclick = async () => { if (st.last.spot) { const { spot, was } = st.last; if (await tell([spotLine(spot, was?.path, was?.says ?? null)])) { st.last = null; result(); } return; } if (!await tell(answerLines(c, st.last.before))) return; const i = st.last.list[0]; st.mask = +Object.keys(st.last.before)[0].split(':')[0]; st.last = null; pick(i); };
+    if ($('#undo')) $('#undo').onclick = async () => { if (st.last.spot) { const { spot, was } = st.last; if (await tell([spotLine(spot, was?.path, was?.says ?? null)]) && here_()) { st.last = null; result(); } return; } if (!await tell(answerLines(c, st.last.before)) || !here_()) return; const i = st.last.list[0]; st.mask = +Object.keys(st.last.before)[0].split(':')[0]; st.last = null; pick(i); };
     if ($('#more')) $('#more').onclick = () => answer([...same(st.last.list[0])], st.last.v);
     wire();
     press.shown = performance.now();

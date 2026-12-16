@@ -315,11 +315,19 @@ def test_corrected():
     accept = lambda key, m=1: s.say([{**base(), "kind": "decision", "outcome": "accept", "mask": m, "corrected": key}]); said = lambda: s.said("a").get("a", {})
     assert c()["step"][0] == 3 and [len(m["flags"]) for m in c()["masks"]] == [1, 0, 0]; before = (f / "masks/m1/a.tif").read_bytes()
     fails(lambda: accept("0:0=2"), "answers changed")                                  # nothing was said yet
+    s.say([{**base(), "kind": "answer", "mask": 1, "place": 1, "says": 0}]); assert said()["flags"] == {"0:0": 0}  # Background is class 0, and an answer like any other
     s.say([{**base(), "kind": "answer", "mask": 1, "place": 1, "says": "others"}]); accept("0:0=2")
     assert (tifffile.imread(out) == good).all() and (f / "masks/m1/a.tif").read_bytes() == before and row()["corrected"] == "corrected/m1/a.tif" and row()["outcome"] == "accept" and said()["corrected"]["pixels"] == 5900
-    s.say([{**base(), "kind": "answer", "mask": 1, "place": 1, "says": 0}]); assert said()["flags"] == {"0:0": 0}  # Background is class 0, and an answer like any other
-    s.say([{**base(), "kind": "answer", "mask": 1, "place": 1, "says": 4}]); assert said()["corrected"]["key"] == "0:0=2"  # what was accepted stays as it was
-    fails(lambda: accept("0:0=2"), "answers changed"); accept("0:0=4"); assert (tifffile.imread(out)[501:560, 601:701] == 4).all()
+    # what was accepted is what is on the screen: answers are locked until the decision is undone
+    size = (f / "results/answers.jsonl").stat().st_size; undo = {**base(), "kind": "decision", "outcome": None}; new = {**base(), "kind": "answer", "mask": 1, "place": 1, "says": 4}
+    fails(lambda: s.say([new]), "Undo that first"); fails(lambda: s.say([{**base(), "kind": "spot", "spot": None, "path": [[700, 400], [760, 400], [760, 450]], "says": 3}]), "Undo that first")
+    assert (f / "results/answers.jsonl").stat().st_size == size and said()["corrected"]["key"] == "0:0=2" and out.exists()
+    old = (f / "results/answers.jsonl").read_bytes(); line = next(x for x in read_lines(f / "results/answers.jsonl") if x["kind"] == "answer")  # a file from before that rule: back to the person, never accepted in silence
+    with open(f / "results/answers.jsonl", "a") as a: a.write(json.dumps({**line, "says": 4, "person_says": "Vacuum"}) + "\n")
+    t = Store(f / "results"); assert t.said("a")["a"]["held"] == "answers" and "corrected" not in t.said("a")["a"] and next(csv.DictReader(t.table("decisions").splitlines()))["outcome"] == "review"
+    (f / "results/answers.jsonl").write_bytes(old)
+    s.say([undo, new]); assert not out.exists() and "outcome" not in said()
+    fails(lambda: accept("0:0=2"), "answers changed"); accept("0:0=4"); assert (tifffile.imread(out)[501:560, 601:701] == 4).all(); s.say([undo])
     for says, n in (("unsure", 0), ("mask", 0), ("others", 1)):
         s.say([{**base(), "kind": "answer", "mask": 1, "place": 1, "says": says}]); assert len(correct.fixes(c(), said(), 0)[0]) == n, says
     s.say([{**base(), "kind": "decision", "outcome": None}]); assert not out.exists() and row()["corrected"] == ""      # undone: it does not lie there as if it were accepted
@@ -1296,16 +1304,16 @@ def test_one_place_one_answer():
     b[5:9, 5:9] = 4; c[5:9, 5:9] = 4                    # a crumb
     masks, least = np.stack([a, b, c])[:, None], judging.LEAST
     share = np.mean([m != masks[0] for m in masks[1:]], 0); bad = share >= .5
-    found, number = judging.places(bad, masks, 0, least, share * bad, bad.astype(int))
+    found, number = judging.places(bad, masks, 0, least, share * bad)
     assert [(p["by"], p["sure"], p["strength"]) for p in found[:3]] == [([0, 2, 2], True, 1), ([0, 4, 4], True, 1), ([0, 2, 0], False, .5)], found
     assert [p["size"] for p in found[:3]] == [6000, 6000, 11200] and len(found) == 5 and {tuple(p["by"]) for p in found[3:]} == {(2, 0, 2)}, found
     for k, p in enumerate(found, 1):
         for m in masks:
             assert len(np.unique(m[number == k])) == 1, "a place with two answers"
-    two = judging.places(bad, masks[:2], 0, least, share * bad, bad.astype(int))[0]; assert not any(p["sure"] for p in two), "one other mask cannot make a place sure"
-    assert judging.places(bad & False, masks, 0, least, share * 0, bad * 0)[0] == []
+    two = judging.places(bad, masks[:2], 0, least, share * bad)[0]; assert not any(p["sure"] for p in two), "one other mask cannot make a place sure"
+    assert judging.places(bad & False, masks, 0, least, share * 0)[0] == []
     many = np.zeros((1, 400, 800), np.uint8); [many.__setitem__((0, slice(y, y + 20), slice(x, x + 20)), 2) for y in range(0, 400, 50) for x in range(0, 800, 50)]
-    found, number = judging.places(many > 0, np.stack([many, many * 0, many * 0]), 0, least, many / 2., many // 2); assert len(found) == number.max() == judging.MOST < 64
+    found, number = judging.places(many > 0, np.stack([many, many * 0, many * 0]), 0, least, many / 2.); assert len(found) == number.max() == judging.MOST < 64
     # in the file: the class, the number and the strength of each pixel, and no doubt without a mark
     f = TMP / "bits"; im = picture(shape=(300, 400))[0]; save(f / "images/a.tif", im); [save(f / f"masks/m{k}/a.tif", m) for k, m in enumerate((a, b, c))]
     s = go(f, spec=judge_file("share", "def judge(image, masks, *a):\n    r = good(image, masks, None, v='review')\n    for x, m in zip(r['masks'], masks): x['map'] = sum((m != o).astype(float) for o in masks) / 2\n    return r\n"))

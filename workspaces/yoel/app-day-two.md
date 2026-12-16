@@ -99,3 +99,6 @@ the web calls are described in OpenAPI, the server is a normal container with on
   - **Exit code:** 0 also when images wait. Only with `--exit-code` (the name git uses) it is 3 if images wait for a person. 1 and 2 stay what they are.
   - `--object` is not needed again for a folder that has results, and `run`, `view` and plain `maskcheck FOLDER` all take the same folder.
 - 15:20 (A): the tour opens on the image with the biggest clear place (`img_0147`) and works on a phone to the end; new doc pictures. **For B:** the line above the accepted images (`#caution`) links to the least certain one; point it at your way to leaf through them when that is there.
+- 15:45 (B), **for K:** after a decision the answers about that image are locked, in the page and in `Store.say()`. To change them, the decision is undone first: the image waits again, and its file in `corrected/` is deleted at that moment. So a file in
+  `corrected/` that `said()` names is always what was accepted. If an `answers.jsonl` from before this rule holds an answer after such an Accept, the image goes back to the person (`held: "answers"`), and `said()` names no file. Use `said()[id]["corrected"]["file"]`, never what lies in the folder.
+- 15:45 (B): "sure" counts the other masks now, and no longer the judge's weighted map (`FORMAT` is 5). Next: "A or B".

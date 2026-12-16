@@ -175,7 +175,12 @@ class Store:
     def said(self, only=None):
         """For each case: what the person said that still holds, and why the tool may not accept it ("held"). An answer is about one
         place, so it holds while the files are the same and the judge marks that place. A decision holds while the files are the same."""
-        out, decided, found, spots = {}, {}, {}, {}
+        out, decided, found, spots, reopened = {}, {}, {}, {}, set()
+
+        def stale(id, files):  # say() refuses this, but a file from before it did may hold it: the mask that was accepted is not the one on the screen any more
+            if decided.get(id, {}).get(files, {}).get("corrected"):
+                del decided[id][files]
+                reopened.add((id, files))
         for line in self.lines:
             c = self.cases.get(line.get("case"))
             if not c or line["kind"] == "mode" or not c.get("files") or only and c["id"] != only:
@@ -184,6 +189,7 @@ class Store:
             if line["kind"] == "spot":  # a mistake they drew around themselves. It is about the image, so it holds for every judge
                 image = readers.parts(files)[0]
                 spots.setdefault(c["id"], {}).pop(line["spot"], None)
+                stale(c["id"], files)
                 if line.get("says") is not None and image == readers.parts(c["files"])[0]:
                     spots[c["id"]][line["spot"]] = line
                 continue
@@ -191,7 +197,9 @@ class Store:
                 d = decided.setdefault(c["id"], {})
                 d.pop(files, None)
                 d[files] = line
+                reopened.discard((c["id"], files))
                 continue
+            stale(c["id"], files)
             found.setdefault(c["id"], {})[files, line.get("source"), line.get("slice"), *line.get("box", ())] = line.get("says") in ("others", "else") or type(line.get("says")) is int and line.get("person_says") != line.get("mask_says")
             m = self.which(c, line)
             if files == c["files"] and c.get("masks") and m is not None and (p := self.same_place(c, m, line)) is not None:
@@ -206,7 +214,7 @@ class Store:
                 out[id].update(outcome=line["outcome"], next=line.get("next_step") or "", **({} if m is None else {"mask": m}))
                 if line.get("corrected"):
                     out[id]["corrected"] = {k: line["corrected"][k] for k in ("file", "places", "pixels", "key")}
-            elif held := self.held(c, stand, found.get(id, {}), spots.get(id, {})):
+            elif held := "answers" if (id, c.get("files")) in reopened else self.held(c, stand, found.get(id, {}), spots.get(id, {})):
                 out.setdefault(id, {"flags": {}})["held"] = held
                 if held == "changed":
                     out[id]["earlier"] = stand[-1]["outcome"]
@@ -284,7 +292,7 @@ class Store:
     def say(self, lines):
         """Check what the page sends and write it down. Returns only once it is on disk."""
         with self.lock:
-            done = []
+            done, open_ = [], {}
             for line in lines:
                 kind = line.get("kind")
                 if kind == "mode":
@@ -297,6 +305,10 @@ class Store:
                     raise Problem("This case has changed since you opened it. Look at it again before you decide.")
                 if kind == "decision" and "saw" in line and line["saw"] != self.said(c["id"]).get(c["id"], {}).get("outcome"):
                     raise Problem("This case was decided in another window a moment ago. Look at it again.")
+                if kind == "decision":
+                    open_[c["id"]] = not line.get("outcome")
+                elif not open_.get(c["id"], not self.said(c["id"]).get(c["id"], {}).get("outcome")):  # else the mask that was accepted and the one on the screen are two
+                    raise Problem("You decided about this image. Undo that first, then change your answers.")
                 new = {"time": now(), "kind": kind, "case": c["id"]}
                 if kind == "spot":
                     done.append({**new, **self.spot(c, line), "files": c["files"], "judge": c["judge"], "placeholder_scores": c["placeholder_scores"]})
@@ -358,7 +370,7 @@ class Store:
         tool = c.get("verdict", {}).get(mode, "")  # none yet: it is waiting to be judged again
         if said.get("outcome"):
             return said["outcome"], "person", "" if said.get("mask") is None else said["mask"] + 1, said.get("next", ""), tool
-        if said.get("held") == "changed" or said.get("held") and tool == "accept":
+        if said.get("held") in ("changed", "answers") or said.get("held") and tool == "accept":
             return "review", "", "", "", tool
         return tool, "" if tool == "review" else "tool", c["order"][0] + 1 if tool == "accept" else "", "", tool
 
