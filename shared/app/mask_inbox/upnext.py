@@ -2,7 +2,7 @@
 
 Asked each time the person is free, with everything that waits at that moment: in a lab the images never stop coming, so there is no finished list to sort.
 Measured in workspaces/yoel/lab-learns (section 4, worst first) and workspaces/yoel/adaptive-triage."""
-import time
+import bisect, time
 import numpy as np
 from PIL import Image
 
@@ -59,6 +59,31 @@ def choose(waiting, turn, ours, alike=0):
         why = "Waited longest"
     more = alike(next(c for c in waiting if c["id"] == queue[0])) if alike else 0
     return queue, ". ".join(filter(None, [why, more and f"{more} more like it"]))
+
+
+SEEN, SLACK, ALARM = 10, .15, 1.5  # as tested in workspaces/yoel/adaptive-triage/test_drift.py
+
+
+def drop(cases, ours):
+    """Do the last images that came in look worse than those before? (the first of them, when it came), or None. For each new image: which share of the earlier
+    ones of its kind scores lower? In a steady stream that is a half on average. What lies below adds up, less some slack, and at a limit it is called a drop. It
+    is over when the sum is back at 0. Needs no limit for the score itself. In 100 steady streams it was wrong in 2 to 8, and it found 5 to 8 of 10 drops."""
+    kinds, found = {}, None
+    for c in sorted((c for c in cases if scored(c, ours)), key=lambda c: (c.get("at", 0), c["id"])):
+        kinds.setdefault(group(c), []).append(c)
+    for some in kinds.values():
+        before, total, first, called = [], 0, None, False
+        for n, c in enumerate(some):
+            score = c["masks"][0]["rank_score"]
+            if n >= SEEN:
+                share = (bisect.bisect_left(before, score) + bisect.bisect_right(before, score)) / 2 / n
+                new = max(0, round(total + .5 - share - SLACK, 9))
+                first, called = (None if not new else first if total else c), bool(new) and (called or new >= ALARM)
+                total = new
+            bisect.insort(before, score)
+        if called and (not found or first.get("at", 0) > found.get("at", 0)):
+            found = first
+    return found and (found["id"], found.get("at", 0))
 
 
 def tiny(picture):

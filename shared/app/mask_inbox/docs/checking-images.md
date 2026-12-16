@@ -97,6 +97,12 @@ Your decision always counts more than the tool's. You can also open an image tha
 
 The lists **Accepted** and **Sent back** start with the images the tool was least sure about, and the arrows at the top take you through them.
 
+### When the images get worse
+
+While your lab sends images, the inbox can say **New images look worse**. Perhaps the microscope lost its focus. Once closed, it only comes back for a new drop.
+
+It needs one mask for each image, and ten images before the drop. [How often it is right](what-it-cannot-do.md#when-it-says-that-images-get-worse).
+
 ## Images that look the same
 
 Many images can show the same place, for example in a milling series. When you accept one, the others of the same scene open on one screen.

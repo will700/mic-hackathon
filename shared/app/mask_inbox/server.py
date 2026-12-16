@@ -449,7 +449,8 @@ class App:
             waiting = store.waits(said)
             free = store.free(waiting, said)
             store.scenes.look(all_)
-            queue, why = upnext.choose(waiting, store.turn(), run.get("judge", {}).get("name") == "built_in_judge", lambda c: len(store.scenes.like(c, free)))
+            ours = run.get("judge", {}).get("name") == "built_in_judge"
+            queue, why = upnext.choose(waiting, store.turn(), ours, lambda c: len(store.scenes.like(c, free)))
             series = store.series(free, said)
             judged = [c for c in all_ if c["status"] in ("done", "failed")]
             status = run.get("status", "stopped")
@@ -465,7 +466,7 @@ class App:
             pace = (time.time() - runner.began) / runner.finished if mine and runner.finished >= 3 else None  # a guess from one case is no guess
             return {**base, "open": True, "boot": self.boot, "rev": store.rev, "mode": store.mode(),
                     "run": {"status": status, "mine": mine, "error": run.get("error"), "folder": run.get("folder"), "results": str(store.path), "object": run.get("object"), "called": run.get("called"),
-                            "judge": run.get("judge", {}).get("name"), "placeholder": run.get("placeholder_scores", True) or any(c["placeholder_scores"] for c in judged), "queue": queue, "why": why, "series": series and {"case": series[0]["id"], "like": sorted(series[1], key=queue.index)}, "notes": run.get("notes", []), "other_models": run.get("other_models", False),
+                            "judge": run.get("judge", {}).get("name"), "placeholder": run.get("placeholder_scores", True) or any(c["placeholder_scores"] for c in judged), "queue": queue, "why": why, "drop": store.drop(waiting, ours) if mine and runner.watch else None, "series": series and {"case": series[0]["id"], "like": sorted(series[1], key=queue.index)}, "notes": run.get("notes", []), "other_models": run.get("other_models", False),
                             "warning": store.gone() or store.warning or store.approved.trouble, "approved": {"ready": store.approved.ready, "left": len(store.approved.left), "why": next(iter(store.approved.left.values()), ""), "open": has_screen() and (sys.platform == "darwin" or os.name == "nt" or bool(shutil.which("xdg-open")))}, "wait": self.wait and self.wait.state(), "serves": bool(self.door), "open": bool(self.second), "lab": self.outbox and self.outbox.to and {"to": self.outbox.to, "trouble": self.outbox.trouble, "stopped": self.outbox.stopped, "waiting": len(self.outbox.waiting)}, "total": len(all_), "done": len(judged), "current": [c["id"] for c in all_ if c["status"] == "running"],
                             "quiet": round(quiet) if status == "running" and quiet > max(QUIET, 5 * slowest) else 0, "seconds_left": round(pace * left) if pace else None},
                     "cases": [{**c, "said": said.get(id, {})} for id, c in store.cases.items() if store.revs[id] > since]}

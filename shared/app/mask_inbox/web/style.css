@@ -224,7 +224,7 @@ i.spin { width: 20px; height: 20px; flex: none; border: 2.5px solid var(--line);
 .routes .formal { font-size: var(--t-12); font-weight: var(--regular); color: var(--subtle); }
 .routes small { grid-column: 2; font-size: var(--t-13); }
 .routes :focus-visible { outline-offset: -4px; }
-#caution:not(:empty), #fresh:not(:empty), #same:not(:empty) { margin: var(--s-4) 0 0; }
+#caution:not(:empty), #fresh:not(:empty), #same:not(:empty), #drop:not(:empty) { margin: var(--s-4) 0 0; }
 .list { list-style: none; margin: var(--s-4) 0 0; padding: 0; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-2); overflow: hidden; }
 .row { display: grid; grid-template-columns: 108px minmax(0, 1fr) 104px 120px 76px 20px; gap: var(--s-4); align-items: center; padding: var(--s-3) var(--s-4); text-decoration: none; border-top: 1px solid var(--line); }
 li:first-child .row { border-top: 0; }
@@ -655,3 +655,4 @@ body:has(.connect) #lab { display: none; }  /* this page says it itself */
 .colours { display: flex; flex-wrap: wrap; gap: 2px var(--s-3); margin-left: auto; color: var(--text); }
 @media (max-width: 760px) { .series ol { grid-template-columns: 1fr; } .series-foot { flex-wrap: wrap; } #bare { display: none; } }
 @media (max-width: 1439px) { .top:has(h1) .late { display: none; } }  /* above an image: the name, the buttons and a message need the room more than the docs do */
+#drop .link { margin-left: var(--s-3); }

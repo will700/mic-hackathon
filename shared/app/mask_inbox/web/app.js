@@ -114,7 +114,7 @@ function take(s) {
   if (other) return queue();
   changed.forEach(patch);
   if (changed.length || was !== RUN.status) { if (!$('#list li')) $('#list').innerHTML = empty(); counts(); }
-  strip(); approved(); fresh_();
+  strip(); approved(); fresh_(); dropped();
 }
 // Write down what the person said. True only once it is on disk.
 async function tell(lines) {
@@ -216,6 +216,7 @@ function queue() {
     <div class="routes" role="tablist" aria-label="Where images went">${Object.entries(ROUTES).map(([k, r]) => `
       <button role="tab" aria-controls="list" data-tab="${k}" aria-selected="${k === tab}"><b><span class="sr"></span></b><span class="name">${icon(r.icon, 18)}${r.name}${r.formal ? ` <span class="formal">(${r.formal})</span>` : ''}</span><small>${r.what}</small></button>`).join('')}</div>
     <p class="small" id="caution"></p>
+    <p class="small" id="drop" role="status"></p>
     <p class="small" id="same"></p>
     <p class="small" id="fresh" role="status"></p>
     <div id="list" role="tabpanel" aria-label="${ROUTES[tab].name}">${listing()}</div>
@@ -241,6 +242,7 @@ function counts() {
   // In our tests the limits did not hold for masks from other models. So before they trust the accepted ones, they look at some
   const sure = tab === 'accept' && RUN.other_models && inRoute('accept').filter((c) => !said(c).outcome).sort((a, b) => best(a).quality - best(b).quality)[0];  // the least certain one
   const s = tab === 'review' && offer();
+  dropped();
   $('#same').innerHTML = s ? `${plural(s.like.length, 'image')} look${s.like.length === 1 ? 's' : ''} like ${esc(short(s.case))}, which you accepted. <a class="btn" href="${seriesLink(s.case)}">See ${s.like.length === 1 ? 'its mask' : 'their masks'}</a>` : '';
   $('#caution').innerHTML = sure ? `The limits for accepting were set on other models' masks. <a href="#/case/${encodeURIComponent(sure.id)}">Look through some of these first.</a>` : '';
   $('#notes').innerHTML = [...RUN.notes, RUN.warning].filter(Boolean).map((t) => `<p class="small subtle">${esc(t)}</p>`).join('');
@@ -279,6 +281,13 @@ function patch(c) {  // one case changed: put its row where it belongs and leave
   const li = [...document.querySelectorAll('#list li')].find((x) => x.dataset.id === c.id), here = isJudged(c) && route(c) === tab;
   if (li && here) li.outerHTML = row(c); else if (li) li.remove();
   else if (here && !(tab === 'review' && RUN.place)) { const ol = $('#list ol'); ol ? ol.insertAdjacentHTML('beforeend', row(c)) : ($('#list').innerHTML = `${columns()}<ol class="list">${row(c)}</ol>`); }
+}
+// For a lab, where nobody may be looking at that moment: a microscope that lost its focus shows here first
+function dropped() {
+  const el = $('#drop'), id = CASES[RUN.drop] ? RUN.drop : ''; if (!el || el.dataset.now === id) return;
+  el.dataset.now = id;
+  el.innerHTML = id ? `New images look worse. <a href="#/case/${encodeURIComponent(id)}/check">Check the first</a> <button class="link" id="drop-x">Close</button>` : '';
+  if (id) $('#drop-x').onclick = () => tell([{ kind: 'drop' }]);
 }
 // New images that need the person do not push the others down while they read. The list stays as it is, with a line above it. A list that has only just begun
 // fills up by itself

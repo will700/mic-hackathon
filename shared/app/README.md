@@ -151,7 +151,7 @@ Do not break these. Each has a check in `test_app.py`.
 | `mask_inbox/kinds.py` | What is in the images: the object, its name and classes, and what the lab's numbers mean. The question on the page is `web/kinds.js` |
 | `mask_inbox/judging.py` | One case: read, judge, check, find the places, write |
 | `mask_inbox/results.py` | The results folder, what the person said, and the run |
-| `mask_inbox/upnext.py` | Which image comes next and why, and which ones show the same scene. The page only shows what it says. The screen for a series is `web/series.js` |
+| `mask_inbox/upnext.py` | Which image comes next and why, which ones show the same scene, and whether the last ones look worse than before. The page only shows what it says. The screen for a series is `web/series.js` |
 | `mask_inbox/errormaps.py`, `pictures.py` | The other two exports: error maps for software, and pictures to look at. Made from what the page shows, when somebody asks |
 | `mask_inbox/approved.py` | The way out: `results/approved`, with one mask for each accepted image. Its first lines say why copies and no links |
 | `mask_inbox/models.py`, `web/models.js` | Where each model goes wrong, from what is in the results folder. Method from Will. Checked against the truth: `workspaces/yoel/model-page/` |

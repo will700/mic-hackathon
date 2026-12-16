@@ -76,6 +76,18 @@ After you accept an image, you can accept [others that look the same](checking-i
 - **It was one set of images:** 132 lamella images of 42 scenes, with the masks of three models we were given and eight of our own, one model at a time. All images of a scene came at once, and not five at a time.
 - **Not measured:** other objects, two or more masks for each image, and real people.
 
+## When it says that images get worse
+
+We tried [this message](checking-images.md#when-the-images-get-worse) on scores of real masks, in streams with and without a drop:
+
+| | Lamella | Vesicles | Vesicles in nerve cells |
+|---|---|---|---|
+| **False alarm in a steady stream** | 8 in 100 | 2 in 100 | 2 in 100 |
+| **Finds a drop that lasts** | 80 in 100 | 50 in 100 | 73 in 100 |
+| **Finds eight bad images in a row** | 72 in 100 | 67 in 100 | 82 in 100 |
+
+It takes 5 to 14 images to notice. No message does not mean that all is well. No real lab has tried it.
+
 ## One or two masks
 
 The tool works by comparing masks, so it needs three or more. With one or two it asks you about the image, and marks places that look odd. For volumes, an extra file lets it accept some by itself: [One or two masks](your-folder.md#one-or-two-masks).

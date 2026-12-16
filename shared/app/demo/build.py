@@ -100,7 +100,7 @@ def site(out, results, picks=PICKS):
         cases = [cases[id] for id in (picks[kind] if picks else cases)]  # they arrive in this order
         for c in cases:
             c.pop("said", None)
-        state["run"].update(folder="", results="", notes=[], warning=None, error=None, serves=False, lab=None, approved=None, queue=None, why="", series=None)  # the approved masks are big files, and not in the demo
+        state["run"].update(folder="", results="", notes=[], warning=None, error=None, serves=False, lab=None, approved=None, queue=None, why="", series=None, drop=None)  # the approved masks are big files, and not in the demo
         counts[kind] = len(cases)
         for c in cases:
             assert c["file"] not in seen, f"two kinds have an image called {c['file']}"

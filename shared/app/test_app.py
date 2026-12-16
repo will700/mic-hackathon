@@ -2361,6 +2361,37 @@ def test_same_scene_while_files_change():
     save(f / "images/a.tif", np.kron(np.roll(other, 30, 1), np.ones((2, 2), np.uint8))); go(f, spec=spec); s = Store(f / "results"); assert s.said()["a"]["held"] == "changed" and s.said()["b"]["outcome"] == "accept"
 
 
+def test_quality_drops():
+    """The same alarm as the one that was tested (adaptive-triage/test_drift.py), told once for each drop, and only where scores can be compared."""
+    from mask_inbox import upnext
+    def case(n, score, source="m", masks=1): return {"id": f"{n:03}", "status": "done", "at": 100 + n, "size": [10, 10], "slices": 1, "order": [0], "masks": [{"source": source, "rank_score": score, "quality": None, "flags": []}] * masks, "object": "x", "classes": [], "judge": "j"}
+    def tested(s):  # eval_rank_cusum() there, word for word, but it says where it is at the end
+        C, rang, first = 0.0, False, None
+        for t in range(10, len(s)):
+            p = (np.sum(s[:t] < s[t]) + 0.5 * np.sum(s[:t] == s[t])) / t
+            was, C = C, max(0.0, round(C + (0.5 - p) - .15, 9))
+            first = t if C and not was else first if C else None; rang = bool(C) and (rang or C >= 1.5)
+        return first if rang else None
+    rng = np.random.default_rng(0); hits = 0
+    for k in range(300):
+        s = np.round(rng.random(40) + np.where(np.arange(40) > rng.integers(12, 40), -.5, 0), rng.integers(1, 4)); a, b = tested(s), upnext.drop([case(n, float(x)) for n, x in enumerate(s)], True); hits += a is not None
+        assert (b and int(b[0])) == a, (k, a, b)
+    assert 50 < hits < 250, hits
+    steady = [case(n, .8 + .1 * (n % 2)) for n in range(30)]; bad = [case(30 + n, .3) for n in range(6)]
+    assert upnext.drop(steady, True) is None and upnext.drop(steady + bad, True) == ("030", 130) and upnext.drop(steady + bad[:3], True) is None and upnext.drop(steady[:9] + bad, True) is None
+    assert upnext.drop(steady + bad, False) is None and upnext.drop([{**c, "masks": c["masks"] * 2} for c in steady + bad], True) is None and upnext.drop(steady + [{**c, "masks": [{**c["masks"][0], "source": "n"}]} for c in bad], True) is None, "only one mask, our judge, the same model"
+    assert upnext.drop(steady + bad + [case(40 + n, .9) for n in range(8)], True) is None, "it is over"
+    # in a folder that is watched: shown until it is put away, also after a restart, and again for the next drop. It leads to the first one that still waits
+    s = Store(TMP / "r-drop", create=True); kinds_ = {"files": "p1-a.b", "judge": "j", "placeholder_scores": False, "verdict": dict.fromkeys(judging.MODES, "review"), "classes": ["a", "b"], "file": "x", "why": "", "raw": [10, 10, 1], "step": [1, 1]}
+    put = lambda some: [s.put({**c, **kinds_, "classes": []}) for c in some]; put(steady); wait = lambda: list(s.cases.values()); assert s.drop(wait(), True) is None
+    put(bad); assert s.drop(wait(), True) == "030" and s.drop([c for c in wait() if c["id"] != "030"], True) == "031" and s.drop([], True) is None
+    s.say([{"kind": "drop", "at": 10 ** 9}]); assert s.drop(wait(), True) is None and s.lines[-1]["at"] == 135, "the tool says itself when it was"
+    put([case(36 + n, .3) for n in range(5)]); assert s.drop(wait(), True) is None, "the same drop"
+    put([case(50 + n, .95 + n / 1000) for n in range(20)]); put([case(80 + n, .1) for n in range(6)]); assert s.drop(wait(), True) == "080", s.drop(wait(), True)
+    again = Store(s.path, create=True); again.cases = s.cases; assert again.drop(wait(), True) == "080"; s.say([{"kind": "drop"}]); assert s.drop(wait(), True) is None
+    s.approved.stop(); again.approved.stop()
+
+
 if __name__ == "__main__":
     if os.name == "nt" and not sys.flags.utf8_mode:  # for the files that these checks read themselves
         sys.exit(subprocess.run([sys.executable, "-X", "utf8", *sys.argv]).returncode)

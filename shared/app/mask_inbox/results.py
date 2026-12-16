@@ -223,6 +223,14 @@ class Store:
         """How many times the person has decided about an image."""
         return sum(line["kind"] == "decision" and bool(line.get("outcome")) and not line.get("like") for line in self.lines)
 
+    def drop(self, waiting, ours):
+        """The first waiting image of a drop in quality (upnext.py), or None. Not one that the person has put away: it only comes back for a drop that began later."""
+        found = upnext.drop(self.cases.values(), ours)
+        if not found or found[1] <= max((line["at"] for line in self.lines if line["kind"] == "drop" and type(line.get("at")) in (int, float)), default=-1):
+            return None
+        since = sorted((c["at"], c["id"]) for c in waiting if c.get("at", 0) >= found[1])
+        return since[0][1] if since else None
+
     def waits(self, said):
         """The images that wait for the person."""
         mode = self.mode()
@@ -365,6 +373,9 @@ class Store:
                     if line.get("mode") not in MODES:
                         raise Problem("There is no such mode.")
                     done.append({"time": now(), "kind": "mode", "mode": line["mode"]})
+                    continue
+                if kind == "drop":  # they have seen it
+                    done.append({"time": now(), "kind": "drop", "at": max((c.get("at", 0) for c in self.cases.values()), default=0)})
                     continue
                 c = self.cases.get(line.get("case"))
                 if not c or c["status"] not in ("done", "failed") or line.get("files") != c["files"] or line.get("judge") != c["judge"]:
