@@ -1,6 +1,6 @@
 # Can a person's first checks save later ones?
 
-_2026-12-16, 16:15, Yoel with Claude. Source: the scripts here, on the score tables in `workspaces/will/overnight/design*`; plan fixed before the first run (`PLAN.md`). Status: done; Yoel wants it in the app (`docs/decisions.md`, 16 Dec). Picture of how it asks: `how-it-asks.html`. Will's E32b (`workspaces/will/dayrun/e32/report_e32b.md`) asks question 1 with the
+_2026-12-16, 16:15, Yoel with Claude. Source: the scripts here, on the score tables in `workspaces/will/overnight/design*`; plan fixed before the first run (`PLAN.md`). Status: done; Yoel wants it in the app (`docs/decisions.md`, 16 Dec). Picture of how it asks: `how-it-asks.html`, for a whole set at once. **For images that stream in, section 4 holds.** Will's E32b (`workspaces/will/dayrun/e32/report_e32b.md`) asks question 1 with the
 reference model's score, for vesicles and placenta._
 
 **Yes when a lab brings one model: its first answers can set a limit, and one answer says a lot about near-identical images. Not on the list the app sends to a person today, with three models: there an answer hardly helps the next image.**
@@ -63,10 +63,30 @@ How often a mask is bad, after the answer on another image of its series. Each m
 **On the app's list of today it does not work** (`today.py`; three masks, 40 images from 17 series, 14 bad). After a good answer, 4 to 5 of 17 others were bad (27%, against 35% without asking). The images that a series could settle are already settled by the judge, and the first mask comes from
 different models within one series, which is probably why (not tested). This fits `../review-order/EVAL-2.md`, where reusing answers about single places was dropped.
 
+## 4. When images stream in: worst first (this replaces section 2 for a running lab)
+
+Yoel, 16 Dec: there is never a whole list, so there is no middle to start from. It is a priority queue: each time the person is free, which waiting image comes next? Tested on streams (`PLAN.md`, round 2; `stream.py`, `stream_delay.py`): random arrival, 1 answer for every 4 arrivals,
+person wrong on 10%. After the last arrival they go on until nothing waits. What scores above the limit leaves the queue by itself.
+
+| Set | How long a bad mask waits: worst first against arrival order | Middle against arrival order | Answers needed: arrival | worst first | middle |
+|---|---|---|---|---|---|
+| SynapseNet | 0.49 times (0.17 to 0.87) | 1.9 times | 48% | 35% | 57% |
+| Mitochondria | 0.43 (0.15 to 0.77) | 1.2 | 66% | 55% | 71% |
+| Vesicles | 0.50 (0.26 to 0.90) | 1.3 | 67% | 53% | 67% |
+| Placenta | 0.37 (0.13 to 1.00) | 1.8 | 63% | 50% | 73% |
+
+- **Worst first: the person sees a bad mask in half the time.** It also needs fewer answers on average (12 to 14 points), but that is within luck (fewer or as many in 75 to 86% of streams). Bad ones among the accepted: 0 to 3 points more, within luck.
+- **No order makes the queue clearly shorter while images arrive.** The limit does that, not the order. By the bar set beforehand (fewer waiting than with arrival order), no rule wins.
+- **The middle loses its lead.** With a trickle, the first few images are a random handful, so the person sees good and bad ones anyway. When the bad ones come late it is worst: 74 to 90% answers needed, against 38 to 51% with worst first.
+- **One wrong "bad" on a high score can block the limit for a long time.** Asking again about a surprising answer should help. Not tested.
+
+**Who does what.** The judge sees one image and its masks, and nothing else: it returns the order of the masks, a verdict, a map, and `quality` if that means the same for every image. What waits, what the person said, the limit learned from it and the next image are the app's, as only the app knows them.
+**A gap in the format:** `rank_score` is only promised to order the masks of ONE image. Comparing images by it works for our judge with one mask (same formula for each image), and not for lamella with three or more (there it is the place within the image), nor surely for a lab's own judge.
+
 ## Limits
 
 - "Bad" is the worst quarter of each set, so on mitochondria, where all our masks are poor, a "good" mask can still be poor (line: overlap 0.17).
 - The labs are simulated with our own models, and the labs of one set share their volumes. Section 3's savings were worked out after the pattern was seen, on the dev images only.
 - The corrected lamella masks may have been made series by series, which could make images of a series look more alike than they are.
 
-Run from the repo root: `uv run workspaces/yoel/lab-learns/learns.py` (all tables), `series.py` (error bars, section 3), `reuse.py` (savings), `today.py` (needs `data/_work/review_order` from `../review-order`).
+Run from the repo root: `uv run workspaces/yoel/lab-learns/learns.py` (all tables), `series.py` (error bars, section 3), `reuse.py` (savings), `stream.py` and `stream_delay.py` (section 4), `today.py` (needs `data/_work/review_order` from `../review-order`).
