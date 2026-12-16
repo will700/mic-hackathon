@@ -1,6 +1,6 @@
 # Can a person's first checks save later ones?
 
-_2026-12-16, 16:15, Yoel with Claude. Source: the scripts here, on the score tables in `workspaces/will/overnight/design*`; plan fixed before the first run (`PLAN.md`). Status: done; Yoel wants it in the app (`docs/decisions.md`, 16 Dec). Picture of how it asks: `how-it-asks.html`, for a whole set at once. **For images that stream in, section 4 holds.** Will's E32b (`workspaces/will/dayrun/e32/report_e32b.md`) asks question 1 with the
+_2026-12-16, 16:15, Yoel with Claude. Source: the scripts here, on the score tables in `workspaces/will/overnight/design*`; plan fixed before the first run (`PLAN.md`). Status: done. **Not in the app:** Yoel dropped it after two attacks (`docs/decisions.md`, 16 Dec). Picture of how it asks: `how-it-asks.html`, for a whole set at once. **For images that stream in, section 4 holds.** Will's E32b (`workspaces/will/dayrun/e32/report_e32b.md`) asks question 1 with the
 reference model's score, for vesicles and placenta._
 
 **Yes when a lab brings one model: its first answers can set a limit, and one answer says a lot about near-identical images. Not on the list the app sends to a person today, with three models: there an answer hardly helps the next image.**

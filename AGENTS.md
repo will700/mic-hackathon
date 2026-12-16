@@ -334,7 +334,7 @@ no replies stacked inside a bullet.
     `workspaces/will/dayrun/reference/judge_with_reference.py:judge_with_reference_accept`, which builds on version 5
     (`workspaces/will/overnight/judge/`). Yoel's agents bring in a newer version with `uv run shared/app/judge_numbers.py`. A change to what
     that function returns needs Will's yes and goes in a new function. Model files: release `judge-weights` (`gh release download judge-weights`).
-  - **Known limit:** Accept cut-offs set on given masks do **not** hold on masks from our own models for vesicles (one mask: 36–39% bad; three or more: 16–25%; target 10%) **or** lamella (rarely accepts, 45% bad by the strict line; 26–43% bad even on a 1% pixel-error line; `shared/app/mask_inbox/docs/what-it-cannot-do.md`, E22/E23/E35). Only placenta holds (≤7% bad). Yoel decided that the app keeps Accept, states this prominently in its docs, and can learn a lab's own limit from the first checked cases (`docs/decisions.md`, 16 Dec; `workspaces/will/dayrun/e22/report_e22.md`, `workspaces/will/dayrun/e32/report_e32b.md`).
+  - **Known limit:** Accept cut-offs set on given masks do **not** hold on masks from our own models for vesicles (one mask: 36–39% bad; three or more: 16–25%; target 10%) **or** lamella (rarely accepts, 45% bad by the strict line; 26–43% bad even on a 1% pixel-error line; `shared/app/mask_inbox/docs/what-it-cannot-do.md`, E22/E23/E35). Only placenta holds (≤7% bad). Yoel decided that the app keeps Accept, and states this prominently in its docs. It does **not** learn a lab's own limit: tested (`workspaces/will/dayrun/e32/report_e32b.md`), attacked and left out (`docs/decisions.md`, 16 Dec, last entry on it).
   - **Ready, not in the app** (all pass `check-judge`): in `workspaces/will/dayrun/reference/`, `judge_with_reference_accept_safe`
     (vesicles always to Review; Yoel said no), `judge_with_reference_accept_agree` (see the questions for Will), `judge_with_reference_accept_fixed`
     (fixes 2-mask `dice[top]`, 16-bit → Review, RGB input, `.cuts`), `judge_with_reference_accept_small` (3–5 masks by `@loop` reference), and
@@ -359,6 +359,7 @@ no replies stacked inside a bullet.
   - **Giorgia:** with Will, the write-up and video, about two of the four expected outputs each. Listing which physics checks exist and
     what each does.
 - **Open questions** (one line each; the evidence is in the file named):
+  - **Deploy request (Yoel, 16 Dec):** code: the Explain tab no longer says that the app learns a lab's own Accept limit, as it does not.
   - **Will:**
     - **Judge v6 on lamella: a change for the next version?** (Yoel's agent I, 16 Dec evening. Yoel decided: v6 goes into the app now, and any later version can be swapped in.) 132 dev images, the 3 given model masks, Balanced: v6 accepts 84 images, 7 of them bad (8.3%); the judge in the app accepts 83, 3 bad (3.6%). Difference +4.7 points (1.0 to 10.6). Still under our 10%, and no accepted mask has over 1% wrong pixels.
       Among 42 images where v6 puts another mask first it is worse in 29 and better in 13. "Corrected mask first" rises from 65.9% to 70.5%, all of it from the 19 images with 16 bits (5 to 13); on 8 bits it is 80 of 113 against 82. One way out: v6 everywhere but the pick on 8-bit lamella with three or more masks.

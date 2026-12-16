@@ -86,7 +86,7 @@
               "lines": [
                 "**Two numbers that pull against each other:** share of masks accepted unseen (time saved) and share of bad masks among them (the price).",
                 "**Lamella 68%:** two of every three given model masks are accepted unseen with **5.9% bad** (cross-fitted). With the reject rounding fix shipped, 33 given masks are sent back (97% truly bad).",
-                "**Vesicles and placenta (yellow):** on the given volumes, the shipped judge accepts 47 of 47 vesicles and 17 of 20 placenta (0 bad against the vote, 7 of 7 good on real labels; WL006, WL007, WL009 go to Review). **Crucial caveat:** limits set on given masks do **not** transfer to a lab's own models for vesicles (16 to 39% bad) or lamella (45% bad strict); only placenta holds. The app handles this by letting a lab calibrate its own limit from 3 to 5 cases checked from the middle first."
+                "**Vesicles and placenta (yellow):** on the given volumes, the shipped judge accepts 47 of 47 vesicles and 17 of 20 placenta (0 bad against the vote, 7 of 7 good on real labels; WL006, WL007, WL009 go to Review). **Crucial caveat:** limits set on given masks do **not** transfer to a lab's own models for vesicles (16 to 39% bad) or lamella (45% bad strict); only placenta holds. The app says so, and asks people to look through accepted masks of their own models first."
               ]
             }
           ]
@@ -293,7 +293,7 @@
         {
           "h": "Block 5. General judge for any unseen object (--object other)"
         },
-        "Shipped in the app as **Another object** (`shared/app/mask_inbox/judge/general.py`). With 3+ masks it ranks and maps by agreement; with 1 to 2 masks it uses the universal pair **loose pieces + borders on real edges** (no object-specific ranges) and routes every case to Review so the lab can calibrate its own threshold.",
+        "Shipped in the app as **Another object** (`shared/app/mask_inbox/judge/general.py`). With 3+ masks it ranks and maps by agreement; with 1 to 2 masks it uses the universal pair **loose pieces + borders on real edges** (no object-specific ranges) and routes every case to Review, so a person decides.",
         "**Tested unchanged on 3 external datasets with real labels:** SynapseNet vesicles (**0.91** 1-mask / **0.97** all), MitoEM mitochondria (**0.75** / **0.83**), Data Science Bowl cell nuclei (**0.86** / **0.88**).",
         {
           "rule": "Only the object type and the number of masks choose the path. A learned image router never beat this fixed tree."
@@ -911,9 +911,9 @@
       "id": "queue",
       "group": "asks",
       "title": "4. Review queue",
-      "sub": "triage, blind A/B review, lab calibration",
+      "sub": "triage, blind A/B review, one look for a series",
       "ask": "A strategy for prioritizing datasets or regions requiring expert review.",
-      "intro": "Expert time is the bottleneck. Our tool sorts every case into Accept, Review or Reject, opens only Review in priority order, asks about sure mistakes first using blind A/B crops, and lets a lab calibrate its own Accept line in 3 to 5 checks.",
+      "intro": "Expert time is the bottleneck. Our tool sorts every case into Accept, Review or Reject, opens only Review in priority order, asks about sure mistakes first using blind A/B crops, and shows images of the same scene on one screen.",
       "parts": [
         {
           "steps": [
@@ -923,7 +923,7 @@
           ]
         },
         {
-          "rule": "Accept is a risk budget, not a guarantee of perfection: only a small, stated share of unseen masks should be bad. Where given-mask limits do not transfer to a lab's own models, the app learns a safe limit from the lab's first 3 to 5 answers."
+          "rule": "Accept is a risk budget, not a guarantee of perfection: only a small, stated share of unseen masks should be bad. Where given-mask limits do not transfer to a lab's own models, the app says so and a person looks."
         },
         {
           "h": "Three real lamella masks, three verdicts"
@@ -943,9 +943,9 @@
           "demo": "threshold"
         },
         {
-          "h": "Honest limit: why a lab calibrates on its own models (E22, E23, E32)"
+          "h": "Honest limit: Accept does not hold on a lab's own models (E22, E23)"
         },
-        "When we stress-tested Accept on masks from our own trained models, the thresholds learned on given masks held on **placenta** (0 to 7% bad), but **broke on vesicles** (16 to 39% bad, target 10%) and **lamella** (45% bad strict; 26 to 43% below 99% accuracy) because real models agree with each other even when wrong. So the app ships **active lab calibration**:",
+        "When we stress-tested Accept on masks from our own trained models, the thresholds learned on given masks held on **placenta** (0 to 7% bad), but **broke on vesicles** (16 to 39% bad, target 10%) and **lamella** (45% bad strict; 26 to 43% below 99% accuracy) because real models agree with each other even when wrong. The app warns about this. We also tested, and left out of the app, a limit set by the lab's own checks (E32):",
         {
           "lab_cal": true
         },
@@ -973,26 +973,26 @@
           "tiles": [
             { "v": "68%", "small": "lamella accepted", "t": "Balanced mode: **5.9% bad** among accepted (cautious 4.1%, lenient 8.4%, cross-fitted). Rejects after rounding fix: **33** masks, **97%** bad." },
             { "v": "47/47 & 17/20", "small": "3D given volumes", "t": "Shipped judge accepts 47/47 vesicles and 17/20 placenta (0 bad vs vote; WL006, WL007, WL009 in Review). **Does not transfer to own vesicle models (16 to 39% bad).**", "cls": "weak" },
-            { "v": "43% / 0% bad", "small": "lab self-calibration", "t": "Median lab checking 3 to 5 own vesicle volumes from the **middle first** (E32b/E32c; 8% of labs >10% bad). Works across 11/11 models." },
+            { "v": "43% / 0% bad", "small": "a lab's own limit, tested, not in the app", "t": "Median lab checking 3 to 5 own vesicle volumes from the **middle first** (E32b/E32c; 8% of labs >10% bad). Works across 11/11 models." },
             { "v": "72% vs 63%", "small": "blind A/B review", "t": "Simulated experts on 120 hard lamella places (`EVAL-2.md`). Sure-first stopping protects good masks from human slips (`EVAL.md`).", "cls": "mark" }
           ]
         },
         {
           "say": [
             ["On given lamella masks, balanced mode clears 68% unseen with 5.9% bad, and 97% of the 33 rejects are truly bad.", "\"Accepted masks are guaranteed correct.\""],
-            ["Accept limits learned on given masks fail on real vesicle models (16 to 39% bad), so the app calibrates a lab's own limit from 3 to 5 middle-ranked checks.", "\"Our 3D Accept limit holds on any model out of the box.\""],
+            ["Accept limits learned on given masks fail on real vesicle models (16 to 39% bad), and the app says so. In a test, a lab's own limit from 3 to 5 checks worked for most models. It is not in the app.", "\"Our 3D Accept limit holds on any model out of the box.\""],
             ["Blind A/B and sure-first stopping were validated with simulated experts (72% vs 63%); real-human timing is next.", "\"Proven with microscopists in a user study.\""],
             ["1 or 2 masks without a calibrated limit never Reject and always route to Review.", "\"It automatically rejects bad single masks.\""]
           ]
         },
         {
           "id": "queue.q1",
-          "q": "Why does lab calibration ask the expert about middle-ranked images first instead of the worst-ranked ones?",
+          "q": "In our test of a lab's own limit, why ask the expert about middle-ranked images first instead of the worst-ranked ones?",
           "options": [
             { "t": "Worst-first mostly shows obvious failures and teaches almost nothing about where the safe Accept line sits", "ok": true, "why": "E32c proved worst-first fails to locate the Accept boundary in 5 checks, whereas middle-first quickly brackets the threshold (median 43% accepted, 0% bad)." },
             { "t": "Worst-ranked images take longer to load", "why": "It is purely about statistical information: you learn a threshold near the boundary, not at the extreme bottom." },
             { "t": "Middle images are always good", "why": "Middle images sit near the transition between good and bad, which is exactly why both outcomes appear there." },
-            { "t": "The judge cannot sort worst first", "why": "The judge already ranks every image; Review uses sure-area first once calibration is done." }
+            { "t": "The judge cannot sort worst first", "why": "The judge already ranks every image; the app shows the worst waiting image first." }
           ]
         }
       ]
@@ -1020,8 +1020,8 @@
               ["Lamella & vesicle error maps: **63%**, **58%** (1-mask **61%**)", "**Fair**", "Real mistakes of trained models against real/vote answers at fixed 10% budget. Placenta map (**23%**) is weak."],
               ["3D order: **0.89** (vesicles), **0.93** (placenta)", "**Shaky**", "Only 5 and 2 labelled volumes, inspected repeatedly. Given masks are planted damage (flatters voting), and ranking holds for overlap (Dice/IoU), not object counts or placenta borders."],
               ["1-mask 3D reference: **0.66** (0.71 E25), **0.95 to 0.96**", "**Fair / Shaky**", "Real gain on vesicles (vs 0.27); on placenta, simple mask size is close on the 2 labelled volumes, though the reference catches misplaced blobs in 98% of masks (size rewards them)."],
-              ["Lab self-calibration: **43% accepted, 0% bad** (median)", "**Fair**", "Tested across 11 real vesicle models from 3 to 5 middle-first checks (E32b/E32c); 8% of single-model labs exceed 10% bad."],
-              ["3D given-mask Accept (**47/47**, **17/20**)", "**Weak OOD**", "Safe on planted-damage given masks, but breaks on own vesicle models (16 to 39% bad) without lab calibration."]
+              ["A lab's own limit, tested, not in the app: **43% accepted, 0% bad** (median)", "**Fair**", "Tested across 11 real vesicle models from 3 to 5 middle-first checks (E32b/E32c); 8% of single-model labs exceed 10% bad."],
+              ["3D given-mask Accept (**47/47**, **17/20**)", "**Weak OOD**", "Safe on planted-damage given masks, but breaks on own vesicle models (16 to 39% bad)."]
             ]
           }
         },
@@ -1084,7 +1084,7 @@
             { "t": "Both were distribution mismatches: v4 tuned on weaker own-model pools, and given-mask Accept tuned on planted damage whose agreement looks very different from real models", "ok": true, "why": "Real models make correlated mistakes and agree more tightly than independent planted damage, so fixed thresholds cannot jump between those worlds without local calibration." },
             { "t": "Version 4 used pillars and Accept used too many checks", "why": "Pillars were already removed before v4, and Accept uses a single agreement number." },
             { "t": "The given masks had no ground truth", "why": "We discovered both failures specifically by checking against real ground truth and held-out evaluations." },
-            { "t": "Neither failure matters for a real lab", "why": "A real lab runs real models, not planted damage, which is exactly why active lab calibration (E32b/c) was built." }
+            { "t": "Neither failure matters for a real lab", "why": "A real lab runs real models, not planted damage, which is exactly why we tested a limit set by the lab's own checks (E32b/c). It is not in the app." }
           ]
         }
       ]
@@ -1199,8 +1199,8 @@
               "text": "On the released 3D volumes it orders masks at 0.89 Spearman on vesicles (5 volumes) and 0.93 on placenta (2 volumes), with single-mask reference models reaching 0.66 and 0.95. Unchanged, our general mode spots bad masks on 3 outside real-label datasets at 0.97 (SynapseNet), 0.88 (nuclei) and 0.83 (mitochondria)."
             },
             {
-              "t": "5. Honest limits and lab calibration",
-              "text": "Because the given 3D masks use planted damage, we stress-tested on our own trained models and found that fixed Accept cut-offs break on real vesicle models (16 to 39% bad) and rankings depend on whether true quality is overlap vs object counts. Our app therefore calibrates a lab's own Accept cut from 3 to 5 middle-ranked checks (median 43% accepted, 0% bad) and guides review with sure-first blind A/B comparisons."
+              "t": "5. Honest limits",
+              "text": "Because the given 3D masks use planted damage, we stress-tested on our own trained models and found that fixed Accept cut-offs break on real vesicle models (16 to 39% bad) and rankings depend on whether true quality is overlap vs object counts. The app says so, and guides review with sure-first blind A/B comparisons. A limit set by a lab's own 3 to 5 checks worked in a test (median 43% accepted, 0% bad) and is a next step, not a feature."
             }
           ]
         },
@@ -1238,7 +1238,7 @@
           "options": [
             { "t": "\"On the 5 labelled vesicle volumes our order matches true Dice at 0.89; on 3 outside real-label datasets our general mode spots bad masks at 0.83 to 0.97.\"", "ok": true, "why": "Exact metric, exact sample size, clear scope, zero overclaiming." },
             { "t": "\"Our method reaches 0.93 AUROC without ground truth.\"", "why": "The judge runs without ground truth, but 0.93 was measured *with* ground truth on 3 given lamella masks." },
-            { "t": "\"Accepted masks are guaranteed accurate across all 3D datasets.\"", "why": "Accept has a stated error budget (~6% on given lamella) and breaks on real vesicle models without lab calibration." },
+            { "t": "\"Accepted masks are guaranteed accurate across all 3D datasets.\"", "why": "Accept has a stated error budget (~6% on given lamella) and breaks on real vesicle models." },
             { "t": "\"Our error maps work equally well on all three datasets.\"", "why": "Placenta error maps are weak (23% vs 10% random)." }
           ]
         }
@@ -1358,7 +1358,7 @@
             ["Cautious / Balanced / Lenient", "The three caution modes moving the Accept threshold (~4%, 6%, 8% bad on given lamella).", "app"],
             ["Sure places first", "Review strategy prioritizing regions with >75% mask disagreement, then stopping early so human slips do not spoil good masks.", "app"],
             ["Blind A or B", "Review question showing two anonymous versions of a sure disagreement side by side (72% vs 63% simulated accuracy).", "app"],
-            ["Lab calibration (middle-first)", "Asking a lab to label 3 to 5 middle-ranked cases first to learn a safe folder-specific Accept cut (median 43% accepted, 0% bad).", "app"]
+            ["Lab calibration (middle-first)", "Tested, not in the app. Asking a lab to label 3 to 5 middle-ranked cases first to learn a safe folder-specific Accept cut (median 43% accepted, 0% bad).", "app"]
           ]
         }
       ]
@@ -1411,7 +1411,7 @@
     "legend": [
       ["win", "Works on given masks with real answers"],
       ["mark", "Works on own models, outside real labels, or vote"],
-      ["weak", "Weak, or needs lab calibration on own models"]
+      ["weak", "Weak, or does not hold on own models"]
     ]
   },
   "gain": [
@@ -1467,7 +1467,7 @@
     "strategies": [
       {
         "key": "middle",
-        "label": "Middle-first calibration (shipped)",
+        "label": "Middle-first calibration (tested, not in the app)",
         "accepted": "43%",
         "bad": "0% median",
         "risk": "8% of labs >10% bad",

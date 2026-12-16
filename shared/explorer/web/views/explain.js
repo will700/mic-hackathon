@@ -410,7 +410,7 @@ function evalJudgePath(obj, cnt, src) {
         map: ['ONNX lamella reference', 'Shipped reference model flags likely wrong regions (80% in top 10%).'],
         verdict: ['Always Review', 'Never auto-accepts or rejects 1 to 2 lamella masks.', 'warn'],
         perf: 'Loose pieces spots bad single lamella masks at 0.84 AUROC (0.73 to 0.91). Fold reference map catches 80% of wrong pixels in top 10% area (vs 59% border-random).',
-        caveat: 'Part of single-mask AUROC reflects image difficulty (image alone gets 0.73). On 1 to 2 masks, never reject automatically; use lab calibration if your folder has many images.',
+        caveat: 'Part of single-mask AUROC reflects image difficulty (image alone gets 0.73). On 1 to 2 masks, the app never decides by itself.',
         caveatCls: 'warn',
       };
     }
@@ -421,13 +421,13 @@ function evalJudgePath(obj, cnt, src) {
       score: ['Agreement (isotonic)', 'Mean pixel agreement with the other masks, mapped to good-mask probability.'],
       map: ['Multi-mask disagreement', 'Marks disputed pixels; captures 63% of wrong pixels in top 10% (x4.2 random).'],
       verdict: own
-        ? ['Review / lab-cal advised', 'Given-mask Accept breaks on weaker own models (45% bad strict).', 'bad']
+        ? ['Review advised', 'Given-mask Accept breaks on weaker own models (45% bad strict).', 'bad']
         : ['Accept / Review / Reject', 'Balanced: 68% accepted (5.9% bad), 33 rejects (97% bad).', 'good'],
       perf: own
         ? 'On model-only pools (E34), agreement loses 0.40% pixels and puts worst first in 5/132, vs 2.09% and 39/132 for image fit. Shipped Accept rarely accepts own masks (0% below 99% right on strict models, 26 to 43% on weaker pools).'
         : 'Shipped judge puts the human-corrected mask first in 65.9% of 132 dev images (55.8% per sequence, +5.6 pts over v5; luck 25%), and spots worst-quarter model masks at 0.93 AUROC (0.87 to 0.96).',
       caveat: own
-        ? 'Image fit was designed to spot a human-proofread mask among correlated models. When all masks come from your own models, use agreement ordering (`judge_with_reference_accept_agree`) and calibrate Accept on 3 to 5 checked images.'
+        ? 'Image fit was designed to spot a human-proofread mask among correlated models. When all masks come from your own models, use agreement ordering (`judge_with_reference_accept_agree`) and look through what is accepted.'
         : 'Drops from 65% on 8-bit images to 32% (26%/seq) on 16-bit images (6 sequences). E21 recommends routing 16-bit lamella straight to Review.',
       caveatCls: own ? 'bad' : 'warn',
     };
@@ -440,11 +440,11 @@ function evalJudgePath(obj, cnt, src) {
         score: ['Reference Dice (isotonic)', 'Overlap with reference model mapped to probability.'],
         map: ['Reference diff map', 'Catches 61% of real model errors in top 10% (75% on given masks).'],
         verdict: own
-          ? ['Lab calibration needed', 'Given-mask cut fails on own models (39% bad with 1 mask).', 'bad']
+          ? ['Accept does not hold', 'Given-mask cut fails on own models (39% bad with 1 mask).', 'bad']
           : ['Accept or Review', 'Accepts from Dice cut (cautious / balanced / lenient).', 'good'],
         perf: 'Orders single given vesicle masks at 0.66 Spearman (0.53 to 0.75), rising to 0.71 with E25 extra-voxel penalty (vs 0.27 for v5 shape checks). Names error kind right 88 to 91%.',
         caveat: own
-          ? 'E22 proved that fixed cuts from planted-damage volumes accept 36 to 39% bad masks on real trained vesicle models. Check 3 to 5 volumes from the middle first (E32b/c -> median 43% accepted, 0% bad).'
+          ? 'E22 proved that fixed cuts from planted-damage volumes accept 36 to 39% bad masks on real trained vesicle models. In a test, a limit from 3 to 5 checked volumes fixed this for most models (E32b/c). The app does not do that.'
           : '2D slice-by-slice reference is fast (~2 s CPU) but ignores 3D Z-context. Isotonic curve was fit on 14 sealed volumes, so treat probabilities as approximate.',
         caveatCls: own ? 'bad' : 'warn',
       };
@@ -456,13 +456,13 @@ function evalJudgePath(obj, cnt, src) {
       score: ['Agreement (isotonic)', 'Mapped from median Dice against sealed volumes.'],
       map: ['Multi-mask disagreement', 'Catches 58% of real model wrong voxels in top 10% (x3.4 border-random).'],
       verdict: own
-        ? ['Lab calibration needed', 'Given-mask cut accepts 16 to 25% bad on own vesicle models (E22).', 'bad']
+        ? ['Accept does not hold', 'Given-mask cut accepts 16 to 25% bad on own vesicle models (E22).', 'bad']
         : ['Accept or Review', 'Accepts 47 of 47 given volumes (0/42 bad vs vote, 5/5 good on GT).', 'good'],
       perf: small3
         ? 'With 3 masks (E36, 58 volumes, held-out vote): reference reaches 0.55 Spearman vs 0.38 for agreement; with 5 masks top-1 best is 40% vs 22%.'
         : 'With all 8 masks: 0.89 Spearman on the 5 labelled volumes (worst 0.77) against voxel Dice, 0.87 against surface Dice. Spot AUROC on own models: 0.94 to 0.98 (vote).',
       caveat: own
-        ? 'Real vesicle models agree even when wrong, breaking the fixed 0.748 Accept cut (16 to 25% bad). Use middle-first lab calibration (3 to 5 checked volumes for one model, ~10 for mixed models).'
+        ? 'Real vesicle models agree even when wrong, breaking the fixed 0.748 Accept cut (16 to 25% bad). In a test, a limit from 3 to 5 checked volumes fixed this for most models (E32b). The app does not do that.'
         : 'Holds for voxel overlap (0.89) and borders (0.87), but drops to 0.30 on filled-vesicle Dice and 0.14 to 0.24 on whole-object F1. Also: cautious/balanced/lenient share one floor on 3+ masks.',
       caveatCls: own ? 'bad' : 'warn',
     };
@@ -658,7 +658,7 @@ function demoLabCal(cfg) {
   }
   render();
   return h('div', { class: 'demo wide' },
-    h('p', { class: 'cap' }, 'Compare calibration strategies on real trained vesicle models (E22, E32b, E32c)'),
+    h('p', { class: 'cap' }, 'Where to set the Accept limit, tested on real vesicle models (E22, E32b, E32c). The app uses the given-mask line'),
     h('div', { class: 'tools', style: { marginTop: '0' } }, h('div', { class: 'choice' }, btns)),
     body);
 }
