@@ -24,6 +24,7 @@
           ["Placenta (3D)", "2 volumes", "10", "the answer with planted damage"]
         ] } },
         "Unless a number is marked, it is on these masks, against these answers, with judge version 5.",
+        "**The organisers score the hidden rest:** 42 vesicle tomograms and 18 placenta volumes whose answers we never see. Our 3D numbers come from the 5 and 2 they released, so they are an estimate, not our score.",
         { "id": "short.q1", "q": "Which number do the organisers score for the two 3D sets?", "options": [
           { "t": "The order of the masks inside each volume", "ok": true, "why": "We hand in a CSV with the masks of each volume ranked best first. So **order** is the number that counts for 3D." },
           { "t": "How well we tell hard volumes from easy ones", "why": "No: they rank the masks inside each volume, not across volumes. A check that only finds hard volumes earns nothing." },
@@ -111,6 +112,7 @@
         { "say": [
           ["60% against 25% by luck, on masks that differ by about 0.2% of pixels.", "\"Only 60%.\" Also not 67%: that needs an extra step that is not in the judge."],
           ["Vesicles 0.89 on 5 volumes, placenta 0.93 on 2. A check, not a test: we have looked at them several times.", "\"We rank 3D masks at 0.9\" with no sample size."],
+          ["Order 0.93: a rank correlation, where 1 is the true order and 0 is luck, on the volumes with a released answer.", "\"93%\", or \"98%\" from a rule we do not use. Order is not a percentage, and the volumes that count are hidden."],
           ["The given 3D masks are the answer with planted damage, so a vote wins partly by construction.", "\"Agreement works on any 3D masks.\" Real models can share a mistake."],
           ["The one-mask numbers (0.66, 0.95) come from the reference model. Judge version 5 alone gets 0.27 and 0.10.", "\"Version 5 orders single 3D masks.\""],
           ["The true order is overlap with the real answer. Agreement is overlap with the other masks. Different things, so not circular.", "\"We score Dice with Dice.\""]
@@ -118,7 +120,9 @@
         { "asked": [
           ["Why is the order of all 4 lamella masks weak when first place is good?", "Image fit finds the corrected mask but orders the three model masks poorly: 0.34. Agreement does the opposite. Image fit for first place and agreement for the rest gives 0.51 and keeps first place at 61%. Proposed, not in the judge yet."],
           ["Where does image fit miss?", "On 16-bit images: 32% of 19, against 65% of the 8-bit ones. It also misses by whole milling sequence, not at random. Only 6 sequences are 16-bit, so we cannot say why yet."],
-          ["Is the placenta reference model just measuring mask size?", "Partly. \"The bigger mask is better\" gets 0.90 and 0.57 on the two labelled volumes, against 0.95 and 0.96. But a smooth blob in the wrong place lowers the reference's score in 98% of masks, and size rewards it."]
+          ["Is the placenta reference model just measuring mask size?", "Partly. \"The bigger mask is better\" gets 0.90 and 0.57 on the two labelled volumes, against 0.95 and 0.96. But a smooth blob in the wrong place lowers the reference's score in 98% of masks, and size rewards it."],
+          ["Another rule gets 0.98 on placenta. Why not hand that in?", "Overlap with \"at least 3 of the other masks\" gets 0.99 and 0.96 on the two labelled volumes, against 0.89 and 0.96 for the judge. But its threshold was picked after seeing those answers. And on WL006 and WL007 it orders the masks the opposite way to the judge and to a model that never saw those volumes. On the other 18 volumes the two rules give almost the same order (median 0.99). So it gains 0.05 on two volumes and risks two of twenty upside down."],
+          ["What will we score on the hidden answers?", "Nobody knows. 0.89 and 0.93 stand on 5 and 2 volumes that we have looked at many times. What we did check: the draft CSV scores the same on them as the judge does (vesicles 0.89, placenta 0.92, because a list cannot tie two identical masks), and the same file upside down scores -0.89 and -0.92. So nothing is lost or flipped between the judge and the file."]
         ] },
         { "id": "ranking.q1", "q": "For one volume, our order of the 8 masks is exactly upside down. What is Spearman?", "options": [
           { "t": "-1", "ok": true, "why": "Upside down is as informative as perfect: flip the list and you have the true order. 0 is what no information looks like." },
@@ -131,6 +135,12 @@
           { "t": "It is more than half", "why": "Half is not the bar. With 4 masks, luck is 25%." },
           { "t": "The holdout images confirm it", "why": "The 37 holdout images are still shut. 60% is on the 132 dev images, where the check was chosen." },
           { "t": "Agreement gets about the same", "why": "Agreement gets 30%, close to luck. The models outvote the correction." }
+        ] },
+        { "id": "ranking.q3", "q": "Our placenta order is 0.93. What does that tell you?", "options": [
+          { "t": "On the 2 volumes with a released answer, our order of the 10 masks is close to the true order", "ok": true, "why": "Order is a rank correlation: 1 is the true order, 0 is luck, -1 is upside down. And it stands on 2 volumes." },
+          { "t": "93% of the masks are in the right place", "why": "It is not a share. Swap every mask with its neighbour and no mask is in the right place, yet the order is still 0.94." },
+          { "t": "We will score about 93% on the hidden volumes", "why": "Unknown. The organisers score 18 placenta volumes whose answers we never see." },
+          { "t": "A rule that gets 0.98 on the same 2 volumes is the one to hand in", "why": "That rule's threshold was picked after seeing the answers, and it orders WL006 and WL007 the opposite way to the judge. 0.05 on two volumes is not evidence." }
         ] }
       ]
     },
