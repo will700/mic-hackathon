@@ -18,7 +18,7 @@ team numbers on all 132 dev images.** The 37 locked holdout images are not used 
 - The halves were drawn until they matched on images, 16 bit sequences and version 5's failures, so version 5 scoring alike on both proves nothing.
 - "Per sequence" counts each milling sequence once. On one half, a single sequence can move it from 48% to 53%, so a smaller gain may be luck.
 - The check half is a clean test only for ideas found after 16 December: version 5 and the one piece rule came from work on all 132 images, and both
-  are already scored on it. None of the ideas below is.
+  are already scored on it. Of the new ideas below, **only the enclosed-islands rule ($\ge 50$ px)** was scored on the check half (single locked run, 16 Dec evening).
 
 ## Results
 
@@ -32,6 +32,9 @@ team numbers on all 132 dev images.** The 37 locked holdout images are not used 
 | Every disputed place counts by how visible its edge is | look, n = 65 | 1 | 40 images, 48%; with the one piece rule 42 images, 51% | 38 images, 48%; with the rule 39 images, 49% | candidate, below the bar |
 | No single pixel can cost more than 10, 5 or 3 points | look, n = 65 | 3 | 27 images, 26% per sequence | 38 images, 48% | no, much worse |
 | Disputed strips thinner than 3 px do not count | look, n = 65 | 1 | 16 images, 17% per sequence | 38 images, 48% | no, much worse |
+| No stray enclosed islands ($\ge 50$ px, allowing `vacuum` in `Pt`), stacked with one piece | look (65) -> **locked check (67)** | 6 on look; **1 locked on check** | look: v5 53.7%, v6 **71.1%** (+10.2 pts); **check: v5 62.9% (0.0), v6 53.8% (-6.0 pts)** | check: v5 62.9%, v6 59.8% | **no** (failed check half; 7/67 check proofread masks have real enclosed patches) |
+| Sharper blur ($\sigma=1,3$), covariance floor ($0.05I$), vertical curtaining lines | look, n = 65 | 5 (5 seeds) | curtaining +1.4 pts (50.3%); sharper 40.8% (-8.1); floor 39.5% (-9.4) | 39.2 images, 48.9% | **no** (worse or unproven noise) |
+| Mask 2D Fourier high-frequency power (smoothest or roughest mask) | look, n = 65 | 2 | 23% smoothest, 14% roughest | 25% luck | **no** (favours `model_1`) |
 
 ### Borders against lines in the image (`lines/lines_test.py`)
 - Combining any of the 31 with version 5 (average of ranks, or choosing between its top two) stays below version 5 alone.
@@ -59,6 +62,14 @@ team numbers on all 132 dev images.** The 37 locked holdout images are not used 
   model_1 12 times, model_3 10, model_2 2, the proofread mask 2 (img_0067, img_0140).
 - Without that penalty version 5 gets about 32 of 65 images instead of 38, and 43% per sequence instead of 48%. So it helps, by accident. It should be a rule with a
   name, so that the judge can give it as a reason, and it would wrongly reject a mask that alone finds a real small crack.
+
+### Enclosed islands, sharper blur, vertical lines and mask FFT (Fred's ideas, 16 Dec, evening)
+- **No stray enclosed islands (`lines/islands_test.py`, `lines/v6_islands_look.py`, `lines/fred_islands_check.py`):** on the look half ($n = 65$), 0 of 65 proofread masks had an interior enclosed island $\ge 20$ px (once `vacuum` pores inside `Pt` are allowed, Boltje 2025), while model masks had 186. Stacked with one piece, the rule lifted look-half per-sequence hit rate from 48.9% to 54.4% (+5.5 pts) on Judge v5 and from 60.9% to 71.1% (+10.2 pts at $\ge 50$ px) / 71.8% (+10.9 pts at $\ge 20$ px) on Yoel's Judge v6, with 0 broken images.
+  - **Locked single check-half test ($\ge 50$ px, $n = 67$, 21 sequences):** **failed to generalise and dropped.** Seven of 67 check-half proofread masks (`c31`, `c45`, `c47`, `c49`, up to 23,004 px) contain genuine enclosed regions. On the check half, Judge v6 fell from **59.8% to 53.8% per sequence** ($-6.0$ pts, 95% CI $-16.7$ to $0.0$; 0 fixed, 2 broken: `img_0110/c45`, `img_0162/c31`), and Judge v5 + one piece stayed flat at **62.9%** (5-seed mean $+1.4$ pts). All 132 dev combined: v6 60.3% to 62.5% (+2.1 pts, CI $-5.9$ to $+11.1$, within luck). *(Secondary note: on the 3 given model masks alone with no proofread mask, it raised check-half best-model-first from 40.3% to 47.8% and cut mean wrong pixels from 0.330% to 0.291%, because noisy models create far more stray islands than real proofread masks.)*
+  - **Takeaway:** Fred's look/check split caught an overfit before it could be shipped. Drop the enclosed-islands filter for 4-mask proofread picking.
+- **Sharper blur, covariance floor and vertical curtaining (`lines/features_test.py`, look half only, 5 seeds):** diagnosing why Judge v5 failed on several look images showed that $\sigma = 3, 8$ blur smears bright edges into flat-black vacuum, while dark background slabs (e.g. `img_0052`) show strong vertical curtaining anisotropy ($+1.27$ vs vacuum $+0.14$). However, shrinking the blur to $\sigma = 1, 3$ dropped Judge v5 + one piece from **48.9% to 40.8%** ($-8.1$ pts), raising the covariance floor from $10^{-3}I$ to $0.05I$ dropped it to **39.5%** ($-9.4$ pts), and adding vertical-line anisotropy as a 4th feature gave only **50.3%** ($+1.4$ pts, fixes 5 / breaks 5, unproven). All dropped.
+- **Mask 2D Fourier high-frequency power (look half only):** picking the smoothest mask (lowest high-frequency power) puts proofread first on 23% of look images (`model_1` 39%, `model_3` 35%); roughest gets 14%. Dropped.
+- **Small 3D sets in Judge v6 (`fewer-masks/fred_3d_v6_smallsets.py`):** Judge v6 falls back to plain median Dice for 3–4 vesicle masks (0.541 Spearman at $k=3$ on the 5 labelled volumes); Fred's average rank (reference + median Dice) scores **0.640** (+0.099), and Will's E36 confirmed Fred's small-set rule on 58 other volumes. Asked Yoel (`AGENTS.md`) to test adding it to Judge v6.
 
 ## Proposal (Fred, 16 Dec, evening): rank on each mask's own score, not on comparisons between masks
 
