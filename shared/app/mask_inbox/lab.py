@@ -716,6 +716,8 @@ class Outbox:
                     if not old or old["message"].get("files") != m["files"] or any(old["message"].get(k) != m[k] for k in self.SAME):
                         m["version"] = max(self.base, old["message"]["version"] if old else 0) + 1
                         new.append({"time": now(), "kind": "message", "message": m})
+                said_at = {line.get("case"): n for n, line in enumerate(s.lines)}
+                new.sort(key=lambda x: said_at.get(x["message"]["case"], -1))  # in the order a person decided, also when several came at once or before there was a lab
             if new:
                 add_lines(self.file, new)  # on disk before it is sent, so a version is never used for two things
                 for line in new:
