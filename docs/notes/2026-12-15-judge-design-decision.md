@@ -96,11 +96,11 @@ If time is short, keep D1, D2, D6 and D7.
 
 | # | Suggestion | Numbers, with interval and number of sequences or volumes | Sure, leaning or open |
 |---|---|---|---|
-| D1 | **First pass (00:35):** no fixed groups | Spot, one mask: `by_job` 0.95 (0.91 to 0.97) vs `pillars` 0.90 (not level), `flat` 0.91. Several masks: `by_job` 0.95 to 0.96, `pillars` 0.93 to 0.94 (level). `by_need` = `pillars` in practice. 3 datasets, 42 sequences + 39 volumes | leaning |
+| D1 | **First pass (00:15):** no fixed groups | Spot, one mask: `by_job` 0.95 (0.91 to 0.97) vs `pillars` 0.90 (not level), `flat` 0.91. Several masks: `by_job` 0.95 to 0.96, `pillars` 0.93 to 0.94 (level). `by_need` = `pillars` in practice. 3 datasets, 42 sequences + 39 volumes | leaning |
 | D2 | **First pass:** one recipe per job | Picking: a single check is level with all designs (lost 0.013). Spotting: a 2 to 3 check recipe wins. The best picker (small loose pieces) is not the best spotter with others (agreement) | leaning |
 | D3 | **First pass:** only the number of masks matters | R7: image router never beats Fixed (vesicles interval rules out a useful gain; lamella level with the shuffled control). R1: no routing signal on any dataset | leaning, close to sure |
 | D4 | **First pass:** whole mask for the score, regions for the map | `by_region` as a score fails on vesicles (spot 0.28, pick lost 0.67) and is not better elsewhere; as a map it is the best 'where' (all maps: 59% / 57% / 25% of wrong pixels in 10% of area) | leaning |
-| D5 | _not run yet_ | | |
+| D5 | **First pass:** 2 to 3 checks per job | Forward selection on training folds, scored on left-out folds: the gain stops at 2 to 3 checks, more is flat or worse (lamella one mask 0.88 > 0.92 > 0.92 > 0.93 > ... 0.88 at 8). Lamella one-mask recipe identical on 5 of 5 folds: loose pieces, edges on real edges, Pt layer cover. 3D orders vary between folds | leaning |
 | D6 | **First pass:** yes on lamella and placenta, fragile on vesicles | One-mask spot: lamella 0.92, placenta 0.99, vesicles 0.94 but its best check falls to 0.78 without our one broken model. `image_average` control 0.77 | leaning |
 | D7 | **First pass:** do not name a mistake yet | Named reason = real main mistake in 0.00 to 0.53 of bad masks; always naming the commonest kind gets 0.59 to 0.68 | leaning |
 | D8 | _not run yet (SynapseNet training)_ | | |

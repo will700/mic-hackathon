@@ -143,7 +143,7 @@ def do_case(arg):
     img, masks, truth, tkind, cinfo = loader(c)
     ds = cinfo["dataset"]; cfg = CFG[ds]
     keyf = f"{TAB}/{c}.pkl"
-    sig = (sorted(m["mask_id"] for m in masks), FINAL and cinfo["part"] == "labelled", T.__file__ and os.path.getmtime(T.__file__))
+    sig = (sorted(m["mask_id"] for m in masks), FINAL and cinfo["part"] == "labelled", T.__file__ and os.path.getmtime(T.__file__), "est1")
     if os.path.exists(keyf):
         old = pickle.load(open(keyf, "rb"))
         if old.get("sig") == sig:
@@ -208,6 +208,13 @@ def do_case(arg):
             q, e, nw = mistakes(m, truth, cfg["binary"], tb_dist)
             row.update(true_quality=q, n_wrong=nw, **e)
             wrong = m != truth
+        # label-free estimate of the kinds of mistake: the same classification, against the vote of the OTHER masks
+        oth = [allm[o] for o in allm if o != mid]
+        v_, _ = T._vote(oth, cfg["binary"])
+        if not cfg["binary"]: v_ = v_.astype(m.dtype)
+        vd = ndi.distance_transform_edt(~T._border(v_), sampling=cfg["spacing"])
+        _, est, _ = mistakes(m, v_, cfg["binary"], vd)
+        row.update({"est_" + k: v for k, v in est.items()})
         mrows.append(row)
         mb = T._border(m)
         mdist = ndi.distance_transform_edt(~mb, sampling=cfg["spacing"]) if mb.any() else np.full(m.shape, 1e3)

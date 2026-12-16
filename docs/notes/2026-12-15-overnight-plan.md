@@ -2,7 +2,7 @@
 
 ## Morning brief
 
-_Rewritten at every rung by the overnight Claude. Last: **16 Dec, rung 2, 00:35 UK.** First pass on all three datasets with masks from
+_Rewritten at every rung by the overnight Claude. Last: **16 Dec, rung 2, 00:15 UK.** First pass on all three datasets with masks from
 real models: lamella dev 132 images (42 sequences) x 11 masks (3 given + 8 of our fold models); vesicles 28 and placenta 11 loop
 volumes x 8 of our models, scored against the vote of the given candidates (sealed and labelled volumes not looked at). Numbers:
 `workspaces/will/overnight/design/` (`compare.py`, `per_tech.py`, `r7.py`, `r1.py`, `verdict.py`, `r6.py`, `track3.py`, `track6.py`).

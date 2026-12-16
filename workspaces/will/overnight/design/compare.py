@@ -126,6 +126,19 @@ def reasons(Dd, M):
             commonest = pd.Series(t).mode().iloc[0]
             r[ds] = (b.reason_kind.values == t).mean(); r[ds + "_commonest"] = (t == commonest).mean()
         out.append(r)
+    # added 16 Dec 00:50 (a new row, nothing else changed): the reason named by comparing the mask with the vote of the other
+    # masks (label-free est_err_* columns), for bad masks, several masks
+    est = [f"est_err_{k}" for k in PIXEL_KINDS]
+    if all(c in M for c in est):
+        Ms = M.set_index("mask_id")
+        cut = M.groupby("dataset").true_quality.transform(lambda x: x.quantile(0.25))
+        bad = M[M.true_quality < cut]
+        r = {"design": "vote_kinds", "setting": "many", "n_bad": len(bad)}
+        for ds, b in bad.groupby("dataset"):
+            t = main.reindex(b.mask_id).values
+            e = Ms.loc[b.mask_id, est].fillna(0).idxmax(axis=1).str[8:].values
+            r[ds] = (e == t).mean(); r[ds + "_commonest"] = (t == pd.Series(t).mode().iloc[0]).mean()
+        out.append(r)
     return pd.DataFrame(out)
 
 
