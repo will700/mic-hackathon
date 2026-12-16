@@ -20,7 +20,7 @@ C = pd.read_csv(f"{D}/cases.csv.gz"); M = pd.read_csv(f"{D}/masks.csv.gz").merge
 M = M[M.part == "loop"]; S = pd.read_csv(f"{D}/scores.csv.gz"); K = pd.read_csv(f"{D}/techniques.csv")
 TWO = set(K.technique[K.needs_ranges == 1]); S["setting"] = DS.setting_of(S, None)
 ALPHA = {"cautious": 0.05, "balanced": 0.10, "lenient": 0.20}
-out = {"version": "overnight-2", "bad": "worst quarter of the object's loop masks", "objects": {}}
+out = {"version": "overnight-3-" + os.environ.get("RECIPE", "simple"), "bad": "worst quarter of the object's loop masks", "objects": {}}
 for ds in sorted(M.dataset.unique()):
     Md = M[M.dataset == ds].set_index("mask_id"); cut = Md.true_quality.quantile(.25); out["objects"][ds] = {"bad_below_true_quality": cut}
     for setting in ("zero", "two", "many"):
@@ -29,7 +29,15 @@ for ds in sorted(M.dataset.unique()):
         W = sub.pivot_table(index="mask_id", columns="technique", values="value"); W = W.loc[:, W.notna().mean() > .5]
         cols = list(W.columns); X = W.values; m = Md.loc[W.index]; q = m.true_quality.values; case = m.case.values; grp = m.group.values
         P = DS.Prep(X, q, cols, TWO); Z = P(X)
-        use = DS.forward(Z, q, m.case.values, "spot")
+        # 'simple' (default since the final look, 16 Dec 03:05): one mask -> average of every check; with other masks -> the single best
+        # check on the loop. The by_job recipe (forward selection) lost its lead on the sealed and labelled volumes, so the plan's rule
+        # "go back to the simpler version" applies. RECIPE=by_job rebuilds the earlier judge.
+        if os.environ.get("RECIPE", "simple") == "by_job":
+            use = DS.forward(Z, q, m.case.values, "spot")
+        elif setting == "zero":
+            use = list(range(len(cols)))
+        else:
+            use = [int(np.argmax([DS.job_objective(Z[:, j], q, case, "spot") for j in range(len(cols))]))]
         s = DS.nanmean(Z[:, use])
         iso = IsotonicRegression(out_of_bounds="clip", y_min=0, y_max=1).fit(s, (q >= cut).astype(float))
         qual = iso.predict(s); bad = q < cut

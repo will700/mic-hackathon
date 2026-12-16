@@ -20,6 +20,14 @@ CFG = {"lamella": dict(fg=[2], frag=[1, 2, 3, 4], layer=(1, 2), spacing=(1, 1), 
        "vesicle": dict(fg=[1], frag=[1], spacing=(2, 1, 1), binary=True, down=1),
        "placenta": dict(fg=[1], frag=[1], spacing=(1, 1, 1), binary=True, down=2)}
 PILLAR = {k: v[0] for k, v in T.META.items()}
+PILLAR["shape_frame"] = "physics"
+
+
+def _frame(m):  # visual round 3 (vesicles): share of the mask in the outer 10 px frame of each slice, against its share overall
+    if m.ndim != 3: return None
+    fr = np.zeros(m.shape[1:], bool); fr[:10] = fr[-10:] = True; fr[:, :10] = fr[:, -10:] = True
+    v = float((m[:, fr] > 0).mean() / max((m > 0).mean(), 1e-9))
+    return {"value": -v, "map": None, "reason": f"the mask is {v:.1f}x as dense in the frame of each slice as overall"}
 VERSION = PARAMS["version"]
 
 
@@ -45,6 +53,7 @@ def _situation(n):
 
 
 def _value(t, img, m, ctx, others, cfg, fit=None):
+    if t == "shape_frame": return _frame(m)
     kw = dict(fg=cfg["frag"] if t == "shape_frag" else cfg["fg"], spacing=cfg["spacing"], layer=cfg.get("layer"))
     if t in T.OTHERS:
         classes = [1] if cfg["binary"] else [0, 1, 2, 3, 4]

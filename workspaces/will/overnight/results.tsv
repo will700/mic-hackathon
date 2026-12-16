@@ -36,3 +36,6 @@ time	experiment	why	result	seconds	kept
 02:46	pillars vs 200 random groupings	decision sheet rule	pillars beats 95% of random groupings in 0 of 15 dataset x setting x job	60	yes
 02:46	SynapseNet (outside, real labels)	question 10, D8	by_job (own CV) spot one mask 0.95, several 0.975; recipe chosen on our 3 datasets applied unchanged: one mask 0.95 (0.88 without its broken model), pick lost 0.012; vote reasons 0.77 vs 0.70	300	yes
 02:46	shortlist frozen in the plan	before the final look	designs by_job, one_check, flat, pillars; 9 checks; judge params overnight-2	0	yes
+03:02	ONE final look (sealed 3D, labelled 3D with real labels, SynapseNet sealed)	plan rung 4	by_job's lead disappears: several masks one agreement check 0.94-0.98 everywhere; one mask flat 0.91-0.92 level or better; placenta one mask fails on real labels (0.35-0.65, 2 volumes); vote reasons hold (64-100% vs 36-100%). notes/final_look.md	600	yes
+03:02	judge switched to the simple recipe	plan rule: go back to the simpler version	params overnight-3-simple (one mask: average of all one-mask checks; others: single best check on loop); passes check-judge for all three objects	120	yes
+03:02	check_design_data --final	plan rung 5	Complete: the design decision can be made from these tables	30	yes

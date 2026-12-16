@@ -47,6 +47,10 @@ def main():
     K = pd.DataFrame([dict(technique=k, pillar=v[0], by_need=v[1], needs_image=v[2], needs_others=v[3], needs_ranges=v[4], kind=v[5], sentence=v[6])
                       for k, v in META.items()])
     S = S.drop(columns=["reason"])
+    # every technique gets a row for every mask and n_others: a missing one (e.g. the 3D-only frame check on lamella) is not applicable
+    full = S[["mask_id", "n_others"]].drop_duplicates().merge(pd.DataFrame({"technique": S.technique.unique()}), how="cross")
+    S = full.merge(S, on=["mask_id", "n_others", "technique"], how="left")
+    S["status"] = S.status.fillna("not_applicable"); S["seconds"] = S.seconds.fillna(0.0)
     for c in [c for c in S if c == "value"]:
         S[c] = S[c].astype(float).round(6)
     S["seconds"] = S.seconds.round(4)
