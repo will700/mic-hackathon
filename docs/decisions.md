@@ -219,3 +219,10 @@ Append-only. Newest at the bottom. See CLAUDE.md for the format and rules.
 - **Decision:** Release the project under the MIT License (`LICENSE` at repository root), meeting the hackathon open-source requirement for code, docs and submission artifacts.
 - **Why:** Permissive, standard open-source licence compatible with our dependencies and microscopy labs adopting the tool. Rejected: leaving the repository unlicensed.
 - **Affects:** `LICENSE`, `shared/app/` packaging, public submission repository
+
+## 2026-12-16: "Learn from my answers" is not built, and the presentation names it as what the tool makes possible
+- **Who:** Yoel
+- **Decision:** The app does not set a limit from a person's first answers. In the video and the write-up we say that somebody who trains models or runs a closed loop could use the tool's decisions and corrected masks for that. The code stays on the branches `yoel/learn-again` and `yoel/learn-from-answers`, not on `main`.
+- **Why:** Two attacks by a fresh agent found five and then four serious ways to get masks accepted that nobody saw (`workspaces/yoel/design-critics/attack-learn.md`), and on two of three lamella models the limit let 14% bad masks through. One look for a whole series does the same job on lamella with nothing accepted unseen. Rejected: a third round of repairs.
+- **Affects:** `shared/app/`, the video, the write-up
+- **Supersedes:** 2026-12-16: Where the app would ask about every image, the person's first answers shorten the list (what was left of it); 2026-12-16: What an expert sees next: the worst waiting image, and answers that settle others (only the question to look again at a "bad" answer that holds back others)

@@ -34,9 +34,13 @@ Pick three or four headlines for the two minutes; everything else is for the wri
 - A lab can plug in its own judge.
 - **Tested hard:** about 8,000 random actions by a "monkey" (`workspaces/yoel/monkey/found.md`), tools killed in the middle, six design critics, a page that says what it cannot do.
 
-## Not ready, so do not promise it
+## What the tool makes possible (say it as a next step, not as a feature)
 
-- **Learning a limit from the person's first answers:** built, and five serious faults found in a test attack. Out until repaired (`workspaces/yoel/design-critics/attack-learn.md`).
+- **For people who train models, and for a closed loop:** every decision and every correction an expert makes is saved. So the same work that checks today's masks also gives the corrected masks to train the next model on, and the app already lists which images to correct first for each model.
+  "This could close the loop from the microscope back to the model" is safe to say. "It retrains the model" is not: no model was retrained.
+- **Learning from the expert's answers:** with enough answers the tool could ask less and less. We built and tested this, and left it out on purpose: our own attack got masks accepted that nobody had seen (`workspaces/yoel/design-critics/attack-learn.md`). It is a good answer to "what would you do next?"
+
+## Not ready, so do not promise it
 - **Opening your own folder in the online demo:** the judge runs inside the browser (20 of 20 lamella images give exactly the tool's result, about 1.6 s each, nothing is uploaded). The page for it is being built. If it lands it is a headline: an examiner can try their own data with one click.
 - **Real people:** nobody outside the team has used the tool, and every "expert" in our numbers is simulated.
 - **An online demo:** built, not published yet.
