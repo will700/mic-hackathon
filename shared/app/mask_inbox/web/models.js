@@ -13,7 +13,7 @@ async function modelsPage() {
   if (r.error || r.nothing) { $('.models p').textContent = r.error || r.nothing; return; }
   const list = r.models.some((m) => m.first.length);
   $('.models').innerHTML = `<div class="queue-head"><div><h1>Where your models go wrong</h1>
-      <p>${plural(r.images, 'image')}. The model with the most mistakes comes first. Nobody knows the right answer here, so each model is compared with the others${r.answers ? `, and with your ${plural(r.answers, 'answer')}` : ''}.${list ? ' Correct the images shown first, then retrain.' : ''}</p></div>
+      <p>${plural(r.images, 'image')}. The model with the largest wrong area comes first. Nobody knows the right answer here, so each model is compared with the others${r.answers ? `, and with your ${plural(r.answers, 'answer')}` : ''}.${list ? ' Correct the images shown first, then retrain.' : ''}</p></div>
       ${list ? `<a class="btn main big" href="results/correct-first.csv" download>${icon('export')}Save this list</a>` : ''}</div>
     ${r.models.map(modelPart).join('')}
     <p class="small subtle">A mistake that all models make does not show here. ${DEMO ? 'In the tool, your own answers count more than the other masks. In this demo the page stays as it is.' : r.answers ? 'Your answers count more than the other masks.' : 'Answers you give in the inbox count more than the other masks.'}</p>`;

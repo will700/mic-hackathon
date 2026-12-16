@@ -87,7 +87,7 @@ def ends(greys):
 
 
 def report(store):
-    """{"images", "answers", "models": [{"model", "says", "more", "first": [...]}]}, the one with the most mistakes first, or {"nothing": why}."""
+    """{"images", "answers", "models": [{"model", "says", "more", "first": [...]}]}, the one with the largest wrong area first, or {"nothing": why}."""
     with store.lock:
         said = store.said()
         cases = [c for c in store.cases.values() if c["status"] == "done" and c.get("slices") == 1]
@@ -121,7 +121,9 @@ def report(store):
     if not any(m["wrong"] for m in models):
         return {"nothing": "With two models, nobody can tell which one is wrong. Answer questions in the inbox, then look here again." if len(names) == 2 else "The masks are nearly the same everywhere, so there is nothing to compare."}
     models.sort(key=lambda m: (-m["wrong"], m["model"]))
-    for m in models:
+    for i, m in enumerate(models):
+        if m["says"].startswith("Too few") and any(x["first"] for x in models[i + 1:]):  # it stands above one that has a pattern, so its area is the larger
+            m["says"] = "Its mistakes are large, but in too few images to see a pattern."
         for x in m["first"]:
             try:
                 x["marks"] = marks(store, store.cases[x["case"]], said.get(x["case"], {}), x["mask"])

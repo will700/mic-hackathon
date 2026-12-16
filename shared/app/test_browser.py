@@ -50,6 +50,9 @@ try:
         # the result, and its error map: grey, and red is the only colour in it
         page.locator("#now").click(); page.wait_for_timeout(600); page.locator("[data-look=error]").click(); page.wait_for_timeout(300); page.screenshot(path=f"{out}/result.png"); ruler("result")
         other = page.evaluate("""() => { const c = document.querySelector('.zoom canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) n += Math.abs(d[i + 1] - d[i + 2]) > 24; return n; }""")
+        # every image of the sample opens with a result in words
+        for c in [c for c in state()["cases"] if c["status"] == "done"]:
+            page.goto(f"{address}#/case/{c['id']}"); page.wait_for_function("id => document.querySelector('.top h1')?.textContent === id && document.querySelector('.panel .head')?.textContent && !document.querySelector('.waiting')", arg=c["id"], timeout=15000)
         # the other screens: nothing lies over their buttons (trial: would this click arrive?)
         page.goto(address.replace("sample/", "")); page.locator("#choose").click(trial=True, timeout=5000); page.locator("#try").click(trial=True, timeout=5000); ruler("start"); page.screenshot(path=f"{out}/start.png")
         page.goto(address.replace("sample/", "#/connect")); page.locator("[data-place=network]").click(timeout=5000); page.locator("#turn-on .main").click(trial=True, timeout=5000); page.screenshot(path=f"{out}/connect.png"); page.locator("[data-place=else]").click(); ruler("lab page")

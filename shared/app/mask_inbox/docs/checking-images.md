@@ -47,7 +47,7 @@ The list beside the image says what is wrong: "It says Lamella, both others Back
 
 In a volume, both pictures show the same slice, and the bar under them moves through the slices.
 
-**It asks about the clear places only,** the ones where most of the other masks disagree. The less clear ones wait behind a button, **Check less clear places**. If no place is clear, it asks nothing and you look for yourself. That does not mean the mask is right, as all masks can share a mistake.
+**It asks about the clear places only,** the ones where most of the other masks disagree. The less clear ones wait behind a button. If no place is clear, the heading says **No clear mistake**, and the blue button takes you to the less clear ones. If there are none at all, look for yourself: all masks can share a mistake.
 
 **One answer counts for every mask.** The tool knows what each mask has at that place. So after your answers the masks are put in a new order: the one that agrees with you most often comes first.
 

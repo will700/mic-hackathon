@@ -319,10 +319,11 @@ details[open]:not(#export) > summary .icon { transform: rotate(180deg); }
 .reasons dt { display: grid; grid-template-columns: 104px 1fr; gap: var(--s-3); align-items: center; font-size: var(--t-13); color: var(--ink); }
 .reasons dd { margin: 2px 0 0; font-size: var(--t-13); }
 /* Start */
-.start { max-width: 688px; margin: 0 auto; padding: var(--s-6) var(--s-5) var(--s-7); display: grid; gap: var(--s-5); }
+.start { max-width: 688px; margin: 0 auto; padding: var(--s-5) var(--s-5) var(--s-7); display: grid; gap: 20px; }
 .start > .btn { justify-self: start; }
 .start .lead { font-size: var(--t-16); margin-top: var(--s-2); }
 .start section { display: grid; gap: var(--s-3); justify-items: start; }
+.start > .small { margin-top: calc(-1 * var(--s-3)); }
 .start .code { width: 100%; }
 .start .shown { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2) var(--s-3); }
 .shown span { display: block; margin-top: 6px; font-size: var(--t-13); color: var(--ink); }

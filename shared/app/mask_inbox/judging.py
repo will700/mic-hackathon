@@ -243,7 +243,7 @@ def question(flags, names, one):
     if one:
         return flags and "There is only one mask, and some parts of it look wrong."
     if flags and len(flags[0]["by"]) > 2 and not flags[0]["sure"]:
-        return "Nothing stands out, so look for yourself."
+        return f"No clear mistake. Check {len(flags)} place{'s' * (len(flags) > 1)}."
     for f in flags:
         if len(said := sorted(set(f["by"]), key=lambda k: (k == 0, k))) > 1:
             *most, last = (as_word(names[k]) for k in said)
