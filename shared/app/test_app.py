@@ -3,7 +3,7 @@
 # dependencies = ["numpy", "tifffile", "imagecodecs", "pillow", "scipy", "scikit-image"]
 # ///
 """Checks the parts that can break: uv run shared/app/test_app.py   (about a minute, makes its own small images, needs no dataset. The last check needs uv, and a network the first time)"""
-import concurrent.futures, contextlib, csv, gzip, http.client, http.server, io, json, os, pathlib, re, shutil, signal, socket, subprocess, sys, tempfile, threading, time, tomllib, urllib.request, zipfile
+import concurrent.futures, contextlib, csv, gzip, http.client, http.server, io, json, os, pathlib, re, shutil, signal, socket, struct, subprocess, sys, tempfile, threading, time, tomllib, urllib.request, zipfile
 import numpy as np
 import tifffile
 from PIL import Image
@@ -428,6 +428,11 @@ def test_cases_come_in():
     until(lambda: len(app.store.judged()) == 43 == len(app.store.cases) and app.store.run["status"] == "watching")
     assert all(c["status"] == "done" and c["files"] == readers.fingerprint(x, "lamella") for x in readers.scan(f)["cases"] for c in [app.store.cases[x["id"]]]), "a result is not about the files that are there"
     fails(lambda: app.open(SAMPLE, "lamella"), "works for your lab")
+    # somebody hangs up in the middle: no page full of errors in the lab's terminal
+    heard, keep = io.StringIO(), sys.stderr; sys.stderr = heard
+    for data in (b"GET /api/st", b"POST /cases HTTP/1.1\r\nHost: 127.0.0.1:%d\r\nContent-Length: 999\r\nContent-Type: multipart/form-data; boundary=x\r\n\r\n--x" % port) * 5:
+        s = socket.create_connection(("127.0.0.1", port)); s.sendall(data); s.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0)); s.close()
+    time.sleep(.5); sys.stderr = keep; assert "Traceback" not in heard.getvalue(), heard.getvalue()[:900]
     # the second address: only POST /cases, and only with the password
     second = listen(app, "127.0.0.1:0", "open sesame"); threading.Thread(target=second.serve_forever, daemon=True).start(); q = second.server_address[1]
     good = {"Authorization": "Bearer open sesame", "Host": "lab.example"}

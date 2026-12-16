@@ -343,6 +343,11 @@ class Server(http.server.ThreadingHTTPServer):
     daemon_threads, allow_reuse_address, request_queue_size = True, os.name != "nt", 128  # the usual 5 is few when a lab sends many cases at once
 
 
+    def handle_error(self, request, address):
+        if not isinstance(sys.exception(), (ConnectionError, TimeoutError)):  # somebody hung up. That is their business, and no error of ours
+            super().handle_error(request, address)
+
+
 class Second(Server):
     """Open to a network, so it never uses up what the run and the page need. Those beyond the limit wait for a moment, then are dropped."""
     def __init__(self, *a):

@@ -1,12 +1,12 @@
 # Overnight, 15 to 16 Dec: the app around the judge
 
-_2026-12-15, Yoel with Claude. Status: **running, approved by Yoel.** Separate from the science run
+_2026-12-15, Yoel with Claude. Status: **done, 16 Dec, 04:30.** Separate from the science run
 (`docs/notes/2026-12-15-overnight-plan.md`), which works out the pillars. This runs on Yoel's laptop and touches only `shared/app/` and
 `workspaces/yoel/`. The design and all formats: `docs/notes/2026-12-15-product-system-design.md`._
 
 ## Morning report
 
-_Last changed 16 Dec, 03:20. For the 09:00 check-in._
+_Last changed 16 Dec, 04:30. For the 09:00 check-in._
 
 **The app works from start to finish, apart from the judge.** Scores are still invented, and every screen, file and message says so. All four steps are built, each was
 tested by a separate agent, and the problems they found are fixed unless listed below.
@@ -17,7 +17,7 @@ tested by a separate agent, and the problems they found are fixed unless listed 
 |---|---|
 | Open a folder, watch it fill, answer, decide, export | 132 real lamella images in 14 s, vesicle and placenta volumes too. Killed at many moments: nothing was lost |
 | Install with one command, sample images, tour | Installed from scratch in an empty folder. An agent playing a newcomer finished the tour |
-| A lab sends images and gets decisions (`serve`) | Two testers broke the first two versions: a wrong Accept could go out. The third has a lasting memory. In 320 random rounds (14,673 uploads, 32,026 decisions and answers, 954 kills) no mask that a person had turned down was accepted, and no message or file was lost |
+| A lab sends images and gets decisions (`serve`) | Two testers broke the first two versions: a wrong Accept could go out. The third has a lasting memory. In 1,120 random rounds (about 50,000 uploads and 3,900 kills) no mask that a person had turned down was accepted, and no message or file was lost. The five rare slips it found are fixed |
 | Docs: eight pages, in the repository and in the app | An agent with only the pages connected its own program and wrote its own judge. The examples are run by the tests |
 
 **Does not work, or not tested:** Windows, Linux, network drives, a real phone, a real person other than Will (who saw the mock-up), days without a stop. A judge that hangs is
@@ -27,9 +27,9 @@ know which belong together. The web call has no such gap. "Sent back" is empty i
 **To decide at 09:00 (the team)**
 
 1. **Which judge goes in?** Will's overnight run ends with a simple one: with several masks, how much they agree; with one mask, the average of the simple checks. **No pillars in
-   the calculation.** Report and five decisions: the top of `docs/notes/2026-12-15-overnight-plan.md`. It runs in the app as it is, marked as a placeholder. If we say yes, four
-   things are left: move its files into `shared/app/`; let it say its limits for each mode (`cuts`), so the page can draw them; find sample images it asks about, as in balanced
-   mode it accepts almost all of ours and the tour would have nothing to ask; and make placenta faster (minutes for one volume on a laptop, so show lamella in a live demo).
+   the calculation.** Report and five decisions: the top of `docs/notes/2026-12-15-overnight-plan.md`. It runs in the app as it is, marked as a placeholder, with its limits for
+   each mode. A placenta volume with 10 masks takes 94 s on Yoel's laptop, of which about 60 s are the app's own reading and pictures. If we say yes, two things are left: move its files into
+   `shared/app/`, and pick sample images it asks about (it accepts almost all of ours, so the tour would have nothing to ask). Will's run made a list of candidates.
 2. **When the tool itself sends an image back, what should the lab do?** It cannot say whether the image or the masks are to blame, so `next_step` is empty. Can the judge say?
    If not, I suggest "segment again" first, as it costs less than a new image.
 3. **A name.** `maskcheck` is a working name. It was free on PyPI and npm on 15 Dec. `segcheck` is taken.
@@ -109,3 +109,5 @@ docs page show whatever reasons it is given, in a list: any number, any names. W
   filed under what the judge's process really read. All named attacks of both testers hold now and are permanent checks (`test_nothing_is_forgotten`), except one nobody can solve:
   new masks copied into the folder by hand before their image. A random storm of 320 rounds is running. Results folders made before this point ask the person again about what they
   had decided.
+- 16 Dec, 04:30: done. 1,120 storm rounds in all. What they found last: an outdated message about an image that had been deleted, a mask whose origin was forgotten when files
+  changed during judging, a row missing from `decisions.csv` for an image saved again unchanged, and pages of harmless errors in the terminal when somebody hangs up. All fixed.
