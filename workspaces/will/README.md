@@ -2,6 +2,14 @@
 
 Only Will and Will's agents write here. Everyone can read it. Rules: `AGENTS.md`, "Workspaces".
 
+## `pick-best/`: one tomogram, five ways to pick its best mask (16 Dec, a spot check)
+
+`uv run workspaces/will/pick-best/pick_best.py [CASE]` runs five existing methods, unchanged, on one vesicle tomogram and checks each pick against the
+true answer. One draw, CryoET008 (`pick_best_CryoET008.csv`): the truly best mask is `pred_293` (Dice 0.888). The vote of the other masks and our
+trained reference model both pick it; plain agreement and the nesting bounds pick the runner-up `pred_356` (0.881); judge v5 given one mask at a time
+picks `pred_222` (0.824, below the 0.847 average). Order against true quality: vote and bounds 0.95, agreement 0.89, reference 0.64, one mask 0.50.
+One tomogram, top two masks 0.007 apart: it agrees with the 5-volume numbers in `workspaces/yoel/given-masks/README.md` and adds nothing to them.
+
 ## `damage-kinds/`: what is wrong with a placenta mask, in words (16 Dec, proposal)
 
 Names six kinds of damage from the vote of the other masks; judge version 5 with the sentence added. `damage-kinds/README.md`.
