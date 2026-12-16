@@ -60,6 +60,23 @@ team numbers on all 132 dev images.** The 37 locked holdout images are not used 
 - Without that penalty version 5 gets about 32 of 65 images instead of 38, and 43% per sequence instead of 48%. So it helps, by accident. It should be a rule with a
   name, so that the judge can give it as a reason, and it would wrongly reject a mask that alone finds a real small crack.
 
+## Proposal (Fred, 16 Dec, evening): rank on each mask's own score, not on comparisons between masks
+
+**Status: a proposal for all four, not a decision.** It would change parts of "Keep judge version 5" and "What an expert checks first" in `docs/decisions.md`.
+
+- **The proposal:** every check and every ranking should rest on scores each mask earns on its own (fit to the image, physics, a reference model).
+  Comparing the masks with each other (agreement, disagreement, votes) should not be the main measure. It can stay as extra evidence.
+- **Why:** models built alike make the same mistakes, so agreement rewards the shared mistake. A lab often has one mask, or several from one family of models.
+- **For it (numbers from `docs/notes/2026-12-16-best-results-by-deliverable.md` unless named):**
+  - Lamella: agreement finds the corrected mask in 30% of the 132 dev images (luck 25%); image fit, a score per mask, in 59 to 66%.
+  - Vesicles, on masks from our own 11 models: the Accept, which leans on agreement, lets through 16 to 25% bad masks with three or more masks (target 10%; `workspaces/will/dayrun/e22/report_e22.md`).
+  - Placenta: one mask against our reference model orders the masks at 0.95 and 0.96 on the 2 labelled volumes, level with agreement of all 10 (0.93).
+- **Against it:**
+  - Vesicles: agreement of all 8 masks orders them at 0.89; the best score per mask (the reference model) at 0.66. The 3D order is what the organisers score.
+  - Placenta rests on 2 labelled volumes, and mask size alone gets 0.90 on one of them.
+  - Version 5's image fit itself learns what each class looks like from pixels where all masks agree, so it is not fully independent.
+- **To settle:** all four say yes or no (open question in `AGENTS.md`). If yes, the lamella order and the 3D order with several masks need a new judge function, and the review queue needs a new way to choose places.
+
 ## Tools
 - A failure viewer, in Jupyter and as a private web page: look half only, with a place to tag causes. How to run it: `workspaces/fred/failures/README.md`.
 - Version 5 fails on 27 of the 65 look images, and on 7 of the 8 that are 16 bit.
