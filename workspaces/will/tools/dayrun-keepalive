@@ -18,6 +18,22 @@ CLAUDE=$HOME/.local/lib/npm/bin/claude
 export PATH=$HOME/.local/bin:$HOME/.local/lib/npm/bin:/usr/local/bin:/usr/bin:/bin
 say() { echo "$(date '+%F %T') $*" | tee -a "$LOG"; }
 
+# Autosave at :00 and :30: refresh the Results tab's experiment list and push the day run's own files, in case the worker has not.
+# Commits only those paths; skipped while the worker is in the middle of a git command.
+autosave() {
+  cd "$WT" || return
+  gd=$(git rev-parse --git-dir)
+  [ -e "$gd/index.lock" ] || [ -d "$gd/rebase-merge" ] || [ -d "$gd/rebase-apply" ] && { say "autosave skipped: git busy"; return; }
+  python3 workspaces/will/results-figs/make_experiments.py >/dev/null 2>&1
+  paths="workspaces/will/dayrun shared/explorer/web/results/experiments.json"
+  git add -- $paths 2>/dev/null
+  if ! git diff --cached --quiet -- $paths; then git commit -q -m "dayrun: autosave (trail and experiment list)" -- $paths; fi
+  if [ -n "$(git log origin/main..HEAD --oneline 2>/dev/null)" ]; then
+    for i in 1 2 3; do git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && { say "autosave pushed"; break; }; sleep 20; done
+  fi
+}
+[ -z "$DRY" ] && [ $((10#$(date +%M) % 30)) -lt 10 ] && autosave
+
 if [ -e "$W/STOP" ]; then say "STOP file: keepalive stops"; [ -z "$DRY" ] && systemctl --user stop dayrun-keepalive.timer; exit 0; fi
 running=$(systemctl --user list-units --state=active --no-legend --plain 'dayrun-worker-*' | awk '{print $1}' | head -1)
 newest=$(find "$TR" -type f -printf '%T@\n' 2>/dev/null | sort -n | tail -1); newest=${newest%.*}

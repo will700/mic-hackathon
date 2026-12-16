@@ -139,6 +139,13 @@ const CSS = `
 .res details.t .mini .c { position: absolute; top: -3px; bottom: -3px; border-left: 1.5px dashed var(--bad); }
 .res details.t .sc { text-align: right; font-variant-numeric: tabular-nums; }
 .res .vd { width: 10px; height: 10px; border-radius: 50%; }
+/* every experiment */
+.res .exp details.t > summary { grid-template-columns: 14px 4.2em minmax(0, 1fr) auto 10px; }
+.res .exp .when { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.res .exp .dsc { font-size: 11px; padding: 1px 7px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.res .exp .tb p { margin: 6px 0; }
+.res .exp .vd.started, .res .exp .vd.info { background: var(--line); }
+@media (max-width: 560px) { .res .exp details.t > summary { grid-template-columns: 14px 3.4em minmax(0, 1fr) 10px; } .res .exp .dsc { display: none; } }
 .res .vd.works { background: var(--good); } .res .vd.weak { background: #c9a227; } .res .vd.fails { background: var(--bad); }
 .res .tb { padding: 2px 0 16px 24px; font-size: 14px; max-width: 86ch; }
 .res .tb p { margin: 0 0 6px; }
@@ -202,6 +209,41 @@ const cell = (cls, v, t) => h('div', { class: `cell ${cls}` }, h('div', { class:
 
 const DS = { fibsem: 'Lamella', fibsem_mat: 'Lamella per material', cryoet: 'Vesicles', placenta: 'Placenta', overnight: 'Real model masks (overnight)' };
 const PILLARS = ['Image fit', 'Physics', 'Disagreement', 'Learned or combined'];
+
+/** Every experiment any of us ran, newest first, from results/experiments.json (workspaces/will/results-figs/make_experiments.py). */
+function allExperiments(exps) {
+  const st = { f: 'all' };
+  const F = { all: 'All', kept: 'Kept', dropped: 'Dropped' };
+  const list = h('div', { class: 'exp' });
+  const VD = { kept: 'works', dropped: 'fails', started: 'started', info: 'info' };
+  const day = (d) => (d === '2026-12-15' ? '15 Dec' : d === '2026-12-16' ? '16 Dec' : d === '2026-12-17' ? '17 Dec' : d);
+  const btns = Object.entries(F).map(([k, label]) => h('button', { class: 'btn', 'aria-pressed': String(k === st.f),
+    onclick: () => { st.f = k; btns.forEach((b, i) => b.setAttribute('aria-pressed', String(Object.keys(F)[i] === k))); draw(); } },
+    `${label} (${k === 'all' ? exps.length : exps.filter((e) => e.status === k).length})`));
+  const row = (e) => h('details', { class: 't' },
+    h('summary', {}, icon('next', 14),
+      h('span', { class: 'when' }, e.time),
+      h('span', { class: 'nm' }, h('b', {}, e.name), h('small', {}, e.why)),
+      h('span', { class: 'dsc' }, e.ds),
+      h('span', { class: `vd ${VD[e.status] || 'info'}`, title: e.status, 'aria-label': e.status })),
+    h('div', { class: 'tb' },
+      h('p', {}, h('b', {}, 'Result: '), e.result),
+      h('p', { class: 'how' }, h('b', {}, 'Who: '), e.who, ' · ', h('b', {}, 'Status: '), e.status),
+      h('code', {}, e.source)));
+  function draw() {
+    const mine = exps.filter((e) => st.f === 'all' || e.status === st.f).slice().reverse();
+    const groups = [];
+    for (const e of mine) {
+      const key = `${day(e.date)} · ${e.who}`;
+      if (!groups.length || groups[groups.length - 1].key !== key) groups.push({ key, items: [] });
+      groups[groups.length - 1].items.push(e);
+    }
+    list.replaceChildren(...groups.map((g) => h('section', { class: 'grp' }, h('h3', {}, `${g.key} · ${g.items.length}`), g.items.map(row))));
+  }
+  draw();
+  return [h('div', { class: 'alltools' }, h('div', { class: 'choice' }, btns),
+    h('span', { class: 'count' }, 'Newest first. Dot: green kept, red dropped, grey a job starting. Tap a row for the result and where it lives.')), list];
+}
 
 /** Every test we ran, per dataset, grouped by pillar; each row opens to a full explanation. */
 function allTests(tests) {
@@ -275,12 +317,13 @@ function technique(ex) {
 
 export async function mount(root) {
   const ex = await fetch('results/example.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const exps = await fetch('results/experiments.json').then((r) => (r.ok ? r.json() : { experiments: [] })).then((d) => d.experiments).catch(() => []);
   const tests = await fetch('results/tests.json').then((r) => (r.ok ? r.json() : { tests: [] })).then((d) => d.tests).catch(() => []);
   root.append(h('div', { class: 'page res' },
     h('style', {}, CSS),
     h('p', { class: 'kicker' }, 'Results, 15 Dec'),
     h('h1', {}, 'Which techniques actually work?'),
-    h('p', { class: 'lede' }, 'Our tool has to say how good a segmentation is when nobody knows the right answer. It does that with techniques. We tested ', h('a', { href: '#/results', onclick: (e) => { e.preventDefault(); document.getElementById('res-all').scrollIntoView({ block: 'start' }); } }, `${tests.length} techniques`), '.'),
+    h('p', { class: 'lede' }, 'Our tool has to say how good a segmentation is when nobody knows the right answer. It does that with techniques. We tested ', h('a', { href: '#/results', onclick: (e) => { e.preventDefault(); document.getElementById('res-all').scrollIntoView({ block: 'start' }); } }, `${tests.length} techniques`), ' in ', h('a', { href: '#/results', onclick: (e) => { e.preventDefault(); document.getElementById('res-exp').scrollIntoView({ block: 'start' }); } }, `${exps.length} experiments`), '.'),
 
     h('h2', {}, 'What is a technique?'),
     h('p', {}, 'A small calculation that looks at one candidate mask and gives back one number: how good this mask looks. It never sees the right answer. Other notes call it a check or a signal.'),
@@ -469,6 +512,10 @@ export async function mount(root) {
     h('h2', { id: 'res-all' }, `Every technique we tested (${tests.length})`),
     h('p', { class: 'what' }, 'Tap any technique for what it does, how it is computed and its full results. Dot: green works, amber weak, red fails.'),
     allTests(tests),
+
+    h('h2', { id: 'res-exp' }, `Every experiment we ran (${exps.length})`),
+    h('p', { class: 'what' }, 'Each test of an idea by any of us, including the overnight and day runs on the workstation, with its result. Updated as runs finish.'),
+    allExperiments(exps),
 
     h('h2', {}, 'Dropped'),
     h('div', { class: 'chips' }, ['DINOv2 features', 'FFT texture', 'Pixel classifiers', 'Edge strength, whole mask', 'Layout model', 'Patch brightness judge', 'Vesicle CNN', 'STAPLE', 'Slice-to-slice checks']
