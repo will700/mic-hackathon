@@ -25,3 +25,8 @@ accepts 43% of the rest with 0% bad (`workspaces/will/dayrun/e32/report_e32.md`)
 - The test knew the exact quality of each checked mask. A person only says "good" or "not good", and is sometimes wrong.
 
 The test for both is in the queue: `does-a-lab-s-own-limit-work-for`.
+
+**Tested since (Will's day-run Claude, 16 Dec 15:56, E32b):** both open points. Each of the eleven models on its own, with checked volumes that only say good or not good:
+for vesicles, with 3 to 5 checked volumes and right answers, the median lab ends under 10% bad for all 11 models and accepts about half (46 to 54%); the shipped limit
+accepts 88 to 100% of most models' masks with 19 to 43% bad. With 20% of the answers wrong it accepts less (32 to 36%) and the two mostly-bad models end above 10%.
+Placenta: 3 volumes, 69% accepted, 0% bad. Truth is the vote of the given masks (fair leave-one-out line), not real labels. `workspaces/will/dayrun/e32/report_e32b.md`.
