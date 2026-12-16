@@ -118,6 +118,7 @@ function take(s) {
   if (!$('#list')) return;
   if (other) return queue();
   changed.forEach(patch);
+  if (!$('#list li') && inRoute(tab).length) return queue();  // a list holds still while somebody reads it, but an empty one has nothing to hold
   if (changed.length || was !== RUN.status) { if (!$('#list li')) $('#list').innerHTML = empty(); counts(); }
   strip(); approved(); fresh_(); dropped();
 }
