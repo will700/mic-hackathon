@@ -20,7 +20,7 @@ _2026-12-16, for Yoel, by the agent that checks groups E, F and H. Source: the r
 | E6 | as expected | 404 for the software, no message, images and decisions stay |
 | E7 | repaired | Clear answer and a line on the page each time, no harm. The page counted the same image sent twice as two images. Now it says "uploads" |
 | E8 | as expected | Image and masks written over 20 seconds: judged once, when complete. If a program pauses for over 3 seconds in the middle of a file, the half file is judged once, and again when it is complete |
-| F5 | open (me) | Comes with the named judges (agent I) |
+| F5 | open (for I) | With a judge of one's own: used, old results judged again, decisions stay, and results of a tested judge are not mixed with another's. Repaired: the command the tool prints to go on held a path that worked only in the same folder. Not there yet: choosing v5 or v6 by name, and the name of the judge on the page. I will check both when agent I's work is on `main` |
 
 ## What I did
 
@@ -28,8 +28,8 @@ Every flow for real, with the tool as a process of its own, then the code behind
 
 ## The net
 
-`uv run shared/app/test_flows_lab.py` (about a minute, ends by itself after three, names the flow that failed). It covers F1, F2, F4, H1, H2, H3 and E1 to E8. I took out three of the repairs one after the other, and it found each. `names.py` is the long version of H2, for a person to read.
-Not in it: F3 (only that the commands in the prompts exist), F5, F6, and other computers.
+`uv run shared/app/test_flows_lab.py` (about a minute, ends by itself after three, names the flow that failed). It covers F1, F2, F4, F5 (a judge of one's own), H1, H2, H3 and E1 to E8. I took out three of the repairs one after the other, and it found each. `names.py` is the long version of H2, for a person to read.
+Not in it: F3 (only that the commands in the prompts exist), F6, and other computers.
 
 ## Not done
 

@@ -198,6 +198,10 @@ def walk(page):
         if os.name != "nt":  # a cluster stops a step like this
             p = subprocess.Popen([sys.executable, "-c", START, "run", str(some("stopped", GOOD)), "--object", "lamella", "--watch", "--json"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env=ENV, cwd=TMP); Tool.all.append(p)
             until(lambda: (TMP / "stopped/results/scores.csv").exists()); p.terminate(); out = p.communicate(timeout=30)[0]; assert p.returncode == 130 and json.loads(out)["status"] == "stopped", (p.returncode, out)
+    with flow("F5: a judge of their own, and the one of the tool again"):
+        g = some("judged", GOOD, ASKS); cli("run", g, "--object", "lamella"); (TMP / "own.py").write_text(re.search(r"```python my_judge\.py\n(.*?)```", (DOCS / "writing-a-judge.md").read_text(encoding="utf-8"), re.S)[1], encoding="utf-8")
+        x = json.loads(cli("run", g, "--judge", "own.py:my_judge", "--json")[1]); assert x["waiting"] == [GOOD, ASKS] and f"{TMP / 'own.py'}:my_judge" in x["open"], x  # judged again, and a command that works from anywhere
+        tool = Tool(g, "--judge", "own.py:my_judge"); assert tool.done(2)["run"]["judge"] == "my_judge"; tool.decide(ASKS, mask=2); tool.stop(); x = json.loads(cli("run", g, "--json")[1]); assert x["accepted"] == [f"{GOOD}.tif", f"{ASKS}.tif"], x  # the decision holds with another judge
     tool = Tool(f)
     with flow("F4 and H3: the page and the terminal say the same, also while the page is open"):
         assert numbers(page, f) == (1, 1, 1); tool.stop()
@@ -217,7 +221,7 @@ def walk(page):
                 if path.startswith("docs/"):
                     want, _, at_ = path.partition("#")[2].partition("/"); expect(page.locator("#page h1")).not_to_have_text("This page could not be opened"); assert not at_ or page.locator(f"[id='{at_}']").count() == 1, to
                 else:
-                    want = next((v for k, v in {"#/case/": ".case", "#/start": ".hero", "#/open": "#choose", "#/export": ".exports", "#/connect": ".connect"}.items() if path.startswith(k)), "#list"); expect(page.locator(want).first).to_be_visible()
+                    want = next((v for k, v in {"#/case/": ".case", "#/start": ".hero", "#/open": "#choose", "#/export": ".exports", "#/models": ".models", "#/connect": ".connect"}.items() if path.startswith(k)), "#list"); expect(page.locator(want).first).to_be_visible()
                 page.go_back(); expect(page).to_have_url(here); expect(page.locator(shows).first).to_be_visible()
         assert len(seen) > 12, seen
     with flow("H2: every name in the docs and in the prompts exists"):

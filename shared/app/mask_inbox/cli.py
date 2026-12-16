@@ -217,7 +217,8 @@ def export(args):
 
 
 def command(store, args):
-    return to_open(store) + (f" --judge {quote(args.judge)}" if args.judge != "built-in" else "")
+    file, _, name = args.judge.rpartition(":")  # with the whole path, as that of the folder is whole too: it works from anywhere
+    return to_open(store) + (f" --judge {quote(f'{pathlib.Path(file).expanduser().resolve()}:{name}')}" if file else "")
 
 
 def ends(args, store, status):
