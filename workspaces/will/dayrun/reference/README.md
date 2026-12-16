@@ -32,4 +32,7 @@ the Dice of the mask with our own trained 2D U-Net (overnight recipe `u2d_s0`), 
   on the GPU, trained on the vote of the given masks of all 63 non-labelled volumes, never the labelled ones).
 - **Reason** (`kind`, and named in `reason`): the main kind of difference from the reference (missed objects, extra objects, too thick, too thin). Right for 88 to 91% of
   given vesicle masks (base rate 55 to 65%); for placenta no better than always saying "too thin" (E10). A vesicle volume, reference plus reason: 3 s.
+- **Cautions (independent audit, 16 Dec 11:25):** placenta ordering is not proven better than "the bigger mask is better" (E16: 0.70 vs 0.81 by vote, +0.10, -0.13 to
+  +0.30); vesicles clearly are (size -0.08). Never score the deployed weights on their own training data (3D loop and sealed volumes, lamella dev images): in-sample.
+  The opt-in Accept cut-offs come from half-trained models; the deployed model gives higher overlaps, so it will accept more than the stated rates (seen on placenta).
 - **Limits:** trained on votes of the given masks, so it copies their style; on a new kind of 3D data it needs retraining. Lamella: no gain (0.79 against loose pieces 0.84).

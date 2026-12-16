@@ -9,7 +9,7 @@ on from `workspaces/will/dayrun/STATE.md`. **To stop it:** `touch data/_work/day
 
 ## Morning brief
 
-_Rewritten by the day-run Claude after every finished experiment and at least every 90 minutes. Last: 16 Dec 11:15 UK. Every number with its interval: `workspaces/will/dayrun/results.tsv`;
+_Rewritten by the day-run Claude after every finished experiment and at least every 90 minutes. Last: 16 Dec 11:26 UK. Every number with its interval: `workspaces/will/dayrun/results.tsv`;
 tables `report.md` (truth = vote), `report_final.md` (real labels, looked at once), `e5/` to `e9/`; the deliverable `reference/README.md`._
 
 **Answer: for one or two given 3D masks, compare each with a reference model we trained; it is built, tested and ready for the judge's owner.** A small 2D U-Net
@@ -21,7 +21,7 @@ trained on the vote of the given masks of *other* volumes; a mask's Dice with it
 | Situation | Use | Evidence | Instead of (judge v5 / one-mask checks) |
 |---|---|---|---|
 | Vesicles, 1 mask | reference | order 0.66 (0.53 to 0.75); vote, 42 volumes: 0.72 | 0.27 / -0.09 |
-| Placenta, 1 mask | reference | order 0.95, 0.96 (2 volumes) | 0.10 / 0.38 |
+| Placenta, 1 mask | reference, or simply "the bigger mask is better" | order 0.95, 0.96 (2 volumes); **but mask size alone gives 0.90, 0.57, and 0.70 against the reference's 0.81 on 16 volumes by vote (+0.10, -0.13 to +0.30): no proven gain over size** (the given placenta masks mostly miss tissue) | 0.10 / 0.38 |
 | 3D, 2 masks | reference (agreement gives both the same number) | vote: Dice lost by the pick 0.004 vesicles, 0.002 placenta (random 0.020, 0.031) | |
 | Vesicles, 3+ masks | agreement | 0.88 order; adding the reference costs a little (vote: -0.019 spot) | |
 | Placenta, 3+ masks | agreement or the reference, level | real labels: reference 0.95 / 0.96, judge with all masks 0.89 / 0.96; vote: level | |
@@ -30,6 +30,11 @@ trained on the vote of the given masks of *other* volumes; a mask's Dice with it
 | Lamella, corrected first | `energy_l1` (unchanged) | every new check 11 to 38% per sequence (luck 25%, `energy_l1` 50%) | |
 | New 3D data, 1 mask | train a reference on the lab's own multi-mask volumes: `reference/train_own.py` (about 5 volumes; 60 s) | SynapseNet, no labels used: spot 0.96 from 18 volumes, 0.91 from 2; ours transferred 0.90, SAM2 0.85. Vesicles from 2 volumes: order 0.44 on real labels (full reference 0.66); learning curve (vote): 0.59 from 2, 0.73 from 5, flat after; placenta 0.92 from 2. Mitochondria (never designed for), clean split, 3 volumes: 0.75, level with the one-mask average 0.79 (an earlier 0.96 had an indirect label path and is withdrawn) | 0.27 / -0.09 |
 
+- **Independent leak audit (11:25):** no leak found (every overnight model file checked against its training list; the deployed references never trained on the
+  labelled volumes). Cautions it raised, which the numbers above should be read with: "truth = vote" numbers are optimistic (quote the real-label ones); the 7
+  labelled volumes have been looked at several times today; for placenta the reference is not proven better than mask size (E16), while for vesicles it clearly is
+  (size -0.08, reference 0.73); never score the deployed references on their own training volumes (3D loop and sealed, lamella dev images); the Accept cut-offs were set
+  on half-trained models and the deployed one scores higher, so its accept rates will be off. Details: `results.tsv`, `e16/report_e16.md`.
 - **Try it in the app:** `workspaces/will/dayrun/reference/judge_with_reference.py:judge_with_reference` = judge v5 unchanged, except vesicles and placenta with
   one or two masks are ordered, explained and mapped by the reference, and lamella with one or two masks gets the lamella reference's map (order unchanged). Passes
   `check-judge` and runs end to end with `maskcheck run`; needs only `onnxruntime` added (2 s a vesicle volume on CPU).
