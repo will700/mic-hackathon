@@ -6,7 +6,7 @@
 
 It judges the images below with the real app and the real judge, then puts the app's page, its docs and the results together. demo.js
 stands in for the tool. At the end it checks that nothing private is in there. Nothing is published. See README.md beside this file."""
-import argparse, csv, getpass, gzip, hashlib, json, os, pathlib, re, shutil, sys
+import argparse, csv, getpass, gzip, hashlib, io, json, os, pathlib, re, shutil, sys, urllib.request, zipfile
 import numpy as np
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -32,6 +32,14 @@ CREDITS = {
     "vesicle": {"text": "Images and masks by Calina Glynn, Rebecca Csondor, Jake Smith, Avery Pennington, Michael Grange, Matthew Case, Ana Katsini and Dolapo Adebo,", "where": "Zenodo 24830753", "url": "https://doi.org/10.5281/zenodo.24830753", "licence": "CC0 1.0", "terms": "https://creativecommons.org/publicdomain/zero/1.0/"},
     "placenta": {"text": "Images and masks by Dolapo Adebo, Sam Kersley, Avery Pennington and Michele Darrow,", "where": "Zenodo 24831145", "url": "https://doi.org/10.5281/zenodo.24831145", "licence": "CC0 1.0", "terms": "https://creativecommons.org/publicdomain/zero/1.0/"},
 }
+
+
+# Python for the browser: https://pyodide.org (MPL 2.0), and the two packages it does not have, from PyPI (both BSD). The digests of the rest are in its own list
+PYODIDE = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/"
+RUNTIME = {"pyodide.mjs": "1bb8cc14f9405aaa7cd4e00c12edd0a8539de9cc026618d6ee5a9663f367dc70", "pyodide.asm.mjs": "22514b8be6980e28a02c8b1d6387ce8dfe666fc4edf8d547cff5dce29ff4d972", "pyodide.asm.wasm": "e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329", "python_stdlib.zip": "2bd3394a145bfbbe5bbc9d9d6ab9136abbb986c6fef6c142b3a2962227aa5c28", "pyodide-lock.json": "5dc2fc119108bc148c7457dc86e7675b5c87e1cafd420b9c34c1eaef7b36c010"}
+PURE = {"https://files.pythonhosted.org/packages/38/c5/fbf5566b31a24cda6c28bf8c9f6daf27f55db9d3b8dfb1877ad06df58861/tifffile-2026.12.12-py3-none-any.whl": "3330e1fcafb4ac7f00f0519195fde10943bd2f35615b6ef3985a79e6ddbb5fb2", "https://files.pythonhosted.org/packages/6f/cb/3f4ee8233f30c7926f1ed4885ff32b79ec7ce3210370f43e1cb2b385bed6/mrcfile-1.5.4-py2.py3-none-any.whl": "195370a13db5ce19600499f9bdf90fd9888979bf39de19a17c19024436c6f4c2"}
+# What the tool uses of the large packages, whole parts of them and not single files, so that a change in the judge does not break it soon. The rest is 14 MB
+PARTS = {"numpy": None, "pillow": None, "lazy-loader": None, "packaging": None, "scipy": ("_lib", "_external", "linalg", "ndimage", "sparse", "spatial", "special"), "scikit-image": ("_shared", "measure", "morphology", "util", "_vendored")}
 
 
 def folder(kind, work):
@@ -85,11 +93,11 @@ def site(out, results, picks=PICKS):
     (out / "results/cases").mkdir(parents=True)
     page = (out / "index.html").read_text(encoding="utf-8")
     for there, with_ in (('<link rel="stylesheet" href="style.css">', '<link rel="stylesheet" href="style.css">\n<link rel="stylesheet" href="demo/demo.css">\n<meta name="description" content="Find the bad masks without the right answer. Try the tool on real microscope images, in the browser.">'),
-                         ('<script src="app.js">', '<script src="demo/demo.js"></script>\n<script src="app.js">')):
+                         ('<script src="app.js">', '<script src="demo/own.js"></script>\n<script src="demo/demo.js"></script>\n<script src="app.js">')):
         assert page.count(there) == 1, f"index.html changed: {there} is not in it once"
         page = page.replace(there, with_)
     (out / "index.html").write_text(page, encoding="utf-8")
-    for f in ("demo.js", "demo.css"):
+    for f in ("demo.js", "demo.css", "own.js", "inside.mjs"):
         shutil.copy(HERE / f, out / "demo" / f)
     counts, seen = {}, set()
     for kind, store in results.items():
@@ -121,11 +129,51 @@ def site(out, results, picks=PICKS):
         f.write_text(json.dumps({"build": hashlib.sha1(json.dumps(data["cases"]).encode()).hexdigest()[:12], **data}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
+def fetch(url, digest, to):
+    f = to / url.rpartition("/")[2]
+    if not f.exists() or hashlib.sha256(f.read_bytes()).hexdigest() != digest:
+        to.mkdir(parents=True, exist_ok=True)
+        with urllib.request.urlopen(url, timeout=60) as r:
+            data = r.read()
+        if hashlib.sha256(data).hexdigest() != digest:
+            raise SystemExit(f"{url} is not the file we expect.")
+        f.write_bytes(data)
+    return f
+
+
+def inside(out, work):
+    """The tool for the browser: Python, the packages without what we do not use, and our own code."""
+    to = out / "demo/inside"
+    to.mkdir()
+    for name, digest in RUNTIME.items():
+        shutil.copy(fetch(PYODIDE + name, digest, work), to / name)
+    known = json.loads((to / "pyodide-lock.json").read_text())["packages"]
+    wheels = [(fetch(PYODIDE + known[n]["file_name"], known[n]["sha256"], work), parts) for n, parts in PARTS.items()] + [(fetch(u, d, work), None) for u, d in PURE.items()]
+    with zipfile.ZipFile(to / "packages.zip", "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        for wheel, parts in wheels:
+            with zipfile.ZipFile(wheel) as w:
+                for name in w.namelist():
+                    first, _, rest = name.partition("/")
+                    if parts and "/" in rest and "." not in first and rest.partition("/")[0] not in parts or "/tests/" in name or name.endswith((".pxd", ".pyx", ".h", "/")) or name.endswith(".pyi") and first != "skimage":
+                        continue
+                    z.writestr(zipfile.ZipInfo(name), w.read(name), zipfile.ZIP_DEFLATED)
+    app = HERE.parent / "mask_inbox"
+    with zipfile.ZipFile(to / "tool.zip", "w", zipfile.ZIP_DEFLATED) as z:
+        for f in [*app.glob("*.py"), *(f for f in (app / "judge").iterdir() if f.suffix in (".py", ".json")), app / "web/colours.js"]:
+            z.write(f, f.relative_to(app.parent))
+        z.write(SHARED / "interface/judgement.py", "mask_inbox/judgement.py")
+        z.write(HERE / "inside.py", "inside.py")
+    (to / "sizes.json").write_text(json.dumps({f.name: f.stat().st_size for f in sorted(to.iterdir())}))
+
+
 def check(out, dev=frozenset(json.loads((SHARED / "splits/lamella_split.json").read_text())["dev"])):
     """Nothing private, none of the images kept for the final check, and no mask that a person corrected. Raises if there is."""
     every = [f for f in out.rglob("*") if ".vercel" not in f.relative_to(out).parts]
-    texts = {f: f.read_text(encoding="utf-8") for f in every if f.suffix in (".html", ".js", ".css", ".json", ".md", ".txt", ".csv")}
-    private = {"a path of this computer": re.escape(str(pathlib.Path.home())) + r"|/(?:Users|home|private/tmp|var/folders)/\w|[A-Z]:\\\\?Users", "the name of this account": rf"(?i)\b{re.escape(getpass.getuser())}\b", "an email address": r"(?!git@github\.com)\b[\w.+-]+@[\w-]+\.(?!example\b)[a-z]{2,}",
+    texts = {f: f.read_text(encoding="utf-8") for f in every if f.name not in RUNTIME and f.suffix in (".html", ".js", ".mjs", ".css", ".json", ".md", ".txt", ".csv")}  # those of Pyodide are known by their digest
+    if (zipped := out / "demo/inside/tool.zip").exists():
+        with zipfile.ZipFile(zipped) as z:
+            texts |= {f"tool.zip, {n}": z.read(n).decode() for n in z.namelist()}
+    private = {"a path of this computer": re.escape(str(pathlib.Path.home())) + r"|/(?:Users|home|private/tmp|var/folders)/\w|[A-Z]:\\\\?Users\\\\?\w", "the name of this account": rf"(?i)\b{re.escape(getpass.getuser())}\b", "an email address": r"(?!git@github\.com)\b[\w.+-]+@[\w-]+\.(?!example\b)[a-z]{2,}",
                "a secret": r"\b(?:sk-|ghp_|github_pat_|xox[bap]-|AKIA)[\w-]{10,}", "the record we may not use": "21804785"}
     names = "\n".join(str(f.relative_to(out)) for f in every)
     for f, text in [*texts.items(), ("a file name", names)]:
@@ -134,7 +182,7 @@ def check(out, dev=frozenset(json.loads((SHARED / "splits/lamella_split.json").r
                 raise SystemExit(f"NOT READY: {what} is in {f}: {text[max(0, m.start() - 40):m.end() + 40]!r}")
         if dev is not None and (bad := set(re.findall(r"img_\d{4}", text)) - dev):
             raise SystemExit(f"NOT READY: {', '.join(sorted(bad))} in {f} {'is' if len(bad) == 1 else 'are'} not among the dev images.")
-    known = {".csv", ".html", ".js", ".css", ".json", ".md", ".webp", ".bin", ".woff2", ".txt"}
+    known = {".mjs", ".wasm", ".zip", ".csv", ".html", ".js", ".css", ".json", ".md", ".webp", ".bin", ".woff2", ".txt"}
     if odd := [str(f.relative_to(out)) for f in every if f.is_file() and f.suffix not in known or f.is_symlink()]:
         raise SystemExit(f"NOT READY: files that nobody expected: {odd}")
     data = {k: json.loads((out / f"demo/{k}.json").read_text(encoding="utf-8")) for k in PICKS if (out / f"demo/{k}.json").exists()}
@@ -179,6 +227,7 @@ def main():
         print(f"Judging {kind}", flush=True)
         results[kind] = judged(kind, args.work, args.judge)
     site(args.out, results)
+    inside(args.out, args.work / "pyodide")
     data = check(args.out)
     check_corrected(data, args.out)
     size = lambda fs: sum(f.stat().st_size for f in fs) / 1e6

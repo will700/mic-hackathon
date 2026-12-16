@@ -4,7 +4,7 @@
 const lab = { timer: 0, says: null, moving: false, how: 'curl', place: '', get: '', key: '', changing: false, tested: null, secret: '', renewed: false };
 
 async function connect() {
-  if (SAMPLE) return location.replace(DEMO ? '#/start' : '/#/connect');  // the sample has nothing to connect. In the demo, the first page says what to do instead
+  if (DEMO || SAMPLE) return location.replace(DEMO ? '#/start' : '/#/connect');  // the sample has nothing to connect. In the demo, the first page says what to do instead
   Object.assign(lab, { says: null, moving: false, changing: false, tested: null, secret: '', key: '' });
   $('#app').innerHTML = `${notice()}
   <header class="top">${brand()}${RUN ? `<a class="btn quiet" href="#/">${icon('back')}All images</a>` : ''}<span class="grow"></span>${docsLink('#sending-images')}</header>

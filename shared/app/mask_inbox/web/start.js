@@ -34,12 +34,12 @@ const frameOf = (inside) => { $('#app').innerHTML = `${notice()}
   <header class="top">${brand()}<span class="grow"></span><div class="acts">${docsLink('#your-folder')}</div></header><main class="opening">${inside}</main>`; };
 
 function opening(typed = '', oops = '') {  // which folder
-  if (DEMO) return location.replace('#/start');
+  if (DEMO && !DEMO.own) return location.replace('?own#/open');
   if (asked) { const f = asked; asked = ''; document.documentElement.dataset.pointer = ''; return look(f); }
   const last = used();
   frameOf(`<h1>Open your own folder</h1>
     <div class="halves"><div>
-      <button class="btn main big large" id="choose">Choose a folder${icon('next')}</button>
+      <button class="btn main big large" id="choose">Choose a folder${icon('next')}</button>${DEMO?.hint || ''}
       ${last.length ? `<h2>Used before</h2><div class="folders">${last.map((f) => `<button data-used="${esc(f)}"><b>${esc(folderName(f))}</b><span><bdi>${esc(f)}</bdi></span>${icon('next', 18)}</button>`).join('')}</div>` : ''}
       <h2><label for="folder">Or type where it is</label></h2>
       <form class="typing"><input class="field" id="folder" autocomplete="off" spellcheck="false" placeholder="/" value="${esc(typed)}"><button class="btn big" id="look">Open</button></form>

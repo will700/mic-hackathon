@@ -1,7 +1,7 @@
 // The public demo: the app's own page, with this script in the place of the tool. It runs before app.js and answers every call the page
 // would make to server.py, from files that build.py made beforehand. What the visitor says stays in their browser.
 // said(), heard() and tables() do the same as Store in mask_inbox/results.py. test_app.py ("demo") compares the two.
-window.DEMO = (() => {
+window.DEMO ??= (() => {  // own.js is first, when somebody opens their own folder
   const KINDS = ['lamella', 'vesicle', 'placenta'], STEP = { lamella: 450, vesicle: 1500, placenta: 1500 };  // how long one image takes in the replay
   const asked = location.search.slice(1).split('&')[0], KIND = KINDS.includes(asked) ? asked : 'lamella';
   const COPY = location.search.endsWith('&tour');  // the tour of somebody who has answers already: it runs on a set of its own, so theirs stay as they are
@@ -130,7 +130,7 @@ window.DEMO = (() => {
   }
 
   /* Every call the page makes. test_app.py stops with an error when app.js learns a call that is not here */
-  const OWN = 'This is a demo, so it cannot open a folder or connect to a lab. The tool itself can, on your own computer: see Docs, Quick start.';
+  const OWN = 'This needs the installed tool: see Docs, Quick start.';
   const CALLS = {
     state: (body, ask) => state(+ask.get('since') || 0, ask.get('boot')),
     say: (body) => heard(body.lines),
@@ -159,13 +159,7 @@ window.DEMO = (() => {
   addEventListener('storage', (e) => { if (e.key === key(KIND)) { S = load(KIND); boot = Math.random().toString(36).slice(2); } });  // they answered in another tab
 
   /* What only the demo shows: a strip above the inbox, the first page, and where the images come from */
-  const ABOUT = {
-    lamella: ['image', 'A slice of frozen cell, hundreds of times thinner than a hair, cut with a beam of ions.'],
-    vesicle: ['volume', 'Tiny bubbles in brain tissue, in 3D.'],
-    placenta: ['volume', 'The branching tissue of a human placenta, in 3D.'],
-  };
   const have = () => KINDS.filter((k) => D.counts[k]);
-  const count = (k) => `${D.counts[k]} ${ABOUT[k][0]}${D.counts[k] === 1 ? '' : 's'}`;
   const bar = () => (D && !landing() && !/^#\/case\//.test(location.hash) ? `<div class="notice sample demo" id="demo-bar">${inside()}</div>` : '');
   const inside = () => (COPY ? '<span>The tour runs on a copy of the images. Your own answers are kept.</span><a href="?lamella#/">Back to them</a>' : `<nav aria-label="What is in the images">${have().map((k) => `<a href="?${k}#/" ${k === KIND ? 'aria-current="page"' : ''}>${D.state.objects[k]}</a>`).join('')}</nav>
     ${going() ? '<span>A replay of a real run, faster.</span><button class="link" data-demo="skip">Skip to the end</button>' : '<span>Demo with finished results. Answers stay in this browser.</span><span><button class="link" data-demo="again">Start again</button> <a href="#/start">About</a></span>'}`);
@@ -174,15 +168,16 @@ window.DEMO = (() => {
   const credit = () => `<p class="small subtle">${D.credits[KIND].text} ${link(D.credits[KIND].url, D.credits[KIND].where)}, ${link(D.credits[KIND].terms, D.credits[KIND].licence)}. We made them smaller.</p>`;
   function start() {
     if (!D) return;  // the page asks again once the results are here
-    const begun = S.t > 0;
-    document.getElementById('app').innerHTML = `<div class="notice sample demo"><span>This is a demo with sample images. To check your own, ${link('docs/#quick-start', 'install the tool')}.</span></div>
-    <header class="top"><span class="brand">Segmentation check</span><span class="grow"></span>${docsLink()}</header>
-    <main class="start demo-start">
+    const begun = KINDS.find((k) => load(k).lines.length);
+    document.getElementById('app').innerHTML = `<div class="notice sample demo"><span>Demo in your browser. Nothing is uploaded.</span></div>
+    <header class="top"><span class="grow"></span><div class="acts">${docsLink()}</div></header>
+    <main class="welcome">
       ${WHAT}
-      <div class="pair">${KIND === 'lamella' || !D.counts.lamella ? `<a class="btn main big" href="?${KIND}#/">${begun ? 'Go on' : `Watch it judge ${count(KIND)}`}${icon('next')}</a>` : `<a class="btn main big" href="?lamella#/">Watch it judge ${count('lamella')}${icon('next')}</a>`}<button class="btn big" data-demo="tour">${icon('info')}Take the tour</button></div>
-      <section><h2>What is in the images?</h2><ul class="demo-kinds">${have().map((k) => `<li><a href="?${k}#/"><img src="demo/${k}.webp" width="192" height="128" alt=""><span><b>${D.state.objects[k]}, ${count(k)}</b>${ABOUT[k][1]}</span>${icon('next', 18)}</a></li>`).join('')}</ul></section>
-      <section><h2>On your own images</h2><p>This demo shows finished results and cannot open your files or connect to a lab. The tool does both, on your own computer, and your images stay there. ${link('docs/#quick-start', 'How to install it')}</p></section>
-      <div class="small subtle">${have().map((k) => `<p>${D.state.objects[k]}: ${D.credits[k].text} ${link(D.credits[k].url, D.credits[k].where)}, ${link(D.credits[k].terms, D.credits[k].licence)}.</p>`).join('')}<p>We made the pictures smaller, and added the red. What you answer here stays in this browser. Icons: ${link('https://runeicons.com', 'Rune Icons')}, Apache 2.0.</p></div>
+      ${begun ? `<div class="go-on"><div><b>${D.state.objects[begun]}</b><span>Your answers are still here</span></div><a class="btn main big" href="?${begun}#/">Go on${icon('next')}</a></div>` : ''}
+      <nav class="ways" aria-label="Start">${way('play', 'Try it on sample images', 'With a short tour', `data-demo="tour" ${begun ? '' : 'data-blue'}`)}
+        ${way('folder', 'Open your own folder', 'Your images stay on this computer', 'href="?own#/open"')}
+        ${way('link', 'Install the tool', 'For volumes, many images and your lab', 'href="docs/#quick-start" target="_blank"')}</nav>
+      <footer><p>Picture: ${link('https://doi.org/10.5281/zenodo.24786597', 'Berger and Darrow')}, ${link('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0')}, red added</p></footer>
     </main>`;
   }
   addEventListener('click', async (e) => {

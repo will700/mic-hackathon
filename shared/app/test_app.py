@@ -1415,7 +1415,7 @@ console.log(JSON.stringify({ out, locked, calls: DEMO.calls, models: await ask('
             assert rows[t] == [r for r in csv.reader(io.StringIO(files[t].lstrip("\ufeff"))) if not r[2].startswith("drawn")], (t, lines)
         assert run["folder"] == run["results"] == "" and (run["status"], run["done"]) == ("finished", 4)
     from mask_inbox import models
-    assert got["models"] == json.loads(json.dumps(models.report(store))) and got["locked"]["error"] == no and "too small" in got["small"]["error"] and "demo" in got["other"]["error"]
+    assert got["models"] == json.loads(json.dumps(models.report(store))) and got["locked"]["error"] == no and "too small" in got["small"]["error"] and "installed tool" in got["other"]["error"]
     asked = {w for p in (HERE / "mask_inbox/web").glob("*.js") for w in re.findall(r"\bask\(['`]([a-z]\w*)", p.read_text(encoding="utf-8"))}
     assert {"state", "say", "open"} <= asked <= set(got["calls"]), f"the page makes calls that demo/demo.js does not know: {asked - set(got['calls'])}"
 

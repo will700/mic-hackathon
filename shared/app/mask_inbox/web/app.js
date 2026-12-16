@@ -32,8 +32,8 @@ const MODES = {  // how often the tool asks a person
   cautious: ['Cautious', 'Asks about anything it doubts.'], balanced: ['Balanced', 'Asks when it is not sure.'], lenient: ['Lenient', 'Asks only about the hardest. More mistakes can slip through.'],
 };
 const CLASS_NOTE = { Lamella: 'the thin slab', Platinum: 'protective layer on its edge', Crack: 'a crack or hole', Vacuum: 'empty space', Background: 'what surrounds it', Vesicle: 'a small round bubble', Tissue: 'part of the placenta tree' };
-const DEMO = window.DEMO;  // the public demo, shared/app/demo: this same page with finished results, and a script in the place of the tool
-const SAMPLE = !!DEMO || location.pathname.startsWith('/sample/');
+const DEMO = window.DEMO;  // the public demo, shared/app/demo: this same page with finished results, and a script in the place of the tool. DEMO.own: with a visitor's own folder, and the tool itself in their browser
+const SAMPLE = (DEMO && !DEMO.own) || location.pathname.startsWith('/sample/');
 const CLASS_RGB = [null, ...COLOURS.classes], SINGLE = COLOURS.one;  // colours.js
 // To a colour-blind person a crack looks like the lamella, and platinum like vacuum. So a crack also has dots, and platinum has level lines. Wherever a whole mask is drawn
 const signed = (c) => CLASSES[c.object]?.length > 2;  // our own materials. Those a person named have better colours
@@ -191,7 +191,7 @@ const brand = () => `<a class="brand" href="${SAMPLE && !DEMO ? '/' : ''}#/start
 // In a tab of its own, so whatever they have open here stays as it is
 const docsLink = (page = '') => `<a class="btn quiet" href="docs/${page}" target="_blank" title="Opens in a new tab">Docs</a>`;
 const routeChip = (r) => `<span class="route ${r}">${icon(ROUTES[r].icon, 14)}${ROUTES[r].name}</span>`;
-const picture = (c, ending) => `results/cases/${encodeURIComponent(c.file)}.${ending}?v=${c.files}-${c.judge}`;  // a new result is a new address
+const picture = (c, ending) => DEMO?.picture?.(c, ending) ?? `results/cases/${encodeURIComponent(c.file)}.${ending}?v=${c.files}-${c.judge}`;  // a new result is a new address
 const thumb = (c) => {
   const f = c.masks.length ? best(c).flags : [];
   const z = f[0]?.z;
@@ -207,7 +207,7 @@ function queue() {
   <header class="top">${brand()}<span class="grow">${noteHtml()}</span><div class="acts">
     <button class="btn ${judged().some((c) => said(c).outcome) ? 'quiet' : ''}" id="tour-again" aria-label="Take the tour">${icon('info')}<span class="hide-small">Take the tour</span><span class="only-small">Tour</span></button>
     ${docsLink()}
-    ${RUN.serves || RUN.wait || SAMPLE ? '' : '<a class="btn quiet hide-small" href="/#/open">Open another folder</a>'}
+    ${RUN.serves || RUN.wait || SAMPLE ? '' : `<a class="btn quiet hide-small" href="${DEMO ? '' : '/'}#/open">Open another folder</a>`}
     <details class="menu modes"><summary class="btn quiet"><span>${MODES[mode][0]}<span class="hide-small"> mode</span></span>${icon('down')}</summary>
       <div class="sheet"><h2 id="mode-h">How often should it ask you?</h2>
         <div role="radiogroup" aria-labelledby="mode-h">${Object.entries(MODES).map(([k, [n, what]]) => `<button role="radio" data-mode="${k}" aria-checked="${k === mode}"><span><b>${n}</b>${what}</span><span class="num"></span></button>`).join('')}</div>
@@ -224,7 +224,7 @@ function queue() {
     <p class="small" id="same"></p>
     <p class="small" id="fresh" role="status"></p>
     <div id="list" role="tabpanel" aria-label="${ROUTES[tab].name}">${listing()}</div>
-    ${SAMPLE || RUN.wait ? '' : `<p class="small also"><span><a href="#/connect">Connect your lab</a>${RUN.open ? ' <span class="subtle">Other computers can send images</span>' : ''}</span>${RUN.serves ? '' : '<a class="only-small" href="#/start">Open another folder</a>'}</p>`}
+    ${DEMO || SAMPLE || RUN.wait ? '' : `<p class="small also"><span><a href="#/connect">Connect your lab</a>${RUN.open ? ' <span class="subtle">Other computers can send images</span>' : ''}</span>${RUN.serves ? '' : '<a class="only-small" href="#/start">Open another folder</a>'}</p>`}
     ${DEMO ? DEMO.credit() : SAMPLE ? `<p class="small subtle">Images and masks: Casper Berger and Michele Darrow, <a href="https://doi.org/10.5281/zenodo.24786597" target="_blank" rel="noopener">Zenodo 24786597</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. We made them smaller.</p>` : ''}
   </main>`;
   document.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => { tab = b.dataset.tab; queue(); $(`[data-tab="${tab}"]`).focus(); }));
@@ -320,7 +320,7 @@ const columns = () => `<div class="row heads" aria-hidden="true"><span>Error map
 const empty = () => {
   const early = RUN.done < RUN.total || !RUN.total, done = tab === 'review' && !early;
   return `<div class="list empty"><h2>${early ? 'Nothing here yet' : done ? 'You are done' : 'No images here'}</h2>
-  <p>${early ? 'Images appear here as the tool judges them.' : done ? `All ${ALL.length} images have an outcome. <span id="ready">${howMany()}</span>${DEMO ? ' In the real tool they are now in a folder, ready to use.' : ''} Decisions, scores and your answers are under Export.` : 'Images appear here once you or the tool decide on them.'}</p>
+  <p>${early ? 'Images appear here as the tool judges them.' : done ? `All ${ALL.length} images have an outcome. <span id="ready">${howMany()}</span>${DEMO && SAMPLE ? ' In the real tool they are now in a folder, ready to use.' : ''} Decisions, scores and your answers are under Export.` : 'Images appear here once you or the tool decide on them.'}</p>
   ${!done || RUN.wait ? '' : RUN.approved && inRoute('accept').length ? `<button class="btn main big" data-approved>${RUN.approved.open ? `Open the approved masks${icon('next')}` : `${icon('export')}Download the approved masks`}</button>` : `<button class="btn main big" data-export="decisions">${icon('export')}Export decisions</button>`}</div>`;
 };
 

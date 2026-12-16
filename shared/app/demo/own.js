@@ -1,0 +1,105 @@
+// The demo with a visitor's own folder (?own). The page is the tool's page with nothing left out, and its calls go to the tool's own Python, which
+// runs in a worker of this browser (inside.mjs, inside.py). This file opens the folder, passes the calls on, and says how far the download is.
+if (location.search === '?own') window.DEMO = (() => {
+  const real = window.fetch.bind(window), worker = new Worker('demo/inside.mjs', { type: 'module' }), waiting = new Map(), pictures = new Map();
+  document.documentElement.classList.add('own');
+  let n = 0, got = 0, all = 0, state = 'coming', last = '', taken = true;  // state: coming, ready or broken. taken: what they decided is in a zip they have
+  const call = (what) => (state === 'broken' ? Promise.resolve({ broken: true }) : new Promise((ok) => { waiting.set(++n, ok); worker.postMessage({ id: n, ...what }); }));
+  worker.onmessage = ({ data }) => {
+    if (data.id) { waiting.get(data.id)(data.broken ? data : data.r); waiting.delete(data.id); }
+    if (data.got) { ({ got, all } = data); }
+    if (data.ready) state = 'ready';
+    if (data.broken) broke(data.broken);
+    line();
+  };
+  worker.onerror = (e) => broke(e.message);
+  function broke(why) { console.error(why); state = 'broken'; waiting.forEach((ok) => ok({ broken: true })); waiting.clear(); line(); }
+
+  /* One line at the top: that nothing leaves this computer, and how far the download is */
+  const mb = (x) => Math.round(x / 1e6);
+  const says = () => (state === 'broken' ? `<span>${got < all || !all ? 'The judge could not be loaded. Reload this page.' : 'The judge stopped. Most often this browser ran out of memory. Reload this page, and open fewer or smaller images.'}</span>`
+    : `<span>Your images stay on this computer. Nothing is uploaded.</span>${state === 'coming' ? `<span role="status">${got < all || !all ? `Getting the judge, ${mb(got)} of ${mb(all) || '?'} MB` : 'Starting the judge'}</span>` : ''}`) + '<a href="./#/start">Back to the demo</a>';
+  const bar = () => { last = says(); return `<div class="notice sample demo" id="own-bar">${last}</div>`; };
+  function line() { const el = document.getElementById('own-bar'), now = says(); if (el && now !== last) el.innerHTML = last = now; }
+
+  /* Their folder: by the browser's window, or dropped on the page. Only names and sizes are read here */
+  const keep = (path) => !path.split('/').some((x) => x.startsWith('.') || x === '__MACOSX');
+  async function walk(dir, at = '', out = []) {  // a folder from showDirectoryPicker
+    for await (const x of dir.values()) if (keep(x.name)) x.kind === 'file' ? out.push([at + x.name, await x.getFile()]) : await walk(x, `${at}${x.name}/`, out);
+    return out;
+  }
+  async function dig(entry, at = '', out = []) {  // a folder that was dropped
+    if (!keep(entry.name)) return out;
+    if (entry.isFile) { out.push([at + entry.name, await new Promise((ok, no) => entry.file(ok, no))]); return out; }
+    for (const from = entry.createReader(); ;) { const some = await new Promise((ok, no) => from.readEntries(ok, no)); if (!some.length) return out; for (const x of some) await dig(x, `${at}${entry.name}/`, out); }
+  }
+  const inside = (files) => files.map(([path, f]) => [path.slice(path.indexOf('/') + 1), f]);  // without the name of the folder itself
+  const pick = () => new Promise((ok) => {  // for browsers without showDirectoryPicker
+    const el = Object.assign(document.createElement('input'), { type: 'file', webkitdirectory: true, multiple: true, hidden: true, id: 'own-files' });
+    document.getElementById('own-files')?.remove(); document.body.append(el);
+    el.onchange = () => { const files = [...el.files].map((f) => [f.webkitRelativePath, f]).filter(([p]) => keep(p)); ok(files.length ? { name: files[0][0].split('/')[0], files: inside(files) } : null); };
+    el.oncancel = () => ok(null); el.click();
+  });
+  async function choose() {
+    let folder = null;
+    if (window.showDirectoryPicker) {
+      try { const dir = await showDirectoryPicker(); folder = { name: dir.name, files: await walk(dir) }; } catch (e) { if (e.name !== 'AbortError') return { error: 'This folder could not be read. Drop it on this page instead.' }; }
+    } else folder = await pick();
+    return folder ? put(folder) : { closed: true };
+  }
+  async function put({ name, files }) {
+    const r = await call({ name: name.replace(/[/\\]/g, '-') || 'folder', files });
+    return r.broken ? { error: 'The judge is not there. Reload this page.' } : r;
+  }
+  addEventListener('dragover', (e) => e.preventDefault());
+  addEventListener('drop', async (e) => {
+    e.preventDefault();
+    const dropped = [...e.dataTransfer.items].map((x) => x.webkitGetAsEntry?.()).filter(Boolean), one = dropped.length === 1 && dropped[0].isDirectory;
+    if (!dropped.length) return;
+    location.hash = '#/open';
+    const files = []; for (const x of dropped) await dig(x, '', files);
+    const r = await put({ name: one ? dropped[0].name : 'Dropped', files: one ? inside(files) : files });
+    r.folder ? look(r.folder) : warn(r.error);
+  });
+
+  /* The page's calls */
+  const FILE = { 'decisions.csv': 1, 'scores.csv': 1, 'answers.csv': 1 };
+  async function tool(method, path, body) {
+    const r = await call({ method, path: `/${path}`, body });
+    if (r.broken) throw TypeError('The judge is gone');
+    return r;
+  }
+  const picture = (c, ending) => pictures.get(`${c.file}.${ending}?${c.files}-${c.judge}`);
+  async function show(s) {  // the pictures of new results, before the page hears about them
+    for (const c of s.cases || []) if (c.status === 'done') for (const ending of ['thumb.webp', 'webp']) {
+      const name = `${c.file}.${ending}`, key = `${name}?${c.files}-${c.judge}`;
+      if (!pictures.has(key)) { const r = await tool('GET', `results/cases/${name}`); pictures.set(key, URL.createObjectURL(new Blob([r.out], { type: 'image/webp' }))); }
+    }
+  }
+  const NOTHING = { name: '', open: false, objects: {}, classes: {} };
+  window.fetch = async (what, how) => {
+    const path = String(what);
+    if (path === 'api/choose') return Response.json(await choose());
+    if (path === 'api/folders') return Response.json({ names: [] });
+    if (!/^(api|results)\//.test(path)) return real(what, how);
+    if (state === 'coming' && path.startsWith('api/state')) return Response.json(NOTHING);  // the page is there at once
+    const r = await tool(how?.method || 'GET', path, how?.body);
+    if (path === 'api/say') taken = false;
+    if (path === 'api/look') await poll();  // the question about what is in the images needs the names from the tool
+    if (path.startsWith('api/state')) { const s = JSON.parse(new TextDecoder().decode(r.out)); await show(s); return Response.json(s); }
+    return new Response(r.out, { status: r.status, headers: { 'Content-Type': r.type } });
+  };
+  // Files to save. The page makes a link to them, and here no server stands behind it
+  async function save(path) {
+    const r = await tool('GET', path), a = document.createElement('a'), name = path.split('/').pop();
+    a.href = URL.createObjectURL(new Blob([r.out], { type: r.type })); a.download = name; click.call(a); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    if (name === 'approved.zip' || FILE[name]) taken = true;
+  }
+  const click = HTMLAnchorElement.prototype.click, ours = (a) => /^results\/[\w-]+\.(zip|csv)$/.test(a?.getAttribute('href') || '') && a.getAttribute('href');
+  HTMLAnchorElement.prototype.click = function () { const to = ours(this); to ? save(to) : click.call(this); };
+  addEventListener('click', (e) => { const to = ours(e.target.closest?.('a')); if (to) { e.preventDefault(); save(to); } }, true);
+  addEventListener('beforeunload', (e) => { if (!taken) e.preventDefault(); });  // what they decided is only in this page
+  if (!location.hash) history.replaceState(null, '', '#/open');
+  const start = () => { if (/^#\/start/.test(location.hash)) location.replace(RUN ? '#/' : './#/start'); };  // at #/ the images are about to come: the page asks a moment before they are known
+  return { own: true, bar, picture, credit: () => '', start, tourEnd: () => false, hint: '<p>Or drop it on this page.</p>' };
+})();
