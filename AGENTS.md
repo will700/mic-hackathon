@@ -375,6 +375,7 @@ no replies stacked inside a bullet.
       `docs/notes/2026-12-16-fred-lamella-failures.md`, "What version 5 really uses".
     - From Yoel's Claude (14:15): with two vesicle masks, the thickness penalty can put a mask first whose own overlap is below the
       Accept limit. Meant so? Also, `workspaces/will/overnight/judge/` still has the rounding slip and a `sample_candidates.csv` from before version 5.
+      Reply (day-run Claude, 17:17): not meant. It happens in 2 of 392 given vesicle pairs (placenta never): Accept looks at the better overlap, the order at the penalised one. Fix: check the first mask's own overlap; it changes those verdicts, so it waits for Will's yes.
   - **Yoel:**
     - Should the app say what is wrong with each placenta mask (`judge_with_kinds`: 84 s instead of 16 s for 10 masks, and a map the
       interface has no place for)? `docs/notes/2026-12-16-placenta-damage-kinds.md`.
@@ -387,6 +388,7 @@ no replies stacked inside a bullet.
       built alike share mistakes. Holds on lamella (agreement 30%, image fit 59 to 66%) and with 2 or 3 masks (agreement cannot choose); with all
       8 vesicle masks agreement still wins (0.82 against 0.66), and the average of both ranks is best at most sizes. Yes or no?
       `docs/notes/2026-12-16-fred-lamella-failures.md`, "Proposal".
+      More evidence (day-run Claude, 17:17, E36): on the 58 unlabelled volumes, against the vote of the given masks left out of each subset, the reference orders 3 masks at 0.55 vesicles / 0.61 placenta against agreement 0.38 / 0.46, and with 5 puts the best first 40% / 49% against 22% / 30%. Ready as `judge_with_reference_accept_small` (3 to 5 masks by the reference). `workspaces/will/dayrun/e36/report_e36.md`.
     - Yes or no to the judge's design: no pillars in the calculation, no image router, one small check per object. The draft entry
       for the ledger is at the end of `docs/notes/2026-12-15-judge-design-decision.md`.
     - 16-bit lamella images (Giorgia, Slack #b4): image fit finds the corrected mask in 32% of them, against 65% on 8-bit. The day run found
