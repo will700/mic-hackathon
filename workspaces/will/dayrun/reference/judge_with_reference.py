@@ -76,7 +76,7 @@ def judge_with_reference_accept(image, masks, object, spacing=None):
     if len(masks) >= 3:
         return _accept_several(image, masks, object, spacing)
     out, dice = _reference_only(image, masks, object + "@loop", with_dice=True)   # the model the cut-offs were set for
-    c = _CAL[object]; best = max(dice)   # cut-offs and quality were set on the plain Dice; the order uses the E22 thickness penalty
+    c = _CAL[object]; best = max(dice)   # cut-offs and quality were set on the plain Dice; the order uses the E25 thickness penalty
     for r, d in zip(out["masks"], dice):
         r["quality"] = float(np.clip(np.interp(d, c["x"], c["y"]), 0, 1))
     out["verdict"] = {m: ("accept" if best >= c["dice_cuts"][m] else "review") for m in ("cautious", "balanced", "lenient")}

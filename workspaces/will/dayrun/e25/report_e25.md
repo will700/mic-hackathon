@@ -1,4 +1,4 @@
-# E22: penalise extra voxels against the reference (one given 3D mask, truth = vote)
+# E25: penalise extra voxels against the reference (one given 3D mask, truth = vote)
 
 ## vesicle (42 volumes, 336 masks)
 

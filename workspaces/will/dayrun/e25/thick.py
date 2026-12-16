@@ -2,11 +2,11 @@
 # requires-python = ">=3.10"
 # dependencies = ["numpy", "pandas", "scipy", "torch", "tifffile", "imagecodecs"]
 # ///
-"""E22: the reference is too kind to vesicle masks that are too thick (E13: 11 of the 15 bad masks it trusts). Does penalising extra voxels
+"""E25: the reference is too kind to vesicle masks that are too thick (E13: 11 of the 15 bad masks it trusts). Does penalising extra voxels
 against the reference help? One given 3D mask at a time, truth = vote (loop + sealed volumes; labelled volumes not used).
 Score = Dice with the reference (e3sub_ens1_dice) - w * max(0, s), s = (extra - missing) / (extra + missing) voxels against the reference (E10 counts).
 w in {0, .01, .02, .05, .1, .2} chosen inside 5 volume folds by order (Spearman inside a volume); held-out order and spot compared with w = 0.
-usage (repo root): uv run workspaces/will/dayrun/e22/thick.py
+usage (repo root): uv run workspaces/will/dayrun/e25/thick.py
 """
 import glob, json, os, sys
 import numpy as np, pandas as pd
@@ -19,7 +19,7 @@ s = {}
 for f in glob.glob(f"{E.DW}/e10/*.json"):
     for k, v in json.load(open(f))["masks"].items():
         r = v["ref"]; ex, mi = r[1] + r[2], r[0] + r[3]; s[k] = (ex - mi) / max(ex + mi, 1)
-out = ["# E22: penalise extra voxels against the reference (one given 3D mask, truth = vote)", ""]
+out = ["# E25: penalise extra voxels against the reference (one given 3D mask, truth = vote)", ""]
 for ds in ["vesicle", "placenta"]:
     D = Q[(Q.dataset == ds) & (Q.source == "given") & Q.part.isin(["loop", "sealed"])].merge(X[["e3sub_ens1_dice"]], left_on="mask_id", right_index=True)
     D["s"] = D.mask_id.map(s); D = D.dropna(subset=["s"])
@@ -42,4 +42,4 @@ for ds in ["vesicle", "placenta"]:
             "- all volumes, by w: " + ", ".join(f"{w}: order {order(D, sc(D, w)):.3f}, spot {E.auroc(sc(D, w), D.bad):.3f}" for w in W),
             f"- chosen in folds: {chosen}; held-out order {order(H, H.v):.3f} vs w=0 {order(H, H.v0):.3f}; difference per volume {per.mean():+.3f} ({np.quantile(bs, .025):+.3f} to {np.quantile(bs, .975):+.3f})",
             f"- held-out spot {E.auroc(H.v, H.bad):.3f} vs {E.auroc(H.v0, H.bad):.3f}", ""]
-txt = "\n".join(out); open(os.path.join(HERE, "report_e22.md"), "w").write(txt); print(txt)
+txt = "\n".join(out); open(os.path.join(HERE, "report_e25.md"), "w").write(txt); print(txt)
