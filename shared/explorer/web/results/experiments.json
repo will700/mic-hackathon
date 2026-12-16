@@ -2232,6 +2232,17 @@
 "result": "",
 "status": "info",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "22:54",
+"who": "Will (day run)",
+"ds": "vesicles",
+"name": "E54: given vesicle masks at 5, 6, 7 and all 8: v6's STAPLE (6+ since 113ece8b) vs median vs average of ranks; truth = fixed leave-one-out Dice; 42 loop + sealed volumes",
+"why": "does STAPLE also fail at 6 given masks, just past v6's new switch?",
+"result": "Yes, still weak at 6: average minus STAPLE +0.13 (+0.08 to +0.18); level from 7 (-0.03). Real labels at 6 (E41b) and own masks (5, 7) level, so moving the switch to 7 costs nothing measured. Truth favours agreement (median first even at 8, reverse of real labels). e54/report_e54.md",
+"status": "kept",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }
