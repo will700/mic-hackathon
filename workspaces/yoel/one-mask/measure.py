@@ -10,28 +10,28 @@ Each given mask goes through the app's own code alone, as if a lab had one model
     WITH    none     without the model files, as after the normal install
             shipped  with the files of the release. Fair for volumes (they never saw the labelled ones). For lamella they learned from these same images
             folds    lamella: five models by the same recipe (train_folds.py), each used only on the milling sequences it never saw
-    JUDGE   v6 (workspaces/yoel/judge-audit/judge_v6.py, the team's judge since 16 Dec) or v5 (the one before it)"""
-import csv, gzip, json, os, pathlib, re, sys, time
+    JUDGE   the name of a judge in the app: the default one, v6, v5"""
+import csv, gzip, importlib, json, os, pathlib, re, sys, time
 import numpy as np, tifffile
 R = pathlib.Path(__file__).resolve().parents[3]; sys.path.insert(0, str(R / "shared/app"))
-OBJECT, WITH, JUDGE, SOME = sys.argv[1], sys.argv[2], (sys.argv[3:] or ["v6"])[0], int(sys.argv[4]) if len(sys.argv) > 4 else None
+OBJECT, WITH, JUDGE, SOME = sys.argv[1], sys.argv[2], (sys.argv[3:] or [None])[0], int(sys.argv[4]) if len(sys.argv) > 4 else None
 OUT = R / "data/_work/one-mask"; OUT.mkdir(parents=True, exist_ok=True)
 EMPTY = OUT / "no-files"; EMPTY.mkdir(exist_ok=True)
 folder = lambda fold: {"none": EMPTY, "shipped": R / "data/_work/judge-weights", "folds": OUT / f"fold{fold}"}[WITH]
 os.environ["MASKCHECK_MODELS"] = str(folder(0))
 from mask_inbox import judging, kinds, readers
-from mask_inbox.judge import built_in_judge, cuts, models
+from mask_inbox import judge as judges
+from mask_inbox.judge import models
+JUDGE = JUDGE or judges.DEFAULT
 split = json.loads((R / "shared/splits/lamella_split.json").read_text()); FOLD = {i: int(f.split("_")[1]) for f, l in split["dev_folds"].items() for i in l}
 
-kept, home, name = {}, models, "reference"
-if JUDGE == "v6":
-    sys.path.insert(0, str(R / "workspaces/yoel/judge-audit")); import judge_v6
-    built_in_judge, home, name = judge_v6.judge_v6, judge_v6, "_reference_probs"
-reference = getattr(home, name)
+judge, kept = judges.load(JUDGE), {}
+home = models if JUDGE == "v5" else importlib.import_module(f"mask_inbox.judge.{judges.folder(JUDGE).name}.reference")
+reference = home.reference
 def once(image, object):  # the reference depends on the image only, so it is drawn once for all masks of an image
     if not kept: kept[0] = reference(image, object)
     return kept[0]
-setattr(home, name, once)
+home.reference = once
 
 
 def cases():
@@ -58,7 +58,7 @@ for n, (id, image, truth, masks) in enumerate(list(cases())[:SOME]):
     right = tifffile.imread(truth); right = (right > 0).astype(np.uint8) if OBJECT != "lamella" else right.astype(np.uint8)
     for source, file in masks:
         entry = {"masks": [], "order": []}; t = time.time()
-        pictures = judging.judge_files({"id": id, "image": image, "masks": [(source, file)], "files": ""}, kind, built_in_judge, lambda *a: None, entry); took = time.time() - t
+        pictures = judging.judge_files({"id": id, "image": image, "masks": [(source, file)], "files": ""}, kind, judge, lambda *a: None, entry); took = time.time() - t
         (W, H), D, (f, fz) = entry["size"], entry["slices"], entry["step"]
         page = np.frombuffer(gzip.decompress(pictures["masks.gz"]), "<u2").reshape(D, H, W); level, place, says = page >> 10, page >> 4 & 63, page & 15
         real = judging.shrink(right.reshape(-1, *right.shape[-2:]), fz, f, "any" if kind["thin"] else "most").reshape(D, H, W)

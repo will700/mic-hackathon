@@ -13,6 +13,7 @@ Without the model file the map of one mask is of no use and the app hides it. Wi
 
 Only 0.5% of an image is really wrong, so 19% is about forty times luck: worth a look. But 85 of 100 places we would ask about are no mistake, so nobody is asked.
 
+- **In the app since v6 came in:** the same map to the last digit (checked on 12 masks, 21:50), so these numbers hold.
 - **Run it:** `measure.py` (the map through the app, one mask at a time), `train_folds.py` (the fold models), `report.py` (the table).
 - **The fair row** was made on Will's workstation: `shared/compute/results/yoel-one-mask-folds/report.md`.
 - **Not measured:** vesicles and placenta with the file, and two masks. There the app still asks about places.
