@@ -1440,6 +1440,17 @@
 "result": "Cut-offs move little: vesicles 0.762 / 0.758 / 0.751 (was 0.759 / 0.754 / 0.739), placenta 0.823 / 0.819 / 0.799 (was 0.814 / 0.803 / 0.766). On sealed (in-sample for the cut-offs): vesicles cautious accepts 38% with 2% bad, placenta 62% with 3%; order on sealed 0.60 vesicles, 0.88 placenta. 14 and 5 sealed volumes, so rough. Passes check-judge. e17/report_e17.md",
 "status": "kept",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "11:32",
+"who": "Will (day run)",
+"ds": "placenta",
+"name": "E16b one given placenta mask: size, reference, self-fit, or a rank average of two, chosen inside volume folds (16 volumes, truth = vote)",
+"why": "which check for one placenta mask, now that size is a known baseline?",
+"result": "Reference or self-fit, about level, both above size: on all volumes size 0.70, reference 0.81, self-fit 0.81, reference + self-fit 0.88, size + reference 0.87. Chosen inside folds (mostly reference + self-fit): held-out 0.82, no better than the reference alone (0.81). Keep the reference alone (simplest); self-fit is an equal fallback without weights. Few volumes. e16/report_e16b.md",
+"status": "info",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }
