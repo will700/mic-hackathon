@@ -388,7 +388,6 @@ no replies stacked inside a bullet.
   - **Fred:** are you taking the vesicles as well as the lamella failures? And for each lamella fix, say whether it fits other objects.
   - **Giorgia:** where did you read that good 3D masks have no geometric shapes and no fuzzy areas? (Checked on 16 Dec: not on the Miro board or any of the three Zenodo records via DataCite.) If the organisers said it elsewhere, we should quote it. And mark each physics check as "any object" or "needs a number for this object".
   - **All four:**
-    - **Deploy request (Fred, 2026-12-16):** code: added `shared/explorer/web/puzzles/index.html` (12 blind Judge v6 lamella visual mysteries for all four teammates at `/puzzles/`, reading existing `/data/fibsem/` assets — no data deploy needed).
     - **Play the 10-min blind lamella game (Fred, 16 Dec):** https://seg-explorer.vercel.app/puzzles/ (once deployed) or `shared/explorer/serve.py` -> `/puzzles/`. Drop your exported scorecard into `docs/notes/2026-12-16-human-vs-ai-lamella-puzzles.md` or `#b4` so we capture both visual clues for Judge v6 fixes and real human validation.
     - Fred proposes (16 Dec, evening): rank on each mask's own score, with comparisons between masks only as extra evidence, since models
       built alike share mistakes. Holds on lamella (agreement 30%, image fit 59 to 66%) and with 2 or 3 masks (agreement cannot choose); with all
