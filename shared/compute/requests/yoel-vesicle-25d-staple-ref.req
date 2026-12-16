@@ -1,5 +1,5 @@
 who: yoel
-why: train 5-slice 2.5D U-Net distilled from Active-Region STAPLE soft targets on loop vols only (fixes anisotropic 2D-3dir zero-padding bug in train3d.py) for 1-2 mask 3D grading and export ONNX
+why: train 5-slice 2.5D U-Net distilled from Active-Region STAPLE soft targets on loop vols only (fixed per Fred's overfitting audit: single sealed-locked variant on labelled + own-model E22 Accept check using fair_line)
 command: uv run workspaces/yoel/judge-audit/ws_ref_25d_staple.py --out workspaces/yoel/judge-audit/out_ref_25d
 memory: 48G
 gpu: 24G

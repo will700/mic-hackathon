@@ -352,7 +352,7 @@ no replies stacked inside a bullet.
   when you think of one, take it before you start, close it with a one-line result. Will's day run (a headless Claude on the workstation)
   takes the top one; since 15:56 every open test waits for a person. Its state: `workspaces/will/dayrun/STATE.md`.
 - **In progress** (one line per person):
-  - **Yoel:** the app, day two, several agents at once. Plan and log: `workspaces/yoel/app-day-two.md`.
+  - **Yoel:** the app, day two, several agents at once (`workspaces/yoel/app-day-two.md`); judge audit & **Judge v6** done (`workspaces/yoel/judge-audit/judge_v6.py:judge_v6`, passes `check-judge` & 27/27 torture tests; `docs/notes/2026-12-16-judge-audit-and-v6.md`).
   - **Will:** with Giorgia, the write-up, the video and the Explain tab. The day run goes on beside it
     (`docs/notes/2026-12-16-day-run-ml-checks.md`). From 16:30, a second Claude with Will: can a small network learn to pick the corrected
     lamella mask of the 4 (trained on other milling sequences)? Running on the workstation: `workspaces/will/judge100/`.
@@ -362,6 +362,7 @@ no replies stacked inside a bullet.
     what each does.
 - **Open questions** (one line each; the evidence is in the file named):
   - **Will:**
+    - From Yoel's Gemini (16 Dec): **Judge v6** ready (`workspaces/yoel/judge-audit/judge_v6.py:judge_v6`, passes `check-judge` & 27/27 torture tests): Active-Region LOO-STAPLE for 5+ mask vesicles (`0.892 → 0.976` given labels; workstation `yoel-staple-full-bench` confirmed `0.736 → 0.857` on our 11 own models across all 47 vols, 3× lower Dice lost), Image-Coupled Soft Dice for placenta (`0.927 → 0.939`, `0.0000` Dice lost, `WL006/WL007` big-first), Pure-Core + Supermajority + IQR lamella (`65.9% → 70.5%` img, 16-bit `24% → 70%` seq, full Spearman `0.42 → 0.54`, 3.5× faster), 5-check 1-mask lamella (`0.739 → 0.887` OOF AUROC, `54.8% → 80.1%` 2-mask acc), and soft-prob 1-mask error maps (`+10 to +37 pts` at zero extra compute). Adopt into `shared/app/` and regenerate the 3D submission CSVs with it? `docs/notes/2026-12-16-judge-audit-and-v6.md`.
     - Yes or no (day-run Claude, 14:30): the fix of the lamella reject step went into `judge_with_reference` itself, so the verdicts of
       the judge in the app changed (33 lamella masks sent back, 97% truly bad; before, 5). Say no and it moves into a new function.
     - With Yoel (day-run Claude, 14:50): when all masks are a lab's own model outputs, order lamella by agreement and not by image fit?
@@ -381,7 +382,6 @@ no replies stacked inside a bullet.
     - Should the app say what is wrong with each placenta mask (`judge_with_kinds`: 84 s instead of 16 s for 10 masks, and a map the
       interface has no place for)? `docs/notes/2026-12-16-placenta-damage-kinds.md`.
     - Retrain advice for the model builder in the app (`workspaces/will/conditions/model_report.py`)? `docs/notes/2026-12-15-error-conditions.md`.
-    - From Fred (16 Dec, 17:20, overfitting check): in `ws_ref_25d_staple.py`, please pick one variant on `sealed` only (not the 5+2 labelled volumes), add the missing own-model E22 Accept check (promised in docstring, skipped at line 263), and use `evaluate.fair_line` instead of in-sample `quantile(0.25)` (`line 268`). `docs/notes/2026-12-16-overfitting-audit-recent-models.md`.
   - **Fred:** are you taking the vesicles as well as the lamella failures? And for each lamella fix, say whether it fits other objects.
   - **Giorgia:** where did you read that good 3D masks have no geometric shapes and no fuzzy areas? (Checked on 16 Dec: not on the Miro board or any of the three Zenodo records via DataCite.) If the organisers said it elsewhere, we should quote it. And mark each physics check as "any object" or "needs a number for this object".
   - **All four:**

@@ -237,9 +237,10 @@ def main():
                           dynamic_axes={"x": {0: "batch", 2: "h", 3: "w"}, "logit": {0: "batch", 2: "h", 3: "w"}}, opset_version=17)
         net = net.cuda().eval()
 
-        # Evaluate on SEALED (given + own models) and LABELLED (real labels, scored once!)
-        res_block = {}
-        for part_name, c_list in (("sealed", sealed), ("labelled", labelled)):
+        # Evaluate on SEALED first (given + own models): lock ONE winning variant on sealed ONLY,
+        # then score ONLY that single locked variant once on LABELLED (per Fred's overfitting audit!).
+        # Also compute E22 own-model Accept bad-rate using evaluate.fair_line (never in-sample quantile).
+        def score_part(c_list):
             rows = []
             for c in c_list:
                 img_c, _ = T.load(c)
@@ -258,17 +259,42 @@ def main():
                     ex = float((1.0 - p4[mb]).sum()); mi = float(p4[~mb].sum())
                     d_s4_th = d_s4 - (0.05 if name == "vesicle" else 0.0) * max(0.0, (ex - mi) / max(ex + mi, 1.0))
                     rows.append(dict(case=c, mask_id=k, source=src, q=q_true, h1=d_h1, s1=d_s1, h4=d_h4, s4=d_s4, s4_th=d_s4_th))
-            df = pd.DataFrame(rows)
-            df.to_csv(out_dir / f"{name}_{part_name}_25d.csv", index=False)
-            dg = df[df.source == "given"]
-            sp_h1 = dg.groupby("case").apply(lambda d: spearmanr(d.h1, d.q).statistic, include_groups=False).mean()
-            sp_s1 = dg.groupby("case").apply(lambda d: spearmanr(d.s1, d.q).statistic, include_groups=False).mean()
-            sp_s4 = dg.groupby("case").apply(lambda d: spearmanr(d.s4, d.q).statistic, include_groups=False).mean()
-            sp_s4_th = dg.groupby("case").apply(lambda d: spearmanr(d.s4_th, d.q).statistic, include_groups=False).mean()
-            bad = dg.q < dg.q.quantile(0.25)
-            au_s4 = float(roc_auc_score((~bad).astype(int), dg.s4_th))
-            res_block[part_name] = dict(sp_h1=float(sp_h1), sp_s1=float(sp_s1), sp_s4=float(sp_s4), sp_s4_th=float(sp_s4_th), spot_s4_th=au_s4)
-            md.append(f"- **{name} {part_name} given ({len(c_list)} vols):** Hard1x={sp_h1:.3f} | Soft1x={sp_s1:.3f} | TTA4-Soft={sp_s4:.3f} | **TTA4-Soft+Thick={sp_s4_th:.3f}** (Spot AUROC={au_s4:.3f})")
+            return pd.DataFrame(rows)
+
+        df_s = score_part(sealed)
+        df_s.to_csv(out_dir / f"{name}_sealed_25d.csv", index=False)
+        dg_s = df_s[df_s.source == "given"]
+        do_s = df_s[df_s.source != "given"]
+
+        # Fair bad line from loop+sealed given masks (never in-sample on eval split alone!)
+        fair_cut = float(E.fair_line(name)) if hasattr(E, "fair_line") else float(Q[(Q.dataset == name) & (Q.source == "given") & Q.part.isin(["loop", "sealed"])].quality.quantile(0.25))
+        variants = ("h1", "s1", "s4", "s4_th")
+        sealed_sp = {v: float(dg_s.groupby("case").apply(lambda d: spearmanr(d[v], d.q).statistic, include_groups=False).mean()) for v in variants}
+        chosen = max(variants, key=lambda v: sealed_sp[v])
+
+        # Calibrate balanced Accept cut-off (10% bad target) on sealed GIVEN masks for the chosen variant
+        bad_g_s = (dg_s.q < fair_cut).to_numpy()
+        vals_g_s = dg_s[chosen].to_numpy()
+        bal_cut = next((float(c) for c in np.sort(np.unique(vals_g_s)) if (vals_g_s >= c).sum() >= 5 and bad_g_s[vals_g_s >= c].mean() <= 0.10), 1.01)
+
+        # Own-model E22 check on sealed (using the exact same fair_cut and bal_cut!)
+        own_sp = float(do_s.groupby("case").apply(lambda d: spearmanr(d[chosen], d.q).statistic, include_groups=False).mean()) if len(do_s) else float("nan")
+        own_acc_mask = (do_s[chosen].to_numpy() >= bal_cut) if len(do_s) else np.array([], bool)
+        own_acc_rate = float(own_acc_mask.mean()) if len(do_s) else float("nan")
+        own_bad_rate = float((do_s.q.to_numpy() < fair_cut)[own_acc_mask].mean()) if own_acc_mask.any() else 0.0
+
+        # Score ONLY the single locked `chosen` variant ONCE on labelled (real labels)
+        df_l = score_part(labelled)
+        df_l.to_csv(out_dir / f"{name}_labelled_25d.csv", index=False)
+        dg_l = df_l[df_l.source == "given"]
+        lab_sp = float(dg_l.groupby("case").apply(lambda d: spearmanr(d[chosen], d.q).statistic, include_groups=False).mean())
+        lab_spot = float(roc_auc_score((dg_l.q >= fair_cut).astype(int), dg_l[chosen])) if (dg_l.q < fair_cut).any() and (dg_l.q >= fair_cut).any() else float("nan")
+
+        md.append(f"## {name.upper()} (locked variant on sealed: `{chosen}`, fair_cut={fair_cut:.3f}, bal_cut={bal_cut:.3f})")
+        md.append(f"- **Sealed given ({len(sealed)} vols):** " + ", ".join(f"{v}={sealed_sp[v]:.3f}" for v in variants))
+        md.append(f"- **Sealed OWN models E22 check ({len(do_s)} masks):** order={own_sp:.3f} | balanced Accept={100*own_acc_rate:.1f}% with **{100*own_bad_rate:.1f}% bad** (fair_cut={fair_cut:.3f})")
+        md.append(f"- **Labelled given ({len(labelled)} vols, REAL labels, `{chosen}` ONLY):** order={lab_sp:.3f} | Spot AUROC={lab_spot:.3f}")
+        res_block = dict(chosen=chosen, fair_cut=fair_cut, bal_cut=bal_cut, sealed_sp=sealed_sp, own_sp=own_sp, own_acc_rate=own_acc_rate, own_bad_rate=own_bad_rate, lab_sp=lab_sp, lab_spot=lab_spot)
 
         summary[name] = res_block
         md.append("")

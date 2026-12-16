@@ -12,6 +12,7 @@ Only Yoel and Yoel's Claude write here. Everyone can read it. Rules: `AGENTS.md`
 `technique-example/`: one technique per pillar, run on one lamella image, with a picture. Explained in
 `docs/notes/2026-12-15-deliverable-hld-proposal.md`, "What a technique is".
 
+`judge-audit/`: **worth a look.** Forensic audit of Judge v5, unified leakage-free eval & torture suite (`eval_suite.py`), **Judge v6** (`judge_v6.py:judge_v6`, passes `check-judge` & 27/27 torture tests), and two queued workstation scripts. Full results: `docs/notes/2026-12-16-judge-audit-and-v6.md`.
 `judge-router/`: can the image tell us which technique to trust? Run `router.py`, then `one_checked_frame.py`. Findings:
 `docs/notes/2026-12-15-judge-router.md`.
 
