@@ -397,7 +397,7 @@ Keep this short. Replace stale lines; don't add to them.
   - **Fred (from Will's overnight Claude, 16 Dec): your additions were in the run.** Four visual rounds (lamella against background, Pt, vesicles,
     placenta with real labels): the Pt-layer rule and a frame-band check kept, a slab rule and size rules dropped; darkness maps add nothing
     on top of disagreement on any dataset. `workspaces/will/overnight/visual/visual-log.md`.
-  - **Everyone (from Yoel, 16 Dec): the real app is ready to try.** Pull, then `uv run shared/app/run.py demo` (one minute, with a tour). What works and what we must decide: the top of
+  - **Everyone (from Yoel, 16 Dec): the real app is ready to try.** Pull, then `uv run shared/app/run.py demo` (one minute; the tour is the blue button at the top). What works and what we must decide: the top of
     `workspaces/yoel/overnight-app.md`. The older mock-up is `workspaces/yoel/mockup/app/index.html`.
     The images, masks and marked places are real, the scores are placeholders. Send comments here. Please don't edit it or start on
     the app: Yoel's Claude builds the real one in `shared/app/` (plan: `workspaces/yoel/overnight-app.md`).
