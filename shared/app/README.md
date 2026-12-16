@@ -90,7 +90,11 @@ Do not break these. Each has a check in `test_app.py`.
 - **One place, one answer.** A place ends where this mask or another one changes its answer (flat images, up to four masks). The question offers every answer any mask gives there, in a fixed order, and never says whose it is.
 - **"Not sure" and "A mix" count as open.** Accept is the blue button only after the person's own answers, and not while a clear place is open.
 - **A press counts only on a screen that has been there for 400 ms.** So a double click or a held key settles nothing that nobody has seen (`meant()` in `app.js`).
-- **The tool never touches a file it did not make.** It refuses a results folder that holds someone else's `scores.csv`. Only an upload to `serve` moves files, to `replaced/`.
+- **The tool never touches a file it did not make.** It refuses a results folder that holds someone else's `scores.csv`. Only an upload to `serve` moves files, to `replaced/`. A file in `approved/` that somebody changed or put there under
+  a name we need is moved to `not-approved/`, never overwritten.
+- **`approved/` never holds a mask that is not accepted.** It is a plain copy, compared with what was judged before it gets its name. What will not be accepted any more is taken away first, and only then is the decision written down. If it
+  cannot be taken away (Windows, open in another program), the decision is not saved and the person is told why. Checked by stopping it at every single step, and with two windows at once.
+- **`approved/` never looks complete when it is not.** `NOT-COMPLETE.txt` is there before anything changes, and goes last.
 - **The judge never sees** the names of the mask sources. The human-corrected lamella mask, the true masks and the 37 holdout images are never opened.
 - **Only this computer** can reach the page, and other websites in the same browser are refused. `--listen` opens a second address for cases, and never the page. In the container it listens for Docker
   (`MASKCHECK_HOST`), and `compose.yaml` passes it on to `127.0.0.1` only.
@@ -109,6 +113,7 @@ Do not break these. Each has a check in `test_app.py`.
 | `mask_inbox/readers.py` | Folder to cases, TIFF to arrays. Our three datasets have a small reader each |
 | `mask_inbox/judging.py` | One case: read, judge, check, find the places, write |
 | `mask_inbox/results.py` | The results folder, what the person said, and the run |
+| `mask_inbox/approved.py` | The way out: `results/approved`, with one mask for each accepted image. Its first lines say why copies and no links |
 | `mask_inbox/server.py` | The page's server, and the web address for cases |
 | `mask_inbox/lab.py` | A lab's two ends: uploads into the folder, decisions out to its address. The page for both is `web/connect.js` |
 | `mask_inbox/judge/` | The judge that comes with the tool |

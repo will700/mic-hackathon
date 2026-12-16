@@ -70,6 +70,12 @@ maskcheck
 
 The results are saved while you work, in a new folder called `results` inside `my-images`. If you stop half-way, open the same folder again and the tool continues.
 
+## 4. Use the masks
+
+The approved masks are in `my-images/results/approved`: one for each accepted image, with the same name as the image. To open that folder, click **Export** and then **approved masks, ready to use**.
+
+While the folder still holds a file called `NOT-COMPLETE.txt`, some images need you or are not judged yet. [More about the results](reading-the-results.md)
+
 ## Without a page
 
 This judges a folder in the terminal and shows no page:

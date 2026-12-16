@@ -327,8 +327,8 @@ details[open] > summary .icon { transform: rotate(180deg); }
 .cell small { display: none; }
 .cell i { font-style: normal; color: var(--subtle); font-size: var(--t-13); font-weight: var(--regular); }
 .cell.big-n { font-size: var(--t-16); font-weight: var(--medium); }
-.sheet > button { width: 100%; }
-.sheet > button:disabled { opacity: .45; cursor: default; }
+.sheet > button, #approved button { width: 100%; }
+.sheet > button:disabled, #approved button:disabled { opacity: .45; cursor: default; }
 @media (max-width: 900px) {
   .heads { display: none; }
   .row { grid-template-columns: 84px repeat(3, minmax(0, 1fr)); }

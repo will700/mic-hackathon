@@ -151,11 +151,15 @@ def run(args):
                 print(f"No news for a minute. Still on {', '.join(c['id'] for c in list(store.cases.values()) if c['status'] == 'running') or 'the last case'}.", flush=True)
     except KeyboardInterrupt:
         runner.stop()
+    store.approved.settle(look=True)
     n, status = store.count(), store.run["status"]
     broken = f" ({n['broken']} of them could not be read or judged in full)" if n["broken"] else ""
     print(f"{n['accept']} accepted, {n['review']} need a person{broken}, {n['reject']} sent back.")
     if n["accept"] and store.run.get("other_models"):
         print("The limits for accepting were set on other models' masks. Look through some of the accepted images first.")
+    print(f"Approved masks: {store.approved.folder}")
+    if store.approved.trouble:
+        print(store.approved.trouble)
     print(f"Results: {store.path}")
     if status == "failed":
         print(f"The run stopped. {store.run['error']}", file=sys.stderr)

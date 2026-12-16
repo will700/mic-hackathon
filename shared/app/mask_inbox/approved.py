@@ -356,7 +356,6 @@ class Approved:
 
     def zip(self, out):
         """All of it as one file, written to something that can only be written to."""
-        self.settle(look=True)
         with self.store.lock:
             files = sorted(x["file"] for x in self.have.values())
             small = {n: (self.folder / n).read_bytes() for n in (TABLE, OPEN) if (self.folder / n).is_file()}

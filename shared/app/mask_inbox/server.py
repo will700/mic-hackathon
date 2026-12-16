@@ -1,6 +1,6 @@
 """The page's server. It listens on this computer only, and hands out three things: the page, the results folder that is open, and the
 list of what is inside a folder the person chose. For a lab it also takes in cases, here and, with a password, at a second address."""
-import hmac, http.server, json, mimetypes, os, pathlib, re, secrets, shlex, socket, subprocess, sys, tempfile, threading, time, unicodedata, urllib.parse
+import hmac, http.server, json, mimetypes, os, pathlib, re, secrets, shlex, shutil, socket, subprocess, sys, tempfile, threading, time, unicodedata, urllib.parse
 from . import FORMAT, HERE, NAME, OBJECTS, SECRET, Problem, docs, judging, lab, readers
 from .results import Lock, Runner, Store
 
@@ -8,6 +8,34 @@ WEB = {"/": "index.html", "/app.js": "app.js", "/connect.js": "connect.js", "/st
 DOCS = {"html": "text/html", "js": "text/javascript", "css": "text/css", "md": "text/plain", "json": "application/json", "webp": "image/webp"}  # the docs folder is also a website of its own
 PICTURE = re.compile(r"/results/cases/([A-Za-z0-9_-]+\.(?:webp|thumb\.webp|masks\.gz))")
 QUIET = 60  # seconds without news before the page says so, or five times the slowest case so far if that is longer
+
+
+def has_screen():
+    """Can a window of this computer be seen by the person? Not in a container, and not over SSH."""
+    if os.environ.get(f"{NAME.upper()}_HOST") or os.environ.get("SSH_CONNECTION"):
+        return False
+    return sys.platform == "darwin" or os.name == "nt" or bool((os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")) and shutil.which("xdg-open"))
+
+
+def show_folder(path):
+    if os.name == "nt":
+        os.startfile(path)
+    else:
+        subprocess.run(["open" if sys.platform == "darwin" else "xdg-open", str(path)], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+class Chunks:
+    """A download of which nobody knows the length beforehand. Without its end the browser says that it failed."""
+    def __init__(self, out):
+        self.out = out
+
+    def write(self, data):
+        if len(data):  # nothing at all would mean the end
+            self.out.write(b"%x\r\n" % len(data) + data + b"\r\n")
+        return len(data)
+
+    def flush(self):
+        pass
 
 
 class App:
@@ -24,12 +52,13 @@ class App:
         """The images that come with the tool, fresh each time, with results in a temporary folder."""
         with self.sample.lock:
             try:
-                old, new = self.sample.temporary, tempfile.TemporaryDirectory(prefix=f"{NAME}-sample-", ignore_cleanup_errors=True)
+                old, before, new = self.sample.temporary, self.sample.store, tempfile.TemporaryDirectory(prefix=f"{NAME}-sample-", ignore_cleanup_errors=True)
             except OSError as e:
                 raise Problem(f"The sample needs a place for temporary files, and there is none: {e.strerror or e}. Is the disk full?")
             self.sample.open(HERE / "sample", "lamella", pathlib.Path(new.name) / "results")
             self.sample.temporary = new
             if old:
+                before.approved.stop()
                 old.cleanup()
 
     def serve(self, folder, object, mode=None, notify=None, results=None):
@@ -135,7 +164,10 @@ class App:
             if app and app.runner:
                 app.runner.stop()
             if app and app.temporary:
+                app.store.approved.stop()
                 app.temporary.cleanup()
+            elif app and app.store:
+                app.store.approved.settle()
 
     def show(self, path):
         with self.lock:
@@ -143,6 +175,7 @@ class App:
             if store.run.get("format") != FORMAT:
                 raise Problem(f"These results were made by another version of the tool. Run it again on {store.run.get('folder')}. Your answers and decisions are kept.")
             self.store, self.runner, self.boot = store, None, secrets.token_hex(4)
+            store.approved.kick()
 
     def open(self, folder, object, results=None):
         with self.lock:
@@ -184,6 +217,7 @@ class App:
             return {**base, "open": False}
         mine = bool(runner and runner.alive())
         store.listen() if mine else store.refresh()
+        store.approved.again()
         with store.lock:
             since = since if boot == self.boot else 0
             run, said, all_ = store.run, store.said(), list(store.cases.values())
@@ -202,7 +236,7 @@ class App:
             return {**base, "open": True, "boot": self.boot, "rev": store.rev, "mode": store.mode(),
                     "run": {"status": status, "mine": mine, "error": run.get("error"), "folder": run.get("folder"), "results": str(store.path), "object": run.get("object"),
                             "judge": run.get("judge", {}).get("name"), "placeholder": run.get("placeholder_scores", True) or any(c["placeholder_scores"] for c in judged), "notes": run.get("notes", []), "other_models": run.get("other_models", False),
-                            "warning": store.warning, "serves": bool(self.door), "lab": self.outbox and self.outbox.to and {"to": self.outbox.to, "trouble": self.outbox.trouble, "stopped": self.outbox.stopped, "waiting": len(self.outbox.waiting)}, "total": len(all_), "done": len(judged), "current": [c["id"] for c in all_ if c["status"] == "running"],
+                            "warning": store.warning or store.approved.trouble, "approved": {"ready": store.approved.ready, "left": len(store.approved.left), "open": has_screen()}, "serves": bool(self.door), "lab": self.outbox and self.outbox.to and {"to": self.outbox.to, "trouble": self.outbox.trouble, "stopped": self.outbox.stopped, "waiting": len(self.outbox.waiting)}, "total": len(all_), "done": len(judged), "current": [c["id"] for c in all_ if c["status"] == "running"],
                             "quiet": round(quiet) if status == "running" and quiet > max(QUIET, 5 * slowest) else 0, "seconds_left": round(pace * left) if pace else None},
                     "cases": [{**c, "said": said.get(id, {})} for id, c in store.cases.items() if store.revs[id] > since]}
 
@@ -362,11 +396,28 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if f.is_file() and f.resolve().parent == store.path / "cases":  # a link in there may not lead out
                 kind = "image/webp" if m[1].endswith("webp") else "application/octet-stream"
                 return self.send(f.read_bytes(), kind, Cache_Control="private, max-age=86400")  # the page asks with ?v=, so a new result is a new address
+        if store and path == "/results/approved.zip":
+            store.approved.settle(look=True)
+            return self.pack(store.approved)
         m = re.fullmatch(r"/results/(decisions|scores|answers)\.csv", path)
         if store and m:
             with store.lock:
                 return self.send(store.table(m[1]).encode("utf-8-sig"), "text/csv; charset=utf-8", Content_Disposition=f'attachment; filename="{m[1]}.csv"')
         return self.send({"error": "There is nothing here."}, code=404)
+
+    def pack(self, approved):
+        """The approved masks as one zip file, made while it is sent."""
+        self.send_response(200)
+        for k, v in {"Content-Type": "application/zip", "Content-Disposition": 'attachment; filename="approved.zip"', "Transfer-Encoding": "chunked", "Cache-Control": "no-store"}.items():
+            self.send_header(k, v)
+        self.end_headers()
+        out = Chunks(self.wfile)
+        try:
+            approved.zip(out)
+            self.wfile.write(b"0\r\n\r\n")
+        except (OSError, ValueError):
+            out.write = len  # nothing after this counts, also not what zipfile adds when it is cleaned up
+            self.close_connection = True
 
     def post(self):
         app, path, _ = self.where()
@@ -397,6 +448,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self.send({"ok": True})
         if not app.store:
             raise Problem("No folder is open.")
+        if path == "/api/folder":
+            app.store.approved.kick(look=True)
+            try:
+                show_folder(app.store.approved.folder)
+            except (OSError, subprocess.SubprocessError):
+                raise Problem(f"The folder could not be opened. It is here: {app.store.approved.folder}")
+            return self.send({"ok": True})
         if path == "/api/address":
             app.notify(ask.get("address") or "")
             return self.send({"ok": True})

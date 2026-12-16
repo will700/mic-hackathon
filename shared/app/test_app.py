@@ -1487,6 +1487,27 @@ def test_approved_two_windows():
     now = Store(f / "results").said("c2").get("c2", {}).get("mask"); assert tifs(way).get("c2.tif") == (None if now is None else masks[now + 1])
 
 
+def test_approved_from_the_page():
+    """The folder opens, or comes as one zip file. A file that is missing breaks the download, so that nobody takes half of it for all."""
+    from mask_inbox import server as web
+    f, spec, s, say, way = approved_setup("way-page"); app = App(); app.show(f / "results"); server = serve(app, 0); port = server.server_address[1]; threading.Thread(target=server.serve_forever, daemon=True).start()
+    def ask(path, body=None):
+        h = http.client.HTTPConnection("127.0.0.1", port); h.request("GET" if body is None else "POST", path, body, {"Content-Type": "application/json"}); r = h.getresponse(); return r.status, r.read()
+    app.store.approved.settle(); run = json.loads(ask("/api/state")[1])["run"]; assert (run["approved"]["ready"], run["approved"]["left"], run["warning"]) == (2, 0, None)
+    with zipfile.ZipFile(io.BytesIO(ask("/results/approved.zip")[1])) as z: assert z.testzip() is None and {n.removeprefix("approved/"): z.read(n) for n in z.namelist()} == {p.name: p.read_bytes() for p in way.iterdir()} and len(z.namelist()) == 4
+    opened, real, zipped = [], web.show_folder, app.store.approved.zip
+    def hole(out): (way / "c1.tif").unlink(); zipped(out)
+    try:
+        web.show_folder = opened.append; assert ask("/api/folder", "{}") == (200, b'{"ok":true}') and opened == [way.resolve()]
+        app.store.approved.settle(); app.store.approved.zip = hole
+        try: ask("/results/approved.zip"); raise AssertionError("half a zip file looked like a whole one")
+        except http.client.IncompleteRead: pass
+    finally:
+        web.show_folder, app.store.approved.zip = real, zipped
+    assert len(zipfile.ZipFile(io.BytesIO(ask("/results/approved.zip")[1])).namelist()) == 4, "and the next time it is whole again"
+    server.shutdown(); server.server_close(); app.close()
+
+
 if __name__ == "__main__":
     try:
         for name, test in list(globals().items()):

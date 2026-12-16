@@ -90,7 +90,7 @@ function take(s) {
   if (other) return queue();
   changed.forEach(patch);
   if (changed.length || was !== RUN.status) { if (!$('#list li')) $('#list').innerHTML = empty(); counts(); }
-  strip();
+  strip(); approved();
 }
 // Write down what the person said. True only once it is on disk.
 async function tell(lines) {
@@ -173,7 +173,7 @@ function queue() {
       <div class="sheet"><h2 id="mode-h">How often should it ask you?</h2>
         <div role="radiogroup" aria-labelledby="mode-h">${Object.entries(MODES).map(([k, [n, what]]) => `<button role="radio" data-mode="${k}" aria-checked="${k === mode}"><span><b>${n}</b>${what}</span><span class="num"></span></button>`).join('')}</div>
         <p class="small subtle">Your own decisions never change.</p></div></details>
-    <details class="menu" id="export"><summary class="btn quiet" aria-label="Export">${icon('export')}<span>Export</span></summary><div class="sheet">${exportList()}<p class="small subtle">${SAMPLE ? 'These are the results of the sample images.' : `Always up to date in ${esc(RUN.results)}`}</p></div></details></header>
+    <details class="menu" id="export"><summary class="btn quiet" aria-label="Export">${icon('export')}<span>Export</span></summary><div class="sheet"><div id="approved"></div>${exportList()}<p class="small subtle">${SAMPLE ? 'These are the results of the sample images.' : `Always up to date in ${esc(RUN.results)}`}</p></div></details></header>
   <main class="queue">
     <div class="queue-head" id="head"></div>
     <div id="live"></div>
@@ -190,7 +190,7 @@ function queue() {
   document.querySelectorAll('[data-mode]').forEach((b) => (b.onclick = async () => { await tell([{ kind: 'mode', mode: b.dataset.mode }]); queue(); $('.menu.modes').open = true; $(`[data-mode="${mode}"]`).focus(); }));
   document.querySelectorAll('[data-export]').forEach((b) => (b.onclick = () => download(b.dataset.export)));
   $('#tour-again').onclick = async (e) => { e.currentTarget.disabled = true; const x = await trySample(); if (x) { note = { text: x, label: '', act: () => {}, bad: true }; queue(); } };
-  counts(); strip(); wireNote();
+  counts(); strip(); approved(); wireNote();
 }
 function counts() {
   const n = (r) => judged().filter((c) => route(c) === r).length, need = inRoute('review'), mine = judged().filter((c) => said(c).outcome).length;
@@ -259,9 +259,22 @@ const columns = () => `<div class="row heads" aria-hidden="true"><span>Error map
 const empty = () => {
   const early = RUN.done < RUN.total || !RUN.total, done = tab === 'review' && !early;
   return `<div class="list empty"><h2>${early ? 'Nothing here yet' : done ? 'You are done' : 'No images here'}</h2>
-  <p>${early ? 'Images appear here as the tool judges them.' : done ? `All ${ALL.length} images have an outcome. Scores, ranking and your answers are under Export.` : 'Images appear here once you or the tool decide on them.'}</p>
-  ${done ? `<button class="btn main big" data-export="decisions">${icon('export')}Export decisions</button>` : ''}</div>`;
+  <p>${early ? 'Images appear here as the tool judges them.' : done ? `All ${ALL.length} images have an outcome, and ${plural(inRoute('accept').length, 'mask')} ${inRoute('accept').length === 1 ? 'is' : 'are'} approved. Decisions, scores and your answers are under Export.` : 'Images appear here once you or the tool decide on them.'}</p>
+  ${!done ? '' : RUN.approved && inRoute('accept').length ? `<button class="btn main big" data-approved>${RUN.approved.open ? `Open the approved masks${icon('next')}` : `${icon('export')}Download the approved masks`}</button>` : `<button class="btn main big" data-export="decisions">${icon('export')}Export decisions</button>`}</div>`;
 };
+
+// The way out: the folder with one mask for each accepted image, which the tool keeps up to date. A zip file where no window can open. Not in the demo
+function approved() {
+  const el = $('#approved'), a = RUN.approved, all = inRoute('accept').length, need = inRoute('review').length; if (!el || !a) return;
+  const html = `<button data-approved ${a.ready ? '' : 'disabled'}><span><b>${a.ready ? `${plural(a.ready, 'approved mask')}, ready to use` : 'No approved masks yet'}</b>${
+    a.ready < all ? `${plural(all - a.ready, 'more')} ${a.left ? 'could not be copied yet' : 'on the way'}. ` : ''}${need ? `${plural(need, 'image')} still need${need === 1 ? 's' : ''} you. ` : ''}${a.ready ? (a.open ? 'Opens the folder.' : 'Saves one zip file.') : ''}</span>${icon(a.open ? 'next' : 'export')}</button>`;
+  if (el.dataset.now !== html) el.innerHTML = el.dataset.now = html;
+  document.querySelectorAll('[data-approved]').forEach((b) => (b.onclick = async () => {
+    if (!a.open) { const l = document.createElement('a'); l.href = 'results/approved.zip'; l.download = 'approved.zip'; l.click(); }
+    const x = a.open ? await ask('folder', {}) : {};
+    note = { text: x.error || (a.open ? 'The folder with the approved masks is open.' : 'The download of the approved masks has started.'), label: '', act: () => {}, bad: !!x.error }; queue();
+  }));
+}
 
 const pc = (x) => (x == null ? '' : Math.round(x * 100));
 const EXPORTS = { decisions: ['Decisions', 'One row per image: accept, review or reject.'], scores: ['Scores and ranking', 'One row per mask, best first for each image.'], answers: ['Your answers', 'One row per place you checked.'] };

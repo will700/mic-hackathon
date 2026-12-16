@@ -1,9 +1,10 @@
 # Reading the results
 
-The results folder is called `results`, inside the folder you opened. Two tables hold what most people need.
+The results folder is called `results`, inside the folder you opened. **The masks to use are in `results/approved`.** Everything else there says how the tool and you got to them.
 
 | File | Holds |
 |---|---|
+| `approved/` | One mask for each accepted image, [ready to use](reading-the-results.md#the-approved-masks) |
 | `decisions.csv` | One row for each image: what was decided, and which mask to use |
 | `scores.csv` | One row for each mask: rank, score and reasons |
 | `answers.jsonl` | Everything a person answered and decided, with the time. Never delete it: it is the only copy |
@@ -21,6 +22,31 @@ The examples on this page come from the sample. To follow along:
 maskcheck sample my-images
 maskcheck run my-images --object lamella
 ```
+
+## The approved masks
+
+`results/approved` holds exactly one mask for each accepted image. It has the name of the image, so `images/img_0159.tif` becomes `approved/img_0159.tif`. If a person corrected the mask, it is the corrected one. Give this folder to your next program.
+
+- **It follows every decision.** Accept a mask, and it is there a moment later. Take that back, and it is gone.
+- **`NOT-COMPLETE.txt`** is there for as long as an image waits for a person, is not judged yet, or a mask could not be copied. It says which. When it is gone, every image has an outcome. Images that were sent back are never in this folder.
+- **`approved.csv`** says where each mask comes from.
+
+```csv my-images/results/approved/approved.csv
+file,case,source,accepted_by,corrected
+img_0159.tif,img_0159,model_1,tool,False
+```
+
+| Column | Meaning |
+|---|---|
+| `file` | The mask in this folder |
+| `case` | The image's file name without `.tif` |
+| `source` | The folder name of the model that drew it |
+| `accepted_by` | `tool` or `person` |
+| `corrected` | `True` if a person corrected it |
+
+The files are copies, so your own masks stay as they are, whatever a program does here. If a file in this folder was changed, the tool moves the changed one to `results/not-approved` and puts the accepted mask back.
+
+If you changed your own files since the last run, run the tool again first. It then checks which decisions still hold.
 
 ## decisions.csv
 
@@ -41,39 +67,9 @@ img_0159,accept,tool,1,,accept,balanced,False,model_1,
 | `mode` | How often the tool asks: `cautious`, `balanced` or `lenient` |
 | `placeholder_scores` | `True` only with a [judge of your own](writing-a-judge.md#mark-it-as-real) that is not marked as real. Do not use its scores |
 | `source` | The folder name of the accepted mask, for example `model_3` |
-| `corrected` | If a person corrected the mask: the file to use instead, inside the results folder. Otherwise empty |
+| `corrected` | If a person corrected the mask: the corrected copy, inside the results folder. Otherwise empty |
 
 An image that is not judged yet has no row.
-
-## Which mask do I use now?
-
-For each row with `accept`, it is the file `masks/<source>/<case>.tif`, or the one in the column `corrected`. This lists them all. Save it as `accepted.py` next to your folder:
-
-```python accepted.py
-import csv, pathlib
-
-folder = pathlib.Path("my-images")  # the name of your folder
-table = folder / "results" / "decisions.csv"
-with open(table, newline="", encoding="utf-8-sig") as file:
-    for row in csv.DictReader(file):
-        if row["outcome"] == "accept":
-            mask = folder / "masks" / row["source"] / f"{row['case']}.tif"
-            if row["corrected"]:
-                mask = folder / "results" / row["corrected"]
-            print(mask, "" if mask.exists() else "(not found: is it a .tiff file?)")
-```
-
-Run it with `uv run accepted.py`, or with any Python 3:
-
-```sh
-uv run accepted.py
-```
-
-```text output
-my-images/masks/model_1/img_0159.tif
-```
-
-If you changed files since the last run, run the tool again first. It then checks which decisions still hold.
 
 ## scores.csv
 
