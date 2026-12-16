@@ -1220,6 +1220,17 @@
 "result": "Yes, modestly. Bad = worst quarter of given masks (true Dice below 0.815 vesicles, 0.832 placenta). Cautious / balanced / lenient: vesicles accept 43 / 49 / 65% with 5 / 11 / 20% bad among accepted; placenta 50 / 59 / 77% with 6 / 12 / 21% bad. Cut-offs on the reference Dice, fitted on all volumes: vesicles 0.759 / 0.754 / 0.739, placenta 0.814 / 0.803 / 0.766. Caveats: truth = vote; cut-offs come from half-trained models, the deployed one may score a little higher; intervals are over fold splits only. Not put in judge_with_reference (still Review): the team decides promises. e12/report_e12.md",
 "status": "kept",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "10:46",
+"who": "Will (day run)",
+"ds": "all",
+"name": "E13 where the reference goes wrong: the 50 given 3D masks it ranks most wrongly, by kind of mistake and image condition",
+"why": "know its failure modes before the judge trusts it",
+"result": "Vesicles: it is too kind to masks that are too thick (11 of the 15 bad masks it trusts; mean rank gap +0.08 vs -0.06 for too thin), so a thick-drawing reference; the judge could say \"check thickness\" when it accepts. Image condition does not matter (order vs noise, contrast, sharpness, stripes, brightness, darkness: Spearman -0.15 to +0.07 over 42 volumes). Placenta: errors gather in two volumes, WL010 (9 of 50) and WL018 (7; the overnight run already found WL018 odd: most masks from one kind of model). e13/report_e13.md",
+"status": "info",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }
