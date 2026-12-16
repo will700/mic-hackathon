@@ -491,7 +491,6 @@ Keep this short. Replace stale lines; don't add to them.
   - **Organisers (from Will, 15 Dec):** are the 3D candidates real model outputs or damaged copies of the truth? Why are 4 placenta candidate pairs identical files? Is the placenta label the villous tissue (85% of WL011)? What is the placenta voxel size (Tun 2021 used 0.81 µm)? Details in the placenta note.
   - **Organisers (from Will, 16 Dec): which measure gives your true ranking of the 3D masks?** Our order holds against Dice or IoU (0.89 vesicles, 0.93 placenta) and against borders on vesicles (0.87),
     but not against borders on placenta (0.34) or a count of whole objects (about 0.1). `workspaces/will/submission-3d/truth_metric_report.md`.
-  - **Deploy request (Will, 16 Dec):** code: Explain tab, two new questions on the Ranking page, and one new line in the Results tab's experiment list.
   - **Organisers:** where is the submission form? Format, deadline and what the opening session said about submitting
     are in the event note above; the site still said "to be updated soon" on 15 Dec. Re-check the agenda page on 17 Dec.
   - **All four (from Will, 16 Dec): the 3D task is scored on the order of masks inside each volume.** Submit a CSV with one column `file`, masks ranked best first per volume
