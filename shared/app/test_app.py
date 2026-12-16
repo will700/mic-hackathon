@@ -956,6 +956,18 @@ def test_limits():
     fails(lambda: judging.load_judge(judge_file("limits2", body.replace(".9", ".5"))), "wrong order")
 
 
+def test_says_so_for_other_models():
+    """The limits for Accept were set on the masks we were given. With anyone else's masks the page says so. Not for what we tested, and not for a judge of their own."""
+    f = folder("others", 1); s = go(f); assert s.run["other_models"] is True
+    app = App(); app.show(f / "results"); assert app.state(0, None)["run"]["other_models"] is True
+    assert go(f, TMP / "r-theirs", spec=judge_file("theirs", "def judge(*a): return good(*a)\n")).run["other_models"] is False
+    assert go(SAMPLE, TMP / "r-sample-others", spec="sample").run["other_models"] is False
+    for name, object, says in (("CryoET001", "vesicle", False), ("grid1", "vesicle", True), ("grid1", "placenta", False)):
+        g = TMP / f"set-{name}-{object}"; im, m = picture()
+        save(g / f"image/{name}.tif", im); [save(g / f"segmentations/{name}_pred_{k}.tif", m) for k in range(3)]
+        assert go(g, object=object).run["other_models"] is says, (name, object)
+
+
 def test_same_as_the_teams_judge():
     """The judge in the package is a copy of Will's, with other sentences. This says when his has changed, and when ours is wrong.
     With onnxruntime and the model files it also compares what happens with one or two masks: see README.md, "The judge"."""

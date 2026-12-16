@@ -32,12 +32,26 @@ For lamellae, a mask counts as bad if it is worse than three quarters of the mas
 
 - **The tests are small,** above all for volumes. The limits for lamellae were set on these same images.
 - **For vesicles, do not rely on an Accept yet.** On masks from eleven models of our own, the tool accepted most volumes. With one or two masks, about half of what it accepted was bad. With three or more it was about 1 in 4. For placenta it was at most 1 in 14.
-- **Lamella masks from other models are harder too.** We tried masks from eight models of our own. The tool then accepted few images, and almost half of what it accepted was bad by the strict rule above. None of those masks had more than 1% of its pixels wrong.
+- **Lamella masks from your own models are harder.** See [With your own models](what-it-cannot-do.md#with-your-own-models).
 - **If all models make the same mistake, the tool cannot see it.** With three or more masks, it trusts what they agree on.
 - **The size of a pixel matters.** It was tested on lamella images about 1,500 pixels wide. On the same images at half the size it settled 9 of 132 differently, and often put another mask first.
 - **16-bit lamella images:** of four masks, it found the best one in 1 of 3 images. With luck it would be 1 of 4.
 
 Try it on some images for which you know the answer before you rely on it.
+
+## With your own models
+
+For lamellae, the limits for an Accept were set on the masks we were given. We then tried the tool on masks from other models, which we trained ourselves, and **the limits did not hold.** In Balanced mode, with three masks for each image:
+
+| Lamella | On the masks we were given | On masks from our own models |
+|---|---|---|
+| **Accepted without a person** | 63 in 100 images | 11 in 100 |
+| **Bad masks among those** | 4 in 100 | 45 in 100 |
+
+- **Bad is meant strictly here:** a mask worse than three quarters of the ones we were given. None of the accepted masks had more than 1% of its pixels wrong.
+- **Other limits did not help.** We set new ones for a simpler goal: at most 1% of the pixels wrong. On the given masks, 3 in 100 of the accepted ones missed that goal. On masks from our own models it was 26 to 43 in 100.
+
+So with your own models, look through some accepted images before you trust the rest. The list **Accepted** reminds you. For placenta volumes the limits did hold: of the accepted masks, at most 7 in 100 were bad.
 
 ## One or two masks
 

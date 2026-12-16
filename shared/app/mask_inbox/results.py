@@ -483,6 +483,8 @@ class Runner:
                     self.store.put({k: v for k, v in old.items() if k != "was"} | {"status": old["was"]})
                 else:
                     gone.remove(id); del self.store.cases[id], self.store.revs[id]
+        # The limits of our judge were set on the masks we had. People must know that when the tool accepts masks from models of their own
+        self.store.run["other_models"] = self.spec == "built-in" and not OBJECTS[self.object].get("holds") and not found.get("ours")
         self.store.run["notes"] = found["notes"] + self.alone_note(found) + ([f"{len(gone)} image{'s are' if len(gone) > 1 else ' is'} no longer in the folder. The results are kept."] if gone else [])
         queued, came = {case["id"] for case in self.todo} if not self.first else (), []
         if self.first:

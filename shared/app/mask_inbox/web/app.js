@@ -167,6 +167,7 @@ function queue() {
     <div id="notes"></div>
     <div class="routes" role="tablist" aria-label="Where images went">${Object.entries(ROUTES).map(([k, r]) => `
       <button role="tab" data-tab="${k}" aria-selected="${k === tab}"><b></b><span class="name">${icon(r.icon, 18)}${r.name}${r.formal ? ` <span class="formal">(${r.formal})</span>` : ''}</span><small>${r.what}</small></button>`).join('')}</div>
+    <p class="small" id="caution"></p>
     <div id="list">${list.length ? `${columns()}<ol class="list">${list.map(row).join('')}</ol>` : empty()}</div>
     <p class="small subtle" id="models"></p>
     ${SAMPLE ? '' : '<p class="small"><a href="#/connect">Connect your lab</a></p>'}
@@ -191,6 +192,9 @@ function counts() {
   named.forEach((c) => { won[best(c).source] = (won[best(c).source] || 0) + 1; });
   const [top, second] = Object.entries(won).sort((a, b) => b[1] - a[1]);
   $('#models').textContent = !running() && top && top[1] > (second?.[1] || 0) ? `${RUN.placeholder ? 'By the placeholder scores, ' : ''}${top[0]} drew the best mask most often, in ${top[1]} of the ${named.length} images with several masks.` : '';
+  // In our tests the limits did not hold for masks from other models. So before they trust the accepted ones, they look at some
+  const sure = tab === 'accept' && RUN.other_models && inRoute('accept').filter((c) => !said(c).outcome).sort((a, b) => best(a).quality - best(b).quality)[0];  // the least certain one
+  $('#caution').innerHTML = sure ? `The limits for accepting were set on other models' masks. <a href="#/case/${encodeURIComponent(sure.id)}">Look through some of these first.</a>` : '';
   $('#notes').innerHTML = [...RUN.notes, RUN.warning].filter(Boolean).map((t) => `<p class="small subtle">${esc(t)}</p>`).join('');
 }
 

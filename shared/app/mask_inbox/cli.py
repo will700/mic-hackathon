@@ -154,6 +154,8 @@ def run(args):
     n, status = store.count(), store.run["status"]
     broken = f" ({n['broken']} of them could not be read or judged in full)" if n["broken"] else ""
     print(f"{n['accept']} accepted, {n['review']} need a person{broken}, {n['reject']} sent back.")
+    if n["accept"] and store.run.get("other_models"):
+        print("The limits for accepting were set on other models' masks. Look through some of the accepted images first.")
     print(f"Results: {store.path}")
     if status == "failed":
         print(f"The run stopped. {store.run['error']}", file=sys.stderr)

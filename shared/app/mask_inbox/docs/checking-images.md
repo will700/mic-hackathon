@@ -73,6 +73,8 @@ One setting, at the top of the inbox. Each mode shows how many images it would a
 | **Balanced** | Asks when it is not sure |
 | **Lenient** | Asks only about the hardest. More mistakes can slip through |
 
+**For lamellae, the limits behind each mode were set on masks from the models we had.** For masks from your own models they are no promise. The list **Accepted** then says so: look through some of those images before you trust the rest. The numbers: [With your own models](what-it-cannot-do.md#with-your-own-models).
+
 A change of mode never changes your own decisions. It can move images that only the tool decided about.
 
 ## Keys

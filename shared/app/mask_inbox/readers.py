@@ -11,7 +11,7 @@ from . import SHARED, Problem
 
 
 def scan(folder, empty=False):
-    """What is in this folder: {"cases", "sources", "guess": the likely kind of object or None, "notes": [sentences]}.
+    """What is in this folder: {"cases", "sources", "guess": the likely kind of object or None, "notes": [sentences], "ours": true for the sets our judge was tested on}.
     empty: a folder without images is fine, as they are still to come."""
     folder = pathlib.Path(folder).expanduser()
     if not folder.is_dir():
@@ -92,7 +92,7 @@ def lamella_set(folder):
                 continue
             masks = [(who[r["image_id"]][s], inside(r[f"label_{s}"])) for s in "ABCD" if who[r["image_id"]][s] != "proofread"]
             cases.append({"id": r["image_id"], "image": inside(r["image"]), "masks": masks})
-    return {"cases": cases, "guess": "lamella", "notes": [f"{left} images are kept for the team's final check and were left out."] if left else []}
+    return {"cases": cases, "guess": "lamella", "ours": True, "notes": [f"{left} images are kept for the team's final check and were left out."] if left else []}
 
 
 def volume_set(folder):
@@ -104,7 +104,8 @@ def volume_set(folder):
             masks.setdefault(m[1], []).append((f"pred_{m[2]}", f))
     cases = [{"id": f.stem, "image": f, "masks": masks.get(f.stem, [])} for f in tiffs(folder / "image")]
     first = cases[0]["id"] if cases else ""
-    return {"cases": cases, "guess": "vesicle" if first.startswith("CryoET") else "placenta" if first.startswith("WL") else None, "notes": []}
+    ours = bool(cases) and all(re.fullmatch(r"CryoET\d{3}|WL\d{3}", c["id"]) for c in cases)  # a lab may use the same folders
+    return {"cases": cases, "ours": ours, "guess": "vesicle" if first.startswith("CryoET") else "placenta" if first.startswith("WL") else None, "notes": []}
 
 
 _stamps, _reading = {}, threading.Lock()  # tifffile reports damage to a log that all threads share, so one at a time
