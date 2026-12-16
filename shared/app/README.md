@@ -53,7 +53,7 @@ uvx --from path/to/mic-hackathon/shared/app maskcheck      installed from a copy
 
 ## Windows and Linux
 
-- **`.github/workflows/app.yml`** installs the app as a user does, and runs both check files on Windows and Ubuntu, with the oldest and the newest Python we allow. **It runs only when somebody starts it:** it takes about 5 minutes, and near 30
+- **`.github/workflows/app.yml`** installs the app as a user does, and runs both check files on Windows and Ubuntu, with the oldest and the newest Python we allow. **It runs only when somebody starts it:** it takes about 8 minutes, and about 45
   of the free minutes of this private repository, as Windows counts double. Start it before a release, and after a change of how files are written, processes are started, or what is installed.
 - **Python stops at 3.14** (`requires-python`). `uv` gives a computer without Python the newest one it may, and scikit-image has nothing ready for 3.15: people would have to build it. Raise the limit when it has.
 - **On Windows an open file cannot be replaced or deleted.** Use `swap_in` and `insist` in `judging.py`, which try again for a moment. Two programs that add to one file can overwrite each other there, so lines go through `add_lines`.
