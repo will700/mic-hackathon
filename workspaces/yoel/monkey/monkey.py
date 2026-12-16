@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["numpy", "tifffile", "imagecodecs", "pillow", "scipy", "scikit-image", "websocket-client"]
+# dependencies = ["websocket-client"]
 # ///
 """The dumb monkey: clicks, types, draws, reloads and pulls the plug at random, and checks after every step what must always hold.
 
@@ -141,10 +141,16 @@ class Browser:
         self.call("Input.dispatchKeyEvent", {"type": "keyUp", "key": k, "windowsVirtualKeyCode": code})
 
 
+def python():
+    """The Python that "uv run run.py" would use. Started directly, so that stopping it stops the app and not only uv."""
+    subprocess.run(["uv", "sync", "-q", "--script", str(APP / "run.py")], check=True)
+    return subprocess.run(["uv", "python", "find", "--script", str(APP / "run.py")], check=True, capture_output=True, text=True).stdout.strip()
+
+
 class Tool:
     """The app, in a process of its own, on a copy of the data."""
     def __init__(self, work, port, on, base):
-        self.work, self.port, self.on, self.p, self.at = work, port, on, None, 0
+        self.work, self.port, self.on, self.p, self.at, self.python = work, port, on, None, 0, python()
         self.log = work / "server.log"
         stub = work / "bin"; stub.mkdir()
         self.folders = [work / "data", work / "empty", work / "data/masks", work / "data/results", work / "photos", work / "nowhere"]
@@ -166,7 +172,7 @@ class Tool:
 
     def start(self):
         with open(self.log, "ab") as out:
-            self.p = subprocess.Popen([sys.executable, str(APP / "run.py"), "--port", str(self.port), "--no-browser", "--workers", "2"], stdout=out, stderr=out, env={**os.environ, "PATH": f"{self.work / 'bin'}:{os.environ['PATH']}", "PYTHONDONTWRITEBYTECODE": "1", "TMPDIR": str(self.work), "XDG_CONFIG_HOME": str(self.work / "config")})
+            self.p = subprocess.Popen([self.python, str(APP / "run.py"), "--port", str(self.port), "--no-browser", "--workers", "2"], stdout=out, stderr=out, env={**os.environ, "PATH": f"{self.work / 'bin'}:{os.environ['PATH']}", "PYTHONDONTWRITEBYTECODE": "1", "TMPDIR": str(self.work), "XDG_CONFIG_HOME": str(self.work / "config")})
         for _ in range(300):
             try:
                 self.state(); break
@@ -370,6 +376,7 @@ class Monkey:
         if self.went: time.sleep(2.3); self.settle()  # the page asks every two seconds, so it may take that long to see that the tool is back
         events, b.events = b.events, []
         waiting = {}
+        self.many = sum("\"what\":\"say\"" in e["params"]["payload"] for e in events if e["method"] == "Runtime.bindingCalled")  # after two in one step nobody can tell which did what
         for e in events:
             m, p = e["method"], e["params"]
             if m == "Runtime.exceptionThrown": say("error in the browser", p["exceptionDetails"].get("exception", {}).get("description", p["exceptionDetails"]["text"]))
@@ -447,7 +454,7 @@ class Monkey:
         self.answered = c["key"].upper() if c["type"] == "keydown" and "answer" in kinds else None
         undo = "Undo" in c["text"]
         for x in lines:
-            if x["kind"] in ("answer", "decision", "spot") and (c["shown"] if not undo or c["shown"] and "Undo decision" not in c["text"] else c["note"]).replace("\n", "").strip()[:8] != x["case"][:8]: say("it wrote about another image than the one on screen", tell)
+            if x["kind"] in ("answer", "decision", "spot") and not (c["note"].replace("\n", "") if "Undo decision" in c["text"] else c["shown"]).strip().startswith(x["case"][:20]): say("it wrote about another image than the one on screen", tell)
             if x["kind"] == "decision" and x["outcome"] == "accept" and not undo:
                 if not (c["key"] in ("Y", "y") or "Accept" in c["text"] or "accept" in c["data"].get("do", "") or c["key"] in ("Enter", " ")): say("accepted without Accept", tell)
                 if "mask " in c["text"] and f"mask {x['mask']}" not in c["text"]: say("accepted another mask than the button says", tell)
@@ -462,7 +469,7 @@ class Monkey:
                 got = next((z["said"] for z in got["cases"] if z["id"] == id[0]), None)
                 if id[1]: want, got = ({k: v for k, v in (z or {}).items() if k in ("outcome", "mask", "next", "corrected")} for z in (want, got))  # answers given since stay
                 clean = lambda z: json.dumps({k: v for k, v in (z or {}).items() if v not in ({}, None)} | ({"corrected": z["corrected"]["key"]} if z and z.get("corrected") else {}), sort_keys=True)
-                if clean(want) != clean(got) and len([z for z in self.now_said]) == 1: say("Undo did not bring back what was", f"{id[0]}: wanted {clean(want)} got {clean(got)}")
+                if clean(want) != clean(got) and self.many == 1: say("Undo did not bring back what was", f"{id[0]}: wanted {clean(want)} got {clean(got)}")
             elif len([1 for z in self.now_said for l in z["lines"] if l.get("case") == id[0]]) > len([1 for l in lines if l.get("case") == id[0]]): self.before.pop((path, id), None)  # two things in one step: what was between them is not known
             elif not undo and state: self.before[path, id] = state[1].get(id[0], {})
 

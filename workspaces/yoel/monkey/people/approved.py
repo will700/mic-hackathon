@@ -15,7 +15,7 @@ def window(on):
     global second
     if second: second.kill(); second.wait(); second = None
     if on:
-        second = subprocess.Popen([sys.executable, str(M.APP / "run.py"), "--port", "8363", "--no-browser", "view", str(r)], stdout=open(t.log, "ab"), stderr=subprocess.STDOUT)
+        second = subprocess.Popen([t.python, str(M.APP / "run.py"), "--port", "8363", "--no-browser", "view", str(r)], stdout=open(t.log, "ab"), stderr=subprocess.STDOUT)
         for _ in range(200):
             try: other(); return
             except OSError: time.sleep(.05)

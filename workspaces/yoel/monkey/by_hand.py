@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["numpy", "tifffile", "imagecodecs", "pillow", "scipy", "scikit-image", "websocket-client"]
+# dependencies = ["numpy", "tifffile", "imagecodecs", "pillow", "scipy", "scikit-image", "mrcfile", "websocket-client"]
 # ///
 """Sessions by hand, without a browser: one quiet server on a copy of the sample, and web calls. uv run by_hand.py people/FILE.py"""
 import sys, pathlib, time, json, shutil, os, tempfile, urllib.request, urllib.error, subprocess, csv

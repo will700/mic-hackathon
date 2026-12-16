@@ -1,15 +1,15 @@
 # The monkey in the porcelain shop: what broke
 
-_2026-12-16, Yoel with Claude (agent M). Source: `monkey.py` here (random clicks and keys with a seed, checked against the files after every step) and sessions by hand. Status: first afternoon done (14:25 to 17:00), 19 and 20 are open, 18 is small._
+_2026-12-16, Yoel with Claude (agent M). Source: `monkey.py` here (random clicks and keys with a seed, checked against the files after every step) and sessions by hand. Status: first afternoon done (14:25 to 17:00), 19 to 23 are open, 18 too and small._
 
 Play a failure again: `uv run workspaces/yoel/monkey/monkey.py --replay workspaces/yoel/monkey/replays/FILE.json`. It says STILL BREAKS or "does not break any more".
 Sessions without a browser: `uv run workspaces/yoel/monkey/by_hand.py workspaces/yoel/monkey/people/FILE.py`.
 
-**In short:** 6,270 random steps in 22 runs, 920 random actions against `approved/`, and nine sessions by hand. 20 finds. Five were serious: one double click, or one key held or tapped on, accepted images nobody had looked at (1, 4, 16), a decision that
-the page called "not saved" counted (2), and an accepted mask was not the one on the screen (12). All five are fixed and were played again. The last full round, on 5dadfea (16:39), found nothing new.
+**In short:** 6,950 random steps in 25 runs, 920 random actions against `approved/`, and ten sessions by hand. 23 finds. Five were serious: one double click, or one key held or tapped on, accepted images nobody had looked at (1, 4, 16), a decision that
+the page called "not saved" counted (2), and an accepted mask was not the one on the screen (12). All five are fixed and were played again. The last full round, on d55e1c3 (`main` of 16:55 with the four fixes of M), found nothing new.
 
 **Not tried:** whole volumes (only pieces of two vesicle volumes, 300 x 300 pixels, 8 and 40 slices), placenta, Safari and Firefox, Windows and Linux, a real phone or finger (only a window of that size), the container, the public demo, `--wait`,
-"Another object" (not on `main` yet), thousands of real TIFF images, and a real Mac folder window (a stand-in answered, so that nothing opened on the screen).
+MRC and PNG files, thousands of real TIFF images, and a real Mac folder window (a stand-in answered, so that nothing opened on the screen).
 
 ## What broke
 
@@ -35,8 +35,11 @@ the page called "not saved" counted (2), and an accepted mask was not the one on
 | 18 | A file in `approved/` that somebody else overwrites or deletes is put back only when the folder is opened again or exported, not while the page is open. 20 s later and after another decision the wrong file was still there. Until then "ready" counts it. The docs do not say when | overwrite one, wait, look | 3c5ea25 | K, `approved.py` `look`, or a sentence in `reading-the-results.md` | open, small |
 | 19 | **Leave the last question of the tour for the inbox** (browser back, or "All images"): the tip stays, says "What changed is brighter in the image. Accept it to finish" and frames nothing. The tour's loop has died with a `TypeError`. "Skip the tour" and the page itself still work | `replays/tour-left-in-the-middle.json` | 5dadfea | C, `app.js` `tourFrame`: `step.on` can be an empty text, so `const el = step.on ? $(step.on) : null` | open |
 | 20 | Other computers: 60 silent lines opened by somebody without a key keep the lab's own call out. It was dropped after 11 s. They end after 30 s each | `people/no_key.py`, at the end | 9d7f49e | G, `server.py` `Second` | open, small |
+| 21 | "Another object" may be called "Background". Then both answers read "Background, what surrounds it" with the key 0, and they mean the opposite | `people/names.py` | d55e1c3 | I, `kinds.py` `kind`: refuse it | open, small |
+| 22 | A material called `constructor`, `toString` or `__proto__` gets "function Object() { [native code] }" as its explanation. No harm beyond that | numbers 1 to 4 with these names, key E | d55e1c3 | I, `app.js` `CLASS_NOTE`: ask with `Object.hasOwn` | open, small |
+| 23 | Numbers in the masks that nobody explained: "The mask from model_1 uses class number 4, and nobody has said what that means", and below it "Fix the file and run the tool again". The file is fine: the way on is to open the folder again and say what 4 is | say what 1 to 3 are, not 4 | d55e1c3 | I, the `fix` sentence | open, small |
 
-**Not settled yet,** seen once by the dumb monkey and perhaps its own mistake: a decision in the file that the monkey did not count (seed 11, step 217, on 36a86bf). Not seen again in the 4,920 steps since.
+**Not settled yet,** seen once by the dumb monkey and perhaps its own mistake: a decision in the file that the monkey did not count (seed 11, step 217, on 36a86bf). Not seen again in the 5,600 steps since.
 
 ## Not a bug
 
@@ -44,6 +47,9 @@ the page called "not saved" counted (2), and an accepted mask was not the one on
 - Answers gone after the folder was opened as another kind of object: they are in the file, and back as soon as the right kind is chosen.
 
 ## What held
+
+**Names and numbers** (`people/names.py`): HTML, quotes, lines that run backwards and 41 letters are refused with a clear sentence. Two class numbers swapped after a decision: the image comes back to the person and its mask leaves `approved/` at once.
+Swapped back: both are there again. Another name for the object: refused, as the decisions are about the old one.
 
 **Nobody got in at the second address without the key** (`people/no_key.py`): no key, an empty one, the start that the page shows, the hash, other ways of asking, two keys in one call, a second call hidden in the first, rubbish. With the key only cases and
 decisions are there. 14 odd names for a case and 7 for a mask: no file outside the folder. The key is in no file on disk. 300 guesses at once: one was looked at.
