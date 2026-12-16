@@ -1,6 +1,8 @@
 #!/bin/bash
 # Start one overnight job, or refuse. The only way the overnight agent may start anything heavy.
 #   launch -n NAME -m GB -t HOURS [-g GPU_GB] -- uv run script.py ...     start it and return at once
+#     -g reserves GPU_GB: PyTorch in the job is capped there (gpucap/sitecustomize.py) and all reservations must fit the card;
+#     without -g the job sees no GPU at all.
 #   launch --status                                                       free memory, disk, GPU, and every job so far
 #   launch --wait                                                         return when a job ends, or after 25 minutes
 # It refuses (exit 3) if the job could leave the machine short of memory, disk or GPU memory, or if a safeguard is off.
@@ -15,6 +17,9 @@ no() { echo "REFUSED: $*" >&2; exit 3; }
 avail() { awk '/MemAvailable/ {print int($2/1048576)}' "$MEMINFO"; }
 disk() { df -Pk "$W/" | awk 'NR==2 {print int($4/1048576)}'; }
 gpu() { nvidia-smi --query-gpu=memory.free --format=csv,noheader,nounits 2>/dev/null | sort -n | tail -1 | awk '{print int($1/1024)}'; }
+gputotal() { nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits 2>/dev/null | sort -n | tail -1 | awk '{print int($1/1024)}'; }
+reserved() {   # GPU GB asked by running jobs (NAME.gpu, written at launch); their PyTorch cannot go over it
+  t=0; for u in $(scopes); do n=${u#on-}; n=${n%.scope}; [ -e "$W/$n.gpu" ] && t=$((t + $(cat "$W/$n.gpu"))); done; echo "$t"; }
 scopes() { systemctl --user list-units --type=scope --state=running --plain --no-legend 'on-*' | awk '{print $1}'; }
 teams() { systemctl --user list-units --type=service --state=running --plain --no-legend 'team-*' | awk '{print $1}'; }   # team-run jobs
 promised() {   # memory that running jobs (ours and team-run's) may still claim: their caps minus what they use now
@@ -23,7 +28,7 @@ promised() {   # memory that running jobs (ours and team-run's) may still claim:
     case "$c$n" in *[!0-9]*|'') no "cannot read the memory cap of $u" ;; esac
     [ "$c" -gt "$n" ] && t=$((t + (c - n) / 1073741824 + 1)); done; echo "$t"; }
 if [ "${1:-}" = --status ]; then
-  echo "free: memory $(avail) GB (running jobs may still take $(promised)), disk $(disk) GB, GPU $(gpu || true) GB"
+  echo "free: memory $(avail) GB (running jobs may still take $(promised)), disk $(disk) GB, GPU $(gpu || true) GB (reserved by running jobs $(reserved) of $(gputotal || true))"
   for j in "$W"/*.log; do [ -e "$j" ] || continue; n=$(basename "$j" .log)
     if [ -e "$W/$n.exit" ]; then s="ended, exit $(cat "$W/$n.exit")"; elif scopes | grep -qx "on-$n.scope"; then s=running; else s="STOPPED without an exit code (killed?)"; fi
     echo "  $n: $s"; done; exit 0; fi
@@ -45,11 +50,14 @@ scopes | grep -qx "on-$NAME.scope" && no "$NAME is already running"
 P=$(promised); A=$(avail)
 [ $((A - P - MEM)) -ge "$KEEP_MEM" ] || no "memory: $A GB free, $P promised to running jobs, $MEM asked; $KEEP_MEM must stay free"
 [ "$(disk)" -ge "$KEEP_DISK" ] || no "disk: $(disk) GB free, $KEEP_DISK must stay free"
-if [ "$GPU" -gt 0 ]; then G=$(gpu || true); [ "${G:-0}" -ge $((GPU + KEEP_GPU)) ] || no "GPU: ${G:-0} GB free, $GPU asked; $KEEP_GPU must stay free"; fi
+if [ "$GPU" -gt 0 ]; then G=$(gpu || true); [ "${G:-0}" -ge $((GPU + KEEP_GPU)) ] || no "GPU: ${G:-0} GB free, $GPU asked; $KEEP_GPU must stay free"
+  R=$(reserved); T=$(gputotal || echo 0); [ $((R + GPU + KEEP_GPU)) -le "${T:-0}" ] || no "GPU: $R GB reserved by running jobs, $GPU asked, card $T GB; $KEEP_GPU must stay free"; fi
 systemctl --user reset-failed "on-$NAME.scope" 2>/dev/null || true      # a killed job leaves its name taken
 rm -f "$W/$NAME.exit"; if [ -e "$W/$NAME.log" ]; then mv "$W/$NAME.log" "$W/$NAME.previous"; fi
 cd "$ROOT"
 export OMP_NUM_THREADS=${OMP_NUM_THREADS:-4}
+export PYTHONPATH="$ROOT/shared/overnight/gpucap${PYTHONPATH:+:$PYTHONPATH}"
+if [ "$GPU" -gt 0 ]; then export GPU_CAP_GB=$GPU; echo "$GPU" > "$W/$NAME.gpu"; else export CUDA_VISIBLE_DEVICES=; rm -f "$W/$NAME.gpu"; fi   # no -g: no GPU at all
 setsid nohup bash -c 'x=$1; shift; "$@"; echo $? > "$x"' _ "$W/$NAME.exit" \
   nice -n 10 "$SAFE" -m "${MEM}G" -n "on-$NAME" -- timeout -k 60 "${HOURS}h" "$@" > "$W/$NAME.log" 2>&1 < /dev/null 9>&- &
 for _ in $(seq 20); do { scopes | grep -qx "on-$NAME.scope" || [ -e "$W/$NAME.exit" ]; } && break; sleep .5; done   # so the next launch sees its cap
