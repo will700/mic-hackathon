@@ -85,6 +85,11 @@ uvx --from path/to/mic-hackathon/shared/app maskcheck      installed from a copy
 - **The tour never touches your own data.** The sample is a page of its own, `/sample/`, with its own run in a temporary folder. Your run carries on, and you come back to where you were.
 - The sample always uses our own judge without the model files, also with `--judge`, so it looks the same on every computer.
 
+## The public demo
+
+`demo/` makes the app into plain files for any web host, with images that were judged beforehand: [demo/README.md](demo/README.md). It is the same page, so when you add a call to the server in `mask_inbox/web`,
+add it to `CALLS` in `demo/demo.js` too. `test_app.py demo` says when one is missing. Not published.
+
 ## The judge's format
 
 `shared/interface/judgement.py` is the truth, and the docs describe it. The app runs that check on every case, and `maskcheck check-judge` runs it on something small.
