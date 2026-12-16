@@ -899,6 +899,53 @@ def test_package():
     assert not list((TMP / "far").iterdir()), "it left something in the folder it was started from"
 
 
+def test_model_files():
+    """The files for one or two masks are optional. Without them, or with a damaged one, a person decides, and the run does not notice."""
+    from unittest import mock
+    from mask_inbox.judge import models
+    good = b"a model"; digest = __import__("hashlib").sha256(good).hexdigest(); served = {"v.onnx": good, "p.onnx": b"something else"}
+
+    class Files(http.server.BaseHTTPRequestHandler):
+        asked = []
+        def log_message(self, *a): pass
+        def do_GET(self):
+            name = self.path[1:]; self.asked.append(name); self.send_response(200 if name in served else 404); self.end_headers(); self.wfile.write(served.get(name, b""))
+
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Files); threading.Thread(target=server.serve_forever, daemon=True).start()
+    here, names = TMP / "cache", {"vesicle": ("v.onnx", digest), "placenta": ("p.onnx", digest), "lamella": ("gone.onnx", digest)}
+    there = lambda yes: mock.patch.object(models.importlib.util, "find_spec", lambda n: yes)
+    version = lambda spec="built-in": judging.load_judge(spec)[1]["version"]
+    with mock.patch.object(models, "HOME", f"http://127.0.0.1:{server.server_address[1]}/"), mock.patch.object(models, "FILES", names), mock.patch.object(models, "cache", lambda: here):
+        with there(False):
+            models.fetch("vesicle"); assert not Files.asked and not models.file("vesicle"); before = version(), version("sample")
+        with there(True), contextlib.redirect_stdout(io.StringIO()) as said:
+            for object in (*names, "vesicle", "something new"):
+                models.fetch(object)
+            assert Files.asked == ["v.onnx", "p.onnx", "gone.onnx"], "it is fetched once"
+            assert models.file("vesicle") == (here / "v.onnx", digest) and not models.file("placenta") and not models.file("lamella") and [f.name for f in here.iterdir()] == ["v.onnx"]
+            assert said.getvalue().count("goes on without it") == 2 and version() != before[0] and version("sample") == before[1], "with a model it is another version, and the sample never has one"
+            (here / "v.onnx").write_bytes(b"damaged"); assert not models.file("vesicle")
+            server.shutdown(); server.server_close(); models.fetch("vesicle")  # no network
+    # a volume with one or two masks, on a computer without the files
+    f = TMP / "few"; rng = np.random.default_rng(0); ball = sum((a - 20) ** 2 for a in np.ogrid[:40, :40, :40]) < 90
+    for id, n in (("one", 1), ("two", 2)):
+        save(f / f"images/{id}.tif", (rng.normal(90, 9, ball.shape) + 40 * ball).astype(np.uint8)); [save(f / f"masks/m{k}/{id}.tif", np.roll(ball, 2 * k, 1).astype(np.uint8)) for k in range(n)]
+    with mock.patch.object(models, "fetch", lambda object: None):
+        s = go(f, object="vesicle")
+    if not models.file("vesicle"):
+        assert any("2 images have only one or two masks" in n for n in s.run["notes"]) and all(set(c["verdict"].values()) == {"review"} and c["limit"] for c in s.cases.values()), s.run["notes"]
+
+
+def test_limits():
+    """The page draws limits only where the judge has them on the score."""
+    f = folder("limits", 1); c = go(f).cases["c0"]
+    assert set(c["cuts"]) == set(judging.MODES) and all(a > b for a, b in c["cuts"].values())
+    assert go(folder("limits-one", 1, ("m",))).cases["c0"]["cuts"] is None
+    body = "def judge(*a): return good(*a)\njudge.cuts = {'cautious': (.9, .1), 'balanced': (.8, .2), 'lenient': (.7, .3)}\n"
+    assert go(f, TMP / "r-limits", spec=judge_file("limits", body)).cases["c0"]["cuts"]["lenient"] == [.7, .3]
+    fails(lambda: judging.load_judge(judge_file("limits2", body.replace(".9", ".5"))), "wrong order")
+
+
 def test_same_as_the_teams_judge():
     """The judge in the package is a copy of Will's, with other sentences. This says when his has changed, and when ours is wrong.
     With onnxruntime and the model files it also compares what happens with one or two masks: see README.md, "The judge"."""
