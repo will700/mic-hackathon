@@ -1,0 +1,45 @@
+# The app, day two: the real judge, a better error map, a public demo
+
+_2026-12-16, from 13:55, Yoel with Claude. Status: **in progress**. Yoel handed this list to one overseeing Claude (the thread "Product UI from calls"), which runs the agents below in parallel.
+Background: `shared/app/README.md` (how the app works and what it promises) and `workspaces/yoel/overnight-app.md` (last night's log)._
+
+**The aim:** by tonight the app shows real scores from our teammates' judge, its error map explains itself, and someone with two minutes can try it in a browser.
+
+## Decided by Yoel, 16 Dec
+
+- **Use the judge our teammates make, as it is.** We trust it and build the page around it. We do not tune it, question its limits or wait for a vote. It changes in their workspaces; we pick up new versions.
+- The tool's name, the licence and the public repository come later. `maskcheck` stays the working name.
+- Nothing is published without a yes from Yoel. Build the demo, do not deploy it.
+
+## Who does what
+
+| # | Job | Owns (others: touch only the lines you need) |
+|---|---|---|
+| A | The real judge in the app, and new sample images | `mask_inbox/judge/` (new), `placeholder.py`, `cli.py`, `judging.py` except `places()`, `sample/`, `make_sample.py`, `pyproject.toml`, the docs about scores and judges |
+| B | The case screen: error map, sure places first, more places | `case` half of `web/app.js` and its styles, `places()` and `MOST` in `judging.py`, `checking-images.md` |
+| C | Design polish (starts when B has landed) | `web/style.css`, the inbox half of `web/app.js`, the font |
+| D | The public demo, as plain files | `shared/app/demo/` (new) |
+| E | Windows and Linux | `.github/workflows/`, and small portability fixes anywhere in `mask_inbox/*.py` |
+| F | A page on where each model goes wrong | `mask_inbox/models.py`, `web/models.js` (new), one link in the page |
+| G | The "Connect your lab" page | `web/connect.js` (new), `lab.py`, the web addresses for it in `server.py`, `sending-images.md`, `receiving-decisions.md` |
+
+## Rules for every agent
+
+1. **Your own worktree, then `main`.** First: `git pull --rebase origin main`, `git config core.hooksPath .githooks`, and check that `data/` links to the real data. Commit small. When your part works:
+   pull with rebase, run all checks, `git push origin HEAD:main`. Never force. In a conflict keep both sides' intent: someone else is editing the next line on purpose.
+2. **One heavy job at a time on this laptop (16 GB).** Put `lockf -k ~/Developer/mic-hackathon/data/_work/heavy.lock` in front of the whole test suite, any 3D volume, any run over more than 20 images. Not around servers.
+   Wait for the lock, do not go round it. It may take several minutes, so give the command a long limit. Run the test suite in the foreground (a job started with `&` ignores Ctrl-C, which fails `test_watch`).
+   While working, run only the checks you need: `uv run shared/app/test_app.py NAME`.
+3. **Add a check for what you build** in `shared/app/test_app.py`, at the end of the file, and keep "What it promises" in `shared/app/README.md` true. A failure is never an Accept, and the person always wins.
+4. **Look at it.** For anything on the page: open it with `agent-browser` (headless, never `--session`, never `close --all`, never Yoel's own Chrome), click through it at 1280 x 800 and 390 x 844, read your own
+   screenshots, fix what is ugly or unclear. Save before and after pictures in `data/_work/shots/<your letter>/` (git ignores it). Use your own port: A 8341, B 8342, and so on. Stop your servers and close your browser when done.
+5. **The look stays.** Grey page, one blue button which is always the next step, red only for "likely wrong", class colours only on the image. Few words, plain ones, short sentences. The page says "image", files say
+   "case". No pillars, no jargon, no em dashes. If a screen needs explaining, make it simpler. Rules: `workspaces/yoel/mockup/app/design-system.html`.
+6. **Data.** Lamella: only the 132 `dev` images (`shared/splits/lamella_split.json`), never the 37 holdout. The human-corrected mask is never shown or used by the app. Nothing from Zenodo record 21804785. Credit what you show.
+7. **Keep out of** teammates' workspaces, `shared/interface/`, existing lines of `docs/decisions.md`, `workspaces/yoel/mockup/`. No Slack. The repository counts as public: no secrets, no email addresses.
+8. **Small and boring code.** Reuse what is there, no new framework, no build step, as few new packages as possible. Match the style of the file you are in.
+9. **Report** at the end, in your last message: what works and how you checked it, what does not, the paths of your pictures, and what Yoel has to decide. Say plainly what you did not test. Add a few lines to the log below.
+
+## Log
+
+- 13:55: plan written, agents started: A, B, D, E, F, G. C follows B.
