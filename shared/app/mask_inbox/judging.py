@@ -17,6 +17,7 @@ except ImportError:
     from judgement import MODES, check  # in the repository: the one home of the judge's format
 
 FLAT, DEEP, SLICES, ROW = 768, 256, 64, 8  # longest side of a flat picture, of a slice, slices shown, slices in a row
+MOST_OF_IT = .5     # a map of one or two masks that marks more than this share of the object says nothing about where it is wrong
 SUSPECT = 0.5                              # a pixel of the judge's map counts as likely wrong from here up
 LEAST, LEAST_DEEP, LEAST_ALONE = 200, 60, 4 # smallest place in display pixels: in a flat image, in a volume, and with one mask. Chosen in workspaces/yoel/one-answer
 MOST = 24                                  # how many places to keep. 63 fit in the file. The page asks about a few of them
@@ -197,6 +198,12 @@ def smooth(region, own, taken, big, least):
     return out | small[scraps] & ~taken
 
 
+def blank(object, share):
+    """Does the map of one or two masks say nothing? share: how much of what the mask marks is red."""
+    from .judge import models
+    return not models.file(object) or share > MOST_OF_IT
+
+
 def places(bad, masks, i, least, doubt):
     """The error map of mask i as a short list of places: the sure ones first, the biggest first in each group. Each says what every
     mask has there. Also a picture with the number of the place in each of its pixels. doubt: how strong the
@@ -372,13 +379,18 @@ def judge_arrays(case, kind, judge, cuts, entry, seen):
         warm.append(heat(cube(map), fz, f) if len(masks) < 3 else np.mean([small[len(warm)] != m for k, m in enumerate(small) if k != len(warm)], 0, dtype=np.float32))
         del map
     bad = np.stack([shrink(cube(m), fz, f, how).astype(bool) for m in marks])
+    # With one or two masks and without the file of a reference model, the judge's map is of no use: nearly all red for lamellae, with 2 in 100 of it really wrong, and empty for
+    # vesicles. Then it is better to say that nobody knows than to send a person to 24 wrong places, or to let them think that all is well. Measured: workspaces/yoel/one-mask
+    blind = [kind.get("deep") is not None and len(masks) < 3 and blank(object, bad[i][small[i] > 0].mean()) for i in range(len(masks))]
+    for i in np.flatnonzero(blind):
+        bad[i], marks[i][...] = False, False
 
     one = len(masks) == 1
     found, numbers = zip(*(places(bad[i], small, i, LEAST_ALONE if one else LEAST_DEEP if deep else LEAST, warm[i]) for i in range(len(masks))))
     level = np.where(bad, np.clip(np.round([126 * (w - SUSPECT) for w in warm]), 1, 63), 0).astype(np.uint16)  # 1 to 63: a doubt from 0.5 to 1
     for i, (m, source) in enumerate(zip(said["masks"], sources)):
         entry["masks"].append({"source": source, "rank_score": number(m["rank_score"]), "quality": number(m["quality"]),
-                               "reasons": reasons(m), "flags": found[i], **({"profile": bad[i].sum((1, 2)).tolist()} if deep else {})})
+                               "reasons": reasons(m), "flags": found[i], **({"blind": True} if blind[i] else {}), **({"profile": bad[i].sum((1, 2)).tolist()} if deep else {})})
     order = sorted(range(len(masks)), key=lambda i: -said["masks"][i]["rank_score"])
     best = entry["masks"][order[0]]
     D, H, W = grey.shape
@@ -386,7 +398,9 @@ def judge_arrays(case, kind, judge, cuts, entry, seen):
     w, h = min(W, H * 1.5), min(H, W / 1.5)  # the middle of the picture, 3 wide to 2 high
     thumb = [int((W - w) / 2), int((H - h) / 2), max(1, int(w)), max(1, int(h))]
     entry.update(size=[W, H], slices=D, raw=[X, Y, Z], step=[f, fz], thumb=thumb, order=order, verdict=dict(said["verdict"]), why=said["why"], cuts=best["quality"] is not None and cuts(object, len(masks)) or None)
-    if "review" in said["verdict"].values():
+    if blind[order[0]] and "review" in said["verdict"].values():
+        entry["why"] = entry["limit"] = f"With {'one mask' if one else 'two masks'}, the tool cannot say where {'it is' if one else 'they are'} wrong. Look for yourself."
+    elif "review" in said["verdict"].values():
         entry["why"], entry["limit"] = question(best["flags"], names, one) or said["why"], said["why"]  # what to look at, and why it asks at all
     elif "reject" not in said["verdict"].values():
         entry["why"] = "The tool found no reason to ask you."

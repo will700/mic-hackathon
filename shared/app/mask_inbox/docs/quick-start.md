@@ -66,13 +66,9 @@ maskcheck my-images
 
 Results are saved all the time, in `my-images/results`. Open the same folder again to go on.
 
-**Three or more models are best.** With one or two masks for an image, the tool asks you about nearly all of them. For volumes, this larger install lets it accept some by itself:
 
-```sh
-uv tool install "maskcheck[models] @ git+https://github.com/will700/mic-hackathon#subdirectory=shared/app"
-```
+**Three or more models are best.** With one or two masks for an image, the tool asks you about nearly all of them. For those it fetches a file of 30 MB from GitHub once. [More about one or two masks](your-folder.md#one-or-two-masks)
 
-[More about one or two masks](your-folder.md#one-or-two-masks)
 
 ## 4. Use the masks
 

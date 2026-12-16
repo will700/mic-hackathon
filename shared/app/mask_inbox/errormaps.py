@@ -151,6 +151,8 @@ def write(store, which="best", what="error-maps"):
         if maps:
             swap_in(folder / PLACES, store.csv([["case", "mask", "source", "place", "slice", "x0", "y0", "x1", "y1", "size", "value", "mask_says", "others_say"], *spots]).encode())
         swap_in(folder / table, store.csv([head + (["lines"] if maps else []), *done]).encode())
+    if not done and cases:
+        raise Problem("There is no error map to save. With one or two masks for each image, the tool cannot say where they are wrong." if maps else "There is nothing to draw yet.")
     return folder, len(done)
 
 

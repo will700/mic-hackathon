@@ -307,11 +307,11 @@ const listing = () => { const list = inRoute(tab); return list.length ? `${colum
 const row = (c) => {
   const a = said(c), m = c.masks.length && best(c), f = m ? first(c, m) : 0, r = route(c), q = m ? m.quality : null;
   const line = a.outcome === 'accept' ? `You accepted mask ${a.mask + 1}${a.like ? ` beside ${short(a.like)}, which looks the same` : ''}${a.corrected ? `, corrected in ${plural(a.corrected.places, 'place')}` : ''}.` : a.outcome === 'reject' ? `You sent it back. Next step: ${STEP[a.next]}.`
-    : held(c) || (r !== 'review' ? '' : c.why === c.limit && c.masks.length > 1 ? 'Nothing stands out, so look for yourself.' : c.why.replace('The masks disagree. ', ''));  // the judge's own long sentence is under "What the tool checked"
+    : held(c) || (r !== 'review' ? '' : c.why === c.limit && c.masks.length > 1 && !best(c)?.blind ? 'Nothing stands out, so look for yourself.' : c.why.replace('The masks disagree. ', ''));  // the judge's own long sentence is under "What the tool checked"
   const done = Object.keys(a.flags || {}).filter((k) => k.startsWith(`${c.order[0]}:`) && +k.split(':')[1] < f).length, top = c.order.slice(0, 3).map((i) => i + 1).join(', ');
   return `<li data-id="${esc(c.id)}"><a class="row" href="#/case/${encodeURIComponent(c.id)}">${thumb(c)}
     <div><span class="first"><span class="id">${named(c.id)}</span> ${c.slices > 1 ? `<span class="subtle small">${c.raw[2]} slices</span>` : ''} <span class="subtle small why">${r === 'review' ? reason(c) : ''}</span></span>${line ? `<p>${esc(line)}</p>` : ''}</div>
-    <span class="cell"><small>Places</small>${f ? (done ? `${done} of ${f} done` : f) : m ? `<i>${m.flags.length ? 'none clear' : 'none'}</i>` : ''}</span>
+    <span class="cell"><small>Places</small>${f ? (done ? `${done} of ${f} done` : f) : m ? `<i>${m.blind ? 'cannot tell' : m.flags.length ? 'none clear' : 'none'}</i>` : ''}</span>
     <span class="cell"><small>Ranking</small>${!m ? '' : c.masks.length === 1 ? 'one mask' : `${top}${c.order.length > 3 ? ` <i>+${c.order.length - 3}</i>` : ''}`}</span>
     <span class="cell big-n"><small>Score</small>${q != null ? Math.round(q * 100) : m ? '<i>none</i>' : ''}</span>
     ${icon('next', 18)}</a></li>`;
@@ -669,7 +669,7 @@ function caseView(c, checking) {
     $('.zoom canvas').setAttribute('aria-label', view === 'none' ? 'The image' : view === 'error' ? `The image, with where mask ${sel() + 1} is likely wrong` : `The image with mask ${sel() + 1}${fixed().length && view !== 'before' ? ', corrected' : ''}`);
     outlines();
     $('.map canvas').getContext('2d').drawImage($('.zoom canvas'), 0, 0);
-    document.querySelectorAll('[data-look]').forEach((b) => { const k = b.dataset.look; b.setAttribute('aria-checked', k === view); b.hidden = k === 'before' ? !fixed().length : k === 'error' && st.step !== 'result'; if (k === 'mask') b.textContent = fixed().length ? 'Corrected' : 'Mask'; });
+    document.querySelectorAll('[data-look]').forEach((b) => { const k = b.dataset.look; b.setAttribute('aria-checked', k === view); b.hidden = k === 'before' ? !fixed().length : k === 'error' && (st.step !== 'result' || c.masks[sel()].blind); if (k === 'mask') b.textContent = fixed().length ? 'Corrected' : 'Mask'; });
     $('.looks').hidden = asking();  // while asking there is the plain image: it says nothing about any mask
     $('.keys').innerHTML = view === 'none' && !two_ ? '' : (view === 'error' ? [scaleBar()] : st.data ? legend.filter((_, k) => has(k + 1)) : legend).join('');
     if (c.slices > 1) {
@@ -785,6 +785,7 @@ function caseView(c, checking) {
     if (held(c)) return [said(c).held === 'changed' ? 'This image or its masks changed' : said(c).held === 'answers' ? 'Your answers changed' : 'The tool leaves this one to you', held(c)];
     if (r === 'accept') return [`The tool accepted mask ${top + 1}`, 'This mask is used, unless you decide otherwise.'];
     if (r === 'reject') return ['The tool sent this back', 'No mask is good enough. It needs a new image or new masks, unless you accept one.'];
+    if (best(c).blind) return ['Look for yourself', c.why.replace(/ Look for yourself\.$/, '')];
     const places_ = first(c, best(c)), more = c.limit && (c.problem || !places_ && !compared(c)) ? ` ${c.limit}` : '';  // else it stands with the checks
     const shy = compared(c) && !places_ && unseen(top).length;  // "nothing stands out" alone led a person in a hurry to accept (design-critics/round-two-first-time.md)
     if (shy) return [`No clear mistake, but ${plural(shy, 'place')} to check`, `There, only some of the other masks disagree with mask ${top + 1}.${more}`];
@@ -859,7 +860,7 @@ function caseView(c, checking) {
       const n = open_ || !left ? Math.min(ROUND, rest) : left, all = open_ || !left ? rest : left, sure = n && c.masks[on].flags[unseen(on)[0]].sure;
       const nudge = open_ && compared(c) && !told(c).length && !reask;  // no clear place and no answer yet: then looking at the others is the next step, and not Accept
       const calm = !check && n && !locked() ? `<button class="btn ${nudge ? 'tall main' : 'quiet'}" id="again">${icon('flag')}Check ${all > n ? `the next ${n} of ${all}` : nudge ? plural(n, 'place') : `${n === 1 ? 'one' : n} ${sure ? (t ? 'more ' : '') : 'less clear '}${n === 1 ? 'place' : 'places'}`}${reask ? '' : '<kbd>C</kbd>'}</button>` : '';
-      main = `<div class="part"><h2 class="head" tabindex="-1">${head}</h2><p>${esc(text)}</p>${st.last ? '<button class="link" id="undo">Undo last answer</button>' : ''}${said(c).outcome ? '<button class="link" id="reopen">Undo decision</button>' : ''}${c.slices > 1 || check || locked() ? '' : `<button class="link" id="missed">Mark a mistake it missed</button>`}</div><div class="part" id="scores">${ranking()}</div>${spots()}`;
+      main = `<div class="part"><h2 class="head" tabindex="-1">${head}</h2><p>${esc(text)}</p>${st.last ? '<button class="link" id="undo">Undo last answer</button>' : ''}${said(c).outcome ? '<button class="link" id="reopen">Undo decision</button>' : ''}${c.slices > 1 || check || locked() ? '' : `<button class="link" id="missed">${c.masks[sel()].blind ? "Mark a mistake" : "Mark a mistake it missed"}</button>`}</div><div class="part" id="scores">${ranking()}</div>${spots()}`;
       foot = `${open_ && t && stuck ? '<p class="small">This is your call. The mask is wrong in places you checked.</p>' : ''}${check}${reask}${nudge ? calm : ''}${fix}${accept}${nudge ? '' : calm}<p class="small subtle or">${r === 'reject' ? 'What should happen next?' : 'Or send it back'}</p>${back}`;
     }
     $('.panel').innerHTML = `<div class="scroll">${main}</div><div class="foot">${foot}</div>`;

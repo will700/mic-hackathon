@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11,<3.15"
-# dependencies = ["numpy", "tifffile", "imagecodecs", "mrcfile>=1.5", "pillow", "scipy", "scikit-image"]
+# dependencies = ["numpy", "tifffile", "imagecodecs", "mrcfile>=1.5", "pillow", "scipy", "scikit-image", "onnxruntime; sys_platform != 'darwin' or (platform_machine == 'arm64' and platform_release >= '23')"]
 # ///
 """Checks the parts that can break: uv run shared/app/test_app.py   (about a minute, makes its own small images, needs no dataset. The last check needs uv, and a network the first time)"""
 import concurrent.futures, contextlib, csv, gzip, http.client, http.server, io, json, multiprocessing, os, pathlib, re, shutil, signal, socket, struct, subprocess, sys, tempfile, threading, time, tomllib, traceback, urllib.error, urllib.request, zipfile
@@ -15,6 +15,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 TMP = pathlib.Path(tempfile.mkdtemp(prefix="app-test-")) if __name__ == "__main__" else None  # not once more in every process of the judge
 if TMP:
     os.environ["APPDATA" if os.name == "nt" else "XDG_CONFIG_HOME"] = str(TMP / "config")  # where the lab's address is kept. Not yours
+    os.environ[f"{NAME.upper()}_MODELS"] = str(TMP / "no models")  # the checks fetch nothing, and judge one or two masks as on a computer without the files
 
 
 def begin(args, **more):
@@ -1084,7 +1085,8 @@ def test_model_files():
     here, names = TMP / "cache", {"vesicle": ("v.onnx", digest), "placenta": ("p.onnx", digest), "lamella": ("gone.onnx", digest)}
     there = lambda yes: mock.patch.object(models.importlib.util, "find_spec", lambda n: yes)
     version = lambda spec="built-in": judging.load_judge(spec)[1]["version"]
-    with mock.patch.object(models, "HOME", f"http://127.0.0.1:{server.server_address[1]}/"), mock.patch.object(models, "FILES", names), mock.patch.object(models, "cache", lambda: here):
+    with mock.patch.dict(os.environ), mock.patch.object(models, "HOME", f"http://127.0.0.1:{server.server_address[1]}/"), mock.patch.object(models, "FILES", names), mock.patch.object(models, "cache", lambda: here):
+        del os.environ[models.FOLDER]
         with there(False):
             models.fetch("vesicle"); assert not Files.asked and not models.file("vesicle"); before = version(), version("sample")
         with there(True), contextlib.redirect_stdout(io.StringIO()) as said:
@@ -1105,7 +1107,7 @@ def test_model_files():
     with mock.patch.object(models, "fetch", lambda object: None):
         s = go(f, object="vesicle")
     if not models.file("vesicle"):
-        assert any("2 images have only one or two masks" in n for n in s.run["notes"]) and all(set(c["verdict"].values()) == {"review"} and c["limit"] for c in s.cases.values()), s.run["notes"]
+        assert any("2 images have only one or two masks" in n and "cannot say where" in n for n in s.run["notes"]) and all(set(c["verdict"].values()) == {"review"} and c["limit"] for c in s.cases.values()), s.run["notes"]
 
 
 def test_limits():
@@ -2387,6 +2389,20 @@ def test_quality_drops():
     put([case(50 + n, .95 + n / 1000) for n in range(20)]); put([case(80 + n, .1) for n in range(6)]); assert s.drop(wait(), True) == "080", s.drop(wait(), True)
     again = Store(s.path, create=True); again.cases = s.cases; assert again.drop(wait(), True) == "080"; s.say([{"kind": "drop"}]); assert s.drop(wait(), True) is None
     s.approved.stop(); again.approved.stop()
+
+
+def test_one_mask_without_the_file():
+    """Without a reference model the map of one or two masks is nearly all red and nearly all of it is wrong (workspaces/yoel/one-mask). So there is none, and the tool says so. It never says that nothing is wrong."""
+    from mask_inbox import errormaps
+    for n, words in ((1, "With one mask"), (2, "With two masks")):
+        f = folder(f"only{n}", 2, [f"model_{k}" for k in range(1, n + 1)]); s = go(f); c = s.cases["c0"]
+        assert set(c["verdict"].values()) == {"review"} and c["why"].startswith(words) and "Look for yourself" in c["why"] and all(m["blind"] and not m["flags"] for m in c["masks"]), c
+        assert not (np.frombuffer(gzip.decompress((f / f"results/cases/{c['file']}.masks.gz").read_bytes()), "<u2") >> 4).any() and {r["places_to_check"] for r in csv.DictReader(open(f / "results/scores.csv"))} == {""} and "cannot say where" in s.run["notes"][0]
+        fails(lambda: errormaps.write(s), "no error map to save"); assert errormaps.write(s, what="pictures")[1] == 2
+        say = lambda **d: s.say([{"case": "c0", "files": c["files"], "judge": c["judge"], **d}]); say(kind="spot", spot=None, path=[[60, 50], [90, 50], [90, 70], [60, 70]], says=3); say(kind="decision", outcome="accept", mask=1, corrected=correct.fixes(c, s.said("c0")["c0"], 0)[1]); assert s.said("c0")["c0"]["corrected"]["places"] == 1, "they can still mark what they see"
+    # a judge of their own, and three masks, are not touched by this
+    all_red = judge_file("red", "def judge(image, masks, *a):\n    r = good(image, masks, None, v='review')\n    for x in r['masks']: x['map'] = np.ones(image.shape)\n    return r\n"); assert go(f, TMP / "own-red", spec=all_red).cases["c0"]["masks"][0]["flags"]
+    assert not any("blind" in m for m in go(folder("three", 1)).cases["c0"]["masks"])
 
 
 if __name__ == "__main__":

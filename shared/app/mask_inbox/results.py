@@ -501,7 +501,7 @@ class Store:
                 for rank, i in enumerate(c["order"], 1):
                     m = c["masks"][i]
                     rows.append([c["id"], rank, i + 1, m["source"], pc(m["rank_score"]), pc(m["quality"]),
-                                 len(m["flags"]), c["placeholder_scores"], *(pc({r["key"]: r["score"] for r in m["reasons"]}.get(k)) for k in keys)])
+                                 "" if m.get("blind") else len(m["flags"]), c["placeholder_scores"], *(pc({r["key"]: r["score"] for r in m["reasons"]}.get(k)) for k in keys)])
         else:
             rows = [["case", "mask", "place", "slice", "box_x0_y0_x1_y1", "mask_says", "others_say", "person_says", "placeholder_scores"]]
             for id, s in said.items():
@@ -603,11 +603,11 @@ class Runner:
             return self.plan(readers.scan(self.folder, empty=self.watch), busy)
 
     def alone_note(self, found):
-        """One or two masks of a volume need a model file (judge/models.py). Say so if it is not here, as the person may wonder why nothing is accepted."""
+        """One or two masks need a model file (judge/models.py). Say so if it is not here, as the person may wonder why they see no error map, and why nothing is accepted."""
         from .judge import models
-        if self.spec != "built-in" or self.object == "lamella" or self.object not in models.FILES or not (n := sum(0 < len(c["masks"]) < 3 for c in found["cases"])):
+        if self.spec != "built-in" or self.object not in models.FILES or not (n := sum(0 < len(c["masks"]) < 3 for c in found["cases"])):
             return []
-        return [] if models.file(self.object) else [f"{n} image{'s have' if n > 1 else ' has'} only one or two masks, so the tool asks you about {'them' if n > 1 else 'it'}. With an extra file it can accept some of those by itself. How: Docs, Your folder, One or two masks."]
+        return [] if models.file(self.object) else [f"{n} image{'s have' if n > 1 else ' has'} only one or two masks, and the extra file for those is not here. So the tool cannot say where they are wrong{'' if self.object == 'lamella' else ', and accepts none of them by itself'}. How to get the file: Docs, Your folder, One or two masks."]
 
     def person_note(self):
         free = OBJECTS[self.object].get("free")

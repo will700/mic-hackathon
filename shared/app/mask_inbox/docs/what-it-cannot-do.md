@@ -90,7 +90,7 @@ It takes 5 to 14 images to notice. No message does not mean that all is well. No
 
 ## One or two masks
 
-The tool compares masks, so it needs three or more. With one or two it asks you, and marks places that look odd. For volumes, an extra file lets it accept some by itself: [One or two masks](your-folder.md#one-or-two-masks).
+The tool compares masks, so it needs three or more. With one or two, it compares them with a mask that a model of ours draws, and fetches [a file](your-folder.md#one-or-two-masks) for that. Without the file it cannot say where a mask is wrong, so it shows no error map and no places.
 
 ## Another object
 

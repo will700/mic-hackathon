@@ -8,10 +8,10 @@ name = "maskcheck"  # the working name: here, in the line under [project.scripts
 version = "0.1.0"
 description = "Open a folder of microscope images and masks, and find the masks you cannot trust"
 requires-python = ">=3.11,<3.15"  # scikit-image has nothing ready for 3.15 yet, and most people cannot build it. Also in run.py and the checks
-dependencies = ["numpy", "tifffile", "imagecodecs", "mrcfile>=1.5", "pillow", "scipy", "scikit-image"]
+dependencies = ["numpy", "tifffile", "imagecodecs", "mrcfile>=1.5", "pillow", "scipy", "scikit-image", "onnxruntime; sys_platform != 'darwin' or (platform_machine == 'arm64' and platform_release >= '23')"]
 
 [project.optional-dependencies]
-models = ["onnxruntime"]  # for the reference models of the judge (mask_inbox/judge/models.py). Not for everyone: it has no version for Macs with an Intel chip
+models = []  # what it held is in the normal install since 16 Dec. Kept, so that an old command still works
 
 [project.scripts]
 maskcheck = "mask_inbox.cli:main"

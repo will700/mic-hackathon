@@ -5,7 +5,7 @@ NAME = "maskcheck"  # a working name. The real one is not chosen. It is written 
 REPOSITORY = "https://github.com/will700/mic-hackathon"  # where strangers get the code and the model files. Also written in the docs. To move: README.md, "Moving to another repository"
 PASSWORD = f"{NAME.upper()}_PASSWORD"  # the environment variable that opens --listen
 SECRET = f"{NAME.upper()}_WEBHOOK_SECRET"  # and the one that signs messages to the lab, if the tool should not make one itself
-FORMAT = 6          # raise it when the files in a results folder change shape, or when an old result may be wrong. Every case is then judged again
+FORMAT = 7          # raise it when the files in a results folder change shape, or when an old result may be wrong. Every case is then judged again
 HERE = pathlib.Path(__file__).resolve().parent
 SHARED = HERE.parents[1]  # shared/, where the interface checker and the lamella split live. Not there once the app is installed
 

@@ -84,17 +84,21 @@ If the masks mark only one thing, leave out `--numbers`. At most 7 names are pos
 
 ## One or two masks
 
-With one or two masks there is too little to compare, so the tool asks you.
+With one or two masks there is too little to compare, so the tool asks you. It then compares each mask with one that a model of ours draws. It fetches the file for that once: 30 MB from GitHub.
 
-**Volumes:** with this larger install, the tool draws a mask of its own to compare with, and accepts some images by itself.
+| | With the file | Without it |
+|---|---|---|
+| **Where a mask may be wrong** | Error map and places | Nothing. It says "Look for yourself" |
+| **Vesicles and placenta** | Some are accepted by themselves | You decide |
+| **Lamellae** | You decide | You decide |
+
+If the file cannot be fetched, the inbox says so. Start the tool again later, and it tries again. For a computer without internet, get the files from [the release](https://github.com/will700/mic-hackathon/releases/tag/judge-weights), and put the name of their folder in `MASKCHECK_MODELS`:
 
 ```text
-uv tool install "maskcheck[models] @ git+https://github.com/will700/mic-hackathon#subdirectory=shared/app"
+export MASKCHECK_MODELS="$PWD/maskcheck-models"
 ```
 
-It fetches a file of 30 MB from GitHub once. If that fails, it goes on without it and asks you. For a computer without internet, get the files from [the release](https://github.com/will700/mic-hackathon/releases/tag/judge-weights), and put the name of their folder in `MASKCHECK_MODELS`. On Windows: `$env:MASKCHECK_MODELS = "$PWD\maskcheck-models"`.
-
-**Lamellae:** this install gives better places to check. You still decide.
+On Windows: `$env:MASKCHECK_MODELS = "$PWD\maskcheck-models"`. Macs with an Intel chip or macOS 13 cannot use the file. [How good the map of one mask is](what-it-cannot-do.md#one-or-two-masks)
 
 ## If your masks look different
 

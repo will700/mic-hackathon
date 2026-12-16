@@ -1,9 +1,9 @@
 """The reference models: for an image with one or two masks, a small network we trained draws a mask of its own to compare with. The
 work of Will's day-run Claude: workspaces/will/dayrun/reference/reference_check.py. The maths is theirs, unchanged.
 
-They are optional. A model needs the package onnxruntime (the extra "models") and a file of about 30 MB, which is fetched once. Without
+They are optional. A model needs the package onnxruntime (in the normal install, but it does not exist for every computer, such as Macs with an Intel chip) and a file of about 30 MB, which is fetched once. Without
 them the judge still works, and leaves images with one or two masks to a person."""
-import functools, hashlib, http.client, importlib.util, os, pathlib, sys, tempfile, urllib.error, urllib.request
+import functools, hashlib, http.client, importlib.util, os, pathlib, socket, sys, tempfile, urllib.error, urllib.parse, urllib.request
 import numpy as np
 from .. import NAME, OBJECTS, REPOSITORY
 
@@ -49,6 +49,8 @@ def fetch(object):
     if os.environ.get(FOLDER) or not importlib.util.find_spec("onnxruntime") or file(object):
         return
     try:
+        if not urllib.request.getproxies():  # no internet: say so in seconds, and do not wait two minutes for the long limit below
+            socket.create_connection((urllib.parse.urlsplit(HOME).hostname, urllib.parse.urlsplit(HOME).port or 443), 5).close()
         cache().mkdir(parents=True, exist_ok=True)
         for again in (True, False):  # 30 MB on a slow line: a minute without a word is allowed, and one more try
             try:

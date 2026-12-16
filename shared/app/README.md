@@ -49,8 +49,9 @@ uvx --from path/to/mic-hackathon/shared/app maskcheck      installed from a copy
      compares 16 of them. A new version is judged again by itself in every results folder.
 - **Vesicles keep their Accept** (Yoel, 16 Dec; why: `AGENTS.md`, open questions). Will's `judge_with_reference_accept_safe` turns it off; in our copy that would be `NEVER_ACCEPT` in `judge/__init__.py`.
 - **The model files** for one or two masks are on the release [`judge-weights`](https://github.com/will700/mic-hackathon/releases/tag/judge-weights). `mask_inbox/judge/models.py` holds their address
-  and their digests. For the check above: `gh release download judge-weights --dir data/_work/judge-weights`. The package `onnxruntime` is the extra `models` and not always installed, as it has no version
-  for Macs with an Intel chip.
+  and their digests. For the check above: `gh release download judge-weights --dir data/_work/judge-weights`. The package `onnxruntime` is in the normal install since 16 Dec, as without it the tool says nothing about where one
+  mask is wrong: 25 MB more to download, 82 MB more on disk (188 to 270). The line in `pyproject.toml` leaves it out on Macs with an Intel chip or macOS 13, where uv would find nothing to install. While this
+  repository is private, the tool gets a 404 for the files, says so, and goes on without them.
 - **For anything else,** `judge/general.py` is a copy of his `judge_general` (`workspaces/will/dayrun/reference/judge_general.py`). `uv run shared/app/test_app.py something` compares the two.
 - **Where the limits are drawn:** only lamella images with three or more masks have limits on the score. For volumes the limit is on the overlap, so the page shows none (`cuts` in `judge/__init__.py`).
 

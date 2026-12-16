@@ -40,7 +40,7 @@ New images never move the list while you look at it. **Update the list** puts th
 | Red | The other masks disagree there. Light red is half of them, dark red is all of them |
 | A white outline with a number | Likely wrong, as most of the others disagree |
 
-Beside the image it says what is wrong. Point at a line to light up its place, or click to go there. With one or two masks there is little to compare, so you see the largest doubts.
+Beside the image it says what is wrong. Point at a line to light up its place, or click to go there. With one or two masks you see the largest doubts, or none if the tool [cannot tell](your-folder.md#one-or-two-masks).
 
 ## Answering a question
 
