@@ -465,10 +465,10 @@ body:has(.connect) #lab { display: none; }  /* this page says it itself */
 
 /* A or B: the same place twice. One above the other on a phone */
 .view.both { display: block; }
-.pair { position: absolute; inset: var(--s-4); display: grid; grid-template: minmax(0, 1fr) / 1fr 1fr; gap: var(--s-3); }
-.pair figure { position: relative; margin: 0; overflow: hidden; border-radius: var(--r-1); }
-.pair canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; }
-.pair figcaption { position: absolute; top: var(--s-2); left: var(--s-2); display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--paper); color: var(--ink); font-size: var(--t-16); font-weight: var(--medium); pointer-events: none; }
+.view .pair { position: absolute; inset: var(--s-4); display: grid; grid-template: minmax(0, 1fr) / 1fr 1fr; gap: var(--s-3); }
+.view .pair figure { position: relative; margin: 0; overflow: hidden; border-radius: var(--r-1); }
+.view .pair canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+.view .pair figcaption { position: absolute; top: var(--s-2); left: var(--s-2); display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--paper); color: var(--ink); font-size: var(--t-16); font-weight: var(--medium); pointer-events: none; }
 .under { position: relative; }
 .under .map { top: 12px; width: 92px; }
 #plain { user-select: none; -webkit-user-select: none; touch-action: none; }
@@ -479,7 +479,7 @@ body:has(.connect) #lab { display: none; }  /* this page says it itself */
 .answers.pick b { font-size: var(--t-24); }
 .others.finer { grid-auto-flow: row; }
 @media (max-width: 900px) {
-  .pair { inset: 0; grid-template: 1fr 1fr / minmax(0, 1fr); gap: 4px; }
+  .view .pair { inset: 0; grid-template: 1fr 1fr / minmax(0, 1fr); gap: 4px; }
   .view.both { height: min(96vw, 50vh); }
   .view.both ~ .under .map { display: none; }
   .answers.pick .answer { min-height: 56px; }

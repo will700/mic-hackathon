@@ -27,6 +27,9 @@ try:
         page.locator(".btn.main:visible").first.click(); page.wait_for_timeout(1500); page.screenshot(path=f"{out}/question.png")
         page.keyboard.press("u"); page.wait_for_timeout(1000); page.screenshot(path=f"{out}/answered.png")
         said = [says for c in state()["cases"] for says in c["said"].get("flags", {}).values()]
+        # the other screens: nothing lies over their buttons (trial: would this click arrive?)
+        page.goto(address.replace("sample/", "")); page.locator("#choose").click(trial=True, timeout=5000); page.locator("#try").click(trial=True, timeout=5000); page.screenshot(path=f"{out}/start.png")
+        page.goto(address.replace("sample/", "#/connect")); page.locator("[data-place=network]").click(timeout=5000); page.locator("#turn-on .main").click(trial=True, timeout=5000); page.screenshot(path=f"{out}/connect.png")
         page.goto(address.replace("sample/", "docs/")); page.wait_for_selector("#page h1"); page.screenshot(path=f"{out}/docs.png")
         assert said == ["unsure"] and not odd, (said, odd)
         print("ok ", channel, b.version); b.close()
