@@ -31,7 +31,8 @@ const MODES = {  // how often the tool asks a person
   cautious: ['Cautious', 'Asks about anything it doubts.'], balanced: ['Balanced', 'Asks when it is not sure.'], lenient: ['Lenient', 'Asks only about the hardest. More mistakes can slip through.'],
 };
 const CLASS_NOTE = { Lamella: 'the thin slab', Platinum: 'protective layer on its edge', Crack: 'a crack or hole', Vacuum: 'empty space', Background: 'what surrounds it', Vesicle: 'a small round bubble', Tissue: 'part of the placenta tree' };
-const SAMPLE = location.pathname.startsWith('/sample/');
+const DEMO = window.DEMO;  // the public demo, shared/app/demo: this same page with finished results, and a script in the place of the tool
+const SAMPLE = !!DEMO || location.pathname.startsWith('/sample/');
 const CLASS_RGB = [null, [245, 166, 35], [46, 158, 79], [229, 56, 59], [242, 210, 27]], SINGLE = [40, 184, 176];
 
 
@@ -133,9 +134,9 @@ const inRoute = (r) => { const l = judged().filter((c) => route(c) === r); retur
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
 const notice = () => ((RUN ? RUN.placeholder : true) ? `<div class="notice">${icon('info')} Placeholder scores. There is no real judge yet, so do not use them.</div>` : '<div class="notice" hidden></div>') + offline() + `<div id="lab" role="status">${labLine()}</div>`
-  + (SAMPLE ? `<div class="notice sample"><span>These are sample images. Nothing you do here is kept.</span><a href="${home()}">${memory('own') ? 'Back to your images' : 'Open your own folder'}</a></div>` : '');
+  + (DEMO ? DEMO.bar() : SAMPLE ? `<div class="notice sample"><span>These are sample images. Nothing you do here is kept.</span><a href="${home()}">${memory('own') ? 'Back to your images' : 'Open your own folder'}</a></div>` : '');
 // In a tab of its own, so whatever they have open here stays as it is
-const docsLink = (page = '') => `<a class="btn quiet" href="/docs/${page}" target="_blank" title="Opens in a new tab">Docs</a>`;
+const docsLink = (page = '') => `<a class="btn quiet" href="docs/${page}" target="_blank" title="Opens in a new tab">Docs</a>`;
 const routeChip = (r) => `<span class="route ${r}">${icon(ROUTES[r].icon, 14)}${ROUTES[r].name}</span>`;
 const picture = (c, ending) => `results/cases/${encodeURIComponent(c.file)}.${ending}?v=${c.files}-${c.judge}`;  // a new result is a new address
 const thumb = (c) => {
@@ -154,7 +155,7 @@ function queue() {
   <header class="top"><a class="brand" href="#/">Segmentation check</a><span class="grow">${noteHtml()}</span>
     ${docsLink()}
     <button class="btn" id="tour-again" aria-label="Take the tour">${icon('info')}<span class="hide-small">Take the tour</span><span class="only-small">Tour</span></button>
-    ${RUN.serves ? '' : '<a class="btn quiet hide-small" id="new-run" href="/#/start">New run</a>'}
+    ${RUN.serves ? '' : `<a class="btn quiet hide-small" id="new-run" href="${DEMO ? '' : '/'}#/start">New run</a>`}
     <details class="menu modes"><summary class="btn quiet"><span>${MODES[mode][0]}<span class="hide-small"> mode</span></span>${icon('down')}</summary>
       <div class="sheet"><h2 id="mode-h">How often should it ask you?</h2>
         <div role="radiogroup" aria-labelledby="mode-h">${Object.entries(MODES).map(([k, [n, what]]) => `<button role="radio" data-mode="${k}" aria-checked="${k === mode}"><span><b>${n}</b>${what}</span><span class="num"></span></button>`).join('')}</div>
@@ -168,7 +169,7 @@ function queue() {
       <button role="tab" data-tab="${k}" aria-selected="${k === tab}"><b></b><span class="name">${icon(r.icon, 18)}${r.name}${r.formal ? ` <span class="formal">(${r.formal})</span>` : ''}</span><small>${r.what}</small></button>`).join('')}</div>
     <div id="list">${list.length ? `${columns()}<ol class="list">${list.map(row).join('')}</ol>` : empty()}</div>
     <p class="small subtle" id="models"></p>
-    ${SAMPLE ? `<p class="small subtle">Images and masks: Casper Berger and Michele Darrow, <a href="https://doi.org/10.5281/zenodo.24786597" target="_blank" rel="noopener">Zenodo 24786597</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. We made them smaller.</p>` : ''}
+    ${DEMO ? DEMO.credit() : SAMPLE ? `<p class="small subtle">Images and masks: Casper Berger and Michele Darrow, <a href="https://doi.org/10.5281/zenodo.24786597" target="_blank" rel="noopener">Zenodo 24786597</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. We made them smaller.</p>` : ''}
   </main>`;
   document.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => { tab = b.dataset.tab; queue(); $(`[data-tab="${tab}"]`).focus(); }));
   document.querySelectorAll('[data-mode]').forEach((b) => (b.onclick = async () => { await tell([{ kind: 'mode', mode: b.dataset.mode }]); queue(); $('.menu.modes').open = true; $(`[data-mode="${mode}"]`).focus(); }));
@@ -619,11 +620,12 @@ function showNote() { const el = $('.top .grow'); if (el) { el.innerHTML = noteH
 
 /* Start: choose a folder, say what is in it, go */
 function start() {
+  if (DEMO) return DEMO.start();
   $('#app').innerHTML = `${notice()}
   <header class="top"><a class="brand" href="#/">Segmentation check</a><span class="grow"></span>${docsLink()}${RUN ? `<a class="btn quiet" href="#/">${icon('back')}Back to the inbox</a>` : ''}</header>
   <main class="start">
     <div><h1>Find the bad masks without the right answer</h1><p class="lead">Open a folder of microscope images and the masks a model drew on them. The tool accepts the good ones, sends back the bad ones and asks you about the rest.</p></div>
-    <section><h2>Open a folder</h2><p>It needs a folder called images, and a folder called masks with one folder for each model. A mask has the same file name as its image. Your images stay on this computer. <a href="/docs/#your-folder" target="_blank" title="Opens in a new tab">More about the folder</a></p>
+    <section><h2>Open a folder</h2><p>It needs a folder called images, and a folder called masks with one folder for each model. A mask has the same file name as its image. Your images stay on this computer. <a href="docs/#your-folder" target="_blank" title="Opens in a new tab">More about the folder</a></p>
       <div class="pair"><button class="btn main big" id="choose">Choose a folder</button><button class="btn big" id="try">No folder ready? Try it on sample images</button></div>
       <form class="path"><label for="folder">Or paste where it is</label><div><input class="field" id="folder" autocomplete="off" spellcheck="false" value="${esc(remembered())}"><button class="btn big" id="look">Open</button></div></form>
       <p class="warn" role="alert" id="oops" hidden></p></section>
