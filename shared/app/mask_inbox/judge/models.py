@@ -5,10 +5,10 @@ They are optional. A model needs the package onnxruntime (the extra "models") an
 them the judge still works, and leaves images with one or two masks to a person."""
 import functools, hashlib, importlib.util, os, pathlib, sys, tempfile, urllib.request
 import numpy as np
-from .. import NAME, OBJECTS
+from .. import NAME, OBJECTS, REPOSITORY
 
 # The one address of the files, and for each kind of object the file and its SHA-256 (gh release view judge-weights --json assets)
-HOME = "https://github.com/will700/mic-hackathon/releases/download/judge-weights/"
+HOME = f"{REPOSITORY}/releases/download/judge-weights/"
 FILES = {"vesicle": ("ves_loop_u2d_s0.onnx", "541ded0a867f28648846cebcc9175d42167910cb1b116242c9a0e74aed9e0db3"),
          "placenta": ("pla_loop_u2d_s0.onnx", "648118d7052e82f802c3330743cbe449ddd870e546f4b5090c1b40e7510ec3c8"),
          "lamella": ("lam_l_s0.onnx", "de0da2de12b1a0793eb7bcab2429f55a52f607cd8d3ae53a3acd8fbfeebdb15f")}

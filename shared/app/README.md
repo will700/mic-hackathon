@@ -131,7 +131,8 @@ Do not break these. Each has a check in `test_app.py`.
 | `judge_numbers.py` | Brings in a new version of it |
 | `mask_inbox/__init__.py` | The working name (one constant) and the kinds of object |
 | `mask_inbox/web/` | The page. It started as a copy of `workspaces/yoel/mockup/app`. Its rules: `design-system.html` there |
-| `mask_inbox/docs/` | The docs, and the page that shows them. Also as plain text: `maskcheck docs`, and `/llms.txt` for coding agents, both made from the list of pages |
+| `mask_inbox/docs/` | The docs, and the page that shows them. Also as plain text: `maskcheck docs`, and `/llms.txt` for coding agents, both made from the list of pages. `coding-agent.md` is also the source of the skill that `maskcheck skill` writes |
+| `mask_inbox/look.py` | `maskcheck check-folder`: did every image find its masks, and a picture of what the class numbers mean |
 | `server/` | The container, its compose file, the service for a computer without Docker, and `try.sh`, which follows the docs page on a throw-away Linux computer |
 
 **Size and speed** (8-core laptop with 16 GB, 16 Dec): a lamella image takes half a second and four run at once, so the 132 dev images take 20 s. A vesicle volume of 103 x 512 x 512 with 8 masks takes 6 s and
@@ -152,6 +153,27 @@ of the loop waits meanwhile. Touch a key or the mouse to take over. The address 
 - **Planted:** in the first try of 4 images we cut a piece out of each mask, so that a second try can be accepted. The canvas says so at that moment.
 - **The lab's rule, not the tool's:** sent back once, try again. Sent back twice, set it aside for training. This is for a reason: on the two really bad sample images (0034, 0084), removing loose pieces
   did not help, and all 7 other dev frames that look like them were sent back too (16 Dec, half size, three masks). So trying again for ever is of no use there; the model has to learn them.
+
+## Moving to another repository
+
+The address of the repository is `REPOSITORY` in `mask_inbox/__init__.py`, and as plain text in the docs, so that they can be read and copied anywhere. The checks fail if the two differ. To change it everywhere:
+
+```
+git grep -l will700/mic-hackathon -- shared/app | xargs sed -i '' 's#will700/mic-hackathon#OWNER/NAME#g'
+git grep -l mic-hackathon/shared/app -- shared/app | xargs sed -i '' 's#mic-hackathon/shared/app#NAME/shared/app#g'
+```
+
+Then make the release `judge-weights` with the model files in the new repository. The docs are written for a public repository. Until then, installing needs a GitHub account that may read this one (`gh auth setup-git` once),
+and the tool cannot fetch the model files by itself: `gh release download judge-weights --dir FOLDER`, and `MASKCHECK_MODELS=FOLDER`.
+
+## Publishing the container
+
+Not done. Today each lab builds it, which needs the code and a minute or two. With an image in GitHub's registry, a lab needs only `compose.yaml` and `example.env`, and no code. What it takes, once:
+
+1. `docker login ghcr.io`, with a token that may write packages.
+2. `docker buildx build --platform linux/amd64,linux/arm64 -f shared/app/server/Dockerfile -t ghcr.io/OWNER/maskcheck:0.1.0 --push shared`. One version number for each release, the same as in `pyproject.toml`.
+3. Make the package public on GitHub, and choose a licence first, as the image holds our code and our model's address.
+4. In `server/compose.yaml`: `image: ghcr.io/OWNER/maskcheck:0.1.0`, and take out the four lines of `build`. In the docs page: download the two files in place of `git clone`, and `docker compose pull` for a new version.
 
 ## Files or a database
 

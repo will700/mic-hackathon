@@ -10,7 +10,8 @@ RUN --mount=from=ghcr.io/astral-sh/uv:0.13.16,source=/uv,target=/bin/uv --mount=
 # .config, with the lab's address and the secret that signs messages to it
 RUN useradd --uid 1000 --create-home maskcheck && install -d -o maskcheck -g maskcheck /data
 USER maskcheck
-VOLUME /data
+# No VOLUME line on purpose. With one, "docker run" without a folder would keep everything in a hidden place that "--rm" deletes. So the tool
+# sees that nothing is mounted, and refuses to start
 
 # Every option of "maskcheck serve" can be set like this: --object is MASKCHECK_OBJECT. MASKCHECK_HOST lets Docker reach the page.
 # The page has no sign-in, so publish the port to your own computer only: -p 127.0.0.1:8321:8321

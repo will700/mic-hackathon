@@ -2,6 +2,8 @@
 
 Here the tool runs all the time on one computer, for example next to the microscope or in a server room, and you open its page from your own desk. It is still made for one person at a time. If you use it on the computer you sit at, the [Quick start](quick-start.md) is enough.
 
+**If the container dies, nothing is lost.** Your images, the results, every decision and the settings of the page are in a folder of the computer itself, and not in the container. You can stop the container, delete it and build it again, and it goes on where it was. The one thing you can lose is that folder, so [back it up](on-a-lab-computer.md#backup).
+
 You need a Linux computer with [Docker](https://docs.docker.com/engine/install/).
 
 ## Start it
@@ -9,7 +11,7 @@ You need a Linux computer with [Docker](https://docs.docker.com/engine/install/)
 Get the code, and go to the folder for this:
 
 ```sh
-git clone git@github.com:will700/mic-hackathon.git
+git clone https://github.com/will700/mic-hackathon.git
 cd mic-hackathon/shared/app/server
 ```
 
@@ -50,11 +52,7 @@ Or let your software [send them](sending-images.md). On the lab computer it uses
 
 To be told each decision, set `MASKCHECK_NOTIFY` to [your own address](receiving-decisions.md), or set it on the page "Connect your lab". The address and the signing secret are kept in `data/.config`. If your program runs on the lab computer, outside the container, the address starts with `http://host.docker.internal`, and the program must listen on `0.0.0.0`.
 
-**One or two masks for each image?** Then the judge needs a [model file](your-folder.md#one-or-two-masks). While the code is not public, get it yourself:
-
-```text
-gh release download judge-weights --repo will700/mic-hackathon --dir data/.cache/maskcheck
-```
+**One or two masks for each image?** Then the judge needs a [model file](your-folder.md#one-or-two-masks). The tool fetches it once, into `data/.cache`.
 
 ## Backup
 

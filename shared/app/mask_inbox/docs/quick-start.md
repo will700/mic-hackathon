@@ -29,10 +29,10 @@ powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | ie
 Close the terminal and open a new one. Then install the tool:
 
 ```sh
-uv tool install "git+ssh://git@github.com/will700/mic-hackathon#subdirectory=shared/app"
+uv tool install "git+https://github.com/will700/mic-hackathon#subdirectory=shared/app"
 ```
 
-The code is not public yet, so this last command needs a GitHub account that may read it. If you have the code in a folder, use that instead: `uv tool install path/to/mic-hackathon/shared/app`.
+If you have the code in a folder, use that instead: `uv tool install path/to/mic-hackathon/shared/app`.
 
 If the terminal does not know `maskcheck` afterwards, type `uv tool update-shell` and open a new terminal.
 

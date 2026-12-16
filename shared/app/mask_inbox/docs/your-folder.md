@@ -44,7 +44,7 @@ You say once for the whole folder what is in the images. That sets what the numb
 | Vesicles, `--object vesicle` | 0 background, 1 vesicle |
 | Placenta, `--object placenta` | 0 background, 1 tissue |
 
-> **If your numbers mean something else, change them first.** The tool cannot notice that two numbers are swapped. Open your first image and check that the colours are in the right places.
+> **If your numbers mean something else, change them first.** The tool cannot notice that two numbers are swapped. [Look at them](your-folder.md#check-it-before-you-start) before you start.
 
 For vesicles and placenta, every number above 0 counts as 1. So a mask with 0 and 255 works, and so does one that gives each vesicle its own number.
 
@@ -57,15 +57,12 @@ The tool finds mistakes by comparing the masks of an image with each other. With
 **Volumes:** the tool can draw a mask of its own to compare with. Then it accepts some images with one or two masks by itself. This needs a larger install:
 
 ```text
-uv tool install "maskcheck[models] @ git+ssh://git@github.com/will700/mic-hackathon#subdirectory=shared/app"
+uv tool install "maskcheck[models] @ git+https://github.com/will700/mic-hackathon#subdirectory=shared/app"
 ```
 
-The first time it is needed, the tool fetches a file of 30 MB from GitHub and keeps it. If that does not work, it goes on without it, and asks you as before. While the code is not public, the file cannot be fetched by itself. With a GitHub account that may read it, get the files once, and put the name of their folder in the environment variable `MASKCHECK_MODELS`:
+The first time it is needed, the tool fetches a file of 30 MB from GitHub and keeps it. If that does not work, it goes on without it, and asks you as before.
 
-```text
-gh release download judge-weights --repo will700/mic-hackathon --dir maskcheck-models
-export MASKCHECK_MODELS="$PWD/maskcheck-models"
-```
+For a computer without internet, get the files yourself from [the release](https://github.com/will700/mic-hackathon/releases/tag/judge-weights), and put the name of their folder in the environment variable `MASKCHECK_MODELS`.
 
 On Windows, the second line is `$env:MASKCHECK_MODELS = "$PWD\maskcheck-models"`.
 
@@ -88,6 +85,16 @@ for yours, ours in numbers.items():
 # For probabilities, use this instead of the loop: new = (mask >= 0.5).astype(np.uint8)
 tifffile.imwrite("my-images/masks/model_1/grid1.tif", new)  # the same name as the image
 ```
+
+## Check it before you start
+
+This says whether every image found its masks and whether the tool can read them all. It judges nothing:
+
+```sh
+maskcheck check-folder my-images --object lamella --picture check.png
+```
+
+Then open `check.png`. It shows some of your images with each class in its own colour. **If a colour lies on the wrong thing, your numbers mean something else.** No program can find that out for you.
 
 ## What goes wrong, and what happens
 

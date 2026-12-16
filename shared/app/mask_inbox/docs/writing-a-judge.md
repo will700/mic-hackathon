@@ -157,7 +157,7 @@ What your function prints is shown in the terminal.
 
 ## Bigger judges
 
-- **Other packages:** install them together with the tool, all of them each time: `uv tool install --with torch "git+ssh://git@github.com/will700/mic-hackathon#subdirectory=shared/app"`. NumPy, SciPy, scikit-image, Pillow and tifffile are always there.
+- **Other packages:** install them together with the tool, all of them each time: `uv tool install --with torch "git+https://github.com/will700/mic-hackathon#subdirectory=shared/app"`. NumPy, SciPy, scikit-image, Pillow and tifffile are always there.
 - **Other files:** your file can import Python files that lie beside it.
 - **Loading a model:** the tool starts up to 4 processes, and each of them loads your file once. Load the weights the first time your function is called, and keep them in a global variable. If they do not fit in memory 4 times, use `--workers 1`.
 - **A changed judge judges every image again.** The tool notices a change in any `.py` or `.json` file in the folder of your judge, and not in other folders. It does not notice new weights. So write a version number in your file and change it together with the weights.

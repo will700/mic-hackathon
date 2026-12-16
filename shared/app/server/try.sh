@@ -55,6 +55,18 @@ docker compose start 2> /dev/null; until_ "state .run.done" 33; is "$(state '[.c
 for i in 1 2 3; do decide r$i > /dev/null; done; docker compose kill -s KILL 2> /dev/null; docker compose start 2> /dev/null; until_ "state .run.done" 33; is "$(decided)" 4 "nothing decided is lost by a kill"
 has "$(docker compose run --rm maskcheck 2>&1 || true)" "Another run" "a second one on the same folder"
 
+say "Delete the container"
+kept() { decided; curl -s $HERE_/api/lab | jq -c '[.to, .secret]'; sha256sum data/results/answers.jsonl data/.config/maskcheck/* | cut -c1-12; grep PASSWORD .env; }
+sed -i '/^MASKCHECK_NOTIFY=\|^MASKCHECK_WEBHOOK_SECRET=/d' .env; docker compose up -d 2> /dev/null; until_ "state .run.done" 33  # now the address comes from the page, and the tool makes the secret
+curl -s -H 'Content-Type: application/json' -d '{"address": "http://host.docker.internal:9000/mine"}' $HERE_/api/address > /dev/null; signing=$(curl -s -H 'Content-Type: application/json' -d '{}' $HERE_/api/secret | jq -r .secret); [[ $signing == whsec_* ]] || die "no signing secret: $signing"; sleep 2
+was=$(kept); echo "$was" | sed 's/PASSWORD=.*/PASSWORD=(hidden)/'
+docker compose down 2> /dev/null; is "$(docker ps -aq --filter name=maskcheck | wc -l | tr -d ' ')" 0 "the container is gone"; docker compose up -d 2> /dev/null; until_ "state .run.done" 33; is "$(kept)" "$was" "everything is there after docker compose down"
+docker rm -f maskcheck-maskcheck-1 > /dev/null; docker image rm -f maskcheck > /dev/null; docker compose up -d > /dev/null 2>&1; until_ "state .run.done" 33; is "$(kept)" "$was" "everything is there after docker rm -f, with a new image"
+has "$(far "a long password")" '"judging":true' "the same password"; grep -q "$signing" data/.config/maskcheck/* && echo "ok  the same signing secret"
+has "$(docker run --rm -e MASKCHECK_OBJECT=lamella maskcheck 2>&1 || true)" "Not started, as everything would be lost" "docker run without a folder"
+docker run -d --name named -e MASKCHECK_OBJECT=lamella -v maskcheck-try:/data maskcheck > /dev/null; until_ 'docker inspect -f "{{.State.Health.Status}}" named' healthy; echo "ok  a named volume will do"; docker rm -f named > /dev/null; docker volume rm maskcheck-try > /dev/null
+docker run -d --rm --name demo maskcheck demo > /dev/null; until_ 'docker inspect -f "{{.State.Health.Status}}" demo' healthy; echo "ok  the demo needs no folder"; docker rm -f demo > /dev/null
+
 say "Backup, a new version, and back"
 page "tar czf"; until_ "state .run.done" 33; judged() { cat data/results/cases/*.json | sha256sum; }; was=$(judged)
 echo "A new line." >> ../mask_inbox/docs/quick-start.md; sed -i '/^git pull$/d' "$PAGE"; page "--build" 2>&1 | tail -3
@@ -62,7 +74,7 @@ until_ "state .run.done" 33; has "$(curl -s $HERE_/docs/quick-start.md)" "A new 
 decide r4 > /dev/null; is "$(decided)" 5 "one more decision"; page "tar xzf"; until_ "state .run.done" 33; is "$(decided)" 4 "back to the backup"; [ ! -e data/.config ] || ls -l data/.config/maskcheck; is "$(judged)" "$was" "nothing is judged again"
 
 say "The model file, and a folder it may not write in"
-[ -z "${GH_TOKEN:-}" ] || { $(awk '/^gh release/ { print; exit }' "$PAGE"); is "$(docker compose exec maskcheck python -c "from mask_inbox.judge import models as m; print([bool(m.file(k)) for k in m.FILES])")" "[True, True, True]" "the judge finds its model files"; }
+[ -z "${GH_TOKEN:-}" ] || { gh release download judge-weights --dir data/.cache/maskcheck; is "$(docker compose exec maskcheck python -c "from mask_inbox.judge import models as m; print([bool(m.file(k)) for k in m.FILES])")" "[True, True, True]" "the judge finds its model files"; }
 has "$(MASKCHECK_USER=4321:4321 docker compose run --rm maskcheck 2>&1 || true)" "cannot be" "not its folder"
 docker stats --no-stream; docker compose down 2> /dev/null; kill $RECEIVER 2> /dev/null || true
 

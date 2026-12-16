@@ -1,38 +1,62 @@
 # Set it up with a coding agent
 
-Do you work with Claude Code, Cursor or a similar program? Copy one of these prompts into it. The agent reads these docs, asks you what it cannot know, and shows you that the result works.
+Do you work with Claude Code, Codex, Cursor or a similar program? Let it do the setup. It reads these docs, asks you what it cannot know, and shows you that the result works. You need [uv](https://docs.astral.sh/uv/getting-started/installation/) on your computer.
 
-You need [uv](https://docs.astral.sh/uv/getting-started/installation/) on your computer, and while the code is not public, a GitHub account that may read it.
+There are two ways. **Copy one of the prompts below** into your agent. Or **add the skill:** the same three jobs, which your agent then knows by itself. After [installing the tool](quick-start.md), for Claude Code:
+
+```sh
+maskcheck skill ~/.claude/skills
+```
+
+For Codex, and others that read the folder `.agents/skills`:
+
+```sh
+maskcheck skill ~/.agents/skills
+```
+
+Then start your agent again, and say what you want, for example "check my masks with maskcheck". The skill is one file, `SKILL.md`, in the [format that many agents share](https://agentskills.io). After an update of the tool, type the command again.
 
 ## Try it on my images
 
-For a folder of images and masks in any form. Start the agent in that folder, or tell it where the folder is.
+Your images and masks can be in any form: the agent arranges them for the tool. Start it in their folder, or say where that is.
 
 ```prompt
 Try the tool maskcheck on my images. It looks at masks that models drew on microscope images, and says which ones I cannot trust.
 
 READ FIRST. Follow the tool's own docs and not your memory. Install it and print them:
-  uv tool install "git+ssh://git@github.com/will700/mic-hackathon#subdirectory=shared/app"
+  uv tool install "git+https://github.com/will700/mic-hackathon#subdirectory=shared/app"
   maskcheck docs                 (lists the pages)
   maskcheck docs your-folder     (prints one page)
 Read quick-start, your-folder, reading-the-results and what-it-cannot-do.
 
-LOOK, THEN ASK ME. Look at my files without changing them. Then ask me all of this at once, and wait for my answer:
+LOOK. Change nothing yet. Open some files of each kind with a program, and do not judge them by their names alone. Find out:
+- which files are images, which are masks, and which are neither (previews, overlays, notes, hidden files);
+- file type, size, number type and channels of each kind, and whether a file holds one picture, a volume or several pictures;
+- every value in the masks, and how much of the image it covers. Masks can also be colours, probabilities, one file for each class, or a number for each object;
+- how names say which mask belongs to which image and which model drew it. Read notes and code that lie there, as they may say what the numbers mean.
+
+THEN ASK ME all of this at once, and wait for my answer:
 1. What is in the images? Offer the kinds the docs name. If it is none of them, stop: the tool does not know it.
-2. What does each number or colour in the masks mean? Show me every value you found and how much of the image it covers, and the class number of the tool you would turn it into. Say which ones you are unsure of.
-3. Which mask belongs to which image, and which model drew it? Show me how you read it from the names.
-Do not guess any of these, also when it looks obvious. A wrong class number gives results that look fine and are wrong.
+2. The class numbers, as a table: my value, how much it covers, what you think it means and why, and the number of the tool. Mark what you are not sure of.
+3. The names, with three real examples: this image, these masks, these models. Say how many images have all masks, and which do not.
+4. What you would leave out, and why.
+Do not guess any of these, also when it looks obvious. 0 is not always the background. A wrong class number gives results that look fine and are wrong.
 
 RULES
 - Never change, move, rename or delete my files. Write copies into a new folder, maskcheck-images, beside mine. If it exists, ask me.
-- Convert only what the docs say the tool cannot read. Turn values into class numbers only by the table I said yes to, and stop at a value that is not in it.
+- Convert only what the tool cannot read as it is. Turn values into class numbers only by the table I said yes to, and stop at a value that is not in it.
 - Never resize, smooth or repair a mask. If a mask and its image differ in size, leave that mask out and tell me.
 - Everything stays on this computer. Do not use --listen or --notify.
 
-SHOW THAT THE COPIES ARE RIGHT, with a script I can read:
+ARRANGE the copies with one script that I can read and run again. Try it on one image with its masks first. Let the script itself check, and stop if one of these is not true:
 - Every image and every mask of mine is in the new folder, or in a list of those left out, with the reason.
 - Every copied image has the same size and the same pixel values as mine.
 - Every copied mask has, for each class, as many pixels as mine had.
+
+CHECK IT TOGETHER WITH ME, before anything is judged:
+  maskcheck check-folder maskcheck-images --object ... --picture check.png
+1. Every image must have found its masks. Explain each line that says otherwise, or correct the script.
+2. Look at check.png yourself. Then show it to me, say in words which colour lies on what, and ask: is each colour on the right thing? Wait for my yes. If I say no, correct the table and start again with fresh copies.
 
 THEN RUN IT with "maskcheck run", without a page, and read all it prints. If it cannot read an image, look for a mistake in the copies first.
 
@@ -52,7 +76,7 @@ For code of yours that makes masks. Start the agent in the folder of that code.
 Connect the tool maskcheck to my pipeline. Each new image goes to the tool with its masks, and what was decided comes back to my code.
 
 READ FIRST. Follow the tool's own docs and not your memory. Install it and print them:
-  uv tool install "git+ssh://git@github.com/will700/mic-hackathon#subdirectory=shared/app"
+  uv tool install "git+https://github.com/will700/mic-hackathon#subdirectory=shared/app"
   maskcheck docs                 (lists the pages)
   maskcheck docs your-folder     (prints one page)
 Read your-folder, sending-images, receiving-decisions and what-it-cannot-do.
@@ -98,7 +122,7 @@ For a computer that is always on, with you at another one.
 Set up the tool maskcheck on my lab's computer so that it is always on, and I can open its page from here.
 
 READ FIRST. Follow the tool's own docs and not your memory. Install it here and print them:
-  uv tool install "git+ssh://git@github.com/will700/mic-hackathon#subdirectory=shared/app"
+  uv tool install "git+https://github.com/will700/mic-hackathon#subdirectory=shared/app"
   maskcheck docs                       (lists the pages)
   maskcheck docs on-a-lab-computer     (prints one page)
 Read on-a-lab-computer, your-folder and what-it-cannot-do.

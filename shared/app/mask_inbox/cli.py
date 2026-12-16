@@ -7,12 +7,14 @@
     maskcheck view RESULTS                        opens the inbox on a run you already have
     maskcheck serve FOLDER --object lamella       for a lab: the inbox, a watched folder, and cases by web call
     maskcheck check-judge FILE.py:FUNCTION        tells you whether a judge of your own fits
+    maskcheck check-folder FOLDER --object lamella   tells you whether every image found its masks. --picture shows the classes
     maskcheck sample FOLDER                       copies the sample images to a new folder, to try things on
     maskcheck docs [PAGE]                         the docs as plain text, for a terminal or a coding agent
+    maskcheck skill FOLDER                        teaches a coding agent to set this tool up, for example in ~/.claude/skills
 
 In the repository, "uv run shared/app/run.py" does the same as "maskcheck".
 """
-import argparse, os, pathlib, shutil, signal, sys, threading, time, webbrowser
+import argparse, os, pathlib, re, shutil, signal, sys, threading, time, webbrowser
 from . import HERE, NAME, OBJECTS, PASSWORD, Problem, docs, say_utf8
 
 
@@ -56,8 +58,20 @@ def placeholder_note(judge):
         print(f"PLACEHOLDER SCORES. Do not use them: this judge does not say that it is real. When it is, its file says: {judge['name']}.placeholder = False", flush=True)
 
 
+def lasts(folder):
+    """In a container: does this folder come from outside? What is written anywhere else is gone with the container."""
+    try:
+        mounts = [pathlib.Path(line.split()[4]) for line in pathlib.Path("/proc/self/mountinfo").read_text().splitlines()]
+    except OSError:
+        return True
+    here = pathlib.Path(folder).resolve()
+    return any(m != pathlib.Path("/") and (m == here or m in here.parents) for m in mounts)
+
+
 def serve_lab(app, args):
     from .server import listen
+    if os.environ.get(f"{NAME.upper()}_HOST") and not all(map(lasts, filter(None, (args.folder, args.results)))):  # only a container sets this
+        raise Problem(f"Not started, as everything would be lost: {args.folder} is inside the container, and goes when the container goes. Give it a folder of this computer: docker run -v \"$PWD/data:{args.folder}\" ...")
     password, second = os.environ.pop(PASSWORD, "").strip(), None  # popped, so a judge does not see it
     if args.listen:
         if not password:
@@ -193,6 +207,37 @@ def show_docs(args):
     return 0
 
 
+def skill():
+    """SKILL.md, as https://agentskills.io wants it. Its jobs are the prompts of the page coding-agent.md, so there is one text to keep up to date."""
+    text = (HERE / "docs/coding-agent.md").read_text(encoding="utf-8")
+    jobs = re.findall(r"^## ([^\n]+)\n\n([^\n]+)\n\n```prompt\n(.*?)```$", text, re.M | re.S)
+    return f"""---
+name: {NAME}
+description: Sets up and uses {NAME}, the tool that says which segmentation masks of microscope images cannot be trusted, without the right answer. Use it when somebody wants to check, rank or review masks of lamellae, vesicles or placenta tissue, to arrange images and masks in the folders, file names, file types and class numbers that {NAME} needs, to connect a segmentation pipeline to it, or to run it on a lab computer.
+compatibility: Needs a terminal and uv. Reads the docs of {NAME} from the installed tool.
+---
+
+# {NAME}
+
+Find the job that fits what the person wants, and do that one. If none fits, ask. In each job, "I", "me" and "my" are the person you work for.
+
+{chr(10).join(f"- **{name}.** {when}" for name, when, _ in jobs)}
+
+{(chr(10) * 2).join(f"## {name}{chr(10) * 2}{job.strip()}" for name, _, job in jobs)}
+"""
+
+
+def write_skill(args):
+    to = pathlib.Path(args.folder).expanduser() / NAME / "SKILL.md"
+    try:
+        to.parent.mkdir(parents=True, exist_ok=True)
+        to.write_text(skill(), encoding="utf-8")
+    except OSError as e:
+        raise Problem(f"The skill could not be saved as {to}. {e.strerror or e}.")
+    print(f"The skill is in {to}. Start your agent again, and ask it to set up {NAME}.")
+    return 0
+
+
 def main():
     say_utf8()
     both = argparse.ArgumentParser(add_help=False)
@@ -218,6 +263,11 @@ def main():
     c = sub.add_parser("check-judge", help="check that a judge of your own returns what the tool needs")
     c.add_argument("judge_file", metavar="FILE.py:FUNCTION")
     c.add_argument("--object", default="lamella", choices=list(OBJECTS), help="what to call it on: the sample image for lamella (the default), or a small made-up volume")
+    f = sub.add_parser("check-folder", help="before a run: did every image find its masks, and what do the class numbers mean?")
+    f.add_argument("folder")
+    f.add_argument("--object", required=True, choices=list(OBJECTS), help="what is in the images")
+    f.add_argument("--picture", metavar="FILE.png", help="save a picture of some images with each class in a colour, to look at")
+    sub.add_parser("skill", help="save the skill for coding agents in a folder, for example ~/.claude/skills").add_argument("folder")
     sub.add_parser("sample", help="copy the sample images to a new folder, to try things on").add_argument("folder")
     sub.add_parser("docs", help="the docs as plain text. Without a name: the list of pages").add_argument("page", nargs="?")
     v = sub.add_parser("view", parents=[both, web], help="open the inbox on results you already have")
@@ -234,6 +284,11 @@ def main():
             return run(args)
         if args.do == "sample":
             return copy_sample(args)
+        if args.do == "check-folder":
+            from .look import check
+            return 0 if check(args.folder, args.object, args.picture) else 1
+        if args.do == "skill":
+            return write_skill(args)
         if args.do == "docs":
             return show_docs(args)
         if args.do == "check-judge":

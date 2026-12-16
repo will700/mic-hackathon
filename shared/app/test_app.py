@@ -7,7 +7,7 @@ import concurrent.futures, contextlib, csv, gzip, http.client, http.server, io, 
 import numpy as np
 import tifffile
 from PIL import Image
-from mask_inbox import NAME, OBJECTS, PASSWORD, Problem, correct, judging, lab, readers, results
+from mask_inbox import NAME, OBJECTS, PASSWORD, REPOSITORY, Problem, correct, judging, lab, readers, results
 from mask_inbox.results import Runner, Store, add_lines, read_lines
 from mask_inbox.server import App, listen, serve
 
@@ -854,6 +854,7 @@ class Reader:
             return  # installs. Done by hand, and test_package installs the same thing
         if self.page == "on-a-lab-computer":
             return  # server/try.sh follows this page, on a computer with Docker
+        body = body.replace("~/", f"{self.here}/home/")  # not into the home of whoever runs the checks
         stays = next((k for k in ("receiver.py", "serve", "demo") if k in body), "page" if body.strip() == NAME else None)
         if not stays:
             p = subprocess.run([*shell, body], cwd=self.here, env=self.env, capture_output=True, text=True, timeout=300); self.out += p.stdout + p.stderr
@@ -1402,8 +1403,31 @@ def test_settings_and_agents():
     assert ask("/api/state", Host="localhost:9321", Origin="http://localhost:9321")[0] == 200 and ask("/healthz", Host="x") == (200, '{"ok":true}')
     for h in ({"Host": "lab-computer:8321"}, {"Host": "localhost.evil.example"}, {"Host": "evil.example:8321"}, {"Host": "localhost:9321", "Origin": "http://localhost:3000"}, {"Host": "localhost:9321", "Origin": "https://localhost:9321"}, {"Host": ""}):
         assert ask("/api/state", **h)[0] == 403 == ask("/llms.txt", **h)[0], h
-    app.store = Store(TMP / "env-results"); app.store.run["status"] = "failed"; assert ask("/healthz")[0] == 503
-    server.shutdown(); server.server_close()
+    app.store = Store(TMP / "env-results"); app.store.run["status"] = "failed"; assert ask("/healthz")[0] == 503; server.shutdown(); server.server_close()
+    # the skill: in the shared format, with the same words as the prompts on the docs page
+    out = run_("skill", TMP / "skills"); text = (TMP / "skills" / NAME / "SKILL.md").read_text(); _, head, body = text.split("---\n", 2); fields = dict(x.split(": ", 1) for x in head.splitlines())
+    assert out.returncode == 0 and fields["name"] == NAME and re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", NAME) and len(fields["description"]) <= 1024 and ": " not in fields["description"] and len(fields["compatibility"]) <= 500, head
+    jobs = [b for kind, _, b in FENCE.findall((DOCS / "coding-agent.md").read_text()) if kind == "prompt"]; assert len(jobs) == 3 == len(re.findall(r"^## ", body, re.M)) == len(re.findall(r"^- \*\*", body, re.M)) and all(b.strip() in body for b in jobs) and "```" not in body
+    # one address of the repository, so that moving it is one command
+    home, name = REPOSITORY, REPOSITORY.rsplit("/", 1)[1]; assert home == home.rstrip("/") and home.startswith("https://github.com/")
+    for f in [*DOCS.glob("*.md"), *(HERE / "server").iterdir()]:
+        words = f.read_text() if f.is_file() else ""
+        assert "git@" not in words and "git+ssh" not in words and "not public" not in words, f"{f.name} is not for a public repository"
+        for line in words.splitlines():
+            assert not re.search(r"uv tool install.*git\+|git clone|/releases/|blob/main", line) or home in line or "astral" in line, f"{f.name}: another repository: {line}"
+            assert not re.search(r"[\w-]+/shared/app", line) or f"{name}/shared/app" in line or "shared/app/server" in line, f"{f.name}: another repository: {line}"
+
+
+def test_check_folder():
+    """Before a run: did every image find its masks, and a picture that shows what the class numbers mean."""
+    run_ = lambda *a: subprocess.run([sys.executable, str(HERE / "run.py"), "check-folder", *map(str, a)], capture_output=True, text=True)
+    f = folder("look", 4); out = run_(f, "--object", "lamella", "--picture", TMP / "look/out/check.png"); assert out.returncode == 0 and "Every image has a mask from every model" in out.stdout and "3 crack: 0.0%  (never used" in out.stdout, out
+    shown = np.array(Image.open(TMP / "look/out/check.png").convert("RGB")).astype(int); im, m = picture(0); y, x = 12 + 22, 12 + im.shape[1] + 12  # the first mask of the first image, beside it
+    tint = shown[y:y + m.shape[0], x:x + m.shape[1]] - shown[y:y + m.shape[0], 12:12 + m.shape[1]]; assert (abs(tint)[m == 0].max(), abs(tint)[m == 2].sum(-1).min() > 0) == (0, True), "the colour is not where the class is"
+    (f / "masks/model_2/c1.tif").unlink(); save(f / "masks/model_1/c2.tif", np.zeros((9, 9), np.uint8)); (f / "masks/model_1/extra.tif").write_bytes(b"x"); before = sorted(p.name for p in f.rglob("*"))
+    out = run_(f, "--object", "lamella"); assert out.returncode == 1 and "c1: no mask from model_2" in out.stdout and "c2: The mask from model_1 is 9 x 9" in out.stdout and "extra" in out.stdout and before == sorted(p.name for p in f.rglob("*")), out
+    v = TMP / "look-volume"; ball = sum((a - 20) ** 2 for a in np.ogrid[:40, :40, :40]) < 90; save(v / "images/v.tif", (50 + 100 * ball).astype(np.uint8)); save(v / "masks/a/v.tif", ball.astype(np.uint8) * 255)
+    out = run_(v, "--object", "vesicle", "--picture", v / "x.png"); assert out.returncode == 0 and Image.open(v / "x.png").size[0] >= 600, out
 
 
 def approved_setup(name, n=4):
