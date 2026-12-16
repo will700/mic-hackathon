@@ -316,6 +316,8 @@ def test_watch():
     save(f / "images/late.tif", im)
     assert until(lambda: s.cases.get("late", {}).get("status") == "done"), s.cases.keys()
     # the person decides on the page, in another process, while this one goes on
+    row = lambda id: next((x for x in csv.DictReader(open(f / "results/decisions.csv")) if x["case"] == id), None)
+    (f / "images/c0.tif").write_bytes((f / "images/c0.tif").read_bytes()); until(lambda: row("c0") is None); assert until(lambda: row("c0")), "saved again with the same content, and gone from the table"
     page = Store(f / "results"); c = page.cases["c0"]
     page.say([{"kind": "decision", "case": "c0", "files": c["files"], "judge": c["judge"], "outcome": "reject", "next_step": "image again"}, {"kind": "mode", "mode": "lenient"}])
     s.write(); r0 = next(r for r in csv.DictReader(open(f / "results/decisions.csv")) if r["case"] == "c0")

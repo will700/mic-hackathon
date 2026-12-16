@@ -84,7 +84,7 @@ class Store:
     def __init__(self, path, create=False):
         self.path, self.lock = pathlib.Path(path).expanduser().resolve(), threading.RLock()
         self.run, self.cases, self.revs, self.rev, self.lines, self.heard, self.seen, self.warning = {}, {}, {}, 0, [], 0, None, None
-        self.moved, self.wrote, self.born, self.known = time.time(), 0, {}, 0
+        self.moved, self.wrote, self.born, self.known, self.saved = time.time(), 0, {}, 0, 0
         try:
             if create:
                 theirs = [n for n in OURS if (self.path / n).exists()]
@@ -355,6 +355,8 @@ class Store:
             if not force and time.time() - self.wrote < 1:
                 return
             self.wrote, self.run["updated"] = time.time(), now()
+            self.listen()
+            self.saved = self.rev
             swap_in(self.path / "run.json", json.dumps({**self.run, "cases": list(self.cases.values())}, separators=(",", ":"), ensure_ascii=False).encode())
             self.seen = (self.path / "run.json").stat().st_mtime_ns
             self.tables()
@@ -544,7 +546,8 @@ class Runner:
                     if self.todo and self.store.run["status"] != "running":
                         self.began, self.finished = time.time(), 0
                         self.status("running")
-                self.store.write(force=False) if busy else None
+                if busy or self.store.rev != self.store.saved:  # also what another window decided, and cases that turned out to be unchanged
+                    self.store.write(force=False)
             self.put_back(busy)
             self.status("paused")
             return True
@@ -609,8 +612,8 @@ class Runner:
                 if self.store.cases.get(case["id"], {}).get("files") == case["files"]:
                     case["files"] = there
                     self.store.put(self.waits(case))
+                self.store.remember([(case["id"], entry["files"]), (case["id"], there)])  # for a moment these were together, so that is where they belong
                 if not self.watch:
-                    self.store.remember([(case["id"], there)])
                     self.todo.append(case)
                 return
             self.store.put(entry)

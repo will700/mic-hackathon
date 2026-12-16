@@ -299,8 +299,8 @@ class Outbox:
                         continue
                     self.make()  # a person may have decided a moment ago. Never send what is already out of date
                     line, c = self.waiting.get(case), self.store.cases.get(case)
-                    if c and (c["status"] not in ("done", "failed") or tag(c["files"]) != line["message"]["files"]):
-                        continue  # the case has new files, or is judged again. What we know about it is out of date
+                    if not c or c["status"] not in ("done", "failed") or tag(c["files"]) != line["message"]["files"]:
+                        continue  # the case has new files, is judged again, or its image is gone. What we know about it is out of date
                     trouble, code = self.send(line["message"])
                     if not trouble:
                         if self.waiting.get(case) is line:

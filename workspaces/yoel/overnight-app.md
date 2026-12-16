@@ -6,7 +6,7 @@ _2026-12-15, Yoel with Claude. Status: **running, approved by Yoel.** Separate f
 
 ## Morning report
 
-_Last changed 16 Dec, 01:35. For the 09:00 check-in._
+_Last changed 16 Dec, 03:20. For the 09:00 check-in._
 
 **The app works from start to finish, apart from the judge.** Scores are still invented, and every screen, file and message says so. All four steps are built, each was
 tested by a separate agent, and the problems they found are fixed unless listed below.
@@ -17,16 +17,18 @@ tested by a separate agent, and the problems they found are fixed unless listed 
 |---|---|
 | Open a folder, watch it fill, answer, decide, export | 132 real lamella images in 14 s, vesicle and placenta volumes too. Killed at many moments: nothing was lost |
 | Install with one command, sample images, tour | Installed from scratch in an empty folder. An agent playing a newcomer finished the tour |
-| A lab sends images and gets decisions (`serve`) | 460 kills under load lost no message and no file. The first version could send a wrong Accept; that is fixed, **and a second tester is checking the fix** |
+| A lab sends images and gets decisions (`serve`) | Two testers broke the first two versions: a wrong Accept could go out. The third has a lasting memory. In 320 random rounds (14,673 uploads, 32,026 decisions and answers, 954 kills) no mask that a person had turned down was accepted, and no message or file was lost |
 | Docs: eight pages, in the repository and in the app | An agent with only the pages connected its own program and wrote its own judge. The examples are run by the tests |
 
 **Does not work, or not tested:** Windows, Linux, network drives, a real phone, a real person other than Will (who saw the mock-up), days without a stop. A judge that hangs is
-reported but not stopped. "Sent back" is empty in the sample, as the placeholder sends none of our images back.
+reported but not stopped. **Known limit of the lab connection:** if files are copied into the folder by hand, new masks before their image or an image twice within two seconds, the tool cannot
+know which belong together. The web call has no such gap. "Sent back" is empty in the sample, as the placeholder sends none of our images back.
 
 **To decide at 09:00 (the team)**
 
-1. **Which judge goes in?** Will's overnight judge plugs in without changes. A placenta volume takes it 5 minutes on a laptop, so a live demo needs lamella or a faster check.
-   It calls itself real: it should say `placeholder = True` until we agree.
+1. **Which judge goes in?** Will's overnight run suggests one: 2 or 3 checks, chosen by object and number of masks, and **no pillars in the calculation**. Evidence and a draft
+   for the ledger: `docs/notes/2026-12-15-judge-design-decision.md`. It already runs in the app without changes, marked as a placeholder until we agree. Say yes, and it takes
+   minutes to make it the default. A placenta volume takes it about 2 minutes on the workstation, so show lamella in a live demo.
 2. **When the tool itself sends an image back, what should the lab do?** It cannot say whether the image or the masks are to blame, so `next_step` is empty. Can the judge say?
    If not, I suggest "segment again" first, as it costs less than a new image.
 3. **A name.** `maskcheck` is a working name. It was free on PyPI and npm on 15 Dec. `segcheck` is taken.
