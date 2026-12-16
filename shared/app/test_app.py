@@ -1537,7 +1537,8 @@ def test_something_else():
     # another thing under the same choice is another kind: decisions about one do not hold for the other
     s.say([{"kind": "decision", "case": "c0", "files": s.cases["c0"]["files"], "judge": s.cases["c0"]["judge"], "outcome": "accept", "mask": 1}])
     fails(lambda: go(f, TMP / "r-cells", object="other:Nuclei"), "your decisions about mitochondria"); assert go(f, TMP / "r-cells", object="other").said()["c0"]["outcome"] == "accept", "asked again what was said before"
-    page = (HERE / "mask_inbox/web/kinds.js").read_text(); assert len(re.search(r"const THEIRS = \[(.+?)\];", page)[1].split("], [")) == kinds.MOST, "a colour for each name"
+    from mask_inbox import look; p, css = look.palette(), (HERE / "mask_inbox/web/style.css").read_text(); assert len(p["other"]) == kinds.MOST, "a colour for each name"
+    assert [tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) for h in re.findall(r"--class-[1-4]: #(\w{6})", css)] == look.colours_of(OBJECTS["lamella"]["classes"]), "colours.js and style.css have other colours"
     theirs = HERE.parents[1] / "workspaces/will/dayrun/reference"
     if not theirs.is_dir():
         return print("    not compared: Will's judge is not here")

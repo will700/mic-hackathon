@@ -1,19 +1,29 @@
 """maskcheck check-folder: did every image find its masks, and do the class numbers mean what the tool thinks? Nothing is judged or changed.
 The numbers are the one thing no program can check, so it draws them over the images, for a person to look at."""
-import pathlib
+import json, pathlib
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
-from . import OBJECTS, Problem, kinds, readers
+from . import HERE, OBJECTS, Problem, kinds, readers
 
-COLOURS = [(245, 166, 35), (46, 158, 79), (229, 56, 59), (242, 210, 27), (28, 110, 196), (150, 80, 190)]  # for class 1, 2, 3 ... The first four as on the page
-THEIRS = [(230, 159, 0), (86, 180, 233), (0, 158, 115), (240, 228, 66), (0, 114, 178), (213, 94, 0), (204, 121, 167)]  # for another object, as in web/kinds.js
 WIDE, ROWS, MASKS = 420, 3, 3  # pixels, images and masks in the picture
+
+
+def palette():
+    """The colours of the page, from its own file."""
+    text = (HERE / "web/colours.js").read_text(encoding="utf-8")
+    return json.loads(text[text.index("= {") + 2:text.index("};") + 1])
+
+
+def colours_of(classes, free=False):
+    """One for each class but the background, as on the page."""
+    p = palette()
+    return [tuple(c) for c in ([p["one"]] if len(classes) == 2 else p["other" if free else "classes"])]
 
 
 def check(folder, object, picture=None, numbers=None, say=print):
     """True if nothing is wrong. Says in words what it found."""
     found, kind = readers.scan(folder), kinds.kind(object, numbers, kinds.before(pathlib.Path(folder).expanduser() / "results"))
-    classes, meaning, colours = kind["classes"], kinds.ours(kind), THEIRS if OBJECTS[kind["object"]].get("free") else COLOURS
+    classes, meaning, colours = kind["classes"], kinds.ours(kind), colours_of(classes, OBJECTS[kind["object"]].get("free"))
     cases, sources, wrong, lacks, share, n, rows = found["cases"], found["sources"], [], [], np.zeros(len(classes)), 0, []
     some = {round(i * (len(cases) - 1) / max(1, ROWS - 1)) for i in range(ROWS)}  # the first, the last and one between them
     for k, case in enumerate(cases):

@@ -5,7 +5,7 @@ from . import FORMAT, HERE, NAME, OBJECTS, PASSWORD, SECRET, Problem, docs, erro
 from .results import Lock, Runner, Store, now
 from . import models
 
-WEB = {"/": "index.html", **{f"/{x}": x for x in ("app.js", "connect.js", "kinds.js", "style.css", "inter.woff2", "start-image.webp", "start-mask.webp")}}
+WEB = {"/": "index.html", **{f"/{x}": x for x in ("app.js", "connect.js", "kinds.js", "colours.js", "style.css", "inter.woff2", "start-image.webp", "start-mask.webp")}}
 KEPT = {"woff2": "font/woff2", "webp": "image/webp"}  # the browser keeps these for a day, so the letters are there at once
 DOCS = {"html": "text/html", "js": "text/javascript", "css": "text/css", "md": "text/plain", "json": "application/json", "webp": "image/webp"}  # the docs folder is also a website of its own. Not from mimetypes: on Windows any program can change what that says, and then the page stays empty
 WEB |= {f"/{name}": name for name in ("models.js", "models.css", "series.js")}

@@ -2,10 +2,10 @@
 // the numbers in the masks mean if they are not ours. The first image is shown in colour, so somebody who swaps two numbers sees it.
 // The tool checks all of it again (kinds.py). This file uses $, esc, icon, ask and others from app.js.
 let KINDS = {}, CLASSES = {};  // what the tool offers
-const OURS = [[245, 166, 35], [46, 158, 79], [229, 56, 59], [242, 210, 27]];  // the same as --class-1 to 4 in style.css
+const OURS = COLOURS.classes;
 // For classes the person named. The set by Okabe and Ito, made to be told apart by colour-blind people too. Seven, so seven names at most
-const THEIRS = [[230, 159, 0], [86, 180, 233], [0, 158, 115], [240, 228, 66], [0, 114, 178], [213, 94, 0], [204, 121, 167]];
-const TEAL = [40, 184, 176], rgb = (c) => `rgb(${c.join(' ')})`;
+const THEIRS = COLOURS.other;
+const TEAL = COLOURS.one, rgb = (c) => `rgb(${c.join(' ')})`;
 function kindsFrom(s) {  // each time the tool reports. A run is about one kind, so its colours are set once for the whole page
   KINDS = s.objects; CLASSES = s.classes || {};
   const free = !!s.run && CLASSES[s.run.object]?.length === 0, set = free ? THEIRS : OURS;

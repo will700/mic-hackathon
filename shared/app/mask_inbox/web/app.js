@@ -34,7 +34,7 @@ const MODES = {  // how often the tool asks a person
 const CLASS_NOTE = { Lamella: 'the thin slab', Platinum: 'protective layer on its edge', Crack: 'a crack or hole', Vacuum: 'empty space', Background: 'what surrounds it', Vesicle: 'a small round bubble', Tissue: 'part of the placenta tree' };
 const DEMO = window.DEMO;  // the public demo, shared/app/demo: this same page with finished results, and a script in the place of the tool
 const SAMPLE = !!DEMO || location.pathname.startsWith('/sample/');
-const CLASS_RGB = [null, [245, 166, 35], [46, 158, 79], [229, 56, 59], [242, 210, 27]], SINGLE = [40, 184, 176], RED = [232, 33, 39];
+const CLASS_RGB = [null, ...COLOURS.classes], SINGLE = COLOURS.one, RED = COLOURS.doubt.at(-1);  // colours.js
 
 
 /* Talking to the tool. It holds the truth: this page asks for news and sends what the person says. Nothing is kept here. */
