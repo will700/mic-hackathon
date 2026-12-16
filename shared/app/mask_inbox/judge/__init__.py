@@ -63,11 +63,14 @@ def several_flat(image, masks):
     order = checks.energy(img, ms).argsort().argsort()
     share = [checks.loose(m, 2) for m in masks]; split = [s > ONE_PIECE for s in share]
     behind = [s and not all(split) for s in split]
+    # The image fit cannot learn what a crack looks like where the masks agree on almost none, and a mask with cracks then comes last. So say it (Fred's find)
+    cracks = [(m == 3).any() and np.logical_and.reduce([o == 3 for o in ms]).sum() < 20 for m in ms]
     for i, m in enumerate(ms):
         place, quality = (order[i] + 1) / (n + 1), unit(np.interp(agree[i], L["iso_x"], L["iso_y"]))
         out.append(one_mask(place / (n + 1) if behind[i] else place, quality, back(np.mean([o != m for j, o in enumerate(ms) if j != i], 0).astype(np.float32), cfg["down"], image.shape),
                             fit=(place, f"Where the masks differ, {'this one fits the image best' if order[i] == n - 1 else 'another one fits the image better'}."),
-                            shape=(1 - min(100 * share[i], 1), f"The lamella is in pieces: {100 * share[i]:.1f}% of it lies outside its biggest piece." if split[i] else "The lamella is in one piece."),
+                            shape=(1 - min(100 * share[i], 1), (f"The lamella is in pieces: {100 * share[i]:.1f}% of it lies outside its biggest piece." if split[i] else "The lamella is in one piece.")
+                                   + (" It marks cracks where the masks agree on almost none, which counts against it." if cracks[i] else "")),
                             others=(agree[i], f"On average, {100 * agree[i]:.1f}% of its pixels are the same as in the other masks.")))
     top = int(np.argmax([r["rank_score"] for r in out])); q = out[top]["quality"]
     return {"masks": out, "verdict": {m: "accept" if q >= L["accept_from"][m] else "reject" if q <= L["reject_below"] + 5e-5 else "review" for m in MODES},
