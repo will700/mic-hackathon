@@ -1682,6 +1682,17 @@
 "result": "Yes for real model output, with one-mask limits stated. Spot (worst quarter) from one mask, real model masks: SynapseNet 0.91 (0.87-0.94), mitochondria 0.75 (0.63-0.86), lamella 0.88, placenta 0.89, vesicles 0.91 (our models, including broken recipes); with all masks 0.97, 0.83, 0.84, 0.98, 0.97. Batch-relative scaling (D8) adds 0.00-0.04. On the GIVEN masks one at a time: lamella 0.84, but 3D at luck (vesicles 0.49, placenta 0.65): their planted damage has clean shapes and borders. judge_general.py passes check-judge (all three objects), 1 s with 3 masks. e27/report_e27.md",
 "status": "kept",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "14:31",
+"who": "Will (day run)",
+"ds": "all",
+"name": "E26 (test queue: judge-accept-on-all-67-volumes): the shipped judge_with_reference_accept end to end on all 47 vesicle and 20 placenta volumes with all their given masks, raw files, full size",
+"why": "do the switched-on 3D Accept limits behave as E19 said, and does the order match the draft CSV?",
+"result": "Yes. Order identical to the draft submission CSV in 67 of 67 volumes (Spearman 1.000 everywhere). Vesicles: 47 of 47 accepted in every mode; labelled first masks real Dice 0.869-0.900 (best in each 0.878-0.900, so at most 0.014 below the best). Placenta: 17 accepted, 3 to Review (WL006, WL007 - the disputed pair - and WL009); labelled WL011 accepted at 0.888 (best 0.912), WL019 0.936 (the best). 5 s a vesicle volume, 22 s a placenta volume. Caveat: E22 shows the vesicle accept does not carry to real model masks. e26/report_e26.md",
+"status": "info",
+"source": "workspaces/will/dayrun/results.tsv"
 }
 ]
 }

@@ -7,3 +7,4 @@
 - **Needs:** the workstation (reference weights are in data/_work/dayrun/reference/)
 - **Owner:** Will (day run), since 2026-12-16
 - **Source:** open question in `AGENTS.md` (Yoel, 16 Dec 13:30); `docs/notes/2026-12-16-day-run-ml-checks.md`
+- **Result:** 2026-12-16. Behaves: order = draft CSV in 67/67; vesicles 47/47 accepted (labelled firsts within 0.014 Dice of the best); placenta 17 accepted, Review for WL006, WL007 (disputed) and WL009; no bad labelled accept. Caveat: vesicle Accept fails on real model masks (E22). Details: `workspaces/will/dayrun/e26/report_e26.md`
