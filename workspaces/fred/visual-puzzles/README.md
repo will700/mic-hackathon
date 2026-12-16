@@ -1,0 +1,22 @@
+# Visual Mysteries — Human Eyes vs. AI (Lamella)
+
+_2026-12-16, Fred. Status: ready to use._
+
+A zero-jargon interactive web page built on top of the team's newest judge (`workspaces/yoel/judge-audit/judge_v6.py:judge_v6`).
+It takes the **10 remaining milling sequences** where Judge v6 still misses on Fred's `look` half (65 images, 21 sequences) and turns them into **12 blind visual puzzles** (`site/index.html`, self-contained — double-click to open, no server needed).
+
+## How the Human + AI loop works
+
+1. **Blind pick (Step 1):** Each puzzle zooms straight to the biggest spot where the human-proofread mask and Judge v6's wrong pick disagree, shuffled as **Option A** and **Option B** with flicker (`A ↔ B`), outline-only, dark-boost, and pixel hover labels.
+2. **Reveal & plain-English clue (Step 2):** Immediately reveals whether human eyes beat the AI, explains in plain English what fooled the AI, and records 1–2 quick visual clues + a 1-sentence note.
+3. **Export & translate:** Clicking **Finish & Export** copies a compact report (including blind human accuracy — real human validation data for the team) back into chat so the AI can turn multi-sequence visual clues into simple, generalizable code rules and test them cleanly on `look`, then once on the untouched `check` half (`n = 67`, 21 sequences).
+
+## Anti-leakage guarantee
+
+`build_puzzles.py` hard-asserts that **100% of images come strictly from Fred's `look` half** (`workspaces/fred/failures/split.csv`, 65 images / 21 sequences). Zero images from `check` (67) or the locked team `holdout` (37) ever enter the script or output HTML.
+
+## Rebuild / open
+
+- **Open:** double-click `open_puzzles.bat` (or open `site/index.html` directly in any browser).
+- **Rebuild:** `C:\Users\Fred\anaconda3\python.exe workspaces/fred/visual-puzzles/build_puzzles.py`
+- `site/` and `answers*.json` are git-ignored so no dataset images are ever committed.
