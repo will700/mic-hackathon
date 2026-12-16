@@ -72,6 +72,10 @@ unitless rows can be checked against a mask today.
 - **Zenk:** pairwise Dice between ensemble members did best ("performs best across the board"), scored by the area under
   the risk-coverage curve. It gives one score per case; it does not choose among candidates. The abstract says five 3D
   datasets, the paper lists six.
+  _Slack #b4, 16 Dec: Giorgia found it again with Valency and suggests this line for the write-up: "consistent with Zenk et al. (2025), agreement
+  between candidates was the most reliable signal." Say it for 3D with several masks only: on lamella agreement is at luck (shared model mistakes,
+  Zenk's own "silent failure"; `docs/notes/2026-12-16-fred-lamella-failures.md`, "Proposal").
+  The arXiv page (2406.03323) names no journal; "Medical Image Analysis 2025" is from Giorgia's search, not checked here `[?]` Giorgia._
 - **EvanySeg:** judges Segment Anything outputs on medical images; lists "selecting the best segmentation prediction for
   each test sample" as a use. No microscopy.
 - **Robinson 2019:** "95% classification accuracy on 4,800 scans" is right, for sorting low from high quality. The size of

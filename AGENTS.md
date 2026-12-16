@@ -398,8 +398,8 @@ no replies stacked inside a bullet.
     - Handing in: which licence (suggested: MIT) and who makes the code public? From a fresh repository (suggested: build in `shared/`,
       copy it to a clean one at the end)? Open source that runs locally plus a public demo with finished results, OK
       (`docs/notes/2026-12-15-product-system-design.md`, "Where it runs")?
-    - Who signs up for Valency MCP (app.valency.io/hub-signup)? A quick literature pass was done without it:
-      `docs/notes/2026-12-15-targeted-literature.md`.
+    - Valency MCP: Giorgia is using it (Slack #b4, 16 Dec; first find, Zenk 2025, in `docs/notes/2026-12-15-targeted-literature.md`). Does she
+      run the literature review with it, as agreed, and aim for the Valency prize?
   - **Organisers:**
     - Where is the submission form? Re-check the agenda page on 17 Dec. For the 3D CSV: one file or two, and is the top row the best mask?
     - Which models are lamella `model_1` to `model_3`, and were they trained on these 169 images? How is the hidden lamella test scored?

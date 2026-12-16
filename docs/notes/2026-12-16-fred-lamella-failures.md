@@ -75,6 +75,10 @@ Fred recalls the 10:24 call on 16 Dec leaning this way; the call note (`2026-12-
 - **Against it:**
   - Vesicles: agreement of all 8 masks orders them at 0.89; the best score per mask (the reference model) at 0.66. The 3D order is what the organisers score.
   - Placenta rests on 2 labelled volumes, and mask size alone gets 0.90 on one of them.
+  - Published support for agreement: Zenk et al. 2025 ([arXiv 2406.03323](https://arxiv.org/abs/2406.03323)), a benchmark of failure detection
+    on 3D medical segmentation, found pairwise Dice between ensemble predictions best (found again by Giorgia with Valency, Slack #b4, 16 Dec).
+    That was one score per case from five ensemble members, not choosing among few candidates, and the paper names the same weak spot: members
+    that agree on a wrong region fail silently.
   - Version 5's image fit itself learns what each class looks like from pixels where all masks agree, so it is not fully independent.
 - **To settle:** all four say yes or no (open question in `AGENTS.md`). If yes, the lamella order and the 3D order with several masks need a new judge function, and the review queue needs a new way to choose places.
 
