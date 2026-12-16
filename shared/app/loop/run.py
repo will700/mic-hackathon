@@ -22,7 +22,8 @@ PAGE = pathlib.Path(__file__).with_name("loop.html")
 FIRST, LAST = "0004 0007 0022 0018 0034 0044 0054".split(), "0060 0102 0067 0059 0084 0127 0129 0096 0157 0147 0159 0169".split()
 ORDER = sorted((f.stem for f in (HERE / "sample/images").glob("*.tif")), key=lambda i: (FIRST + [None] + LAST).index(i[4:] if i[4:] in FIRST + LAST else None))
 SPOILED = {"img_0007", "img_0044", "img_0102", "img_0129"}
-PACE, WORK = 5, 1.8  # seconds between two images, and for a segmentation
+PACE, WORK = 3.8, 1.2  # seconds between two images, and for a segmentation
+SLOW = 1     # --slow 4: everything at a quarter of the speed. A recording of that, played four times as fast, has no missing frames
 TRIES = 2            # times the tool may send a case back before it goes on the pile for training. A person may as often as they like
 COLOURS = np.array([[0, 0, 0], [0xf5, 0xa6, 0x23], [0x2e, 0x9e, 0x4f], [0xe5, 0x38, 0x3b], [0xf2, 0xd2, 0x1b]])  # --class-1 to 4 in style.css
 
@@ -87,7 +88,7 @@ class Loop:
             if self.paused:
                 continue
             with self.lock:
-                self.clock += .1
+                self.clock += .1 / SLOW
                 due = [x for x in self.later if x[0] <= self.clock]
                 self.later = [x for x in self.later if x[0] > self.clock]
                 if self.todo and self.clock >= self.next:
@@ -196,7 +197,7 @@ class Handler(server.Handler):
         if path == "/loop/state":
             since = int(ask) if ask.isdecimal() else 0
             with loop.lock:
-                return self.send({"id": loop.id, "paused": loop.paused, "left": len(loop.todo), "total": len(ORDER), "events": loop.events[since:]})
+                return self.send({"id": loop.id, "paused": loop.paused, "slow": SLOW, "left": len(loop.todo), "total": len(ORDER), "events": loop.events[since:]})
         m = re.fullmatch(r"/loop/(img_\d+)-(\d+)-(image|masks)\.webp", path)
         picture = m and loop.pictures.get((m[1], int(m[2]), m[3]))
         return self.send(picture, "image/webp") if picture else self.send({"error": "There is nothing here."}, code=404)
@@ -267,7 +268,9 @@ if __name__ == "__main__":
     ap.add_argument("--port", type=int, default=8330)
     ap.add_argument("--no-browser", action="store_true")
     ap.add_argument("--check", action="store_true", help="run it fast, without a page, and check where each image ends")
+    ap.add_argument("--slow", type=float, default=1, help="for a recording: play everything this many times slower, then speed the video up")
     args = ap.parse_args()
+    SLOW = args.slow
     if args.check:
         sys.exit(check())
     s, bound = start(args.port)

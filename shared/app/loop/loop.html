@@ -11,10 +11,10 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 #canvas { position: fixed; inset: 0; cursor: grab; touch-action: none; background: var(--page) radial-gradient(#dcdcdc 1px, transparent 1px); }
 #canvas.drag { cursor: grabbing; }
 #world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
-#world.fly { transition: transform var(--fly, .8s) cubic-bezier(.5, 0, .3, 1); }
+#world.fly { will-change: transform; }  /* moved as one picture. Drawn again, and sharp, once it stands still */
 /* On the way in, everything but the tool steps back, so it is clear where we are going */
-.node:not(#tool), #lines, .trip { transition: opacity .6s; }
-.inside .node:not(#tool), .inside #lines, .inside .trip { opacity: .15 !important; }
+.node:not(#tool), #lines { transition: opacity calc(.45s * var(--slow, 1)); }
+.inside .node:not(#tool), .inside #lines, .inside .trip { opacity: .12 !important; }
 #lines { position: absolute; overflow: visible; width: 1px; height: 1px; }
 #lines path { fill: none; stroke: #bdbdbd; stroke-width: 2.5; transition: stroke .3s; }
 #lines path.on { stroke: var(--ink); }
@@ -25,7 +25,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 .node p { font-size: 15px; line-height: 1.4; margin-top: 4px; }
 .node .shot { display: block; width: 100%; aspect-ratio: 3 / 2; margin-top: 10px; border-radius: 6px; background: var(--stage); object-fit: cover; }
 .node.work { border-color: var(--ink); }
-.node .big { font-size: 34px; line-height: 1.1; font-weight: var(--medium); color: var(--ink); font-variant-numeric: tabular-nums; }
+.node .big { display: inline-block; transform-origin: 0 60%; font-size: 34px; line-height: 1.1; font-weight: var(--medium); color: var(--ink); font-variant-numeric: tabular-nums; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, 62px); gap: 6px; margin-top: 10px; }
 .grid img { width: 62px; aspect-ratio: 3 / 2; border-radius: 4px; display: block; object-fit: cover; background: var(--stage); }
 #seg { min-height: 284px; }
@@ -36,7 +36,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 #tray button img { width: 100%; }
 #tray button:hover { box-shadow: 0 0 0 3px var(--ink); }
 #tool { padding: 0; overflow: hidden; border: 2px solid var(--ink); box-shadow: 0 12px 40px rgb(0 0 0 / .12); }
-#tool iframe { border: 0; transform-origin: 0 0; display: block; background: var(--page); }
+#tool iframe { border: 0; transform-origin: 0 0; will-change: transform; display: block; background: var(--page); }
 #enter { position: absolute; inset: 0; border: 0; width: 100%; background: transparent; cursor: zoom-in; display: grid; place-items: center; }
 #enter span { opacity: 0; transition: opacity .15s; background: var(--ink); color: var(--paper); font-size: 18px; font-weight: var(--medium); padding: 10px 18px; border-radius: 8px; }
 #enter:hover span, #enter:focus-visible span { opacity: 1; }
@@ -48,17 +48,13 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 .bar { position: fixed; z-index: 2; left: 0; right: 0; top: 0; height: 56px; display: flex; align-items: center; gap: var(--s-2); padding: 0 var(--s-4); background: var(--paper); border-bottom: 1px solid var(--line); }
 .bar .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 var(--s-2); }
 /* The pointer of "Show a check". It presses the real buttons, so nobody has to guess why the screen changes */
-#hand { position: fixed; z-index: 4; left: 0; top: 0; pointer-events: none; transition: transform 1.3s cubic-bezier(.45, 0, .25, 1), opacity .3s; }
-#hand svg { display: block; width: 34px; height: 34px; margin: -3px 0 0 -5px; filter: drop-shadow(0 2px 4px rgb(0 0 0 / .4)); transition: scale .12s; transform-origin: 5px 3px; }
-#hand.press svg { scale: .78; }
+#hand { position: fixed; z-index: 4; left: 0; top: 0; pointer-events: none; transition: opacity calc(.2s * var(--slow, 1)); will-change: transform; }
+#hand svg { display: block; width: 34px; height: 34px; margin: -3px 0 0 -5px; filter: drop-shadow(0 2px 4px rgb(0 0 0 / .4)); transform-origin: 5px 3px; }
 #hand i { position: absolute; left: -24px; top: -24px; width: 48px; height: 48px; border-radius: 50%; border: 4px solid var(--go); opacity: 0; }
-#hand.press i { animation: ring .6s ease-out; }
-@keyframes ring { from { opacity: 1; scale: .2; } to { opacity: 0; scale: 1.5; } }
-#hand b { position: absolute; left: 34px; top: 22px; width: max-content; max-width: 340px; background: var(--ink); color: var(--paper); font-size: 17px; line-height: 1.35; font-weight: var(--medium); padding: 8px 14px; border-radius: 8px; box-shadow: 0 4px 16px rgb(0 0 0 / .3); }
+#hand b { position: absolute; left: 34px; top: 22px; width: max-content; max-width: 340px; background: var(--ink); color: var(--paper); font-size: 17px; line-height: 1.35; font-weight: var(--medium); padding: 8px 14px; border-radius: 8px; box-shadow: 0 4px 16px rgb(0 0 0 / .3); transform-origin: 0 0; }
 #hand b:empty { display: none; }
-#hand.left b { left: auto; right: 24px; }
+#hand.left b { left: auto; right: 24px; transform-origin: 100% 0; }
 #hand.up b { top: auto; bottom: 46px; }
-@media (prefers-reduced-motion: reduce) { #hand { transition: none; } #world.fly { transition: none; } }
 </style>
 
 <main id="canvas" aria-label="The loop, as a canvas">
@@ -91,6 +87,30 @@ const pic = (c, t, what) => `/loop/${c}-${t}-${what}.webp?${ID}`;
 const W = 640;  // how wide the tool is on the canvas. Its page is as wide as the window, so at full zoom it is sharp and fills it
 let ID = '', cam = { x: 0, y: 0, z: 1 }, H = 400, LINES = {}, inside = false, seen = 0, place = new Map(), chains = new Map(), missed = [], state = {};
 
+/* How things move: springs, as in Remotion. One curve for all that glides, one with a little bounce for what lands */
+let SLOW = 1;  // run.py --slow 4 plays everything at a quarter of the speed, for a recording
+const ms = (t) => t * SLOW;
+const glide = (t, speed) => 1 - (1 + speed * t) * Math.exp(-speed * t);  // t in seconds. No overshoot
+const bounce = (t) => 1 - Math.exp(-11 * t) * (Math.cos(15 * t) + 11 / 15 * Math.sin(15 * t));
+const curve = (f, secs) => `linear(${Array.from({ length: 41 }, (_, i) => (i === 40 ? 1 : f(i / 40 * secs)).toFixed(4)).join()})`;
+const GLIDE = curve((t) => glide(t, 7), 1), LAND = curve(bounce, .5);
+const move = (el, frames, secs, easing = GLIDE) => (still || !el ? null : el.animate(frames, { duration: ms(secs * 1000), easing }));
+const land = (el, from = .9) => move(el, [{ scale: from }, { scale: 1 }], .5, LAND);
+// Calls draw(0 to 1) on each frame. The answer is true when it got there, and false when cancelled() said so on the way
+const run = (speed, draw, cancelled) => new Promise((ok) => {
+  if (still) { draw(1); return ok(true); }
+  let began, there = false;
+  const frame = (now) => {
+    if (cancelled()) return there || ok(false);
+    began ??= now;
+    const p = glide((now - began) / 1000 / SLOW, speed);
+    draw(p > .9995 ? 1 : p);
+    if (p > .985 && !there) { there = true; ok(true); }  // near enough to go on with the next thing, while this one settles
+    if (p <= .9995) requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+});
+
 /* Where things are */
 function layout() {
   const w = innerWidth, h = innerHeight - 56;
@@ -116,22 +136,34 @@ function layout() {
 
 /* The camera */
 let box = layout();
-function show(fly) {
-  world.classList.toggle('fly', !!fly);
+let flight = 0;
+function draw() {
   world.style.transform = `translate(${cam.x}px, ${cam.y}px) scale(${cam.z})`;
   canvas.style.backgroundSize = `${28 * cam.z}px ${28 * cam.z}px`;
   canvas.style.backgroundPosition = `${cam.x}px ${cam.y}px`;
 }
-function whole(fly = true) {
+function show() { flight += 1; world.classList.remove('fly'); draw(); }  // at once, for the hand on the canvas
+// Straight to a view. The zoom grows by the same share each moment, and one point of the canvas stays still: anything else looks like stop and go
+async function fly(to, speed = 5) {
+  const me = flight += 1, from = cam, same = Math.abs(to.z / from.z - 1) < .01;
+  world.classList.add('fly');
+  return run(speed, (p) => {
+    const z = from.z * (to.z / from.z) ** p, q = same ? p : (z - from.z) / (to.z - from.z);
+    cam = p === 1 ? to : { z, x: from.x + (to.x - from.x) * q, y: from.y + (to.y - from.y) * q };
+    draw();
+    if (p === 1) world.classList.remove('fly');
+  }, () => me !== flight);
+}
+function whole(smooth = true) {
   const pad = 28, h = innerHeight - 56, w = box.right - box.left, t = box.bottom - box.top;
   const z = Math.min((innerWidth - 2 * pad) / w, (h - 2 * pad) / t, 1.6);
-  cam = { z, x: (innerWidth - w * z) / 2 - box.left * z, y: 56 + (h - t * z) / 2 - box.top * z };
-  show(fly);
+  const to = { z, x: (innerWidth - w * z) / 2 - box.left * z, y: 56 + (h - t * z) / 2 - box.top * z };
+  if (smooth) return fly(to);
+  cam = to; show();
 }
-const IN = 2600, OUT = 2000, LOOK = 900;  // ms. LOOK: the tool opens the image on the canvas first, and only then we move
 let going;
-const freeze = (stop) => document.querySelectorAll('.trip').forEach((c) => c.getAnimations().forEach((a) => a.effect.getKeyframes().some((k) => 'offsetDistance' in k) && (stop ? a.pause() : a.play())));
-const wait = (ms) => new Promise((ok) => setTimeout(ok, still ? Math.min(ms, 900) : ms));
+const freeze = (stop) => document.querySelectorAll('.trip').forEach((c) => c.getAnimations().forEach((a) => (stop ? a.pause() : a.play())));
+const wait = (t) => new Promise((ok) => setTimeout(ok, t * SLOW));
 const page = () => frame.contentDocument;
 const rowOf = (id) => page().querySelector(`#list li[data-id="${id}"] a`);
 // The image is opened from the tool's own list, and you see which line is pressed
@@ -139,63 +171,74 @@ async function open(id) {
   const row = rowOf(id);
   if (!row) { frame.contentWindow.location.hash = `#/case/${id}`; return; }
   row.style.cssText = 'outline: 4px solid var(--go); outline-offset: -4px; background: #eef4ff';
-  await wait(700);
+  move(row, [{ scale: 1 }, { scale: .98 }, { scale: 1 }], .25, 'ease-out');
+  await wait(240);
   (rowOf(id) || row).click();
+  await wait(30);
+  appear();
 }
+const appear = () => move(page().querySelector('#app'), [{ opacity: 0, scale: .985 }, { opacity: 1, scale: 1 }], .45);  // a new screen of the tool comes up, it is not just there
+const near = () => ({ z: innerWidth / W, x: 0, y: 56 });
 async function enter(id) {
   const me = going = {};
   inside = true;
   document.body.classList.add('inside');
   freeze(true);
   buttons(); frame.focus({ preventScroll: true });
-  world.style.setProperty('--fly', `${IN}ms`);
-  if (id) await open(id);
-  await wait(id ? LOOK : 300);
+  if (id) { await open(id); await wait(420); }  // seen on the canvas first, so it is clear what we go to
   if (going !== me) return;  // they went back before it began
-  cam = { z: innerWidth / W, x: 0, y: 56 };
-  show(true);
-  await wait(IN);
+  await fly(near(), 4.6);
 }
-function leave() {
+async function leave() {
   going = null;
-  world.style.setProperty('--fly', `${OUT}ms`);
   inside = false;
   document.body.classList.remove('inside');
-  whole();
-  // What the tool did by itself meanwhile is simply there. What the person decided is shown
   const late = missed; missed = [];
-  setTimeout(() => { if (inside) { missed = [...late, ...missed]; return; } world.style.removeProperty('--fly'); freeze(false); frame.contentWindow.location.hash = '#/'; late.forEach((e) => happen(e, e.person)); }, still ? 0 : OUT + 200);
   buttons(); if (!acting) $('#enter').focus({ preventScroll: true });
+  await whole();
+  if (inside) { missed = [...late, ...missed]; return; }
+  freeze(false);
+  if (page().querySelector('.case')) { frame.contentWindow.location.hash = '#/'; }
+  late.forEach((e) => happen(e, e.person));  // what the tool did by itself meanwhile is simply there. What the person decided is shown
 }
 
 /* "Show a check": a pointer does one check, on the real tool, and says what it does */
 const hand = $('#hand');
 let acting = false;
-function spot(el) {  // where something is on the screen, also inside the tool
+let at = { x: 0, y: 0 }, trip = 0;
+function spot(el) {  // where something is on the screen. Inside the tool: where it will be once the camera has stopped
   const b = el.getBoundingClientRect();
   if (el.ownerDocument === document) return { x: b.left + b.width * .6, y: b.top + b.height * .6 };
-  const f = frame.getBoundingClientRect(), k = f.width / frame.contentWindow.innerWidth;
-  return { x: f.left + (b.left + Math.min(b.width * .5, 420)) * k, y: f.top + (b.top + b.height * .6) * k };
+  const c = inside ? near() : cam, k = c.z * W / innerWidth;
+  return { x: c.x + (b.left + Math.min(b.width * .5, 420)) * k, y: c.y + (b.top + b.height * .6) * k };
 }
-function put({ x, y }) {
-  hand.classList.toggle('left', x > innerWidth - 400);
-  hand.classList.toggle('up', y > innerHeight - 130);
-  hand.style.transform = `translate(${x}px, ${y}px)`;
+function put(p) { at = p; hand.style.transform = `translate(${p.x}px, ${p.y}px)`; }
+function glideTo(to) {  // a slight bow, as a hand does, and longer ways take a little longer
+  const me = trip += 1, from = at, dx = to.x - from.x, dy = to.y - from.y, far = Math.hypot(dx, dy);
+  return run(far > 700 ? 7.5 : 9, (p) => { const bow = Math.sin(Math.PI * p) * .07; put({ x: from.x + dx * p + dy * bow, y: from.y + dy * p - dx * bow }); }, () => me !== trip);
+}
+function say(text) {
+  const b = $('b', hand);
+  b.textContent = text;
+  if (!text) return;
+  hand.classList.toggle('left', at.x > innerWidth - 400);
+  hand.classList.toggle('up', at.y > innerHeight - 130);
+  move(b, [{ opacity: 0, scale: .8 }, { opacity: 1, scale: 1 }], .4, LAND);
 }
 async function point(find, text, read = 1500) {  // go there, say why, and give people time to read it
   const el = find();
   if (!el || !acting) throw 0;
-  $('b', hand).textContent = '';
-  put(spot(el));
-  await wait(1300);
-  $('b', hand).textContent = text;  // on arrival, so it never moves while people read it
+  say('');
+  await glideTo(spot(el));
+  say(text);
   await wait(read);
   if (!acting) throw 0;
 }
-async function press() {
-  hand.classList.remove('press'); void hand.offsetWidth; hand.classList.add('press');
-  await wait(260);
-  setTimeout(() => hand.classList.remove('press'), 500);
+async function press(el) {
+  move($('svg', hand), [{ scale: 1 }, { scale: .75 }, { scale: 1 }], .3, 'ease-in-out');
+  move($('i', hand), [{ opacity: 1, scale: .2 }, { opacity: 0, scale: 1.5 }], .55, 'ease-out');
+  move(el, [{ scale: 1 }, { scale: .94 }, { scale: 1 }], .3, 'ease-in-out');
+  await wait(170);
 }
 const button = (text) => () => [...page().querySelectorAll('button, a')].find((b) => b.textContent.includes(text));
 async function demo() {
@@ -205,29 +248,31 @@ async function demo() {
   acting = true;
   const held = !state.paused;  // nothing else moves meanwhile, in the loop or in the tool's list
   if (held) await post('pause');
-  hand.hidden = false; $('b', hand).textContent = '';
-  put({ x: innerWidth * .62, y: innerHeight * .9 });
-  buttons(); whole();
+  put({ x: innerWidth * .62, y: innerHeight * .95 });
+  say(''); hand.hidden = false;
+  buttons();
   try {
-    await wait(900);
-    await point(() => $(`#tray [data-case="${id}"]`), 'The tool is not sure about this image, so it waits for a person.', 3000);
-    await point(() => rowOf(id), 'The person opens it from the list in the tool.', 2200);
+    await whole();
+    await point(() => $(`#tray [data-case="${id}"]`), 'The tool is not sure about this image, so it waits for a person.', 2300);
+    await point(() => rowOf(id), 'The person opens it from the list in the tool.', 1500);
     await press();
-    $('b', hand).textContent = '';
+    say('');
     await enter(id);
-    await point(() => page().querySelector('.frame .pin'), 'Red is where this mask is likely wrong.', 2600);
-    await point(button('Redo the masks'), 'The person agrees, and asks for new masks.', 2200);
-    await press(); button('Redo the masks')().click();
-    await wait(900);
+    await point(() => page().querySelector('.frame .pin'), 'Red is where this mask is likely wrong.', 1900);
+    const redo = button('Redo the masks');
+    await point(redo, 'The person agrees, and asks for new masks.', 1500);
+    await press(redo()); redo().click();
+    await wait(120);
+    appear();
+    await wait(250);
     const left = page().querySelector('.case');  // it shows the next image if one is waiting, else the list
-    $('b', hand).textContent = left ? 'Saved. The tool moves on to the next image.' : 'Saved. Nothing else waits, so the tool shows its list again.';
-    await wait(2600);
-    await point(() => $('#out'), 'Back to the loop, to see where the image goes.', 2000);
-    await press();
-    $('b', hand).textContent = '';
+    say(left ? 'Saved. The tool moves on to the next image.' : 'Saved. Nothing else waits, so the tool shows its list again.');
+    await wait(2000);
+    await point(() => $('#out'), 'Back to the loop, to see where the image goes.', 1300);
+    await press($('#out'));
+    say('');
     hand.style.opacity = 0;
-    leave();
-    await wait(OUT);
+    await leave();
   } catch (e) { if (e) throw e; } finally { if (held && state.paused) await post('pause'); acting = false; hand.hidden = true; hand.style.opacity = ''; buttons(); }
 }
 for (const what of ['pointerdown', 'keydown']) addEventListener(what, (e) => { if (acting && e.isTrusted) { acting = false; hand.hidden = true; } }, true);  // the person takes over
@@ -272,42 +317,44 @@ async function travel(line, src, label, seconds = 1.5) {
   card.style.offsetPath = `path("${LINES[line][0]}")`;
   world.append(card);
   path.classList.add('on');
-  await card.animate([{ offsetDistance: '0%', opacity: 0 }, { opacity: 1, offset: .12 }, { opacity: 1, offset: .9 }, { offsetDistance: '100%', opacity: 0 }], { duration: seconds * 1000, easing: 'ease-in-out', fill: 'both' }).finished.catch(() => {});
+  card.animate([{ opacity: 0, scale: .7 }, { opacity: 1, scale: 1, offset: .14 }, { opacity: 1, scale: 1, offset: .86 }, { opacity: 0, scale: .75 }], { duration: ms(seconds * 1000), fill: 'both' });
+  await card.animate([{ offsetDistance: '0%' }, { offsetDistance: '100%' }], { duration: ms(seconds * 1000), easing: 'cubic-bezier(.5, 0, .2, 1)', fill: 'both' }).finished.catch(() => {});
   card.remove();
   if (![...document.querySelectorAll('.trip')].some((c) => c.style.offsetPath === card.style.offsetPath)) path.classList.remove('on');
 }
 function says(node, text, src) {
   $(`#${node} .says`).textContent = text;
-  if (src) { const i = $(`#${node} .shot`); i.hidden = false; i.src = src; }
+  if (src) { const i = $(`#${node} .shot`); i.hidden = false; i.src = src; land(i, .97); }
 }
 // Each image's own events in order, different images at the same time
 function happen(e, move) {
-  const run = ID;
-  chains.set(e.case, (chains.get(e.case) || Promise.resolve()).then(() => (run === ID ? step(e, move) : null)));
+  const id = ID;
+  chains.set(e.case, (chains.get(e.case) || Promise.resolve()).then(() => (id === ID ? step(e, move) : null)));
 }
-async function step(e, move) {
-  const { case: c, try: t } = e, image = pic(c, t, 'image'), masks = pic(c, t, 'masks'), go = (...a) => (move ? travel(...a) : null);
+async function step(e, seen) {
+  const { case: c, try: t } = e, image = pic(c, t, 'image'), masks = pic(c, t, 'masks'), go = (...a) => (seen ? travel(...a) : null);
   if (e.kind === 'trouble') return says('seg', `${c}: ${e.why}`);
   if (e.kind === 'image') {
     says('scope', `${c}${e.again ? ', taken again' : ''}`, image);
-    await go('image', image, '', 1);
-    if (!move) return;
+    await go('image', image, '', .9);
+    if (!seen) return;
     return says('seg', t > 1 ? `${c}, new image` : `Drawing masks for ${c}`, image);
   }
   if (e.kind === 'masks') {
     says('seg', e.planted ? `${c}: we planted a mistake in this first try` : t > 1 ? `${c}, try ${t}` : `3 masks for ${c}`, masks);
-    return go('masks', masks, t > 1 ? `Try ${t}` : '', 1.2);
+    return go('masks', masks, t > 1 ? `Try ${t}` : '', 1);
   }
   const was = place.get(c);
   if (was) { place.delete(c); lists(); }
   if (e.to === 'masks' || e.to === 'image') {
     const line = e.to === 'masks' ? 'segment' : 'again', node = e.to === 'masks' ? 'seg' : 'scope';
-    await go(line, masks, e.person ? 'A person sent it back' : 'Sent back', 2.2);
+    await go(line, masks, e.person ? 'A person sent it back' : 'Sent back', 1.7);
     return says(node, `${c} came back. ${e.why}`, e.to === 'masks' ? masks : image);
   }
-  await go(e.to, masks, e.to === 'accept' && e.person ? (e.corrected ? 'Corrected by a person' : 'Accepted by a person') : '', e.to === 'review' ? .8 : 1.3);
+  await go(e.to, masks, e.to === 'accept' && e.person ? (e.corrected ? 'Corrected by a person' : 'Accepted by a person') : '', e.to === 'review' ? .7 : 1.05);
   place.set(c, { to: e.to, src: masks });
   lists();
+  if (seen) { const id = { review: 'tray', accept: 'accept', pile: 'pile' }[e.to]; land($(`#${id} .big`), 1.35); land($(`#${id} .grid`).lastElementChild, .5); }
 }
 function lists() {
   for (const [id, to] of [['tray', 'review'], ['accept', 'accept'], ['pile', 'pile']]) {
@@ -333,7 +380,7 @@ async function poll() {
   try {
     const s = await (await fetch(`/loop/state?${seen}`)).json(), first = s.id !== ID;
     if (first && seen) { seen = 0; ID = ''; place.clear(); chains.clear(); missed = []; document.querySelectorAll('.trip').forEach((c) => c.remove()); says('scope', 'Starting'); says('seg', 'Waiting for an image'); document.querySelectorAll('.shot').forEach((i) => { i.hidden = true; }); lists(); frame.contentWindow.location.hash = '#/'; return; }
-    ID = s.id; state = s;
+    ID = s.id; state = s; SLOW = s.slow; document.documentElement.style.setProperty('--slow', SLOW);
     for (const e of s.events) { seen = e.n; if (inside) missed.push(e); else happen(e, !first || s.events.length < 3); }
   } catch { state.gone = true; }
   buttons();
@@ -347,7 +394,7 @@ $('#pause').onclick = () => post('pause');
 $('#again').onclick = () => post('again');
 $('#check').onclick = () => enter([...place].find(([, p]) => p.to === 'review')[0]);
 $('#tray').onclick = (e) => { const b = e.target.closest('[data-case]'); if (b) enter(b.dataset.case); };
-if (location.hash === '#show') { const t = setInterval(() => { if ([...place.values()].some((p) => p.to === 'review')) { clearInterval(t); setTimeout(demo, 1500); } }, 300); }  // by itself, for a recording
+if (location.hash === '#show') { const t = setInterval(() => { if ([...place.values()].some((p) => p.to === 'review')) { clearInterval(t); setTimeout(demo, ms(700)); } }, 300); }  // by itself, for a recording
 whole(false); lists();
 (async function go() { await poll(); setTimeout(go, 400); })();
 </script>
