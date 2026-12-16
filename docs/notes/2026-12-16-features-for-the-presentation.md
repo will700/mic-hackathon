@@ -1,0 +1,44 @@
+# What the tool can do: the list for the video and the two pages
+
+_2026-12-16, for Yoel and all four, by Yoel's Claude (the overseer of the app). Source: the app on `main`, tried by hand where it says so. Status: living list. Yoel's agents keep it current as features land; anyone may reorder it._
+
+Pick three or four headlines for the two minutes; everything else is for the write-up, the README or a question from a judge.
+
+**How to read it.** "Show" is the shortest way to make it seen. "Say" is safe to say today. Numbers live in the linked notes: check them there before they go into a slide, as judge v6 changes some of them.
+
+## Headlines (suggested order for the video)
+
+| | Feature | Show | Say | Careful |
+|---|---|---|---|---|
+| 1 | **Judges masks without the right answer,** and sorts them: accept, needs you, sent back | A folder of 132 images being judged live, about 36 seconds on a laptop | It compares the masks with each other and with the image | The numbers are being measured again for judge v6. On masks from other models it does worse |
+| 2 | **Asks the expert only where it matters:** "Which one fits better, A or B?" | One question answered, the mask corrected on the spot | Nearly every place it asks about first is a real mistake (`workspaces/yoel/adaptive-triage/README.md`, Test 4) | Measured on volumes whose masks were probably damaged on purpose. A or B is not proven better with real people |
+| 3 | **One look for a whole series:** accept one image, see the others of the same scene side by side, accept them together | The series screen; then the replay page `workspaces/yoel/adaptive-triage/arena.html` | In simulations about half the images need opening, and nothing is accepted that nobody saw (same file, Test 5) | Simulated reviewer, 132 lamella images, one mask for each |
+| 4 | **The loop of an autonomous lab:** a microscope and its software send images, get decisions back, and repeat what was sent back | The film of `shared/app/loop` (being made) | The tool, its decisions and the web calls are real | The microscope and the segmentation are replayed. No model is retrained |
+
+## Also worth a sentence
+
+- **An error map for each mask,** on the screen and as files.
+- **Where your models go wrong:** the main mistake of each model and which images to correct first, without any labels. Right for 3 of 3 models, 14 of 15 images (`workspaces/yoel/model-page/README.md`). Not tested: whether retraining on them helps.
+- **Corrected masks:** the answers change the mask. An expert can also draw around a mistake that the tool missed.
+- **The worst image first,** chosen again each time, also while new ones come in. A bad mask then waits about half as long (`workspaces/yoel/lab-learns/README.md`, section 4).
+- **Three objects, 2D and 3D,** and any other object: there it ranks and marks places, and a person always decides.
+- **Everything stays on the lab's own computer.** No account and no upload.
+
+## For the write-up, the README and questions
+
+- Runs on Mac, Windows and Linux. One command to install, or a container for a lab's server; nothing is lost when the container is deleted.
+- Fits what a lab has: web calls with a key, signed messages (Standard Webhooks), OpenAPI, a watched folder, the command line, Snakemake and Nextflow examples, TIFF, MRC and PNG, and the lab's own class numbers.
+- **Works with coding agents:** a skill and prompts to set it up. An agent segments, checks, waits for the person and goes on. A fresh agent with only our docs closed this loop in 10 minutes, with a script in the place of the person (`workspaces/yoel/design-critics/stranger-loop.md`).
+- The approved masks are always in one folder, ready to use, and follow every decision.
+- Three levels of caution: how often it asks a person.
+- A lab can plug in its own judge.
+- **Tested hard:** about 8,000 random actions by a "monkey" (`workspaces/yoel/monkey/found.md`), tools killed in the middle, six design critics, a page that says what it cannot do.
+
+## Not ready, so do not promise it
+
+- **Learning a limit from the person's first answers:** built, and five serious faults found in a test attack. Out until repaired (`workspaces/yoel/design-critics/attack-learn.md`).
+- **Opening your own folder in the online demo:** being tested.
+- **Real people:** nobody outside the team has used the tool, and every "expert" in our numbers is simulated.
+- **An online demo:** built, not published yet.
+
+Related: our numbers by expected output in `2026-12-16-best-results-by-deliverable.md`, the team's feedback on the app in `2026-12-16-team-call-app-feedback.md`.
