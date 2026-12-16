@@ -76,7 +76,7 @@ def overnight_judge(image, masks, object, spacing=None):
 
     def fit(mm):  # each mask's self-fit once per image (the image-weighted vote needs every other mask's)
         k = next(j for j, x in enumerate(ms) if x is mm)
-        if k not in cache: cache[k] = T.fit_self(img, mm, ctx)
+        if k not in cache: cache[k] = T.fit_self(img, mm, ctx, stride=2 if mm.ndim == 3 else 1)  # 8x faster on volumes, same statistic
         return cache[k]["value"]
     for i, m in enumerate(ms):
         others = [o for j, o in enumerate(ms) if j != i] if situation != "zero" else None
@@ -111,6 +111,10 @@ def overnight_judge(image, masks, object, spacing=None):
     return {"masks": results, "verdict": verdict, "why": why}
 
 
+# The cut-offs depend on the object and the number of masks, so one `cuts` would mislead the page. All of them, for an app that can
+# show them: cuts_by[object][situation][mode] = (accept from, reject at or below); situation: "zero" (1-2 masks), "two" (3), "many" (4+).
+overnight_judge.cuts_by = {o: {s: {m: (P["accept_from"][m], P["reject_below"]) for m in ("cautious", "balanced", "lenient")}
+                               for s, P in v.items() if isinstance(P, dict)} for o, v in PARAMS["objects"].items()}
 overnight_judge.placeholder = True  # until the team agrees at 09:00 on 16 Dec (Yoel)
 # The app notices changes only in .py and .json files beside this one. After changing ../techniques.py, rerun make_judge.py
 # (it rewrites params.json, with a new version), so old results are judged again.

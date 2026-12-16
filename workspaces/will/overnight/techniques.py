@@ -83,7 +83,17 @@ def fit_edge(image, mask, ctx, **k):
     return dict(value=v, map=mp, reason=f"borders sit on edges {v:.2f} as strong as the image's strong edges")
 
 
-def fit_self(image, mask, ctx, rng=None, **k):
+def fit_self(image, mask, ctx, rng=None, stride=1, **k):
+    """stride > 1 (3D, used by the app's judge for speed): the same statistic estimated on every stride-th voxel per axis."""
+    if stride > 1 and mask.ndim == 3:
+        sl = (slice(None, None, stride),) * 3
+        sub = {n: ctx[n][sl] for n in ("g1", "g4", "lstd", "grad")}
+        r = fit_self(image, mask[sl], sub, rng=rng)
+        if r["map"] is not None:
+            mp = r["map"]
+            for ax in range(3): mp = np.repeat(mp, stride, ax)
+            r["map"] = mp[tuple(slice(0, n) for n in mask.shape)]
+        return r
     cl = _classes(mask)
     if len(cl) < 2: return dict(value=0.0, map=None, reason="the mask has one class only")
     F = np.stack([ctx[n].ravel() for n in ("g1", "g4", "lstd", "grad")], 1)
