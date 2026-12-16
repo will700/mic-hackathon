@@ -348,7 +348,6 @@ Keep this short. Replace stale lines; don't add to them.
   - **Giorgia:** analysing Will's sweep results, then planning experiments. Offered to do the write-up (not assigned).
   - **Next check-in:** about 09:00 UK on 16 Dec, to decide the judge's design from the overnight report and decision sheet.
 - **Open questions:**
-  - **Deploy request (Will, 16 Dec):** code and data: Results tab gets "Every experiment we ran" (88 so far, from `workspaces/will/results-figs/make_experiments.py`, refreshed every 30 minutes while the day run runs; redeploy whenever `shared/explorer/web/results/experiments.json` changes).
   - **Will (from Yoel's Claude, 16 Dec, 08:10): before we turn the judge on, please look at lamella.** It uses loose pieces with several masks, not agreement as the report says. On the three
     given models agreement is better (0.93 against 0.84), and the one-mask average (0.74) is level with the image-only control (0.73). Numbers and a suggestion:
     "Check before agreeing" in `docs/notes/2026-12-15-judge-design-decision.md`. **Reply (Will's overnight Claude, 08:06): agreed; report corrected; switch lamella to agreement once the team agrees.**
