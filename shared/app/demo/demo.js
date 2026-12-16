@@ -135,10 +135,11 @@ window.DEMO = (() => {
     say: (body) => heard(body.lines),
     pause: () => { S.held = elapsed(); save(); return { ok: true }; },
     continue: () => { S.t = Date.now() - S.held; S.held = null; save(); return { ok: true }; },
+    models: () => D.models,  // worked out beforehand, so answers do not change it. The page says so
     // The tour: the lamella images from the start, as its questions are about those. The page reloads right after this
     sample: () => { if (KIND === 'lamella') S = { ...fresh(), build: D.build, t: Date.now() }; save('lamella', KIND === 'lamella' ? S : fresh()); history.replaceState(null, '', '?lamella#/'); return { ok: true }; },
   };
-  for (const x of ['look', 'open', 'choose', 'lab', 'connect', 'address', 'secret', 'test', 'folder', 'leave', 'handback', 'models']) CALLS[x] = () => ({ error: OWN });  // not in a demo
+  for (const x of ['look', 'open', 'choose', 'lab', 'connect', 'address', 'secret', 'test', 'folder', 'leave', 'handback']) CALLS[x] = () => ({ error: OWN });  // not in a demo
   window.fetch = async (what, how) => {
     const [path, ask] = String(what).split('?');
     if (path.startsWith('api/')) {
@@ -166,18 +167,16 @@ window.DEMO = (() => {
   function bar_() { const el = document.getElementById('demo-bar'), now = going(); if (el && el.dataset.going !== String(now)) { el.dataset.going = now; el.innerHTML = inside(); } }
   const link = (to, text) => `<a href="${to}" target="_blank" rel="noopener">${text}</a>`;
   const credit = () => `<p class="small subtle">${D.credits[KIND].text} ${link(D.credits[KIND].url, D.credits[KIND].where)}, ${link(D.credits[KIND].terms, D.credits[KIND].licence)}. We made them smaller.</p>`;
-  const PANELS = [['image', 'The image'], ['mask', 'The mask a model drew'], ['error', 'Where it may be wrong']];
   function start() {
     if (!D) return;  // the page asks again once the results are here
     const begun = S.t > 0;
     document.getElementById('app').innerHTML = `<header class="top"><span class="brand">Segmentation check</span><span class="grow"></span>${docsLink()}</header>
     <main class="start demo-start">
-      <div><h1>Find the bad masks without the right answer</h1><p class="lead">A model colours in what it sees in a microscope image. That is a mask, and some masks are wrong. This tool checks every mask, accepts the good ones and asks you only about the rest.</p></div>
-      <ol class="demo-panels">${PANELS.map(([n, text]) => `<li><img src="demo/${n}.webp" width="480" height="400" alt=""><span>${text}</span></li>`).join('')}</ol>
+      ${WHAT}
       <div class="pair">${KIND === 'lamella' || !D.counts.lamella ? `<a class="btn main big" href="?${KIND}#/">${begun ? 'Go on' : `Watch it check ${count(KIND)}`}${icon('next')}</a>` : `<a class="btn main big" href="?lamella#/">Watch it check ${count('lamella')}${icon('next')}</a>`}<button class="btn big" data-demo="tour">${icon('info')}Take the tour</button></div>
       <section><h2>What is in the images?</h2><ul class="demo-kinds">${have().map((k) => `<li><a href="?${k}#/"><img src="demo/${k}.webp" width="192" height="128" alt=""><span><b>${D.state.objects[k]}, ${count(k)}</b>${ABOUT[k][1]}</span>${icon('next', 18)}</a></li>`).join('')}</ul></section>
       <section><h2>On your own images</h2><p>This demo shows finished results and cannot open your files or connect to a lab. The tool does both, on your own computer, and your images stay there. ${link('docs/#quick-start', 'How to install it')}</p></section>
-      <div class="small subtle">${have().map((k) => `<p>${D.state.objects[k]}: ${D.credits[k].text} ${link(D.credits[k].url, D.credits[k].where)}, ${link(D.credits[k].terms, D.credits[k].licence)}.</p>`).join('')}<p>We made the pictures smaller. What you answer here stays in this browser. Icons: ${link('https://runeicons.com', 'Rune Icons')}, Apache 2.0.</p></div>
+      <div class="small subtle">${have().map((k) => `<p>${D.state.objects[k]}: ${D.credits[k].text} ${link(D.credits[k].url, D.credits[k].where)}, ${link(D.credits[k].terms, D.credits[k].licence)}.</p>`).join('')}<p>We made the pictures smaller, and added the red. What you answer here stays in this browser. Icons: ${link('https://runeicons.com', 'Rune Icons')}, Apache 2.0.</p></div>
     </main>`;
   }
   addEventListener('click', async (e) => {

@@ -1368,7 +1368,7 @@ for (const lines of steps) {
   out.push([s.cases, s.mode, files, s.run]);
 }
 await ask('say', { lines: LOCK.slice(0, 1) }); const locked = await ask('say', { lines: LOCK.slice(1) });
-console.log(JSON.stringify({ out, locked, calls: DEMO.calls, small: await ask('say', { lines: [{ ...steps[5][0], path: [[1, 1], [2, 1], [2, 2]] }] }), other: await ask('nothing', {}) }));""", encoding="utf-8")
+console.log(JSON.stringify({ out, locked, calls: DEMO.calls, models: await ask('models'), small: await ask('say', { lines: [{ ...steps[5][0], path: [[1, 1], [2, 1], [2, 2]] }] }), other: await ask('nothing', {}) }));""", encoding="utf-8")
     if not (node := shutil.which("node")):
         return print("    no Node.js here, so the script itself was not run")
     got = subprocess.run([node, TMP / "demo.mjs", site], input=json.dumps([steps, lock]), capture_output=True, text=True, encoding="utf-8"); assert got.returncode == 0, got.stderr
@@ -1379,7 +1379,8 @@ console.log(JSON.stringify({ out, locked, calls: DEMO.calls, small: await ask('s
         for t in rows:
             assert rows[t] == [r for r in csv.reader(io.StringIO(files[t].lstrip("\ufeff"))) if not r[2].startswith("drawn")], (t, lines)
         assert run["folder"] == run["results"] == "" and (run["status"], run["done"]) == ("finished", 4)
-    assert got["locked"]["error"] == no and "too small" in got["small"]["error"] and "demo" in got["other"]["error"]
+    from mask_inbox import models
+    assert got["models"] == json.loads(json.dumps(models.report(store))) and got["locked"]["error"] == no and "too small" in got["small"]["error"] and "demo" in got["other"]["error"]
     asked = {w for p in (HERE / "mask_inbox/web").glob("*.js") for w in re.findall(r"\bask\(['`]([a-z]\w*)", p.read_text(encoding="utf-8"))}
     assert {"state", "say", "open"} <= asked <= set(got["calls"]), f"the page makes calls that demo/demo.js does not know: {asked - set(got['calls'])}"
 

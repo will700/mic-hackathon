@@ -47,6 +47,7 @@ That puts it on the open internet. The first time it asks for the name of the si
 
 - It cannot open a folder or connect to a lab. The first page says so and links to the quick start.
 - The run is a replay, faster than the real one.
+- "Where your models go wrong" was worked out beforehand, so answers do not change it. The page says so.
 - It does not hand out the approved masks, only the tables. A corrected mask is shown but not written to a file. `decisions.csv` names the file that the tool would have written.
 - "Take the tour" starts the lamella images again from zero.
 

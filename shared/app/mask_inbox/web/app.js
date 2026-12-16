@@ -828,16 +828,18 @@ function showNote() { const el = $('.top .grow'); if (el) { el.innerHTML = noteH
 
 /* Start: choose a folder, say what is in it, go */
 let asked = '';  // maskcheck FOLDER: the folder that came with the command. Only what is in the images is still to say
+// What the tool is for, in two pictures. The demo begins with the same
+const WHAT = `<div><h1>Find the bad masks without the right answer</h1><p class="lead">A model looks at a microscope image and draws a mask: what is where. Some masks are wrong. This tool accepts the good ones, sends back the bad ones and asks you about the rest.</p></div>
+    <figure class="shown"><div><img src="start-image.webp" width="520" height="390" alt="A microscope image of a thin slab. There is a small dark hole in it."><span>The image</span></div>
+      <div><img src="start-mask.webp" width="520" height="390" alt="The same image with the mask on it. The slab is green. The hole, and a piece below the slab, are red."><span>The mask a model drew on it</span></div>
+      <figcaption><em style="--c:var(--class-2)">Green</em> is where the model saw the slab. It drew over the hole too, so the tool shows that in <em style="--c:var(--error)">red</em>: likely wrong.</figcaption></figure>`;
 function start() {
   if (DEMO) return DEMO.start();
   const fresh = !RUN && !remembered(), more = (to, text) => `<a href="${to}" target="_blank" rel="noopener">${text}</a>`;  // somebody new sees the sample first. Who has used the tool opens a folder
   $('#app').innerHTML = `${notice()}
   <header class="top"><a class="brand" href="#/">Segmentation check</a><span class="grow"></span><div class="acts">${docsLink()}${RUN ? `<a class="btn quiet" href="#/">${icon('back')}Back to your images</a>` : ''}</div></header>
   <main class="start">
-    <div><h1>Find the bad masks without the right answer</h1><p class="lead">A model looks at a microscope image and draws a mask: what is where. Some masks are wrong. This tool accepts the good ones, sends back the bad ones and asks you about the rest.</p></div>
-    <figure class="shown"><div><img src="start-image.webp" width="520" height="390" alt="A microscope image of a thin slab. There is a small dark hole in it."><span>The image</span></div>
-      <div><img src="start-mask.webp" width="520" height="390" alt="The same image with the mask on it. The slab is green. The hole, and a piece below the slab, are red."><span>The mask a model drew on it</span></div>
-      <figcaption><em style="--c:var(--class-2)">Green</em> is where the model saw the slab. It drew over the hole too, so the tool shows that in <em style="--c:var(--error)">red</em>: likely wrong.</figcaption></figure>
+    ${WHAT}
     <button class="btn big ${fresh ? 'main' : ''}" id="try">Try it on sample images${icon('next')}</button>
     <section><h2>Open your own folder</h2><p>It needs a folder called images, and a folder called masks with one folder for each model. A mask has the same file name as its image. Your images stay on this computer. <a href="docs/#your-folder" target="_blank" title="Opens in a new tab">More about the folder</a></p>
       <button class="btn big" id="choose">Choose a folder</button>
@@ -929,7 +931,7 @@ const TOUR = [  // one short line each, true whatever they answered. If a tip ne
         : $('.foot .main') ? ['Some places are still open', 'Click blue to go on.'] : ['No mask is clearly right', 'Accept one anyway, or send the image back.'];
     }, until: settled },
   { on: '.routes', text: ['That image is off your list', 'You can open it again and change your mind.'] },
-  { on: '#export', text: ['Take the results with you', 'The approved masks, your decisions and all scores.'] },
+  { on: '#export', text: ['Take the results with you', DEMO ? 'Your decisions and all scores.' : 'The approved masks, your decisions and all scores.'] },
 ];
 // The rest of the tour is about one case. Right after the install the first run takes some seconds longer
 const WAIT = { on: '#live', text: ['One moment', 'The tool is still checking the images.'], wait: true };

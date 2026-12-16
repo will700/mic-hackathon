@@ -8,11 +8,10 @@ It judges the images below with the real app and the real judge, then puts the a
 stands in for the tool. At the end it checks that nothing private is in there. Nothing is published. See README.md beside this file."""
 import argparse, csv, getpass, gzip, hashlib, json, os, pathlib, re, shutil, sys
 import numpy as np
-from PIL import Image, ImageDraw
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-from mask_inbox import SHARED, judging  # noqa: E402
+from mask_inbox import SHARED, judging, models  # noqa: E402
 from mask_inbox.judge.models import FOLDER  # noqa: E402
 from mask_inbox.results import Runner, Store  # noqa: E402
 from mask_inbox.server import App  # noqa: E402
@@ -27,7 +26,6 @@ PICKS = {
     "placenta": {"WL001": None, "WL009": None},
 }
 DATA = {"lamella": "fibsem", "vesicle": "cryoet/CryoET_Synaptic_Vesicle", "placenta": "placenta/Hackathon"}
-INTRO = "img_0084"  # the picture on the first page
 # As registered with the three records (api.datacite.org, read 16 Dec 2026)
 CREDITS = {
     "lamella": {"text": "Images and masks by Casper Berger and Michele Darrow,", "where": "Zenodo 24786597", "url": "https://doi.org/10.5281/zenodo.24786597", "licence": "CC BY 4.0", "terms": "https://creativecommons.org/licenses/by/4.0/"},
@@ -72,25 +70,6 @@ def judged(kind, work, judge):
     return store.path
 
 
-def colours(store, c):
-    """(grey picture, best mask, its error map) of a flat case, as the page has them."""
-    W, H = c["size"]
-    grey = np.asarray(Image.open(store / f"cases/{c['file']}.webp").convert("L")).astype(float)
-    packed = np.frombuffer(gzip.decompress((store / f"cases/{c['file']}.masks.gz").read_bytes()), "<u2").reshape(-1, H, W)[c["order"][0]]
-    return np.repeat(grey[..., None], 3, 2), packed & 15, packed >> 10 > 0
-
-
-def intro(store, c, to):
-    """Three pictures for the first page: the image, the mask, and where it may be wrong, in the colours of style.css."""
-    rgb, mask, wrong = colours(store, c)
-    paint = np.array([[0, 0, 0], [245, 166, 35], [46, 158, 79], [229, 56, 59], [242, 210, 27]], float)
-    H, W = mask.shape
-    w, x = int(H * 1.2), (W - int(H * 1.2)) // 2
-    look = {"image": rgb, "mask": np.where((mask > 0)[..., None], rgb * .55 + paint[mask] * .45, rgb), "error": np.where((wrong > 0)[..., None], np.array([232, 33, 39.]), rgb * .6)}
-    for name, a in look.items():
-        Image.fromarray(a.astype(np.uint8)).crop((x, 0, x + w, H)).resize((480, 400), Image.LANCZOS).save(to / f"{name}.webp", quality=70)
-
-
 def site(out, results, picks=PICKS):
     """Put the demo together. results: {kind: results folder}. picks: which of their images, or None for all of them."""
     web = HERE.parent / "mask_inbox"
@@ -129,14 +108,14 @@ def site(out, results, picks=PICKS):
         lines = app.store.table("scores").splitlines(keepends=True)  # one line for each mask. No image here has a name with a line break in it
         ids = {c["id"] for c in cases}
         scored = "".join([lines[0], *(r for r in lines[1:] if next(csv.reader([r]))[0] in ids)])
-        (out / f"demo/{kind}.json").write_text(json.dumps({"state": state, "cases": cases, "scores": scored, "credits": CREDITS}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        about = models.report(app.store)  # "Where your models go wrong", and its list
+        if about.get("models"):
+            (out / "results/correct-first.csv").write_text(app.store.csv(models.table(app.store)), encoding="utf-8-sig", newline="")
+        (out / f"demo/{kind}.json").write_text(json.dumps({"state": state, "cases": cases, "scores": scored, "models": about, "credits": CREDITS}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     for kind in results:
         f = out / f"demo/{kind}.json"
         data = {"counts": counts, **json.loads(f.read_text(encoding="utf-8"))}
         f.write_text(json.dumps({"build": hashlib.sha1(json.dumps(data["cases"]).encode()).hexdigest()[:12], **data}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    if "lamella" in results:
-        cases = json.loads((out / "demo/lamella.json").read_text(encoding="utf-8"))["cases"]
-        intro(results["lamella"], next((c for c in cases if c["id"] == INTRO), cases[0]), out / "demo")
 
 
 def check(out, dev=frozenset(json.loads((SHARED / "splits/lamella_split.json").read_text())["dev"])):
@@ -152,7 +131,7 @@ def check(out, dev=frozenset(json.loads((SHARED / "splits/lamella_split.json").r
                 raise SystemExit(f"NOT READY: {what} is in {f}: {text[max(0, m.start() - 40):m.end() + 40]!r}")
         if dev is not None and (bad := set(re.findall(r"img_\d{4}", text)) - dev):
             raise SystemExit(f"NOT READY: {', '.join(sorted(bad))} in {f} {'is' if len(bad) == 1 else 'are'} not among the dev images.")
-    known = {".html", ".js", ".css", ".json", ".md", ".webp", ".bin", ".woff2", ".txt"}
+    known = {".csv", ".html", ".js", ".css", ".json", ".md", ".webp", ".bin", ".woff2", ".txt"}
     if odd := [str(f.relative_to(out)) for f in every if f.is_file() and f.suffix not in known or f.is_symlink()]:
         raise SystemExit(f"NOT READY: files that nobody expected: {odd}")
     data = {k: json.loads((out / f"demo/{k}.json").read_text(encoding="utf-8")) for k in PICKS if (out / f"demo/{k}.json").exists()}
@@ -190,8 +169,8 @@ def main():
     args = ap.parse_args()
     if args.out.exists() and not (args.out / "demo/demo.js").exists() and any(args.out.iterdir()):
         raise SystemExit(f"{args.out} holds something else. Choose another folder with --out.")
-    if (models := args.work / "models").is_dir():  # for the volume with one mask. README.md says how to get them
-        os.environ.setdefault(FOLDER, str(models))
+    if (there := args.work / "models").is_dir():  # for the volume with one mask. README.md says how to get them
+        os.environ.setdefault(FOLDER, str(there))
     results = {}
     for kind in [k for k in PICKS if PICKS[k]]:
         print(f"Judging {kind}", flush=True)
@@ -202,7 +181,7 @@ def main():
     size = lambda fs: sum(f.stat().st_size for f in fs) / 1e6
     every = [f for f in args.out.rglob("*") if f.is_file()]
     for kind, d in data.items():
-        first = [args.out / x for x in ("index.html", "style.css", "app.js", "demo/demo.js", "demo/demo.css", f"demo/{kind}.json")] + list((args.out / "demo").glob("*.webp")) + [args.out / f"results/cases/{c['file']}.thumb.webp" for c in d["cases"]]
+        first = [f for f in args.out.iterdir() if f.is_file() and f.suffix != ".txt"] + [args.out / f"demo/{x}" for x in ("demo.js", "demo.css", f"{kind}.json", *(f"{k}.webp" for k in data))] + [args.out / f"results/cases/{c['file']}.thumb.webp" for c in d["cases"]]
         print(f"{kind}: {len(d['cases'])} images, " + ", ".join(f"{sum(c['verdict']['balanced'] == v for c in d['cases'])} {v}" for v in ("accept", "review", "reject")) + f". First load {size(first):.1f} MB")
     print(f"All checks passed. {len(every)} files, {size(every):.0f} MB, in {args.out}\nLook at it: python3 -m http.server -d {args.out} 8344")
 

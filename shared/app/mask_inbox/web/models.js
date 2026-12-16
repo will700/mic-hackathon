@@ -2,7 +2,7 @@
 // The link to it, in the inbox. Only where models can be compared: their masks carry a name, and there are three, or answers that say who is right
 function modelsLink() {
   const named = ALL.filter((c) => c.slices === 1 && c.masks.length > 1 && !c.masks.some((m) => /^pred_\w+$/.test(m.source)));
-  const on = !DEMO && !running() && named.length >= 10 && (named.some((c) => c.masks.length > 2) || named.filter((c) => told(c).length).length >= 5);
+  const on = !running() && named.length >= 10 && (named.some((c) => c.masks.length > 2) || named.filter((c) => told(c).length).length >= 5);
   return on ? '<a class="link" href="#/models">Where your models go wrong</a>' : '';
 }
 async function modelsPage() {
@@ -16,7 +16,7 @@ async function modelsPage() {
       <p>${plural(r.images, 'image')}. The model with the most mistakes comes first. Nobody knows the right answer here, so each model is compared with the others${r.answers ? `, and with your ${plural(r.answers, 'answer')}` : ''}.</p></div>
       ${list ? `<a class="btn main big" href="results/correct-first.csv" download>${icon('export')}Save this list</a>` : ''}</div>
     ${r.models.map(modelPart).join('')}
-    <p class="small subtle">A mistake that all models make does not show here. ${r.answers ? 'Your answers count more than the other masks.' : 'Answers you give in the inbox count more than the other masks.'}</p>`;
+    <p class="small subtle">A mistake that all models make does not show here. ${DEMO ? 'In the tool, your own answers count more than the other masks. In this demo the page stays as it is.' : r.answers ? 'Your answers count more than the other masks.' : 'Answers you give in the inbox count more than the other masks.'}</p>`;
   document.querySelectorAll('[data-open]').forEach((a) => (a.onclick = (e) => {  // the image opens with the mask of this model on it
     if (!e.metaKey && !e.ctrlKey && !e.shiftKey) addEventListener('hashchange', () => { $(`[data-mask="${a.dataset.open}"]`)?.click(); $('.panel .scroll')?.scrollTo(0, 0); }, { once: true });
   }));
