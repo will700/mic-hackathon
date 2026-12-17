@@ -9,6 +9,7 @@
  "few": {
   "placenta": 5
  },
+ "own_so_far": "With three lamella masks for each image it did as badly as the earlier one on the same masks: it accepted 11 in 100 images, and about half of those masks were bad.",
  "holds": [],
  "measured": {
   "lamella": {

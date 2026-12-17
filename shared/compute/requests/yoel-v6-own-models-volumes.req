@@ -1,0 +1,8 @@
+who: Yoel (agent I)
+why: the vesicle and placenta part of yoel-v6-own-models, which ran out of memory with 8 workers. Its lamella part is complete (v6 = the old judge). Fewer workers now, and v6 is taken from the app, so it stays the same judge as in the first run. The docs of the app say until then that this is not measured for volumes
+command: uv run workspaces/yoel/judge-v6/own_models.py run vesicle 4 && uv run workspaces/yoel/judge-v6/own_models.py run placenta 2 && uv run workspaces/yoel/judge-v6/own_models.py report
+memory: 64G
+gpu: 0
+hours: 4
+outputs: workspaces/yoel/judge-v6/out
+status: pending

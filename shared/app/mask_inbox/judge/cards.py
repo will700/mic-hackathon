@@ -46,7 +46,7 @@ def own(card, load):
     if not last.get("own"):
         return "This was not measured for the judge that the tool uses now."
     held = [k for k in KINDS if k in last["holds"]]; not_ = [KINDS[k][0].lower().replace("lamella", "lamellae") for k in KINDS if k not in held]
-    return "\n\n".join([("" if last is card else f"**Not measured yet for the judge that the tool uses now,** {card['name']}. These are the numbers of an earlier one, {last['name']}. ") + (f"For {' and '.join(not_)}, **the limits did not hold.**" if not_ else "The limits held."),
+    return "\n\n".join([("" if last is card else f"**{'Measured only in part' if card.get('own_so_far') else 'Not measured yet'} for the judge that the tool uses now,** {card['name']}. {card.get('own_so_far', '')} These are the numbers of an earlier one, {last['name']}. ".replace("  ", " ")) + (f"For {' and '.join(not_)}, **the limits did not hold.**" if not_ else "The limits held."),
                         "\n".join(["| In Balanced mode | Accepted without a person | Bad masks among those |", "|---|---|---|", *(f"| {' | '.join(row)} |" for row in last["own"])])])
 
 

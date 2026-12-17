@@ -6,7 +6,7 @@
 
 The draws, the truth and the line for "bad" are those of Will's day run, imported and not copied: workspaces/will/dayrun/e23/accept_lamella.py
 (lamella, our 8 models) and e22/accept_real.py with e22/analyse.py (volumes, our 11 models). Old = judge_with_reference_accept, the judge in the
-app until now. New = workspaces/yoel/judge-audit/judge_v6.py. Dev images only. Nothing is tuned on the result.
+app until 16 Dec. New = v6 as the app has it (commit 24a99094 of workspaces/yoel/judge-audit/judge_v6.py, the same maths). Dev images only. Nothing is tuned on the result.
 
     uv run workspaces/yoel/judge-v6/own_models.py run lamella|vesicle|placenta WORKERS    one file for each image in out/
     uv run workspaces/yoel/judge-v6/own_models.py report                                  out/report.md
@@ -28,7 +28,9 @@ def judges():
     assert WEIGHTS, "the model files are not here"
     os.environ["MASKCHECK_MODELS"] = os.environ["REF_WEIGHTS"] = str(WEIGHTS); sys.path.insert(0, str(DAY / "reference"))
     import judge_with_reference as old
-    return {"old": old.judge_with_reference_accept, "v6": module(REPO / "workspaces/yoel/judge-audit/judge_v6.py").judge_v6}
+    sys.path.insert(0, str(REPO / "shared/app"))
+    from mask_inbox import judge  # the one that the app ships. The file of the judge thread has gone on to v6.1
+    return {"old": old.judge_with_reference_accept, "v6": judge.load("v6")}
 
 
 def stand_in(given, fam):  # only for "try"

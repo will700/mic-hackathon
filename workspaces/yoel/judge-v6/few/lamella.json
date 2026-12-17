@@ -1,0 +1,34 @@
+{
+ "v5, lamella": [
+  0.739,
+  "54.8% of 396"
+ ],
+ "v5, other": [
+  0.844,
+  "71.5% of 396"
+ ],
+ "v5, other, only image_fit": [
+  0.517,
+  "51.1% of 396"
+ ],
+ "v5, other, only physics": [
+  0.846,
+  "71.1% of 396"
+ ],
+ "v6, lamella": [
+  0.896,
+  "80.1% of 396"
+ ],
+ "v6, other": [
+  0.756,
+  "79.5% of 396"
+ ],
+ "v6, other, only image_fit": [
+  0.603,
+  "78.3% of 396"
+ ],
+ "v6, other, only physics": [
+  0.846,
+  "71.1% of 396"
+ ]
+}
