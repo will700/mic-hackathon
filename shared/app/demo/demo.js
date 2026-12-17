@@ -94,7 +94,7 @@ window.DEMO ??= (() => {  // own.js is first, when somebody opens their own fold
       if (l.kind === 'decision') open[c.id] = !l.outcome;
       else if (!(open[c.id] ?? !words[c.id]?.outcome)) return { error: 'You decided about this image. Undo that first, then change your answers.' };
       if (l.kind === 'spot' && l.says != null) {
-        const shape = await outline(c, l.path); if (shape.error) return shape;
+        const shape = await outline(c, l.path, l.says); if (shape.error) return shape;
         done.push({ kind: 'spot', case: c.id, says: l.says, shape, path: l.path, spot: l.spot ?? 1 + Math.max(0, ...S.lines.filter((x) => x.kind === 'spot' && x.case === c.id).map((x) => x.spot)) });
       } else if (l.kind === 'spot' || l.kind === 'answer' || l.kind === 'decision') { const { kind, mask, place, spot, says, outcome, next_step, corrected, like } = l; done.push({ kind, case: c.id, mask, place, spot, says, outcome, next_step, corrected, like }); } else return { error: 'The demo does not know this.' };
     }
@@ -102,8 +102,8 @@ window.DEMO ??= (() => {  // own.js is first, when somebody opens their own fold
     done.forEach((l) => { if (l.case) revs[l.case] = ++rev; else rev += 1; });
     return { ok: true };
   }
-  // A mistake they drew around: which class each mask has most of inside it. As look() in correct.py, for flat images
-  async function outline(c, path) {
+  // A mistake they drew around: a mask matches only when under 2% of pixels inside disagree; otherwise record its main wrong class. As look() in correct.py
+  async function outline(c, path, says) {
     const [W, H] = c.size, f = c.step[0], line = path.map(([x, y]) => [x / f - .5, y / f - .5]), inside = [];
     for (let y = 0; y < H; y++) {
       const cuts = line.flatMap(([x0, y0], i) => { const [x1, y1] = line[(i + 1) % line.length]; return y0 <= y !== y1 <= y ? [x0 + (y - y0) * (x1 - x0) / (y1 - y0)] : []; }).sort((a, b) => a - b);
@@ -111,7 +111,11 @@ window.DEMO ??= (() => {  // own.js is first, when somebody opens their own fold
     }
     if (inside.length < 4) return { error: 'That is too small. Zoom in and draw it again.' };
     let all; try { all = new Uint16Array(await new Response((await masks(c.file)).body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); } catch { return { error: 'The masks of this image could not be loaded. Try again.' }; }
-    const by = c.masks.map((_, m) => { const n = new Array(16).fill(0); inside.forEach((i) => { n[all[m * W * H + i] & 15] += 1; }); return n.indexOf(Math.max(...n)); });
+    const by = c.masks.map((_, m) => {
+      const n = new Array(16).fill(0); inside.forEach((i) => { n[all[m * W * H + i] & 15] += 1; });
+      if (says != null) { if (inside.length - n[says] >= Math.max(1, Math.ceil(0.02 * inside.length))) { n[says] = 0; return n.indexOf(Math.max(...n)); } return says; }
+      return n.indexOf(Math.max(...n));
+    });
     const ys = inside.map((i) => Math.floor(i / W)), xs = inside.map((i) => i % W), least = (a) => a.reduce((x, y) => Math.min(x, y)), most = (a) => a.reduce((x, y) => Math.max(x, y));
     return { z: 0, box: [least(xs), least(ys), most(xs) + 1, most(ys) + 1], size: inside.length, path: `M${path.map(([x, y]) => `${(x / f).toFixed(1)} ${(y / f).toFixed(1)}`).join('L')}Z`, by };
   }
