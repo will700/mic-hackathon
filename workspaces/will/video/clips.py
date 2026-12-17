@@ -1064,7 +1064,7 @@ def c_4_scores_explained():
             if s_ > 0: card(c, V[k], (RX + 652, y), alpha=s_, radius=6, shadow=False)
             j = ours.index(k)
             if ln > 0:
-                y0 = 190 + j * 80 + 33; y1 = y + 33; col = OURS if j == n else (240, 120, 110)
+                y0 = 190 + j * 80 + 33; y1 = y + 33; col = OURS if j == n else OTHER
                 xa, xb = RX + 120, RX + 640; xe = xa + (xb - xa) * ln
                 d.line((xa, y0, xe, y0 + (y1 - y0) * ln), fill=mix(PAGE, col, .9), width=4)
         sc = seg(t, 10.2, 10.8)
