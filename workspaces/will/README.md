@@ -2,6 +2,10 @@
 
 Only Will and Will's agents write here. Everyone can read it. Rules: `AGENTS.md`, "Workspaces".
 
+## `organisers-run/`: judge v7 on lamella images we have never seen (17 Dec, works)
+
+`lamella_rank.py FOLDER` reads the organisers' `data.csv` alone (no `key.csv`, no split file) and writes pick, order and a score per mask for each image. On the 132 dev images: 95 corrected masks first, as the judge's card says. What it showed about the score: `organisers-run/README.md`.
+
 ## `audit-checks/`: overfitting & combination audits for Judge v6 and `judge100` (16 Dec, done)
 
 Verified Judge v6's 1-mask lamella 5-check physical score (0.891 AUROC on our own 8 trained models), placenta image-coupled score across all 20 given + 11 own volumes, lamella 4-mask combinations on Fred's untouched `check` half, and `judge100` (`img` & `set`) generalization to our own 8 models (`img` collapses to 19.5% vs 25% chance; `set` 48.6%, own-8 AUROC 0.589 vs v6's 0.891). Details: `audit-checks/README.md`.

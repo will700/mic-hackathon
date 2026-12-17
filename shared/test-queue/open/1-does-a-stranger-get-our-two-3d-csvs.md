@@ -1,0 +1,9 @@
+# Does a stranger get our two 3D CSVs and the lamella picks from a fresh clone of the public repository?
+
+- **Added:** 2026-12-17, Will
+- **Why it matters:** The organisers hold the labels and must run our code: for lamella on 169 images we do not have. If a clean clone on another computer gives other CSVs or fails, what they score is not what we tested. If it passes, the README can name three commands.
+- **How:** On a computer that is not Will's workstation, with no data/_work cache: clone, download the three Zenodo sets as README.md says, run workspaces/will/submission-3d/make_csv.py and compare both CSVs byte for byte with the committed ones; run workspaces/will/organisers-run/lamella_rank.py on the lamella folder with key.csv moved away (expect 169 rows, no problem rows). Checked on the workstation on 17 Dec: the score cache was rebuilt after the last change to judge v7 and the committed CSVs equal it.
+- **Time:** 45 min
+- **Needs:** the repository made public; a second computer (Yoel's laptop or CSF3)
+- **Owner:** nobody yet
+- **Source:** workspaces/will/organisers-run/README.md
