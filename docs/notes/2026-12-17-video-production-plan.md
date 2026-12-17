@@ -1,6 +1,6 @@
 # Making the video: decisions, open choices and the to-do list
 
-_2026-12-17 (updated 14:00: timeline skeleton and software), Fred with Claude. Source: Fred's steers on 17 Dec, Yoel's shared video plan (https://claude.ai/artifact/Vn3oPz5tDU6FDy42ZGgKUD) and the script note. Status: live working list; Fred leads the video, jointly with Giorgia once she is back (Will and Yoel are busy)._
+_2026-12-17 (updated 15:00: HyperFrames installed and chosen for the edit), Fred with Claude. Source: Fred's steers on 17 Dec, Yoel's shared video plan (https://claude.ai/artifact/Vn3oPz5tDU6FDy42ZGgKUD) and the script note. Status: live working list; Fred leads the video, jointly with Giorgia once she is back (Will and Yoel are busy)._
 
 **Working copy: the shared claude.ai Video plan (Will, 17 Dec, 13:15):** https://claude.ai/artifact/Vn3oPz5tDU6FDy42ZGgKUD. The Google Doc tried at 12:55 is dropped: no Google Docs for the plan or the script. Will copies what is needed into the artifact by hand; agents don't write to it or to any Google Doc.
 
@@ -69,17 +69,17 @@ The edit's sections by time, so every clip, animation and voice take can be cut 
 
 Things the skeleton shows: part 4 is the longest (34 s) and all animation, so it is the biggest build; part 3 is the only part with footage half-made; nothing in 0:00–0:13 can be finished until the name is final and the webcams are in.
 
-## Software (proposal, Fred's Claude, 17 Dec; Fred decides)
+## Software (Fred chose HyperFrames for the edit itself, 17 Dec, ~15:00)
 
-Checked on Fred's laptop on 17 Dec: Windows 11, Intel Iris Xe graphics (no separate graphics card), 16 GB memory. Only Clipchamp is installed; no ffmpeg, Node or Python yet.
+Checked on Fred's laptop on 17 Dec: Windows 11, Intel Iris Xe graphics (no separate graphics card), 16 GB memory. Only Clipchamp was installed; HyperFrames and what it needs are now installed (below).
 
 - **Animations, captions, end card: HyperFrames** (Yoel's recommendation, https://github.com/heygen-com/hyperframes). Each shot is an HTML page that an agent can write from the repo's numbers and re-render when a number changes; it can use the tool's own CSS (font Inter, the tool's colours), which settles the look. Needs **Node.js 22 or later and ffmpeg** (it renders frames in headless Chrome and joins them with ffmpeg). Render each shot as its own MP4 at 1920×1080, named by its row above (`1c-problem.mp4`), so the editor only places them.
-- **The edit: Clipchamp for tonight** (already installed, light on this laptop, 1080p export, captions from speech). DaVinci Resolve (free) is the better editor, but heavy on integrated graphics and slow to learn; worth it only if Fred already knows it. Round face pictures and captions are made in HyperFrames, so the editor needs nothing special.
+- **The edit itself: HyperFrames too (Fred, 17 Dec).** The whole cut is one HTML timeline in the repo (clips, voice takes, captions, round faces, music, each with a start time), so any of our agents can change it and render it again; nobody can drive a mouse editor for us. Big media (clips, voices) stay out of git: they go in one shared folder and the timeline names them by file name. Clipchamp (installed) stays as a fallback for last touches by hand. Yoel builds his part 3 film the same way, with his own HTML and Chrome renderer (`workspaces/yoel/part3-film/`), and Will's clips come from `workspaces/will/video/clips.py`.
 - **Recording:** OBS Studio (free) for screen and webcam at once, or the Windows Camera app for the webcam takes.
 - **Voices:** Audacity (free, offline) to cut noise and level the takes. Online "enhance" services upload our voices: ask everyone first.
 - **Sound:** only music and sounds whose licence allows use in a public video (YouTube Audio Library, Pixabay, Freesound CC0); write each source and licence in the YouTube description.
 - **Subtitles:** YouTube's automatic ones, corrected by hand, or Clipchamp's.
-- **To install (all free, one line in PowerShell):** `winget install OpenJS.NodeJS.LTS Gyan.FFmpeg astral-sh.uv OBSProject.OBSStudio Audacity.Audacity`. Not done yet: waits for Fred's yes.
+- **Installed on Fred's laptop (17 Dec, ~15:00) and checked with a test render** (2 s at 1920×1080, 30 fps, about 23 s to render): Node.js 26.15 (`winget install OpenJS.NodeJS.LTS`), ffmpeg 9.1 (`winget install Gyan.FFmpeg`), uv 0.13 (`winget install astral-sh.uv`), HyperFrames 0.10.46 (`npm install -g --allow-scripts=esbuild hyperframes`), its own headless Chrome (`hyperframes browser ensure`) and its agent skills (`hyperframes skills`, into `~/.claude/skills`). **Traps:** open a new terminal after winget, or PATH misses the new tools; without `--allow-scripts=esbuild` npm silently skips a build step; `hyperframes telemetry disable` turns off its usage reporting (done); `hyperframes doctor` warns when free memory is low (1.5 GB free at the time), so close other apps before a long render. OBS and Audacity are not installed yet.
 
 ## Still to decide
 
