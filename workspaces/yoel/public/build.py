@@ -12,7 +12,7 @@ stops if something in there leads to a file that is not, or is private. main sta
 import argparse, ast, concurrent.futures, csv, fnmatch, io, json, os, pathlib, re, subprocess, sys, tarfile, tempfile, urllib.error, urllib.request
 
 # ---- To fill in. Each is written here and nowhere else.
-NAME = None      # the final name of the tool, such as "Truthpaste". None: as it is on main. The command is the same in small letters
+NAME = "Grounded"  # the name of the tool. The command is the same in small letters. If the app on main still has another one, it is renamed here
 DEMO = None      # address of the browser demo
 VIDEO = None     # of the video
 SUMMARY = None   # of the two pages
@@ -127,6 +127,7 @@ CHANGES = [
     ("evidence/retrain_parts.py", re.compile(r"\nOUT_DIR = .*?\n}\n", re.S), "\n"),
     ("evidence/retrain_parts.py", re.compile(r"import (argparse|copy|json|os|time)\n"), ""),
     ("evidence/retrain_parts.py", re.compile(r'\n\nif __name__ == "__main__":\n    main\(\)\n'), "\n"),
+    ("evidence/retrain*.py", "score_stream_maskcheck_1m", "score_alone"),
     ("evidence/retrain_parts.py", re.compile(r'"""100% label-free MaskCheck[^\n]*"""'), '"""The score of the judge for one mask alone. No answer is used."""'),
     ("evidence/other_models_*.md", re.compile(r"^<!--.*?-->\n", re.S), ""),
     ("evidence/other_models_*.md", re.compile(r" Same lines as Will's E23.*$", re.M), ""),
@@ -171,9 +172,13 @@ def texts(out):
     return {f: f.read_text(encoding="utf-8") for f in sorted(out.rglob("*")) if f.is_file() and ".git" not in f.relative_to(out).parts and f.suffix in TEXT and not f.name.startswith(".DS")}
 
 
+def named(out):
+    """The command as it is on main, and as it should be."""
+    return re.search(r'^([\w-]+) = "mask_inbox\.cli:main"', git("show", "HEAD:shared/app/pyproject.toml").decode(), re.M)[1], NAME.lower().replace(" ", "-")
+
+
 def change(out):
-    old = re.search(r'^NAME = "(\w+)"', (out / "shared/app/mask_inbox/__init__.py").read_text(encoding="utf-8"), re.M)[1]
-    command = (NAME or old).lower().replace(" ", "-")
+    old, command = named(out)
     for f, text in texts(out).items():
         path, was = f.relative_to(out).as_posix(), text
         for name in CUT.get(path, []):
@@ -181,7 +186,7 @@ def change(out):
         for files, a, b in CHANGES:
             if fnmatch.fnmatch(path, files):
                 text = a.sub(b, text) if isinstance(a, re.Pattern) else text.replace(a, b)
-        for token, to in (("[NAME]", NAME or old), ("[DEMO LINK]", DEMO), ("[VIDEO LINK]", VIDEO), ("[SUMMARY LINK]", SUMMARY), ("[LOG]", f"{OURS}/blob/{commit()}")):
+        for token, to in (("[NAME]", NAME), ("[COMMAND]", command), ("[DEMO LINK]", DEMO), ("[VIDEO LINK]", VIDEO), ("[SUMMARY LINK]", SUMMARY), ("[LOG]", f"{OURS}/blob/{commit()}")):
             text = text.replace(token, to or token) if path.endswith("README.md") else text
         if command != old:
             text = text.replace(old, command).replace(old.upper(), command.upper().replace("-", "_"))
@@ -242,8 +247,8 @@ def check(out, offline):
             path, _, anchor = to.partition("#"); goal = (f.parent / path).resolve() if path else f
             if not goal.exists() or not goal.is_relative_to(out.resolve()): say(f, words, m.start(), f"the link {to} leads nowhere")
             elif anchor and goal.suffix == ".md" and anchor not in {slug(t) for t in re.findall(r"^#+ (.+)$", goal.read_text(encoding="utf-8"), re.M)}: say(f, words, m.start(), f"{to}: no such heading")
-    for f in (out / "shared/app/mask_inbox").rglob("*.py"):  # only words may have changed, so the tool gives the same results. With another name, NAME and the like differ too
-        if not NAME and bare(body[f]) != bare(git("show", f"HEAD:{f.relative_to(out)}").decode()): wrong.append(f"{f.relative_to(out)}: its code is not the same as on main")
+    for f in (out / "shared/app/mask_inbox").rglob("*.py"):  # only words may have changed, so the tool gives the same results. If the script had to rename it, NAME and the like differ too
+        if len(set(named(out))) == 1 and bare(body[f]) != bare(git("show", f"HEAD:{f.relative_to(out)}").decode()): wrong.append(f"{f.relative_to(out)}: its code is not the same as on main")
     split = json.loads((out / "shared/splits/lamella_split.json").read_text())
     wrong += [f"{f.relative_to(out)}: one of the 37 images that were kept back" for f in every if f.suffix != ".py" and f.stem in split["holdout"]]
     for kind, volumes, masks in (("vesicle", 47, 8), ("placenta", 20, 10)):

@@ -3,7 +3,7 @@
 To use it, read [the docs](mask_inbox/docs/README.md). This page is for people who work on it.
 
 ```sh
-uv run shared/app/run.py demo              the same as maskcheck demo, from this copy of the code
+uv run shared/app/run.py demo              the same as [COMMAND] demo, from this copy of the code
 uv run shared/app/test_app.py              all checks, about two minutes. Needs no data
 uv run shared/app/test_app.py docs         only the checks with "docs" in their name
 uv run shared/app/test_browser.py chrome shots     opens the sample in your Chrome and answers a question

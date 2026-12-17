@@ -15,7 +15,7 @@ In your browser, with nothing to install: [DEMO LINK]
 On your computer: [install uv](https://docs.astral.sh/uv/getting-started/installation/), open a new terminal, and paste this. It opens 24 sample images, and **Tour** shows you around.
 
 ```sh
-uvx --from "https://github.com/will700/mic-hackathon/archive/refs/heads/submission.zip#subdirectory=shared/app" maskcheck demo
+uvx --from "https://github.com/will700/mic-hackathon/archive/refs/heads/submission.zip#subdirectory=shared/app" [COMMAND] demo
 ```
 
 Press Ctrl-C to stop it. Your images stay on your computer.
@@ -24,10 +24,10 @@ Press Ctrl-C to stop it. Your images stay on your computer.
 
 ```sh
 uv tool install "https://github.com/will700/mic-hackathon/archive/refs/heads/submission.zip#subdirectory=shared/app"
-maskcheck run FOLDER --ranking
+[COMMAND] run FOLDER --ranking
 ```
 
-If the terminal does not know `maskcheck`, type `uv tool update-shell` and open a new one.
+If the terminal does not know `[COMMAND]`, type `uv tool update-shell` and open a new one.
 
 | Images | `FOLDER` holds | Time for one, on a laptop |
 |---|---|---|
@@ -47,7 +47,7 @@ If the terminal does not know `maskcheck`, type `uv tool update-shell` and open 
 - **Use the order, not the score.** The numbers in `scores.csv` say how far masks agree, so a corrected mask can score lower than a model's.
 - **New volumes:** if they are not called `CryoET001` or `WL001`, add `--object vesicle` or `--object placenta`.
 
-Then `maskcheck FOLDER` shows the same results in your browser.
+Then `[COMMAND] FOLDER` shows the same results in your browser.
 
 ## The four things the challenge asks for
 
