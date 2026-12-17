@@ -110,6 +110,7 @@ def walk(context, page):
     with flow("C4"):
         go(f"#/case/{id}"); assert all_() == before, "after Undo answer it is not as before"
         go(f"#/case/{id}/check"); press("a"); press("b"); page.reload(); page.wait_for_function("!document.querySelector('.frame.waiting')"); go(f"#/case/{id}")
+        page.locator("[data-back]").nth(1).wait_for()  # both answers are in the list. Counted before the list is drawn, there are none
         for n in reversed(range(page.locator("[data-back]").count())): press("[data-back]"); until("an answer was not taken back", lambda: page.locator("[data-back]").count() == n)
         go(f"#/case/{id}"); assert undone(id) and all_() == before, "after taking back answers of long ago it is not as before"
     with flow("C4, pressed twice quickly"):
