@@ -4,6 +4,8 @@ _2026-12-17 (updated 14:00: timeline skeleton and software), Fred with Claude. S
 
 **Working copy moving to a Google Doc (Will, 17 Dec, 12:55):** https://docs.google.com/document/d/1mCYB4eDu_5GB1iz3WZY-G9aT6N8X41nDIR7BQkbaOik/edit (Will shares it). It holds this plan, the script, and Will's 3D renders and timeline. Yoel: paste in anything from your claude.ai Video plan that is missing, with its comments.
 
+**Filled 17 Dec, 13:10 (Will's Claude):** the doc's first tab, **Working copy**, holds this plan and the script as of commit `0fb9ef3`, plus a section for Will's 3D renders and timeline (still and clip slots, waiting for the files); the tab **Video plan** holds Yoel's claude.ai plan with its comments. From now on edit there, not here. The files go to Will's private Drive folder "Grounded video" (Will shares it).
+
 What we still have to choose and make for the video. The words live in `2026-12-17-video-script.md` and what is safe to say is there too; this note is only about making it.
 
 ## Who does what
