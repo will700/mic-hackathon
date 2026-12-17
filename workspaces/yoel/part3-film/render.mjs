@@ -1,4 +1,4 @@
-// node render.mjs FOLDER OUT.mp4 [--big]: draws film.html frame by frame, 30 a second. FOLDER has cap/ (from capture.mjs) and assets/.
+// node render.mjs FOLDER OUT.mp4 [--words] [--big]: draws film.html frame by frame, 30 a second. FOLDER has cap/ (from capture.mjs) and assets/.
 import {execFileSync,spawn} from 'node:child_process'; import {readFileSync,readdirSync,copyFileSync} from 'node:fs'; import {dirname,join,resolve} from 'node:path'; import {fileURLToPath} from 'node:url';
 const [F,OUT]=process.argv.slice(2).map(x=>resolve(x)), big=process.argv.includes('--big')?2:1, still=process.argv.find(x=>x.startsWith('--at='))?.slice(5).split(',').map(Number);
 copyFileSync(join(dirname(fileURLToPath(import.meta.url)),'film.html'),join(F,'film.html'));
@@ -9,7 +9,7 @@ const ev=async e=>{const r=await ask('Runtime.evaluate',{expression:e,awaitPromi
 const log=readFileSync(join(F,'cap/log.txt'),'utf8').trim().split('\n'), J=readdirSync(join(F,'cap')).filter(x=>/^j\d/.test(x)).length;
 await ask('Page.enable'); await ask('Emulation.setDeviceMetricsOverride',{width:1920,height:1080,deviceScaleFactor:big,mobile:false});
 await ask('Page.addScriptToEvaluateOnNewDocument',{source:`window.FRAMES=${J};window.SECS=${log.at(-1).split('\t')[1]/1000};window.DONE=${JSON.stringify(log.map(l=>/Judging image (\d+) of/.exec(l)).map((m,i)=>m?m[1]-1:i<5?0:132))};window.RECTS=${readFileSync(join(F,'parts/rects.json'),'utf8')};window.WALL=${readFileSync(join(F,'assets/wall.json'),'utf8')};window.STROKES=${readdirSync(join(F,'parts')).filter(x=>/^d\d/.test(x)).length}`});
-await ask('Page.navigate',{url:'file://'+join(F,'film.html')}); await new Promise(r=>setTimeout(r,1500)); await ev('Promise.all([...document.images].filter(i=>i.getAttribute("src")).map(i=>i.decode())).then(()=>document.fonts.ready).then(()=>1)');
+await ask('Page.navigate',{url:'file://'+join(F,'film.html')+(process.argv.includes('--words')?'?words':'')}); await new Promise(r=>setTimeout(r,1500)); await ev('Promise.all([...document.images].filter(i=>i.getAttribute("src")).map(i=>i.decode())).then(()=>document.fonts.ready).then(()=>1)');
 const shot=async()=>Buffer.from((await ask('Page.captureScreenshot',{format:'jpeg',quality:94})).data,'base64'), end=await ev('CUT.at(-1)');
 if(still){const {writeFileSync}=await import('node:fs');for(const t of still){await ev(`seek(${t}).then(()=>1)`);writeFileSync(`${OUT}-${String(t).padStart(5,'0')}.jpg`,await shot())}}
 else{const ff=spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-c:v','mjpeg','-framerate','30','-i','-','-c:v','libx264','-crf','17','-pix_fmt','yuv420p','-movflags','+faststart',OUT],{stdio:['pipe','inherit','inherit']});
