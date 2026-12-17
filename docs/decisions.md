@@ -247,3 +247,10 @@ Append-only. Newest at the bottom. See CLAUDE.md for the format and rules.
 - **Decision:** `will700/mic-hackathon` itself is made public, with its history, and is the code link of our submission. Before that, `main` gets a short README for judges and only what they need (the tool, the two 3D ranking files, the evidence for each number). Everything as it is today stays to read on a branch `hackathon-log`, named in the README. A script builds the clean version (`workspaces/yoel/public/`). It is applied only once Will, Fred and Giorgia have said yes to their folders leaving `main`.
 - **Why:** It shows all the work of these days, and a judge with five minutes still finds the tool. Checked on 17 Dec: no keys or tokens in any version of any file on any pushed branch. Rejected: a new repository with one clean commit (no history, so the work does not show).
 - **Affects:** all four, `README.md`, `workspaces/`, the links in the app, the demo and the explorer
+
+## 2026-12-17: The clean version for the judges is a branch of its own, and main stays as it is
+- **Who:** Yoel (public repository with its history), worked out by Yoel's Claude
+- **Decision:** `main` keeps everything: workspaces, notes, decisions. The short version for judges (README, tool, the two 3D ranking files, evidence) is a branch `submission`, made from `main` by a script, and it becomes the repository's default branch when Will makes the repository public, so that a visitor sees it first. Its README links to `main` for all our work.
+- **Why:** Nobody's folder moves, our agents, the links in the explorer and the ledger's push check keep working, and the history shows all the same. Rejected: emptying `main` and keeping the old state on a branch `hackathon-log`, which breaks all of these.
+- **Affects:** `workspaces/yoel/public/`; Will (only the owner can change the default branch and the visibility)
+- **Supersedes:** 2026-12-17: This repository becomes the public one we hand in (only where the clean version and the log live)
