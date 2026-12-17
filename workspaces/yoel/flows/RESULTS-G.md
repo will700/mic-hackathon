@@ -1,6 +1,6 @@
 # Flows, group G: the demo on the web
 
-_2026-12-17, 05:30, for Yoel, by agent D. How: a script in a real Chrome on the last build, commit `ccf684d9` (judge v6), served from this laptop. Status: all pass. The tour was walked one way at each size on this build; all ways, and the organisers' whole folder, on that of `f1250591`. Since then only the order and numbers of the questions about volumes, one line about accepted images, Undo in the list of answers, and the docs have changed._
+_2026-12-17, 12:50, for Yoel, by agent D. How: a script in a real Chrome on the build that is online, commit `18617c93` (name Grounded, judge v7), served from this laptop; Export of the lamella samples and one own folder also on https://try-grounded.vercel.app. Status: all pass. The tour was walked one way at each size on this build; all ways, and the organisers' whole folder of 169 images, on that of `f1250591` (judge v6)._
 
 | | Result | Seen |
 |---|---|---|
@@ -10,8 +10,9 @@ _2026-12-17, 05:30, for Yoel, by agent D. How: a script in a real Chrome on the 
 | G4 | Pass | The samples' answers are there after a reload. With an own folder the browser asks before leaving, until the approved masks or a table are saved |
 | G5 | Pass, two repaired | The page Export writes its zip in the browser, with the samples and with an own folder: for 20 lamella images, the tables and masks are byte for byte those of the tool, the error maps pixel for pixel, and the pictures but for the edges of some letters. Also in the engines of Safari and Firefox. Repaired: with an own folder, Export failed, as one file was missing in the browser. Before: `decisions.csv`, `scores.csv`, `approved.csv` and the masks are byte for byte those of the tool for the same decisions. Repaired: `NOT-COMPLETE.txt` named a command that does not work there |
 
-**Not checked:** a real web host, a real phone, the real Safari app (its engine, yes), a person instead of a script, "Draw it myself" and "Neither" once more on this build, volumes larger than 512 x 512 x 135 other than that they are refused.
-**Judge v6:** 20 of 20 lamella images have the same numbers, sentences and places in the browser as in the tool.
+**Not checked:** a real phone, the real Safari app (its engine, yes), a person instead of a script, "Draw it myself" and "Neither" once more on this build, volumes larger than 512 x 512 x 135 other than that they are refused.
+**Judge v7:** 11 lamella images with 1 to 4 masks (four of them in the organisers' layout, without `key.csv`) and 3 vesicle volumes have the same numbers, sentences, places and maps in the browser as in the tool. No placenta: too large for the browser.
+**Online:** all 274 files on the site are byte for byte those that were checked.
 **Settled:** "Install the tool" says "The code will be public with our submission" until `PUBLIC = True` is set in `shared/app/demo/build.py`.
 
 **The tour on the demo:** `test_tour.py --url` passes in all six ways at all three sizes, and Skip and Escape at every step. 274 pictures are in `data/_work/shots/tour-demo/demo/`; agent D looked at every step that has a tip, at the three sizes, against T1 to T7.
