@@ -79,3 +79,9 @@ _Added 17 Dec 2026, Yoel with Claude. Read from the code (`judge_v6.py:_several_
 - **Vesicles, 3 to 5 masks:** v7 uses the median overlap with the other masks. On the 5 labelled volumes with 5 masks that orders at 0.78, against 0.67 for the average of ranks and 0.46 for STAPLE, which v6 of the app used there.
 - **Vesicles, 6 masks:** STAPLE 0.74 and median overlap 0.77 on the same volumes, so level. Suggested: leave the switch at 6. From 7 masks STAPLE is best (0.90, and 0.98 with 8).
 - **Placenta, 3 to 5 masks:** v7 uses the vote in which masks that fit the image count for more. Not measured on real labels at these sizes.
+
+## Does v7 accept 16-bit lamellae safely?
+
+_Added 17 Dec 2026, Yoel with Claude. `uv run workspaces/yoel/judge-audit/accepts_16bit.py` (132 dev images, the three given model masks, the v7 candidate of `shared/night2/`; bad = below the worst quarter of those masks, 99.57% right)._
+
+**In balanced mode v7 accepts 17 of the 19 16-bit images and 1 of them is bad (6%); on 8-bit it accepts 68 of 113 with 2 bad (3%).** So the standing advice to send all 16-bit images to a person, which is older than v6's fix for them, would cost 17 reviews to avoid one bad mask. The 17 come from 4 sequences only, so the 6% is not a promise. Suggested: keep Accept and say in the write-up that 16-bit is barely tested. The team decides, on the whiteboard (number 12).
