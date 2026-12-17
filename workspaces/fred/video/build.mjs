@@ -63,7 +63,7 @@ function speak(text, who, speed = 1) {
 }
 function voiceRow(picked, speed) {
   let at = LEAD; const takes = [];
-  for (const l of picked) { const v = speak(l.text, l.who, speed); if (!v) return null; takes.push({ ...v, at }); at += v.len + GAP; }
+  for (const l of picked) { const v = speak(l.text, l.who, speed); if (!v) return null; const take = { ...v, at }; l.take = take; takes.push(take); at += v.len + GAP; }
   return { takes, len: at - GAP };
 }
 
@@ -183,7 +183,7 @@ ${tags}
 }
 
 // scene files of sections no longer in timeline.json go
-for (const f of readdirSync(join(HERE, 'compositions'))) if (/\.html$/.test(f) && !rows.some(r => `${r.id}.html` === f) && !(T.guide && f === 'hud.html')) rmSync(join(HERE, 'compositions', f));
+for (const f of readdirSync(join(HERE, 'compositions'))) if (/\.html$/.test(f) && !rows.some(r => `${r.id}.html` === f) && !(T.guide && f === 'hud.html') && f !== 'subtitles.html') rmSync(join(HERE, 'compositions', f));
 for (const r of rows) {
   const f = join(HERE, 'compositions', `${r.id}.html`);
   if (r.clips?.length) { if (r.clips.every(n => fetchClip(n))) writeFileSync(f, media(r)); else console.warn(`WARNING: ${r.label}: no length known for a clip, ${r.id}.html left as it is`); }
@@ -248,6 +248,37 @@ ${T.guide ? `      <div id="hud" data-composition-id="hud" data-composition-src=
   </body>
 </html>
 `);
+
+// read-along.html (Will, 17 Dec): the same film with no voice, each line as a subtitle to read out while recording.
+// Same scenes, same times: a line shows from a moment before its voice would start until it would end, with the
+// speaker's name, so a recording made against it drops into the edit in place of the AI voice.
+// Render: hyperframes render -c read-along.html -o out/grounded-read-along.mp4
+const subs = rows.flatMap(r => r.takes.map((v, i) => {
+  const line = (parts[r.part] || []).find(l => l.take === v);
+  return { id: `sub-${r.id}-${i}`, who: line?.who ?? r.speaker, text: line?.text ?? '', start: Math.max(0, r.start + v.at - 0.4), end: r.start + v.at + v.len + 0.15 };
+}));
+subs.forEach((s, i) => { if (subs[i + 1] && subs[i + 1].start < s.end) s.end = subs[i + 1].start; });
+writeFileSync(join(HERE, 'compositions', 'subtitles.html'), `<!-- made by build.mjs: the spoken lines as subtitles, for read-along.html -->
+<template>
+  <style>
+    #subtitles { position:absolute; inset:0; pointer-events:none; font-family:Inter, sans-serif; }
+    #subtitles .sub { position:absolute; left:50%; bottom:110px; transform:translateX(-50%); width:max-content; max-width:1500px; background:rgba(26,26,24,0.86); color:#f7f5ef; border-radius:22px; padding:22px 40px 26px; font-size:44px; line-height:1.3; text-align:center; }
+    #subtitles .who { display:block; font-size:25px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:${C.ochre}; margin-bottom:6px; }
+  </style>
+  <div id="subtitles" data-composition-id="subtitles" data-width="1920" data-height="1080" data-layout-allow-overlap>
+${subs.map(s => `    <div id="${s.id}" class="clip sub" data-start="${s.start.toFixed(3)}" data-duration="${(s.end - s.start).toFixed(3)}" data-track-index="0"><span class="who">${esc(s.who)}</span>${esc(s.text)}</div>`).join('\n')}
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.set({}, {}, ${total});
+    window.__timelines["subtitles"] = tl;
+  </script>
+</template>
+`);
+writeFileSync(join(HERE, 'read-along.html'), readFileSync(join(HERE, 'index.html'), 'utf8')
+  .replace('<!-- made by build.mjs from timeline.json: edit timeline.json, then run node build.mjs -->', '<!-- made by build.mjs: index.html without the voice, with the lines as subtitles to read out (hyperframes render -c read-along.html) -->')
+  .split('\n').filter(l => !l.includes('<audio id="vo-')).join('\n')
+  .replace('    </div>\n    <script>', `      <div id="subtitles" data-composition-id="subtitles" data-composition-src="compositions/subtitles.html" data-start="0" data-duration="${total}" data-track-index="3" data-track-kind="captions" data-width="1920" data-height="1080" style="z-index:20"></div>\n    </div>\n    <script>`));
 
 console.log(`${rows.length} sections, ${mmss(total)} in all`);
 for (const r of rows) {

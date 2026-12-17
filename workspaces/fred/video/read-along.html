@@ -1,0 +1,32 @@
+<!doctype html>
+<!-- made by build.mjs: index.html without the voice, with the lines as subtitles to read out (hyperframes render -c read-along.html) -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      html, body { margin:0; width:1920px; height:1080px; overflow:hidden; background:#f7f5ef; }
+      #hud { z-index: 10; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="118.5" data-width="1920" data-height="1080">
+      <div id="s1a" data-composition-id="s1a" data-composition-src="compositions/s1a.html" data-start="0" data-duration="6.3" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s1b" data-composition-id="s1b" data-composition-src="compositions/s1b.html" data-start="6.3" data-duration="3.8" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s1c" data-composition-id="s1c" data-composition-src="compositions/s1c.html" data-start="10.1" data-duration="13.8" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s2a" data-composition-id="s2a" data-composition-src="compositions/s2a.html" data-start="23.9" data-duration="18" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s2b" data-composition-id="s2b" data-composition-src="compositions/s2b.html" data-start="41.9" data-duration="13.3" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s3" data-composition-id="s3" data-composition-src="compositions/s3.html" data-start="55.2" data-duration="21.5" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s4a" data-composition-id="s4a" data-composition-src="compositions/s4a.html" data-start="76.7" data-duration="14.8" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s4b" data-composition-id="s4b" data-composition-src="compositions/s4b.html" data-start="91.5" data-duration="4.6" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s4c" data-composition-id="s4c" data-composition-src="compositions/s4c.html" data-start="96.1" data-duration="11.7" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s5b" data-composition-id="s5b" data-composition-src="compositions/s5b.html" data-start="107.8" data-duration="5.8" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="s5c" data-composition-id="s5c" data-composition-src="compositions/s5c.html" data-start="113.6" data-duration="4.9" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="subtitles" data-composition-id="subtitles" data-composition-src="compositions/subtitles.html" data-start="0" data-duration="118.5" data-track-index="3" data-track-kind="captions" data-width="1920" data-height="1080" style="z-index:20"></div>
+    </div>
+    <script>
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

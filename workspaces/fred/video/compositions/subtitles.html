@@ -1,0 +1,29 @@
+<!-- made by build.mjs: the spoken lines as subtitles, for read-along.html -->
+<template>
+  <style>
+    #subtitles { position:absolute; inset:0; pointer-events:none; font-family:Inter, sans-serif; }
+    #subtitles .sub { position:absolute; left:50%; bottom:110px; transform:translateX(-50%); width:max-content; max-width:1500px; background:rgba(26,26,24,0.86); color:#f7f5ef; border-radius:22px; padding:22px 40px 26px; font-size:44px; line-height:1.3; text-align:center; }
+    #subtitles .who { display:block; font-size:25px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#bf882c; margin-bottom:6px; }
+  </style>
+  <div id="subtitles" data-composition-id="subtitles" data-width="1920" data-height="1080" data-layout-allow-overlap>
+    <div id="sub-s1a-0" class="clip sub" data-start="0.000" data-duration="1.679" data-track-index="0"><span class="who">Giorgia</span>Hi, I'm Giorgia.</div>
+    <div id="sub-s1a-1" class="clip sub" data-start="1.679" data-duration="1.075" data-track-index="0"><span class="who">Fred</span>Fred.</div>
+    <div id="sub-s1a-2" class="clip sub" data-start="2.755" data-duration="1.033" data-track-index="0"><span class="who">Will</span>Will.</div>
+    <div id="sub-s1a-3" class="clip sub" data-start="3.787" data-duration="1.169" data-track-index="0"><span class="who">Yoel</span>Yoel.</div>
+    <div id="sub-s1b-0" class="clip sub" data-start="6.200" data-duration="3.067" data-track-index="0"><span class="who">Giorgia</span>In three days, we built a tool called Grounded.</div>
+    <div id="sub-s1c-0" class="clip sub" data-start="10.000" data-duration="13.051" data-track-index="0"><span class="who">Giorgia</span>Segmentation models are used wherever there's too much data to label by hand. But there's no ground truth to check them against. Here are four masks of one microscope image. One was corrected by a person. Which one?</div>
+    <div id="sub-s2a-0" class="clip sub" data-start="23.800" data-duration="17.275" data-track-index="0"><span class="who">Fred</span>Using Valency, we read forty published techniques and ran over two hundred experiments. On lamellae, letting the masks vote barely beats guessing: the models make the same mistakes. On 3D volumes the vote works. So each object gets its own recipe.</div>
+    <div id="sub-s2b-0" class="clip sub" data-start="41.800" data-duration="12.518" data-track-index="0"><span class="who">Fred</span>For a lamella, the judge learns what each material looks like where the masks agree, then asks which mask the image supports where they differ. Here a vote would have put the best mask last.</div>
+    <div id="sub-s3-0" class="clip sub" data-start="55.100" data-duration="17.787" data-track-index="0"><span class="who">Yoel</span>So this is the actual tool. It checks every mask you give it. Good ones get accepted, bad ones rejected, and the rest for your review. Here's a mask, as well as its error map: red indicates probably wrong. Pick A or B, or just draw around it. Then export the results, or plug it into your autonomous lab.</div>
+    <div id="sub-s4a-0" class="clip sub" data-start="76.600" data-duration="14.054" data-track-index="0"><span class="who">Will</span>The masks agree on 99% of their pixels, so we're hunting tiny mistakes. On images we held back, it picks the corrected mask 68% of the time. Guessing gets 25.</div>
+    <div id="sub-s4b-0" class="clip sub" data-start="91.400" data-duration="3.814" data-track-index="0"><span class="who">Will</span>With a model it's never seen, keep a person checking.</div>
+    <div id="sub-s4c-0" class="clip sub" data-start="96.000" data-duration="10.918" data-track-index="0"><span class="who">Will</span>Fix the ten images it rates worst, retrain, and the error drops from 5.5% to 3.1. Ten random ones: 3.8.</div>
+    <div id="sub-s5b-0" class="clip sub" data-start="107.700" data-duration="5.030" data-track-index="0"><span class="who">Yoel</span>Any lab can run it. It's open source, and your images never leave your computer.</div>
+    <div id="sub-s5c-0" class="clip sub" data-start="113.500" data-duration="3.153" data-track-index="0"><span class="who">Giorgia</span>So if you've got more images than people, try it.</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.set({}, {}, 118.5);
+    window.__timelines["subtitles"] = tl;
+  </script>
+</template>
