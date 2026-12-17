@@ -17,7 +17,8 @@ const go=async h=>{await ask('Page.navigate',{url:U+h});await wait(1800)}, hide=
 await go('#/case/img_0130'); await ev(hide); const R={order,frame:await box('.frame')};
 for(const v of ['error','mask','none']){await ev(`document.querySelector('[data-look="${v}"]').click()`);await wait(600);await shot(v,R.frame)}
 await go('#/case/img_0130/check'); R.pair=await ev(`[...document.querySelectorAll('.pair canvas')].map(c=>{const r=c.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height,label:c.getAttribute('aria-label')}})`); for(const i of [0,1]) await shot('AB'[i],R.pair[i]);
-await shot('page_ab'); await ev(`document.querySelector('#own').click()`); await wait(1200); await shot('page_draw'); R.draw=await box('.frame'); R.zoom=await box('.zoom canvas');
+await shot('page_ab'); await ev(`document.querySelector('#own').click()`); await wait(1200); await shot('page_draw'); await ev(`(()=>{const s=document.createElement('style');s.textContent='.zoom svg .away,.zoom svg .halo:has(+ .away){display:none}';document.head.append(s)})()`);  // without the faint line around the place it asked about
+ R.draw=await box('.frame'); R.zoom=await box('.zoom canvas');
 const L=JSON.parse(readFileSync(LINE)), at=([x,y])=>[R.zoom.x+x/L.size[0]*R.zoom.width,R.zoom.y+y/L.size[1]*R.zoom.height], pts=L.points.map(at), mouse=(type,[x,y])=>ask('Input.dispatchMouseEvent',{type,x,y,button:'left',buttons:1,clickCount:1});
 R.outside=pts.filter(([x,y])=>x<R.draw.x||y<R.draw.y||x>R.draw.x+R.draw.width||y>R.draw.y+R.draw.height).length; R.path=pts.map(([x,y])=>[x-R.draw.x,y-R.draw.y]);
 await mouse('mousePressed',pts[0]); let k=0; for(const p of pts){await mouse('mouseMoved',p);await shot('d'+String(k++).padStart(3,'0'),R.draw)} await mouse('mouseReleased',pts.at(-1)); await wait(700);

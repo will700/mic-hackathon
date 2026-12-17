@@ -1,10 +1,10 @@
 # The film under Yoel's part of the video
 
-25 seconds made from the real app on our 132 dev images. The words, the times and what is true about it: `docs/notes/2026-12-17-video-script.md`, part 3.
+21 seconds made from the real app on our 132 dev images. The words, the times and what is true about it: `docs/notes/2026-12-17-video-script.md`, part 3.
 
 **To fit it to his voice,** change `CUT` in `film.html` (when each line starts, in seconds) and draw it again, which takes about a minute. The pictures from 17 Dec are on his laptop in `data/_work/films/part3-source/`:
 
-`node render.mjs data/_work/films/part3-source out.mp4` (`--at=3,9` only takes stills, `--big` doubles the size)
+`node render.mjs data/_work/films/part3-source out.mp4` (`--words` puts his words on it to read along with, `--at=3,9` only takes stills, `--big` doubles the size)
 
 **To take the pictures again,** after the app has changed. `lab` is a folder with `images/` and `masks/model_1` to `model_3`, dev images only (`shared/splits/lamella_split.json`), with no corrected masks. The results and config folders have to be new, and `FILM/cap` has to exist.
 
