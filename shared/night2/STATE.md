@@ -1,6 +1,6 @@
 # Night 2: state for whoever takes over
 
-_17 Dec 02:45 UK. Run by a headless Claude (`night2-worker-*`), restarted by the `night2-keepalive` timer until 08:30 UK.
+_17 Dec 04:30 UK. Run by a headless Claude (`night2-worker-*`), restarted by the `night2-keepalive` timer until 08:30 UK.
 To stop it: `touch data/_work/night2/STOP` in the main checkout. Results so far: Morning brief in `docs/notes/2026-12-16-overnight-plan-night-2.md`._
 
 Jobs started 23:18 from Will's T3 worktree (`~/.t3/worktrees/mic-hackathon/t3-df7fee48-...`) wrote `out_*.md`/`receipt_*.json` into THAT
@@ -9,6 +9,10 @@ worktree's `shared/night2/` (all copied here). `n2-j100-audit2` was started by t
 ## Running
 - `n2-j100-shards` (Track 0.4, from 04:20, cap 3 h): sharded rerun of the audit (deviation 5); expected ~80–100 min. Progress: `data/_work/night2/judge100_audit/shards/*.jsonl` (396 draws in all). If killed, rerun the same command: shards resume.
 - `team-yoel-v6-own-models` ended 03:11 by its cap (hung since 01:24 after OOM kills); lamella complete, vesicles 33 volumes, placenta none. Not ours to restart.
+
+## Another session also works here (Will's side; commits 7801a5a, 285697c)
+- It runs `n2-cl-syn-v6` (GPU, 4B with 8 seeds + judge-v6 pick) and started `team-yoel-v6-own-models-volumes`. It wrote R1 (`out_r1_rcps_audit.md`),
+  the EM-3 red calibration and the v7 placenta tie-break. This runner does not touch its jobs or files; it reads them for the final report.
 
 ## Finished (all copied, audited)
 - 4B `n2-cl-syn` PASS; Z1/Z2 `n2-z3d` PASS (gates missed); EM-0 `n2-em0b`; EM `n2-em-zero` PASS (EM-3, EM-4 pass; EM-1 missed);
