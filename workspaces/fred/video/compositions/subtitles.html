@@ -2,24 +2,60 @@
 <template>
   <style>
     #subtitles { position:absolute; inset:0; pointer-events:none; font-family:Inter, sans-serif; }
-    #subtitles .sub { position:absolute; left:50%; bottom:110px; transform:translateX(-50%); width:max-content; max-width:1500px; background:rgba(26,26,24,0.86); color:#f7f5ef; border-radius:22px; padding:22px 40px 26px; font-size:44px; line-height:1.3; text-align:center; }
+    #subtitles .sub { position:absolute; left:50%; bottom:110px; transform:translateX(-50%); width:max-content; white-space:nowrap; background:rgba(26,26,24,0.86); color:#f7f5ef; border-radius:22px; padding:22px 40px 26px; font-size:44px; line-height:1.3; text-align:center; }
     #subtitles .who { display:block; font-size:25px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#bf882c; margin-bottom:6px; }
   </style>
   <div id="subtitles" data-composition-id="subtitles" data-width="1920" data-height="1080" data-layout-allow-overlap>
-    <div id="sub-s1a-0" class="clip sub" data-start="0.000" data-duration="1.679" data-track-index="0"><span class="who">Giorgia</span>Hi, I'm Giorgia.</div>
-    <div id="sub-s1a-1" class="clip sub" data-start="1.679" data-duration="1.075" data-track-index="0"><span class="who">Fred</span>Fred.</div>
-    <div id="sub-s1a-2" class="clip sub" data-start="2.755" data-duration="1.033" data-track-index="0"><span class="who">Will</span>Will.</div>
-    <div id="sub-s1a-3" class="clip sub" data-start="3.787" data-duration="1.169" data-track-index="0"><span class="who">Yoel</span>Yoel.</div>
-    <div id="sub-s1b-0" class="clip sub" data-start="5.300" data-duration="3.067" data-track-index="0"><span class="who">Giorgia</span>In three days, we built a tool called Grounded.</div>
-    <div id="sub-s1c-0" class="clip sub" data-start="8.700" data-duration="13.627" data-track-index="0"><span class="who">Giorgia</span>How do you know which segmentation models are good, with no ground truth to check them against? Here are four masks of one microscope image. Which is best? The same question comes up in 2D and 3D, on every microscope and sample.</div>
-    <div id="sub-s2a-0" class="clip sub" data-start="23.100" data-duration="16.187" data-track-index="0"><span class="who">Fred</span>Using Valency, we reviewed forty quality-assessment methods and ran over two hundred experiments. On lamellae, a majority vote barely beats chance: the models make correlated errors. On 3D volumes, a weighted consensus works.</div>
-    <div id="sub-s2b-0" class="clip sub" data-start="40.000" data-duration="15.633" data-track-index="0"><span class="who">Fred</span>For a lamella, the judge models each material's brightness and texture where the masks agree, then scores each mask by how well the image supports it where they disagree. Every object ends in an order, an error map and a verdict.</div>
-    <div id="sub-s3-0" class="clip sub" data-start="56.400" data-duration="17.787" data-track-index="0"><span class="who">Yoel</span>So this is the actual tool. It checks every mask you give it. Good ones get accepted, bad ones rejected, and the rest for your review. Here's a mask, as well as its error map: red indicates probably wrong. Pick A or B, or just draw around it. Then export the results, or plug it into your autonomous lab.</div>
-    <div id="sub-s4a-0" class="clip sub" data-start="77.900" data-duration="14.054" data-track-index="0"><span class="who">Will</span>The masks agree on 99% of their pixels, so we're hunting tiny mistakes. On images we held back, it picks the corrected mask 68% of the time. Guessing gets 25.</div>
-    <div id="sub-s4b-0" class="clip sub" data-start="92.700" data-duration="3.814" data-track-index="0"><span class="who">Will</span>With a model it's never seen, keep a person checking.</div>
-    <div id="sub-s4c-0" class="clip sub" data-start="97.300" data-duration="10.918" data-track-index="0"><span class="who">Will</span>Fix the ten images it rates worst, retrain, and the error drops from 5.5% to 3.1. Ten random ones: 3.8.</div>
-    <div id="sub-s5b-0" class="clip sub" data-start="109.000" data-duration="5.030" data-track-index="0"><span class="who">Yoel</span>Any lab can run it. It's open source, and your images never leave your computer.</div>
-    <div id="sub-s5c-0" class="clip sub" data-start="114.800" data-duration="3.153" data-track-index="0"><span class="who">Giorgia</span>So if you've got more images than people, try it.</div>
+    <div id="sub-s1a-0-0" class="clip sub" data-start="0.000" data-duration="1.679" data-track-index="0"><span class="who">Giorgia</span>Hi, I'm Giorgia.</div>
+    <div id="sub-s1a-1-0" class="clip sub" data-start="1.679" data-duration="1.075" data-track-index="0"><span class="who">Fred</span>Fred.</div>
+    <div id="sub-s1a-2-0" class="clip sub" data-start="2.755" data-duration="1.033" data-track-index="0"><span class="who">Will</span>Will.</div>
+    <div id="sub-s1a-3-0" class="clip sub" data-start="3.787" data-duration="1.169" data-track-index="0"><span class="who">Yoel</span>Yoel.</div>
+    <div id="sub-s1b-0-0" class="clip sub" data-start="5.300" data-duration="3.067" data-track-index="0"><span class="who">Giorgia</span>In three days, we built a tool called Grounded.</div>
+    <div id="sub-s1c-0-0" class="clip sub" data-start="8.700" data-duration="3.391" data-track-index="0"><span class="who">Giorgia</span>How do you know which segmentation models are good,</div>
+    <div id="sub-s1c-0-1" class="clip sub" data-start="12.091" data-duration="2.522" data-track-index="0"><span class="who">Giorgia</span>with no ground truth to check them against?</div>
+    <div id="sub-s1c-0-2" class="clip sub" data-start="14.612" data-duration="2.580" data-track-index="0"><span class="who">Giorgia</span>Here are four masks of one microscope image.</div>
+    <div id="sub-s1c-0-3" class="clip sub" data-start="17.193" data-duration="0.821" data-track-index="0"><span class="who">Giorgia</span>Which is best?</div>
+    <div id="sub-s1c-0-4" class="clip sub" data-start="18.014" data-duration="2.346" data-track-index="0"><span class="who">Giorgia</span>The same question comes up in 2D and 3D,</div>
+    <div id="sub-s1c-0-5" class="clip sub" data-start="20.359" data-duration="1.968" data-track-index="0"><span class="who">Giorgia</span>on every microscope and sample.</div>
+    <div id="sub-s2a-0-0" class="clip sub" data-start="23.100" data-duration="1.395" data-track-index="0"><span class="who">Fred</span>Using Valency,</div>
+    <div id="sub-s2a-0-1" class="clip sub" data-start="24.495" data-duration="3.696" data-track-index="0"><span class="who">Fred</span>we reviewed forty quality-assessment methods and ran</div>
+    <div id="sub-s2a-0-2" class="clip sub" data-start="28.191" data-duration="2.061" data-track-index="0"><span class="who">Fred</span>over two hundred experiments.</div>
+    <div id="sub-s2a-0-3" class="clip sub" data-start="30.252" data-duration="3.483" data-track-index="0"><span class="who">Fred</span>On lamellae, a majority vote barely beats chance:</div>
+    <div id="sub-s2a-0-4" class="clip sub" data-start="33.735" data-duration="2.417" data-track-index="0"><span class="who">Fred</span>the models make correlated errors.</div>
+    <div id="sub-s2a-0-5" class="clip sub" data-start="36.152" data-duration="3.135" data-track-index="0"><span class="who">Fred</span>On 3D volumes, a weighted consensus works.</div>
+    <div id="sub-s2b-0-0" class="clip sub" data-start="40.000" data-duration="1.347" data-track-index="0"><span class="who">Fred</span>For a lamella,</div>
+    <div id="sub-s2b-0-1" class="clip sub" data-start="41.347" data-duration="3.179" data-track-index="0"><span class="who">Fred</span>the judge models each material's brightness and</div>
+    <div id="sub-s2b-0-2" class="clip sub" data-start="44.526" data-duration="2.029" data-track-index="0"><span class="who">Fred</span>texture where the masks agree,</div>
+    <div id="sub-s2b-0-3" class="clip sub" data-start="46.555" data-duration="3.517" data-track-index="0"><span class="who">Fred</span>then scores each mask by how well the image supports</div>
+    <div id="sub-s2b-0-4" class="clip sub" data-start="50.072" data-duration="1.556" data-track-index="0"><span class="who">Fred</span>it where they disagree.</div>
+    <div id="sub-s2b-0-5" class="clip sub" data-start="51.627" data-duration="2.029" data-track-index="0"><span class="who">Fred</span>Every object ends in an order,</div>
+    <div id="sub-s2b-0-6" class="clip sub" data-start="53.657" data-duration="1.976" data-track-index="0"><span class="who">Fred</span>an error map and a verdict.</div>
+    <div id="sub-s3-0-0" class="clip sub" data-start="56.400" data-duration="1.972" data-track-index="0"><span class="who">Yoel</span>So this is the actual tool.</div>
+    <div id="sub-s3-0-1" class="clip sub" data-start="58.372" data-duration="1.922" data-track-index="0"><span class="who">Yoel</span>It checks every mask you give it.</div>
+    <div id="sub-s3-0-2" class="clip sub" data-start="60.294" data-duration="2.446" data-track-index="0"><span class="who">Yoel</span>Good ones get accepted, bad ones rejected,</div>
+    <div id="sub-s3-0-3" class="clip sub" data-start="62.740" data-duration="1.689" data-track-index="0"><span class="who">Yoel</span>and the rest for your review.</div>
+    <div id="sub-s3-0-4" class="clip sub" data-start="64.429" data-duration="2.329" data-track-index="0"><span class="who">Yoel</span>Here's a mask, as well as its error map:</div>
+    <div id="sub-s3-0-5" class="clip sub" data-start="66.758" data-duration="1.689" data-track-index="0"><span class="who">Yoel</span>red indicates probably wrong.</div>
+    <div id="sub-s3-0-6" class="clip sub" data-start="68.447" data-duration="2.096" data-track-index="0"><span class="who">Yoel</span>Pick A or B, or just draw around it.</div>
+    <div id="sub-s3-0-7" class="clip sub" data-start="70.543" data-duration="1.398" data-track-index="0"><span class="who">Yoel</span>Then export the results,</div>
+    <div id="sub-s3-0-8" class="clip sub" data-start="71.941" data-duration="2.246" data-track-index="0"><span class="who">Yoel</span>or plug it into your autonomous lab.</div>
+    <div id="sub-s4a-0-0" class="clip sub" data-start="77.900" data-duration="3.820" data-track-index="0"><span class="who">Will</span>The masks agree on 99% of their pixels,</div>
+    <div id="sub-s4a-0-1" class="clip sub" data-start="81.720" data-duration="2.718" data-track-index="0"><span class="who">Will</span>so we're hunting tiny mistakes.</div>
+    <div id="sub-s4a-0-2" class="clip sub" data-start="84.438" data-duration="2.017" data-track-index="0"><span class="who">Will</span>On images we held back,</div>
+    <div id="sub-s4a-0-3" class="clip sub" data-start="86.455" data-duration="3.858" data-track-index="0"><span class="who">Will</span>it picks the corrected mask 68% of the time.</div>
+    <div id="sub-s4a-0-4" class="clip sub" data-start="90.313" data-duration="1.641" data-track-index="0"><span class="who">Will</span>Guessing gets 25.</div>
+    <div id="sub-s4b-0-0" class="clip sub" data-start="92.700" data-duration="2.220" data-track-index="0"><span class="who">Will</span>With a model it's never seen,</div>
+    <div id="sub-s4b-0-1" class="clip sub" data-start="94.920" data-duration="1.594" data-track-index="0"><span class="who">Will</span>keep a person checking.</div>
+    <div id="sub-s4c-0-0" class="clip sub" data-start="97.300" data-duration="4.814" data-track-index="0"><span class="who">Will</span>Fix the ten images it rates worst, retrain,</div>
+    <div id="sub-s4c-0-1" class="clip sub" data-start="102.114" data-duration="2.772" data-track-index="0"><span class="who">Will</span>and the error drops from 5.</div>
+    <div id="sub-s4c-0-2" class="clip sub" data-start="104.886" data-duration="0.821" data-track-index="0"><span class="who">Will</span>5% to 3.</div>
+    <div id="sub-s4c-0-3" class="clip sub" data-start="105.707" data-duration="0.205" data-track-index="0"><span class="who">Will</span>1.</div>
+    <div id="sub-s4c-0-4" class="clip sub" data-start="105.912" data-duration="1.950" data-track-index="0"><span class="who">Will</span>Ten random ones: 3.</div>
+    <div id="sub-s4c-0-5" class="clip sub" data-start="107.863" data-duration="0.355" data-track-index="0"><span class="who">Will</span>8.</div>
+    <div id="sub-s5b-0-0" class="clip sub" data-start="109.000" data-duration="1.491" data-track-index="0"><span class="who">Yoel</span>Any lab can run it.</div>
+    <div id="sub-s5b-0-1" class="clip sub" data-start="110.491" data-duration="0.976" data-track-index="0"><span class="who">Yoel</span>It's open source,</div>
+    <div id="sub-s5b-0-2" class="clip sub" data-start="111.468" data-duration="2.562" data-track-index="0"><span class="who">Yoel</span>and your images never leave your computer.</div>
+    <div id="sub-s5c-0-0" class="clip sub" data-start="114.800" data-duration="3.153" data-track-index="0"><span class="who">Giorgia</span>So if you've got more images than people, try it.</div>
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });

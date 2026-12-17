@@ -260,16 +260,38 @@ ${T.guide ? `      <div id="hud" data-composition-id="hud" data-composition-src=
 // Same scenes, same times: a line shows from a moment before its voice would start until it would end, with the
 // speaker's name, so a recording made against it drops into the edit in place of the AI voice.
 // Render: node build.mjs --read-along && hyperframes render -o out/grounded-read-along.mp4 && node build.mjs
-const subs = rows.flatMap(r => r.takes.map((v, i) => {
+// One row per subtitle (Will, 17 Dec): a line is cut at sentence and clause ends, then between words, into chunks of
+// at most SUB_CHARS characters, shown one after another, each for its share (by length) of the line's voice.
+const SUB_CHARS = 52;
+function chunks(text) {
+  const out = [];
+  for (const piece of text.match(/[^.?!:;,]+[.?!:;,]*/g) || [text]) {
+    let cur = '';
+    for (const w of piece.trim().split(/\s+/)) {
+      if (cur && (cur + ' ' + w).length > SUB_CHARS) { out.push(cur); cur = w; } else cur = cur ? cur + ' ' + w : w;
+    }
+    if (cur) out.push(cur);
+  }
+  // join short neighbours back together when they fit on one row
+  const merged = [];
+  for (const c of out) { const last = merged[merged.length - 1]; if (last && (last + ' ' + c).length <= SUB_CHARS && !/[.?!]$/.test(last)) merged[merged.length - 1] = last + ' ' + c; else merged.push(c); }
+  return merged;
+}
+const subs = rows.flatMap(r => r.takes.flatMap((v, i) => {
   const line = (parts[r.part] || []).find(l => l.take === v);
-  return { id: `sub-${r.id}-${i}`, who: line?.who ?? r.speaker, text: line?.text ?? '', start: Math.max(0, r.start + v.at - 0.4), end: r.start + v.at + v.len + 0.15 };
+  const cs = chunks(line?.text ?? ''), total = cs.reduce((n, c) => n + c.length, 0) || 1;
+  let t0 = r.start + v.at;
+  return cs.map((c, j) => {
+    const len = v.len * c.length / total, sub = { id: `sub-${r.id}-${i}-${j}`, who: line?.who ?? r.speaker, text: c, start: j === 0 ? Math.max(0, t0 - 0.4) : t0, end: t0 + len + (j === cs.length - 1 ? 0.15 : 0) };
+    t0 += len; return sub;
+  });
 }));
 subs.forEach((s, i) => { if (subs[i + 1] && subs[i + 1].start < s.end) s.end = subs[i + 1].start; });
 writeFileSync(join(HERE, 'compositions', 'subtitles.html'), `<!-- made by build.mjs: the spoken lines as subtitles, for read-along.html -->
 <template>
   <style>
     #subtitles { position:absolute; inset:0; pointer-events:none; font-family:Inter, sans-serif; }
-    #subtitles .sub { position:absolute; left:50%; bottom:110px; transform:translateX(-50%); width:max-content; max-width:1500px; background:rgba(26,26,24,0.86); color:#f7f5ef; border-radius:22px; padding:22px 40px 26px; font-size:44px; line-height:1.3; text-align:center; }
+    #subtitles .sub { position:absolute; left:50%; bottom:110px; transform:translateX(-50%); width:max-content; white-space:nowrap; background:rgba(26,26,24,0.86); color:#f7f5ef; border-radius:22px; padding:22px 40px 26px; font-size:44px; line-height:1.3; text-align:center; }
     #subtitles .who { display:block; font-size:25px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:${C.ochre}; margin-bottom:6px; }
   </style>
   <div id="subtitles" data-composition-id="subtitles" data-width="1920" data-height="1080" data-layout-allow-overlap>
