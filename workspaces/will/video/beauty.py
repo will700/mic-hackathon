@@ -4,10 +4,11 @@
 # ///
 """Second, better-looking 3D shots for the video (the first drafts are render3d.py).
 
-usage: uv run beauty.py SCENE [--frames N] [--arc DEG] [--size WxH]
+usage: uv run beauty.py SCENE [--frames N] [--arc DEG] [--size WxH] [--bg dark|white]
   vesicles : the labelled vesicles of CryoET020, each its own warm colour, casting shadows on a denoised slice of the tomogram
   placenta : WL011 as an image block with one corner cut away; in the corner, the spaces between the tissue as the label draws them
-Output: data/_work/video/beauty_<scene>.png or .mp4 (not in git). --frames > 1 sweeps the camera over --arc degrees.
+Output: data/_work/video/beauty_<scene>[_white].png or .mp4 (not in git). --frames > 1 sweeps the camera over --arc degrees.
+--bg white: a white page (#ffffff) instead of the tool's near-black stage, with no dark vignette.
 Pictures of the organisers' labels; nothing here feeds the judge.
 """
 import os, sys, subprocess
@@ -17,7 +18,10 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(os.path.join(HERE, "../../.."))
 OUT = f"{REPO}/data/_work/video"; os.makedirs(OUT, exist_ok=True)
 VES = f"{REPO}/data/cryoet/CryoET_Synaptic_Vesicle"; PLA = f"{REPO}/data/placenta/Hackathon"
-BG_TOP, BG_BOT = "#0b0b0c", "#0b0b0c"  # the tool's near-black stage (shared/app/mask_inbox/web/style.css)
+WHITE = "--bg" in sys.argv and sys.argv[sys.argv.index("--bg") + 1] == "white"
+BG_BOT = "#ffffff" if WHITE else "#0b0b0c"  # white page, or the tool's near-black stage (shared/app/mask_inbox/web/style.css)
+BG_RGB = np.array([1.0, 1.0, 1.0]) if WHITE else np.array([11, 11, 12]) / 255
+SUFFIX = "_white" if WHITE else ""
 
 
 def arg(name, default):
@@ -67,7 +71,7 @@ def post(p, path, focus_px=None, strength=4.0):
     soft = np.stack([ndi.gaussian_filter(rgb[..., c], strength) for c in range(3)], -1)
     out = rgb * (1 - w[..., None]) + soft * w[..., None]
     yy, xx = np.mgrid[0:H, 0:W]; r = np.hypot((yy - H / 2) / (H / 2), (xx - W / 2) / (W / 2))
-    out *= (1 - 0.32 * np.clip(r - 0.35, 0, None) ** 1.6)[..., None]
+    if not WHITE: out *= (1 - 0.32 * np.clip(r - 0.35, 0, None) ** 1.6)[..., None]  # a dark vignette would grey a white page
     out = out + 0.08 * (out - out ** 2) * (2 * out - 1) * -1  # soft S
     Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8)).save(path)
 
@@ -79,14 +83,14 @@ def sweep(p, name, frames, focus, dist, elev, az0, arc, view_angle=22):
         p.camera.focal_point, p.camera.up, p.camera.view_angle = focus, (0, 0, 1), view_angle
         p.camera.clipping_range = (dist * 0.1, dist * 3)
     if frames == 1:
-        cam(az0); post(p, f"{OUT}/beauty_{name}.png"); print(f"{OUT}/beauty_{name}.png"); return
-    d = f"{OUT}/beauty_{name}_frames"; os.makedirs(d, exist_ok=True)
+        cam(az0); post(p, f"{OUT}/beauty_{name}{SUFFIX}.png"); print(f"{OUT}/beauty_{name}{SUFFIX}.png"); return
+    d = f"{OUT}/beauty_{name}{SUFFIX}_frames"; os.makedirs(d, exist_ok=True)
     for k in range(frames):
         t = k / (frames - 1); cam(az0 - arc / 2 + arc * (0.5 - 0.5 * np.cos(np.pi * t)))  # ease in and out
         post(p, f"{d}/{k:04d}.png")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "30", "-i", f"{d}/%04d.png", "-c:v", "libx264",
-                    "-pix_fmt", "yuv420p", "-crf", "14", "-preset", "slow", f"{OUT}/beauty_{name}.mp4"], check=True)
-    subprocess.run(["rm", "-rf", d]); print(f"{OUT}/beauty_{name}.mp4")
+                    "-pix_fmt", "yuv420p", "-crf", "14", "-preset", "slow", f"{OUT}/beauty_{name}{SUFFIX}.mp4"], check=True)
+    subprocess.run(["rm", "-rf", d]); print(f"{OUT}/beauty_{name}{SUFFIX}.mp4")
 
 
 def vesicles(frames, size, arc, case="CryoET020"):
@@ -99,7 +103,7 @@ def vesicles(frames, size, arc, case="CryoET020"):
     yy, xx = np.mgrid[0:H, 0:W]; r = np.hypot((yy - H / 2) / (H / 2), (xx - W / 2) / (W / 2))
     a = np.clip((1.25 - r) / 0.35, 0, 1)  # round soft vignette, no hard square edge
     p = plotter(size)
-    bg = np.array([11, 11, 12]) / 255; v = (0.1 + g * 0.62)[..., None] * np.array([0.9, 0.95, 1.0]) * a[..., None] + bg * (1 - a[..., None])
+    bg = BG_RGB; v = (0.1 + g * 0.62)[..., None] * np.array([0.9, 0.95, 1.0]) * a[..., None] + bg * (1 - a[..., None])
     q, tex = quad((0, 0, z0), (W, 0, 0), (0, H, 0), np.concatenate([v, np.ones_like(a)[..., None]], -1))
     p.add_mesh(q, texture=tex, ambient=0.85, diffuse=0.3, specular=0)
     # vesicles: each labelled object closed slice by slice (the label is the membrane ring), then one smooth surface each
