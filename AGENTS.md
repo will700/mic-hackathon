@@ -307,7 +307,13 @@ https://seg-explorer.vercel.app does not update on push. Only Yoel's machine can
   nudge them.
 
 ## Current state
-_Last updated: 2026-12-16, 16:35 (Will: shortened from 6,000 words. Nothing was thrown away: the full text until then, with every reply, is in `docs/notes/2026-12-16-current-state-archive.md`.)_
+_Last updated: 2026-12-17, 15:55 (Yoel: added blocking pre-submission checklist for `[VIDEO LINK]` and `[SUMMARY LINK]`)._
+
+> **STOP — REQUIRED BEFORE SUBMITTING (Will, Fred, Giorgia — Yoel is leaving soon):**
+> The `submission` branch `README.md` still has literal placeholders **`[VIDEO LINK]`** and **`[SUMMARY LINK]`**. **Do NOT submit or make the repo public until both are replaced.**
+> 1. Fill in `VIDEO = "..."` and `SUMMARY = "..."` at lines 16–17 of `workspaces/yoel/public/build.py` and push to `main`.
+> 2. Rebuild and push `submission` (anyone can run this, ~15 s): `git pull --rebase origin main && uv run workspaces/yoel/public/build.py /tmp/public-final --branch && git push origin submission`
+> 3. **Will** flips GitHub Settings -> Default branch to `submission`, then Visibility to Public. Full checklist: `workspaces/yoel/public/README.md`.
 
 Keep this under about 1,500 words, as every agent reads it on every session. Replace stale lines; don't add to them. A result or an
 announcement goes in its note, not here. When a question is answered, put the answer in the note it belongs to and remove the line here:
@@ -353,7 +359,7 @@ no replies stacked inside a bullet.
   when you think of one, take it before you start, close it with a one-line result. Will's day run (a headless Claude on the workstation)
   takes the top one; since 15:56 every open test waits for a person. Its state: `workspaces/will/dayrun/STATE.md`.
 - **In progress** (one line per person):
-  - **Yoel:** **product shipped (17 Dec, 12:46):** **Grounded** (`grounded` command, judge v7, no model files, Fred's logo in header/first page/tab/README). **Browser demo is live at https://try-grounded.vercel.app** (with logo + link preview; live Export & own-folder verified in Chrome). Clean **`submission` branch is pushed to GitHub** (`778711ff`, 235 files, 12.6 MB; `volumes.md`, `lamella_37.py` and `grounded run --ranking` all verified from a fresh clone; still has `[VIDEO LINK]` and `[SUMMARY LINK]` placeholders until those exist). Ready for Will to set default branch -> `submission` and make public (`workspaces/yoel/public/README.md`) once everyone says yes. Log: `workspaces/yoel/app-day-two.md`. Video clips on Yoel's laptop (`clip-fix.mp4`, `loop-short-v3.mp4`, `loop-v3.mp4`) still show the old name (and `loop-v3.mp4` has wrong scripted answers on `img_0022`, `loop-short-v3.mp4` has one wrong caption — fix before re-recording once name is final). What to show and what is safe to say: `docs/notes/2026-12-16-features-for-the-presentation.md`.
+  - **Yoel:** **product shipped & synced (17 Dec, 14:40; leaving soon — handover in `workspaces/yoel/public/README.md`):** **Grounded** (`grounded` command, judge v7, Fred's logo, updated labels/score bar, tour overhaul, loose-outline fix, tone-cleaned docs). **Browser demo is live at https://try-grounded.vercel.app** (lands on `#/start`). Clean **`submission` branch is pushed (`59e94320`)** — **ONLY remaining blocker is replacing `[VIDEO LINK]` and `[SUMMARY LINK]` in `workspaces/yoel/public/build.py`, rebuilding `submission`, and Will setting default branch -> `submission` & making the repo public (`workspaces/yoel/public/README.md`).** Log: `workspaces/yoel/app-day-two.md`. What to show and what is safe to say: `docs/notes/2026-12-16-features-for-the-presentation.md`.
   - **Will:** with Giorgia, the write-up, the video and the Explain tab. The day run stopped at 23:24 for Night 2
     (`docs/notes/2026-12-16-day-run-ml-checks.md`). Done 20:20 (a second Claude with Will): a small network that learns to pick the
     corrected lamella mask of the 4 finds it in 83% per sequence (judge v6 60%); for that question only: `workspaces/will/judge100/README.md`.

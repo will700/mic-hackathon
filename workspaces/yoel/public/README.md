@@ -1,21 +1,59 @@
-# The public version: how it is made, and the last steps
+# Final submission checklist: filling in the links and publishing
 
-_2026-12-17, Yoel with Claude. Status: the script works. The branch `submission` is not pushed yet. `main` stays as it is, and is the log of our work._
+_2026-12-17, Yoel. Status: `submission` branch is pushed (`59e94320`) and the browser demo is live at https://try-grounded.vercel.app. Only the video link, summary link, and making the repo public remain._
 
-`build.py` takes what a judge needs from the current commit of `main`, adds the files in `files/`, rewrites the comments that point at our notes, and checks the result. To change the public README, edit `files/README.md`. The links to the demo, the video and the two pages are at the top of `build.py`. The tool's name comes from the app.
+> [!CAUTION]
+> **DO NOT SUBMIT OR MAKE THE REPO PUBLIC YET!**
+> The `submission` branch `README.md` currently contains literal placeholders:
+> `Watch the video at [VIDEO LINK] and read the two-page summary at [SUMMARY LINK].`
+> **Will, Fred, or Giorgia (or any of your agents) MUST complete steps 1–4 below before submitting.**
 
-## The last steps, in this order
+## Required final steps (anyone can run steps 1–2; Will runs steps 3–4)
 
-1. **Build** (Yoel's agent), from a worktree that is level with `origin/main`:
-   ```
-   git pull --rebase origin main
-   uv run workspaces/yoel/public/build.py /tmp/public-1 --branch
-   ```
-   It stops with a list if something is wrong, and says which links are still to fill in. The folder must be new each time.
-2. **Push** (Yoel's agent): `git push origin submission`. Never force: a later build adds a commit, so for a new version do steps 1 and 2 again.
-3. **Make it the first thing people see** (Will, only he has the rights): GitHub, Settings, General, Default branch: `submission`.
-4. **Make it public** (Will, after everybody's yes): the same page, at the bottom, Change visibility. In this order, so that nobody lands on `main` first.
-5. **Try it as a stranger** (anybody): open the repository in a private browser window, and copy the first command from its README into a terminal. It must work without a GitHub login.
-6. **Put the demo online** (Yoel's agent, after Yoel's yes): set `PUBLIC = True` in `shared/app/demo/build.py` on `main`, build it, and publish it (`shared/app/demo/README.md`). Write its address into `DEMO` in `build.py`, then steps 1 and 2 again.
+### 1. Fill in `VIDEO` and `SUMMARY` on `main`
+Open `workspaces/yoel/public/build.py` (lines 16–17) and replace `None` with the final public URLs:
 
-**For the team's agents:** keep working on `main` and pushing to it. Nothing there moves. A new clone starts on `submission`, so type `git switch main` in it.
+```python
+DEMO = "https://try-grounded.vercel.app"
+VIDEO = "https://..."    # <-- final YouTube / public video URL
+SUMMARY = "https://..."  # <-- final public 2-page summary URL
+```
+
+Commit and push that edit to `main`:
+```sh
+git add workspaces/yoel/public/build.py
+git commit -m "submission: fill in final video and summary links"
+git pull --rebase --autostash origin main && git push origin HEAD:main
+```
+
+### 2. Rebuild and push the `submission` branch (~15 seconds)
+Run from a clean checkout/worktree that is up to date with `origin/main` (use a fresh `/tmp/...` folder name each time):
+
+```sh
+git pull --rebase origin main
+uv run workspaces/yoel/public/build.py /tmp/public-final --branch
+git push origin submission
+```
+
+**Verify before continuing:**
+- The build output does **NOT** print `WARNING — DO NOT SUBMIT YET` or `STILL TO FILL IN`.
+- Open the `submission` branch `README.md` on GitHub and confirm both the video link and summary link work while logged out.
+
+### 3. Flip the default branch to `submission` (Will only — repo owner)
+GitHub -> **Settings** -> **General** -> **Default branch** -> switch to **`submission`**.
+Do this **before** step 4 so judges land on the clean `submission` branch first (all experiments and history remain intact on `main`).
+
+### 4. Make the repository public (Will only, after everyone's yes)
+GitHub -> **Settings** -> **General** -> bottom of page -> **Change visibility** -> **Public**.
+
+### 5. Final smoke test as a stranger (anybody)
+Open `https://github.com/will700/mic-hackathon` in a private/incognito browser window (logged out):
+1. Confirm the `submission` README shows live Demo, Video, and Summary links (no `[... LINK]` placeholders).
+2. Copy the first `uvx ... grounded demo` command from the README into a terminal and confirm it launches cleanly without GitHub auth.
+
+---
+
+## How `build.py` works
+`build.py` copies the files listed in `KEEP` from the current `HEAD` commit of `main`, overlays `workspaces/yoel/public/files/`, rewrites internal notes links, checks all URLs and CSV formats, and writes a merge commit onto `submission` (never force-push `submission`). To edit the public README prose, edit `workspaces/yoel/public/files/README.md` on `main` and re-run step 2.
+
+**For teammates' agents:** keep working on `main` and pushing to it. A fresh clone after step 3 starts on `submission`, so run `git switch main` to continue development.

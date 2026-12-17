@@ -1,6 +1,9 @@
 # mic-hackathon
 MIC hackathon project
 
+> [!CAUTION]
+> **BEFORE SUBMITTING (Will / Fred / Giorgia):** The `submission` branch `README.md` still has literal **`[VIDEO LINK]`** and **`[SUMMARY LINK]`** placeholders. Fill in `VIDEO` and `SUMMARY` in `workspaces/yoel/public/build.py`, rebuild & push `submission`, then flip the default branch to `submission` and make the repo public. Exact copy-paste steps: [`workspaces/yoel/public/README.md`](workspaces/yoel/public/README.md).
+
 MIC hackathon, challenge 1.8: **segmentation quality assessment without ground truth**.
 Team: Will, Fred, Yoel, Giorgia. Agent rules: `AGENTS.md` (also loaded by `CLAUDE.md` and `GEMINI.md`). Decisions: `docs/decisions.md`.
 

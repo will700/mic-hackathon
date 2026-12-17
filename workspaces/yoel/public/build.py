@@ -294,7 +294,8 @@ def main():
     if git("status", "--porcelain").strip(): print("Some changes here are not committed, so they are not in it.")
     kept(out); change(out); every = check(out, a.offline)
     print(f"{out}: {len(every)} files, {sum(f.stat().st_size for f in every) / 1e6:.1f} MB, from {git('log', '-1', '--format=%h %s').decode().strip()}")
-    if open_ := sorted({t for f in every if f.suffix == ".md" for t in re.findall(r"\[(?:DEMO|VIDEO|SUMMARY) LINK\]", f.read_text(encoding="utf-8"))}): print("STILL TO FILL IN, at the top of this script:", ", ".join(open_))
+    if open_ := sorted({t for f in every if f.suffix == ".md" for t in re.findall(r"\[(?:DEMO|VIDEO|SUMMARY) LINK\]", f.read_text(encoding="utf-8"))}):
+        print("\n" + "=" * 72 + f"\nWARNING — DO NOT SUBMIT YET! STILL TO FILL IN (lines 15-17 of build.py):\n  {', '.join(open_)}\n" + "=" * 72 + "\n")
     if a.branch: branch(out)
 
 

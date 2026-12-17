@@ -70,4 +70,4 @@ cd workspaces/fred/video && node build.mjs && hyperframes render -o out/grounded
 - [ ] The ranking, the error map and the review order can all be seen: the brief asks for them
 - [ ] Somebody who has never seen it watches it once and says what the tool does
 - [ ] On YouTube, with captions as a file, and opened once while logged out
-- [ ] The link is in the form, and in place of `[VIDEO LINK]` in the README of the `submission` branch
+- [ ] **REQUIRED BEFORE SUBMITTING:** Put the final video URL in the submission form **and** replace `VIDEO = None` (and `SUMMARY = None`) in `workspaces/yoel/public/build.py`, then rebuild and push the `submission` branch so `[VIDEO LINK]` and `[SUMMARY LINK]` are gone from the `submission` README (exact commands in `workspaces/yoel/public/README.md`)
