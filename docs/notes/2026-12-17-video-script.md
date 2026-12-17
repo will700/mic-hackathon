@@ -85,17 +85,17 @@ _Changed 17 Dec, 14:40, after Fred and Giorgia watched the first film and Yoel a
 
 **YOEL:** So this is the actual tool.
 
-**YOEL:** It checks every mask you give it.
+**YOEL:** It checks every mask you upload.
 
-**YOEL:** Good ones get accepted, bad ones rejected, and the rest for your review.
+**YOEL:** Then good ones get accepted, bad ones rejected, and the rest are held for your review.
 
-**YOEL:** Here's a mask, as well as its error map: red indicates probably wrong.
+**YOEL:** Here's a mask, as well as its error map: red indicates areas that are probably wrong.
 
-**YOEL:** Pick A or B, or just draw around it.
+**YOEL:** You can pick A or B, or draw around the mistake yourself.
 
-**YOEL:** Then export the results, or plug it into your autonomous lab.
+**YOEL:** Then export the result, or plug it straight into your autonomous lab.
 
-_His own words (17 Dec, 14:50). Only "upload" became "give it": nothing is uploaded, and he says in part 5 that the images never leave the computer._
+_His own words, changed by him on 17 Dec, 16:15. The times in the table below are those of the first version: the film follows the voice now (`workspaces/fred/video/cues.json`). "Upload" is his choice. Nothing is really uploaded, and part 5 says that images never leave the computer, so "every mask you give it" is the safe way to say it._
 
 | Starts | Line | On screen |
 |---|---|---|

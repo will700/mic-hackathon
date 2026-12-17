@@ -44,7 +44,7 @@ const $=q=>document.querySelector(q), C=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), 
 // When each line starts, in seconds. The words are below. Change these to his voice, and the pictures follow.
 const CUT=window.CUT||[0,4.3,9,13.6,15.1,17.7,21.5];
 // With ?words: to read from while recording. The words big at the top, near the camera, the next line under them, and 3 seconds to get ready. The film for the edit has none.
-const SAY=[[0,'So this is the actual tool.'],[1.9,'It checks every mask you give it.'],[4.3,'Good ones get accepted, bad ones rejected,'],[7,'and the rest for your review.'],[9,'Here’s a mask, as well as its error map:'],[11.7,'red indicates probably wrong.'],[13.6,'Pick A or B,'],[15.1,'or just draw around it.'],[17.7,'Then export the results,'],[19.2,'or plug it into your autonomous lab.']], WORDS=location.search.includes('words');
+const SAY=[[0,'So this is the actual tool.'],[2.1,'It checks every mask you upload.'],[4.4,'Then good ones get accepted,'],[6.1,'bad ones rejected,'],[7.4,'and the rest are held for your review.'],[10.1,'Here’s a mask, as well as its error map:'],[13,'red indicates areas that are probably wrong.'],[16,'You can pick A or B,'],[17.8,'or draw around the mistake yourself.'],[20.5,'Then export the result,'],[22.2,'or plug it straight into your autonomous lab.']], WORDS=location.search.includes('words');
 const W=window.WALL, J=window.FRAMES, R=window.RECTS, FROM=10, GO={accept:0,reject:1,review:2}, COL=['var(--yes)','var(--no)','var(--ask)'], n=W.ids.length;
 const show=(q,o,dy=0)=>{const e=$(q);e.style.opacity=o;e.style.transform=dy?`translateY(${dy}px)`:''}, put=(q,r)=>{const e=$(q);['left','top','width','height'].forEach((k,i)=>e.style[k]=r[i]+'px')}, mix=(a,b,p)=>a.map((v,i)=>L(v,b[i],p));
 // the wall of pictures: where each is while the tool works, and in its group after
@@ -87,6 +87,6 @@ const READY=3, END=(NEW||CUT).at(-1)+(WORDS?READY+1:0);
 async function frame(t){
  if(!WORDS)return seek(Math.min(warp(t),CUT.at(-1)-.01));
  const u=t-READY, k=u<0?-1:SAY.findLastIndex(x=>u>=x[0]); document.body.className='read'; $('#say').hidden=false;
- $('#say b').textContent=u<0?Math.ceil(-u):u>=CUT.at(-1)?'Done':SAY[k][1]; $('#say i').textContent=u>=CUT.at(-1)?'':SAY[k+1]?.[1]||''; return seek(C(u,0,CUT.at(-1)-.01))
+ $('#say b').textContent=u<0?Math.ceil(-u):u>=(NEW||CUT).at(-1)?'Done':SAY[k][1]; $('#say i').textContent=u>=(NEW||CUT).at(-1)?'':SAY[k+1]?.[1]||''; return seek(Math.min(warp(C(u,0,(NEW||CUT).at(-1)-.01)),CUT.at(-1)-.01))
 }
 </script>
