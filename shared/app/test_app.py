@@ -205,7 +205,7 @@ def organisers(f, n=5, skip=0, around=""):
         for j, name in enumerate(names[1:]):
             worse = np.roll(m, 2 * j, 1); worse[30:30 + 4 * j, 60:80] = 0; save(there(name), worse)
         rows.append(",".join([id, *names[:-1], "" if k == 2 else names[-1]]))  # one cell is empty
-    (f / "data.csv").write_text("\ufeff" + "\r\n".join(rows) + "\r\n", encoding="utf-8"); return f
+    (f / "data.csv").write_bytes(("\ufeff" + "\r\n".join(rows) + "\r\n").encode()); return f  # as bytes: Windows would end each line twice
 
 
 def test_lamella_set():
