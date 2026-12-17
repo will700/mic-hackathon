@@ -1,6 +1,6 @@
 # Making the video: decisions, open choices and the to-do list
 
-_2026-12-17 (updated 14:00: timeline skeleton and software), Fred with Claude. Source: Fred's steers on 17 Dec, Yoel's shared video plan (https://claude.ai/artifact/Vn3oPz5tDU6FDy42ZGgKUD) and the script note. Status: live working list; Fred leads the video, jointly with Giorgia once she is back (Will and Yoel are busy)._
+_2026-12-17 (updated 15:00: HyperFrames installed and chosen for the edit), Fred with Claude. Source: Fred's steers on 17 Dec, Yoel's shared video plan (https://claude.ai/artifact/Vn3oPz5tDU6FDy42ZGgKUD) and the script note. Status: live working list; Fred leads the video, jointly with Giorgia once she is back (Will and Yoel are busy)._
 
 **Working copy: the shared claude.ai Video plan (Will, 17 Dec, 13:15):** https://claude.ai/artifact/Vn3oPz5tDU6FDy42ZGgKUD. The Google Doc tried at 12:55 is dropped: no Google Docs for the plan or the script. Will copies what is needed into the artifact by hand; agents don't write to it or to any Google Doc.
 
@@ -20,6 +20,7 @@ Nothing on the footage side has been agreed by all four yet. Will: say yes or no
 **Planned by Yoel for his own part (confirm they go in):**
 1. The loop film, recorded again with the name Grounded, no captions burnt in, twice 1080p (part 3, and again in part 5). The films now on Yoel's laptop still show the old name.
 2. One image a person corrects with "A or B?", recorded again the same way (part 3; `workspaces/yoel/clip-fix/`).
+   _Yoel, 17 Dec, 14:00: for part 3, one new film replaces 1 and 2: `yoel-part3.mp4`, 21 seconds, with the list, the ranking, the error map and "A or B?". The loop film is then only needed for part 5. See part 3 of `2026-12-17-video-script.md`._
 3. The install line typed and the tool opening, about 5 s (part 5).
 4. Yoel's line-by-line shot list for part 3, with Yoel as a round picture in the bottom left corner (in the script note). Is the round picture the format for every speaker? It decides how everyone films their webcam.
 
@@ -68,17 +69,17 @@ The edit's sections by time, so every clip, animation and voice take can be cut 
 
 Things the skeleton shows: part 4 is the longest (34 s) and all animation, so it is the biggest build; part 3 is the only part with footage half-made; nothing in 0:00–0:13 can be finished until the name is final and the webcams are in.
 
-## Software (proposal, Fred's Claude, 17 Dec; Fred decides)
+## Software (Fred chose HyperFrames for the edit itself, 17 Dec, ~15:00)
 
-Checked on Fred's laptop on 17 Dec: Windows 11, Intel Iris Xe graphics (no separate graphics card), 16 GB memory. Only Clipchamp is installed; no ffmpeg, Node or Python yet.
+Checked on Fred's laptop on 17 Dec: Windows 11, Intel Iris Xe graphics (no separate graphics card), 16 GB memory. Only Clipchamp was installed; HyperFrames and what it needs are now installed (below).
 
 - **Animations, captions, end card: HyperFrames** (Yoel's recommendation, https://github.com/heygen-com/hyperframes). Each shot is an HTML page that an agent can write from the repo's numbers and re-render when a number changes; it can use the tool's own CSS (font Inter, the tool's colours), which settles the look. Needs **Node.js 22 or later and ffmpeg** (it renders frames in headless Chrome and joins them with ffmpeg). Render each shot as its own MP4 at 1920×1080, named by its row above (`1c-problem.mp4`), so the editor only places them.
-- **The edit: Clipchamp for tonight** (already installed, light on this laptop, 1080p export, captions from speech). DaVinci Resolve (free) is the better editor, but heavy on integrated graphics and slow to learn; worth it only if Fred already knows it. Round face pictures and captions are made in HyperFrames, so the editor needs nothing special.
+- **The edit itself: HyperFrames too (Fred, 17 Dec).** The whole cut is one HTML timeline in the repo (clips, voice takes, captions, round faces, music, each with a start time), so any of our agents can change it and render it again; nobody can drive a mouse editor for us. Big media (clips, voices) stay out of git: they go in one shared folder and the timeline names them by file name. Clipchamp (installed) stays as a fallback for last touches by hand. Yoel builds his part 3 film the same way, with his own HTML and Chrome renderer (`workspaces/yoel/part3-film/`), and Will's clips come from `workspaces/will/video/clips.py`.
 - **Recording:** OBS Studio (free) for screen and webcam at once, or the Windows Camera app for the webcam takes.
 - **Voices:** Audacity (free, offline) to cut noise and level the takes. Online "enhance" services upload our voices: ask everyone first.
 - **Sound:** only music and sounds whose licence allows use in a public video (YouTube Audio Library, Pixabay, Freesound CC0); write each source and licence in the YouTube description.
 - **Subtitles:** YouTube's automatic ones, corrected by hand, or Clipchamp's.
-- **To install (all free, one line in PowerShell):** `winget install OpenJS.NodeJS.LTS Gyan.FFmpeg astral-sh.uv OBSProject.OBSStudio Audacity.Audacity`. Not done yet: waits for Fred's yes.
+- **Installed on Fred's laptop (17 Dec, ~15:00) and checked with a test render** (2 s at 1920×1080, 30 fps, about 23 s to render): Node.js 26.15 (`winget install OpenJS.NodeJS.LTS`), ffmpeg 9.1 (`winget install Gyan.FFmpeg`), uv 0.13 (`winget install astral-sh.uv`), HyperFrames 0.10.46 (`npm install -g --allow-scripts=esbuild hyperframes`), its own headless Chrome (`hyperframes browser ensure`) and its agent skills (`hyperframes skills`, into `~/.claude/skills`). **Traps:** open a new terminal after winget, or PATH misses the new tools; without `--allow-scripts=esbuild` npm silently skips a build step; `hyperframes telemetry disable` turns off its usage reporting (done); `hyperframes doctor` warns when free memory is low (1.5 GB free at the time), so close other apps before a long render. OBS and Audacity are not installed yet.
 
 ## Still to decide
 
@@ -103,8 +104,12 @@ Checked on Fred's laptop on 17 Dec: Windows 11, Intel Iris Xe graphics (no separ
 
 **3D pictures (Will):** second versions, 17 Dec, 13:30, in the tool's look (near-black stage `#0b0b0c`, depth of field, vignette), made by `workspaces/will/video/beauty.py`:
 `beauty_vesicles` (the labelled vesicles of `CryoET020` rising out of the tomogram slice they were drawn on, a slow 60° camera move, 10 s) and `beauty_placenta` (`WL011` as an image block at full resolution with one corner cut away; in the corner, the spaces between the tissue as the label draws them, 10 s).
-Also `experiments_timeline.png` (every logged experiment as a dot). The first drafts (`render3d.py`) are superseded; judge v7's first against last mask did not read well and is dropped for now.
+Also `experiments_timeline.png` (every logged experiment as a dot). **White-background versions (17 Dec, 13:30, Will):** `beauty_vesicles_white.mp4`, `beauty_placenta_white.mp4` (same 10 s, 60° camera move, no vignette) and `experiments_timeline_white.png`, made with `--bg white` on both scripts; outputs in `data/_work/video/` on Will's workstation. The first drafts (`render3d.py`) are superseded; judge v7's first against last mask did not read well and is dropped for now.
 Will put them in his private Drive folder "Grounded video" (17 Dec, 14:10) and pastes them into the Video plan artifact himself. Will is still improving them (he finds them "a bit ugly").
+
+**Animated clips on a white page (Will's Claude, 17 Dec, ~14:45; Will asked for white, not black, wherever possible):** 15 clips, 1920×1080, 30 fps, 5 to 11 s each, made by `workspaces/will/video/clips.py` (`uv run clips.py [NAME]`) in the tool's font and colours, from the real data and the numbers in the script note. They are in `data/_work/video/clips/` on Will's workstation (44 MB, each with a still `.png`) and leave it only with Will's yes. Lamella pictures are dev images only. Only small labels are burnt in; the voice says the rest.
+`1c_four_masks` (img_0146, four masks flick over it, then side by side), `1c_four_masks_reveal` (the corrected one marked), `1c_three_datasets` (lamella, vesicles, placenta with their labels), `2a_techniques` (40 techniques and our network; most go grey, three become the three questions), `2a_experiments_timeline` (219 experiments as dots appearing over three days, 122 kept, 42 dropped), `2a_dropped` (for Will's lines: voting 29–34%, SAM2 46%, learned mix 64% then 8–15% on unseen runs, against guessing 25%), `2a_one_piece` (img_0023: corrected mask one piece; a model's has 10,005 pixels broken off), `2b_error_map` (judge v7's map on a model mask of img_0146, then where it was really wrong: 91% of the marked pixels are truly wrong), `3_folder_sorted` (132 dev images with 3 model masks sorted by v7 balanced: 85 accepted, 38 to a person worst first, 9 sent back, the same as `card.json`), `4a_tiny_diff` (99.2% of pixels the same, zoom in to the 12,775 that differ), `4a_68_vs_25`, `4b_dial` (19/0, 26/1, 28/2 of 37), `4b_3d_order` (0.98 vesicles, 0.96 placenta), `4c_retrain` (5.5% to 3.1% vs 3.8% at 10 images, and 15, 20), `5c_end_card` (logo, try-grounded.vercel.app and its QR code; no repository link until it is public).
+These are drafts for Fred to use, cut or restyle: Fred leads the look.
 
 **People**
 - [ ] Each of the four: a webcam video for the opening, and their own lines, 2 or 3 takes

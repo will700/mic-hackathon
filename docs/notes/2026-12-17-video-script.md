@@ -47,25 +47,25 @@ Change any line that doesn't sound like you; keep the numbers and the limits as 
 
 **FRED:** Then it ranks them, and shows you where the mistakes probably are.
 
-### 3. The loop (Yoel)
+### 3. The tool (Yoel)
 
-*On screen: the loop film, then about 10 seconds in the app. Small text: "microscope and segmentation replayed".*
+_Changed 17 Dec, 14:00: a film made for these 21 seconds replaces the loop film. The loop was only an example, and it did not show the ranking or the error map, which the brief asks for. Draft until Yoel has said the lines aloud._
 
-**YOEL:** So this is the actual tool. Images come in from the microscope. If they're bad, they get sent back. If it's sure, they go straight through. Everything in between comes to you, worst first. It asks, which one's better, A or B? You click one, the mask gets fixed, and it goes back to the lab.
+*On screen: the real app on our 132 dev images and the three model masks, then a simple drawing of the loop.*
 
-**Shots for this part.** Yoel talks over the footage, as a round picture in the bottom left corner. A rough cut with a stand-in circle, 21 seconds: `uv run workspaces/yoel/clip-fix/cut_part3.py` makes `data/_work/yoel-part3-rough.mp4` from the two films on Yoel's laptop.
+**YOEL:** So this is the actual tool. Give it a folder, and it checks every mask. Good ones go through, bad ones go back, the rest come to you, worst first. It ranks them, and marks in red where it's probably wrong. Then it asks, A or B? You click, and the right mask wins. And it all goes back to the lab.
 
-| Line | Shot | From |
+Yoel talks over the film, as a round picture in the bottom left corner.
+
+| Starts | Line | On screen |
 |---|---|---|
-| So this is the actual tool. Images come in from the microscope | An image goes from the microscope to its masks to the tool | loop film |
-| If they're bad, they get sent back | The same image goes back along the arrow | loop film |
-| If it's sure, they go straight through | Its second try comes in and is accepted | loop film |
-| Everything in between comes to you, worst first | The waiting row fills up to five | loop film |
-| It asks, which one's better, A or B? | The question, full screen | clip-fix |
-| You click one, the mask gets fixed | Click, then close up: before, corrected | clip-fix |
-| and it goes back to the lab | Back out to the loop, "Corrected by a person" | clip-fix |
+| 0.0 s | So this is the actual tool. Give it a folder, and it checks every mask | The list fills while the app judges 132 images (39 seconds, sped up, and the film says so) |
+| 4.6 s | Good ones go through, bad ones go back, the rest come to you, worst first | 85 accepted, 9 sent back, 38 for a person, then a click on the first |
+| 9.6 s | It ranks them, and marks in red where it's probably wrong | `img_0130`: the ranking, then close up on the red |
+| 13.8 s | Then it asks, A or B? You click, and the right mask wins | One click on A. The app then says "Mask 3 fits what you saw" |
+| 18.4 s | And it all goes back to the lab | Microscope, segmentation, Grounded, and the arrow back |
 
-Both films have to be recorded again: the name Grounded, no captions burnt in (he says the same words), and twice the resolution, as the shots are zoomed in. For his line in part 5 one new clip of about 5 seconds is needed: the install line is typed and the tool opens.
+The films are on Yoel's laptop, in `data/_work/films/`: `yoel-part3.mp4` (clean) and `yoel-part3-preview.mp4` (with the words). How to make them again, or move the cuts to his voice: `workspaces/yoel/part3-film/README.md`. For his line in part 5 one new clip of about 5 seconds is still needed: the install line is typed and the tool opens.
 
 ### 4. Results (Will)
 
@@ -130,7 +130,7 @@ Made by people, a bit artistic, with a soundscape and no AI look. Lean on being 
 - **How careful (the dial in part 4):** the three modes on the 37 held-back images: 19, 26 and 28 accepted, with 0, 1 and 2 bad. `2026-12-17-lamella-holdout-locked.md`.
 - **"About 99% of their pixels":** the model masks match the corrected one on 99.7% of pixels in the middle case, and differ from each other by about the same (`2026-12-15-lamella-signal-sweep.md`). Lamella only.
 - **Our own neural network:** on the given masks it led 83% to 60%; on masks from our eight other models it was 5.6 points behind judge v6, but the range includes no difference (-13.0 to +1.9). So "its lead disappeared", not "it failed" or "it overfit". It is left out of the tool; whether we hand it in separately is still open in `AGENTS.md`.
-- **"You click one, the mask gets fixed":** true in the app for flat images, when the answer shows that the mask is wrong there. Volumes cannot be corrected, only ranked. In the short loop film the one answer corrects nothing, so put the clip `clip-fix.mp4` under this line (12 seconds, on Yoel's laptop, still with the old name). It takes at least two answers to correct a mask: after one, another mask always fits it and comes first. In the clip (`img_0146`) the first click changes the mask and three quick ones say that it is right elsewhere; wrong pixels go from 6,048 to 4,114. So "You click, the mask gets fixed" is exactly true, "You click one" nearly. **Don't use the A or B part of the long film `loop-v3.mp4`:** four of the first five answers on `img_0022` are wrong by the key, and it ends on a worse mask (4,250 wrong pixels) than the tool had put first (916).
+- **"You click, and the right mask wins":** true for the image in the film, checked with the corrected mask. On `img_0130` the tool had put the worst of the three masks first (1.5% of its pixels wrong) and marked the wrong part red. Four answers, all "background", bring up a mask with 0.2% wrong. So don't say here that the tool picked the right mask by itself. The film shows one click, and a small line says that the other three places got the same answer. A volume cannot be corrected, only ranked. **Don't use the A or B part of the long film `loop-v3.mp4`:** four of the first five answers on `img_0022` are wrong by the key, and it ends on a worse mask (4,250 wrong pixels) than the tool had put first (916).
 - **Fewer clicks than redrawing:** nobody has timed it and nobody outside the team has used it. "Feels like a big step" is fine. "Saves hours" or "ten times faster" is not.
 
 **Still open**

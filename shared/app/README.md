@@ -110,7 +110,7 @@ Every text as it was, with the verdict and the number of words for each screen: 
 - **Half the size is not what the judge was measured on.** Against the full size, 9 of the 132 images go to another list, and in 99 another mask comes first, as the fit to the image is measured in
   pixels. So do not quote numbers from the sample.
 - **Credit and licence:** `mask_inbox/sample/CREDITS.txt`. We made them half as wide and half as high. `uv run shared/app/make_sample.py` makes both folders again from `data/fibsem`.
-- **The tour starts only when someone asks:** with "Tour" at the top of the inbox, or "Try it on sample images" on the first page. `grounded demo` does not start it. It has seven steps (`TOUR` in `app.js`):
+- **The tour starts only when someone asks:** with "Tour" at the top of the inbox, or "Try it on sample images" on the first page. `grounded demo` does not start it. It has eight steps (`TOUR` in `app.js`):
   the tool judges, what it settled, why this image needs you, the questions, what the answers did, a whole series at once, and the way out. Each must be true whatever the judge said and the person answered. The number only goes
   up. Who leaves the page gets "Go on", and a reload goes on where it was.
 - **Whoever changes a step, or a screen that it points at,** runs `uv run shared/app/test_tour.py` (10 minutes; `--size 1440 --way first` takes half a minute). It walks the tour in Chrome in six ways at three sizes, measures
