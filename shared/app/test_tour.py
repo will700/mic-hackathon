@@ -236,6 +236,7 @@ try:
         for size in SIZES:
             for way in ("first", "second", "unsure", "draw", "detours", "keys"):
                 if args.way in (None, way):
+                    [f.unlink() for f in out.glob(f"{size[0]}-{way}-[0-9]*.png")]  # those of the last run
                     walk = Walk(page, home, size, way, out).go()
                     if size[0] == 1440 and way == "first": sheet(walk.tips, out / "sheet.png")
         if not args.way and not args.no_skip:  # Skip, and Escape, at every step
