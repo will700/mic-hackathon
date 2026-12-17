@@ -159,10 +159,21 @@ The page shows a smaller copy: 768 pixels wide, or 64 slices of 256 pixels. The 
 
 ## The three data sets of the hackathon
 
-These open as they were downloaded.
+These open as they were downloaded, and so do new images in the same layout:
 
-| Data | Folder to open holds | Works |
-|---|---|---|
-| Lamella | `data.csv` and `key.csv` | Only inside our repository, as some images are kept for a final check. The corrected masks are left out |
-| Vesicles | `image` and `segmentations` | Anywhere |
-| Placenta | `image` and `segmentations` | Anywhere |
+| Data | Folder to open holds |
+|---|---|
+| Lamella | `data.csv`, and the unpacked images and masks beside it |
+| Vesicles and placenta | `image` and `segmentations` |
+
+One command judges all images and ranks all their masks:
+
+```text
+maskcheck run FOLDER --ranking
+```
+
+`FOLDER/results/ranking.csv` has one column, `file`: the masks of each image, the best one first. For lamellae the paths are those of `data.csv`. [`scores.csv`](reading-the-results.md#scorescsv) beside it holds the numbers, and names the masks `pred_A` to `pred_D` after their column, `label_A` to `label_D`.
+
+- **No answer is needed or read.** `key.csv`, which says which mask a person corrected, can be missing. If it is there, the tool does not open it.
+- **An empty cell in `data.csv`** means one mask fewer for that image.
+- **Other names?** If the images are not called `CryoET001` or `WL001`, add `--object vesicle` or `--object placenta`.

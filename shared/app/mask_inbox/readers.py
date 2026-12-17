@@ -1,4 +1,4 @@
-"""From a folder to cases, and from TIFF, MRC and PNG files to arrays. The true masks and the corrected lamella mask are never opened.
+"""From a folder to cases, and from TIFF, MRC and PNG files to arrays. The true masks of the organisers' volumes are never opened, and which lamella mask a person corrected is not read.
 
 A case is {"id", "image": path, "masks": [(source, path), ...]}. The source is the folder name the mask came from. It is shown
 to the person and never reaches the judge.
@@ -44,8 +44,8 @@ def scan(folder, empty=False):
 
 def match(d):
     """How to read this folder, or None if it is not a set of images."""
-    kinds = ((("images", "masks"), plain), (("data.csv", "key.csv"), lamella_set), (("image", "segmentations"), volume_set))
-    return next((read for names, read in kinds if all((d / n).exists() for n in names)), None)
+    kinds = ((("images", "masks"), plain), (("image", "segmentations"), volume_set))
+    return next((read for names, read in kinds if all((d / n).exists() for n in names)), None) or (lamella_set if table(d) else None)
 
 
 def lacks(folder):
@@ -144,33 +144,49 @@ def mixed(cases):
     return any(is_(c["image"]) != is_(m) for c in cases for _, m in c["masks"])
 
 
-def lamella_set(folder):
-    """The organisers' lamella set. Only our dev images. The mask a person corrected is left out, as a real user has none, and
-    nothing here or later says which slot it was in: errors name the model, not the file."""
-    split = SHARED / "splits/lamella_split.json"
-    if not split.exists():
-        raise Problem("The lamella set can only be opened inside our repository: shared/splits says which images are kept for the final check.")
-    split = json.loads(split.read_text(encoding="utf-8"))
-    dev, held = set(split["dev"]), set(split["holdout"])
-    assert not dev & held
-    with open(folder / "key.csv", newline="", encoding="utf-8-sig") as f:
-        who = {r["image_id"]: r for r in csv.DictReader(f)}
+def table(folder):
+    """The rows of data.csv, if it is one of the organisers' lamella set: image_id, image, and a column label_A for each mask. Else nothing: any folder can hold a data.csv."""
+    try:
+        with open(folder / "data.csv", newline="", encoding="utf-8-sig") as f:
+            rows = csv.DictReader(f)
+            return list(rows) if {"image_id", "image"} <= set(rows.fieldnames or ()) and any(k.startswith("label_") for k in rows.fieldnames if k) else []
+    except (OSError, ValueError, csv.Error):
+        return []
 
-    def inside(name):  # a path from the table, which may not lead out of the folder
-        p = pathlib.PurePosixPath(name)
+
+def lamella_set(folder):
+    """The organisers' lamella set: every image, and every mask of it, as data.csv names them. key.csv says which mask a person corrected. It is not opened, and the masks are only called
+    pred_A, pred_B and so on, after their column. Only our own tests read it, with MASKCHECK_DEV=1 inside our repository: they leave that mask out, and the images we kept for the final check."""
+    rows, split, notes = table(folder), SHARED / "splits/lamella_split.json", []
+    if len({r["image_id"] for r in rows}) < len(rows):
+        raise Problem("data.csv has two rows with the same image_id. Give each image a name of its own.")
+
+    def path(name, skip=0):  # a path from the table, which may not lead out of the folder
+        p = pathlib.PurePosixPath(name.strip().replace("\\", "/"))
         if p.is_absolute() or ".." in p.parts:
             raise Problem("data.csv names a file outside this folder.")
-        return folder / p
+        return pathlib.PurePosixPath(*p.parts[skip:])
 
-    cases, left = [], 0
-    with open(folder / "data.csv", newline="", encoding="utf-8-sig") as f:
-        for r in csv.DictReader(f):
-            if r["image_id"] not in dev:
-                left += 1
-                continue
-            masks = [(who[r["image_id"]][s], inside(r[f"label_{s}"])) for s in "ABCD" if who[r["image_id"]][s] != "proofread"]
-            cases.append({"id": r["image_id"], "image": inside(r["image"]), "masks": masks})
-    return {"cases": cases, "guess": "lamella", "ours": True, "notes": [f"{left} images are kept for the team's final check and were left out."] if left else []}
+    # Where a zip was unpacked decides how much of these paths is there: all, less the first folders, or with one more around it
+    some, bases = [r["image"] for r in rows if r["image"]][:20], (folder, *sorted(d for d in folder.iterdir() if d.is_dir()))
+    base, skip = next(((b, k) for name in some for b in bases for k in range(len(path(name).parts)) if (b / path(name, k)).is_file()), (None, 0))
+    if some and not base:
+        raise Problem(f"data.csv names images that are not here, such as {some[0]}. Unpack them beside data.csv.")
+    here = lambda name: base / path(name, skip)
+    cases = []
+    for r in rows:
+        labels = {k[6:]: v for k, v in r.items() if k and k.startswith("label_") and v and v.strip()}
+        if r["image_id"] and r["image"]:
+            cases.append({"id": r["image_id"], "image": here(r["image"]), "masks": [(f"pred_{k}", here(v)) for k, v in labels.items()], "written": {f"pred_{k}": v for k, v in labels.items()}})
+    if len(cases) < len(rows):
+        notes.append(f"{len(rows) - len(cases)} rows of data.csv were left out, as they name no image.")
+    if os.environ.get("MASKCHECK_DEV") and split.exists():
+        dev = set(json.loads(split.read_text(encoding="utf-8"))["dev"])
+        with open(folder / "key.csv", newline="", encoding="utf-8-sig") as f:
+            who = {r["image_id"]: {f"pred_{k}": v for k, v in r.items()} for r in csv.DictReader(f)}
+        notes.append("Our own view (MASKCHECK_DEV): only the dev images, without the corrected mask.")
+        cases = [{"id": c["id"], "image": c["image"], "masks": [(who[c["id"]][s], m) for s, m in c["masks"] if who[c["id"]][s] != "proofread"]} for c in cases if c["id"] in dev]
+    return {"cases": cases, "guess": "lamella", "ours": bool(cases) and all(re.fullmatch(r"img_\d{4}", c["id"]) for c in cases), "notes": notes}
 
 
 def volume_set(folder):

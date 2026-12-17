@@ -35,7 +35,8 @@ uv run --with torch shared/app/run.py run FOLDER ...       with more packages, f
 uvx --from path/to/mic-hackathon/shared/app maskcheck      installed from a copy on disk
 ```
 
-- **Our data:** start `uv run shared/app/run.py --results data/_work/app/lamella`, then paste the full path of `data/fibsem` (132 images, about 30 seconds). `data/cryoet` and
+- **Our data:** `MASKCHECK_DEV=1 uv run shared/app/run.py data/fibsem --results data/_work/app/lamella` opens our own view of the lamella set: the 132 dev images (about 30 seconds) with the masks of the three models, by name.
+  **Without `MASKCHECK_DEV=1` it is what everybody gets:** all 169 images with all four masks, also the 37 that we kept for the final check, and `key.csv` is not opened. So set it for anything that you look at or measure. `data/cryoet` and
   `data/placenta` open too. Without `--results`, results go into the folder you open.
 - **The scores are real.** What they are worth: [What it cannot do](mask_inbox/docs/what-it-cannot-do.md#how-good-it-is).
 - **The name** `maskcheck` is a working name. To change it: `NAME` in `mask_inbox/__init__.py`, two lines in `pyproject.toml`, and the commands in the docs:

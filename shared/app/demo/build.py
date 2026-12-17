@@ -10,6 +10,7 @@ import argparse, ast, csv, getpass, gzip, hashlib, io, json, os, pathlib, re, sh
 import numpy as np
 
 HERE = pathlib.Path(__file__).resolve().parent
+os.environ["MASKCHECK_DEV"] = "1"  # the organisers' lamella folder as our tests see it: the three models, and only dev images
 sys.path.insert(0, str(HERE.parent))
 from mask_inbox import REPOSITORY, SHARED, judging, models, readers  # noqa: E402
 from mask_inbox import judge as judges  # noqa: E402

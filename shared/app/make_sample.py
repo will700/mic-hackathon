@@ -18,6 +18,7 @@ SCENE = "0019 0020 0115 0149"  # only for the loop, loop/run.py: one place, seen
 SAME = "0013 0057 0074 0078"  # only for the sample page and its tour, server.py: another place, seen four times, and the mask fits each time. With the mask of
 # one model, so that every version of the judge asks about them
 
+os.environ["MASKCHECK_DEV"] = "1"  # only our dev images, and the three models by name
 cases = {c["id"]: c for c in readers.scan(HERE.parents[2] / "data/fibsem")["cases"]}
 for folder, ids in (HERE / "sample", f"{ACCEPTED} {ASKS} {BAD}"), (HERE / "scene", SAME), (HERE.parent / "loop/scene", SCENE):
     for part in ("images", "masks"):

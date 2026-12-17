@@ -80,7 +80,7 @@ Without `--to`, it goes to `my-images/results/exports`, in a folder named after 
 |---|---|---|
 | **Approved masks** | `masks` | `masks/approved`: the accepted masks, in your file type and with your class numbers |
 | **Decisions** | `decisions` | `decisions.csv`, and `answers.csv` if a person answered about places |
-| **Ranking and scores** | `ranking` | `ranking.csv`: one column, `file`, with the best mask first for each image. `scores.csv`: [the numbers](reading-the-results.md#scorescsv) |
+| **Ranking and scores** | `ranking` | `ranking.csv`: one column, `file`, with the best mask first for each image. Also without an export: `maskcheck run my-images --ranking` saves it in `results`. `scores.csv`: [the numbers](reading-the-results.md#scorescsv) |
 | **Error maps** | `error-maps` | `error-maps`: [where each mask may be wrong](reading-the-results.md#error-maps) |
 | **Pictures** | `pictures` | `pictures`: [each mask in colour](reading-the-results.md#pictures-to-look-at) |
 | **Images** | `images` | `images`: your own images, for the accepted masks |

@@ -349,15 +349,20 @@ def decisions(cut):
     return cut.store.csv(rows)
 
 
-def ranking(cut, folder):
-    """scores.csv as in results, and ranking.csv as the hackathon wants it: one column, the files of the masks, best first for each image."""
+def ordered(cut):
+    """ranking.csv as the hackathon wants it: one column, the files of the masks, best first for each image. In the organisers' lamella set, the paths are those of its data.csv."""
     cases = cut.ranked()
     name = {(c["id"], s): f.name for c in cases for s, f in cut.paths.get(c["id"], {}).get("masks", [])}
     if len(set(name.values())) < len(name):  # each model has a mask of the same name, so the folder is needed too
         name = {(id, s): f"{s}/{n}" for (id, s), n in name.items()}
+    name.update({(c["id"], s): n for c in cases for s, n in cut.paths.get(c["id"], {}).get("written", {}).items()})
     files = [[name.get((c["id"], c["masks"][j]["source"]), c["masks"][j]["source"])] for c in cases for j in c["order"]]
-    swap_in(folder / "ranking.csv", cut.store.csv([["file"], *files]).encode())
-    swap_in(folder / "scores.csv", cut.store.table("scores", cases).encode())
+    return cut.store.csv([["file"], *files]).encode()
+
+
+def ranking(cut, folder):
+    swap_in(folder / "ranking.csv", ordered(cut))
+    swap_in(folder / "scores.csv", cut.store.table("scores", cut.ranked()).encode())  # as in results
 
 
 def size(n):

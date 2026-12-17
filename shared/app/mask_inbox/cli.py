@@ -134,9 +134,11 @@ def where(args):
     return folder, results, was
 
 
-def what(args, was):
+def what(args, was, guess=None):
     """What is in the images, and in args.numbers what the numbers in the masks mean. Asked once for each folder."""
     object, args.numbers = args.object or was.get("object"), args.numbers and kinds.pairs(args.numbers)
+    if not object and (object := guess):
+        print(f"The folder is the hackathon's set, so the images are judged as {object}. If not, use --object.", file=sys.stderr)
     if not object:
         raise Usage(f"Say what is in the images with --object {', '.join(CHOICES[:-1])} or {CHOICES[-1]}. For example: {NAME} {'' if args.do == 'open' else args.do + ' '}{quote(args.folder)} --object {next(iter(OBJECTS))}{' --wait' if getattr(args, 'wait', False) else ''}")
     kinds.kind(object, args.numbers, was)  # says now if a name or a number is no good, before anything is written
@@ -372,8 +374,8 @@ def run(args):
     from . import readers
     from .results import Runner, Store
     folder, results, was = where(args)
-    readers.scan(folder, empty=args.watch)  # before anything is written
-    args.object, out = what(args, was), only_json() if args.json else None
+    found = readers.scan(folder, empty=args.watch)  # before anything is written
+    args.object, out = what(args, was, found["guess"]), only_json() if args.json else None
     args.before = sent_back(results) if out else {}
     store = Store(results, create=True)
     if args.mode and args.mode != store.mode():
@@ -426,6 +428,10 @@ def run(args):
     if n["review"]:
         print(f"To check {'this image' if n['review'] == 1 else 'these ' + str(n['review']) + ' images'}: {command(store, args)}")
     save_maps(store, args)
+    if args.ranking:
+        from . import exports
+        cut = exports.Cut(store, ["ranking"], "all"); exports.swap_in(store.path / "ranking.csv", exports.ordered(cut)); lost = len(store.cases) - len(cut.ranked())
+        print(f"Ranking, the best mask first for each image: {store.path / 'ranking.csv'}{f'. {lost} images are not in it, as they could not be judged' if lost else ''}")
     if out:
         tell(out, store, {"failed": "failed", "paused": "stopped"}.get(status, "finished"), args)
     if status == "failed":
@@ -552,6 +558,7 @@ def main():
     r = one("run", "judge a folder without a page", work, maps, code, last)
     r.add_argument("folder", help="the folder with your images and masks")
     r.add_argument("--json", action="store_true", help="print one JSON object on stdout, and all else on stderr")
+    r.add_argument("--ranking", action="store_true", help="also save ranking.csv: the files of the masks, the best one first for each image")
     r.add_argument("--watch", action="store_true", help="keep going, and judge new images as they come")
     one("view", "open results, and judge nothing", web, last).add_argument("folder", help="the folder with your images, or the one with the results")
     e = one("export", "copy what was decided to a folder that never changes", shared(("--results", {"metavar": "FOLDER", "help": "where the results are, if not in your folder"})))

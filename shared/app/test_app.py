@@ -168,7 +168,8 @@ def test_binary_masks_and_volumes():
     c = go(f, object="vesicle").cases["v"]; assert "probabilities" in c["why"] and len(c["masks"]) == 2 and set(c["verdict"].values()) == {"review"}, c["why"]
 
 
-def test_lamella_set_leaks_nothing():
+def test_our_view_of_the_lamella_set():
+    """With MASKCHECK_DEV, for our own tests: never an image that we kept for the final check, and never the mask that a person corrected."""
     f, split = TMP / "fibsem", json.loads((HERE.parent / "splits/lamella_split.json").read_text())
     ids, (im, m) = [split["dev"][0], split["holdout"][0], split["dev"][1]], picture()
     f.mkdir()
@@ -180,13 +181,46 @@ def test_lamella_set_leaks_nothing():
             for s in "ABCD":
                 save(f / f"{s}/{i}.tif", m)
     (f / f"A/{ids[0]}.tif").write_bytes(b"broken")
-    s = go(f)
+    os.environ["MASKCHECK_DEV"] = "1"
+    try: s = go(f)
+    finally: del os.environ["MASKCHECK_DEV"]
     assert set(s.cases) == {ids[0], ids[2]}, "a holdout image was opened"
     assert [x["source"] for x in s.cases[ids[2]]["masks"]] == ["model_1", "model_2", "model_3"]
     for file in (f / "results").rglob("*.*"):
         if file.suffix in (".json", ".csv"):
             text = file.read_text()
             assert "proofread" not in text and ids[1] not in text and not any(f"{x}/{i}" in text for x in "ABCD" for i in ids), file
+
+
+def organisers(f, n=5, skip=0, around=""):
+    """A lamella set as the organisers give it, without key.csv: data.csv, and in it the paths of an image and of four masks. skip: how many folders of these paths are not there."""
+    f.mkdir(parents=True); rows = ["image_id,image,label_A,label_B,label_C,label_D"]
+    for k in range(n):
+        im, m = picture(k); id, at = f"img_{2000 + k}", "data/hackathon/batch_01/polish"; names = [f"{at}/sem-A/{id}.tif", *(f"{at}/sem-{x}_labels/{id}.tif" for x in "ABCD")]
+        there = lambda name: f / around / pathlib.PurePosixPath(*pathlib.PurePosixPath(name).parts[skip:]); save(there(names[0]), im.astype(np.uint16) * 200 if k == 1 else im)
+        for j, name in enumerate(names[1:]):
+            worse = np.roll(m, 2 * j, 1); worse[30:30 + 4 * j, 60:80] = 0; save(there(name), worse)
+        rows.append(",".join([id, *names[:-1], "" if k == 2 else names[-1]]))  # one cell is empty
+    (f / "data.csv").write_text("\ufeff" + "\r\n".join(rows) + "\r\n", encoding="utf-8"); return f
+
+
+def test_lamella_set():
+    """The organisers' lamella set opens with data.csv alone, anywhere, with every image and all its masks. The ranking names the files as data.csv does. key.csv is not read."""
+    for name, more in (("as it is", {}), ("one folder less", {"skip": 1}), ("one folder around", {"around": "images"})):
+        f = organisers(TMP / "organisers" / name, **more); found = readers.scan(f); assert found["guess"] == "lamella" and found["sources"] == ["pred_A", "pred_B", "pred_C", "pred_D"] and [len(c["masks"]) for c in found["cases"]] == [4, 4, 3, 4, 4] and not found["notes"], found
+    (f / "key.csv").mkdir()  # nobody can read this, so nobody does
+    out = subprocess.run([sys.executable, HERE / "run.py", "run", f, "--ranking"], capture_output=True, text=True, encoding="utf-8"); assert out.returncode == 0 and "judged as lamella" in out.stderr and "ranking.csv" in out.stdout, out
+    s = Store(f / "results"); assert len(s.cases) == 5 and all(c["status"] == "done" for c in s.cases.values())
+    with open(f / "data.csv", encoding="utf-8-sig", newline="") as t: rows = {r["image_id"]: r for r in csv.DictReader(t)}
+    with open(s.path / "ranking.csv", encoding="utf-8", newline="") as t: rank = list(csv.DictReader(t))
+    with open(s.path / "scores.csv", encoding="utf-8", newline="") as t: first = {r["case"]: r["source"] for r in csv.DictReader(t) if r["rank"] == "1"}
+    assert list(rank[0]) == ["file"] and [r["file"] for r in rank] == [rows[c["id"]][f"label_{c['masks'][j]['source'][5:]}"] for c in s.judged() for j in c["order"]] and len({r["file"] for r in rank}) == len(rank) == 19, rank
+    assert {id: rows[id][f"label_{slot[5:]}"] for id, slot in first.items()} == {r["file"].split("/")[-1][:-4]: r["file"] for r in reversed(rank)}, "the first of each image is the one that scores.csv calls the best"
+    from mask_inbox import exports; x = exports.make(s, ["ranking"], "all"); assert pathlib.Path(x["path"], "ranking.csv").read_bytes() == (s.path / "ranking.csv").read_bytes()
+    # what can be wrong with it, and what is another kind of folder
+    g = organisers(TMP / "organisers/no images", 1); shutil.rmtree(g / "data"); fails(lambda: readers.scan(g), "names images that are not here"); (g / "data.csv").write_text("image_id,image,label_A\nx,../x.tif,a.tif\n"); fails(lambda: readers.scan(g), "outside this folder")
+    (g / "data.csv").write_text("image_id,image,label_A\nx,x.tif,a.tif\nx,y.tif,b.tif\n"); fails(lambda: readers.scan(g), "same image_id"); (g / "data.csv").write_text("time,value\n1,2\n"); fails(lambda: readers.scan(g), "needs two folders inside it")
+    h = folder("with a table", 1); (h / "data.csv").write_text("image_id,image,label_A\nx,x.tif,a.tif\n"); assert [c["id"] for c in readers.scan(h)["cases"]] == ["c0"], "images and masks come first"
 
 
 def test_judges():
@@ -1061,8 +1095,7 @@ def test_package():
     (TMP / "far").mkdir(); uv("venv", "--python", sys.executable, TMP / "venv"); uv("pip", "install", "--python", TMP / "venv", wheel)
     tool = TMP / "venv" / ("Scripts" if os.name == "nt" else "bin") / NAME
     out = subprocess.run([tool, "run", folder("far away", 2), "--object", "lamella"], cwd=TMP / "far", capture_output=True, text=True); assert out.returncode == 0, out
-    (TMP / "raw").mkdir(); (TMP / "raw/data.csv").touch(); (TMP / "raw/key.csv").touch()
-    out = subprocess.run([tool, "run", TMP / "raw", "--object", "lamella"], cwd=TMP / "far", capture_output=True, text=True); assert out.returncode == 1 and "only be opened inside our repository" in out.stderr, out
+    out = subprocess.run([tool, "run", organisers(TMP / "from the organisers"), "--ranking"], cwd=TMP / "far", capture_output=True, text=True); assert out.returncode == 0 and len((TMP / "from the organisers/results/ranking.csv").read_text().splitlines()) == 20, out
     p = begin([tool, "demo", "--no-browser", "--port", "0"], cwd=TMP / "far")
     try:
         address = p.stdout.readline().split()[-1]; assert address.endswith("/sample/"), address
