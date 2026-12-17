@@ -15,7 +15,7 @@ _Written by the Night 2 runner (headless Claude on Will's workstation). Every nu
 2. **A 100% weightless judge is fine for lamella and for several 3D masks, not for one 3D mask.** Judge v7 candidate (`shared/night2/judge_v7_zero_nn.py`, v6 without model files + EM-3/EM-4 maps + 5C guard; torture 27/27 after the second session's placenta tie fix): lamella ranks = v6 (72.0% / 61.7% per sequence); 3D with all masks 0.976 / 0.957; **one 3D mask 0.28 vesicles / 0.01 placenta**, against 0.66 / 0.955 with the reference model file. Z1, Z2a, Z2b (the weightless 3D replacements) all missed.
 3. **Error maps:** EM-3 (lamella, one mask) PASS: Top-3 9.5% → 47.1%, AP 0.077 → 0.154 on the locked `check` half (red area tiny). EM-4 (three masks) PASS, small (R@10% 61.1 → 70.3%). EM-1 (placenta bites) missed (52.9% vs 65%).
 4. **judge100 does not carry to other models' masks** (Track 0.4, Fred's audit; PARTIAL 291/396 draws at 07:30): corrected-first among own-model masks v6 78.7% vs judge100 71.1% per sequence (−7.7 pp, CI −16.2 to +0.8). Keep it, if at all, for the organisers' lamella question only.
-5. **Robustness of v7:** stable to noise, brightness, contrast (72.0 → 71.2% worst); blur 2 px 68.9%; 16-bit rescale 70.5% (same pick as clean in 83%); the corrected mask shifted by 4 px is caught (first in 3.8%, down from 72%); all masks shifted 4 px 40.9%; 3D unchanged.
+5. **Robustness of v7:** stable to noise, brightness, contrast (72.0 → 71.2% worst); blur 2 px 68.9%; 16-bit rescale 70.5% (same pick as clean in 83%); the corrected mask shifted by 4 px is caught (first in 3.8%, down from 72%); all masks shifted 4 px 40.9%; 3D: vesicles 0.976 unchanged, placenta 0.957 → 0.951 at blur 1.5.
 
 **Gates (Section 6):** passed: EM-3, EM-4, 5C guard, Obj 4 (SynapseNet borderline, lamella at K = 10 only, with a sanity FAIL), Z3 (by plain v6, not by the physics gate, which rejects every SynapseNet mask). Missed: Z1, Z2a/Z2b, EM-1. No gate: 5A (mixed), 5B.
 
@@ -24,7 +24,7 @@ _Written by the Night 2 runner (headless Claude on Will's workstation). Every nu
 **Figures (`shared/night2/figures.py`, 08:05):** `shared/night2/figures/closed_loop_synapsenet.png`, `closed_loop_mitoem.png`, `closed_loop_lamella.png`, `error_maps_lamella.png`.
 
 **Suggested for the 09:00 vote** (the runner's reading; the team decides):
-- **Yes** to the v7 lamella maps (EM-3 for one mask, EM-4 for three) and to the 5C guard for `--object other`: each passed a pre-registered gate on held-out data and changes no ranking.
+- **Yes** to the v7 lamella maps (EM-3 for one mask, EM-4 for three) and to the 5C guard for `--object other`: each passed a pre-registered gate on held-out data. The maps change no lamella ranking; the guard changes rankings only for 3D sets of 5 or more masks judged as `other` that look like placenta (on the 7 labelled volumes: placenta 0.445 → 0.957, vesicles untouched).
 - **No** to dropping the model file for one 3D mask: weightless is near luck there. "Zero weights" holds for lamella and for 3D sets of several masks only.
 - **No** to judge100 replacing v6 anywhere (Track 0.4).
 - **Closed loop:** fine for the write-up and video with the wording above and the CIs; do not say "proved".
