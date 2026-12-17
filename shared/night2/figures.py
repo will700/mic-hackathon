@@ -69,6 +69,33 @@ def synapsenet():
     plt.close(fig)
 
 
+def mitoem():
+    R = _rows("closed_loop_mitoem")
+    if not R:
+        return
+    strats = [("base", "No fine-tuning", C["base"]), ("random", "Random", C["random"]), ("arrival", "Arrival order", C["arrival"]),
+              ("mc_worst_3d", "Least agreement (label-free)", C["mc"]), ("oracle", "Oracle (true worst)", C["oracle"])]
+    seeds = sorted({r["seed"] for r in R})
+    fig, ax = plt.subplots(figsize=(7, 4))
+    for j, k in enumerate((3, 5)):
+        for i, (s, lab, col) in enumerate(strats):
+            # mean over seeds of each seed's mean over its draws (random has several draws per seed)
+            v = np.mean([np.mean([r["mean_dice"] for r in R if r["budget"] == k and r["strategy"] == s and r["seed"] == sd]) for sd in seeds])
+            x = j * (len(strats) + 1) + i
+            ax.bar(x, v, width=0.8, color=col, label=lab if j == 0 else None)
+            ax.text(x, v + 0.01, f"{v:.2f}", ha="center", va="bottom", fontsize=8, color=INK)
+    ax.set_xticks([2, 2 + len(strats) + 1])
+    ax.set_xticklabels(["K = 3 volumes labelled", "K = 5 volumes labelled"])
+    ax.set_ylim(0, 0.9)
+    ax.set_ylabel(f"Dice on 8 held-out volumes (mean of {len(seeds)} seeds)")
+    _style(ax)
+    fig.legend(loc="lower center", ncol=3, frameon=False, fontsize=8)
+    fig.suptitle("Closed loop, MitoEM mitochondria (real labels): which volumes to label next", fontsize=11, color=INK)
+    fig.tight_layout(rect=(0, 0.12, 1, 0.95))
+    fig.savefig(FIG / "closed_loop_mitoem.png", dpi=150)
+    plt.close(fig)
+
+
 def lamella():
     R = _rows("closed_loop_lamella")
     if not R:
@@ -138,5 +165,5 @@ def error_maps():
 
 if __name__ == "__main__":
     FIG.mkdir(exist_ok=True)
-    synapsenet(); lamella(); error_maps()
+    synapsenet(); mitoem(); lamella(); error_maps()
     print(sorted(p.name for p in FIG.glob("*.png")))
