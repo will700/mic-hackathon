@@ -17,6 +17,7 @@ PARTS = [
     ("2_method", "Part 2: how it judges", [
         ("2a_techniques_manim", "the search (Manim): 40 papers, 219 experiments, 8 families, what each did on lamellae, the vote on vesicles, a recipe per object, one judge"),
         ("2a_judge_v7", "judge v7 as it is: one rule per object, each giving an order, an error map and a verdict"),
+        ("2a_judge_architecture_manim", "judge v7 zoomed-out architecture + smooth camera zooms into each component (Manim): 4 real branches, Gaussian clouds, 1-piece gate, 3D STAPLE & image-weighted vote, error map, closed loop"),
         ("2a_judge_inside", "judge v7 on a lamella, step by step (Manim): learn the materials, score where masks differ, one piece, order, verdict curve, error map"),
         ("2a_judge_volumes", "judge v7 on volumes (Manim, 3D): vesicle vote that learns whom to trust, placenta weights and copies, one or two masks"),
         ("2a_techniques", "older version: the 40 techniques as named cards (wordy)"),
@@ -33,7 +34,13 @@ PARTS = [
     ("5_end", "Part 5: why it matters", [
         ("5a_loop", "the whole loop"), ("5b_install", "one command, then the tool opens"), ("5c_end_card", "logo, link, QR code")]),
     ("figures", "Stills for the write-up (PNG, 1920 x 1080)", [
-        ("fig_judge_v7", "judge v7, one rule per object, with explanations (for the methods section)"), ("data_cards", ""), ("data_candidates", ""),
+        ("fig_judge_v7", "judge v7, one rule per object, with explanations (for the methods section)"),
+        ("2a_judge_architecture_manim", "judge v7 zoomed-out 4-branch architecture (images over words)"),
+        ("2a_judge_zoom_1_gaussian", "zoom-in: Lamella 3+ disputed pixels -> Gaussian material clouds"),
+        ("2a_judge_zoom_2_physics", "zoom-in: Lamella 3+ 1-piece physics gate"),
+        ("2a_judge_zoom_3_3d_volumes", "zoom-in: 3D volumes (Vesicles STAPLE EM & Placenta image-weighted vote)"),
+        ("2a_judge_zoom_4_outputs", "zoom-in: Error map, Verdict & You (1 click)"),
+        ("data_cards", ""), ("data_candidates", ""),
         ("4_scores_explained", ""), ("4_judge_progress", ""), ("4a_68_vs_25", ""), ("4b_dial", ""), ("4b_3d_order", ""), ("4c_retrain", ""), ("../experiments_timeline_white", "")]),
 ]
 
