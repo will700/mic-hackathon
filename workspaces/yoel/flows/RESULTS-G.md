@@ -1,6 +1,6 @@
 # Flows, group G: the demo on the web
 
-_2026-12-17, 04:00, for Yoel, by agent D. How: a script in a real Chrome on the last build, commit `083917d1` (judge v6, the clear place of a volume asked first), served from this laptop. Status: all pass. The tour was walked one way at each size on this build; all ways, and the organisers' whole folder, on the one before (`f1250591`), which differs in the order of questions about volumes and in the docs._
+_2026-12-17, 05:00, for Yoel, by agent D. How: a script in a real Chrome on the last build, commit `dd08fe96` (judge v6), served from this laptop. Status: all pass. The tour was walked one way at each size on this build; all ways, and the organisers' whole folder, on that of `f1250591`. Since then only the order and numbers of the questions about volumes, one line about accepted images, and the docs have changed._
 
 | | Result | Seen |
 |---|---|---|
