@@ -963,7 +963,7 @@ const TOUR = [  // on: what the tip is about, and more: what is framed with it. 
   { n: 1, at: () => '#/', on: () => $('#live .working') || $('.routes'), text: () => ['The tool judges every mask', 'It needs no right answer for that.'], until: () => !running() && performance.now() - tour.since > 2500 },
   { n: 2, at: () => '#/', on: () => $('.routes'), text: () => { const need = inRoute('review').length; return [`${ALL.length - need} of ${plural(ALL.length, 'image')} are done`, `You check only the other ${need}.`]; }, go: () => { location.hash = caseAt(tour.id); } },
   { n: 3, at: () => caseAt(tour.id), on: () => $('.frame:not([hidden]):not(.waiting)'), more: () => '.keys', keep: '.panel .part:first-child', text: () => ['This one needs you', 'Red is where its mask is likely wrong.'], go: () => $('#again')?.click(), until: () => !!$('[data-pick]') || answered() > 0 || settled(tour.id) },
-  { n: 4, at: () => caseAt(tour.id), on: () => (answered() ? null : $('.answers') || $('.foot .main')), lit: '.case', keep: '.panel .part:first-child, .pair, .frame, .keys',  // for the first question. Then they know
+  { n: 4, at: () => caseAt(tour.id), on: () => (answered() ? null : $('.answers') || $('.foot .main')), lit: '.case', keep: '.panel .part:not(#scores), .pair, .frame, .keys',  // for the first question. Then they know
     text: () => ($('.answers.pick') ? ['Only a person can tell', 'Look at both, then press A or B.'] : $('.answers') ? ['Only a person can tell', 'Look, then press your answer.'] : one_() ? ['This place is still open', 'Look at it first.'] : ['These places are still open', 'Look at them first.']), until: () => settled(tour.id) || answered() > 0 && !!$('.panel .head') },
   { n: 5, at: () => caseAt(tour.id), on: () => ($('.panel .head') && !tour.flip ? way_() || $('.foot .btn') : null), more: () => (way_() ? '' : '.foot .btn'), lit: '.case', keep: '.frame, .keys, .looks, .foot, .panel .part:not(#scores)',
     text: () => { const b = way_(); return b?.dataset.do === 'corrected' ? ['Your answers corrected the mask', 'Accept it.'] : b ? ['This mask fits your answers', 'Accept it.'] : $('.foot .main') ? [one_() ? 'One place is still open' : 'Some places are still open', `Look at ${one_() ? 'it' : 'them'}, or decide now.`] : ['No mask is clearly right', 'Accept one anyway, or send the image back.']; }, until: () => settled(tour.id) },
@@ -1021,8 +1021,8 @@ function tourFrame() {  // follows the lit part on every frame, so scrolling, re
   let r = { left: 0, top: 0, right: 0, bottom: 0 };
   if (!lost) {
     if (tour.size !== size) { tour.size = size; if (b.top < 12 || b.bottom > H - 12) { el.scrollIntoView({ block: 'center' }); return; } }
-    // The ring: at the same distance on all sides, and 12 pixels from the edge of the window. 8 pixels in all, as the buttons stand that far apart
-    const p = Math.max(-4, Math.min(4, Math.min(b.left, b.top, W - b.right, H - b.bottom) - 16)), set = (n, x, y, x2, y2) => Object.assign(n.style, { left: `${x}px`, top: `${y}px`, width: `${Math.max(0, x2 - x)}px`, height: `${Math.max(0, y2 - y)}px` });
+    // The ring: at the same distance on all sides, and 12 pixels from the edge of the window. 6 pixels in all, as the buttons stand 8 apart, and it touches none of them
+    const p = Math.max(-4, Math.min(2, Math.min(b.left, b.top, W - b.right, H - b.bottom) - 16)), set = (n, x, y, x2, y2) => Object.assign(n.style, { left: `${x}px`, top: `${y}px`, width: `${Math.max(0, x2 - x)}px`, height: `${Math.max(0, y2 - y)}px` });
     r = { left: b.left - p, top: b.top - p, right: b.right + p, bottom: b.bottom + p };
     set(ring, r.left, r.top, r.right, r.bottom); set($('.cover', box), r.left, r.top, r.right, r.bottom); ring.style.borderRadius = `${Math.max(2, (parseFloat(getComputedStyle(el).borderTopLeftRadius) || 4) + p)}px`; ring.style.setProperty('--r', ring.style.borderRadius); const o = p > 0 ? 1 : 0; ring.style.setProperty('--o', `${o}px`);
     // Some steps need more than the thing they point at: to answer a question you must see the image
@@ -1037,7 +1037,7 @@ function tourFrame() {  // follows the lit part on every frame, so scrolling, re
   const sign = `${says} ${size} ${[...all, ...keep].map((x) => `${Math.round(x.left - r.left)} ${Math.round(x.top - r.top)}`)}`;
   if (tour.sign !== sign) {
     const same = tour.sign?.startsWith(`${says} ${size} `), meets = (x, y, k, m = 0) => Math.max(0, Math.min(x + w, k.right) - Math.max(x, k.left) + m) * Math.max(0, Math.min(y + h, k.bottom) - Math.max(y, k.top) + m);
-    const bad = ([x, y]) => [...keep, r].reduce((n, k) => n + meets(x, y, k, 8), 0) + (W > 900 ? 1e6 : 1) * all.filter((k) => meets(x, y, k) > 1 && (k.left < x - 1 || k.right > x + w + 1 || k.top < y - 1 || k.bottom > y + h + 1)).length;
+    const bad = ([x, y]) => [...keep, r].reduce((n, k) => n + meets(x, y, k, 8), 0) + (W > 900 ? 1e6 : 1) * all.filter((k) => meets(x, y, k) > 1 && (k.left < x - 1 || k.right > x + w + 1 || k.top < y - 1 || k.bottom > y + h + 1)).length + (side ? 10 * all.filter((k) => !meets(x, y, k) && meets(x, y, k, 6)).length : 0);  // and if it can, it does not stand close to one
     const held = same && [r.left + tour.put[0], r.top + tour.put[1]];
     if (!held || bad(held)) {
       const spots = [], fit = ([x, y]) => [Math.min(W - w - 12, Math.max(12, x)), Math.min(H - h - 12, Math.max(12, y))];

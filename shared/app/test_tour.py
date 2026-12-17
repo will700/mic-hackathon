@@ -44,7 +44,7 @@ NOW = """() => {
   const a = el && around(el, step.more?.()), mid = a && { l: a.left, t: a.top, r: a.right, b: a.bottom }, own = el && rect(el), hit = el && document.elementFromPoint((own.l + own.r) / 2, (own.t + own.b) / 2);
   return { i: tour.i, lost, n: +tip.querySelector('p').textContent.split(' of ')[0], of: +tip.querySelector('p').textContent.split(' of ')[1], head: tip.querySelector('h2').textContent, text: tip.querySelector('h2 + p')?.textContent || '', tip: rect(tip), ring: rect(ring), el: mid,
     what: el && (el.id || el.dataset.do || el.className), radius: el && [parseFloat(getComputedStyle(ring).borderRadius), parseFloat(getComputedStyle(el).borderTopLeftRadius)], inside, cut: el && el.matches('button, a') && el.scrollWidth > el.clientWidth + 1, info: tour.info, hit: !!hit && (el.contains(hit) || hit.className === 'cover'), W: innerWidth, H: innerHeight,
-    spare: [...parts('.answers'), ...parts('.keys'), ...parts('.pair'), ...parts('.outline.lit'), ...parts('.frame'), ...parts('.series > *'), ...parts('.panel .question')], wide: document.documentElement.scrollWidth - innerWidth,
+    spare: [...parts('.answers'), ...parts('.keys'), ...parts('.pair'), ...parts('.outline.lit'), ...parts('.frame'), ...parts('.series > *'), ...parts('.panel .question'), ...parts('.panel .spot')], wide: document.documentElement.scrollWidth - innerWidth,
     tabs: Object.fromEntries([...document.querySelectorAll('[data-tab]')].map((b) => [b.dataset.tab, +b.querySelector('.sr').textContent])), red: document.querySelector('[data-look=error]')?.getAttribute('aria-checked') === 'true', words: [...document.querySelectorAll('#app button, #app a')].filter((x) => x.getClientRects().length).map((x) => x.textContent.trim()) };
 }"""
 
