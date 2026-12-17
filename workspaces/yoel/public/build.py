@@ -26,8 +26,10 @@ PLACES = {  # taken as they are, under another name
     "submission/vesicle_ranking.csv": "workspaces/will/submission-3d/vesicle_ranking_draft.csv",
     "submission/placenta_ranking.csv": "workspaces/will/submission-3d/placenta_ranking_draft.csv",
     "evidence/lamella_37.json": "shared/night2/out_holdout_locked.json",
-    "evidence/retrain.md": "shared/night2/out_closed_loop_lamella.md",
-    "evidence/retrain.py": "shared/night2/closed_loop_lamella.py",
+    "evidence/retrain.md": "shared/night2/out_closed_loop_lamella_curve.md",
+    "evidence/retrain_3_and_5.md": "shared/night2/out_closed_loop_lamella_curve_small.md",
+    "evidence/retrain.py": "shared/night2/closed_loop_lamella_curve.py",
+    "evidence/retrain_parts.py": "shared/night2/closed_loop_lamella.py",
     "evidence/guards.py": "shared/night2/guards.py",
     "evidence/other_models_lamella.md": "shared/night2/out_v6_own_models_lamella_partial.md",
     "evidence/other_models_vesicles.md": "shared/night2/out_v6_own_models_vesicle_partial.md",
@@ -35,10 +37,24 @@ PLACES = {  # taken as they are, under another name
 CUT = {  # whole functions that only make sense beside our experiments
     "shared/app/test_app.py": ["originals", "same_as_original", "test_same_as_the_teams_judge"],
     "shared/app/judge_numbers.py": ["numbers"],
+    "evidence/retrain_parts.py": ["make_patch_corrected_mask", "main"],
 }
 OTHERS = """In these tables, "given" are the masks of the challenge, and all others are masks of models that we trained ourselves: one, two or three of them, drawn by chance (rand3) or of one kind
 (seeds3, fam3), or all. g2o1 is two given ones and one of ours. "v6" is the version of the judge before v7, and "old" the one before that. v7 itself was not measured here. The masks of our
 models are too large for this repository, so this cannot be run again from it. Only the rows with three or more masks say something about v7: with one or two, it accepts nothing. "Bad" counts each image or volume sequence once, with the 95% range, and in brackets the plain share."""
+
+RETRAIN = '''Does it pay to let our checks choose which lamella images a person corrects? How to read the result: evidence/README.md.
+
+In each of 5 folds, five times: train a small network (a U-Net) on 6 milling series, let it draw masks for the series it has not seen, and score each mask alone with the judge's checks for one
+mask, without any answer. Take the K worst from different scenes (K = 10, 15, 20) with their corrected masks, train on, and measure the error on the images of the fold. The same with K random
+images, the first K, the K worst of any scene, and the K that are truly worst.
+
+    uv run evidence/retrain.py            the whole experiment: several hours on a large graphics card. Writes retrain.md again
+    uv run evidence/retrain.py --smoke    one tiny round, to see that it works. Its numbers mean nothing
+
+This is the file that made retrain.md on 17 Dec 2026, apart from this text and the names of its helpers. For retrain_3_and_5.md, "budgets" was [3, 5].'''
+PARTS = '''The parts of retrain.py: the network, how it is trained, and how the images are scored and chosen. The score comes from judge v7 here, which has it unchanged from the
+version before it. The experiment was run with that one.'''
 
 # (files, what it says on main, what it says in public). A text that is not there any more does no harm: check() finds what is left.
 NOTES = r"workspaces/|docs/notes/|docs/decisions|docs/reference|shared/night2|shared/overnight|shared/explorer|shared/bench|shared/compute|shared/test-queue"
@@ -97,26 +113,21 @@ CHANGES = [
     # the evidence
     ("evidence/guards.py", re.compile(r'^""".*?"""', re.S), '"""What our experiments share: the split of the lamella images, checks that no held-back image or milling series gets into a training set, and the 95% range from redrawing whole series."""'),
     ("evidence/guards.py", "parents[2]", "parents[1]"),
-    ("evidence/retrain.py", re.compile(r'^(# ///\n)?""".*?"""', re.S | re.M), lambda m: (m[1] or "") + '''"""Does it pay to let the judge choose which lamella images a person corrects? evidence/README.md, "Retraining", says how to read the result.
-
-In each of 5 folds and 3 seeds: train a small network (a U-Net) on 6 milling series, let it draw masks for the series it has not seen, let the judge score each mask alone and without any
-answer, take the K worst (K = 3, 5, 10) with their corrected masks, train on, and measure the error on the images of the fold. The same with K random images, the first K, and the truly worst.
-
-    uv run evidence/retrain.py            the whole experiment: about 3 hours on a large graphics card. Writes retrain.md again
-    uv run evidence/retrain.py --smoke    one tiny round in about a minute, to see that it works. Its numbers mean nothing
-
-This is the file that made retrain.md on 17 Dec 2026, apart from this text and where it finds its three helpers. The score is now taken from judge v7, which has it unchanged from the
-version before it."""'''),
-    ("evidence/retrain.py", "REPO = HERE.parents[1]", "REPO = HERE.parent"),
-    ("evidence/retrain.py", re.compile(r'sys\.path\.insert\(0, str\(REPO / "workspaces/[^\n]*\n'), ""),
-    ("evidence/retrain.py", re.compile(r"import judge_v6 as j6[^\n]*\n"), "from mask_inbox.judge.v7 import lamella  # noqa: E402\n"),
-    ("evidence/retrain.py", re.compile(r"from train3d import UNet[^\n]*\n"), "from unet import UNet  # noqa: E402\n"),
-    ("evidence/retrain.py", "j6._few_lamella(img, [pred], use_models=False)", "lamella.few(img, [pred])"),
-    ("evidence/retrain.py", 'HERE / "out_closed_loop_lamella.md"', 'HERE / "retrain.md"'),
-    ("evidence/retrain.py", 'HERE / "receipt_closed_loop_lamella.json"', 'OUT_DIR / "receipt.json"'),
-    ("evidence/retrain.py", 'REPO / "data/_work/night2/closed_loop_lamella"', 'REPO / "data/_work/retrain"'),
-    ("evidence/retrain.py", " (audit_night2.py verifies these!)", ""),
-    ("evidence/retrain.py", re.compile(r'"""100% label-free MaskCheck[^\n]*"""'), '"""The score of the judge for one mask alone. No answer is used."""'),
+    ("evidence/retrain.py", re.compile(r'""".*?"""', re.S), f'"""{RETRAIN}"""'),
+    ("evidence/retrain_parts.py", re.compile(r'""".*?"""\nfrom', re.S), f'"""{PARTS}"""\nfrom'),
+    ("evidence/retrain*.py", "REPO = HERE.parents[1]", "REPO = HERE.parent"),
+    ("evidence/retrain*.py", re.compile(r'sys\.path\.insert\(0, str\(REPO / "workspaces/[^\n]*\n'), ""),
+    ("evidence/retrain.py", "import closed_loop_lamella as CL", "import retrain_parts as CL"),
+    ("evidence/retrain.py", 'HERE / "out_closed_loop_lamella_curve.md"', 'HERE / "retrain.md"'),
+    ("evidence/retrain.py", 'REPO / "data/_work/night2/closed_loop_lamella_curve"', 'REPO / "data/_work/retrain"'),
+    ("evidence/retrain.py", "GPU Queue #2: Expanded Lamella Closed-Loop Learning Curve", "Retraining on chosen lamella images"),
+    ("evidence/retrain_parts.py", re.compile(r"import judge_v6 as j6[^\n]*\n"), "from mask_inbox.judge.v7 import lamella  # noqa: E402\n"),
+    ("evidence/retrain_parts.py", re.compile(r"from train3d import UNet[^\n]*\n"), ""),
+    ("evidence/retrain_parts.py", "j6._few_lamella(img, [pred], use_models=False)", "lamella.few(img, [pred])"),
+    ("evidence/retrain_parts.py", re.compile(r"\nOUT_DIR = .*?\n}\n", re.S), "\n"),
+    ("evidence/retrain_parts.py", re.compile(r"import (argparse|copy|json|os|time)\n"), ""),
+    ("evidence/retrain_parts.py", re.compile(r'\n\nif __name__ == "__main__":\n    main\(\)\n'), "\n"),
+    ("evidence/retrain_parts.py", re.compile(r'"""100% label-free MaskCheck[^\n]*"""'), '"""The score of the judge for one mask alone. No answer is used."""'),
     ("evidence/other_models_*.md", re.compile(r"^<!--.*?-->\n", re.S), ""),
     ("evidence/other_models_*.md", re.compile(r" Same lines as Will's E23.*$", re.M), ""),
     ("evidence/other_models_*.md", re.compile(r"^Bad, each image or volume sequence counted once.*$", re.M), OTHERS),
@@ -142,7 +153,8 @@ def kept(out):
     for f in own:
         to = out / f.removeprefix(FILES); to.parent.mkdir(parents=True, exist_ok=True); to.write_bytes(git("show", f"HEAD:{f}"))
     net = git("show", "HEAD:workspaces/will/overnight/track1/train3d.py").decode()
-    (out / "evidence/unet.py").write_text('"""The small network (a U-Net) that retrain.py trains."""\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\n\n\n' + "\n\n\n".join(part(net, n) for n in ("Block", "UNet")) + "\n", encoding="utf-8")
+    with open(out / "evidence/retrain_parts.py", "a", encoding="utf-8") as f:
+        f.write("\n\n" + "\n\n\n".join(part(net, n) for n in ("Block", "UNet")) + "\n")
 
 
 def part(text, name):

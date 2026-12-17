@@ -6,7 +6,7 @@
 | **Lamella:** accepted without a person, and bad ones among them | Cautious 19 of 37 and 0, balanced 26 and 1, lenient 28 and 2 | The same | The same |
 | **Vesicles:** order of the 8 masks of a volume | 0.98 on 5 volumes (0.95 to 1.00). The best mask is first in 4 of 5 | [volumes.py](volumes.py) | [volumes.md](volumes.md) |
 | **Placenta:** order of the 10 masks | 0.96 on 2 volumes (0.95 and 0.96). The best mask is first in both | The same | The same |
-| **Retraining:** 10 images that the judge chose, against 10 by chance | Error from 5.5% to 3.4%, against 4.3%. The difference is 0.9 points (0.5 to 1.6) | [retrain.py](retrain.py) | [retrain.md](retrain.md) |
+| **Retraining:** 10 images that our checks helped to choose, against 10 by chance | Error from 5.5% to 3.1%, against 3.8%. The gain over chance is 0.7 points (0.4 to 1.0) | [retrain.py](retrain.py), [its parts](retrain_parts.py) | [retrain.md](retrain.md), [with 3 and 5 images](retrain_3_and_5.md) |
 | **Other models:** bad masks among the accepted ones, with three masks | Lamella 50% (25 to 78%), vesicles 22% (10 to 35%) | Not here: it needs the masks of models that we trained | [lamella](other_models_lamella.md), [vesicles](other_models_vesicles.md) |
 
 Ranges are 95%, from drawing the milling series, or the volumes, again by chance.
@@ -29,7 +29,7 @@ unzip -q data/placenta.zip -d data/placenta
 |---|---|---|
 | `uv run evidence/lamella_37.py` | Lamella, 1 GB | 20 seconds |
 | `uv run evidence/volumes.py` | Vesicles and placenta, 13 GB | 1 minute |
-| `uv run evidence/retrain.py` | Lamella | About 3 hours on a large graphics card |
+| `uv run evidence/retrain.py` | Lamella | Several hours on a large graphics card |
 
 `lamella_37.json` is the one run that counts, made on 17 December after the judge was fixed. `lamella_37.py` does the same again and says whether all numbers are the same.
 
@@ -51,11 +51,12 @@ unzip -q data/placenta.zip -d data/placenta
 
 **Retraining**
 
-- **In [retrain.md](retrain.md),** `mc_diverse_1m` is the choice of the judge, at most one image of each scene as long as there are others. `random` is chance, `arrival` the first ones that came, and `oracle` the truly worst ones.
-- **With 3 or 5 images the difference is not clear.**
-- **One check of our own failed:** with 5 images, the truly worst ones did not do better than chance.
+- **This is an experiment beside the tool.** The tool itself trains nothing. The images were chosen with the judge's checks for a single mask.
+- **What was chosen:** bad masks from different scenes, `mc_diverse_1m` in [retrain.md](retrain.md). `mc_worst_1m` is the same without looking at the scene, `random` is chance, `arrival` the first ones that came, and `oracle` the truly worst ones.
+- **Also with 5, 15 and 20 images** it was better than chance, by 0.5 to 0.7 points. With 3 it is not clear.
+- **The truly worst images did no better than chance** with 10 images. So finding bad masks is not enough: they should also come from different scenes.
+- **A smaller run before it** gave 3.4% against 4.3%, and failed one of its own checks. [Its output](https://github.com/will700/mic-hackathon/blob/hackathon-log/shared/night2/out_closed_loop_lamella.md).
 - **The same test on 3D data** pointed the same way and is not proven: [vesicles](https://github.com/will700/mic-hackathon/blob/hackathon-log/shared/night2/out_closed_loop_synapsenet.md), [mitochondria](https://github.com/will700/mic-hackathon/blob/hackathon-log/shared/night2/out_closed_loop_mitoem.md).
-- **This is an experiment beside the tool.** The tool itself trains nothing.
 
 **What the limits were set with**
 
