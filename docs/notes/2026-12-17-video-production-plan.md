@@ -2,7 +2,7 @@
 
 _2026-12-17 (updated 14:00: timeline skeleton and software), Fred with Claude. Source: Fred's steers on 17 Dec, Yoel's shared video plan (https://claude.ai/artifact/Vn3oPz5tDU6FDy42ZGgKUD) and the script note. Status: live working list; Fred leads the video, jointly with Giorgia once she is back (Will and Yoel are busy)._
 
-**Working copy moving to a Google Doc (Will, 17 Dec, 13:55):** https://docs.google.com/document/d/1mCYB4eDu_5GB1iz3WZY-G9aT6N8X41nDIR7BQkbaOik/edit (Will shares it). It holds this plan, the script, and Will's 3D renders and timeline. Yoel: paste in anything from your claude.ai Video plan that is missing, with its comments.
+**Working copy moving to a Google Doc (Will, 17 Dec, 12:55):** https://docs.google.com/document/d/1mCYB4eDu_5GB1iz3WZY-G9aT6N8X41nDIR7BQkbaOik/edit (Will shares it). It holds this plan, the script, and Will's 3D renders and timeline. Yoel: paste in anything from your claude.ai Video plan that is missing, with its comments.
 
 What we still have to choose and make for the video. The words live in `2026-12-17-video-script.md` and what is safe to say is there too; this note is only about making it.
 
