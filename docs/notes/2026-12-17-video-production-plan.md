@@ -2,9 +2,7 @@
 
 _2026-12-17 (updated 14:00: timeline skeleton and software), Fred with Claude. Source: Fred's steers on 17 Dec, Yoel's shared video plan (https://claude.ai/artifact/Vn3oPz5tDU6FDy42ZGgKUD) and the script note. Status: live working list; Fred leads the video, jointly with Giorgia once she is back (Will and Yoel are busy)._
 
-**Working copy moving to a Google Doc (Will, 17 Dec, 12:55):** https://docs.google.com/document/d/1mCYB4eDu_5GB1iz3WZY-G9aT6N8X41nDIR7BQkbaOik/edit (Will shares it). It holds this plan, the script, and Will's 3D renders and timeline. Yoel: paste in anything from your claude.ai Video plan that is missing, with its comments.
-
-**Filled 17 Dec, 13:10 (Will's Claude):** the doc's first tab, **Working copy**, holds this plan and the script as of commit `0fb9ef3`, plus a section for Will's 3D renders and timeline (still and clip slots, waiting for the files); the tab **Video plan** holds Yoel's claude.ai plan with its comments. From now on edit there, not here. The files go to Will's private Drive folder "Grounded video" (Will shares it).
+**Working copy: the shared claude.ai Video plan (Will, 17 Dec, 13:15):** https://claude.ai/artifact/Vn3oPz5tDU6FDy42ZGgKUD. The Google Doc tried at 12:55 is dropped: no Google Docs for the plan or the script. Will copies what is needed into the artifact by hand; agents don't write to it or to any Google Doc.
 
 What we still have to choose and make for the video. The words live in `2026-12-17-video-script.md` and what is safe to say is there too; this note is only about making it.
 
@@ -106,7 +104,7 @@ Checked on Fred's laptop on 17 Dec: Windows 11, Intel Iris Xe graphics (no separ
 **3D pictures (Will):** second versions, 17 Dec, 13:30, in the tool's look (near-black stage `#0b0b0c`, depth of field, vignette), made by `workspaces/will/video/beauty.py`:
 `beauty_vesicles` (the labelled vesicles of `CryoET020` rising out of the tomogram slice they were drawn on, a slow 60° camera move, 10 s) and `beauty_placenta` (`WL011` as an image block at full resolution with one corner cut away; in the corner, the spaces between the tissue as the label draws them, 10 s).
 Also `experiments_timeline.png` (every logged experiment as a dot). The first drafts (`render3d.py`) are superseded; judge v7's first against last mask did not read well and is dropped for now.
-Will put them in his Google Drive folder "Grounded video" (17 Dec, 14:10), and each still and clip is linked from the renders section of the video Google Doc; the files there are private to people the folder is shared with. Will is still improving them (he finds them "a bit ugly").
+Will put them in his private Drive folder "Grounded video" (17 Dec, 14:10) and pastes them into the Video plan artifact himself. Will is still improving them (he finds them "a bit ugly").
 
 **People**
 - [ ] Each of the four: a webcam video for the opening, and their own lines, 2 or 3 takes
