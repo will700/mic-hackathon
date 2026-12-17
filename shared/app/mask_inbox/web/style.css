@@ -262,7 +262,7 @@ li:first-child .row { border-top: 0; }
 .map { --in: (152px - var(--off-x, 999px)) * 999; position: absolute; top: calc(var(--s-4) + clamp(0px, var(--in), var(--off-y, 0px) + var(--s-2))); right: calc(var(--s-4) + clamp(0px, var(--in), var(--off-x, 0px) + var(--s-2))); width: 150px; aspect-ratio: var(--ar); border: 1px solid var(--stage-text); border-radius: var(--r-1); overflow: hidden; background: var(--stage); }
 .map canvas, .map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .map rect { fill: none; stroke: #fff; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
-.under { display: flex; align-items: center; gap: var(--s-2) var(--s-4); flex-wrap: wrap; padding: var(--s-3) var(--s-4); border-top: 1px solid var(--stage-line); }
+.under { display: flex; align-items: center; gap: var(--s-2) var(--s-4); flex-wrap: wrap; padding: var(--s-3) var(--s-4) var(--s-4); border-top: 1px solid var(--stage-line); }
 
 .jump { flex: 1 0 100%; display: grid; grid-template-columns: 104px minmax(0, 1fr) 124px; gap: var(--s-3); align-items: center; font-size: var(--t-13); }
 .jump .bars { cursor: pointer; }
@@ -447,8 +447,8 @@ details[open]:not(#export) > summary .icon { transform: rotate(180deg); }
 .map .outline { stroke-width: 2.5px; stroke-dasharray: none; animation: none; }
 
 #tour { position: fixed; inset: 0; z-index: 50; pointer-events: none; }
-#tour > i { position: fixed; background: rgb(0 0 0 / .62); pointer-events: auto; }
-#tour > .cover { background: none; }
+#tour > i { position: fixed; background: rgb(0 0 0 / .56); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); pointer-events: auto; }
+#tour > .cover { background: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 #tour .ring { position: fixed; }  /* two borders that lie over each other by a pixel: side by side, the colour behind them shows in the corners */
 #tour .ring::before, #tour .ring::after { content: ""; position: absolute; inset: -4px; border: 3px solid var(--go); border-radius: calc(var(--r) + 4px); }
 #tour .ring::after { inset: -2px; border: calc(2px + var(--o)) solid var(--paper); border-radius: calc(var(--r) + 2px); }
@@ -671,14 +671,15 @@ body:has(.connect) #lab { display: none; }  /* this page says it itself */
 .view .pair canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; }
 .view .pair figcaption { position: absolute; top: var(--s-2); left: var(--s-2); display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--paper); color: var(--ink); font-size: var(--t-16); font-weight: var(--medium); pointer-events: none; }
 .under { position: relative; }
-.under .map { top: auto; bottom: 12px; width: 92px; }
+.under .map { top: auto; bottom: 16px; width: 92px; }
 .under .jump ~ .map { width: auto; height: 46px; }  /* a volume: below its row of slices, and below "Back to place" at the end of that row */
 .jump .btn { align-self: start; }
 #plain { user-select: none; -webkit-user-select: none; touch-action: none; }
 .on-stage kbd { background: none; color: var(--stage-subtle); border-color: var(--stage-line); }
 .question + p { margin-top: var(--s-1); }
 .answers.pick { grid-template-columns: 1fr 1fr; }
-.answers.pick .answer { justify-content: space-between; min-height: 72px; padding-inline: 16px; border: 2px solid var(--go); }
+.answers.pick .answer { justify-content: space-between; min-height: 72px; padding-inline: 17px; border: 1px solid var(--edge); }
+.answers.pick .answer:hover { border-color: var(--go); }
 .answers.pick b { font-size: var(--t-24); }
 .others.finer { grid-auto-flow: row; }
 .others.finer .btn { justify-content: space-between; padding-inline: 17px; }  /* the words under A, the keys under the key of B */
