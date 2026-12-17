@@ -7,8 +7,8 @@ Jobs started 23:18 from Will's T3 worktree (`~/.t3/worktrees/mic-hackathon/t3-df
 worktree's `shared/night2/` (all copied here). `n2-j100-audit2` was started by this runner and writes here. Caches: `data/_work/night2/`.
 
 ## Running
-- `n2-j100-audit2` (Track 0.4, from 00:20, cap 3 h → 03:20; prints only at the end, caches nothing). If it times out: rerun with `-t 4` (the maximum); if that also fails, report it as not measured.
-- `team-yoel-v6-own-models` (Yoel's request, Will's chat; NOT ours): hung since 01:24 after OOM kills; ends 03:11 by its cap. Lamella read (above). Do not restart it.
+- `n2-j100-audit3` (Track 0.4, from 03:20, cap 4 h → 07:20; prints only at the end, caches nothing): third try (1 h and 3 h caps both ran out). If it fails, report Track 0.4 as not measured.
+- `team-yoel-v6-own-models` ended 03:11 by its cap (hung since 01:24 after OOM kills); lamella complete, vesicles 33 volumes, placenta none. Not ours to restart.
 
 ## Finished (all copied, audited)
 - 4B `n2-cl-syn` PASS; Z1/Z2 `n2-z3d` PASS (gates missed); EM-0 `n2-em0b`; EM `n2-em-zero` PASS (EM-3, EM-4 pass; EM-1 missed);
