@@ -15,4 +15,12 @@ Everything is written to `data/_work/video/` on Will's workstation, not to git, 
 - `render3d.py`: first 3D drafts, superseded. `experiments_timeline.py`: the experiment dots as one still.
 
 **Dead end (17 Dec):** the local humaniser (Smaug-Humanizer through Ollama, the `humanize` command on Will's workstation) does not suit on-screen text. On the 19 sentence-like labels of `clips.py` it gave them back unchanged, or added facts that are not ours (a "seed milling" reading, Kaggle links) and switched to Polish or Georgian. The labels stay as written; use it, if at all, on paragraphs of 100+ words and check every number.
-- **Every clip and still in one place for the team (17 Dec, 14:40, Will's yes):** the claude.ai page https://claude.ai/artifact/Dwz2XubDDtpAKCPrV5kvBz (opens once Will shares it). Made by `gallery.py` from the folder `collect.py` fills. To update: run both, copy the folder to plain files (the artifact tool refuses hard links), and update the artifact.
+- **The gallery page: every clip and still in one place for the team (17 Dec, 14:40, Will's yes):** https://claude.ai/artifact/Dwz2XubDDtpAKCPrV5kvBz
+  (artifact slug `68daf8a6-27d9-4bb3-ab4d-b05bcc5d95a9`, owned by Will; it opens for others once Will shares it).
+  **To add a clip (any chat of Will's on this workstation):** (1) put the mp4 or png in `data/_work/video/clips/` (or make it with `clips.py`); (2) add one
+  line for it to `PARTS` in `collect.py` (file name and what it shows, in the right part); (3) `python3 collect.py && python3 gallery.py`, which writes the
+  page and stages plain copies with a file list in `data/_work/video/gallery-stage/files.json`; (4) `get_artifact` on the slug for the live version, then
+  `publish_files` with that slug and `base_version`, sending `index.html` and only the new or changed files from `files.json` (patch mode keeps the rest; at most
+  ~60 MB a call). Removed clips: pass their paths in `remove`.
+  **Teammates** can't change it themselves unless Will shares it with edit rights: comment on the page, or push the script that makes the clip to your
+  workspace and ask under "Open questions" for Will. A file sent from your machine needs Will's yes to come onto his workstation.

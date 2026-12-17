@@ -2,7 +2,7 @@
 notes of INDEX.md (made by collect.py). Run collect.py first. The page and its files are published as a private claude.ai artifact, only with
 Will's yes (17 Dec: yes to a gallery page); see README.md for the link.
 
-usage: python3 gallery.py
+usage: python3 collect.py && python3 gallery.py   (then update the artifact: README.md, "The gallery page")
 """
 import html, os, re
 
@@ -72,3 +72,16 @@ footer{{max-width:1240px;margin:0 auto;padding:20px 20px 48px;color:var(--sub);f
 </body></html>"""
 open(f"{DST}/index.html", "w").write(page)
 print(f"{DST}/index.html", n, "items")
+
+# Stage plain copies (the artifact tool refuses hard links) and list them in the form publish_files takes.
+import json, shutil, sys
+STAGE = os.path.realpath(f"{HERE}/../../../data/_work/video/gallery-stage")
+shutil.rmtree(STAGE, ignore_errors=True)
+files = []
+for root, _, names in os.walk(DST):
+    for f in names:
+        if f == "INDEX.md": continue
+        rel = os.path.relpath(f"{root}/{f}", DST); os.makedirs(os.path.dirname(f"{STAGE}/{rel}"), exist_ok=True)
+        shutil.copyfile(f"{root}/{f}", f"{STAGE}/{rel}"); files.append({"as": rel, "path": f"{STAGE}/{rel}"})
+json.dump(sorted(files, key=lambda x: x["as"]), open(f"{STAGE}/files.json", "w"), indent=0)
+print(f"staged {len(files)} files in {STAGE}; list for publish_files: {STAGE}/files.json (send at most ~60 MB per call)")
