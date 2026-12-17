@@ -56,11 +56,11 @@ Format, delivery and scoring were all confirmed by Michele Darrow on 17 Dec; not
 - [ ] That command tried once from the public repo on a clean computer (test "a stranger's run from a fresh clone" in `shared/test-queue/`)
 - [x] We never used Zenodo `21804785`, the published model weights, or the BioImage Archive masks
 
-## 3. The form itself (nothing is drafted yet)
+## 3. The form itself (only the description is drafted)
 
 - [ ] Who fills it in, and who is team lead (listed first): ______
 - [ ] Project title; problem number `1.8`
-- [ ] Brief description, 2 to 3 sentences on problem, approach and result, **500 characters at most**
+- [ ] Brief description, 2 to 3 sentences on problem, approach and result, **500 characters at most**. **Draft, 491 characters, with a 500-word version (Will, 17 Dec, 21:40):** `2026-12-17-submission-description.md`; Fred and Giorgia to agree the wording
 - [ ] Tags to tick. Suggested: `SEM/TEM/STEM`, `Valency MCP`, `Student team` (all four are students), `Claude API credits` only if we used the hackathon's own credits, `Other` for X-ray CT. `AI agents` is for agent projects, so probably not
 - [ ] Keywords (optional)
 - [ ] The three links from section 1
