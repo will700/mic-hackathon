@@ -20,7 +20,7 @@ Every sentence has its own picture, and the picture starts when the sentence doe
 3. `shared/video/scenes/all.sh WORK s2b` draws that section and the whole film again: `workspaces/fred/video/out/grounded.mp4`.
 4. Push the changed files in `clips/` too.
 
-`WORK` is a folder outside git with `assets/` and `part3-source/`. Both are in the GitHub release `video-media`, as `scenes-work.zip`.
+`WORK` is a folder outside git with `assets/` and `part3-source/`. Get both with `gh release download video-media -p 'scenes-*.zip' -D WORK && cd WORK && unzip -q scenes-assets.zip && unzip -q scenes-tool.zip`. That release is deleted before we hand in, so keep a copy if you still want to edit later.
 
 ## Put in our own voices
 
