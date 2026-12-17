@@ -100,6 +100,7 @@ Judge v7 uses no neural networks and requires no training. We calibrated lamella
 | [`evidence`](evidence/README.md) | Reproduction scripts, saved outputs, and caveats for every number above |
 | [`shared/app`](shared/app/README.md) | The `grounded` tool, its test suite, and [`judge/v7`](shared/app/mask_inbox/judge/v7) |
 | [`docs`](shared/app/mask_inbox/docs/README.md) | User guides, lab integration docs, custom judge instructions, and [known limits](shared/app/mask_inbox/docs/what-it-cannot-do.md) |
+| [`docs/methods-reviewed.md`](docs/methods-reviewed.md) | The 40 published methods we reviewed before our experiments, with the paper for each and how well it fits each dataset |
 
 All three days of experiments, notes, and decisions live on the [`main`](https://github.com/will700/mic-hackathon/tree/main) branch. Browse the datasets and logged experiments in [the explorer](https://seg-explorer.vercel.app).
 
