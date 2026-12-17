@@ -2693,7 +2693,7 @@ def test_exports():
     s.approved.settle(); shutil.move(f / "images", f / "gone"); y = make(since="all"); assert len(list(pathlib.Path(y["path"], "masks/approved").iterdir())) == len(tifs(way)); fails(lambda: make(["masks", "images"], since="all"), "cannot be found"); shutil.move(f / "gone", f / "images")
     with contextlib.closing(results.Lock(s.path / ".exports.lock")): fails(lambda: make(since="all"), "is being made")
     # the folder is copied or renamed: what was exported into it came along, and each one is still there. Another window hears of a new one
-    shutil.copytree(f, TMP / "exports-copied"); t = Store(TMP / "exports-copied/results"); there = [x["path"] for x in exports.listed(t, exports.Cut(t, both))]; here = [x["path"] for x in exports.listed(s, exports.Cut(s, both))]
+    shutil.copytree(f, TMP / "exports-copied", ignore=shutil.ignore_patterns("*.lock")); t = Store(TMP / "exports-copied/results"); there = [x["path"] for x in exports.listed(t, exports.Cut(t, both))]; here = [x["path"] for x in exports.listed(s, exports.Cut(s, both))]
     assert len(there) == len(here) == len(set(here)) and [pathlib.Path(x).name for x in there] == [pathlib.Path(x).name for x in here] and sum(str(t.path) in x for x in there) > 2 and not any(str(s.path) in x for x in there), there
     t.listen(); n = t.rev; make(since="all"); t.listen(); assert t.rev == n; exports.make(Store(t.path), both, since="all"); t.listen(); assert t.rev > n
 
