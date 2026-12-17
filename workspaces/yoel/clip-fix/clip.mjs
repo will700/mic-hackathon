@@ -10,7 +10,7 @@ const browser = (...a) => execFileSync('agent-browser', a, { encoding: 'utf8' })
 // Runs in the page of the loop, with its own pointer and camera
 async function play(words) {
   const id = 'img_0146', right = ['background', 'platinum', 'lamella', 'platinum'];  // what the corrected mask has in the four places
-  const tell = (t, el) => { if (words) say(t, el && (() => el.isConnected && el.getClientRects().length)); else say(''); };
+  const tell = (t, el) => { if (words) say(t, el && (typeof el === 'function' ? el : () => el.isConnected && el.getClientRects().length)); else say(''); };
   const soon = async (el, secs) => { const from = at, to = spot(el); await run(secs, (p) => put({ x: from.x + (to.x - from.x) * p, y: from.y + (to.y - from.y) * p }), () => false); };
   const camera = fly; fly = (to, secs) => camera(to, 1.2);  // eslint-disable-line no-global-assign
   const click = async (el, secs) => { await soon(el, secs); press(el); await wait(200); el.click(); }, slow = words ? 1.5 : 1;
@@ -24,7 +24,7 @@ async function play(words) {
   for (let n = 0; n < 4; n += 1) {  // the first answer changes the mask. The other three say that it is right there
     const el = pick();
     if (!n) { tell('It opens at the place. Which one fits the image better?', el); await wait(words ? 1200 : 200); await soon(el, .85); await wait(250); tell(''); }
-    if (n === 1) tell('Three more places. Here the mask is right.', page().querySelector('.question'));
+    if (n === 1) tell('Three more places. Here the mask is right.', () => page().querySelector('[data-ab]'));
     await click(el, .2);
     for (let i = 0; i < 400 && el.isConnected; i += 1) await rest_(10);
     await wait(n < 3 ? 90 * (words ? 3 : 1) : 0);
@@ -43,7 +43,7 @@ async function play(words) {
   await wait(400);
   hand.style.opacity = 0;
   await leave();
-  for (let i = 0; i < 400 && $('#accept .big').textContent !== '2'; i += 1) await rest_(20);
+  for (let i = 0; i < 200 && $('#accept .big').textContent !== '2'; i += 1) await wait(20);
   await wait(400);
   document.body.dataset.shown = faults.size ? [...faults].join('; ') : 'yes';
 }
@@ -72,7 +72,7 @@ try {
   await send('Emulation.setDeviceMetricsOverride', { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });
   await send('Page.navigate', { url: `http://127.0.0.1:${PORT}/loop/#short` });
   const settled = async (what, secs) => { for (let i = 0; i < secs * 4; i += 1) { if (await js(what)) return; await rest(250); } throw new Error(`Never: ${what}`); };
-  await settled(`typeof place === 'object' && state.left === 0 && place.size === 6 && [...place.values()].filter((p) => p.to === 'review').length === 5 && !document.querySelector('.trip')`, 60);
+  await settled(`typeof place === 'object' && state.left === 0 && place.size === 6 && [...place.values()].filter((p) => p.to === 'review').length === 5 && !document.querySelector('.trip')`, 40 * SLOW);
   console.log('the tool would ask about', await js(`JSON.stringify([...page().querySelectorAll('#list li')].map((x) => x.dataset.id))`));
   await js(`window.rest_ = (ms) => new Promise((ok) => setTimeout(ok, ms)); acting = true; post('pause'); put({ x: 1180, y: 520 }); hand.hidden = false; buttons(); frame.contentWindow.location.hash = '#/case/img_0146/check'; 1`);
   await rest(4000);
