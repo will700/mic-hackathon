@@ -1,0 +1,17 @@
+// node render.mjs ASSETS_PARENT [s2a s2b ...] [--at=1,3.5]: draws the scenes to clips/<section>.mp4, each as long as its voice (workspaces/fred/video/cues.json).
+// ASSETS_PARENT holds assets/ (made by assets.py). --at only takes stills, into ASSETS_PARENT/stills/.
+import {execFileSync,spawn} from 'node:child_process';import {readFileSync,writeFileSync,copyFileSync,mkdirSync,readdirSync} from 'node:fs';import {dirname,join,resolve} from 'node:path';import {fileURLToPath} from 'node:url';
+const HERE=dirname(fileURLToPath(import.meta.url)),F=resolve(process.argv[2]),CUES=JSON.parse(readFileSync(join(HERE,'../../../workspaces/fred/video/cues.json'))),pick=process.argv.slice(3).filter(x=>!x.startsWith('--')),still=process.argv.find(x=>x.startsWith('--at='))?.slice(5).split(',').map(Number);
+const PEOPLE=JSON.parse(readFileSync(join(HERE,'people.json')));mkdirSync(join(HERE,'clips'),{recursive:true});mkdirSync(join(F,'stills'),{recursive:true});copyFileSync(join(HERE,'scenes.html'),join(F,'scenes.html'));
+const ab=(...a)=>execFileSync('agent-browser',a,{encoding:'utf8'}).trim();ab('open','about:blank');const tabs=await(await fetch(`http://127.0.0.1:${new URL(ab('get','cdp-url')).port}/json`)).json(),ws=new WebSocket(tabs.find(t=>t.type==='page').webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r);let n=0;
+const ask=(method,params={})=>new Promise(ok=>{const id=++n,on=m=>{const r=JSON.parse(m.data);if(r.id===id){ws.removeEventListener('message',on);ok(r.result)}};ws.addEventListener('message',on);ws.send(JSON.stringify({id,method,params}))});
+const ev=async e=>{const r=await ask('Runtime.evaluate',{expression:e,awaitPromise:true,returnByValue:true});if(r.exceptionDetails)throw new Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result.value},shot=async()=>Buffer.from((await ask('Page.captureScreenshot',{format:'jpeg',quality:94})).data,'base64');
+await ask('Page.enable');await ask('Emulation.setDeviceMetricsOverride',{width:1920,height:1080,deviceScaleFactor:1,mobile:false});
+await ask('Page.addScriptToEvaluateOnNewDocument',{source:`window.CUES=${JSON.stringify(CUES)};window.SCENE=${readFileSync(join(F,'assets/scene.json'))};window.PEOPLE=${JSON.stringify(PEOPLE)};window.WALL=${readFileSync(join(F,'assets/wall.json'))};window.TURN=${readdirSync(join(F,'assets/vesicles')).length}`});
+for(const id of pick.length?pick:Object.keys(CUES).filter(x=>x!=='s3')){
+ await ask('Page.navigate',{url:'file://'+join(F,'scenes.html')+'?s='+id});await new Promise(r=>setTimeout(r,900));await ev('Promise.all([...document.images].filter(i=>i.getAttribute("src")&&!i.complete).map(i=>i.decode().catch(()=>0))).then(()=>document.fonts.ready).then(()=>1)');
+ const end=CUES[id].seconds;
+ if(still){for(const t of still.filter(t=>t<end)){await ev(`frame(${t}).then(()=>1)`);writeFileSync(join(F,'stills',`${id}-${t.toFixed(1).padStart(4,'0')}.jpg`),await shot())}continue}
+ const ff=spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-c:v','mjpeg','-framerate','30','-i','-','-c:v','libx264','-crf','19','-pix_fmt','yuv420p','-movflags','+faststart',join(HERE,'clips',id+'.mp4')],{stdio:['pipe','inherit','inherit']});
+ for(let k=0;k<Math.round(end*30);k++){await ev(`frame(${k/30}).then(()=>1)`);if(!ff.stdin.write(await shot()))await new Promise(r=>ff.stdin.once('drain',r))}ff.stdin.end();await new Promise(r=>ff.once('exit',r));console.log(id,end+' s')}
+ws.close();ab('close');

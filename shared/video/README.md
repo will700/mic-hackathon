@@ -12,7 +12,7 @@ The video is **two minutes at most**, and due with everything else on 17 Dec, 11
 | Change what is **shown, and when** | `workspaces/fred/video/timeline.json`, then `node build.mjs` there. Its `README.md` explains the rest |
 | Make a picture fit a sentence | [words-and-pictures.md](words-and-pictures.md): the rules, and a check for each scene |
 | Make a clip **look and move** like the others | [frame.md](frame.md) |
-| Change the scenes in HTML | `scenes/` here (sections 1c to 4c), and `workspaces/yoel/part3-film/` (the tool) |
+| Change a **picture**, or put in your **own voice** | [scenes/](scenes/README.md): every scene, drawn to the voice. The tool is in `workspaces/yoel/part3-film/` |
 | Change Will's clips | `workspaces/will/video/` |
 | **Record** your face and voice | [recording.md](recording.md), with [teleprompter.html](teleprompter.html) |
 | See who does what | `docs/notes/2026-12-17-video-production-plan.md` |
@@ -36,8 +36,7 @@ uv pip install --python ~/.cache/hyperframes/tts-venv/bin/python kokoro-onnx sou
 cd workspaces/fred/video && node build.mjs && hyperframes render -o out/grounded.mp4
 ```
 
-**Will's clips are not in git, but most can be made on any computer that has the data:**
-`cd workspaces/will/video && DYLD_FALLBACK_LIBRARY_PATH=/opt/homebrew/lib uv run clips.py 1b_name_card 1a_captions 5b_install 5c_end_card`. They land in `data/_work/video/clips/`. Copy them to `workspaces/fred/video/assets/media/`. On a Mac, the first part of that line is needed for the logo to be found. Make them one after the other: several at once overwrite each other's font file.
+**The film is made of the scenes in `scenes/clips/`, which are in git.** So the last line above gives the whole film on any computer, with the machine voice. Will's own clips, which an earlier version used, are in the GitHub release `video-media` (`workspaces/fred/video/README.md` has the download line). Most can also be made on any computer that has the data, with `workspaces/will/video/clips.py`. On a Mac put `DYLD_FALLBACK_LIBRARY_PATH=/opt/homebrew/lib` in front, and make them one after the other.
 
 ## What we learned, so you don't have to
 
@@ -48,7 +47,7 @@ cd workspaces/fred/video && node build.mjs && hyperframes render -o out/grounded
 - Everything on screen gets read, also a column nobody meant to show. Giorgia and Fred stopped at "Places 4" and "35 of 100" before they saw the picture.
 - What changes on screen has to match what the viewer is shown to cause it. A line drawn around half of a mistake that then vanishes completely looks fake.
 - Put a scene in the middle. An empty side "for the speaker" looks like a mistake until the speaker is there.
-- People say about 2.7 words a second, the machine voice about 3.4. So **300 words is the most that fits in two minutes** with real voices, however well the machine version fits.
+- People say about 2.7 words a second, the machine voice up to 3.4. Numbers take longer than they look: "5.5%" is four words. So about **280 words** fit in two minutes.
 
 **The voice**
 - Use our own. The machine voice only holds the place. It does not know which word matters.

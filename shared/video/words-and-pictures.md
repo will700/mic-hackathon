@@ -18,10 +18,12 @@ How a clip looks is in [frame.md](frame.md). This page is about what is on the s
 | **Put the label on the thing** | Not in a key at the side. Looking back and forth costs attention |
 | **Point** | Light up, outline or zoom to the one thing that the sentence is about. Everything else goes pale |
 | **One piece at a time** | Show one part, explain it, then add the next. It may end up full, if it was built up |
-| **Name the parts first** | Say what a "mask" is before asking which mask is best |
+| **Name the parts first** | Only those this audience does not know. Ours are scientists who segment images: say "mask", "ground truth" and "FIB-SEM" without explaining them (Yoel, 17 Dec). What is new to them is our judge, so name its parts |
 | **Think about stills** | A still that changes on the right word is often clearer than a moving one |
 | **Care most about the hardest part** | For us that is how the judge works. The rest may be looser, and an opening with a story is fine |
 | **Talk like a person** | Your own voice beats an actor or a machine, as only you know which word matters. A bit fast and keen works. So does a face |
+
+**Who watches:** a jury of about 70 from AI, microscopy and solid-state physics, at least five for each entry (opening session, 15 Dec). They are experts, so be technical and quick, and never explain what a mask is. But many do not work on segmentation or cryo, so put the method next to a picture in two words ("2D, FIB-SEM"). They said they value physical understanding, simple solutions, and the decision that a tool drives.
 
 The aim is not to make everything easy. It is to spend the viewer's effort on our idea, and on nothing else.
 

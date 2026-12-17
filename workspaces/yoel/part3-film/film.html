@@ -81,9 +81,11 @@ async function seek(t){
  const s6=at(t,f,f+.35); show('#s6',s6); if(s6){const p=at(t,f+.3,f+.85),l=at(t,f+1.35,f+1.95);$('#x').style.strokeDasharray='1';$('#x').style.opacity=p?1:0;$('#x').style.strokeDashoffset=1-p;$('#x').setAttribute('marker-end',p>.98?'url(#k)':'');show('#xt',p);show('#c2',at(t,f+.6,f+.95),14*(1-at(t,f+.6,f+.95)));for(const q of ['#l1','#l2','#lt','#lp'])show(q,l);$('#lp').style.strokeDashoffset=-(t-f)*40}
 }
 // what render.mjs calls: the film itself, or the version to read from
-const READY=3, END=CUT.at(-1)+(WORDS?READY+1:0);
+// To fit it to a voice without touching the scenes: window.NEW holds when each scene starts in the new film, as CUT does here
+const NEW=window.NEW, warp=t=>{if(!NEW)return t;const i=Math.max(0,NEW.findLastIndex((x,k)=>t>=x&&k<NEW.length-1));return CUT[i]+(t-NEW[i])/(NEW[i+1]-NEW[i])*(CUT[i+1]-CUT[i])};
+const READY=3, END=(NEW||CUT).at(-1)+(WORDS?READY+1:0);
 async function frame(t){
- if(!WORDS)return seek(t);
+ if(!WORDS)return seek(Math.min(warp(t),CUT.at(-1)-.01));
  const u=t-READY, k=u<0?-1:SAY.findLastIndex(x=>u>=x[0]); document.body.className='read'; $('#say').hidden=false;
  $('#say b').textContent=u<0?Math.ceil(-u):u>=CUT.at(-1)?'Done':SAY[k][1]; $('#say i').textContent=u>=CUT.at(-1)?'':SAY[k+1]?.[1]||''; return seek(C(u,0,CUT.at(-1)-.01))
 }
