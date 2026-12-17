@@ -4,7 +4,7 @@
  "from": "shared/night2/judge_v7_zero_nn.py:judge_v7_zero_nn",
  "commit": "53ca041c",
  "how": "It uses no neural network. With three or more masks of a lamella, the one that fits the image best comes first, if its lamella is in one piece. The others follow by how much they agree. Masks of volumes are put in order by how much they agree with the others, and for placenta those that fit the image better count for more. Copies of a mask count once. With one or two masks of a volume there is no order.",
- "note": "On 37 held-out lamella images not used during calibration, it ranked the proofread mask first in 25 of 37 (68%) and accepted 26 of 37 in Balanced mode, with 1 bad mask.",
+ "note": "The lamella thresholds were calibrated on these same 132 images. On 37 held-out lamella images not used during calibration, it ranked the proofread mask first in 25 of 37 (68%) and accepted 26 of 37 in Balanced mode, with 1 bad mask.",
  "before": "v5",
  "own_so_far": "",
  "holds": [],
