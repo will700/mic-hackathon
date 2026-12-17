@@ -350,7 +350,7 @@ no replies stacked inside a bullet.
   when you think of one, take it before you start, close it with a one-line result. Will's day run (a headless Claude on the workstation)
   takes the top one; since 15:56 every open test waits for a person. Its state: `workspaces/will/dayrun/STATE.md`.
 - **In progress** (one line per person):
-  - **Yoel:** the app, day two, several agents at once (`workspaces/yoel/app-day-two.md`); consolidated **Judge v6** (`113ece8b`, `workspaces/yoel/judge-audit/judge_v6.py`); **Night 2 pre-built anti-sabotage suite** in `shared/night2/` targeting a **100% Zero-NN Shipped Judge + GPU Closed-Loop Active Retraining Proof** (`docs/notes/2026-12-16-overnight-plan-night-2.md`, ready to launch on Will's workstation).
+  - **Yoel:** the app is ready to hand in since 17 Dec, 05:50 (code of `ccf684d9`; log and checks: `workspaces/yoel/app-day-two.md`). Finished and waiting for Yoel's yes: the demo for the browser (not online yet), judge v6.1 in the app, and the people test. Two films of the lab loop for the video, 41 seconds and 1:49, are on Yoel's laptop: ask Yoel for the files. What to show and what is safe to say: `docs/notes/2026-12-16-features-for-the-presentation.md`.
   - **Will:** with Giorgia, the write-up, the video and the Explain tab. The day run stopped at 23:24 for Night 2
     (`docs/notes/2026-12-16-day-run-ml-checks.md`). Done 20:20 (a second Claude with Will): a small network that learns to pick the
     corrected lamella mask of the 4 finds it in 83% per sequence (judge v6 60%); for that question only: `workspaces/will/judge100/README.md`.
