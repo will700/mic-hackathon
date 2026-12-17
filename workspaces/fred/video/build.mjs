@@ -133,6 +133,7 @@ const FOR_EDIT = join(REPO, 'data', '_work', 'video', 'for-edit');
 mkdirSync(join(HERE, 'assets', 'media'), { recursive: true });
 // Where the films and pictures come from on Will's workstation: his for-edit folder (any depth) and Yoel's film in the repo.
 // The scenes timed to the voice come first (shared/video/scenes/README.md).
+const PEOPLE = JSON.parse(readFileSync(join(REPO, 'shared', 'video', 'scenes', 'people.json'), 'utf8'));
 const SOURCES = [join(REPO, 'shared', 'video', 'scenes', 'clips'), FOR_EDIT, join(REPO, 'workspaces', 'yoel', 'part3-film'), ...['yoel', 'will', 'fred', 'giorgia'].map(n => join(REPO, 'workspaces', n, 'recording'))];
 function find(dir, file) {
   if (!existsSync(dir)) return null;
@@ -157,6 +158,8 @@ function fetchClip(name) {
 function media(r) {
   const id = r.id;
   // "name@a-b" plays only seconds a to b of the film (review of 17 Dec: the techniques film stops after the lamella bars)
+  // a part somebody recorded: their name and what they do, under their face (Will, 17 Dec). From shared/video/scenes/people.json
+  const pl = r.recorded ? PEOPLE.find(p => p[0].startsWith(r.speaker + ' ')) : null;
   const clips = r.clips.map(spec => { const [name, cut] = spec.split('@'); const full = fetchClip(name); if (!full) return null;
     const [a, b] = cut ? cut.split('-').map(Number) : [0, full]; return { name, from: a, len: Math.min(b, full) - a }; }).filter(Boolean);
   const sum = clips.reduce((a, c) => a + c.len, 0);
@@ -181,10 +184,13 @@ function media(r) {
     #${id} .note { position:absolute; left:80px; bottom:80px; font-size:29px; color:#525252; opacity:0; }
     #${id} .cover { position:absolute; background:${C.paper}; font-size:29px; line-height:1; color:#525252; letter-spacing:-.005em; white-space:nowrap; visibility:hidden; }
     #${id} .cover span { position:absolute; left:5px; top:9px; opacity:0; }
+    #${id} .plate { position:absolute; left:40px; top:1004px; background:#fff; border-radius:12px; padding:7px 16px 9px; box-shadow:0 5px 18px rgba(0,0,0,.25); white-space:nowrap; opacity:0; }
+    #${id} .plate b { display:block; font-size:26px; font-weight:600; letter-spacing:-.01em; color:${C.ink}; }
+    #${id} .plate span { display:block; font-size:20px; color:#525252; margin-top:1px; }
   </style>
   <div id="${id}" data-composition-id="${id}" data-width="1920" data-height="1080">
     <div class="fallback"><b>${esc(r.label)}. ${esc(r.title)}</b><span>Film not on this computer: ${esc(r.clips.join(', '))}</span></div>
-${tags}${r.note ? `\n    <div id="${id}-note" class="note" style="z-index:${clips.length + 1}">${esc(r.note.text)}</div>` : ''}${(r.cover || []).map((c, i) => `\n    <div id="${id}-cover${i}" class="cover" style="z-index:${clips.length + 2};left:${c.x}px;top:${c.y}px;width:${c.w}px;height:${c.h}px"><span>${esc(c.text)}</span></div>`).join('')}
+${tags}${r.note ? `\n    <div id="${id}-note" class="note" style="z-index:${clips.length + 1}">${esc(r.note.text)}</div>` : ''}${(r.cover || []).map((c, i) => `\n    <div id="${id}-cover${i}" class="cover" style="z-index:${clips.length + 2};left:${c.x}px;top:${c.y}px;width:${c.w}px;height:${c.h}px"><span>${esc(c.text)}</span></div>`).join('')}${pl ? `\n    <div id="${id}-plate" class="plate" style="z-index:${clips.length + 3}"><b>${esc(pl[0])}</b><span>${esc(pl[1])}</span></div>` : ''}
   </div>
   <script>
     // The card shows only while a film is not on this computer (films are too big for git, Fred); a film that loads hides it.
@@ -198,6 +204,8 @@ ${(r.cover || []).map((c, i) => `
     tl.fromTo("#${id}-cover${i} span", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.inOut" }, ${c.from + 0.15});
     tl.to("#${id}-cover${i} span", { opacity: 0, duration: 0.2, ease: "power2.inOut" }, ${c.to - 0.22});
     tl.set("#${id}-cover${i}", { visibility: "hidden" }, ${c.to});`).join('')}
+${pl ? `
+    tl.fromTo("#${id}-plate", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.inOut" }, 0.2);` : ''}
     tl.set({}, {}, ${r.seconds});
     window.__timelines["${id}"] = tl;
   </script>

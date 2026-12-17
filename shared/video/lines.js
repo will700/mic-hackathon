@@ -18,7 +18,7 @@ window.LINES=[
    {
     "who": "Will",
     "text": "Will.",
-    "at": 2.8
+    "at": 3
    },
    {
     "who": "Yoel",
@@ -68,84 +68,6 @@ window.LINES=[
     "who": "Giorgia",
     "text": "Which one is best? It's hard to tell.",
     "at": 15.5
-   }
-  ]
- },
- {
-  "id": "s2a",
-  "label": "2a",
-  "title": "The search",
-  "lines": [
-   {
-    "who": "Fred",
-    "text": "Using Valency, we reviewed forty published methods for scoring a segmentation.",
-    "at": 0.3
-   },
-   {
-    "who": "Fred",
-    "text": "Then we ran over two hundred experiments, testing these methods alone and combined on our data.",
-    "at": 6
-   },
-   {
-    "who": "Fred",
-    "text": "One example finding: on our 2D lamellae, image fit is the best check: it learns what each material looks like where the masks agree, then scores each mask where they differ.",
-    "at": 12.6
-   },
-   {
-    "who": "Fred",
-    "text": "Another example finding: on our 3D vesicles, STAPLE, a weighted vote, works best: each mask is compared with a consensus of the others.",
-    "at": 24.7
-   }
-  ]
- },
- {
-  "id": "s2b",
-  "label": "2b",
-  "title": "Where to read more, and what comes out",
-  "lines": [
-   {
-    "who": "Fred",
-    "text": "For more detail on all forty, check out our GitHub.",
-    "at": 0.3
-   },
-   {
-    "who": "Fred",
-    "text": "Grounded combines several checks for each kind of data, and gives a ranking, an error map and a verdict.",
-    "at": 4
-   }
-  ]
- },
- {
-  "id": "s4a",
-  "label": "4a",
-  "title": "Tiny mistakes: 68%",
-  "lines": [
-   {
-    "who": "Will",
-    "text": "The masks we're evaluating agree on 99% of pixels, so we're hunting tiny mistakes.",
-    "at": 0.3
-   },
-   {
-    "who": "Will",
-    "text": "And only first place counts: second best scores zero.",
-    "at": 7
-   },
-   {
-    "who": "Will",
-    "text": "On 37 new lamella images, it ranks the best of four masks first 68% of the time.",
-    "at": 11
-   }
-  ]
- },
- {
-  "id": "s4b",
-  "label": "4b",
-  "title": "What it accepts on its own",
-  "lines": [
-   {
-    "who": "Will",
-    "text": "The user picks one of three modes to suit their data: the most cautious accepted 19 of 37 masks, and all 19 were good; the most lenient accepted 28, and 26 were good.",
-    "at": 0.3
    }
   ]
  },

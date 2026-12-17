@@ -69,11 +69,12 @@
       "beat": 0.5,
       "placeholder": true,
       "picture": "40 papers with journal names and the Valency logo; 219 dots; a 2D finding (learn where masks agree, score where they differ, its pick is the best mask); a 3D finding (the weighted vote). Each with its paper.",
-      "source": "shared/video/scenes/ (scenes.html)",
-      "status": "In the edit, timed to the voice (17 Dec, 16:00)",
+      "source": "workspaces/will/recording/ (Fred's own voice and face, cut by shared/video/scenes/talk.py --natural)",
+      "status": "Fred's part, as recorded (17 Dec)",
       "clips": [
-        "s2a"
-      ]
+        "s2a-preview"
+      ],
+      "recorded": "workspaces/will/recording/s2a-preview.mp4"
     },
     {
       "id": "s2b",
@@ -84,11 +85,12 @@
       "beat": 0.5,
       "placeholder": true,
       "picture": "The 40 methods flick past, each with where it fits, and where to read more on GitHub; then the check used for each dataset, the ranking, the error map and the verdict.",
-      "source": "shared/video/scenes/ (scenes.html)",
-      "status": "In the edit, timed to the voice (17 Dec, 16:00)",
+      "source": "workspaces/will/recording/ (Fred's own voice and face, cut by shared/video/scenes/talk.py --natural)",
+      "status": "Fred's part, as recorded (17 Dec)",
       "clips": [
-        "s2b"
-      ]
+        "s2b-preview"
+      ],
+      "recorded": "workspaces/will/recording/s2b-preview.mp4"
     },
     {
       "id": "s3",
@@ -98,13 +100,13 @@
       "lines": "all",
       "placeholder": true,
       "picture": "The real app on the 132 dev images, then the loop. Yoel as a round picture, bottom left.",
-      "source": "workspaces/yoel/recording/ (his own voice and face, made by shared/video/scenes/talk.py)",
+      "source": "workspaces/yoel/recording/ (his own voice and face); the square picture laid over the round one: workspaces/will/recording/",
       "status": "His finished part, as recorded (17 Dec)",
       "clips": [
-        "s3-preview"
+        "s3-square"
       ],
       "beat": 0.5,
-      "recorded": "workspaces/yoel/recording/s3-preview.mp4",
+      "recorded": "workspaces/will/recording/s3-square.mp4",
       "cover": [
         {
           "text": "The shade of red shows how likely it is wrong",
@@ -130,11 +132,12 @@
       "beat": 0.5,
       "placeholder": true,
       "picture": "A mask, closer, the few wrong pixels; the best mask beside the second best, with the pixels that differ lit up; 37 new lamella images, 25 with the best mask first, 68%.",
-      "source": "shared/video/scenes/ (scenes.html)",
-      "status": "In the edit, timed to the voice (17 Dec, 16:00)",
+      "source": "workspaces/will/recording/ (Will's own voice and face, cut by shared/video/scenes/talk.py --natural)",
+      "status": "Will's part, as recorded (17 Dec)",
       "clips": [
-        "s4a"
-      ]
+        "s4a-preview"
+      ],
+      "recorded": "workspaces/will/recording/s4a-preview.mp4"
     },
     {
       "id": "s4b",
@@ -145,11 +148,12 @@
       "beat": 0.5,
       "placeholder": true,
       "picture": "The dial on cautious: 19 of 37 accepted, 0 bad. It moves to lenient: 28 accepted, 2 bad.",
-      "source": "shared/video/scenes/ (scenes.html)",
-      "status": "In the edit, timed to the voice (17 Dec, 16:00)",
+      "source": "workspaces/will/recording/ (Will's own voice and face, cut by shared/video/scenes/talk.py --natural)",
+      "status": "Will's part, as recorded (17 Dec)",
       "clips": [
-        "s4b"
-      ]
+        "s4b-preview"
+      ],
+      "recorded": "workspaces/will/recording/s4b-preview.mp4"
     },
     {
       "id": "s5b",
@@ -163,12 +167,12 @@
       "beat": 0.5,
       "placeholder": true,
       "picture": "The command, the tool on a computer.",
-      "source": "workspaces/yoel/recording/",
+      "source": "workspaces/yoel/recording/ (his own voice and face); the square picture laid over the round one: workspaces/will/recording/",
       "status": "His finished part, as recorded (17 Dec)",
       "clips": [
-        "s5b-preview"
+        "s5b-square"
       ],
-      "recorded": "workspaces/yoel/recording/s5b-preview.mp4"
+      "recorded": "workspaces/will/recording/s5b-square.mp4"
     },
     {
       "id": "s5c",

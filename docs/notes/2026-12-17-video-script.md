@@ -24,7 +24,7 @@ Change any line that doesn't sound like you; keep the numbers and the limits as 
 |---|---|
 | **Giorgia Riley** | PhD [Intelligent Earth], University of Oxford |
 | **Fred Levy** | 3rd/final year Physics, Manchester |
-| **Will Talbott** | PhD [electron ptychography, sarah haigh group], University of Manchester |
+| **Will Talbott** | PhD in Materials Science, University of Manchester (Will, 17 Dec) |
 | **Yoel Gal** | BSc Computer Science, Manchester | + software engineer at startup
 
 *Added in editing (HyperFrames), not while recording. When you film, sit so that the bottom fifth of your window is empty, and turn off the names that the call itself shows.*

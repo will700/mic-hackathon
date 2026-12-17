@@ -4,9 +4,10 @@
 # ///
 """One recording of a person in, their parts of the film out: cut tight, pictures drawn to the voice, the head in a circle in the corner.
 
-usage, from the top folder of the repo: uv run shared/video/scenes/talk.py RECORDING YOEL WORK OUT [--crop LEFT,TOP,SIDE] [--flip] [--only s3,s5b]
+usage, from the top folder of the repo: uv run shared/video/scenes/talk.py RECORDING YOEL WORK OUT [--crop LEFT,TOP,SIDE] [--flip] [--only s3,s5b] [--natural]
   WORK  the working files of the scenes (README.md here)      OUT  a folder for the results
   --crop  the square around the head, in pixels of the recording      --flip  if writing in the picture is backwards
+  --natural  a square picture, no zoom at cuts, the take as it was spoken (only long gaps shortened). Fred, 17 Dec: use it for every part
 For each section that person speaks: OUT/<section>-face.mp4 (cut, square, with the voice) and OUT/<section>-preview.mp4 (as it would look in the film).
 It changes nothing in the film itself. How the cutting works: "Cut it tight" in ../recording.md. Needs ffmpeg, node 22 and agent-browser."""
 import sys,json,subprocess as sp,pathlib,numpy as np
@@ -14,6 +15,10 @@ from voice import REPO,lines,takes,words
 HERE=pathlib.Path(__file__).resolve().parent;arg=lambda k,d=None:sys.argv[sys.argv.index(k)+1] if k in sys.argv else d;run=lambda *a:sp.run([str(x) for x in a],check=True)
 INSIDE,BETWEEN,LEAD,TAIL=.20,.30,.07,.12  # seconds: the longest pause left inside a sentence, the pause between two, and what stays before the first sound and after the last
 ZOOM=1.035                               # every second piece is this much closer, just enough that a cut looks meant
+OVER=INSIDE+.12                          # a pause longer than this is shortened
+NAT='--natural' in sys.argv              # Fred's steers of 17 Dec: a square picture, no zoom at cuts, and the take as it was spoken, with only gaps of nearly a second shortened
+if NAT:INSIDE,OVER,ZOOM=.5,.9,1
+SIDE,PX,PY=250,44,786                    # the speaker's picture: its side and where it sits. The square covers the round one exactly, so a finished part can be changed over
 def loud(pcm,sr=16000,hop=160):
     """for each 10 ms: is somebody speaking? Louder than the quiet of the room by a quarter of the way to the voice"""
     n=len(pcm)//hop;db=20*np.log10(np.sqrt((pcm[:n*hop].reshape(n,hop)**2).mean(1))+1e-6);db=np.convolve(db,np.ones(3)/3,'same');lo,hi=np.percentile(db,15),np.percentile(db,90);return db>lo+.28*(hi-lo)
@@ -21,7 +26,7 @@ def pieces(v,a,b):
     """the parts of a..b (seconds) that are kept: from the first sound to the last, with long pauses shortened"""
     i,j=int(a*100),min(int(b*100),len(v));on=[k for k in range(i,j) if v[k]];s=on[0];e=on[0];o=[]
     for k in on[1:]:
-        if (k-e)/100>INSIDE+.12:o.append([s/100-(LEAD if not o else INSIDE/2),e/100+INSIDE/2]);s=k
+        if (k-e)/100>OVER:o.append([s/100-(LEAD if not o else INSIDE/2),e/100+INSIDE/2]);s=k
         e=k
     o.append([s/100-(LEAD if not o else INSIDE/2),e/100+TAIL]);return o
 def plan(sentences):
@@ -44,10 +49,12 @@ def face(src,cut,end,crop,flip,out):
     run('ffmpeg','-v','error','-y','-i',src,'-filter_complex',';'.join(f)+';'+''.join(f'[v{i}][a{i}]' for i in range(n))+f'concat=n={n}:v=1:a=1[v][a];[v]{lead}[w];[a]adelay={int(first*1000)}:all=1,highpass=f=75,afftdn=nf=-28,loudnorm=I=-16:TP=-1.5:LRA=8[b]','-map','[w]','-map','[b]','-ar','48000','-t',end,'-c:v','libx264','-crf','18','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-movflags','+faststart',out)
 def circle(tmp):
     from PIL import Image,ImageDraw
-    s,k=250,4;m=Image.new('L',(s*k,s*k),0);ImageDraw.Draw(m).ellipse((6*k,6*k,(s-6)*k,(s-6)*k),fill=255);m.resize((s,s),Image.LANCZOS).save(tmp/'mask.png')
-    r=Image.new('RGBA',(s*k,s*k),(255,255,255,0));ImageDraw.Draw(r).ellipse((2*k,2*k,(s-2)*k,(s-2)*k),outline=(255,255,255,255),width=7*k);r.resize((s,s),Image.LANCZOS).save(tmp/'ring.png')
+    s,k=SIDE,4;m=Image.new('L',(s*k,s*k),0);r=Image.new('RGBA',(s*k,s*k),(255,255,255,0))
+    if NAT:ImageDraw.Draw(m).rounded_rectangle((5*k,5*k,(s-5)*k,(s-5)*k),radius=24*k,fill=255);ImageDraw.Draw(r).rounded_rectangle((2*k,2*k,(s-2)*k,(s-2)*k),radius=27*k,outline=(255,255,255,255),width=6*k)
+    else:ImageDraw.Draw(m).ellipse((6*k,6*k,(s-6)*k,(s-6)*k),fill=255);ImageDraw.Draw(r).ellipse((2*k,2*k,(s-2)*k,(s-2)*k),outline=(255,255,255,255),width=7*k)
+    m.resize((s,s),Image.LANCZOS).save(tmp/'mask.png');r.resize((s,s),Image.LANCZOS).save(tmp/'ring.png')
 def together(scene,head,end,tmp,out):
-    run('ffmpeg','-v','error','-y','-i',scene,'-i',head,'-loop','1','-i',tmp/'mask.png','-loop','1','-i',tmp/'ring.png','-filter_complex',"[1:v]scale=250:250:flags=lanczos,tpad=stop_mode=clone:stop_duration=2[f];[2:v]format=gray[m];[f][m]alphamerge[h];[0:v]fps=30,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,tpad=stop_mode=clone:stop_duration=2[s];[s][h]overlay=44:786[x];[x][3:v]overlay=44:786[v];[1:a]apad[a]",'-map','[v]','-map','[a]','-t',end,'-c:v','libx264','-crf','18','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-color_range','tv','-c:a','aac','-b:a','192k','-movflags','+faststart',out)
+    run('ffmpeg','-v','error','-y','-i',scene,'-i',head,'-loop','1','-i',tmp/'mask.png','-loop','1','-i',tmp/'ring.png','-filter_complex',f"[1:v]scale={SIDE}:{SIDE}:flags=lanczos,tpad=stop_mode=clone:stop_duration=2[f];[2:v]format=gray[m];[f][m]alphamerge[h];[0:v]fps=30,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,tpad=stop_mode=clone:stop_duration=2[s];[s][h]overlay={PX}:{PY}[x];[x][3:v]overlay={PX}:{PY}[v];[1:a]apad[a]",'-map','[v]','-map','[a]','-t',end,'-c:v','libx264','-crf','18','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-color_range','tv','-c:a','aac','-b:a','192k','-movflags','+faststart',out)
 def check():
     v=np.zeros(1000,bool);v[100:200]=v[300:400]=True;p=pieces(v,0,10);assert len(p)==2 and abs(p[0][1]-p[0][0]-(.99+LEAD+INSIDE/2))<.02,p
     c,say,end=plan([p,[[6,7]]]);assert abs(say[1][0]-say[0][1]-BETWEEN)<.02 and end>say[1][1],say;assert where(c,6)==round(c[2][2],3)
@@ -69,7 +76,12 @@ if __name__=='__main__':
             if not t:print(f'MISSING {sec}: {text}');break
             _,a,b=t[-1];lo=max(0,H[a-1][2]-.02 if a else 0,H[a][1]-.5);hi=min(H[b+1][1]+.02 if b+1<len(H) else 1e9,H[b][2]+.5);S.append(pieces(v,lo,hi));ranges.append((a,b))
         if len(S)<len(texts):continue
-        cut,say,end=plan(S);raw=H[ranges[-1][1]][2]-H[ranges[0][0]][1];print(f'{sec}: {raw:.1f} s of talking cut to {end} s, {len(cut)} pieces');face(src,cut,end,crop,'--flip' in sys.argv,out/f'{sec}-face.mp4')
+        cut,say,end=plan(S)
+        if NAT and all(ranges[i][0]>ranges[i-1][1] for i in range(1,len(ranges))):  # one take, in order: keep it whole, shorten only the long gaps
+            a0,b1=ranges[0][0],ranges[-1][1];P=pieces(v,max(0,H[a0-1][2]-.02 if a0 else 0,H[a0][1]-.5),min(H[b1+1][1]+.02 if b1+1<len(H) else 1e9,H[b1][2]+.5));t=.25;cut=[]
+            for a,b in P:cut.append((a,b,t));t+=b-a
+            end=round(t+.45,2);say=[[where(cut,H[a][1]),where(cut,H[b][2])] for a,b in ranges]
+        raw=H[ranges[-1][1]][2]-H[ranges[0][0]][1];print(f'{sec}: {raw:.1f} s of talking cut to {end} s, {len(cut)} pieces');face(src,cut,end,crop,'--flip' in sys.argv,out/f'{sec}-face.mp4')
         if sec=='s3':
             a,b=ranges[4];half=next((H[i][1] for i in range(a+3,b) if heard[i]=='or' and heard[i+1]!='b'),(H[a][1]+H[b][2])/2)
             new=[0,say[2][0]-.12,say[3][0]-.12,say[4][0]-.15,where(cut,half)-.1,say[5][0]-.05,end];run('node',REPO/'workspaces/yoel/part3-film/render.mjs',work/'part3-source',tmp/'s3.mp4','--new='+json.dumps([round(x,2) for x in new]))

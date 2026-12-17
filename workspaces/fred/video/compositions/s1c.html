@@ -8,6 +8,9 @@
     #s1c .note { position:absolute; left:80px; bottom:80px; font-size:29px; color:#525252; opacity:0; }
     #s1c .cover { position:absolute; background:#f7f5ef; font-size:29px; line-height:1; color:#525252; letter-spacing:-.005em; white-space:nowrap; visibility:hidden; }
     #s1c .cover span { position:absolute; left:5px; top:9px; opacity:0; }
+    #s1c .plate { position:absolute; left:40px; top:1004px; background:#fff; border-radius:12px; padding:7px 16px 9px; box-shadow:0 5px 18px rgba(0,0,0,.25); white-space:nowrap; opacity:0; }
+    #s1c .plate b { display:block; font-size:26px; font-weight:600; letter-spacing:-.01em; color:#1a1a18; }
+    #s1c .plate span { display:block; font-size:20px; color:#525252; margin-top:1px; }
   </style>
   <div id="s1c" data-composition-id="s1c" data-width="1920" data-height="1080">
     <div class="fallback"><b>1c. The problem</b><span>Film not on this computer: s1c</span></div>
@@ -18,6 +21,7 @@
     const fb = document.querySelector("#s1c .fallback");
     document.querySelectorAll("#s1c video").forEach(v => { const hide = () => { fb.style.display = "none"; }; if (v.readyState >= 1) hide(); v.addEventListener("loadedmetadata", hide); });
     const tl = gsap.timeline({ paused: true });
+
 
     tl.set({}, {}, 18);
     window.__timelines["s1c"] = tl;

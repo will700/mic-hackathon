@@ -8,11 +8,15 @@
     #s3 .note { position:absolute; left:80px; bottom:80px; font-size:29px; color:#525252; opacity:0; }
     #s3 .cover { position:absolute; background:#f7f5ef; font-size:29px; line-height:1; color:#525252; letter-spacing:-.005em; white-space:nowrap; visibility:hidden; }
     #s3 .cover span { position:absolute; left:5px; top:9px; opacity:0; }
+    #s3 .plate { position:absolute; left:40px; top:1004px; background:#fff; border-radius:12px; padding:7px 16px 9px; box-shadow:0 5px 18px rgba(0,0,0,.25); white-space:nowrap; opacity:0; }
+    #s3 .plate b { display:block; font-size:26px; font-weight:600; letter-spacing:-.01em; color:#1a1a18; }
+    #s3 .plate span { display:block; font-size:20px; color:#525252; margin-top:1px; }
   </style>
   <div id="s3" data-composition-id="s3" data-width="1920" data-height="1080">
-    <div class="fallback"><b>3. The tool</b><span>Film not on this computer: s3-preview</span></div>
-    <video id="s3-v0" class="clip" src="assets/media/s3-preview.mp4" muted playsinline data-start="0.000" data-duration="20.800" data-hf-media-start-basis="local" data-track-index="0" style="z-index:1"></video>
+    <div class="fallback"><b>3. The tool</b><span>Film not on this computer: s3-square</span></div>
+    <video id="s3-v0" class="clip" src="assets/media/s3-square.mp4" muted playsinline data-start="0.000" data-duration="20.800" data-hf-media-start-basis="local" data-track-index="0" style="z-index:1"></video>
     <div id="s3-cover0" class="cover" style="z-index:3;left:975px;top:168px;width:800px;height:50px"><span>The shade of red shows how likely it is wrong</span></div>
+    <div id="s3-plate" class="plate" style="z-index:4"><b>Yoel Gal</b><span>BSc Computer Science, Univ. of Manchester</span></div>
   </div>
   <script>
     // The card shows only while a film is not on this computer (films are too big for git, Fred); a film that loads hides it.
@@ -24,6 +28,8 @@
     tl.fromTo("#s3-cover0 span", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.inOut" }, 10.05);
     tl.to("#s3-cover0 span", { opacity: 0, duration: 0.2, ease: "power2.inOut" }, 12.92);
     tl.set("#s3-cover0", { visibility: "hidden" }, 13.14);
+
+    tl.fromTo("#s3-plate", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.inOut" }, 0.2);
     tl.set({}, {}, 20.8);
     window.__timelines["s3"] = tl;
   </script>

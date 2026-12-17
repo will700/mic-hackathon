@@ -42,7 +42,7 @@ People who make short videos rarely use one long shot. They cut out every pause,
 uv run shared/video/scenes/talk.py RECORDING WILL WORK OUT
 ```
 
-`WORK` holds the working files of the scenes ([scenes/README.md](scenes/README.md)). You get each of your parts twice: only your head, and the finished part with the pictures. Yoel's are in `workspaces/yoel/recording/`.
+**Add `--natural` (Fred, 17 Dec, for every part):** the speaker is a square, there is no zoom at the cuts, and the take stays as it was spoken, with only gaps of nearly a second shortened. Points 2 and 4 below then do not apply. `WORK` holds the working files of the scenes ([scenes/README.md](scenes/README.md)). You get each of your parts twice: only your head, and the finished part with the pictures. Yoel's are in `workspaces/yoel/recording/`.
 
 What it does, and what to do if you cut by hand:
 

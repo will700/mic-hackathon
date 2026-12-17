@@ -568,7 +568,7 @@ def c_3_folder_sorted():
 # ---------------------------------------------------------------- parts 1a, 1b, 5a, 5b (added 17 Dec, afternoon)
 # Name captions under each face in the opening call. [?] each person: correct your own line, then `uv run clips.py 1a_captions`.
 PEOPLE = [("Giorgia Riley", "PhD [subject], University of Oxford"), ("Fred Levy", "Physics, University of Manchester"),
-          ("Will Talbott", "PhD, electron ptychography, University of Manchester"), ("Yoel Gal", "BSc Computer Science, University of Manchester")]
+          ("Will Talbott", "PhD in Materials Science, University of Manchester"), ("Yoel Gal", "BSc Computer Science, University of Manchester")]
 
 
 @clip
