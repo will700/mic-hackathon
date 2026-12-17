@@ -19,6 +19,12 @@ Headless workstation run E1–E36 (`docs/notes/2026-12-16-day-run-ml-checks.md`,
 
 5-fold dev CV checking whether a small CNN trained on other milling sequences beats hand-made rules (`mask`-only drawing-style control vs `img` vs `set`). `judge100/README.md`.
 
+## `video/`: 3D renders of the volumes for the video (17 Dec, first drafts)
+
+`render3d.py SCENE [--frames N]` draws a labelled vesicle volume (`CryoET020`) or placenta volume (`WL011`) as smooth surfaces on the GPU, as a still or a turntable clip:
+`vesicle_hero`, `placenta_hero` (the spaces between the tissue, as the label is 85% of the cube), and `vesicle_rank`, `placenta_rank` (judge v7's first and last mask side by side: right in white, extra in red, missing in blue; these read the true label, as pictures of a result only).
+Output goes to `data/_work/video/`, not to git. What they are for: "Still open" in `docs/notes/2026-12-17-video-script.md`.
+
 ## `submission-3d/`: draft ranking CSVs for the 3D task, with a test (16 Dec, draft)
 
 Judge version 5's order for all 67 volumes in the organisers' format, checked as files. `submission-3d/README.md`.

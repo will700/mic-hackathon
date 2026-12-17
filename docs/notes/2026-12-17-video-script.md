@@ -138,6 +138,8 @@ Made by people, a bit artistic, with a soundscape and no AI look. Lean on being 
 - **The name.** The tool is called Grounded for now (Yoel, 17 Dec, a placeholder). Is it final? Needed before anybody records.
 - **The link.** A short demo only works if people can try it, and the browser demo is not online yet. Waits for Yoel's yes.
 - **Who speaks where.** Giorgia leads the introduction (Yoel, 17 Dec). The rest is a proposal. Will can swap with whoever wants the results.
+  **Will (17 Dec) would like to speak about the techniques we tested, our runs and what we found.** That is Fred's part 2 now, so Will and Fred settle it. One way: Fred keeps the three questions, and Will opens the results with what was tried and dropped. The script above is not changed for this yet.
+- **3D pictures in the results (Will, 17 Dec).** Will wants renders of the volumes in part 4. First drafts exist: a turntable of the labelled vesicles of `CryoET020` over a slice of the tomogram, and judge v7's first and last mask side by side with the wrong parts in red and blue, for vesicles and placenta (`WL011`). They could take the place of the small "3D order" text. Made by `workspaces/will/video/render3d.py`; the pictures are on Will's workstation (`data/_work/video/`) and leave it only with his yes.
 - **The captions in part 1.** Degree and subject of all four, in the same pattern and short enough for one line.
 - **Recording together.** One of us has to leave at about 16:30 today, so film the opening call before that.
 - Will can ask about filming at a microscope. It would suit 0:10 or the end.
