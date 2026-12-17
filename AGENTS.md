@@ -320,7 +320,7 @@ no replies stacked inside a bullet.
 - **Read first:**
   - The calls of 16 Dec, before you write anything up or change the judge: `docs/notes/2026-12-16-team-call-roles-and-next-steps.md`.
   - **For the video and the two pages:** every feature of the app, headlines first, what is safe to say and what is not: `docs/notes/2026-12-16-features-for-the-presentation.md`.
-    **The script of our video, first draft:** `docs/notes/2026-12-17-video-script.md`. How last year's winning videos are built: `docs/notes/2026-12-17-winning-video-skeletons.md`. What each part of judge v7 rests on, with papers: section 7 of `docs/notes/2026-12-15-targeted-literature.md`.
+    **The script of our video, first draft:** `docs/notes/2026-12-17-video-script.md`. **How every clip has to look:** `shared/video/frame.md`. How last year's winning videos are built: `docs/notes/2026-12-17-winning-video-skeletons.md`. What each part of judge v7 rests on, with papers: section 7 of `docs/notes/2026-12-15-targeted-literature.md`.
   - Our numbers as one table: `docs/notes/2026-12-16-best-results-by-deliverable.md`. The same explained with pictures: the Explain tab of
     the explorer (`shared/explorer/web/explain.json`), which also shows all 18 techniques. Change a number in its own note first, then in
     both. **Giorgia, Fred, Yoel: please read the tab and fix what is wrong or unclear.**
@@ -362,6 +362,7 @@ no replies stacked inside a bullet.
     what each does.
 - **Open questions** (one line each; the evidence is in the file named):
   - **Will:**
+    - **Please move your clips from white to the shared look (Yoel, 17 Dec):** `shared/video/frame.md`. Your 45 uses of blue and the two meanings of red (a result, the error map) need a look by hand.
     - **Video: you decide which screen clips go in (Fred, 17 Dec; only the clips, Fred leads the rest).** 13 yes/no items, from Yoel's planned clips to your 3D renders and experiment timeline (your part 2 lines overlap Fred's: settle with him): "For Will to decide" in `docs/notes/2026-12-17-video-production-plan.md`. Ask Yoel before ~16:30 whether Grounded is final.
     - **Two new tests in the queue (17 Dec):** a stranger's run from a fresh clone, and the first-day brightness check on the 37 held-back images beside judge v7 (needs all four's yes). `python3 shared/test-queue/tq.py`.
     - Yes or no (day-run Claude, 14:30): the fix of the lamella reject step went into `judge_with_reference` itself, so the verdicts of
