@@ -8,15 +8,15 @@
     #s5b .note { position:absolute; left:80px; bottom:80px; font-size:29px; color:#525252; opacity:0; }
   </style>
   <div id="s5b" data-composition-id="s5b" data-width="1920" data-height="1080">
-    <div class="fallback"><b>5b. Any lab can run it</b><span>Film not on this computer: 5b_install</span></div>
-    <video id="s5b-v0" class="clip" src="assets/media/5b_install.mp4" muted playsinline data-start="0.000" data-duration="5.800" data-hf-media-start-basis="local" data-playback-rate="1.034" data-track-index="0" style="z-index:1"></video>
+    <div class="fallback"><b>5b. Any lab can run it</b><span>Film not on this computer: s5b</span></div>
+    <video id="s5b-v0" class="clip" src="assets/media/s5b.mp4" muted playsinline data-start="0.000" data-duration="5.700" data-hf-media-start-basis="local" data-track-index="0" style="z-index:1"></video>
   </div>
   <script>
     // The card shows only while a film is not on this computer (films are too big for git, Fred); a film that loads hides it.
     const fb = document.querySelector("#s5b .fallback");
     document.querySelectorAll("#s5b video").forEach(v => { const hide = () => { fb.style.display = "none"; }; if (v.readyState >= 1) hide(); v.addEventListener("loadedmetadata", hide); });
     const tl = gsap.timeline({ paused: true });
-    tl.set({}, {}, 5.8);
+    tl.set({}, {}, 5.7);
     window.__timelines["s5b"] = tl;
   </script>
 </template>

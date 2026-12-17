@@ -8,15 +8,15 @@
     #s3 .note { position:absolute; left:80px; bottom:80px; font-size:29px; color:#525252; opacity:0; }
   </style>
   <div id="s3" data-composition-id="s3" data-width="1920" data-height="1080">
-    <div class="fallback"><b>3. The tool</b><span>Film not on this computer: yoel-part3</span></div>
-    <video id="s3-v0" class="clip" src="assets/media/yoel-part3.mp4" muted playsinline data-start="0.000" data-duration="21.500" data-hf-media-start-basis="local" data-track-index="0" style="z-index:1"></video>
+    <div class="fallback"><b>3. The tool</b><span>Film not on this computer: s3</span></div>
+    <video id="s3-v0" class="clip" src="assets/media/s3.mp4" muted playsinline data-start="0.000" data-duration="18.800" data-hf-media-start-basis="local" data-track-index="0" style="z-index:1"></video>
   </div>
   <script>
     // The card shows only while a film is not on this computer (films are too big for git, Fred); a film that loads hides it.
     const fb = document.querySelector("#s3 .fallback");
     document.querySelectorAll("#s3 video").forEach(v => { const hide = () => { fb.style.display = "none"; }; if (v.readyState >= 1) hide(); v.addEventListener("loadedmetadata", hide); });
     const tl = gsap.timeline({ paused: true });
-    tl.set({}, {}, 21.5);
+    tl.set({}, {}, 18.8);
     window.__timelines["s3"] = tl;
   </script>
 </template>

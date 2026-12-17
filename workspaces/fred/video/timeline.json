@@ -1,5 +1,5 @@
 {
-  "about": "The video's sections in order. The words are NOT here: build.mjs reads them from docs/notes/2026-12-17-video-script.md (Giorgia edits that), part = the '### N.' heading, lines = which spoken lines of that part (0 = first), all = every line. Length = the words at wordsPerSecond + beat (a silent hold), unless 'fixed' is set (a film of known length). Run `node build.mjs` after any change to this file or the script. A row with \"placeholder\": false keeps its hand-made compositions/<id>.html. A row with \"clips\" (Will, 17 Dec) plays those films from assets/media/<name>.mp4 back to back instead of a card: sped up to at most 1.5x when longer than the slot, then cut; the last holds its final frame. On Will's workstation build.mjs copies them in from data/_work/video/for-edit/.",
+  "about": "The video's sections in order. The words are NOT here: build.mjs reads them from docs/notes/2026-12-17-video-script.md (Giorgia edits that), part = the '### N.' heading, lines = which spoken lines of that part (0 = first), all = every line. Length = the words at wordsPerSecond + beat (a silent hold), unless 'fixed' is set (a film of known length). Run `node build.mjs` after any change to this file or the script. A row with \"placeholder\": false keeps its hand-made compositions/<id>.html. A row with \"clips\" (Will, 17 Dec) plays those films from assets/media/<name>.mp4 back to back instead of a card: sped up to at most 1.5x when longer than the slot, then cut; the last holds its final frame. On Will's workstation build.mjs copies them in from data/_work/video/for-edit/. voiceSpeed (Yoel, 17 Dec): 0.97 makes the AI voice nearly as slow as we really talk, so the film has its true length.",
   "script": "docs/notes/2026-12-17-video-script.md",
   "wordsPerSecond": 2.7,
   "rows": [
@@ -15,16 +15,13 @@
         3
       ],
       "placeholder": true,
-      "picture": "Call grid, two by two. Name, degree and university fade in under each face and stay about 5 s.",
-      "source": "4 webcam videos (nobody has filmed yet) + Will's 1a_captions PNGs",
-      "status": "No webcams yet",
-      "images": [
-        "giorgia",
-        "fred",
-        "will",
-        "yoel"
-      ],
-      "beat": 0.6
+      "picture": "Four names, each as it is said (the webcams go in here).",
+      "source": "shared/video/scenes/ (scenes.html)",
+      "status": "In the edit, timed to the voice (17 Dec, 16:00)",
+      "beat": 0.4,
+      "clips": [
+        "s1a"
+      ]
     },
     {
       "id": "s1b",
@@ -34,13 +31,13 @@
       "lines": [
         4
       ],
-      "beat": 0.6,
+      "beat": 0.5,
       "placeholder": true,
-      "picture": "The Grounded name card.",
-      "source": "Will's 1b_name_card + Fred's logo",
-      "status": "In the edit (Will's clips, 17 Dec)",
+      "picture": "The logo.",
+      "source": "shared/video/scenes/ (scenes.html)",
+      "status": "In the edit, timed to the voice (17 Dec, 16:00)",
       "clips": [
-        "1b_name_card"
+        "s1b"
       ]
     },
     {
@@ -49,15 +46,13 @@
       "title": "The problem",
       "part": "1",
       "lines": "rest",
-      "beat": 1,
+      "beat": 0.5,
       "placeholder": true,
-      "picture": "Four masks flick over one lamella image, then \"Which is best?\" over all four, the best marked; then lamella, vesicles and placenta: 2D and 3D, three microscopes.",
-      "source": "Will's 1c_four_masks, 1c_three_datasets",
-      "status": "In the edit (Will's clips, 17 Dec)",
+      "picture": "One image, its mask with the materials named; an empty place for the right answer; four masks; then lamella, vesicles and placenta.",
+      "source": "shared/video/scenes/ (scenes.html)",
+      "status": "In the edit, timed to the voice (17 Dec, 16:00)",
       "clips": [
-        "1c_four_masks",
-        "1c_four_masks_reveal",
-        "1c_three_datasets"
+        "s1c"
       ]
     },
     {
@@ -66,37 +61,33 @@
       "title": "The search",
       "part": "2",
       "lines": [
-        0
+        0,
+        1,
+        2,
+        3
       ],
-      "beat": 1,
+      "beat": 0.5,
       "placeholder": true,
-      "picture": "The search: 40 papers, 219 experiments, the families, then the lamella bars (2D scores). The vesicle scores are cut (review of 17 Dec).",
-      "source": "Will's techniques scene (Manim) and 2a clips",
-      "status": "In the edit (Will's clips, 17 Dec)",
+      "picture": "40 papers, 219 dots, then three bars (guessing, vote, fit to the image), then the weighted vote in 3D.",
+      "source": "shared/video/scenes/ (scenes.html)",
+      "status": "In the edit, timed to the voice (17 Dec, 16:00)",
       "clips": [
-        "2a_techniques_manim@0-20.6"
-      ],
-      "note": {
-        "text": "Literature review with Valency",
-        "from": 0.3,
-        "to": 6
-      }
+        "s2a"
+      ]
     },
     {
       "id": "s2b",
       "label": "2b",
       "title": "How the judge works: lamella",
       "part": "2",
-      "lines": [
-        1
-      ],
-      "beat": 1,
+      "lines": "rest",
+      "beat": 0.5,
       "placeholder": true,
-      "picture": "Judge v7 as it is: one row per object, each giving an order, an error map and a verdict (review of 17 Dec: simple picture; the image-fit film is out).",
-      "source": "Will's 2a_judge_inside / method scene",
-      "status": "In the edit (Will's clips, 17 Dec)",
+      "picture": "Where the masks agree, with the four materials; where they disagree; then the ranking, the error map and the verdict.",
+      "source": "shared/video/scenes/ (scenes.html)",
+      "status": "In the edit, timed to the voice (17 Dec, 16:00)",
       "clips": [
-        "2a_judge_v7"
+        "s2b"
       ]
     },
     {
@@ -105,14 +96,14 @@
       "title": "The tool",
       "part": "3",
       "lines": "all",
-      "fixed": 21.5,
       "placeholder": true,
       "picture": "The real app on the 132 dev images, then the loop. Yoel as a round picture, bottom left.",
-      "source": "Yoel's workspaces/yoel/part3-film/yoel-part3.mp4 (21.5 s, in the repo)",
-      "status": "Film in the edit (17 Dec); voice and round face not recorded",
+      "source": "workspaces/yoel/part3-film/, timed to the voice by shared/video/scenes/all.sh",
+      "status": "In the edit, timed to the voice (17 Dec, 16:00)",
       "clips": [
-        "yoel-part3"
-      ]
+        "s3"
+      ],
+      "beat": 0.5
     },
     {
       "id": "s4a",
@@ -120,16 +111,17 @@
       "title": "Tiny mistakes: 68 against 25",
       "part": "4",
       "lines": [
-        0
+        0,
+        1,
+        2
       ],
-      "beat": 1,
+      "beat": 0.5,
       "placeholder": true,
-      "picture": "Two masks overlaid, zoom to the few different pixels; then 68 against 25.",
-      "source": "Will's 4a_tiny_diff, 4a_68_vs_25",
-      "status": "In the edit (Will's clips, 17 Dec)",
+      "picture": "A mask, closer, the few wrong pixels; 25 of 37; 68 against 25.",
+      "source": "shared/video/scenes/ (scenes.html)",
+      "status": "In the edit, timed to the voice (17 Dec, 16:00)",
       "clips": [
-        "4a_tiny_diff",
-        "4a_68_vs_25"
+        "s4a"
       ]
     },
     {
@@ -138,15 +130,16 @@
       "title": "How careful",
       "part": "4",
       "lines": [
-        1
+        3,
+        4
       ],
-      "beat": 1,
+      "beat": 0.5,
       "placeholder": true,
-      "picture": "Dial: cautious 19 of 37 accepted, 0 bad; balanced 26, 1; lenient 28, 2. Small: 3D order 0.98 and 0.96.",
-      "source": "Will's 4b_dial, 4b_3d_order (or his 3D renders)",
-      "status": "In the edit (Will's clips, 17 Dec)",
+      "picture": "Cautious: 19 accepted, 0 bad. Then a new model goes to a person.",
+      "source": "shared/video/scenes/ (scenes.html)",
+      "status": "In the edit, timed to the voice (17 Dec, 16:00)",
       "clips": [
-        "4b_dial"
+        "s4b"
       ]
     },
     {
@@ -155,13 +148,13 @@
       "title": "Better models",
       "part": "4",
       "lines": "rest",
-      "beat": 1,
+      "beat": 0.5,
       "placeholder": true,
-      "picture": "Two falling lines: 5.5 to 3.1, and 5.5 to 3.8.",
-      "source": "Will's 4c_retrain",
-      "status": "In the edit (Will's clips, 17 Dec)",
+      "picture": "Three bars: 5.5, 3.1, 3.8.",
+      "source": "shared/video/scenes/ (scenes.html)",
+      "status": "In the edit, timed to the voice (17 Dec, 16:00)",
       "clips": [
-        "4c_retrain"
+        "s4c"
       ]
     },
     {
@@ -170,15 +163,16 @@
       "title": "Any lab can run it",
       "part": "5",
       "lines": [
-        0
+        0,
+        1
       ],
-      "beat": 1,
+      "beat": 0.5,
       "placeholder": true,
-      "picture": "The install line typed, the tool opens.",
-      "source": "Will's 5b_install",
-      "status": "In the edit (Will's clips, 17 Dec)",
+      "picture": "The command, the tool on a computer.",
+      "source": "shared/video/scenes/ (scenes.html)",
+      "status": "In the edit, timed to the voice (17 Dec, 16:00)",
       "clips": [
-        "5b_install"
+        "s5b"
       ]
     },
     {
@@ -187,13 +181,13 @@
       "title": "End card",
       "part": "5",
       "lines": "rest",
-      "beat": 2,
+      "beat": 1.6,
       "placeholder": true,
-      "picture": "Four faces, the name, the link and a QR code. Music out.",
-      "source": "Will's 5c_end_card + webcams",
-      "status": "In the edit (Will's clips, 17 Dec)",
+      "picture": "Logo, link, QR code.",
+      "source": "shared/video/scenes/ (scenes.html)",
+      "status": "In the edit, timed to the voice (17 Dec, 16:00)",
       "clips": [
-        "5c_end_card"
+        "s5c"
       ]
     }
   ],
@@ -203,5 +197,6 @@
     "Will": "am_michael",
     "Yoel": "am_adam"
   },
-  "guide": false
+  "guide": false,
+  "voiceSpeed": 0.97
 }

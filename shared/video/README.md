@@ -1,6 +1,6 @@
 # Making our video: start here
 
-_17 Dec 2026, Yoel with Claude, written so that anybody can go on from here. Status: the film is whole and voiced by a machine. Our own voices and faces are still missing._
+_17 Dec 2026, Yoel with Claude, written so that anybody can go on from here. Status, 16:05: the film is whole, in one look, 1:59.9 long and voiced by a machine. Our own voices and faces are still missing. With real voices it will be longer, so first candidates to cut are named in the script note._
 
 The video is **two minutes at most**, and due with everything else on 17 Dec, 11:59 PM US Eastern (05:00 UK time on 18 Dec).
 
@@ -70,3 +70,4 @@ cd workspaces/fred/video && node build.mjs && hyperframes render -o out/grounded
 - [ ] Somebody who has never seen it watches it once and says what the tool does
 - [ ] On YouTube, with captions as a file, and opened once while logged out
 - [ ] **REQUIRED BEFORE SUBMITTING:** Put the final video URL in the submission form **and** replace `VIDEO = None` (and `SUMMARY = None`) in `workspaces/yoel/public/build.py`, then rebuild and push the `submission` branch so `[VIDEO LINK]` and `[SUMMARY LINK]` are gone from the `submission` README (exact commands in `workspaces/yoel/public/README.md`)
+- [ ] The GitHub release `video-media` is deleted (`gh release delete video-media --cleanup-tag --yes`): its working files would confuse the judges

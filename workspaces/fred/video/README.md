@@ -4,6 +4,8 @@
 
 **Where the words come from:** `docs/notes/2026-12-17-video-script.md` only (Giorgia edits it throughout). `build.mjs` reads the spoken lines from it, so the words are never copied here. After a script edit, run the build again and every section is re-timed.
 
+**Since 17 Dec, 16:00 every section is a scene that is drawn to its voice (Yoel with Claude):** `shared/video/scenes/README.md`. They are in git, so `node build.mjs && hyperframes render -o out/grounded.mp4` gives the whole film on any computer. Your own voice goes in `assets/voice/own/`. `cues.json` says when each sentence starts.
+
 ## Files
 
 - `timeline.json`: the sections in order. Each says which part (`### N.` heading) and which spoken lines of the script it covers, what is on screen, where that comes from and its status. Length = words ÷ 2.7 a second (Yoel's measured pace) + a silent hold, or `fixed` for a film of known length.

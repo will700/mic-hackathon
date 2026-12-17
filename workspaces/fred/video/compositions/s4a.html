@@ -8,16 +8,15 @@
     #s4a .note { position:absolute; left:80px; bottom:80px; font-size:29px; color:#525252; opacity:0; }
   </style>
   <div id="s4a" data-composition-id="s4a" data-width="1920" data-height="1080">
-    <div class="fallback"><b>4a. Tiny mistakes: 68 against 25</b><span>Film not on this computer: 4a_tiny_diff, 4a_68_vs_25</span></div>
-    <video id="s4a-v0" class="clip" src="assets/media/4a_tiny_diff.mp4" muted playsinline data-start="0.000" data-duration="7.835" data-hf-media-start-basis="local" data-playback-rate="1.149" data-track-index="0" style="z-index:1"></video>
-    <video id="s4a-v1" class="clip" src="assets/media/4a_68_vs_25.mp4" muted playsinline data-start="7.835" data-duration="6.965" data-hf-media-start-basis="local" data-playback-rate="1.149" data-track-index="0" style="z-index:2"></video>
+    <div class="fallback"><b>4a. Tiny mistakes: 68 against 25</b><span>Film not on this computer: s4a</span></div>
+    <video id="s4a-v0" class="clip" src="assets/media/s4a.mp4" muted playsinline data-start="0.000" data-duration="14.200" data-hf-media-start-basis="local" data-track-index="0" style="z-index:1"></video>
   </div>
   <script>
     // The card shows only while a film is not on this computer (films are too big for git, Fred); a film that loads hides it.
     const fb = document.querySelector("#s4a .fallback");
     document.querySelectorAll("#s4a video").forEach(v => { const hide = () => { fb.style.display = "none"; }; if (v.readyState >= 1) hide(); v.addEventListener("loadedmetadata", hide); });
     const tl = gsap.timeline({ paused: true });
-    tl.set({}, {}, 14.8);
+    tl.set({}, {}, 14.2);
     window.__timelines["s4a"] = tl;
   </script>
 </template>

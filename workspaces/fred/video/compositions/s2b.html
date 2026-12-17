@@ -8,15 +8,15 @@
     #s2b .note { position:absolute; left:80px; bottom:80px; font-size:29px; color:#525252; opacity:0; }
   </style>
   <div id="s2b" data-composition-id="s2b" data-width="1920" data-height="1080">
-    <div class="fallback"><b>2b. How the judge works: lamella</b><span>Film not on this computer: 2a_judge_v7</span></div>
-    <video id="s2b-v0" class="clip" src="assets/media/2a_judge_v7.mp4" muted playsinline data-start="0.000" data-duration="16.400" data-hf-media-start-basis="local" data-track-index="0" style="z-index:1"></video>
+    <div class="fallback"><b>2b. How the judge works: lamella</b><span>Film not on this computer: s2b</span></div>
+    <video id="s2b-v0" class="clip" src="assets/media/s2b.mp4" muted playsinline data-start="0.000" data-duration="13.900" data-hf-media-start-basis="local" data-track-index="0" style="z-index:1"></video>
   </div>
   <script>
     // The card shows only while a film is not on this computer (films are too big for git, Fred); a film that loads hides it.
     const fb = document.querySelector("#s2b .fallback");
     document.querySelectorAll("#s2b video").forEach(v => { const hide = () => { fb.style.display = "none"; }; if (v.readyState >= 1) hide(); v.addEventListener("loadedmetadata", hide); });
     const tl = gsap.timeline({ paused: true });
-    tl.set({}, {}, 16.4);
+    tl.set({}, {}, 13.9);
     window.__timelines["s2b"] = tl;
   </script>
 </template>

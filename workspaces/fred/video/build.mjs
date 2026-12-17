@@ -47,7 +47,7 @@ const missing = new Set();
 mkdirSync(join(HERE, 'assets', 'voice'), { recursive: true });
 const venv = join(homedir(), '.cache', 'hyperframes', 'tts-venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
 const ttsEnv = { ...process.env, ...(process.env.HYPERFRAMES_PYTHON || !existsSync(venv) ? {} : { HYPERFRAMES_PYTHON: venv }) };
-const LEAD = 0.3, GAP = 0.35; // silence before the first line of a section, and between two lines
+const LEAD = 0.3, GAP = 0.15; // silence before the first line of a section, and between two lines
 let ttsBroken = false;
 function speak(text, who, speed = 1) {
   const voice = (T.voices || {})[who] || 'bm_george';
@@ -62,9 +62,11 @@ function speak(text, who, speed = 1) {
   const known = len ?? LENGTHS[key];
   return known ? { file, len: known } : null;
 }
-function voiceRow(picked, speed) {
+// A real voice wins over the AI one (Yoel, 17 Dec): put a take in assets/voice/own/<section>-<n>.wav, n = which sentence of the section, from 0.
+const ownTake = (id, i) => { const rel = `assets/voice/own/${id}-${i}.wav`, f = join(HERE, rel), len = existsSync(f) ? probe(f) : null; return len ? { file: rel, len } : null; };
+function voiceRow(picked, speed, id) {
   let at = LEAD; const takes = [];
-  for (const l of picked) { const v = speak(l.text, l.who, speed); if (!v) return null; const take = { ...v, at }; l.take = take; takes.push(take); at += v.len + GAP; }
+  for (const [i, l] of picked.entries()) { const v = ownTake(id, i) || speak(l.text, l.who, speed); if (!v) return null; const take = { ...v, at }; l.take = take; takes.push(take); at += v.len + GAP; }
   return { takes, len: at - GAP };
 }
 
@@ -75,9 +77,10 @@ const rows = T.rows.map(r => {
   picked.forEach(l => (l.used = true));
   const voice = picked.map(l => l.text).join(' ');
   const who = [...new Set(picked.map(l => l.who))];
-  let spoken = voiceRow(picked, 1);
+  const base = T.voiceSpeed || 1;
+  let spoken = voiceRow(picked, base, r.id);
   // a section of fixed length (a film): speak a little faster if the voice would overrun it
-  if (spoken && r.fixed && spoken.len > r.fixed - 0.2) spoken = voiceRow(picked, Math.min(1.25, Math.round(spoken.len / (r.fixed - 0.3) * 100) / 100)) || spoken;
+  if (spoken && r.fixed && spoken.len > r.fixed - 0.2) spoken = voiceRow(picked, Math.min(1.25, Math.round(base * spoken.len / (r.fixed - 0.3) * 100) / 100), r.id) || spoken;
   const need = spoken ? spoken.len : voice.split(/\s+/).filter(Boolean).length / T.wordsPerSecond;
   const seconds = r.fixed ?? Math.round((need + (r.beat ?? 0.6)) * 10) / 10;
   const row = { ...r, voice: voice || '(no line in the script)', speaker: who.length > 2 ? 'All four' : who.join(', ') || '—', need, seconds, start: t, takes: spoken?.takes || [] };
@@ -123,7 +126,8 @@ const MAX_RATE = 1.5;
 const FOR_EDIT = join(REPO, 'data', '_work', 'video', 'for-edit');
 mkdirSync(join(HERE, 'assets', 'media'), { recursive: true });
 // Where the films and pictures come from on Will's workstation: his for-edit folder (any depth) and Yoel's film in the repo.
-const SOURCES = [FOR_EDIT, join(REPO, 'workspaces', 'yoel', 'part3-film')];
+// The scenes timed to the voice come first (shared/video/scenes/README.md).
+const SOURCES = [join(REPO, 'shared', 'video', 'scenes', 'clips'), FOR_EDIT, join(REPO, 'workspaces', 'yoel', 'part3-film')];
 function find(dir, file) {
   if (!existsSync(dir)) return null;
   for (const e of readdirSync(dir, { withFileTypes: true })) {
@@ -308,6 +312,9 @@ if (READ_ALONG) writeFileSync(join(HERE, 'index.html'), readFileSync(join(HERE, 
   .replace('<!-- made by build.mjs from timeline.json: edit timeline.json, then run node build.mjs -->', '<!-- made by build.mjs: the read-along version (node build.mjs --read-along): no voice, the lines as subtitles to read out. Run node build.mjs to get the voiced film back -->')
   .split('\n').filter(l => !l.includes('<audio id="vo-')).join('\n')
   .replace('    </div>\n    <script>', `      <div id="subtitles" data-composition-id="subtitles" data-composition-src="compositions/subtitles.html" data-start="0" data-duration="${total}" data-track-index="3" data-track-kind="captions" data-width="1920" data-height="1080" style="z-index:20"></div>\n    </div>\n    <script>`));
+
+// When each sentence starts and ends inside its section: what shared/video/scenes/ draws its pictures to (Yoel, 17 Dec).
+writeFileSync(join(HERE, 'cues.json'), JSON.stringify(Object.fromEntries(rows.map(r => [r.id, { seconds: r.seconds, say: r.takes.map(v => [Math.round(v.at * 1000) / 1000, Math.round((v.at + v.len) * 1000) / 1000]) }])), null, 1) + '\n');
 
 console.log(`${rows.length} sections, ${mmss(total)} in all`);
 for (const r of rows) {

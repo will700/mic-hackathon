@@ -1,24 +1,22 @@
-<!-- made by build.mjs: a section with no film yet (cream page and its images); give its row "clips" or "images" in timeline.json -->
+<!-- made by build.mjs from the row's "clips" in timeline.json (films in assets/media/); change the row, not this file -->
 <template>
   <style>
-    #s1a { position:absolute; inset:0; background:#f7f5ef; }
-    #s1a .grid { position:absolute; inset:0; display:grid; grid-template-columns:repeat(2, auto); place-content:center; gap:60px 80px; }
-    #s1a img { display:block; max-width:800px; }
+    #s1a { position:absolute; inset:0; background:#f7f5ef; font-family:Inter, sans-serif; }
+    #s1a .fallback { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; padding:0 150px; color:#5b5b55; font-size:40px; }
+    #s1a .fallback b { color:#1a1a18; font-size:64px; }
+    #s1a video { position:absolute; left:0; top:0; width:1920px; height:1080px; object-fit:contain; }
+    #s1a .note { position:absolute; left:80px; bottom:80px; font-size:29px; color:#525252; opacity:0; }
   </style>
   <div id="s1a" data-composition-id="s1a" data-width="1920" data-height="1080">
-    <div class="grid">
-      <img id="s1a-i0" src="assets/media/giorgia.png" alt="">
-      <img id="s1a-i1" src="assets/media/fred.png" alt="">
-      <img id="s1a-i2" src="assets/media/will.png" alt="">
-      <img id="s1a-i3" src="assets/media/yoel.png" alt="">
-    </div>
+    <div class="fallback"><b>1a. The four of us</b><span>Film not on this computer: s1a</span></div>
+    <video id="s1a-v0" class="clip" src="assets/media/s1a.mp4" muted playsinline data-start="0.000" data-duration="4.800" data-hf-media-start-basis="local" data-track-index="0" style="z-index:1"></video>
   </div>
   <script>
+    // The card shows only while a film is not on this computer (films are too big for git, Fred); a film that loads hides it.
+    const fb = document.querySelector("#s1a .fallback");
+    document.querySelectorAll("#s1a video").forEach(v => { const hide = () => { fb.style.display = "none"; }; if (v.readyState >= 1) hide(); v.addEventListener("loadedmetadata", hide); });
     const tl = gsap.timeline({ paused: true });
-    tl.fromTo("#s1a-i1", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.inOut" }, 2.08);
-    tl.fromTo("#s1a-i2", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.inOut" }, 3.15);
-    tl.fromTo("#s1a-i3", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.inOut" }, 4.19);
-    tl.set({}, {}, 5.4);
+    tl.set({}, {}, 4.8);
     window.__timelines["s1a"] = tl;
   </script>
 </template>
