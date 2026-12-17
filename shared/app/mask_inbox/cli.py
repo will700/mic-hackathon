@@ -430,8 +430,13 @@ def run(args):
     save_maps(store, args)
     if args.ranking:
         from . import exports
-        cut = exports.Cut(store, ["ranking"], "all"); exports.swap_in(store.path / "ranking.csv", exports.ordered(cut)); lost = len(store.cases) - len(cut.ranked())
-        print(f"Ranking, the best mask first for each image: {store.path / 'ranking.csv'}{f'. {lost} images are not in it, as they could not be judged' if lost else ''}")
+        for name, data in (("ranking.csv", exports.ordered(exports.Cut(store, ["ranking"], "all"))), ("picks.csv", store.csv(rows := exports.picks(store)).encode())):
+            exports.swap_in(store.path / name, data)
+        print(f"Ranking, the best mask first for each image: {store.path / 'ranking.csv'}\nOne row for each image, with the mask that comes first: {store.path / 'picks.csv'}")
+        bad = [(id, why, names) for id, _, names, why in rows[1:] if why]
+        for id, why, names in bad:
+            print(f"Problem with {id}: {why} {'Its other masks are ranked.' if names else 'It is not in the ranking.'}")
+        print(f"{len(rows) - 1 - len(bad)} of {len(rows) - 1} images without a problem.")
     if out:
         tell(out, store, {"failed": "failed", "paused": "stopped"}.get(status, "finished"), args)
     if status == "failed":

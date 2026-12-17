@@ -22,6 +22,15 @@ def settle(out, agree):
             "why": f"{'Even the' if back_ else 'The'} best mask agrees with the others in {'only ' if back_ else ''}{100 * agree[top]:.1f}% of its pixels. Of the masks we tested that agreed as much, {100 * q:.0f} in 100 were good."}
 
 
+def fitting(i, top, fits):
+    """The sentence about the image fit of mask i. The first one is not always the one that fits best: one that does, but whose lamella is in pieces, comes behind."""
+    if i == top and fits[i] < fits.max():
+        return "Of the masks whose lamella is in one piece, this one fits the image best where the masks differ."
+    if i != top and fits[i] == fits.max() > fits[top]:
+        return "Where the masks differ, this one fits the image best. It comes behind, as its lamella is in pieces."
+    return f"Where the masks differ, {'this one fits the image best' if i == top else 'another one fits the image better'}."
+
+
 def several(image, masks, bits16):
     img, ms = smaller(image, masks, DOWN); n, L = len(ms), N["lamella"]
     q25, q50, q75 = np.percentile(img, [25, 50, 75])
@@ -43,7 +52,7 @@ def several(image, masks, bits16):
             odd = np.zeros(m.shape, np.float32); odd[differ] = 1 - likely[np.arange(len(likely)), np.clip(m[differ], 0, 4)]
             map = .8 * map + .2 * odd
         out.append(one_mask(rank[i], unit(np.interp(agree[i], L["iso_x"], L["iso_y"])), back(map, DOWN, image.shape),
-                            fit=((place[i] + 1) / (n + 1), f"Where the masks differ, {'this one fits the image best' if i == top else 'another one fits the image better'}."),
+                            fit=((place[i] + 1) / (n + 1), fitting(i, top, fits)),
                             shape=(1 - min(100 * share[i], 1), pieces(share[i], "lamella") + (" It has cracks that no other mask has." if cracks[i] else "")),
                             others=(agree[i], f"{100 * agree[i]:.1f}% of its pixels are the same as in the other masks.")))
     return settle(out, agree)

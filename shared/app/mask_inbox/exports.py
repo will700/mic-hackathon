@@ -360,6 +360,20 @@ def ordered(cut):
     return cut.store.csv([["file"], *files]).encode()
 
 
+def picks(store):
+    """One row for each image: which mask comes first, all of them in order, by the names of scores.csv, and in words what could not be read or judged."""
+    rows = [["image", "pick", "order", "problem"]]
+    for c in store.cases.values():
+        names = [c["masks"][j]["source"] for j in c["order"]] if c.get("order") and c["status"] == "done" else []
+        rows.append([c["id"], names[0] if names else "", " > ".join(names), trouble(c)])
+    return rows
+
+
+def trouble(c):
+    """What was wrong with an image or one of its masks, in words. Empty if nothing was."""
+    return " ".join(filter(None, [c.get("why"), c.get("error")])) if c["status"] == "failed" else c.get("problem") or ("" if c["status"] == "done" else "It was not judged.")
+
+
 def ranking(cut, folder):
     swap_in(folder / "ranking.csv", ordered(cut))
     swap_in(folder / "scores.csv", cut.store.table("scores", cut.ranked()).encode())  # as in results
