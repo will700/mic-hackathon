@@ -27,6 +27,10 @@ Setup (Node 22+, ffmpeg, HyperFrames): "Software" in the production plan note.
 - Then: `cd workspaces/fred/video && node build.mjs && hyperframes preview`. It opens at http://localhost:3002, plays the video, and reloads when the files change.
 - Every change to the edit is pushed to `main` straight away (Fred, 17 Dec), so `git pull` and the editor shows the newest version. Big media (footage, voices) is not in git: copy it into `assets/media/` from the team's shared folder.
 
+## Will's clips are in (17 Dec, Will with Claude)
+
+Rows in `timeline.json` with a `"clips"` list (1b, 1c, 2a, 2b, 2c, 4a, 4b, 4c, 5a, 5b, 5c) play Will's films from `assets/media/<name>.mp4` back to back instead of a card: sped up (at most 1.5x) when they are longer than the slot, then cut; the last one holds its final frame to the end of the slot. `TIMINGS.md` shows which clips and what speed. To change a section's picture, change its `clips` list and run `node build.mjs` again; don't edit its `compositions/` file. On Will's workstation the build copies the films in from `data/_work/video/for-edit/` (`workspaces/will/video/collect.py`), so a re-render of his clips is picked up by `node build.mjs && hyperframes render`. Elsewhere, put the `.mp4` files in `assets/media/` by hand (they leave Will's workstation only with his yes). Still cards: 1a (webcams) and 3 (Yoel's film).
+
 ## Replacing a placeholder with the real thing
 
 1. Put the media in `assets/media/` (git-ignored; clips and voices are too big for git, and Will's clips leave his workstation only with his yes).

@@ -39,6 +39,8 @@ Nothing on the footage side has been agreed by all four yet. Will: say yes or no
 12. (For Fred, not Will) Which animations we make: part 1 four masks, part 2 techniques and three questions, part 4 numbers, end card. Anything not filmed becomes an animation.
 13. Ask Yoel before he leaves at about 16:30: is Grounded final, so nothing is filmed twice?
 
+**Will's clips placed in the HyperFrames edit (Will with Claude, 17 Dec, ~15:00; a first cut for Fred to change):** 1b `1b_name_card`; 1c `1c_four_masks`, `1c_four_masks_reveal`, `1c_three_datasets`; 2a `2a_techniques_manim`, `2a_judge_v7`; 2b `2a_judge_inside` (1.29x); 2c `2a_judge_volumes` (1.5x, last 1.4 s cut); 4a `4a_tiny_diff`, `4a_68_vs_25`; 4b `4b_dial` (`4b_3d_order` does not fit 8 s); 4c `4c_retrain`; 5a `5a_loop`; 5b `5b_install`; 5c `5c_end_card`. Not used yet: data cards and candidates, the architecture film, one piece, error map, dropped, the 3D beauty renders, scores explained, judge progress, folder sorted. How: `workspaces/fred/video/README.md`. A test render of the whole film (3:28) took 45 s on Will's workstation; it waits for the clips in the cream look of `shared/video/frame.md` before it counts.
+
 ## Decided (Fred, 17 Dec)
 
 - **Order of work: the clips come first, then the script.** Yoel films short clips of the tool doing each thing, and we write the script to fit them, not the other way round. Yoel's stuff gets done before he leaves.

@@ -1,50 +1,14 @@
-<!-- placeholder: made by build.mjs from timeline.json; set "placeholder": false on the row before editing this file by hand -->
+<!-- made by build.mjs from the row's "clips" in timeline.json (films in assets/media/); change the row, not this file -->
 <template>
   <style>
-    #s1b { position:absolute; inset:0; background:#f7f5ef; color:#1a1a18; font-family:Inter, sans-serif; }
-    #s1b .top { position:absolute; left:150px; right:150px; top:110px; display:flex; align-items:baseline; gap:28px; }
-    #s1b .chip { background:#bf882c; color:#1a1a18; font-weight:900; font-size:44px; padding:6px 20px; border-radius:12px; }
-    #s1b .title { font-weight:700; font-size:64px; letter-spacing:-0.02em; flex:1; }
-    #s1b .time { font-size:34px; color:#5b5b55; font-variant-numeric:tabular-nums; }
-    #s1b .who { position:absolute; left:150px; top:230px; font-size:28px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#8a5c30; }
-    #s1b .voice { position:absolute; left:150px; right:150px; top:290px; font-size:50px; line-height:1.3; font-weight:400; }
-    #s1b .meta { position:absolute; left:150px; right:150px; bottom:120px; display:grid; grid-template-columns:150px 1fr; row-gap:10px; font-size:28px; color:#5b5b55; }
-    #s1b .meta b { color:#3b5029; font-weight:700; }
-    #s1b .tag { position:absolute; right:150px; top:232px; font-size:28px; font-weight:700; letter-spacing:0.12em; color:#8a5c30; }
+    #s1b { position:absolute; inset:0; background:#f7f5ef; }
+    #s1b video { position:absolute; left:0; top:0; width:1920px; height:1080px; object-fit:contain; }
   </style>
   <div id="s1b" data-composition-id="s1b" data-width="1920" data-height="1080">
-    <div class="top"><span class="chip">1b</span><span class="title">What we built</span><span class="time">0:08–0:18 · 10 s</span></div>
-    <div class="who">Giorgia</div>
-    <div class="tag">PLACEHOLDER</div>
-    <div class="voice"><span id="s1b-w0" class="s1b-w">We</span> <span id="s1b-w1" class="s1b-w">met</span> <span id="s1b-w2" class="s1b-w">a</span> <span id="s1b-w3" class="s1b-w">couple</span> <span id="s1b-w4" class="s1b-w">of</span> <span id="s1b-w5" class="s1b-w">years</span> <span id="s1b-w6" class="s1b-w">ago</span> <span id="s1b-w7" class="s1b-w">through</span> <span id="s1b-w8" class="s1b-w">surf</span> <span id="s1b-w9" class="s1b-w">society</span> <span id="s1b-w10" class="s1b-w">in</span> <span id="s1b-w11" class="s1b-w">Manchester,</span> <span id="s1b-w12" class="s1b-w">and</span> <span id="s1b-w13" class="s1b-w">in</span> <span id="s1b-w14" class="s1b-w">the</span> <span id="s1b-w15" class="s1b-w">last</span> <span id="s1b-w16" class="s1b-w">three</span> <span id="s1b-w17" class="s1b-w">days</span> <span id="s1b-w18" class="s1b-w">we've</span> <span id="s1b-w19" class="s1b-w">built</span> <span id="s1b-w20" class="s1b-w">this</span> <span id="s1b-w21" class="s1b-w">tool</span> <span id="s1b-w22" class="s1b-w">called</span> <span id="s1b-w23" class="s1b-w">grounded</span></div>
-    <div class="meta"><b>Picture</b><span>The Grounded name card.</span><b>From</b><span>Will's 1b_name_card + Fred's logo</span><b>Status</b><span>Clip made; is the name final?</span></div>
+    <video id="s1b-v0" class="clip" src="assets/media/1b_name_card.mp4" muted playsinline data-start="0.000" data-duration="10.000" data-hf-media-start-basis="local" data-track-index="0" style="z-index:1"></video>
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });
-    tl.fromTo("#s1b-w0",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},0.40);
-    tl.fromTo("#s1b-w1",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},0.77);
-    tl.fromTo("#s1b-w2",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},1.14);
-    tl.fromTo("#s1b-w3",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},1.51);
-    tl.fromTo("#s1b-w4",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},1.88);
-    tl.fromTo("#s1b-w5",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},2.25);
-    tl.fromTo("#s1b-w6",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},2.62);
-    tl.fromTo("#s1b-w7",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},2.99);
-    tl.fromTo("#s1b-w8",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},3.36);
-    tl.fromTo("#s1b-w9",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},3.73);
-    tl.fromTo("#s1b-w10",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},4.10);
-    tl.fromTo("#s1b-w11",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},4.47);
-    tl.fromTo("#s1b-w12",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},4.84);
-    tl.fromTo("#s1b-w13",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},5.21);
-    tl.fromTo("#s1b-w14",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},5.59);
-    tl.fromTo("#s1b-w15",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},5.96);
-    tl.fromTo("#s1b-w16",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},6.33);
-    tl.fromTo("#s1b-w17",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},6.70);
-    tl.fromTo("#s1b-w18",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},7.07);
-    tl.fromTo("#s1b-w19",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},7.44);
-    tl.fromTo("#s1b-w20",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},7.81);
-    tl.fromTo("#s1b-w21",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},8.18);
-    tl.fromTo("#s1b-w22",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},8.55);
-    tl.fromTo("#s1b-w23",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},8.92);
     tl.set({}, {}, 10);
     window.__timelines["s1b"] = tl;
   </script>
