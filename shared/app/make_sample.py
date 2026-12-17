@@ -6,8 +6,9 @@
 
 The images were chosen by eye, so that they do not look alike: most are accepted, some need a person, and two are really bad. How the judge sees
 them is in README.md, "The sample and the tour". The reader gives dev images only and never the mask a person corrected. Nothing is changed but the size."""
-import json, pathlib, shutil
+import json, os, pathlib, shutil
 import tifffile
+os.environ["MASKCHECK_DEV"] = "1"  # our own view of data/fibsem: dev images only, and the masks by the name of their model
 from mask_inbox import HERE, readers
 
 ACCEPTED = "0004 0007 0018 0044 0054 0060 0067 0102 0127 0129 0157 0159"
