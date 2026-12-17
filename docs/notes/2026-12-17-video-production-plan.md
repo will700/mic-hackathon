@@ -89,14 +89,14 @@ Checked on Fred's laptop on 17 Dec: Windows 11, Intel Iris Xe graphics (no separ
 - **Sound:** soundscape only, or with light music (Fred comes back to this).
 - **Faces:** in a corner, full screen, or not at all (decided once the webcam videos are in).
 - **A real microscope on film** (Will can ask; Fred comes back to this).
-- **The end link and QR code:** for Will and Yoel. The repo is not public yet and the demo is not online.
+- **The end link and QR code:** for Will and Yoel. The demo is online: https://try-grounded.vercel.app. The repo is not public yet.
 - **Captions:** burned in, YouTube subtitles, or both.
 
 ## To make
 
 **Screen clips for Yoel: the list for all four to agree, then send.** Part 3 has Yoel's own line-by-line shot list in `2026-12-17-video-script.md`. Every clip: the name Grounded, no captions burnt in, twice 1080p (Yoel's plan, as shots get zoomed), nothing private on screen.
-- [ ] 1. The loop film, recorded again (part 3; the whole loop once more in part 5)
-- [ ] 2. One image that a person corrects, recorded again (`workspaces/yoel/clip-fix/`; part 3)
+- [x] 1. The loop film, recorded again (part 3; the whole loop once more in part 5). Done 17 Dec, 14:00, name Grounded and logo, no captions, 3840 x 2160, 60 fps, on Yoel's laptop in `data/_work/films/`: `loop-short-quiet-4k.mp4` (0:40, 33 MB), `loop-quiet-4k.mp4` (1:25, 44 MB). With captions, 1080p, to watch: `loop-short-captions.mp4`, `loop-captions.mp4`
+- [x] 2. One image that a person corrects: it is inside both films above, near 0:25 in the short one (`img_0146`). Four clicks: the first corrects the mask, three say that it is right there. Wrong pixels against the key: 1,501 before, 1,040 after, of 393,216. The `v2` and `v3` films and `clip-fix.mp4` have the old name, so don't use them
 - [x] 3. The install line typed and the tool opening, about 5 s (part 5): `5b_install`, an animation with a real screenshot (17 Dec)
 - [ ] 4. Optional: the error map appearing on one mask (end of part 2), if real footage beats an animation
 - [ ] 5. Optional: switching between cautious, balanced and lenient (part 4), if the tool shows it
