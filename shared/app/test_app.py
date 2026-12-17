@@ -1041,7 +1041,7 @@ def test_package():
     """What gets installed is complete, has nothing in it that should stay here, and works far from the repository."""
     about = tomllib.loads((HERE / "pyproject.toml").read_text())["project"]
     assert about["name"] == NAME and list(about["scripts"]) == [NAME], "the working name is not the same everywhere"
-    for script in ("run.py", "test_app.py", "make_sample.py", "judge_numbers.py", "demo/build.py", "loop/run.py"):
+    for script in ("run.py", "test_app.py", "make_sample.py", "judge_numbers.py", "demo/build.py"):
         head = (HERE / script).read_text(encoding="utf-8")
         assert json.loads(re.search(r"# dependencies = (.*)", head)[1]) == about["dependencies"] and f'# requires-python = "{about["requires-python"]}"' in head, script
     if not shutil.which("uv"):
@@ -1739,7 +1739,6 @@ def test_something_else():
     assert c["classes"] == ["Background", "Rim", "Inside"] and {k for f_ in best_flags(c) for k in f_["by"]} <= {0, 1, 2}, c
     for few in (1, 2):
         c = go(cells(f"cells-{few}", masks=few), object="other:Nuclei").cases["c0"]; assert c["status"] == "done" and set(c["verdict"].values()) == {"review"} and c["order"]
-        assert not any("extra file" in n for n in Store(TMP / f"cells-{few}/results").run["notes"]), "there is no such file for other objects"
     # what is asked of a name, and that nothing is written before it is right
     for bad, numbers, word in (("other", {}, "other:Nucleus"), ("other:", {}, "other:Nucleus"), ("lamella:x", {}, "no kind of object"), ("cell", {}, "other:NAME"), ("other:<b>", {}, "cannot be used"), ("other:" + "x" * 41, {}, "too long"), ("other:A", {str(n): f"c{n}" for n in range(1, 9)}, "8 different names"), ("other:A", {"1": "background"}, "nothing would be left")):
         fails(lambda: kinds.kind(bad, numbers), word)

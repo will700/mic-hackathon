@@ -202,8 +202,8 @@ The best mask of each image comes first.
 
 ```csv my-images/results/scores.csv
 case,rank,mask,source,rank_score,quality,places_to_check,placeholder_scores,image_fit,physics,disagreement
-img_0127,1,2,model_2,100.0,89.1,1,False,75.0,98.6,99.7
-img_0127,2,1,model_1,50.0,98.8,1,False,50.0,100.0,99.8
+img_0127,1,2,model_2,100.0,89.1,2,False,75.0,98.6,99.7
+img_0127,2,1,model_1,50.0,98.8,2,False,50.0,100.0,99.8
 img_0127,3,3,model_3,25.0,96.5,2,False,25.0,100.0,99.7
 ```
 
