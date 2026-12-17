@@ -7,7 +7,7 @@
 Real: the tool (the same page, judge and web calls as "maskcheck serve"), the images, the masks of three models, and each decision.
 Replayed: the microscope and the segmentation. They hand out files we already have. In the first try of the images in SPOILED we plant a
 mistake in each mask, so that a second try can be better. The page says so. Nothing here touches the tool's own files or a folder of yours."""
-import argparse, base64, http.client, io, json, pathlib, random, re, secrets, sys, tempfile, threading, time, webbrowser
+import argparse, base64, http.client, io, json, os, pathlib, random, re, secrets, sys, tempfile, threading, time, webbrowser
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import numpy as np
@@ -290,6 +290,8 @@ if __name__ == "__main__":
     ap.add_argument("--slow", type=float, default=1, help="for a recording: play everything this many times slower, then speed the video up")
     args = ap.parse_args()
     SLOW = args.slow
+    own = tempfile.TemporaryDirectory(prefix="loop-settings-", ignore_cleanup_errors=True)  # or its folder stands under "Go on" on the first page of whoever ran it
+    os.environ["APPDATA" if os.name == "nt" else "XDG_CONFIG_HOME"] = own.name
     if args.short:
         ORDER, PACE, QUICK, WORK = ["img_0007", "img_0022", *SCENE], 4.2, 1, 1.4  # the first one alone, so that people see it sent back and better
         CLOSE.add("img_0022")
