@@ -7,6 +7,7 @@ Jobs started 23:18 from Will's T3 worktree (`~/.t3/worktrees/mic-hackathon/t3-df
 worktree's `shared/night2/` (all copied here). `n2-j100-audit2` was started by this runner and writes here. Caches: `data/_work/night2/`.
 
 ## Running
+- `n2-cl-lam-curve-f34` (from 06:20, cap 4 h): same curve, folds 3 and 4 only (`run_curve_folds.py`), sharing rows.jsonl. When both end: rerun `closed_loop_lamella_curve.py` once (skips cached units) for the full report.
 - `n2-cl-lam-curve2` (AFTER_PRIMARY GPU #2, from 05:10, cap 4 h, 8 GB RAM; two crash fixes logged): 5 folds × 5 seeds, K = 10/15/20; resumes from its rows if rerun. Its K = 10 is an independent replication of 4A's one clear win.
 - `n2-cl-mito` (AFTER_PRIMARY GPU #3, from 04:30, cap 3 h): `closed_loop_mitoem.py`, the 4B code on MitoEM (13 train-pool, 8 test vols, 5 seeds).
 - `n2-cl-syn-v6` (second session's job, GPU): 4B with 8 seeds + judge-v6 pick.
