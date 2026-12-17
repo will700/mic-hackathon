@@ -8,7 +8,7 @@ for x in range(a,b+1,4):
 y=N.gaussian_filter1d(N.median_filter(np.array([p[1] for p in top],float),5),1.2); rng=np.random.default_rng(1); j=N.gaussian_filter1d(rng.normal(size=len(y)),2)*1.2
 k=next((i for i in range(len(y)//2,len(y)-1) if y[i+1]-y[i]>5),len(y)-1); end=top[k][0]
 k=next((i for i in range(len(y)//2,len(y)-1) if y[i+1]-y[i]>5),len(y)-1)
-# The app goes by what fills most of the outline, so it has to stay close to the mistake: along the true edge, then back around the green, by hand
+# Close to the mistake, as the app asks: along the true edge, then back around the green, by hand
 low=[(float(p[0]),float(v+w)) for p,v,w in zip(top,y,j) if p[0]>=693][:k+1]; low=[q for q in low if q[0]<=top[k][0]]
 hand=np.array([low[-1],(992,12),(975,4),(900,5),(820,3),(766,5),(752,18),(738,38),(716,46),(706,70),(694,92),(690,110),(693,124)],float)
 t=np.linspace(0,len(hand)-1,75); up=N.gaussian_filter1d(np.array([np.interp(t,range(len(hand)),hand[:,i]) for i in(0,1)]),2.2,axis=1,mode='nearest').T[1:]
