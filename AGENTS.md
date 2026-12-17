@@ -400,8 +400,6 @@ no replies stacked inside a bullet.
     - **Judge v7, the final one (17 Dec): comment on the whiteboard** https://claude.ai/artifact/Vv6GvNT9epK5MjYXeFJvbL (opens once Yoel has shared it with you). It shows what goes in, what still needs a yes and what stays out, one row per person. Without the model files, 3 to 5 masks of a volume are ordered by the masks alone, not by the average of two ranks: `docs/notes/2026-12-16-judge-audit-and-v6.md`, "v7 without model files".
     - Yes or no to the judge's design: no pillars in the calculation, no image router, one small check per object. The draft entry
       for the ledger is at the end of `docs/notes/2026-12-15-judge-design-decision.md`.
-    - 16-bit lamella images (Giorgia, Slack #b4): image fit finds the corrected mask in 32% of them, against 65% on 8-bit. The day run found
-      no check that works there, so it suggests one rule and sending them to Review. Agreed? `workspaces/will/dayrun/e21/report_e21.md`. Update (day run, E49, 19:55): judge v6 now orders 16-bit better than luck (corrected first in 63 to 68% of the 19 images for every erosion setting 1 to 5; 70% per sequence, interval 37 to 98%, only 6 sequences), so ordering is fine; the Review suggestion still holds for Accept. `workspaces/will/dayrun/e49/report_e49.md`. Counted on 17 Dec: v7 accepts 17 of the 19 with 1 bad, from 4 sequences, so Yoel's Claude now suggests keeping Accept: `docs/notes/2026-12-16-judge-audit-and-v6.md`, last section.
     - Placenta WL006 and WL007: our two best rules order them opposite ways and there is no label. Suggested: version 5's order (two
       big masks first), after two of us have looked by eye, separately. `docs/notes/2026-12-16-claude-looks-placenta.md`; steps at the
       end of the call note.
