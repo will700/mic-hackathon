@@ -163,7 +163,7 @@ def main():
                         torch.cuda.empty_cache()
                 row = {
                     "fold": fold, "seed": seed, "budget": k, "strategy": strat, "draw": dr,
-                    "seq_err": ev["seq_err"], "macro_iou": ev["macro_iou"],
+                    "seq_err": ev["seq_err"], "macro_iou": ev["fg_miou"],
                     "per_seq_err": ev["per_seq_err"],
                 }
                 with open(records_path, "a", encoding="utf-8") as fh:
