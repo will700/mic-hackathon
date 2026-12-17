@@ -79,14 +79,14 @@ def c_1c_four_masks():
                 x = 60 + n * (420 + 40) + 0; y = 380 + int(30 * (1 - a))
                 card(c, thumbs[k], (x, y), alpha=a)
                 text(d, (x + 210, y + 310), f"Mask {k}", 30, 500, TEXT, "ma", alpha=a)
-                text(d, (x + 210, y - 60), "?", 64, 600, SUBTLE, "ma", alpha=seg(t, 9.0 + n * 0.15, 9.5 + n * 0.15))
+            text(d, (W // 2, 230), "Which is best?", 64, 600, INK, "mm", alpha=seg(t, 8.8, 9.4))  # review 17 Dec: one question, not four "?" marks
         v.put(c)
     v.close()
 
 
 @clip
 def c_1c_four_masks_reveal():
-    """The same four masks, then the one a person corrected is marked (for part 4, or the answer to part 1)."""
+    """The same four masks, then the best one (the one a person corrected) is marked "best": the answer to part 1.""" 
     g, ms, pr = lamella("img_0146")
     thumbs = {k: Image.fromarray(overlay(g, ms[k], SHOW, 0.42)).resize((420, 280), Image.LANCZOS) for k in "ABCD"}
     v = Video("1c_four_masks_reveal", 5.0)
@@ -98,10 +98,8 @@ def c_1c_four_masks_reveal():
             if win and r > 0:
                 d.rounded_rectangle((x - 8, y - 8, x + 428, y + 288), 20, outline=mix(PAGE, OTHER_TEXT, r), width=6)
             text(d, (x + 210, y + 310), f"Mask {k}", 30, 500, TEXT, "ma", alpha=1 if win else 1 - 0.6 * r)
-            if win:
-                text(d, (x + 210, y + 356), "corrected by a person", 28, 500, OTHER_TEXT, "ma", alpha=r)
-            else:
-                text(d, (x + 210, y + 356), "a model", 28, 400, SUBTLE, "ma", alpha=r)
+            if win:  # review 17 Dec: the question is "which is best?", not "which did a person correct?"
+                text(d, (x + 210, y + 356), "best", 30, 600, OTHER_TEXT, "ma", alpha=r)
         v.put(c)
     v.close()
 

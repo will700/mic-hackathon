@@ -40,6 +40,7 @@ def font(size, weight=500):
 
 
 def text(d, xy, s, size, weight=500, fill=TEXT, anchor="la", alpha=1.0):
+    if alpha <= 0.01: return  # a fade is faked by mixing with the page colour: unseen text must not be drawn at all, or it shows as page-coloured text over a picture
     fill = mix(PAGE, fill, alpha) if alpha < 1 else fill
     d.text(xy, s, font=font(size, weight), fill=fill, anchor=anchor)
 

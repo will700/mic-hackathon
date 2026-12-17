@@ -5,19 +5,20 @@
     #s1c .fallback { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; padding:0 150px; color:#5b5b55; font-size:40px; }
     #s1c .fallback b { color:#1a1a18; font-size:64px; }
     #s1c video { position:absolute; left:0; top:0; width:1920px; height:1080px; object-fit:contain; }
+    #s1c .note { position:absolute; left:80px; bottom:80px; font-size:29px; color:#525252; opacity:0; }
   </style>
   <div id="s1c" data-composition-id="s1c" data-width="1920" data-height="1080">
     <div class="fallback"><b>1c. The problem</b><span>Film not on this computer: 1c_four_masks, 1c_four_masks_reveal, 1c_three_datasets</span></div>
     <video id="s1c-v0" class="clip" src="assets/media/1c_four_masks.mp4" muted playsinline data-start="0.000" data-duration="7.333" data-hf-media-start-basis="local" data-playback-rate="1.500" data-track-index="0" style="z-index:1"></video>
     <video id="s1c-v1" class="clip" src="assets/media/1c_four_masks_reveal.mp4" muted playsinline data-start="7.333" data-duration="3.333" data-hf-media-start-basis="local" data-playback-rate="1.500" data-track-index="0" style="z-index:2"></video>
-    <video id="s1c-v2" class="clip" src="assets/media/1c_three_datasets.mp4" muted playsinline data-start="10.667" data-duration="3.133" data-hf-media-start-basis="local" data-playback-rate="1.500" data-track-index="0" style="z-index:3"></video>
+    <video id="s1c-v2" class="clip" src="assets/media/1c_three_datasets.mp4" muted playsinline data-start="10.667" data-duration="3.733" data-hf-media-start-basis="local" data-playback-rate="1.500" data-track-index="0" style="z-index:3"></video>
   </div>
   <script>
     // The card shows only while a film is not on this computer (films are too big for git, Fred); a film that loads hides it.
     const fb = document.querySelector("#s1c .fallback");
     document.querySelectorAll("#s1c video").forEach(v => { const hide = () => { fb.style.display = "none"; }; if (v.readyState >= 1) hide(); v.addEventListener("loadedmetadata", hide); });
     const tl = gsap.timeline({ paused: true });
-    tl.set({}, {}, 13.8);
+    tl.set({}, {}, 14.4);
     window.__timelines["s1c"] = tl;
   </script>
 </template>

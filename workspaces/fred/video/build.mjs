@@ -11,10 +11,11 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
+const READ_ALONG = process.argv.includes('--read-along');
 const REPO = join(HERE, '..', '..', '..');
 const T = JSON.parse(readFileSync(join(HERE, 'timeline.json'), 'utf8'));
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const mmss = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+const mmss = s => { const r = Math.round(s); return `${Math.floor(r / 60)}:${String(r % 60).padStart(2, '0')}`; };
 
 // Palette: workspaces/fred/branding/palette.html
 const C = { ink: '#1a1a18', paper: '#f7f5ef', ochre: '#bf882c', clay: '#8a5c30', canopy: '#3b5029', grey: '#5b5b55' };
@@ -145,7 +146,9 @@ function fetchClip(name) {
 }
 function media(r) {
   const id = r.id;
-  const clips = r.clips.map(name => ({ name, len: fetchClip(name) })).filter(c => c.len);
+  // "name@a-b" plays only seconds a to b of the film (review of 17 Dec: the techniques film stops after the lamella bars)
+  const clips = r.clips.map(spec => { const [name, cut] = spec.split('@'); const full = fetchClip(name); if (!full) return null;
+    const [a, b] = cut ? cut.split('-').map(Number) : [0, full]; return { name, from: a, len: Math.min(b, full) - a }; }).filter(Boolean);
   const sum = clips.reduce((a, c) => a + c.len, 0);
   const rate = Math.min(MAX_RATE, Math.max(1, sum / r.seconds));
   let at = 0;
@@ -154,7 +157,7 @@ function media(r) {
     if (show <= 0.05) { console.warn(`WARNING: ${r.label}: ${c.name} does not fit in the slot`); return ''; }
     const last = i === clips.length - 1;
     const slot = last ? r.seconds - at : show; // the last film holds its final frame to the end of the slot (HyperFrames does that itself)
-    const tag = `    <video id="${id}-v${i}" class="clip" src="assets/media/${c.name}.mp4" muted playsinline data-start="${at.toFixed(3)}" data-duration="${slot.toFixed(3)}" data-hf-media-start-basis="local"${rate > 1 ? ` data-playback-rate="${rate.toFixed(3)}"` : ''} data-track-index="0" style="z-index:${i + 1}"></video>`;
+    const tag = `    <video id="${id}-v${i}" class="clip" src="assets/media/${c.name}.mp4" muted playsinline data-start="${at.toFixed(3)}" data-duration="${slot.toFixed(3)}" data-hf-media-start-basis="local"${c.from ? ` data-media-start="${c.from.toFixed(3)}"` : ''}${rate > 1 ? ` data-playback-rate="${rate.toFixed(3)}"` : ''} data-track-index="0" style="z-index:${i + 1}"></video>`;
     at += show; return tag;
   }).join('\n');
   r.rate = rate; r.clipSum = sum;
@@ -165,16 +168,19 @@ function media(r) {
     #${id} .fallback { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; padding:0 150px; color:${C.grey}; font-size:40px; }
     #${id} .fallback b { color:${C.ink}; font-size:64px; }
     #${id} video { position:absolute; left:0; top:0; width:1920px; height:1080px; object-fit:contain; }
+    #${id} .note { position:absolute; left:80px; bottom:80px; font-size:29px; color:#525252; opacity:0; }
   </style>
   <div id="${id}" data-composition-id="${id}" data-width="1920" data-height="1080">
     <div class="fallback"><b>${esc(r.label)}. ${esc(r.title)}</b><span>Film not on this computer: ${esc(r.clips.join(', '))}</span></div>
-${tags}
+${tags}${r.note ? `\n    <div id="${id}-note" class="note" style="z-index:${clips.length + 1}">${esc(r.note.text)}</div>` : ''}
   </div>
   <script>
     // The card shows only while a film is not on this computer (films are too big for git, Fred); a film that loads hides it.
     const fb = document.querySelector("#${id} .fallback");
     document.querySelectorAll("#${id} video").forEach(v => { const hide = () => { fb.style.display = "none"; }; if (v.readyState >= 1) hide(); v.addEventListener("loadedmetadata", hide); });
-    const tl = gsap.timeline({ paused: true });
+    const tl = gsap.timeline({ paused: true });${r.note ? `
+    tl.fromTo("#${id}-note", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.inOut" }, ${r.note.from ?? 0.3});
+    tl.fromTo("#${id}-note", { opacity: 1 }, { opacity: 0, duration: 0.3, ease: "power2.inOut", immediateRender: false }, ${r.note.to ?? r.seconds - 0.4});` : ''}
     tl.set({}, {}, ${r.seconds});
     window.__timelines["${id}"] = tl;
   </script>
@@ -186,7 +192,7 @@ ${tags}
 for (const f of readdirSync(join(HERE, 'compositions'))) if (/\.html$/.test(f) && !rows.some(r => `${r.id}.html` === f) && !(T.guide && f === 'hud.html') && f !== 'subtitles.html') rmSync(join(HERE, 'compositions', f));
 for (const r of rows) {
   const f = join(HERE, 'compositions', `${r.id}.html`);
-  if (r.clips?.length) { if (r.clips.every(n => fetchClip(n))) writeFileSync(f, media(r)); else console.warn(`WARNING: ${r.label}: no length known for a clip, ${r.id}.html left as it is`); }
+  if (r.clips?.length) { if (r.clips.every(n => fetchClip(n.split('@')[0]))) writeFileSync(f, media(r)); else console.warn(`WARNING: ${r.label}: no length known for a clip, ${r.id}.html left as it is`); }
   else if (r.placeholder !== false || !existsSync(f)) writeFileSync(f, still(r));
 }
 
@@ -249,10 +255,11 @@ ${T.guide ? `      <div id="hud" data-composition-id="hud" data-composition-src=
 </html>
 `);
 
-// read-along.html (Will, 17 Dec): the same film with no voice, each line as a subtitle to read out while recording.
+// node build.mjs --read-along (Will, 17 Dec): index.html becomes the same film with no voice, each line as a subtitle to
+// read out while recording (one root file only: HyperFrames' check fails on two). Plain node build.mjs brings the voice back.
 // Same scenes, same times: a line shows from a moment before its voice would start until it would end, with the
 // speaker's name, so a recording made against it drops into the edit in place of the AI voice.
-// Render: hyperframes render -c read-along.html -o out/grounded-read-along.mp4
+// Render: node build.mjs --read-along && hyperframes render -o out/grounded-read-along.mp4 && node build.mjs
 const subs = rows.flatMap(r => r.takes.map((v, i) => {
   const line = (parts[r.part] || []).find(l => l.take === v);
   return { id: `sub-${r.id}-${i}`, who: line?.who ?? r.speaker, text: line?.text ?? '', start: Math.max(0, r.start + v.at - 0.4), end: r.start + v.at + v.len + 0.15 };
@@ -275,8 +282,8 @@ ${subs.map(s => `    <div id="${s.id}" class="clip sub" data-start="${s.start.to
   </script>
 </template>
 `);
-writeFileSync(join(HERE, 'read-along.html'), readFileSync(join(HERE, 'index.html'), 'utf8')
-  .replace('<!-- made by build.mjs from timeline.json: edit timeline.json, then run node build.mjs -->', '<!-- made by build.mjs: index.html without the voice, with the lines as subtitles to read out (hyperframes render -c read-along.html) -->')
+if (READ_ALONG) writeFileSync(join(HERE, 'index.html'), readFileSync(join(HERE, 'index.html'), 'utf8')
+  .replace('<!-- made by build.mjs from timeline.json: edit timeline.json, then run node build.mjs -->', '<!-- made by build.mjs: the read-along version (node build.mjs --read-along): no voice, the lines as subtitles to read out. Run node build.mjs to get the voiced film back -->')
   .split('\n').filter(l => !l.includes('<audio id="vo-')).join('\n')
   .replace('    </div>\n    <script>', `      <div id="subtitles" data-composition-id="subtitles" data-composition-src="compositions/subtitles.html" data-start="0" data-duration="${total}" data-track-index="3" data-track-kind="captions" data-width="1920" data-height="1080" style="z-index:20"></div>\n    </div>\n    <script>`));
 
@@ -290,4 +297,4 @@ writeFileSync(join(HERE, 'TIMINGS.md'), [
   '# Video timings (made by build.mjs; do not edit by hand)', '',
   `Words from \`${T.script}\`, spoken by the AI voice (or estimated at ${T.wordsPerSecond} words a second without it), plus a silent hold per section. Total **${mmss(total)}**.`, '',
   '| Time | Length | Section | Speaker | Voice | Picture | Note |', '|---|---|---|---|---|---|---|',
-  ...rows.map(r => `| ${mmss(r.start)}–${mmss(r.start + r.seconds)} | ${r.seconds} s | ${r.label}. ${r.title} | ${r.speaker} | ${r.need.toFixed(1)} s | ${r.clips?.length ? r.clips.join(', ') + (r.rate > 1 ? ` (${r.rate.toFixed(2)}x)` : '') : (r.images?.length ? 'still: ' + r.images.join(', ') : 'cream page')} | ${r.need > r.seconds - 0.4 ? '**voice too long for its slot**' : ''} |`), ''].join('\n'));
+  ...rows.map(r => `| ${mmss(r.start)}–${mmss(r.start + r.seconds)} | ${r.seconds} s | ${r.label}. ${r.title} | ${r.speaker} | ${r.need.toFixed(1)} s | ${r.clips?.length ? r.clips.join(', ').replace(/@/g, ' from ') + (r.rate > 1 ? ` (${r.rate.toFixed(2)}x)` : '') : (r.images?.length ? 'still: ' + r.images.join(', ') : 'cream page')} | ${r.need > r.seconds - 0.4 ? '**voice too long for its slot**' : ''} |`), ''].join('\n'));

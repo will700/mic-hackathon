@@ -4,6 +4,8 @@ _2026-12-17, Yoel with Claude. Source: the team call of 17 Dec, steers from Yoel
 
 Change any line that doesn't sound like you; keep the numbers and the limits as they are.
 
+**Changes from the review of 17 Dec (Will, Fred and Yoel; notes shared by Yoel; made by Will with Claude, ~15:45):** part 1 now opens on "how do you know which segmentation models are good?", asks "which is best?" instead of "which one was corrected by a person?", and says before the 3D part that the question comes up in 2D and 3D on every microscope and sample; Fred's lines are more technical (correlated errors, weighted consensus, a brightness and texture model per material), and every line was tightened again to stay under 2:00; the vesicle scores and the image-fit film are out of part 2, the 2D scores stay. In the edit: the techniques film stops after the lamella bars, 2b shows the simple judge v7 picture, and a "Literature review: Valency" line sits under the 40 papers.
+
 **Cut to 2:00 (Will with Claude, 17 Dec, ~15:10; Will: "2 min limit").** The words alone needed about 3:00 at 2.7 words a second, so every part is shorter. Gone: the surf-society line, the volumes line (2c, the 3D order is in part 4), "Big pretrained models ... hadn't seen", "a lamella has to be one piece", the verdict and error-map sentence of 2b (part 3 shows both), "You choose how careful it is" (the dial shows it) and Fred's part 5 line. Yoel's part 3 is unchanged (his film is fixed). The old wording is in git history (`git log -p` on this file). Put back a line only if another goes: `node build.mjs` in `workspaces/fred/video/` prints the total.
 
 **What changed since the skeleton:** Fred's two parts are one, the search first and then the three questions that survived it. The results show a choice of how careful to be, and not one score (Fred). The end says that people stay in, and that the step from redrawing to clicking is the point (Fred).
@@ -37,7 +39,7 @@ Change any line that doesn't sound like you; keep the numbers and the limits as 
 
 *Cut to one lamella image. Its four masks flick over it. Brain tissue and placenta appear beside it at the end.*
 
-**GIORGIA:** Segmentation models are used wherever there's too much data to label by hand. But there's no ground truth to check them against. Here are four masks of one microscope image. One was corrected by a person. Which one?
+**GIORGIA:** How do you know which segmentation models are good, with no ground truth to check them against? Here are four masks of one microscope image. Which is best? The same question comes up in 2D and 3D, on every microscope and sample.
 
 ### 2. How it judges (Fred)
 
@@ -45,11 +47,11 @@ _Changed 17 Dec, ~14:40 (Will: "techniques oversimplifies what we tested and wha
 
 *On screen: `2a_techniques_manim` (29 s, Manim): the 40 techniques as papers, the 219 experiments as dots over three days, then the 40 in their 8 families (two greyed: they need the model, or two halves of the data), then a bar for each thing we tried on the lamellae, coloured kept, dropped or left out, then the vote again on vesicles, then the recipe per object.*
 
-**FRED:** Using Valency, we read forty published techniques and ran over two hundred experiments. On lamellae, letting the masks vote barely beats guessing: the models make the same mistakes. On 3D volumes the vote works. So each object gets its own recipe.
+**FRED:** Using Valency, we reviewed forty quality-assessment methods and ran over two hundred experiments. On lamellae, a majority vote barely beats chance: the models make correlated errors. On 3D volumes, a weighted consensus works.
 
-*On screen: `2a_judge_inside` (37 s, Manim, dev image `img_0147` and its three model masks): where they differ, the materials learned where all agree, each mask scored where they differ, one piece, the order, the verdict curve, the error map.*
+*On screen: `2a_judge_v7` (13 s): one row per object, each giving an order, an error map and a verdict. (Review of 17 Dec: the image-fit film `2a_judge_inside` is out; simple pictures, more technical words.)*
 
-**FRED:** For a lamella, the judge learns what each material looks like where the masks agree, then asks which mask the image supports where they differ. Here a vote would have put the best mask last.
+**FRED:** For a lamella, the judge models each material's brightness and texture where the masks agree, then scores each mask by how well the image supports it where they disagree. Every object ends in an order, an error map and a verdict.
 
 *On screen: `2a_judge_volumes` (17 s, Manim, volumes in 3D): eight vesicle masks around a vote, their scores and the true scores; ten placenta masks with their weights, the copy that counts once; two masks and a question mark.*
 

@@ -33,7 +33,7 @@ Will: no placeholder cards and no script on screen; an AI voice speaks the scrip
 
 Setup once (Kokoro needs Python with two packages; HyperFrames downloads the ~340 MB model on first use): `uv venv ~/.cache/hyperframes/tts-venv --python 3.12 && uv pip install --python ~/.cache/hyperframes/tts-venv/bin/python kokoro-onnx soundfile` (the build finds that venv; elsewhere set `HYPERFRAMES_PYTHON`). Without it the build still runs, warns, and takes each take's length from `clips.json`, so the edit is the same on every computer (only the sound is missing there).
 
-**A second version to record against (Will, 17 Dec): `read-along.html`.** The same film with no voice: each line is a subtitle with the speaker's name, shown from a moment before its AI voice would start until it would end. Read it out while it plays, and the recording drops into the edit at the same times. `node build.mjs` writes it with `index.html`; render it with `hyperframes render -c read-along.html -o out/grounded-read-along.mp4`, or watch it in the preview.
+**A second version to record against (Will, 17 Dec): `node build.mjs --read-along`.** The same film with no voice: each line is a subtitle with the speaker's name, shown from a moment before its AI voice would start until it would end. Read it out while it plays, and the recording drops into the edit at the same times. It turns `index.html` into that version (HyperFrames allows one top-level file): `node build.mjs --read-along && hyperframes render -o out/grounded-read-along.mp4`, then plain `node build.mjs` brings the voiced film back.
 
 ## Will's clips are in (17 Dec, Will with Claude)
 

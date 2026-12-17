@@ -24,7 +24,7 @@
         "will",
         "yoel"
       ],
-      "beat": 1.5
+      "beat": 0.6
     },
     {
       "id": "s1b",
@@ -34,7 +34,7 @@
       "lines": [
         4
       ],
-      "beat": 1,
+      "beat": 0.6,
       "placeholder": true,
       "picture": "The Grounded name card.",
       "source": "Will's 1b_name_card + Fred's logo",
@@ -51,7 +51,7 @@
       "lines": "rest",
       "beat": 1,
       "placeholder": true,
-      "picture": "One lamella image, its four masks flick over it; vesicles and placenta beside it at the end. Hold on 'right?'.",
+      "picture": "Four masks flick over one lamella image, then \"Which is best?\" over all four, the best marked; then lamella, vesicles and placenta: 2D and 3D, three microscopes.",
       "source": "Will's 1c_four_masks, 1c_three_datasets",
       "status": "In the edit (Will's clips, 17 Dec)",
       "clips": [
@@ -70,12 +70,17 @@
       ],
       "beat": 1,
       "placeholder": true,
-      "picture": "The techniques by family, with real results: kept, dropped, left out.",
+      "picture": "The search: 40 papers, 219 experiments, the families, then the lamella bars (2D scores). The vesicle scores are cut (review of 17 Dec).",
       "source": "Will's techniques scene (Manim) and 2a clips",
       "status": "In the edit (Will's clips, 17 Dec)",
       "clips": [
-        "2a_techniques_manim"
-      ]
+        "2a_techniques_manim@0-20.6"
+      ],
+      "note": {
+        "text": "Literature review with Valency",
+        "from": 0.3,
+        "to": 6
+      }
     },
     {
       "id": "s2b",
@@ -87,11 +92,11 @@
       ],
       "beat": 1,
       "placeholder": true,
-      "picture": "Judge v7 step by step on lamella img_0147: materials, one piece, a vote would put the best mask last, the curve, the error map.",
+      "picture": "Judge v7 as it is: one row per object, each giving an order, an error map and a verdict (review of 17 Dec: simple picture; the image-fit film is out).",
       "source": "Will's 2a_judge_inside / method scene",
       "status": "In the edit (Will's clips, 17 Dec)",
       "clips": [
-        "2a_judge_inside"
+        "2a_judge_v7"
       ]
     },
     {
