@@ -111,14 +111,14 @@ for free. Source: the site's Resources page, read 15 Dec. Thermo Fisher sponsors
 **2025 (68 submissions, H-001 to H-068)**
 
 _Detail added 15 Dec by Will's Claude from a crawl of https://kaliningroup.github.io/mic_hackathon_2/awards/,
-/submissions/ and the winners' GitHub READMEs. No winner's 1-2 page summary could be read (Google Docs and Box need a
-sign-in), and no judges' comments are published: the awards page says only "based on judging scores and sponsor
+/submissions/ and the winners' GitHub READMEs. (Corrected 17 Dec: the summaries and videos can be opened without a
+sign-in; how, and what the 13 videos look like: `2026-12-17-winning-video-skeletons.md`.) Also, no judges' comments are published: the awards page says only "based on judging scores and sponsor
 selections". 13 distinct projects won something, and several won two prizes._
 
 | ID | Prize | Project | What it did | Repo |
 |---|---|---|---|---|
 | H-051 | Overall winner $7,000, plus Mat3ra $5,000 compute | Interpretable Digital Twins for Autonomous STEM Aberration Correction (Berkeley Lab, Peter Ercius) | A language-model agent loop ("gate → measure → decide → apply") corrects aberrations. The rules it learns are written to a readable `decision_rules.md` and compiled into a standalone program with no language model in it. Has `--mock` and `--dry-run` modes | https://github.com/tyh0123/RL_STEM |
-| H-065 | Second overall $3,000, plus Polaron $1,000 | Autonomous identification of metal microstructure by latent-space mapping that steers the microscope (EBSD) | Not readable (on Box) | Box only |
+| H-065 | Second overall $3,000, plus Polaron $1,000 | Autonomous identification of metal microstructure by latent-space mapping that steers the microscope (EBSD) | An encoder turns each diffraction pattern into 128 numbers; where neighbouring points differ, the scan adds points between them, in a loop. Shown on recorded data: the summary says microscope control "was not implemented" | Box only |
 | H-068 | Covalent second $3,000 | TwinSpec: a digital twin for GIWAXS X-ray scattering | A data twin, an instrument twin, and a planner that suggests settings | https://github.com/twinspec, https://www.twinspec.org |
 | H-064 | Covalent third $2,000 | RONIN: reads aberrations from a Ronchigram | Two notebooks, no README | https://github.com/msunda17/RONIN |
 | H-043 | Theia $1,000, plus DENS mystery prize | **NanORange: vesicle and particle detection and sizing in cryo-TEM** | Denoise, Otsu threshold, separate touching particles, fit circles and ellipses, report size statistics, then an explicit **human review** step. No accuracy numbers given | https://github.com/MJRaei/NanORange |
