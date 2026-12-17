@@ -1,8 +1,0 @@
-who: fred
-why: full-res label-free Judge v7 sweep born from Fred's 8/10 blind human wins (Student-t Mahalanobis fix, bounded dark-crack prior, full-res disputed Vacuum/Lamella directional edge alignment, Hessian cracks, local ring contrast); strictly look half -> pre-registered top-2 locked check half
-command: uv run workspaces/fred/visual-puzzles/ws_fullres_clues.py --workers 16 --out workspaces/fred/visual-puzzles/out_fullres
-memory: 32G
-gpu: 0
-hours: 1
-outputs: workspaces/fred/visual-puzzles/out_fullres
-status: withdrawn by Fred (16 Dec, 19:10): Yoel already tested these same ideas on the look half on top of judge v6 and every one made it worse (docs/notes/2026-12-16-judge-audit-and-v6.md, "Fred's ideas tested"). Please do not run.

@@ -1,8 +1,0 @@
-who: yoel
-why: train 5-slice 2.5D U-Net distilled from Active-Region STAPLE soft targets on loop vols only (fixed per Fred's overfitting audit: single sealed-locked variant on labelled + own-model E22 Accept check using fair_line)
-command: uv run workspaces/yoel/judge-audit/ws_ref_25d_staple.py --out workspaces/yoel/judge-audit/out_ref_25d
-memory: 48G
-gpu: 24G
-hours: 1
-outputs: workspaces/yoel/judge-audit/out_ref_25d
-status: done (exit 0 in 12 min, 17:48 to 17:59 UTC, commit 37039d58; report, summary and CSVs in shared/compute/results/yoel-vesicle-25d-staple-ref/; the two ONNX models, 31 MB each, stay on the workstation in data/_work/team-runs/yoel-vesicle-25d-staple-ref/repo/workspaces/yoel/judge-audit/out_ref_25d/)

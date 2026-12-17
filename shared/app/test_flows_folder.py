@@ -4,7 +4,7 @@
 # ///
 """The first minutes, and a folder of their own, as a person does it: uv run shared/app/test_flows_folder.py [chrome, msedge, or the path of a browser]
 
-Walks the flows A1 to A5 and B1 to B14 of workspaces/yoel/flows/EXPECTED.md that matter most, in a browser, with the real tool as a process of its own that is also killed and started again.
+Walks the flows that matter most, in a browser, with the real tool as a process of its own that is also killed and started again.
 It stops at the first one that fails, and says its number. It has its own home folder, so it neither sees nor changes what you opened before. About a minute. It ends by itself after three."""
 import contextlib, json, os, pathlib, shutil, socket, subprocess, sys, tempfile, threading, time, urllib.error, urllib.request
 import numpy as np

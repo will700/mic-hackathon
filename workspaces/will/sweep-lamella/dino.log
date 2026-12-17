@@ -1,8 +1,0 @@
-Loading weights:   0%|          | 0/223 [00:00<?, ?it/s]Loading weights: 100%|██████████| 223/223 [00:00<00:00, 3187.29it/s]
-features done
-fit_dino4                top1 18.9% rank 2.68 rho -0.10 8b 19% 16b 16% folds 19% 4% 27% 19% 27%
-fit_dino4+int            top1 39.4% rank 2.08 rho +0.14 8b 42% 16b 21% folds 22% 37% 19% 65% 54%
-fit_dino8                top1 15.9% rank 2.72 rho -0.04 8b 17% 16b 11% folds 11% 19% 12% 27% 12%
-fit_dino8+int            top1 35.6% rank 2.14 rho +0.14 8b 40% 16b 11% folds 15% 33% 19% 69% 42%
-fit_dino16               top1 15.2% rank 2.73 rho -0.04 8b 15% 16b 16% folds 19% 15% 12% 15% 15%
-fit_dino16+int           top1 28.0% rank 2.48 rho +0.04 8b 30% 16b 16% folds 19% 22% 35% 42% 23%

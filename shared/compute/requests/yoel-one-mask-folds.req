@@ -1,8 +1,0 @@
-who: Yoel (agent K)
-why: is the error map of ONE lamella mask in judge v6 any good with our reference model? Fair test: five models by your recipe l_s0, each used only on the milling sequences it never saw (the shipped lam_l_s0 learned from the same images). Decides what the app shows a lab with one model
-command: uv run workspaces/yoel/one-mask/train_folds.py && uv run workspaces/yoel/one-mask/measure.py lamella folds v6
-memory: 24G
-gpu: 12G
-hours: 1
-outputs: data/_work/one-mask/csv
-status: done (exit 0 in 11 min, 20:35 to 20:46 UTC, 16 Dec, commit 43dc01cc; peak 3.2 GB RAM of the 24 GB cap). Table in shared/compute/results/yoel-one-mask-folds/report.md: 19% of the red is really wrong (16 to 22), the red covers 62% of what is wrong (59 to 65), 32% of masks have a real mistake among the first 3 places. The CSV (88 KB) and the five fold models (30 MB each) stay on the workstation in data/_work/one-mask/ until Will says yes to sending them

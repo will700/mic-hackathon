@@ -4,8 +4,7 @@
 # ///
 """Makes mask_inbox/sample, mask_inbox/scene and loop/scene from the lamella set in data/fibsem: uv run shared/app/make_sample.py
 
-The images were chosen by eye, so that they do not look alike: most are accepted, some need a person, and two are really bad. How the judge sees
-them is in README.md, "The sample and the tour". The reader gives dev images only and never the mask a person corrected. Nothing is changed but the size."""
+The images were chosen by eye, so that they do not look alike: most are accepted, some need a person, and two are really bad. The reader gives dev images only and never the mask a person corrected. Nothing is changed but the size."""
 import json, os, pathlib, shutil
 import tifffile
 os.environ["GROUNDED_DEV"] = "1"  # our own view of data/fibsem: dev images only, and the masks by the name of their model

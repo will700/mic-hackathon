@@ -19,7 +19,7 @@ const ICONS = {
 
 // The page: #/ (inbox), #/case/<id>, #/start and #/open (start.js), #/models (models.js). It shows what is in the results folder and works out no score.
 // The same page under /sample/ is about the sample images: its own run and its own answers, apart from what the person has open.
-// It began as a copy of workspaces/yoel/mockup/app. No framework and no build step.
+// No framework and no build step.
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const icon = (n, size = 16) => `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true">${ICONS[n]}</svg>`;
@@ -161,7 +161,7 @@ const AGAIN = 'The same files came again';
 const mistakes = (n) => (n < 2 ? 'a mistake' : `${n} mistakes`);
 const best = (c) => c.masks[c.order[0]];
 // How many places of a mask the tool asks about by itself. They are the first in its list: the sure ones, where most other masks say
-// something else. With fewer than two others nothing can be sure, and it asks about the biggest. Why: workspaces/yoel/review-order/EVAL.md
+// something else. With fewer than two others nothing can be sure, and it asks about the biggest.
 const ROUND = 6, MOST = 24,  // MOST: the tool keeps no more than these (judging.py)
   compared = (c) => c.masks.length > 2,
   byOverlap = (c) => c.verdict[mode] === 'review' && !c.cuts && /Below .* the tool asks you/.test(c.limit),  // a volume: its limit is on the overlap, and the score can be 100 there. So the page says that limit, and no score
@@ -474,7 +474,7 @@ function caseView(c, checking) {
   }
 
   /* A or B: the place twice, as this mask has it and as the others have it. Which is which is never said, and nothing in the page tells it.
-     The order comes from the place itself, so it is the same when they come back. Why: workspaces/yoel/review-order/EVAL-2.md */
+     The order comes from the place itself, so it is the same when they come back. */
   const views = [...document.querySelectorAll('.pair canvas')], eye = { x: 0, y: 0, s: 1 };  // eye: the point in the middle of both pictures, and their scale
   const pairs = (f) => compared(c) && f.sure && f.others != null;
   const ab = () => st.step === 'check' && !st.naming && pairs(flags()[st.flag]);

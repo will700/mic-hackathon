@@ -1,8 +1,0 @@
-who: yoel
-why: validate active-region LOO-STAPLE vs shipped median_dice across all 67 given volumes + 11 own trained models (real model mistakes) + 3-mask draws + outlier stress
-command: uv run workspaces/yoel/judge-audit/ws_staple_full_bench.py --out workspaces/yoel/judge-audit/out_staple_bench
-memory: 32G
-gpu: 0
-hours: 1
-outputs: workspaces/yoel/judge-audit/out_staple_bench
-status: done (exit 0 in 4m45s, ran with --with torch since train3d imports torch; outputs in shared/compute/results/yoel-staple-full-bench/)

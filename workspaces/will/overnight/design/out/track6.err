@@ -1,8 +1,0 @@
-/home/will/code/mic-hackathon-overnight/workspaces/will/overnight/design/track6.py:16: DtypeWarning: Columns (8: kind) have mixed types. Specify dtype option on import or set low_memory=False.
-  G = pd.read_csv(_full if _full.exists() else K.D / "regions.csv.gz")  # full table on the workstation; git holds a 25% 3D sample
-/home/will/.cache/uv/environments-v2/track6-2cccf36faa303f72/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1396: RuntimeWarning: All-NaN slice encountered
-  return _nanquantile_unchecked(
-/home/will/code/mic-hackathon-overnight/workspaces/will/overnight/design/track6.py:31: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
-  "one-mask maps (no other masks)": G[one].mean(1),
-/home/will/code/mic-hackathon-overnight/workspaces/will/overnight/design/track6.py:32: Pandas4Warning: Starting with pandas version 4.0 all arguments of mean will be keyword-only.
-  "all maps": G[[c for c in G if c.startswith("n_")]].mean(1),

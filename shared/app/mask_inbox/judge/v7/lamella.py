@@ -1,7 +1,7 @@
-"""Lamellae: flat images with five materials. From judge_v6.py: _several_lamella, _energy_v6 (checks.image_fit) and _few_lamella.
+"""Lamellae: flat images with five materials.
 
 Three or more masks: the first one is the mask that fits the image best where the masks differ, and a mask whose lamella is in pieces comes
-after those in one piece (Fred's rule). The others follow by how far each agrees with the rest. The score comes from how far the first one agrees.
+after those in one piece (a lamella is one slab). The others follow by how far each agrees with the rest. The score comes from how far the first one agrees.
 One or two masks: each is judged alone, by five checks of its shape and its borders. A person decides."""
 import numpy as np
 from scipy import ndimage as ndi
@@ -58,7 +58,7 @@ def several(image, masks, bits16):
     return settle(out, agree)
 
 
-# The middle and the spread of each check over the masks of our dev images: LAMELLA_1M_STATS in judge_v6.py
+# The middle and the spread of each check over the masks of our 132 development images
 USUAL = {"crumbs": (-0.023341, 0.181303), "lamella": (0.0, 5.3e-05), "platinum": (0.0, 0.0), "holes": (0.0, 3.6e-05), "edge": (0.704776, 0.067609)}
 
 

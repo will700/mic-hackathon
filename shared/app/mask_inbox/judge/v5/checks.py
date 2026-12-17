@@ -1,6 +1,4 @@
-"""The single checks of the judge: one number for one mask, higher is better. The work of Will and his overnight Claude:
-workspaces/will/overnight/techniques.py, with only what the judge uses. The maths is theirs, unchanged. Only the sentences are ours,
-written for someone who does not know our notes. test_app.py compares the two.
+"""The single checks of the judge: one number for one mask, higher is better.
 
 Each check gets the image, the mask and what was worked out once for the image (features), and returns value, map and reason. The map
 says where the mask looks wrong, and is None for most checks."""

@@ -1,3 +1,0 @@
-time,version,measures,one_piece_rule,look_per_image,look_per_sequence,check_per_image,check_per_sequence
-2026-12-16 13:34,Judge version 5,image fit with short border (judge version 5),False,0.5846,0.4791,0.597,0.522
-2026-12-16 13:34,"One piece, then judge version 5",image fit with short border (judge version 5),True,0.6,0.4859,0.7164,0.6291

@@ -1,5 +1,4 @@
-"""The checks that judge v7 has and v5 has not. image_fit: workspaces/yoel/judge-audit/judge_v6.py. impossible, suspects and shared: EM-3 and EM-4 in
-shared/night2/error_maps_zero_nn.py. The maths is theirs, unchanged. Only the sentences are ours, written for someone who does not know our notes.
+"""The checks that judge v7 has and v5 has not.
 The others are those of v5, and can be used from here."""
 import numpy as np
 import scipy.ndimage as ndi
@@ -31,7 +30,7 @@ def impossible(m):
 
 
 def suspects(img, m):
-    """A map for one mask of a lamella (EM-3): what cannot be right, borders where the image has only a weak edge, and less and less away from a border."""
+    """A map for one mask of a lamella: what cannot be right, borders where the image has only a weak edge, and less and less away from a border."""
     border = ndi.morphological_gradient(m, size=3) > 0; far = ndi.distance_transform_edt(~border).astype(np.float32); grad = ndi.gaussian_gradient_magnitude(img, 1.5)
     usual = float(np.median(grad[border])) if border.any() else 1.0
     out = np.maximum(.42 * np.exp(-far / 2), (far <= 2.5) * np.clip(1 - grad / max(usual, 1e-5), 0, 1) * .55); out[impossible(m)] = .96
@@ -39,7 +38,7 @@ def suspects(img, m):
 
 
 def shared(img, ms, agree):
-    """A map for each of three masks of a lamella (EM-4): where the others say something else, and a little also where the image does not look like what the
+    """A map for each of three masks of a lamella: where the others say something else, and a little also where the image does not look like what the
     mask says, so that a mistake all three make can be seen."""
     sd = np.sqrt(np.maximum(ndi.gaussian_filter(img * img, 3.0) - (m3 := ndi.gaussian_filter(img, 3.0)) ** 2, 0)); n, trust = len(ms), np.array([.5 + .5 * a for a in agree], np.float32)
     F = np.stack([m3, ndi.gaussian_filter(img, 8.0), np.log(sd + 1e-3)], -1).reshape(-1, 3).astype(np.float64); F = (F - F.mean(0)) / (F.std(0) + 1e-6)

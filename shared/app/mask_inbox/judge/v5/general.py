@@ -1,7 +1,4 @@
-"""The judge for an object nobody described. The work of Will's day-run Claude: workspaces/will/dayrun/reference/judge_general.py, with the
-checks from workspaces/will/overnight/techniques.py. The maths is theirs, unchanged, and test_app.py compares the two. Ours are the sentences, and
-with one or two masks the last step of the map (stretches).
-How good it is: workspaces/will/dayrun/e27/report_e27.md.
+"""The judge for an object nobody described.
 
 Three or more masks: ordered by how far each agrees with the others. One or two: by loose pieces, and by whether the borders lie on edges in
 the image. No limit was ever set for such an object, so a person decides about every image."""
@@ -9,7 +6,7 @@ import numpy as np
 import scipy.ndimage as ndi
 from . import checks
 
-LARGE = {2: 4e6, 3: 40e6}  # an image with more pixels is made smaller first, as Will asks for big volumes
+LARGE = {2: 4e6, 3: 40e6}  # an image with more pixels is made smaller first
 PERSON = "The tool knows no limits for this kind of object, so a person always decides."
 
 

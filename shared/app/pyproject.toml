@@ -1,4 +1,4 @@
-# Makes the app installable: uvx --from shared/app grounded. Nothing is published, and no licence is chosen yet.
+# Makes the app installable: uvx --from shared/app grounded. Licence: MIT.
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"

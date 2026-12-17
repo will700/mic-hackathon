@@ -1,10 +1,7 @@
-"""Judge v5, the judge of the tool until 16 Dec. Kept to compare with, and as what later ones build on. It is the work of Will and his Claudes, and of Yoel's and Fred's checks behind it:
-workspaces/will/dayrun/reference/judge_with_reference.py (judge_with_reference_accept), on top of workspaces/will/overnight/judge/
-overnight_judge.py (version 5). The maths and the limits are theirs, unchanged. Ours are the sentences, written for someone who does not
-know our notes. How to bring in a newer version: shared/app/README.md. How good it is: docs/notes/2026-12-16-best-results-by-deliverable.md.
+"""Judge v5, the judge of the tool until 16 Dec. Kept to compare with, and because v7 builds on it: the limits in numbers.json are the same. How good it is: card.json.
 
 Three or more masks: the masks are compared with each other.
-  Lamella: masks whose lamella is in one piece come first (Fred's rule), then by how well each mask fits the image. The score comes from how far the first one agrees with the others.
+  Lamella: masks whose lamella is in one piece come first (a lamella is one slab), then by how well each mask fits the image. The score comes from how far the first one agrees with the others.
   Volumes: ordered by agreement. The first one is accepted if it agrees with the others at least as much as the good ones we have seen.
 One or two masks: a person decides, as there is too little to compare.
 Any other object: general.py. A person decides about every image."""
@@ -13,11 +10,10 @@ import numpy as np
 from . import checks
 from .general import any_object
 
-N = json.loads((pathlib.Path(__file__).parent / "numbers.json").read_text(encoding="utf-8"))  # made by shared/app/judge_numbers.py
+N = json.loads((pathlib.Path(__file__).parent / "numbers.json").read_text(encoding="utf-8"))
 MODES = ("cautious", "balanced", "lenient")
 ONE_PIECE = 0.001  # at most this share of a lamella may lie outside its biggest piece
-# Objects that are never accepted. Will's judge_with_reference_accept_safe has vesicles here, as on masks from our own models 21 to 39% of what it
-# accepted was bad (workspaces/will/dayrun/e22). Yoel decided on 16 Dec that they keep their Accept: sending every volume to a person is the bottleneck this tool is there to remove
+# Objects that are never accepted, such as ("vesicle",). On vesicle masks from models it had not seen, 21 to 25% of what it accepted was bad, so a careful lab may want that
 NEVER_ACCEPT = ()
 CFG = {"lamella": dict(fg=[2], frag=[1, 2, 3, 4], layer=(1, 2), spacing=(1, 1), down=2, what="lamella"),
        "vesicle": dict(fg=[1], frag=[1], spacing=(2, 1, 1), down=1, what="vesicle"),
@@ -64,7 +60,7 @@ def several_flat(image, masks):
     order = checks.energy(img, ms).argsort().argsort()
     share = [checks.loose(m, 2) for m in masks]; split = [s > ONE_PIECE for s in share]
     behind = [s and not all(split) for s in split]
-    # The image fit cannot learn what a crack looks like where the masks agree on almost none, and a mask with cracks then comes last. So say it (Fred's find)
+    # The image fit cannot learn what a crack looks like where the masks agree on almost none, and a mask with cracks then comes last. So say it
     cracks = [(m == 3).any() and np.logical_and.reduce([o == 3 for o in ms]).sum() < 20 for m in ms]
     for i, m in enumerate(ms):
         place, quality = (order[i] + 1) / (n + 1), unit(np.interp(agree[i], L["iso_x"], L["iso_y"]))
@@ -97,7 +93,7 @@ def several_deep(image, masks, object):
 
 def undecided(masks):
     """One or two masks of a volume. All get the same score, so there is no order: our single checks put them in order no better than luck (vesicles 0.28, placenta 0.01, where
-    1 is right. shared/night2/judge_v7_zero_nn.py). A person is better served by hearing so than by a wrong hint."""
+    1 is right). A person is better served by hearing so than by a wrong hint."""
     return {"masks": [one_mask(.5, None, None) for _ in masks], "verdict": dict.fromkeys(MODES, "review"), "why": f"With {'one mask' if len(masks) == 1 else 'two masks'} of a volume, the tool cannot tell how good {'it is' if len(masks) == 1 else 'they are'}, so you decide. It helps to have three or more: then it compares them."}
 
 

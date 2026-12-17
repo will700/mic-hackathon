@@ -1,4 +1,4 @@
-/* Tokens, components and layout of workspaces/yoel/mockup/app in one file. Rules: design-system.html there. */
+/* Tokens, components and layout in one file. */
 /* Inter comes with the tool, so every computer shows the same letters, also without a network. Version 4.1, cut down to the weights and the
    characters of the page. Its licence is inter-LICENSE.txt. A character that is not in it, in a file name, comes from the system's font */
 @font-face { font-family: "Inter"; src: url(inter.woff2) format("woff2"); font-weight: 400 600; font-display: swap; }

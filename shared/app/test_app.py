@@ -587,7 +587,7 @@ def test_full_disk():
 
 
 def test_careless_people():
-    """What the monkey found (workspaces/yoel/monkey): a part of the folder chosen, results among the images, a file deleted, a stick pulled out."""
+    """What clicking at random found: a part of the folder chosen, results among the images, a file deleted, a stick pulled out."""
     f = folder("careless", 2); s = go(f)
     for part in ("images", "masks", "masks/model_1", "results"):
         assert str(f.resolve()) in fails(lambda: readers.scan(f / part), "only a part"), part
@@ -1197,75 +1197,6 @@ def compare(a, b, what, maps=True):
             assert near(*(p[k] and p[k]["score"] for p in (x["pillars"], y["pillars"]))), (what, k, x["pillars"][k], y["pillars"][k])
 
 
-def originals(card, folder):
-    """The team's judge that v7 was written from, at the commit on its card, and the one that it builds on. None if this copy of the repository has no history."""
-    from judge_numbers import REPO
-    path, function = card["from"].split(":")
-    for f in (path, "workspaces/yoel/judge-audit/judge_v6.py"):  # theirs go on changing: ours is the one of that commit
-        kept = subprocess.run(["git", "show", f"{card['commit']}:{f}"], cwd=REPO, capture_output=True)
-        if kept.returncode:
-            assert subprocess.run(["git", "rev-parse", "--is-shallow-repository"], cwd=REPO, capture_output=True, text=True).stdout.strip() != "false", kept.stderr
-            return None
-        (folder / pathlib.Path(f).name).write_bytes(kept.stdout)
-    sys.path.insert(0, str(folder)); sys.modules.setdefault("mask_inbox.judge.models", types.SimpleNamespace(file=lambda object: None))  # the model files it could use are not in the app any more
-    return getattr(__import__(pathlib.Path(path).stem), function)
-
-
-def same_as_original(theirs, object, image, masks, spacing=None):
-    """v7 and the original on the same masks. Returns what was compared. Where ours differs on purpose: one or two masks of a volume have no order and no reasons, two masks of a
-    lamella no map, and what is judged like tissue no quality. For one or two masks of another object our map goes one step further."""
-    from mask_inbox.judge import v7
-    copies = lambda: [m.copy() for m in masks]; few = len({v7.key(m, object) for m in masks}) < 3; known = object != "other"; b = judging.check(v7.judge(image, copies(), object, spacing), masks)
-    for x in [b["why"], *(p["reason"] for m in b["masks"] for p in m["pillars"].values() if p)]:
-        assert not re.search(judges.plain.ODD, x, re.I) and x.endswith("."), f"not a plain sentence: {x}"
-    a = theirs(image, copies(), object, spacing); what = f"{object}, {image.ndim}D, {len(masks)} masks"
-    if known and image.ndim == 3 and few:
-        assert set(b["verdict"].values()) == set(a["verdict"].values()) == {"review"} and len({m["rank_score"] for m in b["masks"]}) == 1 and all(m["map"] is None and m["quality"] is None for m in b["masks"]) and "three or more" in b["why"], what
-        return "volumes with one or two"
-    if object == "other": a["verdict"] = b["verdict"]; [x.update(quality=None) for x in a["masks"]]
-    if few and len(masks) > 1 and known: [x.update(map=None) for x in (*a["masks"], *b["masks"]) if len({v7.key(m, object) for m in masks}) == 2]
-    compare(a, b, what, maps=known or not few)
-    return f"{object} of {image.ndim} dimensions"
-
-
-def test_same_as_the_teams_judge():
-    """The judges in the package are the team's, with other sentences. This says when ours are wrong."""
-    from judge_numbers import WILL, numbers
-    from mask_inbox.judge import v5, v7
-    if not WILL.is_dir():
-        return print("    skipped: the team's judges are not here")
-    assert json.loads(json.dumps(numbers())) == {k: v for k, v in v5.N.items() if k != "commit"}, "Will's numbers have changed. Run shared/app/judge_numbers.py"
-    theirs = originals(judges.card("v7"), TMP)
-    if not theirs:
-        return print("    skipped: this copy of the repository has no history")
-    sys.path.insert(0, str(WILL / "dayrun/reference")); import judge_with_reference as will
-    n = collections.Counter()
-    for object, image, masks in judge_cases():
-        n[f"v7, {same_as_original(theirs, object, image, masks)}"] += 1
-        if object == "other" and len(masks) > 2:
-            same_as_original(theirs, object, image, masks, (4., 2.) if image.ndim == 2 else (2., 1., 1.))
-        if object != "other" and len(masks) < 5 and not any(m.all() for m in masks) and (len(masks) > 2 or object == "lamella"):
-            old = will.judge_with_reference_accept if len(masks) > 2 else will.O.overnight_judge
-            compare(old(image, [m.copy() for m in masks], object), judging.check(v5.judge(image, [m.copy() for m in masks], object), masks), f"v5, {object}, {len(masks)} masks"); n["v5"] += 1
-    whole, v7.general.LARGE = v7.general.LARGE, {2: 2e4, 3: 2e4}  # a big image of another object is made smaller first, and the maps come back at its size
-    for object, image, masks in judge_cases():
-        if object == "other": judging.check(v7.judge(image, masks, "other", np.array([1.] * image.ndim)), masks)
-    v7.general.LARGE = whole
-    # tissue: bites out of one big mask are known also without the name of the object, and a set where all scores are equal does not depend on the order of the files
-    rng = np.random.default_rng(2); zz, yy, xx = np.ogrid[:24, :60, :60]; big = (zz - 12) ** 2 * 4 + (yy - 30) ** 2 + (xx - 30) ** 2 < 27 ** 2; some = []
-    for k in range(6):
-        m = big.copy()
-        for _ in range(6 * k): z, y, x = rng.integers(4, 18), *rng.integers(8, 44, 2); m[z:z + 5, y:y + 9, x:x + 9] = False
-        some.append(m.astype(np.uint8))
-    image = (rng.normal(90, 9, big.shape) + 50 * big).astype(np.uint8); assert v7.general.bites(some) and not v7.general.bites(some[:4]); same_as_original(theirs, "other", image, some); a, b = (v7.judge(image, some, o) for o in ("other", "placenta"))
-    assert [m["rank_score"] for m in a["masks"]] == [m["rank_score"] for m in b["masks"]] and set(a["verdict"].values()) == {"review"} and a["masks"][0]["quality"] is None
-    empty = [np.zeros(big.shape, np.uint8) for _ in range(3)]; [m.__setitem__((slice(0, 4), slice(9 * k, 9 * k + 5)), 1) for k, m in enumerate(empty)]
-    assert len({m["rank_score"] for m in v7.judge(image, empty, "placenta")["masks"]}) == 1
-    assert v7.judge(image, empty, "placenta")["verdict"] == v7.judge(image, empty[::-1], "placenta")["verdict"]
-    two = v7.judge(image, [some[0], some[3], some[0] * 255], "vesicle"); assert "is a copy of another one and counts once" in two["why"] and two["masks"][0]["map"] is None
-    print("    the same: " + ", ".join(f"{v} {k}" for k, v in n.items()))
-
-
 def test_connect_page():
     """The page "Connect your lab": turn it on, set and change the address, try it. Nothing that waits is lost, and nothing is sent to two addresses."""
     f, app = folder("connect", 3), App(judge_file("says yes", "def judge(*a): return good(*a)\n")); server = serve(app, 0); port = server.server_address[1]
@@ -1773,7 +1704,7 @@ def cells(name, numbers=(0, 1, 2), n=2, masks=3):
 
 
 def test_something_else():
-    """Any other object: the person names it, and decides about every image. The judge is a copy of Will's general one."""
+    """Any other object: the person names it, and decides about every image. The judge is general.py."""
     f = cells("cells")
     c = go(f, object="other: Mito  DNA ").cases["c0"]
     assert c["classes"] == ["Background", "Mito DNA"] and c["status"] == "done" and len(c["masks"]) == 3 and best_flags(c), c

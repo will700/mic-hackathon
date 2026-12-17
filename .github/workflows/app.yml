@@ -1,6 +1,6 @@
 name: The app on Windows and Linux
 on:
-  workflow_dispatch:  # by hand only: gh workflow run app.yml --ref BRANCH. Why: shared/app/README.md, "Windows and Linux"
+  workflow_dispatch:  # by hand only: gh workflow run app.yml
 permissions:
   contents: read
 concurrency:

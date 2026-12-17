@@ -1,7 +1,0 @@
-/home/will/code/mic-hackathon-overnight/workspaces/will/overnight/designs.py:76: RuntimeWarning: Mean of empty slice
-  return np.where(np.all(np.isnan(A), axis), 0.0, np.nanmean(A, axis))
-/home/will/code/mic-hackathon-overnight/workspaces/will/overnight/designs.py:76: RuntimeWarning: Mean of empty slice
-  return np.where(np.all(np.isnan(A), axis), 0.0, np.nanmean(A, axis))
-/home/will/code/mic-hackathon-overnight/workspaces/will/overnight/designs.py:76: RuntimeWarning: Mean of empty slice
-  return np.where(np.all(np.isnan(A), axis), 0.0, np.nanmean(A, axis))
-mito 18816 design rows

@@ -2,8 +2,8 @@
 # requires-python = ">=3.11"
 # dependencies = ["numpy"]
 # ///
-"""Checks that a judge returns what the product needs. The format and the reasons are in
-docs/notes/2026-12-15-product-system-design.md, "The interface".
+"""Checks that a judge returns what the product needs. The format is explained in
+shared/app/mask_inbox/docs/writing-a-judge.md.
 
     from judgement import check
     check(judge(image, masks, "lamella"), masks)      # raises ValueError and says what is wrong

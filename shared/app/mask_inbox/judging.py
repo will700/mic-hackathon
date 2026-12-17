@@ -19,13 +19,13 @@ except ImportError:
 
 FLAT, DEEP, SLICES, ROW = 768, 256, 64, 8  # longest side of a flat picture, of a slice, slices shown, slices in a row
 SUSPECT = 0.5                              # a pixel of the judge's map counts as likely wrong from here up
-LEAST, LEAST_DEEP, LEAST_ALONE = 200, 60, 4 # smallest place in display pixels: in a flat image, in a volume, and with one mask. Chosen in workspaces/yoel/one-answer
+LEAST, LEAST_DEEP, LEAST_ALONE = 200, 60, 4 # smallest place in display pixels: in a flat image, in a volume, and with one mask.
 WINDOW = 96                                # of a place in a volume, at most this many display pixels of a slice are asked about, so that a person sees what it is about
 ASKED = 6                                  # how many places the page asks about at first: ROUND in app.js
 TANGLED = 30                               # a question about a volume whose two pictures have more separate pieces than this is asked last, as nobody can see what it is about. On 10 volumes the first one had up to 14, or 66 and 68
 MOST = 24                                  # how many places to keep. 63 fit in the file. The page asks about a few of them
 DISK = np.hypot(*np.mgrid[-3:4, -3:4]) < 3.5  # a bridge thinner than this, in display pixels, does not join two places
-SURE = 0.75                                # a place is sure when more than this share of the other masks disagree there, on average, and there are two or more. Tested: workspaces/yoel/review-order/EVAL.md
+SURE = 0.75                                # a place is sure when more than this share of the other masks disagree there, on average, and there are two or more.
 
 
 # The only place that knows how a judge names its reasons. Everything after it, on screen and in the files, shows a list: any
@@ -411,13 +411,13 @@ def judge_arrays(case, kind, judge, cuts, entry, seen):
             marks[-1] &= np.any([m_ != masks[len(marks) - 1] for m_ in masks], 0)
         # With three or more masks the judge's map says where the places are. How sure each place is comes from counting the other masks, also
         # for a judge from outside: "sure" then means what the page says (most of them disagree), and the order of the places was measured
-        # with this count, not with a judge's own values (workspaces/yoel/review-order/EVAL.md, workspaces/yoel/adaptive-triage/README.md, test 4)
+        # with this count, not with a judge's own values
         warm.append(heat(cube(map), fz, f) if len(masks) < 3 else np.mean([small[len(warm)] != m for k, m in enumerate(small) if k != len(warm)], 0, dtype=np.float32))
         del map
     bad = np.stack([shrink(cube(m), fz, f, how).astype(bool) for m in marks])
     # With one or two masks our judge's map is not worth showing. Two masks have none. For one mask of a lamella, most of what it marks is too thin to be seen, and the biggest red
     # place can be right (looked at ten images, 17 Dec). It is better to say that nobody knows than to send a person to wrong places, or to let them think that all is well.
-    # A judge from outside is shown as it is. Measured: workspaces/yoel/one-mask and shared/night2/out_em3_red_calibration.md
+    # A judge from outside is shown as it is.
     blind = [kind.get("deep") is not None and (len(masks) < 3 or none) for none in nothing]
     for i in np.flatnonzero(blind):
         bad[i], marks[i][...] = False, False

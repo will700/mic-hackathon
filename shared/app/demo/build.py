@@ -18,7 +18,7 @@ from mask_inbox.results import Runner, Store  # noqa: E402
 from mask_inbox.server import App  # noqa: E402
 
 REPO = SHARED.parent
-PUBLIC = False  # True as soon as strangers can open our repository. Then the first page and the docs say again how to install the tool
+PUBLIC = True  # True as soon as strangers can open our repository. Then the first page and the docs say again how to install the tool
 ADDRESS = "https://try-grounded.vercel.app"  # a link preview needs the whole address of its picture
 NOT_PUBLIC = "The code will be public with our submission"  # until then
 FIRST, UNCLEAR = ("img_0004", "img_0147"), "img_0022"  # these arrive first: one that is accepted, then a clear question. And one left out, as it would open the list with a question that a newcomer cannot see

@@ -1,7 +1,4 @@
-"""Judge v7: the same sentences and limits as v6 before it, and no neural network anywhere. It is shared/night2/judge_v7_zero_nn.py, put together by Will's
-night run from judge v6 (workspaces/yoel/judge-audit/judge_v6.py, by Yoel's judge thread) and from what passed its tests that night, on top of the work
-of Will and his Claudes and of Fred. The maths and the limits are theirs, unchanged, and test_app.py compares the two. Ours are the sentences, written for
-someone who does not know our notes. How good it is: card.json.
+"""Judge v7, the judge of the tool. No neural network, and nothing is trained. How good it is: card.json.
 
     lamella.py   flat images of lamellae
     volumes.py   vesicles and placenta
@@ -9,7 +6,7 @@ someone who does not know our notes. How good it is: card.json.
     checks.py    the single checks that v5 does not have: one number, or one map, for one mask
 
 We also tried small networks that draw a mask of their own to compare with. They helped with one or two masks of a volume, and are left out: the tool
-has to work on any computer, with nothing to download, and say why (docs/decisions.md, 17 Dec)."""
+has to work on any computer, with nothing to download, and say why."""
 import hashlib
 import numpy as np
 from ..v5 import CFG, MODES, N, NEVER_ACCEPT, ONE_PIECE, undecided  # the limits have not changed since

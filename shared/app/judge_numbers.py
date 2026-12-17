@@ -9,27 +9,15 @@
   uv run shared/app/judge_numbers.py compare v5 v7               the table, from the cards
 
 To use it from then on, change the line DEFAULT in mask_inbox/judge/__init__.py. Whoever does that decides: this only shows the numbers. Measuring
-takes about 10 minutes and needs the data (README.md at the top): the 132 dev images of lamellae, never the holdout, and all volumes. Nothing is tuned.
+takes about 10 minutes and needs the data (evidence/README.md): the 132 dev images of lamellae, never the holdout, and all volumes. Nothing is tuned.
 The mask that a person corrected is used here to count, and never by the app."""
 import argparse, concurrent.futures, csv, datetime, json, pathlib, re, shutil, subprocess, sys, time
 import numpy as np
 
 HERE = pathlib.Path(__file__).resolve().parent
 REPO, JUDGES = HERE.parents[1], HERE / "mask_inbox/judge"
-WILL = REPO / "workspaces/will"
-VOLUMES = {"vesicle": ("data/cryoet/CryoET_Synaptic_Vesicle", .797), "placenta": ("data/placenta/Hackathon", .835)}  # a mask is bad below this overlap: the lines of workspaces/will/dayrun/e22
+VOLUMES = {"vesicle": ("data/cryoet/CryoET_Synaptic_Vesicle", .797), "placenta": ("data/placenta/Hackathon", .835)}  # a mask is bad below this overlap
 sys.path.insert(0, str(HERE))
-
-
-def numbers():
-    """Will's numbers, as v5 has them in numbers.json."""
-    read = lambda f: json.loads((WILL / f).read_text())
-    one, flat, deep = read("overnight/judge/params.json"), read("overnight/judge/params_lamella.json"), read("dayrun/reference/calibration_loop.json")
-    pick = lambda d, *keys: {k: d[k] for k in keys}
-    return {"from": [one["version"], flat["version"]],
-            "lamella": pick(flat, "iso_x", "iso_y", "accept_from", "reject_below"),
-            "volumes": {o: {**pick(c, "x", "y", "dice_cuts"), "several": pick(c["several"], "x", "y", "accept_floor")} for o, c in deep.items()},
-            "one_mask": {o: pick(c["zero"], "checks", "sign", "centre", "scale", "two_sided") for o, c in one["objects"].items()}}
 
 
 def lamella(name, id, rows):

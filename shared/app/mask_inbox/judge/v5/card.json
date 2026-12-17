@@ -1,7 +1,6 @@
 {
  "name": "v5",
  "date": "2026-12-16",
- "from": "workspaces/will/dayrun/reference/judge_with_reference.py:judge_with_reference_accept",
  "how": "With three or more masks of a lamella, those in one piece come first, and then the one that fits the image best. Masks of volumes are put in order by how much they agree, and for placenta those that fit the image better count for more.",
  "own": [
   [

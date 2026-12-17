@@ -1,13 +1,12 @@
 """What the person should see next, and why. All rules are here, and the page only shows what comes out, so there are not two versions of them.
 
-Asked each time the person is free, with everything that waits at that moment: in a lab the images never stop coming, so there is no finished list to sort.
-Measured in workspaces/yoel/lab-learns (section 4, worst first) and workspaces/yoel/adaptive-triage."""
+Asked each time the person is free, with everything that waits at that moment: in a lab the images never stop coming, so there is no finished list to sort."""
 import bisect, time
 import numpy as np
 from PIL import Image
 
 TURN = 5      # every fifth image is the one that has waited longest, so nothing waits for ever. A guess, not tested
-ALIKE = .85   # two images this much alike show the same scene (as in shared/splits)
+ALIKE = .85   # two images this much alike show the same scene (as in shared/splits/lamella_split.json)
 
 
 def scored(c, ours):
@@ -61,7 +60,7 @@ def choose(waiting, turn, ours, alike=0):
     return queue, ". ".join(filter(None, [why, more and f"{more} more like it"]))
 
 
-SEEN, SLACK, ALARM = 10, .15, 1.5  # as tested in workspaces/yoel/adaptive-triage/test_drift.py
+SEEN, SLACK, ALARM = 10, .15, 1.5
 
 
 def drop(cases, ours):
@@ -100,7 +99,7 @@ def leads(c, said):
 
 
 # One overview for all images that look like one that was just accepted: each with its best mask, and the person takes out what looks wrong. So nothing is
-# accepted that nobody looked at. Measured with one mask for each lamella image and a simulated person: workspaces/yoel/adaptive-triage/README.md, Test 5.
+# accepted that nobody looked at. Measured with one mask for each lamella image and a simulated person: docs/what-it-cannot-do.md.
 # With two or more masks, and for other objects, it was NOT measured. Volumes have no overview, as one slice does not show the mask
 class Scenes:
     """Which flat images show the same scene. From the small pictures in the results folder, a few at a time, as the page asks every second and must not wait."""

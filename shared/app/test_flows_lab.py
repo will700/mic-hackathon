@@ -4,7 +4,7 @@
 # ///
 """The command line, a lab's own software, and everything that leads somewhere: uv run shared/app/test_flows_lab.py [chrome, msedge, or the path of a browser]
 
-Walks the flows F, H and E of workspaces/yoel/flows/EXPECTED.md that matter most: the real tool as a process of its own that is also stopped and started again, a small program
+Walks the flows that matter most: the real tool as a process of its own that is also stopped and started again, a small program
 in the place of the lab's software, and a browser on the page. It stops at the first flow that fails, and says its number. It has its own home folder. About a minute. It ends by itself after three."""
 import contextlib, csv, http.client, http.server, json, os, pathlib, re, shutil, socket, subprocess, sys, tempfile, threading, time, urllib.request
 from playwright.sync_api import expect, sync_playwright

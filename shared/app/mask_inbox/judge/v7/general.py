@@ -1,7 +1,4 @@
-"""The judge for an object nobody described: _judge_general in workspaces/yoel/judge-audit/judge_v6.py, which builds on that of Will's day-run
-Claude (workspaces/will/dayrun/reference/judge_general.py). The maths is theirs, unchanged, and test_app.py compares the two. Ours are the sentences, the
-smaller copy of very big images (LARGE), and with one or two masks the last step of the map (stretches).
-How good the one before was: workspaces/will/dayrun/e27/report_e27.md.
+"""The judge for an object nobody described. What is judged like tissue has no quality, and very big images are judged on a smaller copy (LARGE).
 
 Three or more masks: ordered by how far each agrees with the others. With five or more masks of one thing, by the vote of volumes.py. One or two: by loose pieces, and by whether the borders lie on edges in
 the image. No limit was ever set for such an object, so a person decides about every image."""
@@ -9,8 +6,8 @@ import numpy as np
 import scipy.ndimage as ndi
 from . import back, between, checks, one_mask, person, smaller, volumes
 
-MANY = 5  # masks for a vote, one fewer than for vesicles: on two other kinds of volumes it was better from five on (workspaces/will/dayrun/e44)
-LARGE = {2: 4e6, 3: 40e6}  # an image with more pixels is made smaller first, as Will asks for big volumes
+MANY = 5  # masks for a vote, one fewer than for vesicles: on two other kinds of volumes it was better from five on
+LARGE = {2: 4e6, 3: 40e6}  # an image with more pixels is made smaller first
 PERSON = "The tool knows no limits for this kind of object, so a person always decides."
 
 

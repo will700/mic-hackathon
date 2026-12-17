@@ -1,6 +1,6 @@
 # The tool as a step in a pipeline
 
-_2026-12-16, Yoel with Claude. Status: both examples ran from start to end on the sample images, on a Mac, with Snakemake 9.27 and Nextflow 26.10._
+Both examples ran from start to end on the sample images, on a Mac, with Snakemake 9.27 and Nextflow 26.10.
 
 Two small pipelines that do the same: make masks with three models, let Grounded judge them, and go on with the accepted ones only. What it did not accept waits for a person.
 

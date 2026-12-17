@@ -1,4 +1,4 @@
-"""Vesicles and placenta: volumes with one thing in them. From judge_v6.py: _staple_active_loo (vote) and _several_deep.
+"""Vesicles and placenta: volumes with one thing in them.
 
 Vesicles, six or more masks: each is compared with a vote of the others, in which a mask that is often right counts for more (the method is
 called STAPLE). With three to five there is too little to learn that from, so it is the middle one of the overlaps with the others.

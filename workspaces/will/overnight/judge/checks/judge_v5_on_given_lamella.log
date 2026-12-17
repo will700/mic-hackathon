@@ -1,7 +1,0 @@
-Installed 18 packages in 38ms
-132 images, 42 sequences; luck 25%
-                                         per image | each sequence once [95%]
-overnight judge, unchanged                  59.1% | 50.1% [37%, 63%]
-plain agreement                             30.3% | 23.5% [12%, 37%]
-image fit + short border (energy_l1)        60.6% | 50.0% [37%, 63%]
-judge's balanced verdict: {'accept': 89, 'reject': 1, 'review': 42}

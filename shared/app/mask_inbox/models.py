@@ -1,9 +1,7 @@
 """Where each model goes wrong, and which images to correct first, for the person who builds the models.
 
-The idea and the method are Will's: workspaces/will/conditions/model_report.py, with the evidence in docs/notes/2026-12-15-error-conditions.md.
 A model counts as wrong where all the other masks agree with each other and it differs. Where a person answered or drew, their word
-counts instead. Every rule here was checked against the corrected masks of our dev images, and what did not hold is not on the
-page: workspaces/yoel/model-page/README.md.
+counts instead. Every rule here was checked against the corrected masks of our dev images, and what did not hold is not on the page.
 
 It works on the small copies in the results folder, so it opens at once and never reads the lab's own files.
 """

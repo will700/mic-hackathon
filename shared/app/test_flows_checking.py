@@ -4,7 +4,7 @@
 # ///
 """Checking images and taking the results, as a person does it: uv run shared/app/test_flows_checking.py [chrome, msedge, or the path of a browser]
 
-Walks the flows C1 to C15 and D1 to D7 of workspaces/yoel/flows/EXPECTED.md that matter most, in a browser, with the real tool as a process of its own. After every step the lists on
+Walks the flows that matter most, in a browser, with the real tool as a process of its own. After every step the lists on
 the page, the tables and the folder approved must say the same, and a saved mask must be what was on the screen, pixel by pixel. The judge is a small one of its own, so another
 version of ours changes nothing here. It stops at the first flow that fails, and says its number. About a minute and a half. It ends by itself after three."""
 import base64, csv, io, os, shutil, sys, threading, time, zipfile

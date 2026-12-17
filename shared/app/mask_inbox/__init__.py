@@ -1,8 +1,8 @@
-"""The app around the judge. Formats: docs/notes/2026-12-15-product-system-design.md, "The interface"."""
+"""The app around the judge. The format of a judge: shared/interface/judgement.py."""
 import os, pathlib, sys
 
-NAME, SHOWN = "grounded", "Grounded"  # the command, and the name that people read. To change them everywhere: shared/app/rename.py
-REPOSITORY = "https://github.com/will700/mic-hackathon"  # where strangers get the code. Also written in the docs. To move: README.md, "Moving to another repository"
+NAME, SHOWN = "grounded", "Grounded"  # the command, and the name that people read.
+REPOSITORY = "https://github.com/will700/mic-hackathon"  # where strangers get the code. Also written in the docs. To move it, change it in both
 PASSWORD = f"{NAME.upper()}_PASSWORD"  # the environment variable that opens --listen
 SECRET = f"{NAME.upper()}_WEBHOOK_SECRET"  # and the one that signs messages to the lab, if the tool should not make one itself
 FORMAT = 8          # raise it when the files in a results folder change shape, or when an old result may be wrong. Every case is then judged again
