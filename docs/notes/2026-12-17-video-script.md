@@ -51,7 +51,21 @@ Change any line that doesn't sound like you; keep the numbers and the limits as 
 
 *On screen: the loop film, then about 10 seconds in the app. Small text: "microscope and segmentation replayed".*
 
-**YOEL:** So this is the actual tool. Images come in from the microscope. If it's sure, they go straight through. If they're bad, they get sent back. Everything in between comes to you, worst first. It asks, which one's better, A or B? You click one, the mask gets fixed, and it goes back to the lab.
+**YOEL:** So this is the actual tool. Images come in from the microscope. If they're bad, they get sent back. If it's sure, they go straight through. Everything in between comes to you, worst first. It asks, which one's better, A or B? You click one, the mask gets fixed, and it goes back to the lab.
+
+**Shots for this part.** Yoel talks over the footage, as a round picture in the bottom left corner. A rough cut with a stand-in circle, 21 seconds: `uv run workspaces/yoel/clip-fix/cut_part3.py` makes `data/_work/yoel-part3-rough.mp4` from the two films on Yoel's laptop.
+
+| Line | Shot | From |
+|---|---|---|
+| So this is the actual tool. Images come in from the microscope | An image goes from the microscope to its masks to the tool | loop film |
+| If they're bad, they get sent back | The same image goes back along the arrow | loop film |
+| If it's sure, they go straight through | Its second try comes in and is accepted | loop film |
+| Everything in between comes to you, worst first | The waiting row fills up to five | loop film |
+| It asks, which one's better, A or B? | The question, full screen | clip-fix |
+| You click one, the mask gets fixed | Click, then close up: before, corrected | clip-fix |
+| and it goes back to the lab | Back out to the loop, "Corrected by a person" | clip-fix |
+
+Both films have to be recorded again: the name Grounded, no captions burnt in (he says the same words), and twice the resolution, as the shots are zoomed in. For his line in part 5 one new clip of about 5 seconds is needed: the install line is typed and the tool opens.
 
 ### 4. Results (Will)
 
@@ -121,7 +135,7 @@ Made by people, a bit artistic, with a soundscape and no AI look. Lean on being 
 
 **Still open**
 
-- **The name.** Front runners on the call: JudgeMent and Truthpaste (one for, one against). Needed before anybody records.
+- **The name.** The tool is called Grounded for now (Yoel, 17 Dec, a placeholder). Is it final? Needed before anybody records.
 - **The link.** A short demo only works if people can try it, and the browser demo is not online yet. Waits for Yoel's yes.
 - **Who speaks where.** Giorgia leads the introduction (Yoel, 17 Dec). The rest is a proposal. Will can swap with whoever wants the results.
 - **The captions in part 1.** Degree and subject of all four, in the same pattern and short enough for one line.
