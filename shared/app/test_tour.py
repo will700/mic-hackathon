@@ -89,7 +89,7 @@ class Walk:
             if cut := self.page.evaluate(CUT): self.wrong(f"T3: {'; '.join(cut)}", s)
             return
         if W - max(tip["r"], ring["r"] + 4) < 11.5: self.wrong(f"T1: too near to the edge of the window: tip {W - tip['r']:.0f}, ring {W - ring['r'] - 4:.0f}", s)
-        if s["n"] == 7 and abs(tip["r"] - ring["r"] - 4) > .6: self.wrong(f"T1: the ring and the tip do not end on one line: {ring['r'] + 4} and {tip['r']}", s)
+        if s["n"] == 8 and abs(tip["r"] - ring["r"] - 4) > .6: self.wrong(f"T1: the ring and the tip do not end on one line: {ring['r'] + 4} and {tip['r']}", s)
         if cut := self.page.evaluate(CUT): self.wrong(f"T3: {'; '.join(cut)}", s)
         if min(ring["l"], ring["t"], W - ring["r"], H - ring["b"]) < 15.5: self.wrong(f"T1: the ring is cut by the window: {ring}", s)
         far = [el["l"] - ring["l"], el["t"] - ring["t"], ring["r"] - el["r"], ring["b"] - el["b"]]
@@ -114,13 +114,13 @@ class Walk:
         if s["n"] > 1 and still and any(f["el"] != still[0]["el"] for f in still): self.wrong(f"T4: {s['what']} itself moved under the pointer, 0.4 s after the tip came: {still[0]['el']} to {still[-1]['el']}", s)
         if s["n"] == 3 and "mask" not in self.flip: self.wrong("it speaks of the mask, and did not show it", s)
         if "corrected" in s["head"] and "before" not in self.flip: self.wrong("it speaks of the corrected mask, and did not show the one before", s)
-        if s["n"] == 5 and self.page.evaluate("floats_"): self.wrong(f"the numbers floated over the image for {self.page.evaluate('floats_')} frames, as it zoomed out", s)
+        if s["n"] == 6 and self.page.evaluate("floats_"): self.wrong(f"the numbers floated over the image for {self.page.evaluate('floats_')} frames, as it zoomed out", s)
         # T5: the words are true now
         said = f"{s['head']} {s['text']}"
         if s["n"] == 2:
             want = [s["tabs"]["accept"] + s["tabs"]["reject"], sum(s["tabs"].values()), s["tabs"]["review"]]
             if [int(x) for x in re.findall(r"\d+", said)] != want: self.wrong(f"T5: it says {said!r}, and the lists say {want}", s)
-        if s["n"] == 7 and int(re.findall(r"\d+", said)[0]) != s["tabs"]["accept"]: self.wrong(f"T5: it says {said!r}, and the list says {s['tabs']['accept']}", s)
+        if s["n"] == 8 and int(re.findall(r"\d+", said)[0]) != s["tabs"]["accept"]: self.wrong(f"T5: it says {said!r}, and the list says {s['tabs']['accept']}", s)
         if "Red" in said and not s["red"]: self.wrong("T5: it speaks of red, and the error map is not there", s)
         if (more := self.page.evaluate("document.querySelector('.foot .main')?.textContent || ''")) and "still open" in said and ("places" not in more and "place" in more) != ("places" not in said): self.wrong(f"T5: it says {said!r}, and the button says {more!r}", s)
         if hang := self.page.evaluate("(() => { const k = document.querySelector('.view .keys.at-image')?.getBoundingClientRect(), f = document.querySelector('.frame:not([hidden])')?.getBoundingClientRect(); return k?.width && f?.width ? Math.max(f.left - k.left, k.right - f.right, f.top - k.top, k.bottom - f.bottom) : 0; })()"):
@@ -187,10 +187,10 @@ class Walk:
             if s["n"] == 1:  # it goes on by itself
                 p.wait_for_function("() => tour.i > 0", timeout=90000); continue
             if s["n"] == 3 and "back" in detour: detour.discard("back"); p.go_back(); p.wait_for_timeout(900); s = self.now(); assert s["lost"], s; self.shot(s, "-back"); continue
-            if s["n"] == 4 and "reload" in detour: detour.discard("reload"); p.reload(); p.wait_for_function("() => document.querySelector('#tour:not([hidden])')", timeout=20000); p.evaluate(RECORD); continue
-            if s["n"] == 5 and "away" in detour: detour.discard("away"); p.evaluate("location.hash = '#/'"); p.wait_for_timeout(900); s = self.now(); assert s["lost"], s; continue
+            if s["n"] == 5 and "reload" in detour: detour.discard("reload"); p.reload(); p.wait_for_function("() => document.querySelector('#tour:not([hidden])')", timeout=20000); p.evaluate(RECORD); continue
+            if s["n"] == 6 and "away" in detour: detour.discard("away"); p.evaluate("location.hash = '#/'"); p.wait_for_timeout(900); s = self.now(); assert s["lost"], s; continue
             if p.locator("#tour-n").count(): self.press("#tour-n", "Enter" if self.way == "keys" else None); continue
-            if s["n"] == 4:
+            if s["n"] == 5:
                 if p.locator(".answers").count(): self.answer(i); i += 1
                 else: self.press(".foot .main")
                 continue
@@ -203,12 +203,12 @@ class Walk:
                     self.press("#take", "Enter")
                 else: self.press("#take")
                 continue
-            if s["n"] in (5, 6):
+            if s["n"] in (6, 7):
                 blue = p.locator(".foot .main"); more = blue.count() and not blue.get_attribute("data-do")
                 if more and open_ < 1: open_ += 1; self.press(".foot .main"); continue  # look again once, and then decide
                 self.press(".foot [data-do=corrected], .foot [data-do=accept]", "y" if self.way == "keys" else None); continue
             self.wrong("the walk does not know what to do here", s)
-        if self.n != 7 or not s.get("over"): self.wrong(f"the tour ended at {self.n} of 7 after {tries} looks")
+        if self.n != 8 or not s.get("over"): self.wrong(f"the tour ended at {self.n} of 8 after {tries} looks")
         assert not p.evaluate("document.querySelector('#app').inert") and p.evaluate("page_()") == "#/" and not p.evaluate("sessionStorage.getItem('tour') === 'true'")
         left = p.evaluate("[inRoute('accept').length, inRoute('review').length]"); print(f"ok  {self.way}, {self.size[0]} x {self.size[1]}: {self.clicks} presses, {i} answers, {time.monotonic() - began:.0f} s. Then {left[0]} accepted, {left[1]} need a person", flush=True)
         return self
@@ -240,10 +240,10 @@ try:
                     walk = Walk(page, home, size, way, out).go()
                     if size[0] == 1440 and way == "first": sheet(walk.tips, out / "sheet.png")
         if not args.way and not args.no_skip:  # Skip, and Escape, at every step
-            for n in range(1, 8):
+            for n in range(1, 9):
                 for how in ("Escape", "#tour-x"):
                     Walk(page, home, SIZES[0], "first", pathlib.Path(tempfile.mkdtemp())).go(stop=n)
-                    if how == "#tour-x" and n == 7: continue
+                    if how == "#tour-x" and n == 8: continue
                     page.keyboard.press("Escape") if how == "Escape" else page.locator(how).click(); page.wait_for_timeout(300)
                     assert not page.locator("#tour").count() and not page.evaluate("document.querySelector('#app').inert"), (n, how)
                     page.reload(); page.locator(".top").wait_for(); page.wait_for_timeout(500); assert not page.locator("#tour").count(), f"it came back after {how} at step {n}"
