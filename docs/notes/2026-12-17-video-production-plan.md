@@ -89,15 +89,15 @@ Checked on Fred's laptop on 17 Dec: Windows 11, Intel Iris Xe graphics (no separ
 - **Sound:** soundscape only, or with light music (Fred comes back to this).
 - **Faces:** in a corner, full screen, or not at all (decided once the webcam videos are in).
 - **A real microscope on film** (Will can ask; Fred comes back to this).
-- **The end link and QR code:** for Will and Yoel. The repo is not public yet and the demo is not online.
+- **The end link and QR code:** for Will and Yoel. The demo is online: https://try-grounded.vercel.app. The repo is not public yet.
 - **Captions:** burned in, YouTube subtitles, or both.
 
 ## To make
 
 **Screen clips for Yoel: the list for all four to agree, then send.** Part 3 has Yoel's own line-by-line shot list in `2026-12-17-video-script.md`. Every clip: the name Grounded, no captions burnt in, twice 1080p (Yoel's plan, as shots get zoomed), nothing private on screen.
-- [ ] 1. The loop film, recorded again (part 3; the whole loop once more in part 5)
-- [ ] 2. One image that a person corrects, recorded again (`workspaces/yoel/clip-fix/`; part 3)
-- [ ] 3. The install line typed and the tool opening, about 5 s (part 5)
+- [x] 1. The loop film, recorded again (part 3; the whole loop once more in part 5). Done 17 Dec, 14:00, name Grounded and logo, no captions, 3840 x 2160, 60 fps, on Yoel's laptop in `data/_work/films/`: `loop-short-quiet-4k.mp4` (0:40, 33 MB), `loop-quiet-4k.mp4` (1:25, 44 MB). With captions, 1080p, to watch: `loop-short-captions.mp4`, `loop-captions.mp4`
+- [x] 2. One image that a person corrects: it is inside both films above, near 0:25 in the short one (`img_0146`). Four clicks: the first corrects the mask, three say that it is right there. Wrong pixels against the key: 1,501 before, 1,040 after, of 393,216. The `v2` and `v3` films and `clip-fix.mp4` have the old name, so don't use them
+- [x] 3. The install line typed and the tool opening, about 5 s (part 5): `5b_install`, an animation with a real screenshot (17 Dec)
 - [ ] 4. Optional: the error map appearing on one mask (end of part 2), if real footage beats an animation
 - [ ] 5. Optional: switching between cautious, balanced and lenient (part 4), if the tool shows it
 - [ ] 6. Optional: a folder being judged and sorted, or the series screen, as a two-second flash
@@ -110,6 +110,7 @@ Will put them in his private Drive folder "Grounded video" (17 Dec, 14:10) and p
 **Animated clips on a white page (Will's Claude, 17 Dec, ~14:45; Will asked for white, not black, wherever possible):** 15 clips, 1920×1080, 30 fps, 5 to 11 s each, made by `workspaces/will/video/clips.py` (`uv run clips.py [NAME]`) in the tool's font and colours, from the real data and the numbers in the script note. They are in `data/_work/video/clips/` on Will's workstation (44 MB, each with a still `.png`) and leave it only with Will's yes. Lamella pictures are dev images only. Only small labels are burnt in; the voice says the rest.
 `1c_four_masks` (img_0146, four masks flick over it, then side by side), `1c_four_masks_reveal` (the corrected one marked), `1c_three_datasets` (lamella, vesicles, placenta with their labels), `2a_techniques` (40 techniques and our network; most go grey, three become the three questions), `2a_experiments_timeline` (219 experiments as dots appearing over three days, 122 kept, 42 dropped), `2a_dropped` (for Will's lines: voting 29–34%, SAM2 46%, learned mix 64% then 8–15% on unseen runs, against guessing 25%), `2a_one_piece` (img_0023: corrected mask one piece; a model's has 10,005 pixels broken off), `2b_error_map` (judge v7's map on a model mask of img_0146, then where it was really wrong: 91% of the marked pixels are truly wrong), `3_folder_sorted` (132 dev images with 3 model masks sorted by v7 balanced: 85 accepted, 38 to a person worst first, 9 sent back, the same as `card.json`), `4a_tiny_diff` (99.2% of pixels the same, zoom in to the 12,775 that differ), `4a_68_vs_25`, `4b_dial` (19/0, 26/1, 28/2 of 37), `4b_3d_order` (0.98 vesicles, 0.96 placenta), `4c_retrain` (5.5% to 3.1% vs 3.8% at 10 images, and 15, 20), `5c_end_card` (logo, try-grounded.vercel.app and its QR code; no repository link until it is public).
 These are drafts for Fred to use, cut or restyle: Fred leads the look.
+**More clips, 17 Dec, ~16:00 (Will's Claude), same script and folder:** `1b_name_card` (logo and one line, 4 s; waits for the final name), `5a_loop` (the whole loop for part 5: microscope images, a model draws the masks, Grounded ranks them, a person answers A or B, fixed masks train a better model, 9 s), `5b_install` (Yoel's part 5 line: the submission README's one `uvx` command typed in a terminal, its real reply, then a real screenshot of `grounded demo`, 6 s; clip 3 below as an animation, so no screen recording is needed), and `captions/<name>.png` (transparent name captions for the opening call; **`[?]` Giorgia's subject and Fred's year are still placeholders**: fix `PEOPLE` in `clips.py` and rerun `uv run clips.py 1a_captions`). `2a_techniques` now shows two papers in small type under each of the three questions (from `techniques.json`).
 
 **People**
 - [ ] Each of the four: a webcam video for the opening, and their own lines, 2 or 3 takes
