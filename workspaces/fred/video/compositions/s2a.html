@@ -11,7 +11,7 @@
   </style>
   <div id="s2a" data-composition-id="s2a" data-width="1920" data-height="1080">
     <div class="fallback"><b>2a. The search</b><span>Film not on this computer: s2a</span></div>
-    <video id="s2a-v0" class="clip" src="assets/media/s2a.mp4" muted playsinline data-start="0.000" data-duration="32.600" data-hf-media-start-basis="local" data-track-index="0" style="z-index:1"></video>
+    <video id="s2a-v0" class="clip" src="assets/media/s2a.mp4" muted playsinline data-start="0.000" data-duration="35.100" data-hf-media-start-basis="local" data-track-index="0" style="z-index:1"></video>
   </div>
   <script>
     // The card shows only while a film is not on this computer (films are too big for git, Fred); a film that loads hides it.
@@ -19,7 +19,7 @@
     document.querySelectorAll("#s2a video").forEach(v => { const hide = () => { fb.style.display = "none"; }; if (v.readyState >= 1) hide(); v.addEventListener("loadedmetadata", hide); });
     const tl = gsap.timeline({ paused: true });
 
-    tl.set({}, {}, 32.6);
+    tl.set({}, {}, 35.1);
     window.__timelines["s2a"] = tl;
   </script>
 </template>

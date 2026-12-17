@@ -48,7 +48,7 @@
       "lines": "rest",
       "beat": 0.5,
       "placeholder": true,
-      "picture": "One image, its mask with the materials named; an empty place for the right answer; four masks; then lamella, and vesicles and placenta as stacks of slices with a mask in colour.",
+      "picture": "Lamella, and vesicles and placenta as stacks of slices with a mask in colour; then one image, its mask with the materials named; an empty place for the right answer; four masks, and a ring that goes from one to the next.",
       "source": "shared/video/scenes/ (scenes.html)",
       "status": "In the edit, timed to the voice (17 Dec, 16:00)",
       "clips": [
@@ -129,7 +129,7 @@
       ],
       "beat": 0.5,
       "placeholder": true,
-      "picture": "A mask, closer, the few wrong pixels; an exam with one wrong answer; 37 new lamella images, 25 with the best mask first, 68%.",
+      "picture": "A mask, closer, the few wrong pixels; the best mask beside the second best, with the pixels that differ lit up; 37 new lamella images, 25 with the best mask first, 68%.",
       "source": "shared/video/scenes/ (scenes.html)",
       "status": "In the edit, timed to the voice (17 Dec, 16:00)",
       "clips": [

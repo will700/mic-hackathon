@@ -39,7 +39,9 @@ Change any line that doesn't sound like you; keep the numbers and the limits as 
 
 **GIORGIA:** In three days, we built a tool called Grounded.
 
-*Cut to one lamella image. Its four masks flick over it. Brain tissue and placenta appear beside it at the end.*
+**GIORGIA:** We built it for three kinds of microscopy data, in 2D and 3D.
+
+*The three kinds of data side by side: lamella, vesicles and placenta. Then cut to one lamella image and its four masks.*
 
 **GIORGIA:** Automated segmentation models save us labelling by hand.
 
@@ -49,9 +51,9 @@ Change any line that doesn't sound like you; keep the numbers and the limits as 
 
 _Giorgia: say "fib sem", with FIB as one word, not F-I-B (Will, 17 Dec). Ask Will if anything about this line is unclear._
 
-**GIORGIA:** Which is best?
+**GIORGIA:** Which one is best? It's hard to tell.
 
-**GIORGIA:** We built it for three kinds of microscopy data, in 2D and 3D.
+_Changed 17 Dec, ~20:45 (Will): the line about the three kinds of data, with its picture, now comes straight after "we built a tool called Grounded" and not at the end of part 1; part 1 ends on "Which one is best? It's hard to tell." (before: "Which is best?")._
 
 ### 2. How it judges (Fred)
 

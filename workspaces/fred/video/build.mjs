@@ -71,10 +71,11 @@ function voiceRow(picked, speed, id) {
 }
 
 let t = 0;
+const SAID = new Map(); // the lines of each section, for the teleprompter page
 const rows = T.rows.map(r => {
   const pool = parts[r.part] || [];
   const picked = r.lines === 'all' ? pool : r.lines === 'rest' ? pool.filter(l => !l.used) : r.lines.map(i => pool[i]).filter(Boolean);
-  picked.forEach(l => (l.used = true));
+  picked.forEach(l => (l.used = true)); SAID.set(r.id, picked);
   const voice = picked.map(l => l.text).join(' ');
   const who = [...new Set(picked.map(l => l.who))];
   const base = T.voiceSpeed || 1;
@@ -327,6 +328,9 @@ if (READ_ALONG) writeFileSync(join(HERE, 'index.html'), readFileSync(join(HERE, 
 
 // When each sentence starts and ends inside its section: what shared/video/scenes/ draws its pictures to (Yoel, 17 Dec).
 writeFileSync(join(HERE, 'cues.json'), JSON.stringify(Object.fromEntries(rows.map(r => [r.id, { seconds: r.seconds, say: r.takes.map(v => [Math.round(v.at * 1000) / 1000, Math.round((v.at + v.len) * 1000) / 1000]) }])), null, 1) + '\n');
+
+// The same lines for shared/video/teleprompter.html, which opens from disk and so cannot read the script itself (Will, 17 Dec). Parts that are already recorded are left out.
+writeFileSync(join(REPO, 'shared', 'video', 'lines.js'), '// Made by workspaces/fred/video/build.mjs from the script note. Do not edit: change the script and run build.mjs.\nwindow.LINES=' + JSON.stringify(rows.filter(r => !r.recorded).map(r => ({ id: r.id, label: r.label, title: r.title, lines: SAID.get(r.id).map(l => ({ who: l.who, text: l.text, at: l.take ? Math.round(l.take.at * 10) / 10 : null })) })), null, 1) + ';\n');
 
 console.log(`${rows.length} sections, ${mmss(total)} in all`);
 for (const r of rows) {

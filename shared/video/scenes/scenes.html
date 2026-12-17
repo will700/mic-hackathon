@@ -54,11 +54,12 @@ const scene={
  s1c(){
   for(let i=0;i<4;i++)add('#cf',sq('m'+AB[i],80+i*446,290,420,1.75,AB[i]));const f=[...$('#cf').children];
   const d=[['Lamella','2D, FIB-SEM'],['Vesicles','3D, cryo-ET'],['Placenta','3D, X-ray']];d.forEach((n,i)=>add('#cd',`<div class="abs" style="left:${80+i*600}px;top:250px;width:560px"><div class="pic ${i?'plain':''}" style="position:relative;height:420px">${i?[8,7,6,5,4,3,2,1,0].map(k=>`<img class="sl" data-k="${k}" src="assets/stack/${n[0].toLowerCase()}_${k}.jpg" style="top:${-44+k*20}px">`).join(''):'<img src="assets/mD.jpg" style="object-fit:cover">'}</div><div class="t" style="margin-top:26px">${n[0]}<small>${n[1]}</small></div></div>`));const g=[...$('#cd').children];
-  return t=>{const a=s(1)-.1,o1=off(t,s(2)),o2=off(t,s(4)),p=at(t,a,a+.6);put('#c0',mix([300,90,1320,880],[80,250,840,560],p));show('#c0',at(t,0,.3)*o1);$('#c0m').style.opacity=at(t,part(0,.45),part(0,.45)+.4);
-   const ln=1-at(t,a-.2,a+.1);[['#cl1',850,540,.55],['#cl2',860,660,.7],['#cl3',820,220,.85]].forEach(q=>{put(q[0],[q[1],q[2]]);up(q[0],t,part(0,q[3]),ln*o1)});
-   up('#cmt',t,a+.45,o1);up('#cqt',t,part(1,.1),o1);up('#cq',t,part(1,.1),o1);
-   f.forEach((x,i)=>up(x,t,s(2)+.1+i*.28,o2));const w=C((t-s(3))/Math.max(.6,s(4)-s(3)-.15))*4,j=Math.min(3,Math.floor(w));put('#cr',[71+j*446,281,438,438]);show('#cr',t>=s(3)-.05&&t<s(4)-.1?1:0);
-   g.forEach((x,i)=>up(x,t,i?part(4,.3+.12*i):s(4)+.1));const pe=C((t-s(4)-1.9)/Math.max(.8,END-s(4)-2.3))*4;for(const i of[1,2])g[i].querySelectorAll('.sl').forEach(x=>{const p=E(pe-x.dataset.k);x.style.opacity=1-p;x.style.transform=`translateY(${-70*p}px) rotateX(62deg) rotateZ(40deg)`})}},
+  // 0 the three kinds of data, 1 a model's mask, 2 no ground truth, 3 four masks, 4 which one is best
+  return t=>{const oD=off(t,s(1)),a=s(2)-.1,o1=off(t,s(3)),p=at(t,a,a+.6);put('#c0',mix([300,90,1320,880],[80,250,840,560],p));show('#c0',at(t,s(1),s(1)+.3)*o1);$('#c0m').style.opacity=at(t,part(1,.45),part(1,.45)+.4);
+   g.forEach((x,i)=>up(x,t,i?part(0,.3+.12*i):s(0)+.1,oD));const pe=C((t-s(0)-1.9)/Math.max(.8,s(1)-s(0)-2.3))*4;for(const i of[1,2])g[i].querySelectorAll('.sl').forEach(x=>{const p=E(pe-x.dataset.k);x.style.opacity=1-p;x.style.transform=`translateY(${-70*p}px) rotateX(62deg) rotateZ(40deg)`});
+   const ln=1-at(t,a-.2,a+.1);[['#cl1',850,540,.55],['#cl2',860,660,.7],['#cl3',820,220,.85]].forEach(q=>{put(q[0],[q[1],q[2]]);up(q[0],t,part(1,q[3]),ln*o1)});
+   up('#cmt',t,a+.45,o1);up('#cqt',t,part(2,.1),o1);up('#cq',t,part(2,.1),o1);
+   f.forEach((x,i)=>up(x,t,s(3)+.1+i*.28));const w=C((t-s(4))/Math.max(.6,e(4)-s(4)-.15))*4,j=Math.min(3,Math.floor(w));put('#cr',[71+j*446,281,438,438]);show('#cr',t>=s(4)-.05?1:0)}},
  s2a(){  // 0 the review, 1 the experiments and the audits, 2 what works on our 2D data, 3 what works on our 3D data
   for(let i=0;i<40;i++)add('#ap',`<div class="abs paper" style="left:${700+i%10*114}px;top:${250+Math.floor(i/10)*128}px"></div>`);for(let i=0;i<219;i++)add('#ad',`<div class="abs dot" style="left:${700+i%21*54}px;top:${236+Math.floor(i/21)*54}px"></div>`);
   const J=[['Nature Methods',2],['IEEE Trans. Medical Imaging',15],['NeuroImage',8],['Medical Image Analysis',31],['MICCAI',26],['J. Structural Biology',37]].map(q=>add('#aj',`<div class="tag abs" style="left:${700+q[1]%10*114-24}px;top:${250+Math.floor(q[1]/10)*128+22}px;font-size:27px">${q[0]}</div>`));
