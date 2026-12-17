@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["numpy", "scipy", "scikit-learn", "scikit-image", "tifffile", "imagecodecs", "torch", "onnxruntime"]
+# dependencies = ["numpy", "scipy", "scikit-learn", "scikit-image", "tifffile", "imagecodecs"]
 # ///
 """ONE locked run of the frozen judges on the 37 lamella holdout images. NOT RUN. Needs all four of us to say yes first.
 
@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import importlib
 import importlib.util
 import json
 import pathlib
@@ -37,14 +38,11 @@ import tifffile
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(REPO / "shared/app"))
 import guards  # noqa: E402
 
 JUDGES = {  # frozen list; edit only BEFORE the team says yes, never after the run
-    "v5": "workspaces/will/dayrun/reference/judge_with_reference.py:judge_with_reference_accept",
-    "v6": "workspaces/yoel/judge-audit/judge_v6.py:judge_v6",
-    "v6_no_models": "workspaces/yoel/judge-audit/judge_v6.py:judge_v6_no_models",
-    "v7_zero_nn": "shared/night2/judge_v7_zero_nn.py:judge_v7_zero_nn",
-    "judge100": "workspaces/will/judge100/judge_learned.py:judge_with_learned_pick",
+    "v7_app": "mask_inbox.judge.v7:judge",
 }
 OUT_LOCKED = HERE / "out_holdout_locked.json"
 OUT_DRY = REPO / "data/_work/night2/holdout_dry_run.json"
@@ -52,6 +50,8 @@ OUT_DRY = REPO / "data/_work/night2/holdout_dry_run.json"
 
 def load_fn(name: str, spec: str):
     path, fn = spec.split(":")
+    if not path.endswith(".py"):
+        return getattr(importlib.import_module(path), fn)
     p = REPO / path
     sys.path.insert(0, str(p.parent))
     sp = importlib.util.spec_from_file_location(f"holdout_judge_{name}", p)
@@ -87,11 +87,15 @@ def main():
     keys = {r["image_id"]: r for r in csv.DictReader(open(REPO / "data/fibsem/key.csv"))}
     fns = {n: load_fn(n, s) for n, s in JUDGES.items()}
 
-    per = {n: {"first": defaultdict(list), "err_first4": defaultdict(list), "lost3": defaultdict(list), "sec": []} for n in JUDGES}
+    per = {n: {"first": defaultdict(list), "first_8": defaultdict(list), "first_16": defaultdict(list),
+               "err_first4": defaultdict(list), "lost3": defaultdict(list), "sec": [],
+               "verdicts3": {m: {"accept": 0, "accept_bad_04": 0, "accept_bad_10": 0, "reject": 0, "reject_bad_04": 0, "review": 0}
+                             for m in ("cautious", "balanced", "lenient")}} for n in JUDGES}
     t0 = time.time()
     for iid in ids:
         r, k = rows[iid], keys[iid]
         raw = tifffile.imread(REPO / "data/fibsem" / r["image"])
+        bits16 = raw.dtype == np.uint16 or int(raw.max(initial=0)) > 255
         slots = ["A", "B", "C", "D"]
         masks = [tifffile.imread(REPO / "data/fibsem" / r[f"label_{s}"]) for s in slots]
         roles = [k[s] for s in slots]
@@ -111,9 +115,21 @@ def main():
             o3 = fn(raw, masks3, "lamella")
             top3 = int(np.argmax([m["rank_score"] for m in o3["masks"]]))
             per[n]["sec"].append(time.time() - t1)
-            per[n]["first"][sq].append(int(roles4[top] == "proofread"))
+            hit = int(roles4[top] == "proofread")
+            per[n]["first"][sq].append(hit)
+            per[n]["first_16" if bits16 else "first_8"][sq].append(hit)
             per[n]["err_first4"][sq].append(err4[top])
             per[n]["lost3"][sq].append(err3[top3] - min(err3))
+            bad04, bad10 = err3[top3] >= 0.4, err3[top3] >= 1.0
+            for mode in ("cautious", "balanced", "lenient"):
+                v = o3["verdict"][mode]
+                vm = per[n]["verdicts3"][mode]
+                vm[v] += 1
+                if v == "accept":
+                    vm["accept_bad_04"] += int(bad04)
+                    vm["accept_bad_10"] += int(bad10)
+                elif v == "reject":
+                    vm["reject_bad_04"] += int(bad04)
         print(f"{iid} done [{time.time() - t0:.0f}s]", flush=True)
 
     res = {"images": len(ids), "sequences": len({seq_of[i] for i in ids}), "judges": JUDGES,
@@ -121,11 +137,19 @@ def main():
            "timestamp_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "git_head": guards.git_head(), "results": {}}
     for n, d in per.items():
         img_first = float(np.mean([v for vs in d["first"].values() for v in vs]))
+        img_first_8 = [v for vs in d["first_8"].values() for v in vs]
+        img_first_16 = [v for vs in d["first_16"].values() for v in vs]
         res["results"][n] = {
             "corrected_first_per_image": img_first,
+            "corrected_first_count": [int(sum(v for vs in d["first"].values() for v in vs)), len(ids)],
             "corrected_first_per_sequence": guards.cluster_bootstrap_ci({s: float(np.mean(v)) for s, v in d["first"].items()}),
+            "bit8_first_count": [int(sum(img_first_8)), len(img_first_8)],
+            "bit8_first_per_sequence": guards.cluster_bootstrap_ci({s: float(np.mean(v)) for s, v in d["first_8"].items()}) if d["first_8"] else None,
+            "bit16_first_count": [int(sum(img_first_16)), len(img_first_16)],
+            "bit16_first_per_sequence": guards.cluster_bootstrap_ci({s: float(np.mean(v)) for s, v in d["first_16"].items()}) if d["first_16"] else None,
             "wrong_px_pct_of_first_4m": guards.cluster_bootstrap_ci({s: float(np.mean(v)) for s, v in d["err_first4"].items()}),
             "pp_lost_vs_best_model_3m": guards.cluster_bootstrap_ci({s: float(np.mean(v)) for s, v in d["lost3"].items()}),
+            "verdicts_3m": d["verdicts3"],
             "sec_per_image": float(np.mean(d["sec"])),
         }
         c = res["results"][n]["corrected_first_per_sequence"]
