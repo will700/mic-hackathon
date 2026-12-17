@@ -19,6 +19,7 @@ from mask_inbox.server import App  # noqa: E402
 
 REPO = SHARED.parent
 PUBLIC = False  # True as soon as strangers can open our repository. Then the first page and the docs say again how to install the tool
+ADDRESS = "https://try-grounded.vercel.app"  # a link preview needs the whole address of its picture
 NOT_PUBLIC = "The code will be public with our submission"  # until then
 FIRST, UNCLEAR = ("img_0004", "img_0147"), "img_0022"  # these arrive first: one that is accepted, then a clear question. And one left out, as it would open the list with a question that a newcomer cannot see
 SCENE = ("img_0013", "img_0057", "img_0074", "img_0078")  # one scene, as in the app's sample: with the mask of one model the tool always asks, and after an Accept the others come in one overview. The last step but one of the tour
@@ -149,12 +150,12 @@ def site(out, results, picks=PICKS):
     (out / "demo").mkdir()
     (out / "results/cases").mkdir(parents=True)
     page = (out / "index.html").read_text(encoding="utf-8")
-    for there, with_ in (('<link rel="stylesheet" href="style.css">', '<link rel="stylesheet" href="style.css">\n<link rel="stylesheet" href="demo/demo.css">\n<meta name="description" content="Find the bad masks without the right answer. Try the tool on real microscope images, in the browser.">'),
+    for there, with_ in (('<link rel="stylesheet" href="style.css">', '<link rel="stylesheet" href="style.css">\n<link rel="stylesheet" href="demo/demo.css">\n<meta name="description" content="Find the bad masks without the right answer. Try the tool on real microscope images, in the browser.">\n<meta property="og:title" content="Grounded">\n<meta property="og:description" content="Find the bad masks without the right answer. Try it in the browser.">\n<meta property="og:image" content="' + ADDRESS + '/demo/preview.png">\n<meta name="twitter:card" content="summary_large_image">'),
                          ('<script src="app.js">', ("" if PUBLIC else f"<script>window.NOT_PUBLIC = '{NOT_PUBLIC}'</script>\n") + '<script src="demo/own.js"></script>\n<script src="demo/demo.js"></script>\n<script src="app.js">')):
         assert page.count(there) == 1, f"index.html changed: {there} is not in it once"
         page = page.replace(there, with_)
     (out / "index.html").write_text(page, encoding="utf-8")
-    for f in ("demo.js", "demo.css", "own.js", "inside.mjs"):
+    for f in ("demo.js", "demo.css", "own.js", "inside.mjs", "preview.png"):
         shutil.copy(HERE / f, out / "demo" / f)
     if not PUBLIC:
         for f in [*out.glob("*.js"), *out.glob("*.css"), *(out / "docs").glob("*.js")]:  # in comments only
@@ -249,7 +250,7 @@ def inside(out, work):
 def check(out, dev=frozenset(json.loads((SHARED / "splits/lamella_split.json").read_text())["dev"])):
     """Nothing private, none of the images kept for the final check, and no mask that a person corrected. Raises if there is."""
     every = [f for f in out.rglob("*") if ".vercel" not in f.relative_to(out).parts]
-    texts = {f: f.read_text(encoding="utf-8") for f in every if f.name not in RUNTIME and f.suffix in (".html", ".js", ".mjs", ".css", ".json", ".md", ".txt", ".csv")}  # those of Pyodide are known by their digest
+    texts = {f: f.read_text(encoding="utf-8") for f in every if f.name not in RUNTIME and f.suffix in (".html", ".js", ".mjs", ".css", ".json", ".md", ".txt", ".csv", ".svg")}  # those of Pyodide are known by their digest
     if (zipped := out / "demo/inside/tool.zip").exists():
         with zipfile.ZipFile(zipped) as z:
             texts |= {f"tool.zip, {n}": z.read(n).decode() for n in z.namelist()}
@@ -271,7 +272,7 @@ def check(out, dev=frozenset(json.loads((SHARED / "splits/lamella_split.json").r
                 raise SystemExit(f"NOT READY: {what} is in {f}: {text[max(0, m.start() - 40):m.end() + 40]!r}")
         if dev is not None and (bad := set(re.findall(r"img_\d{4}", text)) - dev):
             raise SystemExit(f"NOT READY: {', '.join(sorted(bad))} in {f} {'is' if len(bad) == 1 else 'are'} not among the dev images.")
-    known = {".mjs", ".wasm", ".zip", ".csv", ".html", ".js", ".css", ".json", ".md", ".webp", ".bin", ".woff2", ".txt", ".tif", ".tiff"}
+    known = {".mjs", ".wasm", ".zip", ".csv", ".html", ".js", ".css", ".json", ".md", ".webp", ".svg", ".png", ".bin", ".woff2", ".txt", ".tif", ".tiff"}
     if odd := [str(f.relative_to(out)) for f in every if f.is_file() and f.suffix not in known or f.is_symlink()]:
         raise SystemExit(f"NOT READY: files that nobody expected: {odd}")
     data = {k: json.loads((out / f"demo/{k}.json").read_text(encoding="utf-8")) for k in PICKS if (out / f"demo/{k}.json").exists()}

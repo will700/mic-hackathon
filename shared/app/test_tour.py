@@ -107,6 +107,7 @@ class Walk:
         if s["wide"] > 0: self.wrong(f"the page is {s['wide']} pixels too wide", s)
         # T4: from the first frame of this tip, everything is where it stays, as long as the thing itself does not move
         frames = [f for f in self.page.evaluate("frames_") if f["says"] == self.page.evaluate("tour.shown")]
+        frames = frames[max([0, *(i + 1 for i, (a, b) in enumerate(zip(frames, frames[1:])) if b["at"] - a["at"] > 500)]):]  # the same words may have come before, with another answer in between: only this time counts
         for a, b in zip(frames, frames[1:]):
             if a["el"] == b["el"] and a["page"] == b["page"] and (a["ring"] != b["ring"] or a["tip"] != b["tip"]): self.wrong(f"T4: moved while nothing under it did: ring {a['ring']} to {b['ring']}, tip {a['tip']} to {b['tip']}", s)
         still = [f for f in frames if f["at"] > frames[0]["at"] + 400]
