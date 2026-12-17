@@ -236,6 +236,10 @@ class Store:
 
     # What the person said
     def listen(self):
+        with self.lock:  # another thread may be reading the same news. Without waiting for it, this one would go on with the old
+            self.read_news()
+
+    def read_news(self):
         f = self.path / "seen.jsonl"
         size = f.stat().st_size if f.exists() else 0
         if size != self.known:
@@ -726,6 +730,9 @@ class Runner:
                 continue
             case["files"] = readers.fingerprint(case, self.kind["tag"])
             came.append((id, case["files"]))
+            by = self.door and self.door.missed.pop(id, None)
+            if by:
+                self.store.remember([(id, case["files"])], posted=by)
             same = old.get("files") == case["files"] and old.get("judge") == self.judge["version"]
             if same and id in touched:
                 self.store.came_again(id)

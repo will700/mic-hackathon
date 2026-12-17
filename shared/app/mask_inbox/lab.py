@@ -125,6 +125,7 @@ class Door:
         self.run = None  # told at once when a case has new files
         self.incoming = folder / ".incoming"
         self.ours = set()  # names of samples that the page sends itself
+        self.missed = {}  # {case: whose}: an upload that nobody could write down yet, as moving it in failed. The run does it
         self.held = Lock(folder / ".incoming.lock")
         for half in self.incoming.glob("*.part"):  # the tool was killed during the upload. The lab got no answer, so it sends it again
             shutil.rmtree(half, ignore_errors=True)
@@ -148,8 +149,9 @@ class Door:
                 try:
                     self.finish()
                     files = self.run and self.run.came(case)
+                    self.missed.pop(case, None)
                 except (OSError, Problem):  # it is safe on disk, so the answer is yes. The run moves it in later
-                    files = None
+                    files, self.missed[case] = None, "here" if case in self.ours else True
                     if self.run:
                         self.run.unsure(case)
             return {"case": case, "files": files and tag(files), "unchanged": bool(files) and files == was}

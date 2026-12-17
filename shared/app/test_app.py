@@ -1401,6 +1401,22 @@ def test_decisions_wait_in_order():
     app.close(); r.server.shutdown(); r.server.server_close()
 
 
+def test_whose_upload_it_was():
+    """Asked right after the 202, the page knows of the upload, also while another thread reads the same news. And a sample stays a sample if moving it in fails the first time."""
+    s = Store(TMP / "whose", create=True); add_lines(s.path / "seen.jsonl", [{"time": results.now(), "kind": "came", "case": "a", "posted": True}]); real, reads = results.read_lines, threading.Event()
+
+    def slow(f, *a): reads.set(); time.sleep(.4); return real(f, *a)
+    results.read_lines = slow
+    try: other = threading.Thread(target=s.listen); other.start(); reads.wait(5); s.listen(); assert [x["case"] for x in s.arrived] == ["a"], "it did not wait for the one who reads"; other.join()
+    finally: results.read_lines = real; s.approved.stop()
+    app, port, f = lab_app("whose lab", None, judge_file("whose", "def judge(*a): return good(*a)\n")); was = Runner.came
+
+    def once(self, id): Runner.came = was; raise OSError("made up")
+    for send, whose in ((lambda: app.send_sample(port), "here"), (lambda: post(port, upload(3), "mine"), True)):
+        Runner.came = once; send(); until(lambda: app.ends(1)["arrived"] and app.ends(1)["arrived"]["posted"] == whose, 20); x = app.ends(1)["theirs"]; assert (x and x["case"]) == (None if whose == "here" else "mine"), x
+    time.sleep(2.5); assert sorted(x["case"] for x in app.store.arrived) == ["mine", "sample-1"], "each is counted once"; app.close()
+
+
 def test_changed_while_it_runs():
     """An update under a running tool: the workers have the new judge, and the run expects the old. It stops and says so."""
     f, spec = folder("changed", 1), judge_file("changes", "def judge(*a): return good(*a)\n"); s = Store(f / "results", create=True); run = Runner(s, f, "lamella", spec, 1)
@@ -2394,7 +2410,7 @@ def test_the_terminal_says_when_the_lab_is_away():
     try:
         r = Receiver(); app, port, f = lab_app("terminal", r.url, judge_file("yes5", "def judge(*a): return good(*a)\n"))  # down from the start
         post(port, upload(1)); post(port, upload(2)); until(lambda: app.outbox.down[1] >= 4 or len(said) > 1); assert len(said) == 1 and f"http://127.0.0.1:{r.port}: it " in said[0] and "HIDDEN" not in said[0], said
-        r.up(); until(lambda: len(said) == 2); assert said[1].endswith("takes decisions again."), said
+        r.up(); until(lambda: len(said) == 2 and not app.outbox.waiting); assert said[1].endswith("takes decisions again."), said  # all of them, or the next line refuses three and not two
         r.code = 401; post(port, upload(3)); post(port, upload(4)); until(lambda: len(app.outbox.later) == 2 and all(x[1] >= 4 for x in app.outbox.later.values())); assert len(said) == 3 and "answers with error 401" in said[2], said
         r.code = 200; until(lambda: not app.outbox.waiting); until(lambda: len(said) > 3); time.sleep(1); assert len(said) == 4 and "again" in said[3], said
         app.close(); r.server.shutdown(); r.server.server_close()
