@@ -41,7 +41,8 @@ Change any line that doesn't sound like you; keep the numbers and the limits as 
 
 *On screen: a wall of 40 techniques. Most go grey, our own neural network too. Three stay lit and slide onto the same lamella image, each with its paper in small type.*
 
-**FRED:** We wanted to build a research backed judge. We didn't want to just invent a metric, because no one would take it seriously. So we went through forty published techniques, ran over two hundred experiments, and kept three questions. Does the mask fit the image? Is it physically possible? Like, this slab should be one solid piece. And do the other masks back it up?
+**FRED:** We wanted to build a research backed judge that could quantify how good the segmentation models do. First, we wanted to understand the techniques currently used in the field. Using Valency MCP, we went through forty published techniques and ran over two hundred experiments to find what questions mattered on our data. Does the segmentation mask fit the image? Is the shape physically possible? Do the other masks agree?
+
 
 *The error map appears.*
 
