@@ -32,6 +32,7 @@ Candidate slots were shuffled per image (`seed = image_num * 7919 + 13`), ignori
 ## Caveats to state alongside these numbers
 
 - **Pre-split exposure:** Three early exploratory analyses scored all 169 images against `key.csv` before the dev/holdout split existed (`shared/splits/README.md`); nothing was fitted to the key in any of them.
+- **The held-back images do not show that later versions got better (added 17 Dec, Yoel with Claude).** The first simple brightness-and-contrast check, run on all 169 images before the split, implies about 32 of these 37 right (`2026-12-15-findings-audit.md`, finding 2); v7 gets 25. The 32 is worked out from two percentages, not from a run on these images, and 37 images from 15 sequences are few. So use this result for "well above luck (25%), even at the low end of the range", and not for "our improvements carry over". `[?]` Will: do you read it the same way?
 - **Small sample / wide CI:** The holdout has 15 milling sequences (only 1 sequence for 16-bit, 9 frames). Report the cluster-bootstrap CI (`42.6%–85.2%`) alongside the point estimate.
 - **Reject precision on holdout:** Only 1 of the 6 rejected 3-mask holdout images exceeded 0.4% wrong pixels (unlike dev's 88.9% truly bad among rejects): the other 5 had high inter-model disagreement despite the top-ranked model being <0.4% wrong.
 - **No tuning after this run:** Judge v7 is frozen as shipped; do not modify thresholds or rules based on this output.

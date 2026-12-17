@@ -160,3 +160,21 @@ Our findings are in the report at the top of `2026-12-15-overnight-plan.md` and 
   references); nnQC ([arXiv 2511.09588](https://arxiv.org/abs/2511.09588), a diffusion model of good masks, needs many
   good masks); pixel-level conformal masks (need the model's soft output, which we do not have).
 
+## 7. What each part of judge v7 rests on (for the write-up)
+
+_Added 17 Dec 2026, Yoel with Claude. Read from `shared/app/mask_inbox/judge/v7/` and matched to the sources in `shared/explorer/web/techniques.json`. Status: the matching is Claude's; `[?]` Will and Giorgia: check it before it is cited._
+
+**The ideas are published. How we combine them and where we set the limits is ours, and rests on our own tests.** The survey of 40 techniques was written before the sweeps of 15 Dec. Which ones we kept was decided by testing, not by the papers.
+
+| Part of v7 | Published idea it builds on | What is ours, with no paper behind it |
+|---|---|---|
+| Vesicles, 6 or more masks: compared with a weighted vote of the others | STAPLE, [Warfield et al. 2004](https://doi.org/10.1109/TMI.2004.828354). A direct use of the method | Leaving the judged mask out of its own vote, the cap on empty background, 6 as the switch |
+| 3 to 5 vesicle masks: middle overlap with the others | Agreement without truth, [Bouix et al. 2007](https://doi.org/10.1016/j.neuroimage.2007.04.031); Zenk et al. 2025 (section 6) | Using the median |
+| Image fit (which lamella mask comes first) | Judging a mask by how uniform and distinct its regions are, [Zhang et al. 2008](https://doi.org/10.1016/j.cviu.2007.08.003); rebuilding the image from the mask, [Xia et al. 2020](https://arxiv.org/abs/2003.08440) | Learning each material only where all masks agree, and scoring only where they differ |
+| Borders lie on edges of the image | Zhang et al. 2008 | |
+| One piece, no holes that are not cracks, loose pieces | Rules from anatomy, [Painchaud et al. 2020](https://arxiv.org/abs/2006.08825); counting pieces and holes, [Clough et al. 2019](https://arxiv.org/abs/1910.01877) | The rules for a lamella, and the 0.1% limit |
+| Placenta: masks that fit the image count for more, one third of the votes is enough | Weighted votes, as STAPLE | **The weights and the one third. Checked on 2 labelled volumes only: the thinnest part** |
+| Accept, ask, send back | Selective prediction, measured as in Zenk et al. 2025 | The limits, set on our own images. They do not hold for masks from new models |
+
+**How we tested, for the methods section:** frames of one milling sequence never sit on both sides of a split; the order of the masks is shuffled for each image; ranges are counted per sequence; four independent
+checks recomputed the early findings from the raw data (`2026-12-15-findings-audit.md`); 37 lamella images were scored once, after the judge was final (`2026-12-17-lamella-holdout-locked.md`, with its caveats).

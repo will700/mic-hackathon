@@ -318,7 +318,7 @@ no replies stacked inside a bullet.
 - **Read first:**
   - The calls of 16 Dec, before you write anything up or change the judge: `docs/notes/2026-12-16-team-call-roles-and-next-steps.md`.
   - **For the video and the two pages:** every feature of the app, headlines first, what is safe to say and what is not: `docs/notes/2026-12-16-features-for-the-presentation.md`.
-    How last year's winning videos are built, and our skeleton from the call of 17 Dec: `docs/notes/2026-12-17-winning-video-skeletons.md`.
+    How last year's winning videos are built, and our skeleton from the call of 17 Dec: `docs/notes/2026-12-17-winning-video-skeletons.md`. What each part of judge v7 rests on, with papers: section 7 of `docs/notes/2026-12-15-targeted-literature.md`.
   - Our numbers as one table: `docs/notes/2026-12-16-best-results-by-deliverable.md`. The same explained with pictures: the Explain tab of
     the explorer (`shared/explorer/web/explain.json`), which also shows all 18 techniques. Change a number in its own note first, then in
     both. **Giorgia, Fred, Yoel: please read the tab and fix what is wrong or unclear.**
