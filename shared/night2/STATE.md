@@ -7,7 +7,7 @@ Jobs started 23:18 from Will's T3 worktree (`~/.t3/worktrees/mic-hackathon/t3-df
 worktree's `shared/night2/` (all copied here). `n2-j100-audit2` was started by this runner and writes here. Caches: `data/_work/night2/`.
 
 ## Running
-- `n2-j100-audit3` (Track 0.4, from 03:20, cap 4 h → 07:20; prints only at the end, caches nothing): third try (1 h and 3 h caps both ran out). If it fails, report Track 0.4 as not measured.
+- `n2-j100-shards` (Track 0.4, from 04:20, cap 3 h): sharded rerun of the audit (deviation 5); expected ~80–100 min. Progress: `data/_work/night2/judge100_audit/shards/*.jsonl` (396 draws in all). If killed, rerun the same command: shards resume.
 - `team-yoel-v6-own-models` ended 03:11 by its cap (hung since 01:24 after OOM kills); lamella complete, vesicles 33 volumes, placenta none. Not ours to restart.
 
 ## Finished (all copied, audited)
