@@ -1,0 +1,136 @@
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["numpy", "matplotlib"]
+# ///
+"""Night 2 figures from the cached rows and receipts (no recomputation). Writes shared/night2/figures/*.png.
+
+Usage: uv run shared/night2/figures.py
+"""
+from __future__ import annotations
+
+import collections
+import json
+import pathlib
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+
+HERE = pathlib.Path(__file__).resolve().parent
+REPO = HERE.parents[1]
+WORK = REPO / "data/_work/night2"
+FIG = HERE / "figures"
+INK, INK2, GRID = "#1f1f1f", "#6b6b6b", "#e6e6e6"
+C = {"random": "#257de0", "arrival": "#f47230", "mc": "#00b894", "mc2": "#f2a600", "mc3": "#6a4ce2", "oracle": "#6b6b6b", "base": "#9c9c9c"}
+
+
+def _style(ax):
+    for s in ("top", "right"):
+        ax.spines[s].set_visible(False)
+    for s in ("left", "bottom"):
+        ax.spines[s].set_color(INK2)
+    ax.tick_params(colors=INK2, labelcolor=INK)
+    ax.grid(axis="y", color=GRID, lw=0.8)
+    ax.set_axisbelow(True)
+
+
+def _rows(name):
+    p = WORK / name / "rows.jsonl"
+    return [json.loads(l) for l in open(p)] if p.exists() else []
+
+
+def synapsenet():
+    R = _rows("closed_loop_synapsenet")
+    if not R:
+        return
+    fail = {"syn_tr000", "syn_tr001", "syn_tr004"}
+    strats = [("base", "No fine-tuning", C["base"]), ("random", "Random", C["random"]), ("arrival", "Arrival order", C["arrival"]),
+              ("mc_worst_3d", "Least agreement (label-free)", C["mc"]), ("oracle", "Oracle (true worst)", C["oracle"])]
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4), sharey=True)
+    for ax, (title, pick) in zip(axes, [("3 test tomograms the base model fails on", lambda v: v in fail),
+                                        ("The other 15 test tomograms", lambda v: v not in fail)]):
+        for j, k in enumerate((3, 5)):
+            for i, (s, lab, col) in enumerate(strats):
+                vals = [np.mean([d for v, d in r["per_vol_dice"].items() if pick(v)]) for r in R if r["budget"] == k and r["strategy"] == s]
+                x = j * (len(strats) + 1) + i
+                ax.bar(x, np.mean(vals), width=0.8, color=col, label=lab if (j == 0 and ax is axes[0]) else None)
+                ax.text(x, np.mean(vals) + 0.01, f"{np.mean(vals):.2f}", ha="center", va="bottom", fontsize=8, color=INK)
+        ax.set_xticks([2, 2 + len(strats) + 1])
+        ax.set_xticklabels(["K = 3 tomograms labelled", "K = 5 tomograms labelled"])
+        ax.set_title(title, fontsize=10, color=INK)
+        ax.set_ylim(0, 0.9)
+        _style(ax)
+    axes[0].set_ylabel("Dice against real labels (mean of 3 seeds)")
+    fig.legend(loc="lower center", ncol=5, frameon=False, fontsize=8)
+    fig.suptitle("Closed loop, cryo-ET vesicles (SynapseNet real labels): which tomograms to label next", fontsize=11, color=INK)
+    fig.tight_layout(rect=(0, 0.08, 1, 0.95))
+    fig.savefig(FIG / "closed_loop_synapsenet.png", dpi=150)
+    plt.close(fig)
+
+
+def lamella():
+    R = _rows("closed_loop_lamella")
+    if not R:
+        return
+    strats = [("random", "Random", C["random"]), ("arrival", "Arrival order", C["arrival"]), ("mc_worst_1m", "Worst by judge (1 mask)", C["mc"]),
+              ("mc_diverse_1m", "Worst, diverse scenes", C["mc2"]), ("mc_diverse_patch", "Worst, diverse, patch fix", C["mc3"]),
+              ("oracle", "Oracle (true worst)", C["oracle"])]
+    units = {(r["fold"], r["seed"]) for r in R}
+    fig, ax = plt.subplots(figsize=(7, 4.2))
+    base = np.mean([r["val_seq_err"] for r in R if r["strategy"] == "base"]) * 100
+    ax.axhline(base, color=C["base"], lw=1.5, ls="--")
+    ax.text(10.3, base, "no fine-tuning", va="center", fontsize=8, color=INK2)
+    for s, lab, col in strats:
+        ks, ms = [], []
+        for k in (3, 5, 10):
+            v = [r["val_seq_err"] for r in R if r["strategy"] == s and r["budget"] == k]
+            if v:
+                ks.append(k); ms.append(100 * np.mean(v))
+        ax.plot(ks, ms, "-o", color=col, lw=2, ms=6, label=lab)
+    ax.set_xticks([3, 5, 10])
+    ax.set_xlabel("Images corrected and added to training (K)")
+    ax.set_ylabel("Wrong pixels on held-out sequences (%)")
+    ax.set_title(f"Closed loop, lamella ({len(units)} fold×seed runs): which images to correct next", fontsize=10, color=INK)
+    _style(ax)
+    ax.legend(frameon=False, fontsize=8)
+    fig.tight_layout()
+    fig.savefig(FIG / "closed_loop_lamella.png", dpi=150)
+    plt.close(fig)
+
+
+def error_maps():
+    p = HERE / "receipt_error_maps_zero_nn.json"
+    if not p.exists():
+        return
+    m = json.load(open(p))["metrics"]["em34"]
+    c3, c4 = m["em3_check"], m["em4_check"]
+    w3 = m["em3_winner"]["name"]
+    panels = [("One lamella mask", c3["baseline_5px_band"], c3[w3], "5-px border band (v6)", "EM-3 tiered map (v7)"),
+              ("Three lamella masks", c4["baseline_v6_3m"], c4[m["em4_winner"]], "v6 map", "EM-4 shared-mistake map (v7)")]
+    fig, axes = plt.subplots(1, 2, figsize=(10, 3.8), sharey=True)
+    for ax, (title, b, n, lb, ln) in zip(axes, panels):
+        keys = [("ap", "AP"), ("top3_hit", "Top-3 hit"), ("r10", "Recall in top 10%")]
+        x = np.arange(len(keys))
+        vb = [100 * b[k] if b[k] <= 1 else b[k] for k, _ in keys]
+        vn = [100 * n[k] if n[k] <= 1 else n[k] for k, _ in keys]
+        ax.bar(x - 0.2, vb, 0.38, color=C["base"], label=lb)
+        ax.bar(x + 0.2, vn, 0.38, color=C["mc"], label=ln)
+        for xi, a, c in zip(x, vb, vn):
+            ax.text(xi - 0.2, a + 1, f"{a:.0f}", ha="center", fontsize=8, color=INK)
+            ax.text(xi + 0.2, c + 1, f"{c:.0f}", ha="center", fontsize=8, color=INK)
+        ax.set_xticks(x); ax.set_xticklabels([l for _, l in keys])
+        ax.set_title(title, fontsize=10, color=INK); ax.set_ylim(0, 105)
+        ax.legend(frameon=False, fontsize=8, loc="upper left")
+        _style(ax)
+    axes[0].set_ylabel("% (locked check half, 67 images)")
+    fig.suptitle("Error maps without model files: where the wrong pixels are (lamella, Fred's check half)", fontsize=11, color=INK)
+    fig.tight_layout(rect=(0, 0, 1, 0.93))
+    fig.savefig(FIG / "error_maps_lamella.png", dpi=150)
+    plt.close(fig)
+
+
+if __name__ == "__main__":
+    FIG.mkdir(exist_ok=True)
+    synapsenet(); lamella(); error_maps()
+    print(sorted(p.name for p in FIG.glob("*.png")))
