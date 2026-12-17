@@ -1,6 +1,6 @@
 # Flows, group G: the demo on the web
 
-_2026-12-17, 00:20, for Yoel, by agent D. How: a script in a real Chrome at 1280 x 800 on the full build of `c2c1ae72` (judge v6, the page Export, the new tour), served from this laptop. Status: all pass._
+_2026-12-17, 03:00, for Yoel, by agent D. How: a script in a real Chrome on the last build, commit `f1250591` (judge v6, the last round of the tour, the volumes judged again), served from this laptop. Status: all pass._
 
 | | Result | Seen |
 |---|---|---|
@@ -14,5 +14,8 @@ _2026-12-17, 00:20, for Yoel, by agent D. How: a script in a real Chrome at 1280
 **Judge v6:** 20 of 20 lamella images have the same numbers, sentences and places in the browser as in the tool.
 **Settled:** "Install the tool" says "The code will be public with our submission" until `PUBLIC = True` is set in `shared/app/demo/build.py`.
 
-**The tour on the demo:** `test_tour.py --url` passes in all six ways at all three sizes, and Skip and Escape at every step. All 255 pictures are in `data/_work/shots/tour-demo/demo/`. 140 of them differ, and agent D looked at each against T1 to T7. Repaired for the demo: on the screen of a series the tip lay 2 pixels over the ring at 1280, and Back to the first page did not end the tour.
-Two small things of the tour itself, also in the app: "Some places are still open" when only one is, and after a reload in step 4 "These places are still open" covers the list of those places (all of it at 1280, half at 1440).
+**The tour on the demo:** `test_tour.py --url` passes in all six ways at all three sizes, and Skip and Escape at every step. 274 pictures are in `data/_work/shots/tour-demo/demo/`; agent D looked at every step that has a tip, at the three sizes, against T1 to T7.
+
+**The organisers' whole lamella folder** (169 images, as it comes): judged in the browser in 4.5 minutes, no error.
+
+**Not happy with:** the first placenta question. A and B are both tangled, and somebody new cannot tell which is better; the second one is clear.
