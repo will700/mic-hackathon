@@ -1,43 +1,41 @@
-# Night 2: Useful Follow-Up Work After Primary Suite & Clean Stop Rule
+# Night 2: Continuous Compute Backlog (Keep GPU & CPU Busy Until 08:00 UK)
 
-_2026-12-17, Will. Read this once the primary Night 2 scripts (`n2-cl-lam`, `n2-j100-audit2`, `n2-e22-zero`, `n2-v7-em`) and `team-yoel-v6-own-models` are finished._
+_Updated 2026-12-17 04:18 UK (Will: "I wanna use compute continuously" — do NOT stop early!)._
 
-When the primary suite finishes early (likely ~03:00–04:00 UK), run **only** the bounded, high-value items below — in order — and then **stop cleanly** rather than inventing busywork until 08:30 UK.
+Keep the RTX PRO 6000 GPU and CPU continuously utilized on the high-value, submission-strengthening queue below right up to **08:00 UK**, then spend **08:00–08:30 UK** on final `audit_night2.py`, figures, and the Morning Report.
 
-Do **not** modify any pre-built `shared/night2/*.py` script whose SHA-256 is verified by `audit_night2.py`, do **not** open the 37 locked lamella holdout images, do **not** edit `shared/app/` or teammates' workspaces, and do **not** run Reserve R2 (neural upper-bound / external installs).
+**Hard guardrails (always):**
+- NEVER edit any pre-built `shared/night2/*.py` whose SHA-256 is verified by `audit_night2.py`.
+- NEVER open the 37 locked lamella holdout images (`shared/splits/lamella_split.json`).
+- NEVER edit `shared/app/` or teammates' workspaces (`workspaces/yoel/`, `workspaces/fred/`, `workspaces/giorgia/`).
+- NEVER launch teammate requests (`shared/compute/requests/`) yourself — `team-yoel-v6-own-models-volumes` is already running separately via `team-run`.
+- Always launch heavy jobs through `shared/overnight/launch` with memory/VRAM/time caps so total caps fit available RAM/VRAM.
 
-## Bounded Follow-Up Checklist (Run in Order)
+## Continuous Queue (Run in Priority Order Whenever RAM/VRAM Opens Up)
 
-1. **Full `judge_v7_zero_nn` Decision Scorecard (`shared/night2/out_v7_scorecard.md`):**
-   - Run `eval_suite.py` (torture + full dev/labelled ranking) and `eval_errormaps.py` (all 3 datasets, `check` / `labelled`) comparing `judge_v6` (with weights), `judge_v6_no_models`, and `judge_v7_zero_nn` side by side in one clean table.
-   - Once `team-yoel-v6-own-models` finishes (never launch it yourself; read its output), run the same own-model evaluation (`workspaces/yoel/judge-v6/own_models.py` or a read-only harness calling `judge_v7_zero_nn`) so the 09:00 team vote has both given-mask and own-model numbers for `v7` vs `v6` in one place.
+### GPU Queue (RTX PRO 6000 — keep busy continuously until 08:00 UK)
+1. **`n2-cl-syn-v6` (already running, ~05:15 UK):** 8-seed SynapseNet real-GT closed-loop with actual zero-NN `judge_v6_no_models` (`shared/night2/closed_loop_synapsenet_v6.py`). When it finishes, copy/push `shared/night2/out_closed_loop_synapsenet_v6.md` and update the Morning brief.
+2. **GPU #2 — Expanded Lamella Closed-Loop Learning Curve (`shared/night2/closed_loop_lamella_curve.py`, 24G VRAM, ~1.5 h):**
+   - Night 2's 4A proved a clear win at `K = 10` (`mc_diverse_1m` `3.38%` vs random `4.32%`), while `K = 3, 5` were underpowered.
+   - Build a clean follow-up script (do NOT touch `closed_loop_lamella.py`) running **5 folds × 5 seeds** at higher budgets **`K ∈ {10, 15, 20}`** comparing `base`, `random` (3 draws), `arrival`, `mc_worst_1m`, `mc_diverse_1m`, **`mc_diverse_3m`** (3-model ensemble MaskCheck worst-first), and `oracle`. Produces a clean, statistically tight multi-budget learning curve for the write-up and video (`shared/night2/out_closed_loop_lamella_curve.md`).
+3. **GPU #3 — 4th-Modality Closed-Loop Proof on MitoEM Mitochondria Real Labels (`shared/night2/closed_loop_mitoem.py`, 24G VRAM, ~1 h):**
+   - Check `data/_work/overnight/t1/cache/` for cached MitoEM real-GT volumes (6 tissues, unseen 4th microscopy structure!).
+   - Run the same paired closed-loop active retraining protocol (`base`, `random`, `arrival`, `mc_worst_3d`, `mc_v6_worst`, `oracle`) on MitoEM real labels (`shared/night2/out_closed_loop_mitoem.md`). Proves our zero-NN QC tool closes the loop on a 4th structure it was never designed for!
+4. **GPU #4 (if time remains before 07:30 UK) — Reserve R2 Upper-Bound Ablation (`shared/night2/ablation_em2_onnx_zsmooth.py`, 16G VRAM, ~30 min):**
+   - Strictly an ablation for the write-up (*"why weights still help on 1-mask 3D vs zero-NN on multi-mask"*): compare 6-metric error maps of `judge_v6` (ONNX), `judge_v6` + Z-smoothed ONNX logits (`EM-2`), and `judge_v7_zero_nn` on 1-mask and 3-mask vesicles & placenta (`shared/night2/out_ablation_em2.md`).
 
-2. **Fix EM-3's Red-Overlay Calibration (`>= 0.5` threshold) — Strictly on `look`, Single-Shot Check on `check`:**
-   - EM-3 passed its ranking gates (`Top-3 9.5% -> 47.1%`, `AP 0.077 -> 0.154`, `R@10% 85.4% -> 94.8%`), *except* its `Red >= 0.5` area shrank to `0.2%` of pixels (`6.9%` recall vs `84.3%` baseline), making it too faint as a visual red overlay.
-   - Write a small standalone script `shared/night2/calibrate_em3_red.py` that fits a simple monotone rescaling strictly on lamella `look` (targeting ~2–3% red area / strong Red F1 while preserving exact pixel rank order, so AP/AUC/R@10%/Top-3 are unchanged), then runs one locked check on `check`.
-   - If Red F1 & recall improve cleanly without collapsing precision, fold the monotone curve into `shared/night2/judge_v7_zero_nn.py` and re-run `test_judge_v7.py` + `maskcheck check-judge` + `eval_errormaps.py`.
+### CPU Queue (Run in Parallel Whenever RAM Caps Allow)
+1. **`n2-j100-shards` (already running):** Wait for it to finish, push `out_judge100_own_audit.md`, and run `audit_night2.py`.
+2. **CPU #2 — `judge_v7_zero_nn` Perturbation & Domain-Shift Robustness Suite (`shared/night2/robustness_v7.py`, 16G RAM, ~20 min):**
+   - Test `judge_v7_zero_nn` under Gaussian noise, blur, brightness/contrast shifts, 16-bit rescaling, mask shift (8%), and mismatched masks across lamella + 3D (`shared/night2/out_robustness_v7.md`), giving exact v7 robustness numbers for the write-up.
+3. **CPU #3 — Full App-Pipeline Triage & Time-Savings Simulation (`shared/night2/triage_savings_v7.py`, 16G RAM, ~20 min):**
+   - Quantify exact human review workload reduction (Accept + `sure_then_big` + A/B question + Scene Overview After Accept) with 95% cluster CIs across Lamella, Vesicles, and Placenta (`shared/night2/out_triage_savings.md`), directly feeding the 2-page write-up and 2-minute video.
+4. **CPU #4 — Harvest `team-yoel-v6-own-models-volumes` once it finishes:**
+   - Read its outputs in `workspaces/yoel/judge-v6/out` (do not edit Yoel's workspace), summarize the v6 own-model vesicle + placenta numbers into the Morning brief alongside lamella.
 
-3. **Objective 4A & 4B Failure-Mode Diagnostics (`shared/night2/out_closed_loop_diagnostics.md`):**
-   - Inspect *which* lamella images (4A) and SynapseNet volumes (4B) MaskCheck selected vs Random/Arrival: break down gains by broken-case clusters vs already-working cases, and compute exact human review time saved by `mc_diverse_patch` quick-fixes vs full relabelling. Keep the write-up honest and airtight against judge questions.
-
-4. **Reserve R1 — Offline Stress-Test of Sequential Conformal Risk Control (RCPS) (`shared/night2/out_r1_rcps_audit.md`):**
-   - Run an offline simulation against the 11 failure/attack scenarios in `workspaces/yoel/design-critics/attack-learn.md`. Report plainly which attacks RCPS stops and which remain fundamentally unsolvable without human review (for the "Future Work / Safety Bounds" section of the 2-page write-up — never for `shared/app/`).
-
-5. **Rung 4 Deliverables (Publication Figures, Unrun Holdout Script, Final Report):**
-   - Save clean write-up/video figures under `shared/night2/figs/`:
-     - Closed-loop active retraining curves (4A Lamella + 4B SynapseNet with 95% CIs, highlighting `mc_diverse_patch`).
-     - Zero-NN error-map summary + 2–3 visual overlays (`v6` vs `v7_zero_nn` on lamella `check` and placenta `WL011`/`WL019`).
-     - Vesicle E22 Risk-Coverage curve (given vs 11 own models vs SynapseNet).
-   - Build the **unrun** 1-command `shared/night2/eval_holdout_locked.py` comparing `{v5, v6, v7_zero_nn, judge100}` on the 37 locked lamella holdout images (syntax/import check ONLY — **NEVER run it or read any holdout image**).
-   - Run `uv run shared/night2/audit_night2.py` (must PASS!).
-   - Write the final Night 2 Morning Report at the top of `docs/notes/2026-12-16-overnight-plan-night-2.md` (with plain numbers, caveats, and a clear 09:00 YES/NO recommendation on `judge_v7_zero_nn`).
-
-## Clean Stop Rule (Mandatory)
-
-As soon as Items 1–5 are complete and pushed to `main` (or at **08:30 UK**, whichever comes **first**):
-1. Mark `shared/night2/STATE.md` as `DONE` with a 3-line summary and push to `main`.
-2. Create the stop sentinel so `night2-keepalive.timer` shuts itself down cleanly instead of spawning empty sessions:
-   ```bash
-   touch /home/will/code/mic-hackathon/data/_work/night2/STOP
-   ```
-3. End your turn.
+## 08:00–08:30 UK Hard Wrap-Up (Non-Negotiable)
+1. Stop launching new compute jobs at **08:00 UK**.
+2. Run `uv run shared/night2/audit_night2.py` (confirm all pre-registered receipts audited cleanly).
+3. Update `shared/night2/figures.py` and regenerate `shared/night2/figures/` to include the new 8-seed 4B v6, expanded 4A learning curve, and MitoEM/robustness visuals.
+4. Write the final **Night 2 Morning Report** at the top of `docs/notes/2026-12-16-overnight-plan-night-2.md` with clear numbers, honest caveats, and the 09:00 team vote recommendations.
+5. Push everything to `main` and stop at **08:30 UK**.

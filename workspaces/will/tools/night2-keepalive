@@ -45,9 +45,9 @@ Rules that override the plan:
   never edit a teammate's workspace or shared/app/; never open the lamella holdout.
 - Report what the runs measure, plainly, against the pre-registered gates. The plan's targets are hopes, not results; a miss is a result.
 - Keep shared/night2/STATE.md current (what runs, what finished, what is next) and the plan's Morning brief every rung or 90 minutes.
-- Once the primary Night 2 scripts finish, follow shared/night2/AFTER_PRIMARY.md (bounded useful follow-ups only — do NOT invent extra busywork to pad time until $END).
-- As soon as primary + shared/night2/AFTER_PRIMARY.md + final Morning Report + audit_night2.py PASS are pushed (or at $END, whichever comes first), mark STATE.md DONE, push to main, run 'touch $W/STOP', and end your turn cleanly.
-You run headless, so ending your turn ends you: never end your turn while jobs run or items in the plan / AFTER_PRIMARY.md remain. Stop at $END, or when $W/STOP exists."
+- Will wants compute used CONTINUOUSLY until 08:00 UK (wrap up 08:00-08:30 UK). Once primary Night 2 scripts finish, work continuously down the GPU and CPU queues in shared/night2/AFTER_PRIMARY.md — do NOT touch STOP early while queue items and time before 08:00 UK remain!
+- At 08:00-08:30 UK: stop launching new jobs, run audit_night2.py, regenerate figures, write the final Morning Report, push to main, and stop at $END.
+You run headless, so ending your turn ends you: never end your turn while jobs run or items in the plan / AFTER_PRIMARY.md remain before 08:00 UK. Stop at $END, or when $W/STOP exists."
 u=night2-worker-$(date +%m%d-%H%M)
 say "starting $u (last transcript write $age min ago)"
 systemd-run --user --unit="$u" --working-directory="$WT" -p MemoryMax=16G --setenv=PATH="$PATH" --setenv=HOME="$HOME" \
