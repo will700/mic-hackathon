@@ -310,8 +310,6 @@ def main():
     args = ap.parse_args()
     if args.out.exists() and not (args.out / "demo/demo.js").exists() and any(args.out.iterdir()):
         raise SystemExit(f"{args.out} holds something else. Choose another folder with --out.")
-    if (there := args.work / "models").is_dir():  # for the volume with one mask. README.md says how to get them
-        os.environ.setdefault(FOLDER, str(there))
     results = {}
     for kind in [k for k in PICKS if PICKS[k]]:
         print(f"Judging {kind}", flush=True)
