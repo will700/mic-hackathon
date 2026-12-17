@@ -4,7 +4,7 @@
 # ///
 """The order of the masks in our two submission files, against the 7 volumes whose right answer was published.
 
-    uv run evidence/volumes.py           about a minute. Needs data/cryoet and data/placenta (evidence/README.md, "Run it again")
+    uv run evidence/volumes.py           about 10 seconds. Needs data/cryoet and data/placenta (evidence/README.md, "Run it again")
 
 It reads only submission/*.csv, the masks and the right answers. For each volume: the overlap (Dice) of each mask with the right answer, and how well our order
 follows it (Spearman: 1 is the same order, 0 is luck, -1 is upside down). Masks that are copies of each other share a place."""

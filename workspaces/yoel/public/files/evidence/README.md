@@ -27,8 +27,8 @@ unzip -q data/placenta.zip -d data/placenta
 
 | Command | Data | Time |
 |---|---|---|
-| `uv run evidence/lamella_37.py` | Lamella, 1 GB | 20 seconds |
-| `uv run evidence/volumes.py` | Vesicles and placenta, 13 GB | 1 minute |
+| `uv run evidence/lamella_37.py` | Lamella, 1 GB | 30 seconds |
+| `uv run evidence/volumes.py` | Vesicles and placenta, 13 GB | 10 seconds |
 | `uv run evidence/retrain.py` | Lamella | Several hours on a large graphics card |
 
 `lamella_37.json` is the one run that counts, made on 17 December after the judge was fixed. `lamella_37.py` does the same again and says whether all numbers are the same.
