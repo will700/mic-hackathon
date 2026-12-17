@@ -21,3 +21,5 @@ Every head takes up about half the height of its square (Will, 17 Dec): that is 
 The speech model: `WHISPER=large-v3 WHISPER_DEVICE=cpu HF_HUB_OFFLINE=1` in front of the command uses the one already on Will's workstation, so nothing is downloaded.
 
 The name and title under each face come from `shared/video/scenes/people.json` and are added by `workspaces/fred/video/build.mjs`.
+
+**The uncut takes of Fred and Yoel are not in the repository since 17 Dec, 22:35** (taken out of the history before it went public). On Will's workstation they are in `data/_work/video-takes/`; copy them back to `workspaces/fred/recording/` and `workspaces/yoel/recording/` before running `names.py`, `talk.py` or `yoel_soft.py` again.

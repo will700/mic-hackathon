@@ -307,7 +307,7 @@ https://seg-explorer.vercel.app does not update on push. Only Yoel's machine can
   nudge them.
 
 ## Current state
-_Last updated: 2026-12-17, 22:35 (Will: the default branch on GitHub is `submission`; the repository is public)._
+_Last updated: 2026-12-17, 22:40 (Will: the history of `main` and `submission` was written anew without our e-mail addresses, the uncut takes, the workstation user name and the Slack link; read the block below before your next commit)._
 
 > **STOP — REQUIRED BEFORE SUBMITTING (Will, Fred, Giorgia — Yoel is leaving soon):**
 > The `submission` branch `README.md` still has literal placeholders **`[VIDEO LINK]`** and **`[SUMMARY LINK]`**. **Do NOT submit or make the repo public until both are replaced.**
@@ -315,6 +315,11 @@ _Last updated: 2026-12-17, 22:35 (Will: the default branch on GitHub is `submiss
 > 2. Rebuild and push `submission` (anyone can run this, ~15 s): `git pull --rebase origin main && uv run workspaces/yoel/public/build.py /tmp/public-final --branch && git push origin submission`
 > 3. **Done (Will, 17 Dec, 22:35): the default branch on GitHub is `submission`, and the repository is public.** Its README has the video and summary links, no placeholder left (checked on `1df6747`). Full checklist: `workspaces/yoel/public/README.md`.
 > **Also delete the GitHub release `video-media` before the repository becomes public (Yoel, 17 Dec):** it only holds working files for the video and would confuse the judges. Do it once the final video is on YouTube and nobody edits any more: `gh release delete video-media --cleanup-tag --yes`. Keep a copy of its zips on a laptop first. The finished scenes stay in `shared/video/scenes/clips/`.
+
+> **The history of `main` and `submission` was written anew on 17 Dec, 22:35 (Will): every commit has a new number.** Taken out of all commits: the e-mail addresses we commit with (now our GitHub no-reply addresses), the uncut takes of Fred and Yoel, the user name of Will's workstation, the Slack link and channel id (find the channel by its name, `#b4`), and all e-mail addresses in old versions of files. What and how: "The clean history" in `docs/notes/2026-12-17-final-submission-ticklist.md`.
+> 1. **Before your next commit, set your address** (or it is public again): Fred `git config user.email 201166201+freddlevy@users.noreply.github.com`, Giorgia `git config user.email 217500683+giorgiariley@users.noreply.github.com`, Yoel `git config user.email 64832846+yoelgal@users.noreply.github.com`.
+> 2. **Then `git pull --rebase --autostash origin main` as always.** If git then says thousands of commits differ, or wants to merge, stop: clone anew and carry your changed files over by hand. Never push with force and never merge the old history back.
+> 3. The uncut takes (`fred-long.mp4`, `fred-short.mp4`, `yoel-raw.mp4`) are not in the repository any more; `shared/video/scenes/names.py`, `talk.py` and `workspaces/will/recording/yoel_soft.py` need them put back beside them by hand. On Will's workstation they are in `data/_work/video-takes/`.
 
 Keep this under about 1,500 words, as every agent reads it on every session. Replace stale lines; don't add to them. A result or an
 announcement goes in its note, not here. When a question is answered, put the answer in the note it belongs to and remove the line here:
