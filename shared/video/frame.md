@@ -31,7 +31,22 @@ shadow: "0 14px 44px rgba(60,45,20,.20)"
 keep-free:
   speaker: { left: 44, bottom: 44, size: 250 }  # the round picture of whoever speaks
   captions: { bottom: 110 }                     # the words are added in the edit
-motion: { ease: cubic-in-out, move: 0.6, fade: 0.3, count-up: 0.9, stagger: 0.35, hold-after: 0.8 }  # seconds
+motion:                    # seconds, unless it says otherwise
+  ease: cubic-in-out       # everything that moves or fades. Linear only for counting, drawing by hand and drifting dashes
+  scene-change: 0.3        # crossfade. The old scene starts to go 0.1 before the new one comes
+  appear: 0.35             # fade in, and rise 14 to 20 px
+  move: 0.6                # up to 0.75 when a picture also grows
+  zoom: 0.8
+  stagger: 0.35            # for the whole group, not for each thing
+  count-up: 0.9
+  reveal: 0.4              # colour or a result over a picture that stands still
+  arrow: 0.55              # drawn from its start. What it points to appears as it arrives
+  pointer: { travel: 0.6, ripple: 0.45, mark-choice: 0.15 }
+  draw-by-hand: 1.25
+  dashes: 40               # px a second, along the arrow
+  hold-after: 0.8          # at least, once the last thing has arrived
+  waiting: 0.3             # opacity of what has not been named yet
+  not-chosen: 0.4          # opacity of the option that was not picked
 ---
 
 # How our video clips look
@@ -64,10 +79,61 @@ Somebody sees our tool for the first time, for two minutes. Show them one thing 
 - Use green, amber or red for anything but a result. Charts use `ours` and `other`.
 - Use the app's blue `#1d5fe0` outside pictures of the app itself.
 - Put anything important in the bottom left corner or in the last 110 pixels.
-- Bounce, spin or slide things across the screen.
+- Bounce, spin, blink or fly things in from outside the picture.
 - Change a number to make a picture nicer.
 
 The material colours look like the result colours (the lamella is green too). So they belong on the microscope image only, and results on borders and numbers.
+
+## How things move
+
+Movement has one job: to show where to look, and what became what. The times are at the top under `motion`.
+
+**The rules**
+
+1. **The voice leads.** A thing appears when its word is said, at most 0.3 seconds earlier. Write down when each line starts, and count every movement from there. Then a new recording only changes that list.
+2. **One movement at a time.** The next one starts when the last has nearly arrived. Two things move together only if they are the same thing, such as a mask and its error map zooming in.
+3. **Things turn into each other.** The small picture from the list grows into the large one. It does not disappear and come back somewhere else.
+4. **Then hold still,** for at least 0.8 seconds. No slow zoom on a picture that people have to read.
+5. **Cut between scenes with a short crossfade.** No wipes, no slides, no fade to black.
+
+**Which movement for what**
+
+| What happens | How it moves |
+|---|---|
+| A title or a card comes in | Fades in and rises a little, `appear` |
+| Many small pictures sort into groups | All fly at once, each starting a little later than the one before. The groups wait pale, and light up one by one as the voice names them |
+| A number | Counts up while its group lights up, and ends on the real number |
+| One example out of many | Its small picture grows into the middle, and the rest fades away |
+| A picture and its explanation | The first stands alone for a second. The second slides out from behind it. Then the colour comes over it, `reveal` |
+| Look closer | Both pictures zoom to the same place together, `zoom` |
+| A choice | The pointer travels, a ring spreads at the click, the chosen one gets a green border, the other goes pale |
+| Something is drawn by hand | The line follows the pointer at an even speed. It closes, what is inside changes, and the line fades last |
+| A step leads to the next | The arrow draws itself, and the next card appears as it arrives |
+| Something that is not ours | Comes last, dashed, with the dashes drifting slowly along the arrow |
+
+**An example, for "Here's a mask, as well as its error map: red indicates probably wrong".** The line starts at 0:
+
+| Time | What happens |
+|---|---|
+| -0.45 to 0.3 | The small picture grows into the middle |
+| 0.2 to 0.5 | Its mask fades in over it, then the title "The mask" |
+| 1.15 to 1.8 | The error map slides out to the right, and the mask makes room on the left |
+| 1.75 to 2.15 | The red appears |
+| 2.3 to 3.1 | Both zoom in together |
+| 3.1 to 4.45 | Hold |
+
+**The same ease in every tool**
+
+```js
+const at = (t, a, b) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3) / 2 };  // 0 before a, 1 after b
+// GSAP and HyperFrames: ease: "power2.inOut"
+```
+
+```python
+def seg(t, a, b):  # for look.py, in place of the one that is there
+    x = float(np.clip((t - a) / max(b - a, 1e-9), 0, 1)); return 4 * x ** 3 if x < .5 else 1 - (-2 * x + 2) ** 3 / 2
+# Manim: rate_func=rate_functions.ease_in_out_cubic, and run_time from the list at the top
+```
 
 ## Copy and paste
 
@@ -94,7 +160,7 @@ Then check where `BLUE` is used in charts (that is `OURS` now) and where `RED` m
 ## Check before you share a clip
 
 1. Look at stills from the start, the middle and the end at full size, and at a quarter of the size.
-2. Can somebody say what each scene shows without hearing the voice?
+2. Watch it once without sound. Can you say what each scene shows, and is there only one thing to look at?
 3. Put it next to `example.jpg`. Does it look like the same film?
 4. Are all numbers the ones in "Get these right" in `docs/notes/2026-12-17-video-script.md`?
 
