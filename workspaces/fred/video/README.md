@@ -4,7 +4,7 @@
 
 **Where the words come from:** `docs/notes/2026-12-17-video-script.md` only (Giorgia edits it throughout). `build.mjs` reads the spoken lines from it, so the words are never copied here. After a script edit, run the build again and every section is re-timed.
 
-**Since 17 Dec, 16:00 every section is a scene that is drawn to its voice (Yoel with Claude):** `shared/video/scenes/README.md`. They are in git, so `node build.mjs && hyperframes render -o out/grounded.mp4` gives the whole film on any computer. Your own voice goes in `assets/voice/own/`. `cues.json` says when each sentence starts.
+**Since 17 Dec, 16:00 every section is a scene that is drawn to its voice (Yoel with Claude):** `shared/video/scenes/README.md`. They are in git, so `node build.mjs && hyperframes render -o out/grounded.mp4` gives the whole film on any computer. Our own voices go in `shared/video/voice/`. `cues.json` says when each sentence starts.
 
 ## Files
 

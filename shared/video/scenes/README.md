@@ -11,6 +11,7 @@ Every sentence has its own picture, and the picture starts when the sentence doe
 | `assets.py` | Makes the pictures from real data: `img_0146`, a dev image, its four masks, and what judge v7 says about them |
 | `render.mjs` | Draws the scenes. With `--at=1,3.5` it only takes stills |
 | `all.sh` | Everything in one go: voice, scenes, film |
+| `voice.py` | Cuts one recording into one file for each sentence |
 | `people.json` | Names and second lines of the opening. **Correct your own** |
 
 ## Change something
@@ -24,11 +25,19 @@ Every sentence has its own picture, and the picture starts when the sentence doe
 
 ## Put in our own voices
 
-1. Cut your recording into one `.wav` for each sentence.
-2. Save it as `workspaces/fred/video/assets/voice/own/<section>-<number>.wav`. The number counts the sentences of that section from 0, so "Which is best?" is `s1c-3.wav`. `workspaces/fred/video/TIMINGS.md` lists the sections.
-3. Run `all.sh`. A sentence without a recording keeps the machine voice, so you can do it one by one.
+Record all your lines in one go ([../recording.md](../recording.md)). Two or three takes are fine. Then, from the top folder of the repo:
 
-Your own voice is slower than the machine. The script is about two minutes long at a quick pace. If the total goes over, cut a sentence and don't speed up.
+```
+uv run shared/video/scenes/voice.py my-recording.mov WILL      # or GIORGIA, FRED, YOEL. A video or a sound file
+shared/video/scenes/all.sh WORK                                 # draws every scene to the new voice, then the film
+git add shared/video/voice shared/video/scenes/clips workspaces/fred/video && git commit -m "video: Will's voice" && git push
+```
+
+The first line listens to the recording on your own computer, finds each sentence of the script, keeps the last take, and writes `shared/video/voice/<section>-<number>.wav`. Listen to them. `CHECK` or `MISSING` means: say that sentence again, or save your own cut under that name. The number counts the sentences of a section from 0, so "Which is best?" is `s1c-3.wav`.
+
+A sentence without a recording keeps the machine voice, so we can do it one by one.
+
+**We talk slower than the machine,** and the film has to stay under two minutes. `node build.mjs` in `workspaces/fred/video` prints the total. If it goes over, cut a sentence: the script note says which ones first. Don't speed up the voice.
 
 ## Put in our faces
 

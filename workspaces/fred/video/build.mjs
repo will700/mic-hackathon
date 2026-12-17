@@ -62,8 +62,8 @@ function speak(text, who, speed = 1) {
   const known = len ?? LENGTHS[key];
   return known ? { file, len: known } : null;
 }
-// A real voice wins over the AI one (Yoel, 17 Dec): put a take in assets/voice/own/<section>-<n>.wav, n = which sentence of the section, from 0.
-const ownTake = (id, i) => { const rel = `assets/voice/own/${id}-${i}.wav`, f = join(HERE, rel), len = existsSync(f) ? probe(f) : null; return len ? { file: rel, len } : null; };
+// A real voice wins over the AI one (Yoel, 17 Dec): shared/video/voice/<section>-<n>.wav, n = which sentence of the section, from 0. shared/video/scenes/voice.py makes them from one recording.
+const ownTake = (id, i) => { const rel = `assets/voice/own/${id}-${i}.wav`, f = join(REPO, 'shared', 'video', 'voice', `${id}-${i}.wav`), len = existsSync(f) ? probe(f) : null; if (len) { mkdirSync(join(HERE, 'assets', 'voice', 'own'), { recursive: true }); copyFileSync(f, join(HERE, rel)); } return len ? { file: rel, len } : null; };
 function voiceRow(picked, speed, id) {
   let at = LEAD; const takes = [];
   for (const [i, l] of picked.entries()) { const v = ownTake(id, i) || speak(l.text, l.who, speed); if (!v) return null; const take = { ...v, at }; l.take = take; takes.push(take); at += v.len + GAP; }

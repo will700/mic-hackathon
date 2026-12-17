@@ -26,6 +26,8 @@ Open **[teleprompter.html](teleprompter.html)** by double-clicking it in your co
 5. Do two or three takes in one recording. After a mistake, stop for a second and say the whole sentence again.
 6. Record five quiet seconds at the end. They help to remove noise.
 
+**Afterwards:** `uv run shared/video/scenes/voice.py RECORDING YOURNAME` cuts it into sentences and puts them in the film. See "Put in our own voices" in [scenes/README.md](scenes/README.md).
+
 Don't chase the words if you fall behind. The clip can be cut to your voice, not the other way round.
 
 ## If you want it as a video file

@@ -12,6 +12,6 @@ for(const id of pick.length?pick:Object.keys(CUES).filter(x=>x!=='s3')){
  await ask('Page.navigate',{url:'file://'+join(F,'scenes.html')+'?s='+id});await new Promise(r=>setTimeout(r,900));await ev('Promise.all([...document.images].filter(i=>i.getAttribute("src")&&!i.complete).map(i=>i.decode().catch(()=>0))).then(()=>document.fonts.ready).then(()=>1)');
  const end=CUES[id].seconds;
  if(still){for(const t of still.filter(t=>t<end)){await ev(`frame(${t}).then(()=>1)`);writeFileSync(join(F,'stills',`${id}-${t.toFixed(1).padStart(4,'0')}.jpg`),await shot())}continue}
- const ff=spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-c:v','mjpeg','-framerate','30','-i','-','-c:v','libx264','-crf','19','-pix_fmt','yuv420p','-movflags','+faststart',join(HERE,'clips',id+'.mp4')],{stdio:['pipe','inherit','inherit']});
+ const ff=spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-c:v','mjpeg','-framerate','30','-i','-','-c:v','libx264','-crf','19','-g','30','-pix_fmt','yuv420p','-movflags','+faststart',join(HERE,'clips',id+'.mp4')],{stdio:['pipe','inherit','inherit']});
  for(let k=0;k<Math.round(end*30);k++){await ev(`frame(${k/30}).then(()=>1)`);if(!ff.stdin.write(await shot()))await new Promise(r=>ff.stdin.once('drain',r))}ff.stdin.end();await new Promise(r=>ff.once('exit',r));console.log(id,end+' s')}
 ws.close();ab('close');
