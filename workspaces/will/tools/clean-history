@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+# Makes a copy of this repository's history without the private things, for the public repository:
+#
+#     workspaces/will/tools/clean-history OUT        OUT must be a new folder, outside the repository
+#
+# It changes nothing here and nothing on GitHub. It writes OUT/clean.git (the branches main and submission of
+# origin, rewritten), checks the result and prints what it found. Publishing OUT/clean.git is a separate step that
+# only Will takes: the steps are in docs/notes/2026-12-17-final-submission-ticklist.md, "The clean history".
+#
+# What it takes out of every commit (Will, 17 Dec):
+#   1. the e-mail address each of us commits with: replaced by our GitHub no-reply address, so a commit still
+#      shows whose it is
+#   2. the uncut recordings of Fred and Yoel (TAKES below)
+#   3. the user name of Will's workstation in folder paths
+#   4. the link to our Slack channel and its id
+#   5. every other e-mail address in any version of any file (organisers and participants on the challenge board)
+# No address is written in this file: the list for 5 is collected from the history itself each time it runs.
+set -euo pipefail
+
+OUT=${1:?name a new folder}
+[ -e "$OUT" ] && { echo "$OUT exists already. Name a new folder."; exit 1; }
+SRC=$(git rev-parse --path-format=absolute --git-common-dir)
+mkdir -p "$OUT"; OUT=$(cd "$OUT" && pwd); CLEAN=$OUT/clean.git
+
+TAKES=(workspaces/fred/recording/fred-long.mp4 workspaces/fred/recording/fred-short.mp4 workspaces/yoel/recording/yoel-raw.mp4)
+ADDRESS='[A-Za-z0-9._+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.(com|edu|gov|org|net|int|uk|de|ch|es|pt|ca|fr|it|nl|kr|jp|cn|au|io|ai)\b'
+FINE='@users\.noreply\.github\.com$|@(lab\.)?example\.(com|org)$|^git@github\.com$|^noreply@(github|anthropic)\.com$'
+
+git -C "$SRC" fetch -q origin
+git init -q --bare "$CLEAN"; git -C "$CLEAN" symbolic-ref HEAD refs/heads/main
+git -C "$CLEAN" fetch -q --no-tags "$SRC" 'refs/remotes/origin/main:refs/heads/main' 'refs/remotes/origin/submission:refs/heads/submission'   # no tags: an old one is still on Will's workstation
+WAS_MAIN=$(git -C "$CLEAN" rev-parse main); WAS_COMMITS=$(git -C "$CLEAN" rev-list --count --all)
+
+# every text of every version of every file, once: to find the addresses, and at the end to see that they are gone
+everything() { git -C "$1" log --all -p --no-color --format='%H%n%B'; }
+
+{
+  echo '[link to our Slack channel, removed]==>[link to our Slack channel, removed]'
+  echo '[link to our Slack channel, removed]==>[link to our Slack channel, removed]'
+  echo '[our Slack]==>[our Slack]'
+  echo '[channel id removed]==>[channel id removed]'
+  echo 'will==>will'
+  everything "$CLEAN" | grep -a -o -E "$ADDRESS" | sort -u | grep -v -E "$FINE" | awk '{ print length($0) "\t" $0 }' | sort -rn | cut -f2- | sed 's/$/==>[e-mail removed]/'
+} > "$OUT/rules.txt"
+echo "$(($(wc -l < "$OUT/rules.txt") - 5)) e-mail addresses found in files, to take out"
+
+ARGS=(); for t in "${TAKES[@]}"; do ARGS+=(--path "$t"); done
+git -C "$CLEAN" filter-repo --force --quiet --invert-paths --replace-refs delete-no-add "${ARGS[@]}" --replace-text "$OUT/rules.txt" --commit-callback '
+OURS = {b"will700": b"115506388+will700", b"William Talbott": b"115506388+will700", b"yoelgal": b"64832846+yoelgal",
+        b"freddlevy": b"201166201+freddlevy", b"Giorgia Riley": b"217500683+giorgiariley"}
+for who in ("author", "committer"):
+    name = getattr(commit, who + "_name")
+    if name in OURS:
+        setattr(commit, who + "_email", OURS[name] + b"@users.noreply.github.com")
+'
+
+# ---- the checks
+bad=0; say() { echo "NOT CLEAN: $*"; bad=1; }
+who=$(git -C "$CLEAN" log --all --format='%ae%n%ce' | sort -u | grep -v -E '@users\.noreply\.github\.com$|^noreply@github\.com$' || true)
+[ -z "$who" ] || say "a commit still carries an address that is not a no-reply one ($(echo "$who" | wc -l))"
+everything "$CLEAN" > "$OUT/all.txt"
+for word in will 'slack\.com' [channel id removed]; do
+  n=$(grep -a -c -E "$word" "$OUT/all.txt" || true); [ "$n" = 0 ] || say "$word is still there, $n times"
+done
+n=$(grep -a -o -E "$ADDRESS" "$OUT/all.txt" | sort -u | grep -v -c -E "$FINE" || true); [ "$n" = 0 ] || say "$n e-mail addresses are still in files"
+rm "$OUT/all.txt"
+for t in "${TAKES[@]}"; do
+  [ -z "$(git -C "$CLEAN" rev-list --all --objects -- "$t" | grep -F "$t" || true)" ] || say "$t is still in a commit"
+done
+git -C "$CLEAN" fsck --no-dangling --no-progress >/dev/null 2>&1 || say "git fsck finds a fault"
+rm "$OUT/rules.txt"   # it holds the addresses
+
+echo "commits: $WAS_COMMITS before, $(git -C "$CLEAN" rev-list --count --all) after"
+echo "files of main that are not the same as before:"
+diff <(git -C "$SRC" ls-tree -r "$WAS_MAIN" | cut -d" " -f3-) <(git -C "$CLEAN" ls-tree -r main | cut -d" " -f3-) | grep '^[<>]' | cut -f2 | sort | uniq -c | awk '{ print ($1 == 2 ? "  changed  " : "  removed  ") $2 }' || true
+[ -z "$(git -C "$CLEAN" for-each-ref --format='%(refname)' | grep -v -x -e refs/heads/main -e refs/heads/submission || true)" ] || say "there is more in it than the branches main and submission"
+git -C "$CLEAN" reflog expire --expire=now --all && git -C "$CLEAN" gc -q --prune=now
+echo "size: $(du -sh "$CLEAN" | cut -f1)"
+[ "$bad" = 0 ] || { echo "Do not publish this."; exit 1; }
+
+# ---- the branch submission again: its README links to a commit of main by its number, and every number is new
+git clone -q "$CLEAN" "$OUT/work"
+git -C "$OUT/work" config user.name will700; git -C "$OUT/work" config user.email 115506388+will700@users.noreply.github.com   # or the new commit carries the address of this computer
+(cd "$OUT/work" && uv run workspaces/yoel/public/build.py "$OUT/public" --branch --offline | tail -3 && git push -q origin submission)
+git -C "$CLEAN" log -1 --format='submission: %h, by %an <%ae>' submission
+who=$(git -C "$CLEAN" log --all --format='%ae%n%ce' | sort -u | grep -v -E '@users\.noreply\.github\.com$|^noreply@github\.com$' || true)
+[ -z "$who" ] || { echo "NOT CLEAN: the new commit of submission carries an address that is not a no-reply one. Do not publish this."; exit 1; }
+echo "CLEAN: $CLEAN"

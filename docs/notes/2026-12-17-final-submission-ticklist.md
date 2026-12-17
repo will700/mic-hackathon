@@ -88,6 +88,15 @@ State: branch `submission` exists with README, `LICENSE` (MIT), the app and both
 - [ ] **Owners of the Claude pages linked from the repo** (Fred 1, in `workspaces/fred/overnight-plan-amendments.md`; Will 3; Yoel 2): check each is shared only with the team, or accept that the link opens for anybody
 - Left as it is, on purpose: the notes that find fault with our own numbers (`2026-12-15-findings-audit.md`, `2026-12-16-expert-review.md`, `2026-12-16-overfitting-audit-recent-models.md`). They read as care, as long as the write-up claims no more than they allow. The organisers' answers by e-mail and Slack are given by name and hold only format rulings.
 
+### The clean history (Will with Claude, 17 Dec, 22:40; waits for Will's word)
+
+**The repository was public at 22:25, with `main` still the default branch**, so the history can be read by anyone now. Will asked for these to be taken out of every commit: the e-mail address each of us commits with (replaced by our GitHub no-reply address, so a commit still shows whose it is), the uncut takes `fred-long.mp4`, `fred-short.mp4` and `yoel-raw.mp4`, the user name of his workstation in folder paths, the Slack link and channel id, and with them every other e-mail address in old versions of files (49). The place in the four videos is the university and stays.
+
+- **Made and tried, nothing published:** `workspaces/will/tools/clean-history OUT` writes a cleaned copy of `main` and `submission` (25 s), checks it and builds `submission` again. Tried at `4d2bb56`: all checks pass, 1,255 commits before and after, `shared/app` is the same to the byte, and 21 files of `main` change (the three takes gone; `AGENTS.md`, `CLAUDE.md`, `docs/decisions.md` and two notes lose the Slack link or the user name; 14 of Will's logs and scripts the user name). The ledger's lines with the Slack link change too, which the push check would refuse on this repository.
+- **The uncut takes are kept** on Will's workstation in `data/_work/video-takes/` (not in git), since `shared/video/scenes/names.py`, `talk.py` and `workspaces/will/recording/yoel_soft.py` read them. After the clean-up these scripts need the takes copied back beside them.
+- **Will's commits from the workstation carry his no-reply address since 22:35.** Fred, Giorgia: `git config user.email` should be your own no-reply address (GitHub, Settings, Emails, "Keep my email addresses private" shows it), or your next commit puts your address back.
+- **How it would be published, by Will only, as the last thing after everybody's last push:** rename this repository on GitHub and make it private (it stays whole, as our backup); make a new `will700/mic-hackathon` from the cleaned copy, default branch `submission`, public; invite the other three; everybody clones anew. Not by force-pushing here: GitHub keeps the old commits readable by their number for a time, and our rules forbid it.
+
 ## 2. What the challenge organisers (RFI) score
 
 Format, delivery and scoring were all confirmed by Michele Darrow on 17 Dec; nothing here needs new code.
