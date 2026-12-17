@@ -1,0 +1,258 @@
+# /// script
+# requires-python = ">=3.11"
+# dependencies = []
+# ///
+"""Makes the public version of this repository, the one that we hand in: uv run workspaces/yoel/public/build.py OUT
+
+It takes the files in KEEP from the current commit (not from the working copy), puts those in files/ on top, makes the few changes below, and checks the result. It
+stops if something in there leads to a file that is not, or is private. Nothing is published and nothing here is changed. OUT must be new or empty.
+
+    --offline    do not try the links to other websites
+    --log REF    the commit that the branch hackathon-log is or will be, to check the links into it (default: the current commit)"""
+import argparse, ast, concurrent.futures, csv, fnmatch, io, json, pathlib, re, subprocess, sys, tarfile, urllib.error, urllib.request
+
+# ---- To fill in. Each is written here and nowhere else.
+NAME = None      # the final name of the tool, such as "Truthpaste". None: as it is on main. The command is the same in small letters
+DEMO = None      # address of the browser demo
+VIDEO = None     # of the video
+SUMMARY = None   # of the two pages
+# ----
+
+REPO = pathlib.Path(__file__).resolve().parents[3]
+FILES = "workspaces/yoel/public/files/"  # only the public version has these. Where main has a file of that name, they replace it
+KEEP = ["LICENSE", ".github/workflows/app.yml", "shared/app", "shared/interface", "shared/splits/lamella_split.json"]
+LEAVE = ["shared/app/test_tour.py", "shared/app/loop/record.mjs"]  # ten minutes of measuring tips, and the camera for our film
+PLACES = {  # taken as they are, under another name
+    "submission/vesicle_ranking.csv": "workspaces/will/submission-3d/vesicle_ranking_draft.csv",
+    "submission/placenta_ranking.csv": "workspaces/will/submission-3d/placenta_ranking_draft.csv",
+    "evidence/lamella_37.json": "shared/night2/out_holdout_locked.json",
+    "evidence/retrain.md": "shared/night2/out_closed_loop_lamella.md",
+    "evidence/retrain.py": "shared/night2/closed_loop_lamella.py",
+    "evidence/guards.py": "shared/night2/guards.py",
+    "evidence/other_models_lamella.md": "shared/night2/out_v6_own_models_lamella_partial.md",
+    "evidence/other_models_vesicles.md": "shared/night2/out_v6_own_models_vesicle_partial.md",
+}
+CUT = {  # whole functions that only make sense beside our experiments
+    "shared/app/test_app.py": ["originals", "same_as_original", "test_same_as_the_teams_judge"],
+    "shared/app/judge_numbers.py": ["numbers"],
+}
+OTHERS = """In these tables, "given" are the masks of the challenge, and all others are masks of models that we trained ourselves: one, two or three of them, drawn by chance (rand3) or of one kind
+(seeds3, fam3), or all. g2o1 is two given ones and one of ours. "v6" is the version of the judge before v7, and "old" the one before that. v7 itself was not measured here. The masks of our
+models are too large for this repository, so this cannot be run again from it. "Bad" counts each image or volume sequence once, with the 95% range, and in brackets the plain share."""
+
+# (files, what it says on main, what it says in public). A text that is not there any more does no harm: check() finds what is left.
+NOTES = r"workspaces/|docs/notes/|docs/decisions|docs/reference|shared/night2|shared/overnight|shared/explorer|shared/bench|shared/compute|shared/test-queue"
+CHANGES = [
+    ("*.py", '(format: shared/interface/judgement.py)', '(format: shared/interface/judgement.py)'),
+    ("shared/interface/judgement.py", 'The format and the reasons are in\ndocs/notes/2026-12-15-product-system-design.md, "The interface".', 'The format is explained in\nshared/app/mask_inbox/docs/writing-a-judge.md.'),
+    (".github/*", "# by hand only: gh workflow run app.yml --ref BRANCH. Why: shared/app/README.md, \"Windows and Linux\"", "# by hand only: gh workflow run app.yml"),
+    ("shared/app/pyproject.toml", "Nothing is published, and no licence is chosen yet.", "Licence: MIT."),
+    # the judges
+    ("*/judge/v7/__init__.py", re.compile(r'^"""Judge v7: .*?How good it is: card\.json\.', re.S), '"""Judge v7, the judge of the tool. No neural network, and nothing is trained. How good it is: card.json.'),
+    ("*/judge/v7/__init__.py", " (docs/decisions.md, 17 Dec)", ""),
+    ("*/judge/v7/lamella.py", "From judge_v6.py: _several_lamella, _energy_v6 (checks.image_fit) and _few_lamella.\n", "\n"),
+    ("*/judge/v7/lamella.py", "\n\nThree or more masks: the first", "\nThree or more masks: the first"),
+    ("*/judge/v7/lamella.py", "(Fred's rule)", "(a lamella is one slab)"),
+    ("*/judge/v7/lamella.py", " over the masks of our dev images: LAMELLA_1M_STATS in judge_v6.py", " over the masks of our 132 development images"),
+    ("*/judge/v7/volumes.py", "From judge_v6.py: _staple_active_loo (vote) and _several_deep.\n", "\n"),
+    ("*/judge/v7/volumes.py", "\n\nVesicles, six or more", "\nVesicles, six or more"),
+    ("*/judge/v7/general.py", re.compile(r"described: _judge_general in .*?How good the one before was: \S+\n", re.S), "described. What is judged like tissue has no quality, and very big images are judged on a smaller copy (LARGE).\n"),
+    ("*/judge/v7/general.py", " (workspaces/will/dayrun/e44)", ""),
+    ("*/judge/v[57]/general.py", ", as Will asks for big volumes", ""),
+    ("*/judge/v7/checks.py", re.compile(r"image_fit: workspaces/.*?does not know our notes\.\n", re.S), "\n"),
+    ("*/judge/v7/checks.py", "has not. \nThe others", "has not.\nThe others"),
+    ("*/judge/v7/checks.py", re.compile(r" \(EM-[34]\)"), ""),
+    ("*/judge/v5/__init__.py", re.compile(r'^"""Judge v5, .*?best-results-by-deliverable\.md\.', re.S), '"""Judge v5, the judge of the tool until 16 Dec. Kept to compare with, and because v7 builds on it: the limits in numbers.json are the same. How good it is: card.json.'),
+    ("*/judge/v5/__init__.py", "(Fred's rule)", "(a lamella is one slab)"),
+    ("*/judge/v5/__init__.py", " (Fred's find)", ""),
+    ("*/judge/v5/__init__.py", '  # made by shared/app/judge_numbers.py', ""),
+    ("*/judge/v5/__init__.py", re.compile(r"# Objects that are never accepted\. .*?\nNEVER_ACCEPT", re.S), "# Objects that are never accepted, such as (\"vesicle\",). On vesicle masks from models it had not seen, 21 to 25% of what it accepted was bad, so a careful lab may want that\nNEVER_ACCEPT"),
+    ("*/judge/v5/__init__.py", re.compile(r"1 is right\. shared/night2/judge_v7_zero_nn\.py\)"), "1 is right)"),
+    ("*/judge/v5/general.py", re.compile(r" The work of Will's day-run Claude: .*?How good it is: \S+\n", re.S), "\n"),
+    ("*/judge/v5/checks.py", re.compile(r" The work of Will and his overnight Claude:.*?test_app\.py compares the two\.", re.S), ""),
+    ("*/judge/v[57]/card.json", re.compile(r'^ "(from|commit)": "[^"]*",\n', re.M), ""),
+    # the tool
+    ("*/mask_inbox/__init__.py", ' Formats: docs/notes/2026-12-15-product-system-design.md, "The interface".', " The format of a judge: shared/interface/judgement.py."),
+    ("*/mask_inbox/__init__.py", 'To move: README.md, "Moving to another repository"', "To move it, change it in both"),
+    ("*/mask_inbox/models.py", re.compile(r"The idea and the method are Will's: .*?\n(?=A model counts)", re.S), ""),
+    ("*/mask_inbox/models.py", re.compile(r", and what did not hold is not on the\npage: \S+"), ", and what did not hold is not on the page."),
+    ("*/mask_inbox/judging.py", re.compile(r" Chosen in workspaces/\S+"), ""),
+    ("*/mask_inbox/judging.py", re.compile(r" Tested: workspaces/\S+"), ""),
+    ("*/mask_inbox/judging.py", re.compile(r" \(workspaces/\S+ workspaces/\S+ test 4\)"), ""),
+    ("*/mask_inbox/judging.py", re.compile(r" Measured: workspaces/\S+ and shared/night2/\S+"), ""),
+    ("*/mask_inbox/upnext.py", re.compile(r"\nMeasured in workspaces/.*?adaptive-triage\."), ""),
+    ("*/mask_inbox/upnext.py", "(as in shared/splits)", "(as in shared/splits/lamella_split.json)"),
+    ("*/mask_inbox/upnext.py", re.compile(r"  # as tested in workspaces/\S+"), ""),
+    ("*/mask_inbox/upnext.py", re.compile(r"a simulated person: workspaces/\S+ Test 5\."), "a simulated person: docs/what-it-cannot-do.md."),
+    ("*/mask_inbox/web/app.js", "// It began as a copy of workspaces/yoel/mockup/app. No framework", "// No framework"),
+    ("*/mask_inbox/web/app.js", re.compile(r" Why: workspaces/\S+\.md"), ""),
+    ("*/mask_inbox/web/style.css", "/* Tokens, components and layout of workspaces/yoel/mockup/app in one file. Rules: design-system.html there. */", "/* Tokens, components and layout in one file. */"),
+    ("shared/app/make_sample.py", ' How the judge sees\nthem is in README.md, "The sample and the tour".', ""),
+    ("shared/app/judge_numbers.py", 'needs the data (README.md at the top)', "needs the data (evidence/README.md)"),
+    ("shared/app/judge_numbers.py", 'WILL = REPO / "workspaces/will"\n', ""),
+    ("shared/app/judge_numbers.py", ": the lines of workspaces/will/dayrun/e22", ""),
+    ("shared/app/test_app.py", "What the monkey found (workspaces/yoel/monkey)", "What clicking at random found"),
+    ("shared/app/test_flows_*.py", re.compile(r"(Walks the flows) .*? of workspaces/\S+ that matter most"), r"\1 that matter most"),
+    ("shared/app/examples/README.md", re.compile(r"^_2026-12-16, Yoel with Claude\. Status: both (.*)_$", re.M), r"Both \1"),
+    ("shared/app/demo/build.py", "PUBLIC = False", "PUBLIC = True"),
+    ("shared/app/server/*", re.compile(r"\(workspaces/[^)]*\)"), ""),
+    # the evidence
+    ("evidence/guards.py", re.compile(r'^""".*?"""', re.S), '"""What our experiments share: the split of the lamella images, checks that no held-back image or milling series gets into a training set, and the 95% range from redrawing whole series."""'),
+    ("evidence/guards.py", "parents[2]", "parents[1]"),
+    ("evidence/retrain.py", re.compile(r'^(# ///\n)?""".*?"""', re.S | re.M), lambda m: (m[1] or "") + '''"""Does it pay to let the judge choose which lamella images a person corrects? evidence/README.md, "Retraining", says how to read the result.
+
+In each of 5 folds and 3 seeds: train a small network (a U-Net) on 6 milling series, let it draw masks for the series it has not seen, let the judge score each mask alone and without any
+answer, take the K worst (K = 3, 5, 10) with their corrected masks, train on, and measure the error on the images of the fold. The same with K random images, the first K, and the truly worst.
+
+    uv run evidence/retrain.py            the whole experiment: about 3 hours on a large graphics card. Writes retrain.md again
+    uv run evidence/retrain.py --smoke    one tiny round in about a minute, to see that it works. Its numbers mean nothing
+
+This is the file that made retrain.md on 17 Dec 2026, apart from this text and where it finds its three helpers. The score is now taken from judge v7, which has it unchanged from the
+version before it."""'''),
+    ("evidence/retrain.py", "REPO = HERE.parents[1]", "REPO = HERE.parent"),
+    ("evidence/retrain.py", re.compile(r'sys\.path\.insert\(0, str\(REPO / "workspaces/[^\n]*\n'), ""),
+    ("evidence/retrain.py", re.compile(r"import judge_v6 as j6[^\n]*\n"), "from mask_inbox.judge.v7 import lamella  # noqa: E402\n"),
+    ("evidence/retrain.py", re.compile(r"from train3d import UNet[^\n]*\n"), "from unet import UNet  # noqa: E402\n"),
+    ("evidence/retrain.py", "j6._few_lamella(img, [pred], use_models=False)", "lamella.few(img, [pred])"),
+    ("evidence/retrain.py", 'HERE / "out_closed_loop_lamella.md"', 'HERE / "retrain.md"'),
+    ("evidence/retrain.py", 'HERE / "receipt_closed_loop_lamella.json"', 'OUT_DIR / "receipt.json"'),
+    ("evidence/retrain.py", 'REPO / "data/_work/night2/closed_loop_lamella"', 'REPO / "data/_work/retrain"'),
+    ("evidence/retrain.py", " (audit_night2.py verifies these!)", ""),
+    ("evidence/retrain.py", re.compile(r'"""100% label-free MaskCheck[^\n]*"""'), '"""The score of the judge for one mask alone. No answer is used."""'),
+    ("evidence/other_models_*.md", re.compile(r"^<!--.*?-->\n", re.S), ""),
+    ("evidence/other_models_*.md", re.compile(r" Same lines as Will's E23.*$", re.M), ""),
+    ("evidence/other_models_*.md", re.compile(r"^Bad, each image or volume sequence counted once.*$", re.M), OTHERS),
+]
+OURS = "https://github.com/will700/mic-hackathon"
+TEXT = {".py", ".md", ".json", ".js", ".mjs", ".css", ".html", ".txt", ".csv", ".toml", ".yml", ".yaml", ".sh", ".env", ".service", ".nf", ".lock", ""}
+
+
+def git(*args):
+    return subprocess.run(["git", *args], cwd=REPO, capture_output=True, check=True).stdout
+
+
+def kept(out):
+    """The files of the current commit, where they go in the public version."""
+    with tarfile.open(fileobj=io.BytesIO(git("archive", "HEAD", "--", *KEEP))) as t:
+        t.extractall(out, filter="data")
+    for f in LEAVE:
+        (out / f).unlink()
+    for to, f in PLACES.items():
+        (out / to).parent.mkdir(parents=True, exist_ok=True); (out / to).write_bytes(git("show", f"HEAD:{f}"))
+    own = git("ls-tree", "-r", "--name-only", "HEAD", "--", FILES).decode().split("\n")[:-1]
+    assert own, f"{FILES} is not in the current commit yet. Commit first"
+    for f in own:
+        to = out / f.removeprefix(FILES); to.parent.mkdir(parents=True, exist_ok=True); to.write_bytes(git("show", f"HEAD:{f}"))
+    net = git("show", "HEAD:workspaces/will/overnight/track1/train3d.py").decode()
+    (out / "evidence/unet.py").write_text('"""The small network (a U-Net) that retrain.py trains."""\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\n\n\n' + "\n\n\n".join(part(net, n) for n in ("Block", "UNet")) + "\n", encoding="utf-8")
+
+
+def part(text, name):
+    """A whole function or class."""
+    at = next(n for n in ast.parse(text).body if getattr(n, "name", None) == name)
+    return "\n".join(text.split("\n")[at.lineno - 1:at.end_lineno])
+
+
+def texts(out):
+    return {f: f.read_text(encoding="utf-8") for f in sorted(out.rglob("*")) if f.is_file() and ".git" not in f.relative_to(out).parts and f.suffix in TEXT and not f.name.startswith(".DS")}
+
+
+def change(out):
+    old = re.search(r'^NAME = "(\w+)"', (out / "shared/app/mask_inbox/__init__.py").read_text(encoding="utf-8"), re.M)[1]
+    command = (NAME or old).lower().replace(" ", "-")
+    for f, text in texts(out).items():
+        path, was = f.relative_to(out).as_posix(), text
+        for name in CUT.get(path, []):
+            text = text.replace(part(text, name) + "\n\n\n", "")
+        for files, a, b in CHANGES:
+            if fnmatch.fnmatch(path, files):
+                text = a.sub(b, text) if isinstance(a, re.Pattern) else text.replace(a, b)
+        for token, to in (("[NAME]", NAME or old), ("[DEMO LINK]", DEMO), ("[VIDEO LINK]", VIDEO), ("[SUMMARY LINK]", SUMMARY)):
+            text = text.replace(token, to or token) if path.endswith("README.md") else text
+        if command != old:
+            text = text.replace(old, command).replace(old.upper(), command.upper().replace("-", "_"))
+        if text != was:
+            f.write_bytes(text.encode())
+    for f in list(out.rglob(f"*{old}*")) if command != old else []:
+        f.rename(f.with_name(f.name.replace(old, command)))
+
+
+# ---- what must not be in there, and what must not lead nowhere
+
+PRIVATE = {"a folder of somebody's computer": r"(?<![\w}])/(?:Users|home)/\w+|[A-Z]:\\+Users\\+\w+|/private/tmp/\w|/var/folders/\w",
+           "an e-mail address": r"(?<![\w.+-])[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}\b",
+           "a key": r"\b(?:sk-[\w-]{12,}|ghp_\w{10,}|github_pat_\w{10,}|xox[abpr]-[\w-]{8,}|AKIA[A-Z0-9]{12,}|AIza[\w-]{30,}|hf_[A-Za-z0-9]{20,})|-----BEGIN [A-Z ]*PRIVATE KEY",
+           "a link to our Slack": r"[\w-]+\.slack\.com|\bC0[A-Z0-9]{8,}\b", "our notes": NOTES, "the record that nobody may use": r"21804785(?!\), which holds the answers)", "the model files that the tool does not use": r"judge-weights|\.onnx\b"}
+FINE = re.compile(r"/Users/someone|someone@example\.com|(?:me|password|you):?[\w]*@[\w.-]*lab[\w.-]*|\w+@lab\.example|HIDDEN@lab\.example|@localhost|git@github\.com|workspaces/someone|\|workspaces/|r\"workspaces/|/(?:Users|home)/\.\.\.")
+
+
+def slug(title):
+    return re.sub(r"[^\w\- ]", "", re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", title).strip().lower()).replace(" ", "-")
+
+
+def check(out, log, offline):
+    wrong, every = [], [f for f in out.rglob("*") if f.is_file() and ".git" not in f.relative_to(out).parts]
+    say = lambda f, text, at, what: wrong.append(f"{f.relative_to(out)}:{text.count(chr(10), 0, at) + 1}: {what}")
+    there = lambda p: any(out.glob(p)) if "*" in p else (out / p).exists()
+    body, links = texts(out), {}
+    for f in every:  # pictures and the like too: a name can be in what a program wrote into them
+        text = body.get(f) or f.read_bytes().decode("latin-1")
+        for what, pattern in PRIVATE.items():
+            if f not in body and what in ("an e-mail address", "our notes"): continue
+            for m in re.finditer(pattern, text):
+                if not FINE.search(text[max(0, m.start() - 12):m.end() + 12]): say(f, text, m.start(), f"{what}: {m[0]}")
+        if f.is_symlink(): wrong.append(f"{f.relative_to(out)}: a link to {f.readlink()}")
+    for f, text in body.items():
+        for m in re.finditer(r"(?<![\w/.~-])((?:shared|evidence|submission)/[\w*./-]*[\w*/])", text):  # a path in words or code
+            if not there(m[1]) and not there(m[1].rstrip("/")): say(f, text, m.start(), f"{m[1]} is not here")
+        for m in re.finditer(re.escape(OURS) + r"/(?:tree|blob)/([\w.-]+)(?:/([\w./-]*\w))?", text):
+            if m[1] == "main" and m[2] and not there(m[2]): say(f, text, m.start(), f"{m[2]} is not here")
+            elif m[1] == "hackathon-log" and m[2] and subprocess.run(["git", "cat-file", "-e", f"{log}:{m[2]}"], cwd=REPO, capture_output=True).returncode: say(f, text, m.start(), f"{m[2]} is not in {log}")
+            elif m[1] not in ("main", "hackathon-log"): say(f, text, m.start(), f"a link to the branch {m[1]}")
+        if f.suffix != ".md": continue
+        words = re.sub(r"^```.*?^```", lambda m: "\n" * m[0].count("\n"), text, flags=re.M | re.S)
+        for m in re.finditer(r"\]\(([^)\s]+)\)|<(https?://[^>\s]+)>", words):
+            to = m[1] or m[2]
+            if to.startswith("http"):
+                links.setdefault(to.split("#")[0], (f, text, m.start())); continue
+            path, _, anchor = to.partition("#"); goal = (f.parent / path).resolve() if path else f
+            if not goal.exists() or not goal.is_relative_to(out.resolve()): say(f, words, m.start(), f"the link {to} leads nowhere")
+            elif anchor and goal.suffix == ".md" and anchor not in {slug(t) for t in re.findall(r"^#+ (.+)$", goal.read_text(encoding="utf-8"), re.M)}: say(f, words, m.start(), f"{to}: no such heading")
+    split = json.loads((out / "shared/splits/lamella_split.json").read_text())
+    wrong += [f"{f.relative_to(out)}: one of the 37 images that were kept back" for f in every if f.suffix != ".py" and f.stem in split["holdout"]]
+    for kind, volumes, masks in (("vesicle", 47, 8), ("placenta", 20, 10)):
+        rows = list(csv.reader((out / f"submission/{kind}_ranking.csv").read_text().splitlines())); ids = [r[0].split("_pred_")[0] for r in rows[1:]]
+        if rows[0] != ["file"] or len({r[0] for r in rows[1:]}) != volumes * masks or sum(a != b for a, b in zip(ids, ids[1:])) != volumes - 1 or {ids.count(i) for i in ids} != {masks}:
+            wrong.append(f"submission/{kind}_ranking.csv: not {volumes} volumes of {masks} masks each")
+    sure, unsure = [], []
+    def visit(url):
+        try:
+            urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (link check)"}), timeout=20).close()
+        except urllib.error.HTTPError as e:
+            (sure if e.code in (404, 410) else unsure).append((url, e.code))
+        except Exception as e:
+            (sure if "nodename" in str(e) or "not known" in str(e) else unsure).append((url, e))
+    if not offline:
+        with concurrent.futures.ThreadPoolExecutor(8) as pool:
+            list(pool.map(visit, [u for u in links if not u.startswith(OURS)]))  # ours opens once the repository is public
+    for url, e in sure: say(*links[url], f"dead link ({e}): {url}")
+    for url, e in unsure: print(f"Could not try this link, open it by hand ({e}): {url}")
+    if wrong:
+        raise SystemExit("NOT READY:\n  " + "\n  ".join(sorted(set(wrong))))
+    return every
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("out", type=pathlib.Path); p.add_argument("--offline", action="store_true"); p.add_argument("--log", default="HEAD"); a = p.parse_args()
+    if a.out.exists() and any(a.out.iterdir()):
+        raise SystemExit(f"{a.out} is not empty. Name a new folder.")
+    a.out.mkdir(parents=True, exist_ok=True); out = a.out.resolve()
+    if git("status", "--porcelain").strip(): print("Some changes here are not committed, so they are not in it.")
+    kept(out); change(out); every = check(out, a.log, a.offline)
+    print(f"{out}: {len(every)} files, {sum(f.stat().st_size for f in every) / 1e6:.1f} MB, from {git('log', '-1', '--format=%h %s').decode().strip()}")
+    if open_ := sorted({t for f in every if f.suffix == ".md" for t in re.findall(r"\[(?:DEMO|VIDEO|SUMMARY) LINK\]", f.read_text(encoding="utf-8"))}): print("STILL TO FILL IN, at the top of this script:", ", ".join(open_))
+
+
+if __name__ == "__main__":
+    main()
