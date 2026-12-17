@@ -15,9 +15,11 @@ PARTS = [
         ("data_cards", "the three datasets, the volumes turning in 3D: how many, masks each, how many have the answer"),
         ("data_candidates", "every mask we are given for one case of each dataset, the volumes in 3D")]),
     ("2_method", "Part 2: how it judges", [
-        ("2a_techniques_manim", "the search (Manim): 40 papers, 219 experiments as dots, into one judge"),
+        ("2a_techniques_manim", "the search (Manim): 40 papers, 219 experiments, 8 families, what each did on lamellae, the vote on vesicles, a recipe per object, one judge"),
         ("2a_judge_v7", "judge v7 as it is: one rule per object, each giving an order, an error map and a verdict"),
-        ("2a_method_manim", "the lamella rule step by step (Manim): best image fit first, pieces behind, rest by agreement; ranking, error map, verdict"), ("2a_techniques", "older version: the 40 techniques as named cards (wordy)"),
+        ("2a_judge_inside", "judge v7 on a lamella, step by step (Manim): learn the materials, score where masks differ, one piece, order, verdict curve, error map"),
+        ("2a_judge_volumes", "judge v7 on volumes (Manim, 3D): vesicle vote that learns whom to trust, placenta weights and copies, one or two masks"),
+        ("2a_techniques", "older version: the 40 techniques as named cards (wordy)"),
         ("2a_experiments_timeline", "219 experiments over three days"), ("2a_dropped", "what we tried and dropped"),
         ("2a_one_piece", "a lamella is one piece"), ("2b_error_map", "the error map, then where it really was wrong")]),
     ("3_tool", "Part 3: the tool (Yoel's films are the main picture)", [

@@ -107,13 +107,15 @@ These are drafts for Fred to use, cut or restyle: Fred leads the look.
 
 **All in one folder (17 Dec, ~17:00, Will's Claude):** `data/_work/video/for-edit/` on Will's workstation, one subfolder per part of the script and `figures/` for the write-up, with an `INDEX.md` (made by `workspaces/will/video/collect.py`). New since the list above: `2a_method_manim` (the method in pictures, made with Manim: three questions, ranking, error map, verdict, on real masks; 24 s), `2a_architecture` (the architecture, few words; `fig_architecture.png` is the version with every explanation, for the write-up), `data_cards` (the three datasets: images or volumes, masks each, how many with the answer) and `data_candidates` (every given mask for one case of each dataset). Will's steer: few words on screen, pictures instead of text; the long footers of the results clips were cut. **Later (Will):** vesicles and placenta always in 3D, never a slice (done in every clip); the techniques part is now `2a_techniques_manim` (40 papers, 219 experiments, 3 questions, in pictures; the wordy card wall is kept as an older version).
 
+**Part 2 redone (17 Dec, ~14:40, Will's Claude, on Will's steer that it oversimplified what we tested and what the judge does):** `2a_techniques_manim` now ends on the eight families, a bar per thing we ran on lamellae (kept, dropped, left out), the vote on vesicles and the recipe per object, not on three questions. New: `2a_judge_inside` (37 s, judge v7 step by step on dev image `img_0147`) and `2a_judge_volumes` (17 s, in 3D). They replace `2a_method_manim`. Script part 2 rewritten to match; it is now about 65 s, so the cuts are listed there.
+
 **People**
 - [ ] Each of the four: a webcam video for the opening, and their own lines, 2 or 3 takes
 - [ ] The name line on its own, in case the name changes
 
 **Graphics (HyperFrames; Will or Yoel check that they are true)**
 - [ ] Part 1: one lamella image with its four masks, then brain tissue and placenta
-- [ ] Part 2: 40 techniques narrowing to three, the three questions, "one solid piece", the error map
+- [ ] Part 2: the search (8 families, what each did, the vote that works only on volumes, a recipe per object), then judge v7 step by step on a lamella and on volumes: `2a_techniques_manim`, `2a_judge_inside`, `2a_judge_volumes` (Manim, made 17 Dec ~14:40; "three questions" dropped as an oversimplification, Will)
 - [ ] Part 4: the few different pixels, 68 against 25, the dial, the two falling lines
 - [ ] Captions under faces; the end card with name, link and QR code
 
