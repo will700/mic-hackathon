@@ -225,9 +225,10 @@ function glideTo(to) {  // a slight bow, as a hand does, and longer ways take a 
   const me = trip += 1, from = at, dx = to.x - from.x, dy = to.y - from.y, far = Math.hypot(dx, dy);
   return run(Math.min(1.6, .9 + far / 1500), (p) => { const bow = Math.sin(Math.PI * p) * .07; put({ x: from.x + dx * p + dy * bow, y: from.y + dy * p - dx * bow }); }, () => me !== trip);
 }
-const SHORT = location.hash === '#short', HURRY = SHORT ? .6 : 1;  // the short film: one look, one answer
+const SHORT = location.hash === '#short', QUIET = location.search === '?quiet', HURRY = (SHORT ? .6 : 1) * (QUIET ? .45 : 1);  // the short film: one look, one image with questions. Quiet: no captions, for somebody who speaks over it
 let about = null, faults = new Set();  // about: is what the caption speaks about still there?
 function say(text, there) {
+  if (QUIET) text = '';
   const b = $('#caption');
   b.textContent = text; about = text ? there : null;
   if (text) move(b, [{ opacity: 0 }, { opacity: 1 }], .35, 'ease-out');
@@ -266,11 +267,13 @@ async function seen_(find, secs = 12) {  // the tool needs a moment for its next
   for (let i = 0; i < secs * 20; i += 1) { if (!acting) throw 0; const el = find(); if (el && !el.disabled && el.offsetWidth) return el; await new Promise((ok) => setTimeout(ok, 50)); }
   throw new Error('The tool did not show what the check waits for.');
 }
-// What the pointer answers, looked at by eye for img_0022: the narrow edges of the lamella are background, and between lamella and platinum the smooth border is
-// the better one, which says lamella. The tool mixes the sides, so we look at what each picture says
+// What the pointer answers for img_0146: what the mask that a person corrected has in its four places. The tool mixes the sides, so we look at what each picture says.
+// The first answer corrects the mask, the others say that it is right there. Of 393,216 pixels, 1,501 are wrong before and 1,040 after
+const RIGHT = ['background', 'platinum', 'lamella', 'platinum'];
 function better() {
-  const says = [...page().querySelectorAll('.pair canvas')].map((x) => x.getAttribute('aria-label').toLowerCase()), side = ['background', 'lamella'].map((k) => says.findIndex((x) => x.includes(`: ${k} inside`))).find((n) => n >= 0);
-  if (side == null) throw new Error(`No answer for ${says}`);
+  const says = [...page().querySelectorAll('.pair canvas')].map((x) => x.getAttribute('aria-label').toLowerCase()), n = +doc('[data-pick][aria-current="true"]')().dataset.pick;
+  const side = says.findIndex((x) => x.includes(`: ${RIGHT[n]} inside`));
+  if (side < 0) throw new Error(`No answer for place ${n + 1}: ${says}`);
   return 'AB'[side];
 }
 async function tap(find, text, read) { await seen_(find); await point(find, text, read); await press(find()); say(''); }  // the caption leaves with the click
@@ -321,14 +324,13 @@ async function demo() {
         continue;
       }
       const side = `[data-ab="${better()}"]`;
-      if (first) await tap(doc(side), 'The next image opens with a question. Which border fits it better?', 4200); else { await glideTo(spot(doc(side)())); await press(doc(side)()); }
+      if (first) await tap(doc(side), 'The next image opens with a question. Which one fits it better?', 4200); else { await glideTo(spot(doc(side)())); await press(doc(side)()); }
       doc(side)().click();
       await wait(850);
-      if (SHORT) { if (asks()) { await tap(doc('#now'), '', 0); doc('#now')().click(); await wait(700); } break; }
     }
     const done = () => page().querySelector('[data-do="corrected"], [data-do="accept"]');
     await seen_(done);
-    await tap(done, doc('[data-do="corrected"]')() ? 'The mask now fits the answers. The person accepts it.' : 'The mask that fits the answer is now first. The person accepts it.', 2800);
+    await tap(done, doc('[data-do="corrected"]')() ? 'The mask now fits the answers. The person accepts it.' : 'The person accepts it.', 2800);
     await blend(() => done().click());
     await wait(900 * HURRY);
     await point(() => $('#out'), SHORT ? '' : 'Back to the loop, to see where they go.', SHORT ? 0 : 1600);

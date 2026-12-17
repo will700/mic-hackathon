@@ -14,11 +14,12 @@ ACCEPTED = "0004 0007 0018 0044 0054 0060 0067 0102 0127 0129 0157 0159"
 ASKS = "0022 0059 0096 0112 0147 0169"
 BAD = "0034 0084"
 SCENE = "0019 0020 0115 0149"  # only for the loop, loop/run.py: one place, seen four times. The tool asks about each
+PERSON = "0146"  # only for the loop too: one that a person corrects, with answers that were checked against the corrected mask
 SAME = "0013 0057 0074 0078"  # only for the sample page and its tour, server.py: another place, seen four times, and the mask fits each time. With the mask of
 # one model, so that every version of the judge asks about them
 
 cases = {c["id"]: c for c in readers.scan(HERE.parents[2] / "data/fibsem")["cases"]}
-for folder, ids in (HERE / "sample", f"{ACCEPTED} {ASKS} {BAD}"), (HERE / "scene", SAME), (HERE.parent / "loop/scene", SCENE):
+for folder, ids in (HERE / "sample", f"{ACCEPTED} {ASKS} {BAD}"), (HERE / "scene", SAME), (HERE.parent / "loop/scene", f"{SCENE} {PERSON}"):
     for part in ("images", "masks"):
         shutil.rmtree(folder / part, ignore_errors=True)
     for id in (f"img_{n}" for n in ids.split()):

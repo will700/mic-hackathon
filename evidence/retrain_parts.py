@@ -2,8 +2,7 @@
 # requires-python = ">=3.10"
 # dependencies = ["numpy", "torch", "scipy", "tifffile", "imagecodecs"]
 # ///
-"""The parts of retrain.py: the network, how it is trained, and how the images are scored and chosen. The score comes from judge v7 here, which has it unchanged from the
-version before it. The experiment was run with that one."""
+"""Helper components for retrain.py, covering the U-Net architecture, training loop, and single-mask selection. Scoring uses judge v7's single-mask checks, which match the previous version used for the saved run."""
 from __future__ import annotations
 
 import csv

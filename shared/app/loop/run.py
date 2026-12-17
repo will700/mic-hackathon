@@ -20,10 +20,11 @@ PAGE = pathlib.Path(__file__).with_name("loop.html")
 # The sample, in this order, so that each way out is seen early: accepted, sent back and better (SPOILED), a person decides, and never good (0034).
 # SCENE is one place seen four times, as in real milling. The person looks at one, and the tool then offers the others together.
 # An image that is new in the sample comes in the middle
-SCENE, MORE = [f"img_{n}" for n in "0019 0020 0115 0149".split()], PAGE.with_name("scene")
-FIRST, LAST = "0004 0007 0022 0034".split(), "0018 0044 0054 0060 0102 0067 0059 0084 0127 0129 0096 0157 0147 0159 0169".split()
+# PERSON is the one that the person corrects in the film: the right answers are in loop.html, checked against the mask that a person corrected
+SCENE, PERSON, MORE = [f"img_{n}" for n in "0019 0020 0115 0149".split()], "img_0146", PAGE.with_name("scene")
+FIRST, LAST = "0004 0007 0034".split(), "0022 0018 0044 0054 0060 0102 0067 0059 0084 0127 0129 0096 0157 0147 0159 0169".split()
 ORDER = sorted((f.stem for f in (HERE / "sample/images").glob("*.tif")), key=lambda i: (FIRST + [None] + LAST).index(i[4:] if i[4:] in FIRST + LAST else None))
-ORDER[3:3] = SCENE
+ORDER[2:2] = [PERSON, *SCENE]
 SPOILED = {"img_0007", "img_0044", "img_0102", "img_0129"}
 PACE, QUICK, WORK = 5.5, 2.4, 2  # seconds between two images, after one of CLOSE, and for a segmentation
 CLOSE = set(SCENE[:-1])
@@ -64,7 +65,7 @@ def small(image, mask=None):
 
 
 def home(case):
-    return MORE if case in SCENE else HERE / "sample"
+    return MORE if case in (PERSON, *SCENE) else HERE / "sample"
 
 
 class Loop:
@@ -257,9 +258,9 @@ def check():
     first = {e["case"]: e["to"] for e in reversed(loop.events) if e["kind"] == "decision"}
     trouble = [e for e in loop.events if e["kind"] == "trouble"]; print(ends, trouble)
     assert not trouble and not ends["masks"] and sum(map(len, ends.values())) == len(ORDER) and "img_0034" in ends["pile"] and len(ends["accept"]) >= 10
-    assert {c for c, to in first.items() if to == "masks"} >= SPOILED and not SPOILED & set(ends["pile"]) and {"img_0022", *SCENE} <= set(ends["review"])
-    # what the film shows: a clear place in 0022, and after one of the scene is accepted, the tool offers the other three
-    cases = loop.app.store.cases; assert any(p["sure"] for p in cases["img_0022"]["masks"][cases["img_0022"]["order"][0]]["flags"]), "no A or B in img_0022"
+    assert {c for c, to in first.items() if to == "masks"} >= SPOILED and not SPOILED & set(ends["pile"]) and {PERSON, *SCENE} <= set(ends["review"])
+    # what the film shows: clear places in PERSON, and after one of the scene is accepted, the tool offers the other three
+    cases = loop.app.store.cases; assert sum(p["sure"] for p in cases[PERSON]["masks"][cases[PERSON]["order"][0]]["flags"]) == 4, "the answers in loop.html are for four places"
     c = cases[SCENE[0]]; loop.app.store.say([{"kind": "decision", "case": c["id"], "files": c["files"], "judge": c["judge"], "outcome": "accept", "mask": c["order"][0] + 1}]); until = time.monotonic() + 20
     while time.monotonic() < until and (last()[SCENE[0]]["to"] != "accept" or not loop.app.state(0, None)["run"]["series"]):
         time.sleep(.2)
@@ -293,8 +294,8 @@ if __name__ == "__main__":
     own = tempfile.TemporaryDirectory(prefix="loop-settings-", ignore_cleanup_errors=True)  # or its folder stands under "Go on" on the first page of whoever ran it
     os.environ["APPDATA" if os.name == "nt" else "XDG_CONFIG_HOME"] = own.name
     if args.short:
-        ORDER, PACE, QUICK, WORK = ["img_0007", "img_0022", *SCENE], 5.6, 1, 1.4  # the first one alone, so that people see it sent back and better
-        CLOSE.add("img_0022")
+        ORDER, PACE, QUICK, WORK = ["img_0007", PERSON, *SCENE], 5.6, 1, 1.4  # the first one alone, so that people see it sent back and better
+        CLOSE.add(PERSON)
     if args.check:
         sys.exit(check())
     s, bound = start(args.port)

@@ -2,16 +2,14 @@
 # requires-python = ">=3.10"
 # dependencies = ["numpy", "torch", "scipy", "tifffile", "imagecodecs"]
 # ///
-"""Does it pay to let our checks choose which lamella images a person corrects? How to read the result: evidence/README.md.
+"""Tests whether selecting lamella images with our single-mask checks improves retraining over random selection. See evidence/README.md for how to read the results.
 
-In each of 5 folds, five times: train a small network (a U-Net) on 6 milling series, let it draw masks for the series it has not seen, and score each mask alone with the judge's checks for one
-mask, without any answer. Take the K worst from different scenes (K = 10, 15, 20) with their corrected masks, train on, and measure the error on the images of the fold. The same with K random
-images, the first K, the K worst of any scene, and the K that are truly worst.
+In each of 5 folds, repeated 5 times, we train a small U-Net on 6 milling series, predict masks on unseen series, and score each single mask with judge v7 without ground truth. We select K worst masks from distinct scenes for K in 10, 15, and 20, replace them with proofread masks, continue training, and measure held-out pixel error. We compare this against selecting K random images, the first K images, the K worst images without scene diversity, and the truly worst K images.
 
-    uv run evidence/retrain.py            the whole experiment: several hours on a large graphics card. Writes retrain.md again
-    uv run evidence/retrain.py --smoke    one tiny round, to see that it works. Its numbers mean nothing
+    uv run evidence/retrain.py            runs the full experiment on a GPU and regenerates retrain.md
+    uv run evidence/retrain.py --smoke    runs a 4-minute verification pass on a laptop with meaningless numbers
 
-This is the file that made retrain.md on 17 Dec 2026, apart from this text and the names of its helpers. For retrain_3_and_5.md, "budgets" was [3, 5]."""
+This script generated retrain.md on 17 December 2026. For retrain_3_and_5.md, budgets was set to [3, 5]."""
 from __future__ import annotations
 
 import argparse

@@ -1,8 +1,6 @@
 # Accept on masks from our own models: the old judge and v6 on the same draws
 
-In these tables, "given" are the masks of the challenge, and all others are masks of models that we trained ourselves: one, two or three of them, drawn by chance (rand3) or of one kind
-(seeds3, fam3), or all. g2o1 is two given ones and one of ours. "v6" is the version of the judge before v7, and "old" the one before that. v7 itself was not measured here. The masks of our
-models are too large for this repository, so this cannot be run again from it. Only the rows with three or more masks say something about v7: with one or two, it accepts nothing. "Bad" counts each image or volume sequence once, with the 95% range, and in brackets the plain share.
+In these tables, `given` refers to the challenge masks, and all other rows use masks from models we trained ourselves. Those subsets test one, two, or three models drawn at random (`rand3`), from one architecture (`fam3`), or from repeated seeds (`seeds3`), plus mixed pools such as `g2o1` with two given masks and one of ours. Rows labelled `v6` use the previous judge version, and `old` uses the version before that; we did not re-measure v7 on these masks. We omit our trained model masks because of file size, so these tables cannot be reproduced from this repository alone. Only rows with three or more masks apply to v7, because v7 never auto-accepts one or two masks. The bad-mask rate counts each image or volume sequence once, showing the 95% interval followed by the raw fraction in brackets.
 
 ## lamella: 132 images, bad = below 0.9957
 

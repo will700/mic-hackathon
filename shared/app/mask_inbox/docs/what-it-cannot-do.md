@@ -6,7 +6,7 @@ Read this before you trust an Accept. The limits, what we measured, and who can 
 
 The tool looks for signs that a mask is wrong. A wrong mask can look fine to it, above all when every model makes the same mistake.
 
-**An Accept means:** this mask passed the limit of the chosen mode, and the tool found no reason to ask you.
+**An Accept means** the mask passed the limit of the chosen mode, and the tool found no reason to ask you.
 
 **An Accept does not mean:**
 
@@ -36,7 +36,7 @@ We set the limits for an Accept on the masks we were given. Then we tried masks 
 
 [The judge with other models](https://github.com/will700/mic-hackathon/tree/main/shared/app/mask_inbox/judge): the tool shows the numbers here, from the same file.
 
-- **Bad is meant strictly for lamellae:** a mask worse than three quarters of the ones we were given. For volumes, it is a mask that overlaps too little with what the given masks agree on.
+- **Bad is meant strictly for lamellae.** A mask counts as bad when it is worse than three quarters of the given masks. For volumes, a mask counts as bad when it overlaps too little with what the given masks agree on.
 - **Other limits did not help.** We set new ones for a simpler goal, at most 1% of the pixels wrong. They did not hold on masks from our own models either.
 
 So with your own models, look through some accepted images before you trust the rest.
@@ -50,9 +50,9 @@ The screen with [images that look the same](checking-images.md#images-that-look-
 | **Images you check one by one** | 100 in 100 | 54 to 58 in 100 |
 | **Bad masks among all you accept** | 4 in 100 | 5 in 100. Up to 9 for some sets of images |
 
-- **The person was simulated.** They saw 7 of 10 bad masks on this screen. If you see fewer, more bad ones get through: at 5 of 10 it was up to 11 in 100.
-- **It was one set of images:** 132 lamella images of 42 scenes, and eleven models one at a time. All images of a scene came at once, and not five at a time.
-- **Not measured:** other objects, two or more masks for each image, real people, and the judge that the tool uses now. The scores came from an earlier one.
+- **The person was simulated.** They saw 7 of 10 bad masks on this screen. If you spot fewer, more bad masks get through, reaching up to 11 in 100 when spotting 5 of 10.
+- **This used one dataset.** The test covered 132 lamella images from 42 scenes across 11 models one at a time, showing all images of a scene together rather than five at a time.
+- **Some cases remain unmeasured.** We did not test other objects, two or more masks per image, real users, or the current judge version. The scores came from an earlier version.
 
 ## When it says that images get worse
 
@@ -70,8 +70,8 @@ It never comes for `--object vesicle` or `placenta`, as a single mask of those h
 
 The tool compares masks, so it needs three or more. With one or two it accepts nothing. For lamellae, vesicles and placenta it then shows no error map, and asks about no places.
 
-- **Lamellae:** it still puts masks in order. On the 132 images of the hackathon, one mask at a time, it told the worst quarter of the masks from the others at 0.90, where 0.5 is luck and 1 is perfect. Of two masks it put the better one first in 80 of 100 pairs.
-- **Vesicles and placenta:** no order. The checks we tried on a single mask were no better than luck, or nearly so.
+- **Lamellae.** Single and paired masks still receive an order. On the 132 hackathon images scored one mask at a time, the judge separated the worst quarter of masks at 0.90 AUC, where 0.5 is chance and 1 is perfect. Across pairs of two masks, it ranked the better mask first in 80 of 100 pairs.
+- **Vesicles and placenta.** One or two masks receive no order because every single-mask check we tested performed near chance.
 
 We also tried small neural networks that draw a mask of their own to compare with. They helped for volumes. We left them out, so that the tool runs on any computer and fetches nothing.
 
@@ -86,7 +86,7 @@ For an [object that is not a lamella, vesicle or placenta](your-folder.md#anothe
 | **Cell nuclei,** 120 flat images | 0.86 | 0.88 |
 
 - **With three or more masks,** the order says how well each mask agrees with the others.
-- **With one or two masks,** it looks for loose pieces, and for borders where the image has no edge. It misses a mask that is wrong but clean: on the volumes of the hackathon it was no better than luck there.
+- **With one or two masks,** it checks for disconnected fragments and for mask borders that lack an image edge. It misses a clean mask drawn in the wrong place, performing near chance on the hackathon volumes.
 
 ## What it leaves to other tools
 
@@ -117,11 +117,11 @@ A judge has no time limit. After a minute without news, the page and the termina
 
 Everything else works the same on a Mac, Windows and Linux, with the same scores for the sample.
 
-- **Windows, a table open in Excel:** it is not updated until you close it there. Your answers are saved all the same.
-- **Windows, long paths:** keep the path of your folder under about 200 characters, or the tool cannot save files.
-- **Linux without a desktop,** or with a Python that has no Tk: **Choose a folder** cannot open a window. Type the path.
-- **Linux, names that are not UTF-8 text:** such files are left out, and the inbox names them.
-- **Python 3.15** is too new for a package the tool needs. `uv` takes another version by itself.
+- **Windows and Excel.** An open CSV file in Excel does not update until you close it, though your answers are still saved.
+- **Windows path limits.** Keep your folder path under about 200 characters so the tool can save files.
+- **Linux without a desktop.** Without a graphical desktop or Tk support, **Choose a folder** cannot open a file dialog, so type the path directly.
+- **Non-UTF-8 filenames on Linux.** The tool skips those files and lists them in the inbox.
+- **Python 3.15.** A required dependency does not support Python 3.15 yet, so `uv` selects an older Python version automatically.
 
 ## Without a mouse or without seeing the image
 
