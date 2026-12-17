@@ -31,11 +31,11 @@ Change any line that doesn't sound like you; keep the numbers and the limits as 
 
 **YOEL:** Yoel.
 
-**GIORGIA:** We met through surf society in Manchester, and in three days we've built this tool called grounded
+**GIORGIA:** We met a couple of years ago through surf society in Manchester, and in the last three days we've built this tool called grounded
 
 *Cut to one lamella image. Its four masks flick over it. Brain tissue and placenta appear beside it at the end.*
 
-**GIORGIA:** In all fields, segmentation models are great when you have too much data to go through by hand. But the catch is there is no ground truth to compare the model against. How do you know if it got it right? Here are four masks of the same image. One was corrected by a person. It's really hard to tell which, right?
+**GIORGIA:** In all fields of science, segmentation models are a handy tool when you have too much data to go through by hand. But the catch is there is no ground truth to compare the model against. How do you know if it got it right? Here are four masks of the same image. One was corrected by a person. It's really hard to tell which, right?
 
 ### 2. How it judges (Fred)
 
