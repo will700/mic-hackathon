@@ -293,7 +293,7 @@ if __name__ == "__main__":
     own = tempfile.TemporaryDirectory(prefix="loop-settings-", ignore_cleanup_errors=True)  # or its folder stands under "Go on" on the first page of whoever ran it
     os.environ["APPDATA" if os.name == "nt" else "XDG_CONFIG_HOME"] = own.name
     if args.short:
-        ORDER, PACE, QUICK, WORK = ["img_0007", "img_0022", *SCENE], 4.2, 1, 1.4  # the first one alone, so that people see it sent back and better
+        ORDER, PACE, QUICK, WORK = ["img_0007", "img_0022", *SCENE], 5.6, 1, 1.4  # the first one alone, so that people see it sent back and better
         CLOSE.add("img_0022")
     if args.check:
         sys.exit(check())
