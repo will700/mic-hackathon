@@ -21,6 +21,7 @@ FLAT, DEEP, SLICES, ROW = 768, 256, 64, 8  # longest side of a flat picture, of 
 MOST_OF_IT = .5     # a map of one or two masks that marks more than this share of the object says nothing about where it is wrong
 SUSPECT = 0.5                              # a pixel of the judge's map counts as likely wrong from here up
 LEAST, LEAST_DEEP, LEAST_ALONE = 200, 60, 4 # smallest place in display pixels: in a flat image, in a volume, and with one mask. Chosen in workspaces/yoel/one-answer
+WINDOW = 96                                # of a place in a volume, at most this many display pixels of a slice are asked about, so that a person sees what it is about
 MOST = 24                                  # how many places to keep. 63 fit in the file. The page asks about a few of them
 DISK = np.hypot(*np.mgrid[-3:4, -3:4]) < 3.5  # a bridge thinner than this, in display pixels, does not join two places
 SURE = 0.75                                # a place is sure when more than this share of the other masks disagree there, on average, and there are two or more. Tested: workspaces/yoel/review-order/EVAL.md
@@ -203,6 +204,22 @@ def blank(object, share):
     return not models.file(object) or share > MOST_OF_IT
 
 
+def densest(region):
+    """What to show of a place in a volume: (the slice, its pixels there). In space a place is one thing, but in a placenta it can run through all slices and all over each of them.
+    A question about all of it points at nothing. So it is about the window that holds the most of it, on one of the five fullest slices."""
+    best = -1, 0, None
+    for z in np.argsort(-region.sum((1, 2)), kind="stable")[:5]:
+        near = ndi.uniform_filter(region[z].astype(np.float32), WINDOW, mode="constant")
+        y, x = np.unravel_index(near.argmax(), near.shape)
+        if near[y, x] > best[0] + 1e-6:
+            best = near[y, x], int(z), (y, x)
+    _, z, (y, x) = best
+    piece, half = np.zeros(region.shape[1:], bool), WINDOW // 2
+    here = slice(max(0, y - half), y + half), slice(max(0, x - half), x + half)
+    piece[here] = region[z][here]
+    return z, piece
+
+
 def places(bad, masks, i, least, doubt):
     """The error map of mask i as a short list of places: the sure ones first, the biggest first in each group. Each says what every
     mask has there. Also a picture with the number of the place in each of its pixels. doubt: how strong the
@@ -220,18 +237,19 @@ def places(bad, masks, i, least, doubt):
         region = (lab[box] == k + 1) & (number[box] == 0)
         if region.sum() < least:  # the one beside it took the rest
             continue
-        z = int(region.sum((1, 2)).argmax())
-        ys, xs = np.nonzero(region[z])
+        z, piece = densest(region) if len(bad) > 1 else (0, region[0])
+        ys, xs = np.nonzero(piece)
         y0, x0 = box[1].start, box[2].start
         by = [int(np.bincount(m[box][region]).argmax()) for m in masks]
         if len(bad) == 1:
             big = (lab[box] > 0) & (np.concatenate([[0], sizes])[lab[box]] >= least) & ~region
             region[0] = smooth(region[0], masks[i][box][0] == by[i], number[box][0] > 0, big[0], least)
-            ys, xs = np.nonzero(region[0])
+            piece = region[0]
+            ys, xs = np.nonzero(piece)
         number[box][region] = len(found) + 1
         others = by[:i] + by[i + 1:]
         most = max(others, key=others.count) if others else None
-        fat = np.pad(ndi.binary_dilation(np.pad(region[z], 4), iterations=3), 1)
+        fat = np.pad(ndi.binary_dilation(np.pad(piece, 4), iterations=3), 1)
         line = fewer_points(max(find_contours(fat.astype(float), 0.5), key=len) - 5, 0.8)
         found.append({"z": box[0].start + z, "box": [int(x0 + xs.min()), int(y0 + ys.min()), int(x0 + xs.max()) + 1, int(y0 + ys.max()) + 1], "size": int(region.sum()), "sure": bool(sure[k]), "strength": round(float(strong[k]), 2),
                       "path": "M" + "L".join(f"{min(W, max(0, x + x0)):.0f} {min(H, max(0, y + y0)):.0f}" for y, x in line) + "Z",

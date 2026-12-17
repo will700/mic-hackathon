@@ -157,6 +157,9 @@ def test_binary_masks_and_volumes():
     assert p["says"] == 0 and p["others"] == 1 and p["by"] == [0, 1, 1] and 14 <= p["z"] <= 21, p
     assert c["order"][0] != 0 and set(c["verdict"].values()) == {"accept"} and c["cuts"] is None, c["why"]
     assert len(json.dumps(c)) < 60_000
+    # one mistake that runs through the whole volume, as in a placenta: the question is about the part where it is densest, or it points at nothing. The place is still all of it
+    m = np.zeros((3, 20, 256, 256), np.uint8); m[0, :, ::16] = m[0, :, :, 8] = 1; m[0, 7, 150:190, 60:100] = 1; m[0, 3, 4:9, 200:215] = 1; whole, number = judging.places(m[0] > 0, m, 0, 60, (m[0] > 0).astype(float)); p = whole[0]
+    assert p["size"] == (number == 1).sum() > .95 * m[0].sum() and p["z"] == 7 and max(p["box"][2] - p["box"][0], p["box"][3] - p["box"][1]) <= judging.WINDOW and p["box"][0] < 62 and p["box"][1] < 152 and p["box"][2] > 98 and p["box"][3] > 188, p
     save(f / "masks/m0/v.tif", np.where(ball, .97, .02).astype(np.float32))  # probabilities are not a mask: above 0 is nearly everywhere
     c = go(f, object="vesicle").cases["v"]; assert "probabilities" in c["why"] and len(c["masks"]) == 2 and set(c["verdict"].values()) == {"review"}, c["why"]
 

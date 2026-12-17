@@ -660,7 +660,8 @@ body:has(.connect) #lab { display: none; }  /* this page says it itself */
 .view .pair figcaption { position: absolute; top: var(--s-2); left: var(--s-2); display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--paper); color: var(--ink); font-size: var(--t-16); font-weight: var(--medium); pointer-events: none; }
 .under { position: relative; }
 .under .map { top: auto; bottom: 12px; width: 92px; }
-.under .jump ~ .map { width: 62px; }  /* a volume: below its row of slices */
+.under .jump ~ .map { width: auto; height: 46px; }  /* a volume: below its row of slices, and below "Back to place" at the end of that row */
+.jump .btn { align-self: start; }
 #plain { user-select: none; -webkit-user-select: none; touch-action: none; }
 .on-stage kbd { background: none; color: var(--stage-subtle); border-color: var(--stage-line); }
 .question + p { margin-top: var(--s-1); }

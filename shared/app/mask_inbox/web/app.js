@@ -500,7 +500,7 @@ function caseView(c, checking) {
       g.setTransform(s, 0, 0, s, w * d / 2 - eye.x * s, h * d / 2 - eye.y * s); g.imageSmoothingEnabled = true;
       if (st.img) g.drawImage(st.img, c.slices > 1 ? st.z % 8 * W : 0, c.slices > 1 ? Math.floor(st.z / 8) * H : 0, W, H, 0, 0, W, H);
       if (v && !st.plain) {
-        const at = (x, y) => { if (x < 0 || y < 0 || x >= W || y >= H) return -1; const q = v[o + y * W + x]; return theirs && (q >> 4 & 63) === st.flag + 1 ? f.others : q & 15; };
+        const at = (x, y) => { if (x < 0 || y < 0 || x >= W || y >= H) return -1; const q = v[o + y * W + x]; return theirs && (q >> 4 & 63) === st.flag + 1 && x >= f.box[0] && x < f.box[2] && y >= f.box[1] && y < f.box[3] ? f.others : q & 15; };  // only between the corners, as a place in a volume goes on elsewhere
         const px = new ImageData(x1 - x0, y1 - y0), lines = {}, side = [[1, 0], [-1, 0], [0, 1], [0, -1]], dark = side.map(() => new Path2D()), dash = Math.max(1, Math.round(5 / eye.s));
         for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
           const k = at(x, y); if (!k) continue;
@@ -820,7 +820,7 @@ function caseView(c, checking) {
   const spotRow = (m, i, pin, text, back_ = '') => `<div class="spot"><button data-at="${m}:${i}">${pin}<span>${text}</span></button>${back_}</div>`;
   function spots() {  // the places of the result, one sentence each. Pointing at one lights it up in the image
     const j = sel(), n = c.masks[j].flags.length;
-    if (told(c).length) return `<div class="part"><h3>Your answers</h3>${shown1().map((x) => { const v = verdict(x), here_ = c.classes[x.f.by[j]]; return spotRow(x.m, x.i, `<span class="pin ${v}">${mark(x)}</span>`, v === 'fixed' ? `Was ${esc(norm(here_))}, now ${esc(word(x.f, x.v))}` : v === 'unsure' ? 'Not sure' : `You said ${esc(word(x.f, x.v))}${v === 'wrong' ? `, mask ${j + 1} ${esc(norm(here_))}` : ''}`, locked() ? '' : `<button class="link" data-back="${x.m}:${x.i}" aria-label="${v === 'fixed' ? `Put place ${count_(x)} back as it was` : `Undo the answer about place ${count_(x)}`}">${v === 'fixed' ? 'Put back' : 'Undo'}</button>`); }).join('')}</div>`;
+    if (told(c).length) return `<div class="part"><h3>Your answers</h3>${shown1().map((x) => { const v = verdict(x), here_ = c.classes[x.f.by[j]]; return spotRow(x.m, x.i, `<span class="pin ${v}">${mark(x)}</span>`, (c.slices > 1 ? `Slice ${slice(x.f.z)}: ` : '') + (v === 'fixed' ? `Was ${esc(norm(here_))}, now ${esc(word(x.f, x.v))}` : v === 'unsure' ? 'Not sure' : `You said ${esc(word(x.f, x.v))}${v === 'wrong' ? `, mask ${j + 1} ${esc(norm(here_))}` : ''}`), locked() ? '' : `<button class="link" data-back="${x.m}:${x.i}" aria-label="${v === 'fixed' ? `Put place ${count_(x)} back as it was` : `Undo the answer about place ${count_(x)}`}">${v === 'fixed' ? 'Put back' : 'Undo'}</button>`); }).join('')}</div>`;
     if (!n) return '';
     const many = (k, w) => (n < MOST ? plural(k, w) : `${k} or more ${w}s`), rows = doubts(j).map(({ f, i }, k) => spotRow(j, i, `<span class="pin">${k + 1}</span>`, against(f, j), `<span class="worth num" data-worth="${i}"></span>`)).join('');
     if (r !== 'accept' && first(c, c.masks[j])) return `<div class="part"><h3>${compared(c) ? 'Likely' : 'May be'} wrong</h3><span class="worth-head">${others > 1 ? 'Disagree' : 'Doubt'}</span>${rows}</div>`;
