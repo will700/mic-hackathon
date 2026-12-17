@@ -55,8 +55,8 @@ unzip -q data/placenta.zip -d data/placenta
 - **What was chosen:** bad masks from different scenes, `mc_diverse_1m` in [retrain.md](retrain.md). `mc_worst_1m` is the same without looking at the scene, `random` is chance, `arrival` the first ones that came, and `oracle` the truly worst ones.
 - **Also with 5, 15 and 20 images** it was better than chance, by 0.5 to 0.7 points. With 3 it is not clear.
 - **The truly worst images did no better than chance** with 10 images. So finding bad masks is not enough: they should also come from different scenes.
-- **A smaller run before it** gave 3.4% against 4.3%, and failed one of its own checks. [Its output](https://github.com/will700/mic-hackathon/blob/dab96517f2a3a8cee67d86e7e697ed3dbd04dec8/shared/night2/out_closed_loop_lamella.md).
-- **The same test on 3D data** pointed the same way and is not proven: [vesicles](https://github.com/will700/mic-hackathon/blob/dab96517f2a3a8cee67d86e7e697ed3dbd04dec8/shared/night2/out_closed_loop_synapsenet.md), [mitochondria](https://github.com/will700/mic-hackathon/blob/dab96517f2a3a8cee67d86e7e697ed3dbd04dec8/shared/night2/out_closed_loop_mitoem.md).
+- **A smaller run before it** gave 3.4% against 4.3%, and failed one of its own checks. [Its output](https://github.com/will700/mic-hackathon/blob/e7f2851ec84f114be3b298d241efe11ef26eea5d/shared/night2/out_closed_loop_lamella.md).
+- **The same test on 3D data** pointed the same way and is not proven: [vesicles](https://github.com/will700/mic-hackathon/blob/e7f2851ec84f114be3b298d241efe11ef26eea5d/shared/night2/out_closed_loop_synapsenet.md), [mitochondria](https://github.com/will700/mic-hackathon/blob/e7f2851ec84f114be3b298d241efe11ef26eea5d/shared/night2/out_closed_loop_mitoem.md).
 
 **What the limits were set with**
 
@@ -68,10 +68,10 @@ unzip -q data/placenta.zip -d data/placenta
 
 | Idea | What came out |
 |---|---|
-| **A small neural network** that learns which lamella mask was corrected | Clearly better on the given masks (83% against 60%), and not on masks of eight other models (73% against 79%; difference -13 to +2). [More](https://github.com/will700/mic-hackathon/blob/dab96517f2a3a8cee67d86e7e697ed3dbd04dec8/workspaces/will/judge100/README.md) |
-| **Ready-made models as a second opinion** (SAM 2, micro-sam, DINOv2) | No better than simple checks on the given masks. [More](https://github.com/will700/mic-hackathon/blob/dab96517f2a3a8cee67d86e7e697ed3dbd04dec8/docs/notes/2026-12-16-day-run-ml-checks.md) |
-| **A trained mix of 32 checks** | 64% on average, and 8 to 15% on a group of images it had not seen. [More](https://github.com/will700/mic-hackathon/blob/dab96517f2a3a8cee67d86e7e697ed3dbd04dec8/docs/notes/2026-12-15-lamella-signal-sweep.md) |
-| **Limits for other models** | New limits for a simpler goal, at most 1% wrong pixels, did not hold on their masks either. [More](https://github.com/will700/mic-hackathon/blob/dab96517f2a3a8cee67d86e7e697ed3dbd04dec8/docs/notes/2026-12-16-day-run-ml-checks.md) |
-| **Learning from a person's answers** | Masks got accepted that nobody had seen. [More](https://github.com/will700/mic-hackathon/blob/dab96517f2a3a8cee67d86e7e697ed3dbd04dec8/workspaces/yoel/design-critics/attack-learn.md) |
+| **A small neural network** that learns which lamella mask was corrected | Clearly better on the given masks (83% against 60%), and not on masks of eight other models (73% against 79%; difference -13 to +2). [More](https://github.com/will700/mic-hackathon/blob/e7f2851ec84f114be3b298d241efe11ef26eea5d/workspaces/will/judge100/README.md) |
+| **Ready-made models as a second opinion** (SAM 2, micro-sam, DINOv2) | No better than simple checks on the given masks. [More](https://github.com/will700/mic-hackathon/blob/e7f2851ec84f114be3b298d241efe11ef26eea5d/docs/notes/2026-12-16-day-run-ml-checks.md) |
+| **A trained mix of 32 checks** | 64% on average, and 8 to 15% on a group of images it had not seen. [More](https://github.com/will700/mic-hackathon/blob/e7f2851ec84f114be3b298d241efe11ef26eea5d/docs/notes/2026-12-15-lamella-signal-sweep.md) |
+| **Limits for other models** | New limits for a simpler goal, at most 1% wrong pixels, did not hold on their masks either. [More](https://github.com/will700/mic-hackathon/blob/e7f2851ec84f114be3b298d241efe11ef26eea5d/docs/notes/2026-12-16-day-run-ml-checks.md) |
+| **Learning from a person's answers** | Masks got accepted that nobody had seen. [More](https://github.com/will700/mic-hackathon/blob/e7f2851ec84f114be3b298d241efe11ef26eea5d/workspaces/yoel/design-critics/attack-learn.md) |
 
-All experiments, 219 by the last day: [the list](https://github.com/will700/mic-hackathon/blob/dab96517f2a3a8cee67d86e7e697ed3dbd04dec8/shared/explorer/web/results/experiments.json), and the same [to read](https://seg-explorer.vercel.app).
+All experiments, 219 by the last day: [the list](https://github.com/will700/mic-hackathon/blob/e7f2851ec84f114be3b298d241efe11ef26eea5d/shared/explorer/web/results/experiments.json), and the same [to read](https://seg-explorer.vercel.app).
