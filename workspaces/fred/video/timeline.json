@@ -68,7 +68,7 @@
       ],
       "beat": 0.5,
       "placeholder": true,
-      "picture": "40 papers with journal names and the Valency logo; 219 dots and the four audits; the 2D check (learn where masks agree, score where they differ); the 3D weighted vote. Each technique with its paper.",
+      "picture": "40 papers with journal names and the Valency logo; 219 dots; a 2D finding (learn where masks agree, score where they differ, its pick is the best mask); a 3D finding (the weighted vote). Each with its paper.",
       "source": "shared/video/scenes/ (scenes.html)",
       "status": "In the edit, timed to the voice (17 Dec, 16:00)",
       "clips": [
@@ -78,12 +78,12 @@
     {
       "id": "s2b",
       "label": "2b",
-      "title": "How the judge works: lamella",
+      "title": "Where to read more, and what comes out",
       "part": "2",
       "lines": "rest",
       "beat": 0.5,
       "placeholder": true,
-      "picture": "The check used for each of the three datasets, then the ranking, the error map and the verdict.",
+      "picture": "The 40 methods flick past, each with where it fits, and where to read more on GitHub; then the check used for each dataset, the ranking, the error map and the verdict.",
       "source": "shared/video/scenes/ (scenes.html)",
       "status": "In the edit, timed to the voice (17 Dec, 16:00)",
       "clips": [
@@ -117,7 +117,7 @@
       ],
       "beat": 0.5,
       "placeholder": true,
-      "picture": "A mask, closer, the few wrong pixels; 37 held-back lamella images, 25 with the best mask first; 68 against 25.",
+      "picture": "A mask, closer, the few wrong pixels; 37 new lamella images, 25 with the best mask first, 68%; then its first pick: 0.1% of pixels wrong.",
       "source": "shared/video/scenes/ (scenes.html)",
       "status": "In the edit, timed to the voice (17 Dec, 16:00)",
       "clips": [
@@ -127,15 +127,12 @@
     {
       "id": "s4b",
       "label": "4b",
-      "title": "How careful",
+      "title": "What it accepts on its own",
       "part": "4",
-      "lines": [
-        3,
-        4
-      ],
+      "lines": "rest",
       "beat": 0.5,
       "placeholder": true,
-      "picture": "The dial on cautious: 19 of 37 accepted, 0 bad. It moves to lenient: 28 accepted, 2 bad. Then a new model goes to a person.",
+      "picture": "The dial on cautious: 19 of 37 accepted, 0 bad. It moves to lenient: 28 accepted, 2 bad.",
       "source": "shared/video/scenes/ (scenes.html)",
       "status": "In the edit, timed to the voice (17 Dec, 16:00)",
       "clips": [
