@@ -5,5 +5,5 @@
 - **How:** On a computer that is not Will's workstation, with no data/_work cache: clone, download the three Zenodo sets as README.md says, run workspaces/will/submission-3d/make_csv.py and compare both CSVs byte for byte with the committed ones; run workspaces/will/organisers-run/lamella_rank.py on the lamella folder with key.csv moved away (expect 169 rows, no problem rows). Checked on the workstation on 17 Dec: the score cache was rebuilt after the last change to judge v7 and the committed CSVs equal it.
 - **Time:** 45 min
 - **Needs:** the repository made public; a second computer (Yoel's laptop or CSF3)
-- **Owner:** nobody yet
+- **Owner:** Yoel, since 2026-12-17
 - **Source:** workspaces/will/organisers-run/README.md
