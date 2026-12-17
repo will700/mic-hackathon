@@ -40,3 +40,22 @@ Tested as one function: finds the worst quarter of masks at 0.91 from one mask a
 - **Write-up and video:** safe to say now: "The same one-mask recipe, unchanged, was tested on two outside datasets with real labels." Not safe: "works on any image".
 
 Trying it on images that are nothing like ours (cell nuclei, lung CT, tissue): the table of datasets is in `2026-12-15-ambitious-ideas.md`.
+
+## Which checks of judge v7 carry over to a new object (first draft, for Giorgia to correct)
+
+_Added 17 Dec 2026, Yoel with Claude. Read from the code of `shared/app/mask_inbox/judge/v7/` (branch `yoel/judge-v7`). "Spot" = how well the check alone finds the worst quarter of masks (0.5 is luck), from `shared/night2/out_check_other_loose_pieces.md`. Also on the whiteboard, number 13, where it can be commented on._
+
+**Of the eight image and shape checks in v7, three carry over, one may, and four are about lamellae only.** v7 no longer uses thickness, size, outline roughness, jumps between slices or roundness.
+
+| Check (name in the code) | Used for | New object? | Evidence |
+|---|---|---|---|
+| Small loose pieces (`shape_frag`, `loose_pieces`) | one or two masks of a lamella or an unknown object | any object that should have no crumbs | spot 0.76 to 0.92 on lamella, nuclei, placenta, synapses, vesicles; 0.62 on mitochondria. A correct placenta label has 525 pieces |
+| Borders on edges of the image (`fit_edge`, `on_edges`) | the same, and the one-mask map | any object | spot 0.70 to 0.91 on all six; 0.80 on mitochondria |
+| Redrawing the mask from the image (`fit_self`) | weight of each placenta mask in the vote | any object that looks different from its surroundings | alone it orders placenta at 0.29 on real labels (0 is luck) |
+| Image fit where the masks differ (`image_fit`) | which lamella mask comes first, 3 or more | maybe: only cracks are special, but never tried elsewhere | corrected mask first in 72% of images |
+| Lamella in one piece (`loose`, limit 0.1%) | puts broken ones behind | lamella only | about +6 points per sequence |
+| Platinum in one piece | one or two lamella masks, error map | lamella only | only tested with the other one-mask checks: 0.90 |
+| No holes except cracks | the same | lamella only | the same |
+| Specks under 25 pixels (`impossible`) | error map | needs a number: fits our image size | part of EM-3 and EM-4, not tested alone |
+
+Overlap with the other masks is not a physics check. Its order carries over, its Accept limit does not.
