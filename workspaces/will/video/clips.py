@@ -9,7 +9,7 @@ Output: data/_work/video/clips/<NAME>.mp4 and a still <NAME>.png (1920x1080, 30 
 Names start with the row of the timeline in docs/notes/2026-12-17-video-production-plan.md. Lamella pictures use dev images only.
 No captions are burnt in except small labels on things (mask names, axis numbers): the voice says the rest, and Fred can add titles in the edit.
 """
-import sys, os, csv, json, datetime as dt
+import sys, os, csv, json, functools, datetime as dt
 import numpy as np, tifffile, scipy.ndimage as ndi
 from PIL import Image, ImageDraw
 from look import *  # noqa: F403
@@ -31,6 +31,22 @@ def lamella(i):
     r = ROWS[i]; im = tifffile.imread(f"{FIB}/{r['image']}")
     ms = {k: tifffile.imread(f"{FIB}/{r['label_' + k]}") for k in "ABCD"}
     return grey_u8(im, 0.5, 99.7), ms, [k for k in "ABCD" if KEY[i][k] == "proofread"][0]
+
+
+@functools.lru_cache(8)
+def movie(name, box):
+    """The frames of one of Will's 3D shots (beauty.py, white page), fitted into box, for use as a moving picture inside a clip."""
+    import subprocess
+    path = f"{REPO}/data/_work/video/{name}.mp4"; w, h = box
+    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", path, "-vf", f"scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h}",
+                          "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
+    a = np.frombuffer(raw, np.uint8).reshape(-1, h, w, 3); return [Image.fromarray(f) for f in a]
+
+
+def cand3d(case):
+    """3D pictures of every candidate mask of one volume (cand3d.py), without the label."""
+    import glob
+    return [Image.open(f).convert("RGB") for f in sorted(glob.glob(f"{REPO}/data/_work/video/cand3d/{case}_*.png")) if not f.endswith("_label.png")]
 
 
 def fit(size, box):
@@ -108,15 +124,14 @@ def placenta_slice():
 def c_1c_three_datasets():
     """The lamella moves left; a slice of brain tissue (cryo-ET, vesicles) and of placenta (X-ray) come in beside it, each with its label."""
     g, ms, pr = lamella("img_0146")
-    vs, vg = vesicle_slice(); ps, pg = placenta_slice()
-    lam = Image.fromarray(overlay(g, ms[pr], SHOW, 0.42))
-    ves = Image.fromarray(overlay(vs, vg.astype(int), {1: ONE}, 0.55)); pla = Image.fromarray(overlay(ps, pg.astype(int), {1: ONE}, 0.28))
-    ves_raw, pla_raw = Image.fromarray(vs), Image.fromarray(ps)
-    items = [(lam, None, "Lamella", "FIB-SEM, 2D"), (ves, ves_raw, "Brain tissue, vesicles", "cryo-ET, 3D"), (pla, pla_raw, "Placenta", "X-ray, 3D")]
+    lam = Image.fromarray(overlay(g, ms[pr], SHOW, 0.42)); box3 = (560, 420)
+    items = [(lam, None, "Lamella", "FIB-SEM, 2D"), (None, movie("beauty_vesicles_white", box3), "Brain tissue, vesicles", "cryo-ET, 3D"),
+             (None, movie("beauty_placenta_white", box3), "Placenta", "X-ray, 3D")]
     v = Video("1c_three_datasets", 7.0)
     for t, _ in v:
         c = page(); d = ImageDraw.Draw(c)
-        for n, (im, raw, name, kind) in enumerate(items):
+        for n, (im, film, name, kind) in enumerate(items):
+            if film is not None: im = film[min(v.k, len(film) - 1)]
             box = (560, 560); w_, h_ = fit(im.size, box)
             x = 60 + n * 620 + (560 - w_) // 2; y = 220 + (560 - h_) // 2
             if n == 0:
@@ -126,9 +141,7 @@ def c_1c_three_datasets():
                 card(c, im, (xx, yy), (ww, hh)); a = seg(t, 1.4, 2.0)
             else:
                 a = seg(t, 1.2 + 0.5 * n, 2.0 + 0.5 * n)
-                lab = seg(t, 3.2 + 0.4 * n, 4.0 + 0.4 * n)
-                img = Image.blend(raw.convert("RGB"), im.convert("RGB"), lab)
-                card(c, img, (x + int(60 * (1 - a)), y), (w_, h_), alpha=a)
+                card(c, im, (x + int(60 * (1 - a)), y), (w_, h_), alpha=a)
             text(d, (60 + n * 620 + 280, 820), name, 34, 600, INK, "ma", alpha=a)
             text(d, (60 + n * 620 + 280, 868), kind, 28, 400, SUBTLE, "ma", alpha=a)
         v.put(c)
@@ -481,13 +494,13 @@ def c_2a_dropped():
 @clip
 def c_4b_3d_order():
     """3D: how well judge v7 orders the given masks of each labelled volume (card.json): vesicles 0.98 (5 volumes, 8 masks each), placenta 0.96 (2 volumes, 10 masks)."""
-    vs, vg = vesicle_slice(); ps, pg = placenta_slice()
-    items = [(Image.fromarray(overlay(vs, vg.astype(int), {1: ONE}, 0.55)), "Brain tissue, vesicles", "0.98", "5 labelled volumes, 8 masks each"),
-             (Image.fromarray(overlay(ps, pg.astype(int), {1: ONE}, 0.28)), "Placenta", "0.96", "2 labelled volumes, 10 masks each")]
+    items = [(movie("beauty_vesicles_white", (700, 480)), "Brain tissue, vesicles", "0.98", "5 labelled volumes, 8 masks each"),
+             (movie("beauty_placenta_white", (700, 480)), "Placenta", "0.96", "2 labelled volumes, 10 masks each")]
     v = Video("4b_3d_order", 7.0)
     for t, _ in v:
         c = page(); d = ImageDraw.Draw(c)
-        for n, (im, name, val, sub) in enumerate(items):
+        for n, (film, name, val, sub) in enumerate(items):
+            im = film[min(v.k + 60, len(film) - 1)]
             x = 200 + n * 820; a = seg(t, 0.2 + 0.4 * n, 0.9 + 0.4 * n); b = seg(t, 1.6 + 0.4 * n, 2.6 + 0.4 * n)
             card(c, im, (x, 180 + int(30 * (1 - a))), (700, 480 if n else 480), alpha=a)
             text(d, (x + 350, 700), name, 34, 600, INK, "ma", alpha=a)
@@ -717,15 +730,16 @@ DATA = [("Lamella", "FIB-SEM, 2D", [("Images", "169"), ("Masks each", "4"), ("Wi
 def c_data_cards():
     """The three datasets of challenge 1.8 with their facts (docs/notes/2026-12-15-challenge-1.8-brief-and-data.md, vesicle-first-numbers, placenta-first-look):
     a picture with its label, then what we were given. Lamella: dev image img_0146 with its corrected mask."""
-    g, ms, pr = lamella("img_0146"); vs, vg = vesicle_slice(); ps, pg = placenta_slice()
-    pics = [Image.fromarray(overlay(g, ms[pr], SHOW, 0.42)), Image.fromarray(overlay(vs, vg.astype(int), {1: ONE}, 0.55)),
-            Image.fromarray(overlay(ps, pg.astype(int), {1: ONE}, 0.28))]
+    g, ms, pr = lamella("img_0146")
+    lam = Image.fromarray(overlay(g, ms[pr], SHOW, 0.42)); box = (540, 360)
+    films = [None, movie("beauty_vesicles_white", box), movie("beauty_placenta_white", box)]  # the volumes in 3D, turning slowly
     v = Video("data_cards", 10.0)
     for t, _ in v:
         c = page(); d = ImageDraw.Draw(c)
-        for n, ((name, kind, rows), im) in enumerate(zip(DATA, pics)):
+        for n, ((name, kind, rows), film) in enumerate(zip(DATA, films)):
             x0 = 70 + n * 610; a = seg(t, 0.2 + 0.6 * n, 0.9 + 0.6 * n)
             if a <= 0: continue
+            im = lam if film is None else film[min(v.k, len(film) - 1)]
             w_, h_ = fit(im.size, (540, 360))
             card(c, im, (x0 + (540 - w_) // 2, 180 + (360 - h_) // 2 + int(20 * (1 - a))), (w_, h_), alpha=a)
             text(d, (x0, 578), name, 34, 600, INK, alpha=a); text(d, (x0, 624), kind, 26, 400, SUBTLE, alpha=a)
@@ -746,14 +760,8 @@ def c_data_candidates():
     import glob
     g, ms, pr = lamella("img_0146")
     lam = [Image.fromarray(overlay(g, ms[k], SHOW, 0.45)) for k in "ABCD"]
-    vb = f"{REPO}/data/cryoet/CryoET_Synaptic_Vesicle"; vimg = tifffile.imread(f"{vb}/image/CryoET020.tiff").astype(np.float32)
-    gt = tifffile.imread(f"{vb}/sample_groundtruth/CryoET020_gt.tiff") > 0; z = int(np.argmax(gt.sum((1, 2))))
-    vs = grey_u8(ndi.gaussian_filter(vimg[z - 3:z + 4].mean(0), 1.2), 1, 99.5)
-    ves = [Image.fromarray(overlay(vs, (tifffile.imread(f)[z] > 0).astype(int), {1: ONE}, 0.6)) for f in sorted(glob.glob(f"{vb}/segmentations/CryoET020_pred_*.tif"))]
-    pb = f"{REPO}/data/placenta/Hackathon"; pimg = tifffile.imread(f"{pb}/image/WL011.tif").astype(np.float32); pz = pimg.shape[0] // 2
-    ps = grey_u8(ndi.gaussian_filter(pimg[pz], 0.7), 1, 99.5)
-    pla = [Image.fromarray(overlay(ps, (tifffile.imread(f, key=pz) > 0).astype(int), {1: ONE}, 0.35)) for f in sorted(glob.glob(f"{pb}/segmentations/WL011_pred_*.tif"))]
-    rows = [("Lamella", "4 masks of one image", lam, 4), ("Vesicles", "8 masks of one tomogram", ves, 8), ("Placenta", "10 masks of one volume", pla, 10)]
+    ves, pla = cand3d("CryoET020"), cand3d("WL011")  # 3D, the same camera for every mask of a volume
+    rows = [("Lamella", "4 masks", lam, 4), ("Vesicles", "8 masks", ves, 8), ("Placenta", "10 masks", pla, 10)]
     v = Video("data_candidates", 9.0)
     for t, _ in v:
         c = page(); d = ImageDraw.Draw(c)

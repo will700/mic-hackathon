@@ -12,11 +12,12 @@ PARTS = [
         ("captions", "name captions for the call, transparent PNGs (Giorgia's subject and Fred's year still to fix)"),
         ("1b_name_card", "after 'we built Grounded'"), ("1c_four_masks", "four masks flick over one image"),
         ("1c_four_masks_reveal", "the corrected one is marked"), ("1c_three_datasets", "lamella, then vesicles and placenta"),
-        ("data_cards", "the three datasets: images, masks each, how many have the answer"),
-        ("data_candidates", "every mask we are given for one case of each dataset")]),
+        ("data_cards", "the three datasets, the volumes turning in 3D: how many, masks each, how many have the answer"),
+        ("data_candidates", "every mask we are given for one case of each dataset, the volumes in 3D")]),
     ("2_method", "Part 2: how it judges", [
+        ("2a_techniques_manim", "the search (Manim): 40 papers, 219 experiments as dots, 42 dropped, 3 questions as pictures"),
         ("2a_method_manim", "the method in pictures (Manim): three questions, ranking, error map, verdict"),
-        ("2a_architecture", "the architecture, few words"), ("2a_techniques", "40 techniques go grey, three stay, with their papers"),
+        ("2a_architecture", "the architecture, few words"), ("2a_techniques", "older version: the 40 techniques as named cards (wordy)"),
         ("2a_experiments_timeline", "219 experiments over three days"), ("2a_dropped", "what we tried and dropped"),
         ("2a_one_piece", "a lamella is one piece"), ("2b_error_map", "the error map, then where it really was wrong")]),
     ("3_tool", "Part 3: the tool (Yoel's films are the main picture)", [

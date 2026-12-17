@@ -1547,6 +1547,8 @@ def test_demo():
     fails_with(lambda: build.check(site, dev=None), "results/cases")
     (TMP / "elsewhere").rename(site / "results/cases/c0.masks.bin")
     for name, bad in {"w.md": "after an idea of Fred", "v.js": "// see workspaces/someone", "x.md": "look in /Users/someone/data", "y.json": "write to someone@example.com", "z.js": "img_0000"}.items():  # each of these stops a build
+        if build.PUBLIC and name in ("w.md", "v.js"):
+            continue  # our names and folders may be read as soon as the repository may
         (site / name).write_text(bad, encoding="utf-8")
         fails_with(lambda: build.check(site, dev={"img_0001"}), name)
         (site / name).unlink()

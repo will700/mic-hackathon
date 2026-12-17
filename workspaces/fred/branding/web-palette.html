@@ -1,0 +1,70 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Grounded web backgrounds</title>
+<style>
+@font-face{font-family:Inter;src:url("../../../shared/app/mask_inbox/web/inter.woff2")}
+:root{
+  --surface:#fbfaf6; --page:#f7f5ef; --fill:#f0ede4; --line:#e4dfd3;
+  --canopy-mist:#e8ede1; --moss-mist:#eef2e6; --ochre-mist:#f8f0de; --clay-mist:#f4ece3;
+  --accept-mist:#e9f2e4; --review-mist:#faf1dc; --reject-mist:#f8e6e1;
+  --ink:#1a1a18; --text:#525252; --subtle:#66625a; --go:#1d5fe0;
+}
+body{margin:0;padding:40px;background:var(--page);color:var(--ink);font:15px/1.4 Inter,system-ui,sans-serif;width:920px}
+h1{font-weight:600;margin:0 0 4px}
+h2{font-weight:600;font-size:15px;text-transform:uppercase;letter-spacing:.08em;color:#8a5c30;margin:30px 0 10px}
+p{margin:0;color:var(--text)}
+.row{display:flex;gap:14px;flex-wrap:wrap}
+.sw{width:170px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--surface)}
+.sw div{height:90px;padding:10px;display:flex;flex-direction:column;justify-content:flex-end;font-size:13px}
+.sw div i{font-style:normal;color:var(--subtle)} .sw div em{font-style:normal;color:var(--go);font-weight:600}
+.sw span{display:block;padding:8px 10px;font-size:13px;color:var(--text);border-top:1px solid var(--line)}
+.sw b{color:var(--ink)}
+.mock{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--page)}
+.mock header{display:flex;align-items:center;gap:10px;padding:14px 20px;background:var(--surface);border-bottom:1px solid var(--line);font-weight:600}
+.mock .hero{padding:26px 20px;background:var(--canopy-mist)}
+.mock .hero p{color:var(--text);margin-top:4px}
+.btn{display:inline-block;margin-top:14px;background:var(--go);color:#fff;padding:8px 14px;border-radius:8px;font-weight:600;font-size:14px}
+.cards{display:flex;gap:12px;padding:20px}
+.card{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px}
+.card small{color:var(--subtle)}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600;margin-top:8px}
+.note{padding:14px 20px;background:var(--ochre-mist);border-top:1px solid var(--line);color:var(--text)}
+</style>
+<h1>Grounded web backgrounds</h1>
+<p>Faint, warm stand-ins for white. Each swatch shows body text, the warm grey and the app's blue on it; all pass 4.5:1.</p>
+
+<h2>Base: replace the whites and greys</h2>
+<div class="row">
+<div class="sw"><div style="background:var(--surface)">Body text<i>Caption</i><em>Link</em></div><span><b>Surface</b> #fbfaf6<br>Cards, header · was #ffffff</span></div>
+<div class="sw"><div style="background:var(--page)">Body text<i>Caption</i><em>Link</em></div><span><b>Page</b> #f7f5ef<br>Page behind cards · was #fafafa</span></div>
+<div class="sw"><div style="background:var(--fill)">Body text<i>Caption</i><em>Link</em></div><span><b>Fill</b> #f0ede4<br>Hover, selected · was #f5f5f5</span></div>
+<div class="sw"><div style="background:var(--surface);border-bottom:6px solid var(--line)">Body text<i>Caption</i><em>Link</em></div><span><b>Line</b> #e4dfd3<br>Borders, dividers · was #e6e6e6</span></div>
+</div>
+
+<h2>Section tints: the strata, faded</h2>
+<div class="row">
+<div class="sw"><div style="background:var(--canopy-mist)">Body text<i>Caption</i><em>Link</em></div><span><b>Canopy mist</b> #e8ede1<br>Hero, first page</span></div>
+<div class="sw"><div style="background:var(--moss-mist)">Body text<i>Caption</i><em>Link</em></div><span><b>Moss mist</b> #eef2e6<br>Alternate sections</span></div>
+<div class="sw"><div style="background:var(--ochre-mist)">Body text<i>Caption</i><em>Link</em></div><span><b>Ochre mist</b> #f8f0de<br>Tips, callouts</span></div>
+<div class="sw"><div style="background:var(--clay-mist)">Body text<i>Caption</i><em>Link</em></div><span><b>Clay mist</b> #f4ece3<br>Footer, asides</span></div>
+</div>
+
+<h2>Verdict tints: behind a verdict only</h2>
+<div class="row">
+<div class="sw"><div style="background:var(--accept-mist)">Body text<i>Caption</i><em>Link</em></div><span><b>Accept mist</b> #e9f2e4</span></div>
+<div class="sw"><div style="background:var(--review-mist)">Body text<i>Caption</i><em>Link</em></div><span><b>Review mist</b> #faf1dc</span></div>
+<div class="sw"><div style="background:var(--reject-mist)">Body text<i>Caption</i><em>Link</em></div><span><b>Reject mist</b> #f8e6e1</span></div>
+<div class="sw"><div style="background:var(--surface);color:var(--subtle);font-size:22px;font-weight:600">Aa</div><span><b>Warm grey</b> #66625a<br>Captions · was #707070</span></div>
+</div>
+
+<h2>Together</h2>
+<div class="mock">
+<header><svg width="22" height="22" viewBox="0 0 22 22"><rect y="1" width="22" height="4" rx="1" fill="#3b5029"/><rect y="6" width="22" height="3" rx="1" fill="#5d7c38"/><rect y="10" width="22" height="4" rx="1" fill="#bf882c"/><rect y="15" width="22" height="3" rx="1" fill="#8a5c30"/><rect y="19" width="22" height="3" rx="1" fill="#402a19"/></svg>Grounded</header>
+<div class="hero"><div style="font-size:24px;font-weight:600">No right answer needed.</div><p>Models draw masks on microscope images. Grounded accepts the good ones, sends back the bad ones and asks you about the rest.</p><span class="btn">Try it</span></div>
+<div class="cards">
+<div class="card"><b>img_0012</b><br><small>3 masks</small><br><span class="pill" style="background:var(--accept-mist);color:#3b5029">Accept</span></div>
+<div class="card"><b>img_0048</b><br><small>3 masks</small><br><span class="pill" style="background:var(--review-mist);color:#8a5c30">Review</span></div>
+<div class="card"><b>img_0103</b><br><small>3 masks</small><br><span class="pill" style="background:var(--reject-mist);color:#9a3524">Reject</span></div>
+</div>
+<div class="note">Tip: the judge needs no labelled answer, only the masks and the image.</div>
+</div>
