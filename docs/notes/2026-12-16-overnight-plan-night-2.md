@@ -106,9 +106,10 @@ All scored strictly by all 6 metrics in `workspaces/yoel/judge-audit/eval_errorm
 - **5B:** Cost-aware `EVI-per-Second` vs `sure_then_big` vs `biggest` under a realistic Expert-Time Simulator (`A/B=2s`, `material=5s`, `0/10/20%` human error) on zero-NN `judge_v6 @ 113ece8b`!
 - **5C:** **`judge_general` Automatic One-Sided Skewness Guard:** detects asymmetric subset/bite pools automatically (zero object name!) and switches `n >= 6` binary pools from STAPLE to deduped `fit_self^4 >= 1/3` vote (`Placenta 0.41 → >= 0.90` with `Vesicles 0.976` untouched!).
 
-### Reserve Ablations ONLY (Strictly NOT for Shipped Judge; Run ONLY After Objectives A–E Finish & Audit PASS!)
+### Reserve Ablations & Bounded Post-Primary Work (Run ONLY After Objectives A–E Finish & Audit PASS!)
+- **Bounded post-primary checklist & clean stop rule (Will, 17 Dec 00:25):** Follow `shared/night2/AFTER_PRIMARY.md` (full `judge_v7_zero_nn` scorecard incl. own models, EM-3 red-overlay calibration on `look`, 4A/4B failure-mode diagnostics, Reserve R1 below, Rung 4 figures + unrun holdout script + final report). Once done and pushed, `touch data/_work/night2/STOP` instead of spinning empty restarts until 08:30 UK.
 - **R1 (CPU):** Offline stress-test of Attack-Proof Sequential Conformal Risk Control (RCPS) against all 11 attacks in `workspaces/yoel/design-critics/attack-learn.md` (for "Future Work" section only).
-- **R2 (GPU, upper-bound ablation only):** Neural reference ablation (`EM-2` 2D ONNX logit Z-smoothing, or `SynapseNet` external model `tq.py` #6 if Will approves install) — strictly to quantify the exact trade-off between zero-NN simplicity and heavy neural models.
+- **R2 (GPU, upper-bound ablation only — SKIP unless explicitly requested):** Neural reference ablation (`EM-2` 2D ONNX logit Z-smoothing, or `SynapseNet` external model `tq.py` #6 if Will approves install) — strictly to quantify the exact trade-off between zero-NN simplicity and heavy neural models.
 
 ---
 
