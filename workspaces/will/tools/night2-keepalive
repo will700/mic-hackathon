@@ -12,7 +12,7 @@ DRY=${1:-}
 WT=/home/will/code/mic-hackathon-night2
 MAIN=/home/will/code/mic-hackathon
 TR=$HOME/.claude/projects/-home-will-code-mic-hackathon-night2
-STALE=${STALE:-40}; END=${END:-08:30}
+STALE=${STALE:-40}; END=${END:-11:00}
 W=$MAIN/data/_work/night2; mkdir -p "$W"; LOG=$W/keepalive.log
 CLAUDE=$HOME/.local/lib/npm/bin/claude
 export PATH=$HOME/.local/bin:$HOME/.local/lib/npm/bin:/usr/local/bin:/usr/bin:/bin
@@ -45,9 +45,9 @@ Rules that override the plan:
   never edit a teammate's workspace or shared/app/; never open the lamella holdout.
 - Report what the runs measure, plainly, against the pre-registered gates. The plan's targets are hopes, not results; a miss is a result.
 - Keep shared/night2/STATE.md current (what runs, what finished, what is next) and the plan's Morning brief every rung or 90 minutes.
-- Will wants compute used CONTINUOUSLY until 08:00 UK (wrap up 08:00-08:30 UK). Once primary Night 2 scripts finish, work continuously down the GPU and CPU queues in shared/night2/AFTER_PRIMARY.md — do NOT touch STOP early while queue items and time before 08:00 UK remain!
-- At 08:00-08:30 UK: stop launching new jobs, run audit_night2.py, regenerate figures, write the final Morning Report, push to main, and stop at $END.
-You run headless, so ending your turn ends you: never end your turn while jobs run or items in the plan / AFTER_PRIMARY.md remain before 08:00 UK. Stop at $END, or when $W/STOP exists."
+- Will wants compute used CONTINUOUSLY until 11:00 UK! Once primary Night 2 scripts finish, work continuously down the GPU and CPU queues in shared/night2/AFTER_PRIMARY.md — do NOT touch STOP early while queue items and time before $END remain!
+- MANDATORY 08:30 UK CHECKPOINT: by 08:30 UK, run audit_night2.py, regenerate figures, write the clean Morning Report in docs/notes/2026-12-16-overnight-plan-night-2.md, and push to main so the 09:00 team meeting has everything ready. THEN keep running remaining GPU/CPU backlog items until 11:00 UK (updating the brief as each finishes).
+You run headless, so ending your turn ends you: never end your turn while jobs run or items in the plan / AFTER_PRIMARY.md remain before $END. Stop at $END, or when $W/STOP exists."
 u=night2-worker-$(date +%m%d-%H%M)
 say "starting $u (last transcript write $age min ago)"
 systemd-run --user --unit="$u" --working-directory="$WT" -p MemoryMax=16G --setenv=PATH="$PATH" --setenv=HOME="$HOME" \

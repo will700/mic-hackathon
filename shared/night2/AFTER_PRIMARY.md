@@ -1,8 +1,8 @@
-# Night 2: Continuous Compute Backlog (Keep GPU & CPU Busy Until 08:00 UK)
+# Night 2: Continuous Compute Backlog (08:30 UK Report Checkpoint, Keep Running Until 11:00 UK)
 
-_Updated 2026-12-17 04:18 UK (Will: "I wanna use compute continuously" — do NOT stop early!)._
+_Updated 2026-12-17 04:20 UK (Will: "08:30 wrap up of progress is important, but can keep running until 11 afterwards doing extra stuff")._
 
-Keep the RTX PRO 6000 GPU and CPU continuously utilized on the high-value, submission-strengthening queue below right up to **08:00 UK**, then spend **08:00–08:30 UK** on final `audit_night2.py`, figures, and the Morning Report.
+Keep the RTX PRO 6000 GPU and CPU continuously utilized on the high-value queue below. **At 08:00–08:30 UK**, push a clean Morning Report checkpoint (`audit_night2.py`, regenerated figures, updated brief) for the 09:00 team meeting — **then keep running remaining backlog items until 11:00 UK**.
 
 **Hard guardrails (always):**
 - NEVER edit any pre-built `shared/night2/*.py` whose SHA-256 is verified by `audit_night2.py`.
