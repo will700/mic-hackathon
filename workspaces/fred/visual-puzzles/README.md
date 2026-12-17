@@ -22,7 +22,7 @@ Shared team scorecard & clues home: `docs/notes/2026-12-16-human-vs-ai-lamella-p
 ## Rebuild / open
 
 - **Open:** double-click `open_puzzles.bat` (or open `site/index.html` directly in any browser).
-- **Rebuild:** `C:\Users\Fred\anaconda3\python.exe workspaces/fred/visual-puzzles/build_puzzles.py`
+- **Rebuild:** `python workspaces/fred/visual-puzzles/build_puzzles.py`
 - **Local pilot (`look` half only):** `pilot_clues.py`
 - **Workstation compute jobs (queued for Will in `shared/compute/requests/`):**
   - `ws_fullres_clues.py` (`fred-human-clues-fullres.req`): full-res label-free Judge v7 sweep born from Fred's 8/10 blind wins.

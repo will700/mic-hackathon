@@ -4,7 +4,7 @@ _2026-11-30, Yoel. Sources: the hackathon Slack ([our Slack]), the 2026 site
 (kaliningroup.github.io/mic_hackathon_3) and the 2025 and 2024 sites. Status: read on 30 Nov. Submission,
 prizes, compute and timeline updated 15 Dec from Will's re-read of the site, including the Sites, Resources, Beyond Hackathon, About and Code of Conduct pages (merged here from Will's digital twins
 note so event facts have one home). Submission, judging and student prize updated again 15 Dec from the opening session
-(Yoel's recording, machine-transcribed, so spoken numbers could be misheard)._
+(our notes of it, so spoken numbers could be misheard)._
 
 What the organisers have said about the rules and the judging, and what won in the last two years.
 
@@ -68,7 +68,7 @@ What the organisers have said about the rules and the judging, and what won in t
   last year, most challenges get a handful of entries at most. So the contest is for the most convincing project
   overall, not for first place on one leaderboard.
 - Some sponsors pick their own winners.
-- **Reviewers (opening session, 15 Dec):** a jury of about 70 (as transcribed) from AI, microscopy and solid-state
+- **Reviewers (opening session, 15 Dec):** a jury of about 70 (as noted) from AI, microscopy and solid-state
   physics. Each submission is promised at least five independent reviews. So most of our readers may not know cryo or
   segmentation: the summary and video must make sense without that background.
 - **What the organisers said they value (opening session, 15 Dec; not scoring rules):** Sergei Kalinin called physics

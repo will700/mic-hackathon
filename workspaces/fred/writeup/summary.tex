@@ -43,7 +43,7 @@ It installs with one command, runs on a laptop without a graphics card (half a s
 \item \textbf{The decision.} Limits on these scores sort each image into accept, review or send back. The user picks one of three levels of caution. With only one or two masks, a person always decides.
 \end{itemize}
 
-\textbf{How we got there.} With Valency MCP we reviewed 40 published ways to score a segmentation without labels, in eight families (listed in the repository, \texttt{docs/methods-reviewed.md}). We then ran over two hundred logged experiments in three days. The simple, physical checks won. A router that picks a check from the image, a trained mix of 32 signals, a 3D network that judges image and mask, and features from SAM2 and DINOv2 were all no better than one fixed rule, so they are left out. One finding surprised us: on lamellae, letting the masks vote finds the expert-corrected mask in only about 30\% of images, near luck (25\%). Models built alike share their mistakes and outvote the correction. Looking at the image is what helps there.
+\textbf{How we got there.} We reviewed 40 published ways to score a segmentation without labels, in eight families (listed in the repository, \texttt{docs/methods-reviewed.md}), and checked the papers the judge rests on with Valency MCP. We then ran over two hundred logged experiments in three days. The simple, physical checks won. A router that picks a check from the image, a trained mix of 32 signals, a 3D network that judges image and mask, and features from SAM2 and DINOv2 were all no better than one fixed rule, so they are left out. One finding surprised us: on lamellae, letting the masks vote finds the expert-corrected mask in only about 30\% of images, near luck (25\%). Models built alike share their mistakes and outvote the correction. Looking at the image is what helps there.
 
 \head{3. The four expected outputs}
 {\small
@@ -94,7 +94,7 @@ On an automated instrument, a bad mask leads to a bad action: the organisers' la
 \item \textbf{Code:} MIT licence. The scripts and saved outputs behind the numbers in section 4 are in \texttt{evidence/} of the repository. All three days of notes, decisions and experiments are public on the branch \texttt{main}.
 \item \textbf{Data:} the tool and every result above use only the three challenge datasets (Zenodo 24786597, CC BY 4.0, Berger and Darrow; 24830753, CC0, Glynn et al.; 24831145, CC0, Adebo et al.). We did not use the upstream lamella record (Zenodo 21804785), which the rules forbid, or the segmentation models published with these datasets. Some side experiments used pretrained models (SAM2, micro-sam, DINOv2) and two other public datasets; none of that is in the tool.
 \item \textbf{When it was made:} nothing comes from an earlier project. Between the release of the challenges on 14 December and the opening session we read the brief, downloaded the data, surveyed the literature and built a data viewer. The judge, the tool and all experiments were made from 15 to 17 December.
-\item \textbf{AI:} AI coding agents wrote most of the code and ran many of the experiments, with our direction and review. Valency MCP was used for the literature review. No AI model is part of the judge.
+\item \textbf{AI:} AI coding agents wrote most of the code and ran many of the experiments, with our direction and review. Valency MCP was used to check the papers of the literature review. No AI model is part of the judge.
 \item \textbf{Libraries:} NumPy, SciPy, scikit-image, Pillow, tifffile, imagecodecs, mrcfile.
 \end{itemize}
 

@@ -54,8 +54,7 @@ Keep this short. Replace stale lines; don't add to them.
 - **Compute:** in addition to laptops, the team has access to a remote workstation with an **RTX PRO 6000 (96 GB
   VRAM)** (Yoel, 15 Dec), so GPU-based methods (SAM, DINO/foundation embeddings, neural quality judges, fast 3D runs)
   are feasible. Will can also queue jobs on three shared 48 GB RTX 6000 cards. **Key work runs on the workstation; stretch goals and extras go to the University cluster CSF3**, not
-  the workstation (Will, 15 Dec). The CSF3 queue can take days and Will's account is low priority, so CSF3 jobs go on
-  Yoel's account. How: `docs/notes/2026-12-15-csf3-for-the-team.md`, job files in `shared/csf3/`. **To run a job on Will's workstation, push a request file
+  the workstation (Will, 15 Dec). The CSF3 queue can take days. How: `docs/notes/2026-12-15-csf3-for-the-team.md`, job files in `shared/csf3/`. **To run a job on Will's workstation, push a request file
   and Will approves each run; jobs get a hard memory cap: `shared/compute/README.md`.** The team also has **Google Colab with Google AI Ultra** and **Anthropic API credits** (Yoel, 15 Dec),
   so an LLM or vision-model step is affordable if we want one. On the workstation, start heavy jobs with
   `workspaces/will/tools/safe-run` (memory cap per job; a watchdog stops the largest job before memory runs out):
@@ -173,7 +172,7 @@ Keep this short. Replace stale lines; don't add to them.
   - **Yoel and all four (from Will, 15 Dec): ambitious ideas for the 09:00 check-in.** Eight ranked ideas, among them
     repairing flagged regions, a
     guarantee on Accept, a timed test with experts, and an agent loop for Anthropic's instrument-agent prize. Also: testing on other kinds of segmentation (lung CT, nuclei,
-    histology), and people to contact, starting with asking the setters to run the tool on their 169 hidden images. Ready-made
+    histology). Ready-made
     3D models, the guarantee and a measurement of repair are now in the overnight plan. What our data says about each idea
     is in the note: `docs/notes/2026-12-15-ambitious-ideas.md`.
   - **Yoel (from Will, 15 Dec, 23:00): retrain advice for the model builder in the app?** `workspaces/will/conditions/model_report.py`

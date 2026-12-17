@@ -8,7 +8,7 @@ import sys, itertools
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import numpy as np, pandas as pd
-FAIL = Path(r"C:/Users/Fred/mic-hackathon-smallest-set/workspaces/fred/failures")
+FAIL = Path(__file__).resolve().parents[1] / "failures"
 sys.path.insert(0, str(FAIL)); sys.path.insert(0, str(FAIL / "lines"))
 import viewer as v, seeds as Q
 J = Q.J

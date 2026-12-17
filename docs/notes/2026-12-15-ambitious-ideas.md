@@ -7,8 +7,8 @@ agreed or started._
 
 **Audit, 15 Dec 22:00 (Will with Claude):** The repair figures (vote 17.5%, judge 40.9%, oracle 8.6%) contain the truth. With the three models only, the vote gives a 2.6-point gain (27.2% against 29.8%). The holdout is no longer blind for image fit, so a guarantee "checked once on the holdout" is not a clean test. Details: `2026-12-15-findings-audit.md`.
 
-Seven ideas, ranked by gain against cost, plus an eighth already in the overnight plan. Two sections added later: testing on other kinds of
-segmentation, and people to contact. What judges reward is domain
+Seven ideas, ranked by gain against cost, plus an eighth already in the overnight plan. A section added later: testing on other kinds of
+segmentation. What judges reward is domain
 understanding, physical meaning, robustness and a closed loop. Our weak points are that the 3D candidates look like damaged
 copies, that the lamella masks are 99% identical, and that the best signal differs between datasets.
 
@@ -66,25 +66,7 @@ annotations, or it has one true answer and we make the candidates by running pub
   (`2026-12-15-csf3-for-the-team.md`). The 2D sets are small enough for a laptop.
 - **Rules:** never Zenodo 21804785; check each licence; first make sure none of the images are ours.
 
-## People to contact (real-world moves)
-
-_Added 15 Dec (Will with Claude). Not agreed. Every contact is outward-facing, so the team agrees each one before it is
-sent. Personal contact details stay out of the repo._
-
-| # | Who | Ask | Why it could win | When |
-|---|---|---|---|---|
-| A | **The challenge setters (Rosalind Franklin Institute)** | Run our one-command tool on their **169 hidden lamella images** and tell us the score before the deadline. In the same email: a 20-minute call, "find the human-corrected mask or the best one?", a one-line quote for the video, any real failed segmentations they have | The only truly held-out number anyone will have; the setter's own words in the video | Email tonight, lands in the UK morning |
-| B | **volume-segmantics maintainers** (the setters' own tool, probably what made the 3D candidates) | Which settings made the candidates? Offer our checker as a quality step after segmentation, as a draft pull request | "Runs inside the setters' own tool": an adoption story | With A |
-| C | **Experts in Manchester:** the Maternal and Fetal Health Research Centre at St Mary's (placenta), cryo-EM and synapse people on campus, Will's microscopy colleagues, and the hackathon room itself | 5 to 15 minutes each: triage cases with and without the tool, timed (idea #4); for placenta, "is the label the villous tissue?" | Human evidence nobody else has; settles an open question | 16 Dec, with Yoel's mock-up |
-| D | **The organisers' lab (UTK)**, whose "Beyond Hackathon" page offers projects on Python-controlled microscopes | Our checker as the judging step in their automated loop, from January | Turns "imagine it in a lab" into a planned follow-on; matches their hope for instrument automation | After the 09:00 check-in |
-| E | **Other hackathon teams** doing segmentation | "Send us your masks and we will score them" (hackathon Slack) | Generality on outside work, plus goodwill for the popular-vote poster | 16 Dec |
-| F | **Authors of MemBrain-seg and CryoVesNet** | Their models' known failure modes; tell them we use their outputs as realistic mistakes | Experts' failure lists are domain knowledge | With track 1 |
-| G | **A short benchmark paper with the setters** ("label-free segmentation QC on three modalities") | Propose it | Shows the work goes on; the organisers say 2027 is for paper writing | In the email for A, or after |
-| H | **Valency** | Tell them we use their tool for the literature review | They judge their own prize | Any time |
-| I | **NanORange author** (2025 winner, cryo-TEM vesicles with human review) | Compare with or reuse their pipeline | A link to a past winner | Any time |
-| J | **A public post with a "try it" link** once the demo is live | Count how many microscopists try it | "Tried by 30 microscopists" beats an internal number | 17 Dec |
-
-**Suggested first three:** A and B together tonight, C on 16 Dec with the mock-up, D after the check-in.
+_17 Dec (Fred with Claude): a list of possible outside contacts, never agreed, was taken out here, as the repository is public._
 
 ## Suggested order (Will's Claude, not agreed)
 

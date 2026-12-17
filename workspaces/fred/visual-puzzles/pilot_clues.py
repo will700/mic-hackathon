@@ -4,7 +4,7 @@ STRICTLY runs ONLY on Fred's `look` half (65 images, 21 sequences from workspace
 NEVER reads `check` (67) or `holdout` (37).
 
 Run:
-    C:/Users/Fred/anaconda3/python.exe workspaces/fred/visual-puzzles/pilot_clues.py
+    python workspaces/fred/visual-puzzles/pilot_clues.py
 """
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 DATA_CANDIDATES = [
     REPO / "data/fibsem",
-    pathlib.Path("C:/Users/Fred/mic-hackathon/data/fibsem"),
+    pathlib.Path(__import__("subprocess").check_output(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=HERE, text=True).strip()).parent / "data/fibsem",  # the main checkout, when this runs in a worktree
 ]
 DATA_ROOT = next((p for p in DATA_CANDIDATES if p.exists()), None)
 if DATA_ROOT is None:

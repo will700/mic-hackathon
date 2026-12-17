@@ -11,7 +11,7 @@ Strictly uses ONLY the 65 images in Fred's `look` half (`workspaces/fred/failure
 Never touches the 67 `check` images or the 37 locked team `holdout` images (hard-asserted).
 
 Run:
-    C:/Users/Fred/anaconda3/python.exe workspaces/fred/visual-puzzles/build_puzzles.py
+    python workspaces/fred/visual-puzzles/build_puzzles.py
 """
 from __future__ import annotations
 
@@ -34,7 +34,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 DATA_CANDIDATES = [
     REPO / "data/fibsem",
-    pathlib.Path("C:/Users/Fred/mic-hackathon/data/fibsem"),
+    pathlib.Path(__import__("subprocess").check_output(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=HERE, text=True).strip()).parent / "data/fibsem",  # the main checkout, when this runs in a worktree
 ]
 DATA_ROOT = next((p for p in DATA_CANDIDATES if p.exists()), None)
 if DATA_ROOT is None:

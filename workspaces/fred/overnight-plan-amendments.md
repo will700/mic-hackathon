@@ -59,8 +59,8 @@ re-draw whole milling sequences.
 
 ## 5. Answer to the plan's question: does Fred's literature review cover the physics facts (track 7)?
 
-**For lamella, yes. For vesicles and placenta, no:** use the ranges in `docs/notes/2026-12-15-targeted-literature.md`. The review is a Claude Doc,
-https://claude.ai/artifact/THbZ3Z8M7dUen7G3SFcV1K (ask Fred if it does not open). Its lamella rules, with what our own data says:
+**For lamella, yes. For vesicles and placenta, no:** use the ranges in `docs/notes/2026-12-15-targeted-literature.md`. The review is a Claude Doc
+(ask Fred for it). Its lamella rules, with what our own data says:
 
 | Rule | Literature | On our dev images |
 |---|---|---|

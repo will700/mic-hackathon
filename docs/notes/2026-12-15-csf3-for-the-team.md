@@ -1,11 +1,11 @@
 # CSF3: running stretch-goal jobs on the university cluster
 
-_2026-12-15, Will with Claude. Source: Will's CSF3 work in his PhD repository, the parts tried and tested between May and
-December 2026 (starter kit, job files, queue records), adapted for this repository. Status: the job files here were tested
-on a laptop only, never on CSF3. Read the "What is not known" list before the first submit._
+_2026-12-15, Will with Claude. Source: Will's experience of CSF3, written up for this repository. Status: the job files here were tested
+on a laptop only, never on CSF3, and no CSF3 job is recorded in this repository. 17 Dec (Fred with Claude): details of single
+accounts taken out, as the repository is public. Read the "What is not known" list before the first submit._
 
 CSF3 is the University of Manchester's cluster. The queue is slow and there is no promise a job starts before the deadline,
-so **CSF3 is only for extras**. This note says what goes there, how to get a job running, and the traps that cost Will runs.
+so **CSF3 is only for extras**. This note says what goes there, how to get a job running, and the known traps.
 
 ## What goes where (Will, 15 Dec)
 
@@ -15,15 +15,12 @@ so **CSF3 is only for extras**. This note says what goes there, how to get a job
 | Stretch goals and nice-to-haves: extra models for track 1, outside datasets, the heavy yardstick, ideas from `2026-12-15-ambitious-ideas.md` | **CSF3**, not the workstation, so they never take the workstation from key work |
 
 - **No result we need may exist only on CSF3.** If a CSF3 job turns out to matter, it moves to the workstation.
-- **Will's CSF3 account is low priority** because he has used it heavily, so the CSF3 jobs go on **Yoel's** account (or
-  whoever on the team has one).
+- **Each person submits under their own CSF3 account.**
 
 ## The queue: expect hours to days
 
-- In November Will's GPU jobs waited **about 4 days** to start. They were released on 23 Nov and started on 27 Nov. Short
-  jobs waited days too.
-- GPU jobs are charged to a shared account called `gpu-free`. `sshare -U` shows your rank on the `gpu-free` line (Will's was
-  0.507 on 30 Nov). The other line, the processor account, does not apply to GPU jobs.
+- In November GPU jobs waited **about 4 days** to start. Short jobs waited days too.
+- GPU jobs are charged to a shared account called `gpu-free`. `sshare -U` shows your rank on the `gpu-free` line. The other line, the processor account, does not apply to GPU jobs.
 - The deadline is 18 Dec 04:59 UK. **A job submitted after about the morning of 16 Dec may not start in time.** Submit early,
   and submit only what someone will read.
 - **Processor-only jobs** (`-p multicore`) may start much sooner than GPU jobs. Nobody has measured it. Much of our work is
@@ -39,8 +36,8 @@ An agent cannot log in for you: the login needs your password and a Duo push. Yo
 paste. Will's rule for his agents is that they never run ssh themselves. For Yoel's agent, that is Yoel's call.
 
 **1. Account and access.** You need a CSF3 account (requested through the University's Research IT pages). Off campus,
-turn on the University VPN first or ssh just hangs. **[?] Yoel: do you have an account? If not, ask for one now; it can take
-a day or more.**
+turn on the University VPN first or ssh just hangs. Getting one can take
+a day or more.
 
 **2. One login for the session.** Add this to `~/.ssh/config` on your own machine, then `ssh csf3` once (one Duo push). Every
 later ssh and rsync reuses that connection for 4 hours.
@@ -115,11 +112,11 @@ Results stay in `data/` (git-ignored), as on the workstation. Write what they sh
 
 Change a resource for one job on the command line, for example `sbatch --mem=120G -t 08:00:00 -J ... shared/csf3/gpu.sbatch ...`.
 
-## Traps that cost Will runs
+## Known traps
 
 - **Compute nodes have no internet.** A script whose packages were not cached by `setup.sh` fails at start. `run.sh` sets
   `UV_OFFLINE=1`, so it fails at once with a clear message instead of hanging.
-- **gpuA refuses more than 125 GB of host memory per card.** Twelve of Will's jobs were refused at submit on 8 Dec.
+- **gpuA refuses more than 125 GB of host memory per card.**
 - **At most 4 cards run per person.** Extra jobs wait behind them, which is fine: keep useful ones waiting.
 - **Scratch is not backed up and is wiped after about 3 months untouched.** Bring results back the same day.
 - **A timeout loses the whole run.** Save each case as it finishes and skip cases already done on a restart, as the
@@ -132,7 +129,7 @@ Change a resource for one job on the command line, for example `sbatch --mem=120
 
 ## What is not known (check on the first run)
 
-- The wait for processor jobs and for GPU jobs on Yoel's account this week.
-- Whether the `uv` installer works on the CSF3 login node. Will used conda (`module load apps/binapps/conda/miniforge3/25.9.1`),
-  which is known to work if uv does not.
-- Whether the PyTorch from PyPI matches the CSF3 cards' driver. It did for Will's pty-chi runs, but that is not checked here.
+- The wait for processor jobs and for GPU jobs this week.
+- Whether the `uv` installer works on the CSF3 login node. Conda (`module load apps/binapps/conda/miniforge3/25.9.1`)
+  is known to work if uv does not.
+- Whether the PyTorch from PyPI matches the CSF3 cards' driver. Not checked here.
