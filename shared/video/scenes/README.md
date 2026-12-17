@@ -42,4 +42,4 @@ A sentence without a recording keeps the machine voice, so we can do it one by o
 
 ## Put in our faces
 
-The opening (`s1a`) has a coloured card with a letter for each of us. The webcam video goes in its place: 636 by 260 pixels, at the positions in `s1a()`. In all other scenes the bottom left corner and the last 110 pixels are free, for a round face and for captions.
+The opening (`s1a`) has a card for each of us, 600 by 375 pixels, with that person's face saying their name (Will, 17 Dec). `uv run shared/video/scenes/names.py WORK OUT` makes it: it takes each name out of that person's recording (the list `NAMES` at its top: the file, the times, the part of the picture around the head), writes the faces as pictures to `WORK/assets/names/`, draws the scene to the four voices and writes `OUT/s1a-names.mp4` with their sound. Without those pictures a card shows the first letter on a colour, as before. In all other scenes the bottom left corner and the last 110 pixels are free, for a round face and for captions.

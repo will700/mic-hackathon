@@ -15,13 +15,14 @@
         3
       ],
       "placeholder": true,
-      "picture": "Four names, each as it is said (the webcams go in here).",
-      "source": "shared/video/scenes/ (scenes.html)",
-      "status": "In the edit, timed to the voice (17 Dec, 16:00)",
+      "picture": "The four of us in four cards, each face coming in as its name is said.",
+      "source": "workspaces/will/recording/ (each person's own voice and face, put into the cards by shared/video/scenes/names.py)",
+      "status": "All four names, as recorded (17 Dec)",
       "beat": 0.4,
       "clips": [
-        "s1a"
-      ]
+        "s1a-names"
+      ],
+      "recorded": "workspaces/will/recording/s1a-names.mp4"
     },
     {
       "id": "s1b",
@@ -34,11 +35,12 @@
       "beat": 0.5,
       "placeholder": true,
       "picture": "The logo.",
-      "source": "shared/video/scenes/ (scenes.html)",
-      "status": "In the edit, timed to the voice (17 Dec, 16:00)",
+      "source": "workspaces/will/recording/ (Giorgia's own voice and face, cut by shared/video/scenes/talk.py --natural)",
+      "status": "Giorgia's part, as recorded (17 Dec)",
       "clips": [
-        "s1b"
-      ]
+        "s1b-preview"
+      ],
+      "recorded": "workspaces/will/recording/s1b-preview.mp4"
     },
     {
       "id": "s1c",
@@ -49,11 +51,12 @@
       "beat": 0.5,
       "placeholder": true,
       "picture": "Lamella, and vesicles and placenta as stacks of slices with a mask in colour; then one image, its mask with the materials named; an empty place for the right answer; four masks, and a ring that goes from one to the next.",
-      "source": "shared/video/scenes/ (scenes.html)",
-      "status": "In the edit, timed to the voice (17 Dec, 16:00)",
+      "source": "workspaces/will/recording/ (Giorgia's own voice and face, cut by shared/video/scenes/talk.py --natural)",
+      "status": "Giorgia's part, as recorded (17 Dec)",
       "clips": [
-        "s1c"
-      ]
+        "s1c-preview"
+      ],
+      "recorded": "workspaces/will/recording/s1c-preview.mp4"
     },
     {
       "id": "s2a",
@@ -183,11 +186,12 @@
       "beat": 1.6,
       "placeholder": true,
       "picture": "Logo, link, QR code.",
-      "source": "shared/video/scenes/ (scenes.html)",
-      "status": "In the edit, timed to the voice (17 Dec, 16:00)",
+      "source": "workspaces/will/recording/ (Giorgia's own voice and face, cut by shared/video/scenes/talk.py --natural)",
+      "status": "Giorgia's part, as recorded (17 Dec)",
       "clips": [
-        "s5c"
-      ]
+        "s5c-preview"
+      ],
+      "recorded": "workspaces/will/recording/s5c-preview.mp4"
     }
   ],
   "voices": {

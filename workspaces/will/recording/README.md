@@ -8,9 +8,11 @@ The parts of the film that people recorded themselves, as the edit plays them: v
 |---|---|
 | `s2a-preview.mp4`, `s2b-preview.mp4` (+ `-face`) | Fred, from `workspaces/fred/recording/fred-long.mp4`, `--crop 338,0,645` |
 | `s4a-preview.mp4`, `s4b-preview.mp4` (+ `-face`) | Will, the second take of his second recording, `--crop 352,93,538` |
+| `s1b-preview.mp4`, `s1c-preview.mp4`, `s5c-preview.mp4` (+ `-face`) | Giorgia, the last take of her recording (three takes, 116 s), `--crop 248,0,700`. The end card (`s5c`) with `--tail 1.4`, so it stays up after her last word |
+| `s1a-names.mp4` | The opening: four cards, each face coming in as that person says their name. Made by `shared/video/scenes/names.py`; the names are at 80.6 s of Giorgia's recording, 2.1 s of `fred-short.mp4`, 94.1 s of Will's second recording and 5.7 s of `yoel-raw.mp4` |
 | `s3-square.mp4`, `s5b-square.mp4` | Yoel's finished parts (`workspaces/yoel/recording/`) with his face laid over the round picture as a square. Cut closer (`crop=480:480:45:53` of `s3-face.mp4`, `526:526:40:18` of `s5b-face.mp4`). The small zoom at his cuts is still in |
 
-Every head takes up about half the height of its square (Will, 17 Dec): that is what the crops above are set for.
+Every head takes up about half the height of its square (Will, 17 Dec): that is what the crops above are set for. Where a long pause was cut out of a take, the two pictures of the face melt into each other for 0.2 s (Will, 17 Dec, 'a couple of little skips'); Yoel's finished parts keep their own cuts.
 
 The speech model: `WHISPER=large-v3 WHISPER_DEVICE=cpu HF_HUB_OFFLINE=1` in front of the command uses the one already on Will's workstation, so nothing is downloaded.
 
