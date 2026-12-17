@@ -132,6 +132,33 @@ def lamella():
     plt.close(fig)
 
 
+def lamella_curve():
+    p = WORK / "closed_loop_lamella_curve" / "summary.json"
+    if not p.exists():
+        return
+    S = json.load(open(p))["summary"]
+    arms = [("arrival", "Arrival order", C["arrival"]), ("mc_worst_1m", "Judge-worst (label-free)", C["mc2"]),
+            ("mc_diverse_1m", "Judge-worst + diverse scenes (label-free)", C["mc"]), ("oracle", "Oracle (true worst)", C["oracle"])]
+    ks = sorted(S, key=int)
+    fig, ax = plt.subplots(figsize=(8, 4.2))
+    ax.axhline(0, color=INK2, lw=1)
+    for i, (a, lab, col) in enumerate(arms):
+        x = np.arange(len(ks)) + (i - 1.5) * 0.18
+        d = [S[k][a]["delta_vs_random_pp"] for k in ks]
+        m = np.array([v["mean"] for v in d])
+        ax.errorbar(x, m, yerr=[m - [v["ci_lo"] for v in d], [v["ci_hi"] for v in d] - m], fmt="o", ms=8, color=col,
+                    ecolor=col, elinewidth=2, capsize=0, label=lab)
+    ax.set_xticks(range(len(ks)))
+    ax.set_xticklabels([f"K = {k} images corrected" for k in ks])
+    ax.set_ylabel("Wrong pixels vs random picks (pp, 95% CI)\nbelow 0 = better than random")
+    _style(ax)
+    fig.legend(loc="lower center", ncol=2, frameon=False, fontsize=8)
+    fig.suptitle("Closed loop, lamella: 5 folds x 5 seeds, held-out sequences", fontsize=11, color=INK)
+    fig.tight_layout(rect=(0, 0.12, 1, 0.95))
+    fig.savefig(FIG / "closed_loop_lamella_curve.png", dpi=150)
+    plt.close(fig)
+
+
 def error_maps():
     p = HERE / "receipt_error_maps_zero_nn.json"
     if not p.exists():
@@ -165,5 +192,5 @@ def error_maps():
 
 if __name__ == "__main__":
     FIG.mkdir(exist_ok=True)
-    synapsenet(); mitoem(); lamella(); error_maps()
+    synapsenet(); mitoem(); lamella(); lamella_curve(); error_maps()
     print(sorted(p.name for p in FIG.glob("*.png")))
