@@ -101,11 +101,11 @@ def walk(page, shot):
         tool = Tool(); assert tool.url == f"http://127.0.0.1:{USUAL}/", tool.said
         two = Tool(); assert two.p.wait(20) == 0 and two.said == [f"The tool is running already, at {tool.url}"], two.said
     with flow("A2: the samples with the tour"):
-        page.goto(tool.url); page.locator("#try.main").click(); expect(tip).to_contain_text("1 of 7"); expect(tip).to_contain_text("2 of 7", timeout=60000)
-        page.locator("#tour-n").click(); expect(tip).to_contain_text("3 of 7")
+        page.goto(tool.url); page.locator("#try.main").click(); expect(tip).to_contain_text("1 of 8"); expect(tip).to_contain_text("2 of 8", timeout=60000)
+        page.locator("#tour-n").click(); expect(tip).to_contain_text("3 of 8")
     with flow("A3: back in the middle of the tour, and a reload"):
         page.go_back(); expect(tip).to_contain_text("The tour is still on"); page.go_forward(); expect(tip).to_contain_text("This one needs you")
-        page.reload(); expect(tip).to_contain_text("3 of 7"); page.locator("#tour-x").click(); expect(tip).to_have_count(0); page.reload(); expect(page.locator(".top h1")).to_be_visible(); expect(tip).to_have_count(0); assert not page.evaluate("document.querySelector('#app').inert")
+        page.reload(); expect(tip).to_contain_text("3 of 8"); page.locator("#tour-x").click(); expect(tip).to_have_count(0); page.reload(); expect(page.locator(".top h1")).to_be_visible(); expect(tip).to_have_count(0); assert not page.evaluate("document.querySelector('#app').inert")
     with flow("A4: from any screen of the samples to a folder of their own"):
         for at in ("#/", "#/models", f"#/case/{NAMES[0][:-4]}"):
             page.goto(f"{tool.url}sample/{at}"); page.locator(".notice.sample a").click(); expect(page.locator("#choose")).to_be_visible(); assert page.url == f"{tool.url}#/open", page.url
