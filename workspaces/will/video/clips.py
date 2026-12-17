@@ -35,7 +35,7 @@ def lamella(i):
 
 @functools.lru_cache(8)
 def movie(name, box):
-    """The frames of one of Will's 3D shots (beauty.py, white page), fitted into box, for use as a moving picture inside a clip."""
+    """The frames of one of Will's 3D shots (beauty.py, cream page), fitted into box, for use as a moving picture inside a clip."""
     import subprocess
     path = f"{REPO}/data/_work/video/{name}.mp4"; w, h = box
     raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", path, "-vf", f"scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h}",
@@ -96,10 +96,10 @@ def c_1c_four_masks_reveal():
             x, y = 60 + n * 460, 380; win = k == pr
             card(c, thumbs[k], (x, y), alpha=1 if win else 1 - 0.65 * r)
             if win and r > 0:
-                d.rounded_rectangle((x - 8, y - 8, x + 428, y + 288), 20, outline=mix(PAGE, BLUE, r), width=6)
+                d.rounded_rectangle((x - 8, y - 8, x + 428, y + 288), 20, outline=mix(PAGE, OTHER_TEXT, r), width=6)
             text(d, (x + 210, y + 310), f"Mask {k}", 30, 500, TEXT, "ma", alpha=1 if win else 1 - 0.6 * r)
             if win:
-                text(d, (x + 210, y + 356), "corrected by a person", 28, 500, BLUE, "ma", alpha=r)
+                text(d, (x + 210, y + 356), "corrected by a person", 28, 500, OTHER_TEXT, "ma", alpha=r)
             else:
                 text(d, (x + 210, y + 356), "a model", 28, 400, SUBTLE, "ma", alpha=r)
         v.put(c)
@@ -125,8 +125,8 @@ def c_1c_three_datasets():
     """The lamella moves left; a slice of brain tissue (cryo-ET, vesicles) and of placenta (X-ray) come in beside it, each with its label."""
     g, ms, pr = lamella("img_0146")
     lam = Image.fromarray(overlay(g, ms[pr], SHOW, 0.42)); box3 = (560, 420)
-    items = [(lam, None, "Lamella", "FIB-SEM, 2D"), (None, movie("beauty_vesicles_white", box3), "Brain tissue, vesicles", "cryo-ET, 3D"),
-             (None, movie("beauty_placenta_white", box3), "Placenta", "X-ray, 3D")]
+    items = [(lam, None, "Lamella", "FIB-SEM, 2D"), (None, movie("beauty_vesicles_page", box3), "Brain tissue, vesicles", "cryo-ET, 3D"),
+             (None, movie("beauty_placenta_page", box3), "Placenta", "X-ray, 3D")]
     v = Video("1c_three_datasets", 7.0)
     for t, _ in v:
         c = page(); d = ImageDraw.Draw(c)
@@ -190,15 +190,15 @@ def c_2a_techniques():
                 w_, h_ = cw, ch
                 if move > 0: appear *= 1 - move
             if appear <= 0: continue
-            border = mix(PAGE, mix(BLUE, LINE, grey) if i in lit or grey < 1 else LINE, appear)
+            border = mix(PAGE, mix(OURS, LINE, grey) if i in lit or grey < 1 else LINE, appear)
             fill = mix(PAGE, mix((255, 255, 255), GREY_FILL, grey), appear)
             if id_ == "ours-nn":
-                border = mix(PAGE, mix(AMBER, LINE, grey), appear)
+                border = mix(PAGE, mix(ACCENT, LINE, grey), appear)
             d.rounded_rectangle((x, y + 8 * (1 - appear), x + w_, y + h_ + 8 * (1 - appear)), 12, fill=fill, outline=border, width=3 if (i in lit and move > 0) else 2)
             ink = mix(PAGE, mix(INK, GREY, grey), appear); sub = mix(PAGE, mix(SUBTLE, (205, 205, 205), grey), appear)
             if i in lit and move > 0.5:
                 a = seg(move, 0.5, 1)
-                text(d, (x + w_ / 2, y + 66), LIT[id_], 34, 600, mix(PAGE, BLUE, a), "ma")
+                text(d, (x + w_ / 2, y + 66), LIT[id_], 34, 600, mix(PAGE, OURS, a), "ma")
                 for n, ln in enumerate(wrap(name, font(24, 400), w_ - 60, d)):
                     text(d, (x + w_ / 2, y + 140 + n * 32), ln, 24, 400, mix(PAGE, SUBTLE, a), "ma")
                 text(d, (x + w_ / 2, y + h_ + 22), CITE[id_], 22, 400, mix(PAGE, SUBTLE, seg(t, 8.0, 8.8)), "ma")
@@ -222,7 +222,7 @@ def c_2a_experiments_timeline():
     rng = np.random.default_rng(7); rows_ = {"kept": 0, "dropped": 1}
     pts = sorted([(hrs(x), x["status"] if x["status"] in rows_ else "other", rng.uniform(-1, 1)) for x in E])
     hmin, hmax = 7, 62; X0, X1 = 360, 1820; Y = {"kept": 420, "other": 600, "dropped": 760}
-    col = {"kept": BLUE, "dropped": AMBER, "other": GREY}; rad = {"kept": 11, "dropped": 11, "other": 6}
+    col = {"kept": OURS, "dropped": OTHER, "other": (222, 216, 202)}; rad = {"kept": 11, "dropped": 11, "other": 6}
     v = Video("2a_experiments_timeline", 9.0)
     for t, _ in v:
         c = page(); d = ImageDraw.Draw(c); now = hmin + (hmax - hmin) * seg(t, 0.6, 7.2)
@@ -231,7 +231,7 @@ def c_2a_experiments_timeline():
             if day: d.line((xd, 300, xd, 860), fill=LINE, width=2)
             text(d, (max(xd + 12 * (X1 - X0) / (hmax - hmin), X0 + 140), 890), lab, 28, 500, SUBTLE, "ma")
         x_now = X0 + (now - hmin) / (hmax - hmin) * (X1 - X0)
-        d.line((x_now, 300, x_now, 860), fill=mix(PAGE, BLUE, 0.35 * (1 - seg(t, 7.2, 7.8))), width=2)
+        d.line((x_now, 300, x_now, 860), fill=mix(PAGE, OURS, 0.35 * (1 - seg(t, 7.2, 7.8))), width=2)
         n = {"kept": 0, "dropped": 0, "other": 0}
         for h_, s, j in pts:
             if h_ > now: break
@@ -263,13 +263,13 @@ def c_2a_one_piece():
     for t, _ in v:
         c = page(); d = ImageDraw.Draw(c); hi = seg(t, 2.0, 2.8); pulse = 0.5 + 0.5 * np.cos(2 * np.pi * max(t - 2.8, 0) / 1.2)
         rb = right_base.copy().astype(np.float32)
-        rb[loose] = rb[loose] * (1 - hi) + np.array(RED) * hi
-        rb[ring] = rb[ring] * (1 - hi * (0.4 + 0.6 * pulse)) + np.array(RED) * hi * (0.4 + 0.6 * pulse)
+        rb[loose] = rb[loose] * (1 - hi) + np.array(ERROR) * hi
+        rb[ring] = rb[ring] * (1 - hi * (0.4 + 0.6 * pulse)) + np.array(ERROR) * hi * (0.4 + 0.6 * pulse)
         a0, a1 = seg(t, 0, 0.6), seg(t, 0.3, 0.9)
         card(c, left, (X[0], Y0), box, alpha=a0); card(c, Image.fromarray(rb.astype(np.uint8)), (X[1], Y0), box, alpha=a1)
         text(d, (X[0] + box[0] / 2, Y0 + box[1] + 30), "One piece", 36, 600, mix(PAGE, GREEN, seg(t, 3.2, 3.8)), "ma")
         text(d, (X[0] + box[0] / 2, Y0 + box[1] + 80), "corrected by a person", 28, 400, SUBTLE, "ma", alpha=a0)
-        text(d, (X[1] + box[0] / 2, Y0 + box[1] + 30), f"{int(loose.sum()):,} pixels broken off", 36, 600, mix(PAGE, RED, hi), "ma")
+        text(d, (X[1] + box[0] / 2, Y0 + box[1] + 30), f"{int(loose.sum()):,} pixels broken off", 36, 600, mix(PAGE, ERROR, hi), "ma")
         text(d, (X[1] + box[0] / 2, Y0 + box[1] + 80), "a model", 28, 400, SUBTLE, "ma", alpha=a1)
         text(d, (W / 2, 120), "A lamella is one solid slab", 48, 600, INK, "ma", alpha=seg(t, 0.4, 1.0))
         v.put(c)
@@ -294,7 +294,7 @@ def c_2b_error_map():
     for t, _ in v:
         c = page(); d = ImageDraw.Draw(c); a = seg(t, 1.0, 2.6); b = seg(t, 5.6, 6.4)
         f = base.copy(); f[on] = f[on] * (1 - 0.85 * a) + mcol[on] * 0.85 * a
-        f[truth_ring] = f[truth_ring] * (1 - b) + np.array(BLUE) * b
+        f[truth_ring] = f[truth_ring] * (1 - b) + np.array(OTHER_TEXT) * b
         img = Image.fromarray(f.clip(0, 255).astype(np.uint8))
         z = 1 + 1.4 * seg(t, 2.8, 4.6)  # zoom towards the marked place
         cw_, ch_ = g.shape[1] / z, g.shape[0] / z
@@ -304,7 +304,7 @@ def c_2b_error_map():
         if a > 0.5 and b < 0.5:
             chip(d, ((W - box[0]) // 2 + 24, 84), "Probably wrong here", 28, fg=DOUBT[2])
         if b > 0.5:
-            chip(d, ((W - box[0]) // 2 + 24, 84), "Really wrong (corrected mask)", 28, fg=BLUE)
+            chip(d, ((W - box[0]) // 2 + 24, 84), "Really wrong (corrected mask)", 28, fg=OTHER_TEXT)
         v.put(c)
     v.close()
     print(f"map>0.5 covers {int(on.sum())} px, of them truly wrong {int((on & wrong).sum())}; truly wrong {int(wrong.sum())}")
@@ -324,19 +324,19 @@ def c_4a_tiny_diff():
         z = 1 + 5 * seg(t, 2.0, 5.5) ** 1.4; red = seg(t, 4.6, 5.6)
         cw_, ch_ = g.shape[1] / z, g.shape[0] / z
         l = np.clip(cx - cw_ / 2, 0, g.shape[1] - cw_); tp = np.clip(cy - ch_ / 2, 0, g.shape[0] - ch_)
-        f = base.copy(); f[diff] = f[diff] * (1 - red) + np.array(RED) * red
+        f = base.copy(); f[diff] = f[diff] * (1 - red) + np.array(ERROR) * red
         img = Image.fromarray(f.clip(0, 255).astype(np.uint8)).crop((int(l), int(tp), int(np.ceil(l + cw_)), int(np.ceil(tp + ch_))))
         img = img.resize((1380, 920), Image.LANCZOS)
         card(c, img, ((W - 1380) // 2, 40))
         if t > 0.6:
             text(d, (W / 2, 1000), f"{same * 100:.1f}% of pixels the same", 40, 600, INK, "ma", alpha=seg(t, 0.6, 1.2) * (1 - red))
-            text(d, (W / 2, 1000), f"{int(diff.sum()):,} pixels different, of {diff.size:,}", 40, 600, RED, "ma", alpha=red)
+            text(d, (W / 2, 1000), f"{int(diff.sum()):,} pixels different, of {diff.size:,}", 40, 600, ERROR, "ma", alpha=red)
         v.put(c)
     v.close()
 
 
 def tiles(d, x, y, states, size=30, gap=8, per_row=37, a=1.0):
-    col = {"pick": BLUE, "miss": (225, 225, 225), "acc": GREEN, "bad": RED, "rev": (225, 225, 225), "rej": (120, 120, 120)}
+    col = {"pick": OURS, "miss": (225, 225, 225), "acc": GREEN, "bad": RED, "rev": (225, 225, 225), "rej": (120, 120, 120)}
     for n, s in enumerate(states):
         r, q = divmod(n, per_row); xx, yy = x + q * (size + gap), y + r * (size + gap)
         d.rounded_rectangle((xx, yy, xx + size, yy + size), 6, fill=mix(PAGE, col[s], a))
@@ -355,7 +355,7 @@ def c_4a_68_vs_25():
         text(d, (W / 2, 330), f"{shown} of 37 held-back images", 34, 500, SUBTLE, "ma", alpha=seg(t, 0.5, 1.0))
         p = seg(t, 3.0, 4.2); q = seg(t, 4.6, 5.4)
         bw = 1200; X = (W - bw) // 2
-        for row, (lab, val, colr, a) in enumerate((("Grounded", 67.6 * p, BLUE, seg(t, 3.0, 3.4)), ("Guessing", 25.0, (170, 170, 170), q))):
+        for row, (lab, val, colr, a) in enumerate((("Grounded", 67.6 * p, OURS, seg(t, 3.0, 3.4)), ("Guessing", 25.0, OTHER, q))):
             yy = 520 + row * 170
             text(d, (X, yy - 54), lab, 34, 600, INK, alpha=a)
             d.rounded_rectangle((X, yy, X + bw, yy + 64), 12, fill=mix(PAGE, GREY_FILL, a))
@@ -426,7 +426,7 @@ def c_4c_retrain():
             text(d, (px(k), Y1 + 24), str(k), 28, 400, SUBTLE, "ma", alpha=ax)
         text(d, ((X0 + X1) / 2, Y1 + 76), "images corrected by a person, then the model retrained", 30, 500, SUBTLE, "ma", alpha=ax)
         text(d, (X0 - 24, Y0 - 70), "Model's error on unseen images", 30, 500, SUBTLE, "la", alpha=ax)
-        for es, colr, lab, t0_ in ((rand, (160, 160, 160), "10 random images", 1.0), (judge_, BLUE, "10 the judge chose", 3.0)):
+        for es, colr, lab, t0_ in ((rand, OTHER, "10 random images", 1.0), (judge_, OURS, "10 the judge chose", 3.0)):
             fr = seg(t, t0_, t0_ + 1.8)
             if fr <= 0: continue
             pts = path(K, es, fr); d.line(pts, fill=colr, width=8, joint="curve")
@@ -434,8 +434,8 @@ def c_4c_retrain():
                 if px(k) <= pts[-1][0] + 1: d.ellipse((px(k) - 10, py(e) - 10, px(k) + 10, py(e) + 10), fill=colr)
             if fr >= 1:
                 a = seg(t, t0_ + 1.8, t0_ + 2.3); yy = py(es[1])
-                lbl = "3.1%" if colr == BLUE else "3.8%"  # 3.05 and 3.75, as the script rounds them
-                text(d, (px(10) + 24, yy + (26 if colr == BLUE else -70)), f"{lbl}  {lab}", 34, 600, mix(PAGE, colr, a), "la")
+                lbl = "3.1%" if colr == OURS else "3.8%"  # 3.05 and 3.75, as the script rounds them
+                text(d, (px(10) + 24, yy + (26 if colr == OURS else -70)), f"{lbl}  {lab}", 34, 600, mix(PAGE, colr, a), "la")
         text(d, (px(0) + 20, py(5.53) - 50), "5.5%", 40, 600, INK, "la", alpha=seg(t, 0.6, 1.0))
         v.put(c)
     v.close()
@@ -458,7 +458,7 @@ def c_5c_end_card():
         b = seg(t, 1.6, 2.3)
         card(c, qr, ((W - 300) // 2 - 260, 690), alpha=b, radius=8)
         text(d, ((W - 300) // 2 + 90, 790), "Try it in your browser", 32, 500, SUBTLE, "la", alpha=b)
-        text(d, ((W - 300) // 2 + 90, 838), url, 44, 600, BLUE, "la", alpha=b)
+        text(d, ((W - 300) // 2 + 90, 838), url, 44, 600, OURS, "la", alpha=b)
         v.put(c)
     v.close()
 
@@ -478,7 +478,7 @@ def c_2a_dropped():
         for n, (lab, val, rng_, s_) in enumerate(rows_):
             y = 250 + n * 150 + (40 if n == 3 else 0); a = seg(t, 0.8 + n * 1.6, 1.4 + n * 1.6); g = seg(t, 1.6 + n * 1.6, 2.6 + n * 1.6)
             fail = n != 2 or t > 0.8 + 3 * 1.6
-            colr = mix(BLUE, AMBER, seg(t, 2.8 + n * 1.6, 3.4 + n * 1.6)) if n != 2 else mix(BLUE, AMBER, seg(t, 7.0, 7.6))
+            colr = mix(OURS, OTHER, seg(t, 2.8 + n * 1.6, 3.4 + n * 1.6)) if n != 2 else mix(OURS, OTHER, seg(t, 7.0, 7.6))
             text(d, (X - 40, y + 32), lab, 34, 500, INK if n != 3 else SUBTLE, "rm", alpha=a)
             d.rounded_rectangle((X, y, X + bw, y + 64), 12, fill=mix(PAGE, GREY_FILL, a))
             if g > 0: d.rounded_rectangle((X, y, X + bw * val / 100 * g, y + 64), 12, fill=mix(PAGE, colr, a))
@@ -494,8 +494,8 @@ def c_2a_dropped():
 @clip
 def c_4b_3d_order():
     """3D: how well judge v7 orders the given masks of each labelled volume (card.json): vesicles 0.98 (5 volumes, 8 masks each), placenta 0.96 (2 volumes, 10 masks)."""
-    items = [(movie("beauty_vesicles_white", (700, 480)), "Brain tissue, vesicles", "0.98", "5 labelled volumes, 8 masks each"),
-             (movie("beauty_placenta_white", (700, 480)), "Placenta", "0.96", "2 labelled volumes, 10 masks each")]
+    items = [(movie("beauty_vesicles_page", (700, 480)), "Brain tissue, vesicles", "0.98", "5 labelled volumes, 8 masks each"),
+             (movie("beauty_placenta_page", (700, 480)), "Placenta", "0.96", "2 labelled volumes, 10 masks each")]
     v = Video("4b_3d_order", 7.0)
     for t, _ in v:
         c = page(); d = ImageDraw.Draw(c)
@@ -504,7 +504,7 @@ def c_4b_3d_order():
             x = 200 + n * 820; a = seg(t, 0.2 + 0.4 * n, 0.9 + 0.4 * n); b = seg(t, 1.6 + 0.4 * n, 2.6 + 0.4 * n)
             card(c, im, (x, 180 + int(30 * (1 - a))), (700, 480 if n else 480), alpha=a)
             text(d, (x + 350, 700), name, 34, 600, INK, "ma", alpha=a)
-            text(d, (x + 350, 760), f"{float(val) * b:.2f}", 96, 600, BLUE, "ma", alpha=b)
+            text(d, (x + 350, 760), f"{float(val) * b:.2f}", 96, 600, OURS, "ma", alpha=b)
             text(d, (x + 350, 880), sub, 28, 400, SUBTLE, "ma", alpha=b)
         text(d, (W / 2, 990), "Our order against the true order (1 = the same)", 26, 400, SUBTLE, "ma", alpha=seg(t, 3.2, 3.8))
         v.put(c)
@@ -537,7 +537,7 @@ def c_3_folder_sorted():
     groups = {"accept": [], "review": [], "reject": []}
     for i in ids: groups[V[i]["verdict"]].append(i)
     groups["review"].sort(key=lambda i: V[i]["top"])
-    cols = {"accept": ("Accepted", GREEN, 90), "review": ("To a person, worst first", BLUE, 980), "reject": ("Sent back", RED, 1560)}
+    cols = {"accept": ("Accepted", GREEN, 90), "review": ("To a person, worst first", AMBER_TEXT, 980), "reject": ("Sent back", RED, 1560)}
     tw, th, gap = 72, 48, 7; start = {}
     for n, i in enumerate(ids):
         r, q = divmod(n, 16); start[i] = ((W - 16 * (tw + gap)) // 2 + q * (tw + gap), 240 + r * (th + gap))
@@ -621,7 +621,7 @@ def c_5a_loop():
     msk = Image.fromarray(overlay(g, ms[mod], SHOW, 0.5)).resize((tw, th), Image.LANCZOS)
     logo = Image.new("RGB", (tw, th), PAGE); lg = _logo(int(tw * 0.85)); logo.paste(lg, ((tw - lg.size[0]) // 2, (th - lg.size[1]) // 2), lg)
     ab = Image.new("RGB", (tw, th), PAGE); dd = ImageDraw.Draw(ab)
-    for n, (lab, colr) in enumerate([("A", BLUE), ("B", SUBTLE)]):
+    for n, (lab, colr) in enumerate([("A", OURS), ("B", SUBTLE)]):
         x = tw // 2 - 115 + n * 130; dd.rounded_rectangle((x, 45, x + 100, 125), 16, fill=colr if n == 0 else GREY_FILL)
         dd.text((x + 50, 85), lab, font=font(46, 650), fill=(255, 255, 255) if n == 0 else INK, anchor="mm")
     curve = Image.new("RGB", (tw, th), PAGE); dc = ImageDraw.Draw(curve)
@@ -640,10 +640,10 @@ def c_5a_loop():
             a0, a1 = ang[i] + gap, ang[i] + 72 - gap; p_ = seg(t, 0.6 + 1.1 * i, 1.3 + 1.1 * i)
             if p_ <= 0: continue
             aa = np.radians(np.linspace(a0, a0 + (a1 - a0) * p_, 40)); xy = list(zip(cx + arx * np.cos(aa), cy + ary * np.sin(aa)))
-            d.line(xy, fill=BLUE if i == 4 else (150, 150, 150), width=5, joint="curve")
+            d.line(xy, fill=OURS if i == 4 else (150, 150, 150), width=5, joint="curve")
             if p_ >= 1:
                 (x1, y1), (x0, y0) = xy[-1], xy[-4]; u = np.array([x1 - x0, y1 - y0]); u /= np.linalg.norm(u) + 1e-9; nrm = np.array([-u[1], u[0]])
-                tip = np.array([x1, y1]); d.polygon([tuple(tip + 10 * u), tuple(tip - 16 * u + 11 * nrm), tuple(tip - 16 * u - 11 * nrm)], fill=BLUE if i == 4 else (150, 150, 150))
+                tip = np.array([x1, y1]); d.polygon([tuple(tip + 10 * u), tuple(tip - 16 * u + 11 * nrm), tuple(tip - 16 * u - 11 * nrm)], fill=OURS if i == 4 else (150, 150, 150))
         for i, ((lab, pic), (x, y)) in enumerate(zip(nodes, pos)):
             a = seg(t, 0.1 + 1.1 * i, 0.7 + 1.1 * i)
             if a <= 0: continue
@@ -658,7 +658,7 @@ def c_5a_loop():
                 text(d, (x, yy), ln, 28, 500, INK, "ma", alpha=a)
         if t > 6.2:  # a dot goes once round the loop
             q = np.radians(-90 + 360 * ease_out((t - 6.2) / 2.6)); x, y = cx + arx * np.cos(q), cy + ary * np.sin(q)
-            d.ellipse((x - 12, y - 12, x + 12, y + 12), fill=BLUE)
+            d.ellipse((x - 12, y - 12, x + 12, y + 12), fill=OURS)
         v.put(c)
     v.close()
 
@@ -732,7 +732,7 @@ def c_data_cards():
     a picture with its label, then what we were given. Lamella: dev image img_0146 with its corrected mask."""
     g, ms, pr = lamella("img_0146")
     lam = Image.fromarray(overlay(g, ms[pr], SHOW, 0.42)); box = (540, 360)
-    films = [None, movie("beauty_vesicles_white", box), movie("beauty_placenta_white", box)]  # the volumes in 3D, turning slowly
+    films = [None, movie("beauty_vesicles_page", box), movie("beauty_placenta_page", box)]  # the volumes in 3D, turning slowly
     v = Video("data_cards", 10.0)
     for t, _ in v:
         c = page(); d = ImageDraw.Draw(c)
@@ -748,7 +748,7 @@ def c_data_cards():
                 y = 690 + k * 62
                 d.line((x0, y - 12, x0 + 540, y - 12), fill=mix(PAGE, LINE, b), width=2)
                 text(d, (x0, y + 4), key, 24, 400, SUBTLE, alpha=b)
-                text(d, (x0 + 540, y + 4), val, 24, 600 if k < 3 else 500, BLUE if k == 2 else INK, "ra", alpha=b)
+                text(d, (x0 + 540, y + 4), val, 24, 600 if k < 3 else 500, OURS if k == 2 else INK, "ra", alpha=b)
         v.put(c)
     v.close()
 
@@ -814,7 +814,7 @@ def architecture(name, words):
     g, ms, pr = lamella("img_0146"); models = [k for k in "ABCD" if k != pr]
     tw, th = 220, 147
     thumbs = [Image.fromarray(g).resize((tw, th), Image.LANCZOS)] + [Image.fromarray(overlay(g, ms[k], SHOW, 0.45)).resize((tw, th), Image.LANCZOS) for k in models]
-    OBJ = {"Lamella": BLUE, "Vesicles": ONE, "Placenta": (140, 90, 40), "Any object": SUBTLE}
+    OBJ = {"Lamella": OURS, "Vesicles": ONE, "Placenta": (140, 90, 40), "Any object": SUBTLE}
     Q = [("Does it fit the image?", "Learns what each material looks like where all the masks agree, then scores each mask where they differ", ["Lamella", "Placenta"]),
          ("Is it physically possible?", "A lamella is one slab: a mask that breaks it into pieces goes behind", ["Lamella"]),
          ("Do the other masks back it up?", "Overlap with a vote of the other masks. No mask votes for itself", ["Lamella", "Vesicles", "Placenta", "Any object"])]
@@ -839,16 +839,16 @@ def architecture(name, words):
         # 2. the judge: three questions
         jb = seg(t, 1.8, 2.4)
         if jb > 0:
-            d.rounded_rectangle((430, 170, 1210, 910 if words else 815), 22, fill=mix(PAGE, (248, 249, 252), jb), outline=mix(PAGE, LINE, jb), width=2)
+            d.rounded_rectangle((430, 170, 1210, 910 if words else 815), 22, fill=mix(PAGE, (251, 250, 246), jb), outline=mix(PAGE, LINE, jb), width=2)
             text(d, (460, 196), "Judge v7", 30, 650, INK, alpha=jb)
             text(d, (1180, 202), "no neural network · nothing to download", 22, 400, SUBTLE, "ra", alpha=jb)
         for n, (q, how, objs) in enumerate(Q):
             b = seg(t, 2.4 + 1.3 * n, 3.1 + 1.3 * n)
             if b <= 0: continue
             y = 260 + n * (ch + gap_) + (0 if words else 25)
-            d.rounded_rectangle((460, y, 1180, y + ch), 16, fill=mix(PAGE, (255, 255, 255), b), outline=mix(PAGE, BLUE, b), width=2)
-            d.ellipse((482, y + 24, 526, y + 68), fill=mix(PAGE, BLUE, b)); text(d, (504, y + 46), str(n + 1), 26, 650, (255, 255, 255), "mm")
-            text(d, (546, y + 28), q, 32, 600, BLUE, alpha=b)
+            d.rounded_rectangle((460, y, 1180, y + ch), 16, fill=mix(PAGE, (255, 255, 255), b), outline=mix(PAGE, OURS, b), width=2)
+            d.ellipse((482, y + 24, 526, y + 68), fill=mix(PAGE, OURS, b)); text(d, (504, y + 46), str(n + 1), 26, 650, (255, 255, 255), "mm")
+            text(d, (546, y + 28), q, 32, 600, OURS, alpha=b)
             for k, ln in enumerate(wrap(how, font(22, 400), 600, d)[:2] if words else []):
                 text(d, (546, y + 80 + k * 30), ln, 22, 400, TEXT, alpha=b)
             x = 546
@@ -865,7 +865,7 @@ def architecture(name, words):
                 text(d, (1324, y + 80 + k * 30), ln, 22, 400, SUBTLE, alpha=b)
             if n == 2:
                 x = 1324
-                for lab, colr in (("Accept", GREEN), ("Ask you", BLUE), ("Send back", RED)):
+                for lab, colr in (("Accept", GREEN), ("Ask you", AMBER_TEXT), ("Send back", RED)):
                     text(d, (x, y + ch - 44), lab, 20, 600, colr, alpha=b); x += d.textlength(lab, font=font(20, 600)) + 10
         cm = seg(t, 8.4, 9.0)
         text(d, (1450, 880 if words else 800), "cautious · balanced · lenient", 22, 500, SUBTLE, "ma", alpha=cm)
@@ -877,7 +877,7 @@ def architecture(name, words):
             text(d, (1775, 424), "You", 32, 600, INK, "ma", alpha=b)
             for k, ln in enumerate(["answer A or B", "where it is", "unsure"] if words else ["A or B?"]):
                 text(d, (1775, 476 + k * 30), ln, 22, 400, SUBTLE, "ma", alpha=b)
-            for k, (lab, colr) in enumerate((("A", BLUE), ("B", GREY_FILL))):
+            for k, (lab, colr) in enumerate((("A", OURS), ("B", GREY_FILL))):
                 x = 1712 + k * 70; d.rounded_rectangle((x, 606, x + 56, 656), 10, fill=mix(PAGE, colr, b))
                 text(d, (x + 28, 631), lab, 28, 650, (255, 255, 255) if k == 0 else INK, "mm", alpha=b)
         lp = seg(t, 10.4, 11.8)  # the loop back: corrected masks go to the lab, the model is retrained
@@ -886,9 +886,9 @@ def architecture(name, words):
             seglen = [abs(pts[i + 1][0] - pts[i][0]) + abs(pts[i + 1][1] - pts[i][1]) for i in range(3)]; todo = lp * sum(seglen)
             for i in range(3):
                 q = min(1.0, todo / seglen[i]) if todo > 0 else 0
-                if q > 0: arrow(d, pts[i], pts[i + 1], colr=BLUE, w=4, p=q, head=14 if i == 2 else 0)
+                if q > 0: arrow(d, pts[i], pts[i + 1], colr=OURS, w=4, p=q, head=14 if i == 2 else 0)
                 todo -= seglen[i]
-            text(d, (980, 1000), "Export: the right masks go back to the lab, to train a better model" if words else "Back to the lab", 24, 500, BLUE, "ma", alpha=seg(t, 11.4, 12.0))
+            text(d, (980, 1000), "Export: the right masks go back to the lab, to train a better model" if words else "Back to the lab", 24, 500, OURS, "ma", alpha=seg(t, 11.4, 12.0))
         v.put(c)
     v.close()
 
@@ -923,8 +923,8 @@ def _venn(box):
 def _rank_icon(box):
     w, h = box; c = Image.new("RGB", box, PAGE); d = ImageDraw.Draw(c)
     for k, f in enumerate((1.0, .7, .45)):
-        y = 14 + k * (h - 28) / 3; d.rounded_rectangle((44, y, 44 + (w - 60) * f, y + (h - 28) / 3 - 10), 8, fill=BLUE if k == 0 else GREY)
-        d.text((14, y + (h - 28) / 6 - 5), str(k + 1), font=font(26, 650), fill=BLUE if k == 0 else SUBTLE, anchor="lm")
+        y = 14 + k * (h - 28) / 3; d.rounded_rectangle((44, y, 44 + (w - 60) * f, y + (h - 28) / 3 - 10), 8, fill=OURS if k == 0 else GREY)
+        d.text((14, y + (h - 28) / 6 - 5), str(k + 1), font=font(26, 650), fill=OURS if k == 0 else SUBTLE, anchor="lm")
     return c
 
 
@@ -940,11 +940,11 @@ def judge_tree(name, words):
     objs = [_pic(f"{MA}/mask0.png", S), _pic(f"{C3}/CryoET020_label.png", S), _pic(f"{C3}/WL011_label.png", S), None]
     lanes = [("Lamella", [(_pic(f"{MA}/differ.png", S), "Best image fit", "fits the image best where the masks differ"),
                           (_pic(f"{MA}/pieces.png", S), "In pieces: behind", "a lamella in pieces goes behind"),
-                          (_pic(f"{MA}/vote.png", S), "Rest: agreement", "the others by agreement")], [("Accept", GREEN), ("Ask", BLUE), ("Back", RED)]),
-             ("Vesicles", [(_stack([f"{C3}/{f}" for f in gv], S), "Vote of the others", "vote of the others, each left out of its own (6+ masks)")], [("Accept", GREEN), ("Ask", BLUE)]),
-             ("Placenta", [(_pic(f"{REPO}/data/_work/video/beauty_placenta_white.png", S), "Image fit", "how well each fits the image"),
-                           (_stack([f"{C3}/{f}" for f in gp], S), "Weighted vote", "a vote where good fits count more")], [("Accept", GREEN), ("Ask", BLUE)]),
-             ("Any object", [(_venn(S), "Agreement", "agreement with the others (a vote from 5 masks)")], [("Ask", BLUE)])]
+                          (_pic(f"{MA}/vote.png", S), "Rest: agreement", "the others by agreement")], [("Accept", GREEN), ("Ask", AMBER_TEXT), ("Back", RED)]),
+             ("Vesicles", [(_stack([f"{C3}/{f}" for f in gv], S), "Vote of the others", "vote of the others, each left out of its own (6+ masks)")], [("Accept", GREEN), ("Ask", AMBER_TEXT)]),
+             ("Placenta", [(_pic(f"{REPO}/data/_work/video/beauty_placenta_page.png", S), "Image fit", "how well each fits the image"),
+                           (_stack([f"{C3}/{f}" for f in gp], S), "Weighted vote", "a vote where good fits count more")], [("Accept", GREEN), ("Ask", AMBER_TEXT)]),
+             ("Any object", [(_venn(S), "Agreement", "agreement with the others (a vote from 5 masks)")], [("Ask", AMBER_TEXT)])]
     em = _pic(f"{MA}/errormap.png", (200, 133)); rk = _rank_icon((200, 133))
     Y = [150, 370, 590, 810]; X0 = 300
     v = Video(name, 13.0, still=12.5)
@@ -983,7 +983,7 @@ def judge_tree(name, words):
             text(d, (1700, 150), "Each gives", 26, 600, INK, "ma", alpha=o)
             card(c, rk, (1600, 210), alpha=o, radius=10, shadow=False); text(d, (1700, 352), "an order", 22, 500, SUBTLE, "ma", alpha=o)
             card(c, em, (1600, 420), alpha=o, radius=10); text(d, (1700, 562), "an error map", 22, 500, SUBTLE, "ma", alpha=o)
-            for j, (lab, col) in enumerate((("Accept", GREEN), ("Ask", BLUE), ("Back", RED))):
+            for j, (lab, col) in enumerate((("Accept", GREEN), ("Ask", AMBER_TEXT), ("Back", RED))):
                 chip(d, (1700, 630 + j * 42), lab, 22, fg=mix(PAGE, col, o), border=mix(PAGE, col, o), anchor="ma")
             text(d, (1700, 770), "a verdict", 22, 500, SUBTLE, "ma", alpha=o)
             if words: text(d, (1700, 800), "lamella: at 3 levels of care", 20, 400, SUBTLE, "ma", alpha=o)
@@ -1037,7 +1037,7 @@ def c_4_scores_explained():
             card(c, th[k], (int(x), int(y)), alpha=a, radius=8)
             if k == pr: chip(d, (int(x) + S[0] // 2, int(y) + S[1] + 14), "corrected", 20, fg=mix(PAGE, GREEN, a), border=mix(PAGE, GREEN, a), anchor="ma")
         b = seg(t, 3.4, 4.0)
-        for n in range(4): text(d, (X + n * 200 + S[0] // 2, 165), str(n + 1), 28, 650, BLUE if n == 0 else SUBTLE, "ma", alpha=b)
+        for n in range(4): text(d, (X + n * 200 + S[0] // 2, 165), str(n + 1), 28, 650, OURS if n == 0 else SUBTLE, "ma", alpha=b)
         text(d, (X + 390, 400), "Judge's order", 24, 500, SUBTLE, "ma", alpha=b)
         h = seg(t, 4.2, 4.8)
         if h > 0:
@@ -1047,7 +1047,7 @@ def c_4_scores_explained():
         if q > 0:  # 1 image -> the share of images
             for n in range(20):
                 hit = n % 3 != 2; xx = X + 40 + n * 36
-                d.rounded_rectangle((xx, 640, xx + 26, 666), 5, fill=mix(PAGE, BLUE if hit else (222, 222, 222), seg(t, 5.2 + n * .04, 5.6 + n * .04)))
+                d.rounded_rectangle((xx, 640, xx + 26, 666), 5, fill=mix(PAGE, OURS if hit else (222, 222, 222), seg(t, 5.2 + n * .04, 5.6 + n * .04)))
             text(d, (X + 390, 700), "Score: share of images where it is first", 26, 500, SUBTLE, "ma", alpha=q)
             text(d, (X + 390, 790), "Guessing: 1 in 4 (25%)", 30, 600, (150, 150, 150), "ma", alpha=seg(t, 6.0, 6.6))
         # right: 3D, our order against the true order
@@ -1064,7 +1064,7 @@ def c_4_scores_explained():
             if s_ > 0: card(c, V[k], (RX + 652, y), alpha=s_, radius=6, shadow=False)
             j = ours.index(k)
             if ln > 0:
-                y0 = 190 + j * 80 + 33; y1 = y + 33; col = BLUE if j == n else (240, 120, 110)
+                y0 = 190 + j * 80 + 33; y1 = y + 33; col = OURS if j == n else (240, 120, 110)
                 xa, xb = RX + 120, RX + 640; xe = xa + (xb - xa) * ln
                 d.line((xa, y0, xe, y0 + (y1 - y0) * ln), fill=mix(PAGE, col, .9), width=4)
         sc = seg(t, 10.2, 10.8)
@@ -1074,8 +1074,8 @@ def c_4_scores_explained():
             text(d, (x0, y + 30), "0  luck", 22, 500, SUBTLE, "la", alpha=sc); text(d, (x1, y + 30), "same order  1", 22, 500, SUBTLE, "ra", alpha=sc)
             p = seg(t, 10.8, 11.8); xm = x0 + (x1 - x0) * .95 * p
             if p > 0:
-                d.ellipse((xm - 14, y - 7, xm + 14, y + 21), fill=BLUE)
-                text(d, (xm, y - 58), f"{.95 * p:.2f}", 36, 650, BLUE, "ma", alpha=p)
+                d.ellipse((xm - 14, y - 7, xm + 14, y + 21), fill=OURS)
+                text(d, (xm, y - 58), f"{.95 * p:.2f}", 36, 650, OURS, "ma", alpha=p)
         v.put(c)
     v.close()
 
@@ -1111,10 +1111,10 @@ def c_4_judge_progress():
             for k in range(4):
                 p = seg(t, 1.5 + 1.2 * k, 2.3 + 1.2 * k)
                 if p <= 0: continue
-                if k: d.line((xs[k - 1], yv(vals[k - 1]), xs[k - 1] + (xs[k] - xs[k - 1]) * p, yv(vals[k - 1] + (vals[k] - vals[k - 1]) * p)), fill=BLUE, width=6)
+                if k: d.line((xs[k - 1], yv(vals[k - 1]), xs[k - 1] + (xs[k] - xs[k - 1]) * p, yv(vals[k - 1] + (vals[k] - vals[k - 1]) * p)), fill=OURS, width=6)
                 if p >= 1:
-                    d.ellipse((xs[k] - 11, yv(vals[k]) - 11, xs[k] + 11, yv(vals[k]) + 11), fill=BLUE)
-                    text(d, (xs[k], yv(vals[k]) - 24), fmt.format(vals[k]), 28 if k == 3 else 22, 650 if k == 3 else 500, BLUE if k == 3 else SUBTLE, "md")
+                    d.ellipse((xs[k] - 11, yv(vals[k]) - 11, xs[k] + 11, yv(vals[k]) + 11), fill=OURS)
+                    text(d, (xs[k], yv(vals[k]) - 24), fmt.format(vals[k]), 28 if k == 3 else 22, 650 if k == 3 else 500, OURS if k == 3 else SUBTLE, "md")
             if held is not None:
                 h = seg(t, 7.2, 8.0)
                 if h > 0:

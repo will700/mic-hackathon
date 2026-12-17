@@ -3,8 +3,8 @@ and kept three questions" (the judge has no three scores: one rule per object, s
 shared/explorer/web/techniques.json (one paper each, coloured by family), the 219 entries of the team's experiment log
 shared/explorer/web/results/experiments.json (each a dot at the time it was logged, all alike: the log's 'kept' and 'dropped' are not shown, as
 'dropped' also holds runs that only crashed and 'kept' holds checks), then the 40 in their 8 families (two we could not use: they need the model, or
-two halves of the data), a bar for each thing we ran on the lamellae (corrected mask first, dev images), coloured by whether it is in judge v7 (blue),
-was dropped (amber) or left out though it worked (grey), how the vote that fails on lamellae works on vesicles, the recipe left for each kind of
+two halves of the data), a bar for each thing we ran on the lamellae (corrected mask first, dev images), coloured by whether it is in judge v7 (dark green, "ours"),
+was dropped (tan, "other") or left out though it worked (pale), how the vote that fails on lamellae works on vesicles, the recipe left for each kind of
 object, and last the one judge (Grounded's logo). Numbers from experiments.json, each next to its line below.
 
 usage:  ~/anaconda3/envs/manim/bin/manim -qh --fps 30 techniques_scene.py Techniques
@@ -12,14 +12,16 @@ usage:  ~/anaconda3/envs/manim/bin/manim -qh --fps 30 techniques_scene.py Techni
 import datetime as dt, json, os
 import numpy as np
 from manim import *
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(f"{HERE}/../../..")
 A = f"{REPO}/data/_work/video/manim_assets"; FONT_FILE = f"{REPO}/data/_work/video/clips/Inter.ttf"; F = "Inter Variable"
 T = json.load(open(f"{REPO}/shared/explorer/web/techniques.json"))["techniques"]
 E = json.load(open(f"{REPO}/shared/explorer/web/results/experiments.json"))["experiments"]
-BLUE_, AMBER_, GREY_, INK_, SUB_ = "#1d5fe0", "#e68c14", "#c4c4c4", "#141414", "#707070"
-FAM = ["#1d5fe0", "#2e9e4f", "#e82127", "#e68c14", "#28b8b0", "#8a5cd6", "#bf882c", "#5d7c38"]
-config.background_color = WHITE
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from frame_style import OURS as BLUE_, OTHER as AMBER_, INK as INK_, SOFT as SUB_, CATEGORIES as FAM, use_frame_motion
+GREY_ = "#dcd7c9"  # shared/video/frame.md: in the judge = 'ours', dropped = 'other', left out = the border tone; families in the logo's bands
+use_frame_motion()
 
 
 def paper(colour):

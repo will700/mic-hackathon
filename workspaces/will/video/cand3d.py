@@ -2,7 +2,7 @@
 # requires-python = ">=3.11"
 # dependencies = ["numpy", "scipy", "tifffile", "imagecodecs", "pyvista", "pillow"]
 # ///
-"""3D pictures of every candidate mask of one volume, all from the same camera, on a white page, for the data clips (clips.py).
+"""3D pictures of every candidate mask of one volume, all from the same camera, on the video's cream page, for the data clips (clips.py).
 
 usage: uv run cand3d.py [vesicles|placenta ...]
   vesicles : CryoET020, its 8 masks and the label: each vesicle as a small closed surface over a faint slice of the tomogram
@@ -26,7 +26,7 @@ def surface(vol, sigma, origin=(0, 0, 0), step=1):
 
 
 def shot(meshes, slab, path, focus, dist, elev, az, colour=TEAL):
-    p = pv.Plotter(off_screen=True, window_size=SIZE, lighting="none"); p.set_background("white")
+    p = pv.Plotter(off_screen=True, window_size=SIZE, lighting="none"); p.set_background("#f7f5ef")  # the video page, shared/video/frame.md
     if slab is not None:
         q, tex = slab; p.add_mesh(q, texture=tex, ambient=0.9, diffuse=0.2, specular=0)
     for m in meshes:

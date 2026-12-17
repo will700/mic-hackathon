@@ -30,7 +30,7 @@ PARTS = [
         ("4_judge_progress", "how the judge grew: Night 1 -> v5 -> v6 -> v7 on each object, and 68% on 37 new lamella images"),
         ("4a_tiny_diff", "the few pixels that differ"), ("4a_68_vs_25", "68% against guessing 25%"),
         ("4b_dial", "cautious, balanced, lenient"), ("4b_3d_order", "3D order 0.98 and 0.96"), ("4c_retrain", "5.5% to 3.1% against 3.8%"),
-        ("../beauty_vesicles_white", "3D: vesicles rising out of the tomogram"), ("../beauty_placenta_white", "3D: placenta block")]),
+        ("../beauty_vesicles_page", "3D: vesicles rising out of the tomogram"), ("../beauty_placenta_page", "3D: placenta block")]),
     ("5_end", "Part 5: why it matters", [
         ("5a_loop", "the whole loop"), ("5b_install", "one command, then the tool opens"), ("5c_end_card", "logo, link, QR code")]),
     ("figures", "Stills for the write-up (PNG, 1920 x 1080)", [
@@ -41,7 +41,7 @@ PARTS = [
         ("2a_judge_zoom_3_3d_volumes", "zoom-in: 3D volumes (Vesicles STAPLE EM & Placenta image-weighted vote)"),
         ("2a_judge_zoom_4_outputs", "zoom-in: Error map, Verdict & You (1 click)"),
         ("data_cards", ""), ("data_candidates", ""),
-        ("4_scores_explained", ""), ("4_judge_progress", ""), ("4a_68_vs_25", ""), ("4b_dial", ""), ("4b_3d_order", ""), ("4c_retrain", ""), ("../experiments_timeline_white", "")]),
+        ("4_scores_explained", ""), ("4_judge_progress", ""), ("4a_68_vs_25", ""), ("4b_dial", ""), ("4b_3d_order", ""), ("4c_retrain", ""), ("../experiments_timeline_page", "")]),
 ]
 
 
