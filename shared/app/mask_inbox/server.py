@@ -630,7 +630,7 @@ class App:
             quiet, slowest = time.time() - store.moved, max([c.get("seconds") or 0 for c in judged], default=0)
             done = runner.done() if mine else len(judged)
             left = len(all_) - done
-            pace = (time.time() - runner.began) / runner.finished if mine and runner.finished >= 3 else None  # a guess from one case is no guess
+            pace = (time.time() - runner.began) / runner.finished if mine and runner.finished >= 5 else None  # the first ones also start the judge, so a guess from them is far too long
             return {**base, "open": True, "boot": self.boot, "rev": store.rev, "mode": store.mode(),
                     "run": {"status": status, "mine": mine, "error": run.get("error"), "folder": run.get("folder"), "results": str(store.path), "object": run.get("object"), "called": run.get("called"),
                             "judge": run.get("judge", {}).get("name"), "placeholder": run.get("placeholder_scores", True) or any(c["placeholder_scores"] for c in judged), "queue": queue, "why": why, "drop": store.drop(waiting, ours) if mine and runner.watch else None, "series": series and {"case": series[0]["id"], "like": sorted(series[1], key=queue.index), "later": store.later([series[0]["id"], *series[1]])}, "notes": run.get("notes", []), "other_models": run.get("other_models", False),

@@ -19,7 +19,7 @@ args = ask.parse_args()
 SIZES = [s for s in ((1280, 800), (1440, 900), (1920, 1080)) if args.size in (None, s[0])]
 
 # Every frame: where the tip and the ring are, so that nothing can move and settle between two looks
-RECORD = """() => { window.frames_ = []; const look = () => { const t = document.querySelector('#tour'), r = (x) => { const b = x.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom].map((v) => Math.round(v * 2) / 2); };
+RECORD = """() => { window.frames_ = []; window.floats_ = 0; const look = () => { const z = document.querySelector('.frame:not([hidden]) .zoom'), pins = document.querySelector('.frame .pins'); if (z && pins.childElementCount && +getComputedStyle(pins).opacity > .1 && Math.abs(new DOMMatrix(getComputedStyle(z).transform).a - z.parentElement.style.getPropertyValue('--k')) > .02) floats_ += 1; const t = document.querySelector('#tour'), r = (x) => { const b = x.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom].map((v) => Math.round(v * 2) / 2); };
   if (t && !t.hidden && !t.querySelector('.ring').hidden) { const el = TOUR[tour.i].on(), b = el && around(el, TOUR[tour.i].more?.()); if (el) frames_.push({ says: tour.shown, tip: r(t.querySelector('.tip')), ring: r(t.querySelector('.ring')), el: [b.left, b.top, b.right, b.bottom].map((v) => Math.round(v * 2) / 2), page: JSON.stringify([...document.querySelectorAll('#app .part, #app #list li')].map((x) => Math.round(x.getBoundingClientRect().top))), at: performance.now() }); } requestAnimationFrame(look); }; look(); }"""
 # What of the page is covered in part by the tip, or crossed by the ring: every line of text, letter by letter, and in the panel every button, pin and scale
 CUT = """() => {
@@ -60,7 +60,7 @@ def judged_by(name, to):
 
 class Walk:
     def __init__(self, page, home, size, way, out):
-        self.page, self.home, self.size, self.way, self.out, self.k, self.n, self.seen, self.clicks, self.tips, self.flip = page, home, size, way, out, 0, 0, None, 0, [], False
+        self.page, self.home, self.size, self.way, self.out, self.k, self.n, self.seen, self.clicks, self.tips, self.flip = page, home, size, way, out, 0, 0, None, 0, [], set()
 
     def wrong(self, why, s=None):
         self.page.screenshot(path=f"{self.out}/WRONG.png")
@@ -71,7 +71,8 @@ class Walk:
         until, before = time.monotonic() + 60, None
         while time.monotonic() < until:
             if self.page.evaluate("tour.flip"):  # the mask as it was, for a moment, before the corrected one
-                if not self.flip: self.flip = True; assert self.page.locator("[data-look=before][aria-checked=true]").count(); self.shot({"none": True, "why": "The mask before their answers, for a moment"})
+                look = self.page.evaluate("$('[data-look][aria-checked=true]')?.dataset.look")  # the picture that is there for a moment, without words
+                if look not in self.flip and self.page.locator(".frame:not(.waiting)").count(): self.flip.add(look); self.shot({"none": True, "why": {"mask": "The mask, for a moment, and then the red over it", "before": "The mask before their answers, for a moment"}[look]})
                 before = None; self.page.wait_for_timeout(100); continue
             s = self.page.evaluate(NOW); key = json.dumps({k: s.get(k) for k in ("tip", "ring", "head", "text", "over", "none", "page")})
             if key == before and (not s.get("none") or self.page.locator("[data-ab], .answers, .foot, [data-again]").count()):
@@ -111,7 +112,9 @@ class Walk:
             if a["el"] == b["el"] and a["page"] == b["page"] and (a["ring"] != b["ring"] or a["tip"] != b["tip"]): self.wrong(f"T4: moved while nothing under it did: ring {a['ring']} to {b['ring']}, tip {a['tip']} to {b['tip']}", s)
         still = [f for f in frames if f["at"] > frames[0]["at"] + 400]
         if s["n"] > 1 and still and any(f["el"] != still[0]["el"] for f in still): self.wrong(f"T4: {s['what']} itself moved under the pointer, 0.4 s after the tip came: {still[0]['el']} to {still[-1]['el']}", s)
-        if "corrected" in s["head"] and not self.flip: self.wrong("it speaks of the corrected mask, and did not show the one before", s)
+        if s["n"] == 3 and "mask" not in self.flip: self.wrong("it speaks of the mask, and did not show it", s)
+        if "corrected" in s["head"] and "before" not in self.flip: self.wrong("it speaks of the corrected mask, and did not show the one before", s)
+        if s["n"] == 5 and self.page.evaluate("floats_"): self.wrong(f"the numbers floated over the image for {self.page.evaluate('floats_')} frames, as it zoomed out", s)
         # T5: the words are true now
         said = f"{s['head']} {s['text']}"
         if s["n"] == 2:
@@ -191,7 +194,15 @@ class Walk:
                 if p.locator(".answers").count(): self.answer(i); i += 1
                 else: self.press(".foot .main")
                 continue
-            if s["what"] == "take": self.press("#take", None); continue
+            if s["what"] == "take":
+                if not p.evaluate("document.activeElement.matches('[data-n=\"0\"] input')"): self.wrong("the keyboard does not begin at the first tick box", s)
+                if self.way == "keys":  # through the boxes and the pictures to the button
+                    for _ in range(9):
+                        if p.evaluate("document.activeElement.id") == "take": break
+                        p.keyboard.press("Tab")
+                    self.press("#take", "Enter")
+                else: self.press("#take")
+                continue
             if s["n"] in (5, 6):
                 blue = p.locator(".foot .main"); more = blue.count() and not blue.get_attribute("data-do")
                 if more and open_ < 1: open_ += 1; self.press(".foot .main"); continue  # look again once, and then decide

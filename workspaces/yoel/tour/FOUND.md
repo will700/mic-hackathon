@@ -23,7 +23,9 @@ The story holds and the numbers were true in all walks. What was wrong was mostl
 
 `test_tour.py` checks three of them from now on: the key lies inside the image, one open place is not called "some", and the tip does not lie on the list of places. The last one fails on the old page, as it should.
 
-## Recommended, not built
+## Recommended
+
+_17 Dec (C): 1 to 6 are built, and of the list for the demo below: 1, 7 and 9. `test_tour.py` checks 2, 3, 4 and 6._
 
 1. **Step 1: say what a mask is.** The whole tour speaks of masks and no tip explains the word. The first page shows one with the label "Mask", but whoever presses "Tour" in the inbox never sees that. Suggested: "A mask marks what is what in an image" / "The tool judges each one, without the right answer."
 2. **Step 3: show the mask before the red.** It says "where its mask is likely wrong" over an image without a mask: grey, with red. The coloured mask first appears in step 4. Suggested: the mask for about a second, then the error map, as step 5 does with before and after.

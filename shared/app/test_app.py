@@ -1636,9 +1636,9 @@ x = ask("/api/export", {{"what": "masks,decisions", "since": "all"}}); names = z
 
 
 def test_first_page():
-    """One short sentence, three ways in, and the credit that the licence of the picture asks for."""
+    """What it is in two short sentences, three ways in, and the credit that the licence of the picture asks for."""
     code = (HERE / "mask_inbox/web/start.js").read_text(encoding="utf-8")
-    assert len(re.search(r"ONE_LINE = '(.+)'", code)[1].split()) < 16 and code.count("${way(") == 3 and "Berger and Darrow" in code and "licenses/by/4.0" in code
+    assert len(re.search(r"ONE_LINE = '(.+)'", code)[1].split()) < 24 and code.count("${way(") == 3 and "Berger and Darrow" in code and "licenses/by/4.0" in code
 
 
 def test_find_a_folder():

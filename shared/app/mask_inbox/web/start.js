@@ -1,6 +1,6 @@
 // The first page, #/start: what the tool is, and the three ways in. And #/open, where a person opens a folder of their own, one step at a time: which one, then #/open/<folder>.
 // It uses $, esc, icon, ask and others from app.js. The demo (shared/app/demo) shows WHAT on its own first page.
-const ONE_LINE = 'Accepts the good masks, sends back the bad ones and asks you about the rest.';
+const ONE_LINE = 'Models draw masks on microscope images. This tool accepts the good ones, sends back the bad ones and asks you about the rest.';
 const WHAT = `<div class="hero"><div><h1>Segmentation check</h1><p>${ONE_LINE}</p><p>No right answer needed.</p></div>
     <figure><div><img src="start-image.webp" width="520" height="390" alt="A microscope image of a thin slab. There is a small dark hole in it."></div>
       <div><img src="start-mask.webp" width="520" height="390" alt="The same image with the mask on it. The slab is green, also over the hole. The hole is marked red."><span>Mask</span><em>Likely wrong</em></div></figure></div>`;

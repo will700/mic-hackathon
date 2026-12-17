@@ -55,7 +55,7 @@ function seriesView(lead) {
     catch { if (!here()) return; if (x) { x.bad = true; x.on = false; } }  // nobody saw it, so it waits
     ticks();
   })).then(() => requestAnimationFrame(() => requestAnimationFrame(() => {  // the second one comes when the first picture of it all is on the screen. On a slow computer that can be long after the drawing
-    if (here()) { seen = true; press.shown = performance.now(); ticks(); }
+    if (here()) { seen = true; press.shown = performance.now(); ticks(); if (document.activeElement === document.body) box(0)?.focus({ preventScroll: true }); }  // so the keyboard begins here, and not at the top of the page
   })));
   all.forEach((x, i) => (box(i).onchange = (e) => { if (meant()) x.on = e.target.checked; ticks(); }));
   document.querySelectorAll('.enlarge').forEach((b) => (b.onclick = () => {

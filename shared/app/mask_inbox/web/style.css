@@ -254,6 +254,7 @@ li:first-child .row { border-top: 0; }
 @keyframes breathe { to { background: #28282b; } }
 .nothing { color: var(--stage-subtle); }
 .zoomer { display: flex; gap: var(--s-1); }
+.frame .pins { transition: opacity .15s; } .frame .pins.late { opacity: 0; transition: none; }
 .frame .pin { position: absolute; transform: translate(-50%, -50%); border: 1.5px solid var(--stage); cursor: pointer; }
 .frame .pin[aria-current="true"] { box-shadow: 0 0 0 2px var(--mark); }
 /* The small map and the key lie 8 pixels inside the image, or beside it where there is room (152 and 290 pixels), but never over its edge. The clamp is an "if" */
@@ -354,6 +355,7 @@ details[open]:not(#export) > summary .icon { transform: rotate(180deg); }
 .opening h1:focus { outline: none; }
 .opening .where, .opening #kind { max-width: 640px; }
 .opening h3 { font-size: var(--t-16); color: var(--ink); }
+.opening #kind { min-height: 126px; align-content: start; }  /* the line about the numbers comes later, and must not push the button away */
 .opening #kind .choice button { min-height: 44px; padding: 0 18px; font-size: var(--t-16); }
 .opening #kind p, .opening .where { font-size: var(--t-14); }
 .opening .end { display: flex; gap: var(--s-3); margin-top: var(--s-4); }

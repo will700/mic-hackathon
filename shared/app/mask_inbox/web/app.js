@@ -700,13 +700,15 @@ function caseView(c, checking) {
     Object.assign(st, { step: 'check', more: false, arrived: true, flag: i, pick: null, view: null, lit: null, line: null, plain: false, naming: typeof got(i) === 'number' || got(i) === 'else' && !drawn(f) });
     panel(); aim(f); if (ab()) { near(f); drawPair(); }
   }
-  function result(_, keep = null) { Object.assign(st, { step: 'result', pick: keep, view: null, lit: null, k: 1 }); glide(); const p = places()[0]; if (p) st.z = p.f.z; panel(); draw(); glow(); }
+  function result(_, keep = null) {
+    if (st.k > 1) { const pins = $('.pins'); pins.classList.add('late'); setTimeout(() => pins.classList.remove('late'), 260); }  // the image zooms out under them
+    Object.assign(st, { step: 'result', pick: keep, view: null, lit: null, k: 1 }); glide(); const p = places()[0]; if (p) st.z = p.f.z; panel(); draw(); glow(); }
   // What was corrected lights up and settles, so the eye finds it
   function glow() {
     if (!fixed().length) return;
     if (tour.on && !tour.flip && !matchMedia('(prefers-reduced-motion: reduce)').matches) {  // in the tour they first see the mask as it was. The tip comes after that
       tour.flip = true; st.view = 'before'; draw();
-      return setTimeout(() => { if ($('.frame') === frame && st.view === 'before') { st.view = null; draw(); glow(); } tour.flip = false; }, 1200);
+      return setTimeout(() => { if ($('.frame') === frame && st.view === 'before') { st.view = null; draw(); glow(); } tour.flip = false; }, 2000);
     }
     const from = performance.now(), still_ = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const step = (t) => { const x = still_ ? 1 : Math.min(1, (t - from) / 900); st.glow = Math.round(240 - 60 * x * x); if ($('.frame') !== frame || st.step !== 'result') return; draw(); if (x < 1) requestAnimationFrame(step); };
@@ -815,7 +817,7 @@ function caseView(c, checking) {
     const l = Object.entries(count).sort((a, b) => b[1] - a[1]), it = `${c.slices > 1 ? `Slice ${slice(f.z)}: ` : ''}${name(f.by[j])}`;
     if (!n) return it;
     if (!l.length) return `${it}. The others draw it a little differently`;
-    return `${it}, ${l.map(([k, m], i) => `${n === 1 ? 'the other' : m === n ? (n === 2 ? 'both others' : `all ${n} others`) : i ? m : `${m} of ${n} others`} ${name(k)}`).join(', ')}`;
+    return `${it}, ${n === 1 ? 'the other' : n > 2 ? 'others' : l.length > 1 || l[0][1] > 1 ? 'the others' : 'one other'} ${l.map(([k]) => name(k)).join(' or ')}`;  // how many is the number beside it, and a second count would differ, as that one goes over every pixel
   }
   const slice = (z) => Math.min(c.raw[2], z * c.step[1] + 1);
   const spotRow = (m, i, pin, text, back_ = '') => `<div class="spot"><button data-at="${m}:${i}">${pin}<span>${text}</span></button>${back_}</div>`;
@@ -922,8 +924,13 @@ function caseView(c, checking) {
   ups = (e) => { if (e.key.toUpperCase() === ANSWERS.plain) plain(false); };
   st.z = flags()[0]?.z ?? Math.floor(c.slices / 2);
   checking && r === 'review' && open() >= 0 ? pick(open()) : result();
-  const img = new Image(); img.onload = () => { st.img = img; frame.classList.remove('waiting'); if ($('.frame') === frame) draw(); }; img.onerror = () => { frame.classList.remove('waiting'); if ($('.frame') === frame) $('.under').insertAdjacentHTML('afterbegin', '<span>The image could not be loaded. Reload the page.</span>'); }; img.src = picture(c, 'webp');
-  unpack(c).then((d) => { st.data = d; if ($('.frame') === frame) { draw(); worths(); } }, () => { if ($('.frame') === frame) $('.under').insertAdjacentHTML('afterbegin', '<span>The masks could not be loaded. Reload the page.</span>'); });
+  // In the tour the mask comes first, for a moment, and then the red over it: so they know what "its mask" is
+  const bare = tour.on && TOUR[tour.i].n === 3 && c.id === tour.id && st.step === 'result' && look_() === 'error' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (bare) { tour.flip = true; st.view = 'mask'; draw(); }
+  const red = () => { if (bare && st.view === 'mask') { st.view = null; if ($('.frame') === frame) draw(); } if (bare) tour.flip = false; };
+  const both = () => { if (bare && st.img && st.data) setTimeout(red, 1200); };
+  const img = new Image(); img.onload = () => { st.img = img; frame.classList.remove('waiting'); if ($('.frame') === frame) draw(); both(); }; img.onerror = () => { red(); frame.classList.remove('waiting'); if ($('.frame') === frame) $('.under').insertAdjacentHTML('afterbegin', '<span>The image could not be loaded. Reload the page.</span>'); }; img.src = picture(c, 'webp');
+  unpack(c).then((d) => { st.data = d; if ($('.frame') === frame) { draw(); worths(); } both(); }, () => { red(); if ($('.frame') === frame) $('.under').insertAdjacentHTML('afterbegin', '<span>The masks could not be loaded. Reload the page.</span>'); });
 }
 // What the judge says about a mask, in its order: any number of checks, any names. One that is the same for every image tells nothing
 const dull = (key) => { const l = ALL.filter((c) => c.masks.length).map((c) => best(c).reasons.find((r) => r.key === key)?.reason); return l.length > 5 && l.every((x) => x === l[0]); };
@@ -960,14 +967,14 @@ const one_ = () => /place(?!s)/.test($('.foot .main')?.textContent);  // it asks
 const waits = () => inRoute('review').filter((c) => c.status === 'done' && !told(c).length), clear_ = (c) => (c.masks.length > 1 && first(c, best(c)) ? best(c).flags[0].size : 0);
 const tourCase = () => waits().reduce((a, c) => (clear_(c) > (a ? clear_(a) : 0) ? c : a), null);
 const TOUR = [  // on: what the tip is about, and more: what is framed with it. lit: what stays light, if that is more. keep: what the tip must not cover. at: the page. until: what ends it. go: what its button does
-  { n: 1, at: () => '#/', on: () => $('#live .working') || $('.routes'), text: () => ['The tool judges every mask', 'It needs no right answer for that.'], until: () => !running() && performance.now() - tour.since > 2500 },
+  { n: 1, at: () => '#/', on: () => $('#live .working') || $('.routes'), text: () => ['The tool judges every mask', 'A mask is what a model marked in an image. No right answer is needed.'], until: () => !running() && performance.now() - tour.since > 3500 },
   { n: 2, at: () => '#/', on: () => $('.routes'), text: () => { const need = inRoute('review').length; return [`${ALL.length - need} of ${plural(ALL.length, 'image')} are done`, `You check only the other ${need}.`]; }, go: () => { location.hash = caseAt(tour.id); } },
   { n: 3, at: () => caseAt(tour.id), on: () => $('.frame:not([hidden]):not(.waiting)'), more: () => '.keys', keep: '.panel .part:first-child', text: () => ['This one needs you', 'Red is where its mask is likely wrong.'], go: () => $('#again')?.click(), until: () => !!$('[data-pick]') || answered() > 0 || settled(tour.id) },
   { n: 4, at: () => caseAt(tour.id), on: () => (answered() ? null : $('.answers') || $('.foot .main')), lit: '.case', keep: '.panel .part:not(#scores), .pair, .frame, .keys',  // for the first question. Then they know
     text: () => ($('.answers.pick') ? ['Only a person can tell', 'Look at both, then press A or B.'] : $('.answers') ? ['Only a person can tell', 'Look, then press your answer.'] : one_() ? ['This place is still open', 'Look at it first.'] : ['These places are still open', 'Look at them first.']), until: () => settled(tour.id) || answered() > 0 && !!$('.panel .head') },
   { n: 5, at: () => caseAt(tour.id), on: () => ($('.panel .head') && !tour.flip ? way_() || $('.foot .btn') : null), more: () => (way_() ? '' : '.foot .btn'), lit: '.case', keep: '.frame, .keys, .looks, .foot, .panel .part:not(#scores)',
     text: () => { const b = way_(); return b?.dataset.do === 'corrected' ? ['Your answers corrected the mask', 'Accept it.'] : b ? ['This mask fits your answers', 'Accept it.'] : $('.foot .main') ? [one_() ? 'One place is still open' : 'Some places are still open', `Look at ${one_() ? 'it' : 'them'}, or decide now.`] : ['No mask is clearly right', 'Accept one anyway, or send the image back.']; }, until: () => settled(tour.id) },
-  { n: 6, at: () => caseAt(tour.like), on: () => ($('.panel .head') ? way_() || $('.foot [data-do="accept"]') : null), lit: '.case', keep: '.frame, .keys, .looks, .foot', text: () => ['Here is another image', 'Does the mask fit? Then accept it.'], until: () => !tour.like || settled(tour.like) },
+  { n: 6, at: () => caseAt(tour.like), on: () => ($('.panel .head') ? way_() || $('.foot [data-do="accept"]') : null), lit: '.case', keep: '.frame, .keys, .looks, .foot', text: () => ['This image has only one mask', 'With nothing to compare, the tool asks you. If it fits, accept it.'], until: () => !tour.like || settled(tour.like) },
   { n: 6, at: () => seriesLink(tour.like), on: () => $('#take'), lit: '.series', keep: '.series > *', text: () => ['One look for a whole series', 'Then accept them all at once.'], until: () => !tour.like || !opens(CASES[tour.like]) },
   { n: 7, at: () => '#/', on: () => $('#export'), edge: true, text: () => [`${plural(inRoute('accept').length, 'mask')} ${inRoute('accept').length === 1 ? 'is' : 'are'} accepted`, 'Find them under Export. A lab\'s software can send images and collect masks by itself.'], go: () => tourEnd() },
 ];
@@ -1007,15 +1014,15 @@ function tourFrame() {  // follows the lit part on every frame, so scrolling, re
   if (dark) { box.hidden = false; tour.shown = ''; [...box.children].forEach((x, i) => { x.hidden = i > 0; }); Object.assign(box.children[0].style, { left: 0, top: 0, width: '100%', height: '100%' }); return; }
   box.hidden = !here && !lost; tour.info = here && !!step.go; $('#app').inert = tour.info;  // while a tip only explains, Tab stays in it
   if (box.hidden) { tour.shown = ''; return; }
-  const tip = $('.tip', box), ring = $('.ring', box); tip.hidden = false;
-  const W = innerWidth, H = innerHeight, g = 12, words = step.text(), last = step === TOUR.at(-1), says = `${tour.i} ${lost} ${words}`, size = `${W} ${H}`;
+  const tip = $('.tip', box), ring = $('.ring', box), flip = !lost && !!tour.flip; tip.hidden = false; tip.style.visibility = flip ? 'hidden' : '';
+  const W = innerWidth, H = innerHeight, g = 12, words = step.text(), last = step === TOUR.at(-1), says = `${tour.i} ${lost} ${flip} ${words}`, size = `${W} ${H}`;
   if (tour.shown !== says) {
-    const same = tour.shown.startsWith(`${tour.i} ${lost} `); tour.shown = says;
+    const same = tour.shown.startsWith(`${tour.i} ${lost} ${flip} `); tour.was = tour.shown.startsWith(`${tour.i} ${lost} true `); tour.shown = says;
     tip.innerHTML = `<p class="small subtle">${TOUR[tour.i].n} of ${TOUR.at(-1).n}</p><h2 id="tour-h">${esc(words[0])}</h2>${words[1] ? `<p>${esc(words[1])}</p>` : ''}<div>${last ? (DEMO ? '<span></span>' : '<button class="link" id="tour-lab">Connect your lab</button>') : '<button class="link" id="tour-x">Skip</button>'}${step.go ? `<button class="btn main" id="tour-n">${lost ? 'Go on' : last ? 'Finish' : 'Next'}</button>` : ''}</div>`;
     if ($('#tour-x')) $('#tour-x').onclick = () => tourEnd(true);
     if ($('#tour-lab')) $('#tour-lab').onclick = () => { memory('tour', false); location.assign('/#/connect'); };
-    if (step.go) { $('#tour-n').onclick = () => { step.go(); if (tour.on && !lost) tour.i += 1; }; if (!lost) $('#tour-n').focus({ preventScroll: true }); }
-    if (!same) { tour.size = tour.sign = ''; tour.wide = 0; if (!matchMedia('(prefers-reduced-motion: reduce)').matches) [tip, ring].forEach((x) => x.animate([{ opacity: 0 }, { opacity: 1 }], 160)); }
+    if (step.go) { $('#tour-n').onclick = () => { step.go(); if (tour.on && !lost) tour.i += 1; }; if (!lost && !flip) $('#tour-n').focus({ preventScroll: true }); }
+    if (!same) { tour.size = tour.sign = ''; tour.wide = 0; if (!matchMedia('(prefers-reduced-motion: reduce)').matches) (tour.was ? [tip] : [tip, ring]).forEach((x) => x.animate([{ opacity: 0 }, { opacity: 1 }], 160)); }
   }
   [...box.children].forEach((x) => { if (x !== tip) x.hidden = lost; }); $('.cover', box).hidden = !tour.info;
   let r = { left: 0, top: 0, right: 0, bottom: 0 };

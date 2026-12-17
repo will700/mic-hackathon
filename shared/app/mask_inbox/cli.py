@@ -4,7 +4,7 @@ from . import judge as judges
 from . import FORMAT, HERE, NAME, OBJECTS, PASSWORD, Problem, docs, kinds, say_utf8, version
 from .approved import quote, to_open
 
-ABOUT = f"""Judges masks that models drew on microscope images: accepts the good ones, sends back the bad ones, asks you about the rest.
+ABOUT = f"""Models draw masks on microscope images. This tool accepts the good ones, sends back the bad ones and asks you about the rest.
 
 Examples:
   {NAME} demo                               try it on sample images
