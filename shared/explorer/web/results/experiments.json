@@ -2364,6 +2364,39 @@
 "result": "K=10: 4.32% wrong pixels (random) to 3.38% (worst, diverse scenes), CI clear of 0; K=3 and 5 not; the oracle loses to random at K=5, so the run fails its own sanity check",
 "status": "kept",
 "source": "docs/notes/2026-12-16-overnight-plan-night-2.md"
+},
+{
+"date": "2026-12-17",
+"time": "08:40",
+"who": "Will (night 2 run)",
+"ds": "Lamella",
+"name": "Closed loop at 10, 15 and 20 corrected images (5 folds x 5 seeds)",
+"why": "Does the K=10 win repeat, and does it hold at larger budgets?",
+"result": "Worst + diverse scenes beats random by 0.70, 0.53, 0.47 pp wrong pixels at K=10/15/20 (all CIs clear of 0, 21-22 of 25 runs); judge-worst alone 0.42-0.48, also clear. Oracle no better than random at 10; arrival order worse",
+"status": "kept",
+"source": "docs/notes/2026-12-16-overnight-plan-night-2.md"
+},
+{
+"date": "2026-12-17",
+"time": "05:39",
+"who": "Will (night 2 run)",
+"ds": "MitoEM",
+"name": "Closed loop on mitochondria (structure the judge was not built for)",
+"why": "Does the label-free pick carry to a fourth structure?",
+"result": "Dice on 8 held-out volumes: least agreement 0.69 / 0.73 vs random 0.67 / 0.70 at K=3/5 (+0.017, +0.033); CIs cross 0",
+"status": "info",
+"source": "docs/notes/2026-12-16-overnight-plan-night-2.md"
+},
+{
+"date": "2026-12-17",
+"time": "08:18",
+"who": "Will (night 2 run)",
+"ds": "Lamella",
+"name": "judge100 on masks from our own 8 models (Fred's overfitting audit)",
+"why": "Does the learned pick's lead hold on masks from other models?",
+"result": "Corrected mask first among own-model masks: v6 without models 78.8% vs judge100 73.2% per sequence (-5.6 pp, CI -13.0 to +1.9). Its 83% vs 60% lead on the given masks does not carry over",
+"status": "dropped",
+"source": "docs/notes/2026-12-16-overnight-plan-night-2.md"
 }
 ]
 }

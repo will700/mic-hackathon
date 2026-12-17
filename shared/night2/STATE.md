@@ -7,8 +7,8 @@ Jobs started 23:18 from Will's T3 worktree (`~/.t3/worktrees/mic-hackathon/t3-df
 worktree's `shared/night2/` (all copied here). `n2-j100-audit2` was started by this runner and writes here. Caches: `data/_work/night2/`.
 
 ## Running
-- CPU #2 robustness: done 05:53 (`out_robustness_v7.md`). Not claimed: CPU #3 triage savings, GPU #4 R2.
-- `team-yoel-v6-own-models` ended 03:11 by its cap (hung since 01:24 after OOM kills); lamella complete, vesicles 33 volumes, placenta none. Not ours to restart.
+- Nothing of this runner's. `team-yoel-v6-own-models-volumes` (Will's side, team-run) is on vesicles; read its output read-only when it ends.
+- Earlier `team-yoel-v6-own-models` ended 03:11 by its cap (hung after OOM kills): lamella complete, vesicles 33 volumes, placenta none.
 
 ## Another session also works here (Will's side; commits 7801a5a, 285697c)
 - It runs `n2-cl-syn-v6` (GPU, 4B with 8 seeds + judge-v6 pick) and started `team-yoel-v6-own-models-volumes`. It wrote R1 (`out_r1_rcps_audit.md`),
