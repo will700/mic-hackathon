@@ -65,7 +65,7 @@ Yoel talks over the film, as a round picture in the bottom left corner.
 | 13.8 s | Then it asks, A or B? You click, and the right mask wins | One click on A. The app then says "Mask 3 fits what you saw" |
 | 18.4 s | And it all goes back to the lab | Microscope, segmentation, Grounded, and the arrow back |
 
-The films are on Yoel's laptop, in `data/_work/films/`: `yoel-part3.mp4` (clean) and `yoel-part3-preview.mp4` (with a stand-in circle and the words). How to make them again, or move the cuts to his voice: `workspaces/yoel/part3-film/README.md`. For his line in part 5 one new clip of about 5 seconds is still needed: the install line is typed and the tool opens.
+The films are on Yoel's laptop, in `data/_work/films/`: `yoel-part3.mp4` (clean) and `yoel-part3-preview.mp4` (with the words). How to make them again, or move the cuts to his voice: `workspaces/yoel/part3-film/README.md`. For his line in part 5 one new clip of about 5 seconds is still needed: the install line is typed and the tool opens.
 
 ### 4. Results (Will)
 
