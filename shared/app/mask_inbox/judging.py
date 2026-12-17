@@ -430,7 +430,7 @@ def judge_arrays(case, kind, judge, cuts, entry, seen):
     thumb = [int((W - w) / 2), int((H - h) / 2), max(1, int(w)), max(1, int(h))]
     entry.update(size=[W, H], slices=D, raw=[X, Y, Z], step=[f, fz], thumb=thumb, order=order, verdict=dict(said["verdict"]), why=said["why"], cuts=best["quality"] is not None and cuts(object, len(masks)) or None)
     if blind[order[0]] and "review" in said["verdict"].values():
-        entry["why"] = entry["limit"] = f"With {'one mask' if one else 'two masks'}, the tool cannot say where {'it is' if one else 'they are'} wrong. With three or more it compares them. Look for yourself."
+        entry["why"] = entry["limit"] = f"{said['why']} Look for yourself." if len(masks) > 2 else f"With {'one mask' if one else 'two masks'}, the tool cannot say where {'it is' if one else 'they are'} wrong. With three or more it compares them. Look for yourself."
     elif "review" in said["verdict"].values():
         entry["why"], entry["limit"] = question(best["flags"], names, one) or said["why"], said["why"]  # what to look at, and why it asks at all
     elif "reject" not in said["verdict"].values():

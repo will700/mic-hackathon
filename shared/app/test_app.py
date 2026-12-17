@@ -149,7 +149,7 @@ def test_binary_masks_and_volumes():
     ball = ((zz - 35) ** 2 + (yy - 150) ** 2 + (xx - 100) ** 2 < 400)
     save(f / "images/v.tif", (rng.normal(0, 1, ball.shape) - ball).astype(np.float32))
     for k in range(3):
-        save(f / f"masks/m{k}/v.tif", ((ball if k else ball & (xx < 100)) * 255).astype(np.uint8))  # 255, as many tools write it
+        save(f / f"masks/m{k}/v.tif", ((ball & (xx < 100) if not k else ball & (xx > 80 + k)) * 255).astype(np.uint8))  # 255, as many tools write it
     c = go(f, object="vesicle").cases["v"]
     assert c["status"] == "done" and c["slices"] == 35 and c["raw"] == [260, 300, 70] and c["step"] == [2, 2] and c["size"] == [130, 150], c
     p = c["masks"][0]["flags"][0]
@@ -2656,7 +2656,7 @@ def test_one_or_two_masks():
         v = go(f_, object=object); assert all(set(c_["verdict"].values()) == {"review"} and "three or more" in c_["why"] and len({m["rank_score"] for m in c_["masks"]}) == 1 and all(m["blind"] and m["quality"] is None for m in c_["masks"]) for c_ in v.cases.values()), v.cases
         app = App(); app.show(v.path); assert app.state(0, None)["run"]["why"] == ""
     # three masks of which two are the same count as two. And with three, red is only where another mask says something else
-    f_ = folder("twins", 1); shutil.copy(f_ / "masks/model_1/c0.tif", f_ / "masks/model_2/c0.tif"); c_ = go(f_).cases["c0"]; assert set(c_["verdict"].values()) == {"review"} and all(m["blind"] for m in c_["masks"]), c_
+    f_ = folder("twins", 1); shutil.copy(f_ / "masks/model_1/c0.tif", f_ / "masks/model_2/c0.tif"); c_ = go(f_).cases["c0"]; assert set(c_["verdict"].values()) == {"review"} and all(m["blind"] for m in c_["masks"]) and "1 of the 3 masks is a copy of another one" in c_["why"], c_
     a = np.frombuffer(gzip.decompress((go(folder("three red", 1)).path / "cases/c0.masks.gz").read_bytes()), "<u2").reshape(3, -1); assert ((a >> 10).any()) and all(len(set(f__["by"])) > 1 for m in go(TMP / "three red").cases["c0"]["masks"] for f__ in m["flags"])
     # a judge of their own, and three masks, are not touched by this
     all_red = judge_file("red", "def judge(image, masks, *a):\n    r = good(image, masks, None, v='review')\n    for x in r['masks']: x['map'] = np.ones(image.shape)\n    return r\n"); assert go(f, TMP / "own-red", spec=all_red).cases["c0"]["masks"][0]["flags"]
