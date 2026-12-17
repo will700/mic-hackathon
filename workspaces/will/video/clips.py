@@ -348,7 +348,7 @@ def c_4a_68_vs_25():
             d.rounded_rectangle((X, yy, X + bw, yy + 64), 12, fill=mix(PAGE, GREY_FILL, a))
             if val > 0: d.rounded_rectangle((X, yy, X + bw * val / 100, yy + 64), 12, fill=mix(PAGE, colr, a))
             text(d, (X + bw + 30, yy + 32), f"{round(val)}%", 56, 600, mix(PAGE, colr, a), "lm")
-        text(d, (W / 2, 950), "Corrected mask put first. Per milling sequence 65%, range 43 to 85%", 28, 400, SUBTLE, "ma", alpha=seg(t, 5.6, 6.2))
+        text(d, (W / 2, 950), "Corrected mask put first", 28, 400, SUBTLE, "ma", alpha=seg(t, 5.6, 6.2))
         v.put(c)
     v.close()
 
@@ -385,7 +385,7 @@ def c_4b_dial():
             xx = (W - 4 * 340) // 2 + n * 340 + 170
             text(d, (xx, 640), str(val), 88, 600, colr, "ma", alpha=seg(t, 1.0, 1.6))
             text(d, (xx, 750), lab, 30, 500, SUBTLE, "ma", alpha=seg(t, 1.0, 1.6))
-        text(d, (W / 2, 900), "37 held-back lamella images, 3 model masks each. Bad: more than 0.4% of pixels wrong", 26, 400, SUBTLE, "ma", alpha=seg(t, 1.2, 1.8))
+        text(d, (W / 2, 900), "37 held-back lamella images", 26, 400, SUBTLE, "ma", alpha=seg(t, 1.2, 1.8))
         v.put(c)
     v.close()
 
@@ -473,7 +473,7 @@ def c_2a_dropped():
                 tx = X + bw * val / 100 * g + 12; tw_ = d.textlength(s_, font=font(36, 600))
                 d.rectangle((tx, y + 8, tx + tw_ + 16, y + 56), fill=GREY_FILL if a > 0.99 else mix(PAGE, GREY_FILL, a))
                 text(d, (tx + 8, y + 32), s_, 36, 600, mix(PAGE, colr, seg(g, 0.8, 1)), "lm")
-        text(d, (W / 2, 990), "Lamella: how often the corrected mask comes first. The plain image fit we kept: 57% on the same test", 26, 400, SUBTLE, "ma", alpha=seg(t, 8.4, 9.0))
+        text(d, (W / 2, 990), "Lamella: corrected mask put first", 26, 400, SUBTLE, "ma", alpha=seg(t, 8.4, 9.0))
         v.put(c)
     v.close()
 
@@ -493,7 +493,7 @@ def c_4b_3d_order():
             text(d, (x + 350, 700), name, 34, 600, INK, "ma", alpha=a)
             text(d, (x + 350, 760), f"{float(val) * b:.2f}", 96, 600, BLUE, "ma", alpha=b)
             text(d, (x + 350, 880), sub, 28, 400, SUBTLE, "ma", alpha=b)
-        text(d, (W / 2, 990), "How well the judge's order of the masks matches their true order (1 = the same order)", 26, 400, SUBTLE, "ma", alpha=seg(t, 3.2, 3.8))
+        text(d, (W / 2, 990), "Our order against the true order (1 = the same)", 26, 400, SUBTLE, "ma", alpha=seg(t, 3.2, 3.8))
         v.put(c)
     v.close()
 
@@ -700,6 +700,187 @@ def c_5b_install():
         if o > 0:
             sc = 0.8 + 0.2 * ease_out((t - 3.1) / 0.9); w2, h2 = int(sw * sc), int(sh * sc)
             card(c, shot, ((W - w2) // 2, H - h2 - 60 + int(80 * (1 - o))), (w2, h2), alpha=o, radius=14)
+        v.put(c)
+    v.close()
+
+
+# ---------------------------------------------------------------- the data (for the data description)
+DATA = [("Lamella", "FIB-SEM, 2D", [("Images", "169"), ("Masks each", "4"), ("With the answer", "all 169"),
+                                      ("Size", "1536 × 1024 px, 8 or 16 bit"), ("Classes", "platinum, lamella, crack, vacuum")]),
+        ("Brain tissue, vesicles", "cryo-ET, 3D", [("Volumes", "47 tomograms"), ("Masks each", "8"), ("With the answer", "5"),
+                                                   ("Size", "512 × 512, 25 to 135 slices"), ("Voxel", "1.58 nm")]),
+        ("Placenta", "X-ray micro-CT, 3D", [("Volumes", "20"), ("Masks each", "10"), ("With the answer", "2"),
+                                            ("Size", "512 × 512 × 512"), ("Voxel", "0.81 µm")])]
+
+
+@clip
+def c_data_cards():
+    """The three datasets of challenge 1.8 with their facts (docs/notes/2026-12-15-challenge-1.8-brief-and-data.md, vesicle-first-numbers, placenta-first-look):
+    a picture with its label, then what we were given. Lamella: dev image img_0146 with its corrected mask."""
+    g, ms, pr = lamella("img_0146"); vs, vg = vesicle_slice(); ps, pg = placenta_slice()
+    pics = [Image.fromarray(overlay(g, ms[pr], SHOW, 0.42)), Image.fromarray(overlay(vs, vg.astype(int), {1: ONE}, 0.55)),
+            Image.fromarray(overlay(ps, pg.astype(int), {1: ONE}, 0.28))]
+    v = Video("data_cards", 10.0)
+    for t, _ in v:
+        c = page(); d = ImageDraw.Draw(c)
+        for n, ((name, kind, rows), im) in enumerate(zip(DATA, pics)):
+            x0 = 70 + n * 610; a = seg(t, 0.2 + 0.6 * n, 0.9 + 0.6 * n)
+            if a <= 0: continue
+            w_, h_ = fit(im.size, (540, 360))
+            card(c, im, (x0 + (540 - w_) // 2, 180 + (360 - h_) // 2 + int(20 * (1 - a))), (w_, h_), alpha=a)
+            text(d, (x0, 578), name, 34, 600, INK, alpha=a); text(d, (x0, 624), kind, 26, 400, SUBTLE, alpha=a)
+            for k, (key, val) in enumerate(rows[:3]):
+                b = seg(t, 2.2 + 0.25 * k + 0.4 * n, 2.8 + 0.25 * k + 0.4 * n)
+                y = 690 + k * 62
+                d.line((x0, y - 12, x0 + 540, y - 12), fill=mix(PAGE, LINE, b), width=2)
+                text(d, (x0, y + 4), key, 24, 400, SUBTLE, alpha=b)
+                text(d, (x0 + 540, y + 4), val, 24, 600 if k < 3 else 500, BLUE if k == 2 else INK, "ra", alpha=b)
+        v.put(c)
+    v.close()
+
+
+@clip
+def c_data_candidates():
+    """What we are given for one case of each dataset: every candidate mask, side by side (lamella img_0146: 4; vesicles CryoET020: 8, one slice;
+    placenta WL011: 10, the middle slice). They look nearly the same: the job is to put them in order without the answer."""
+    import glob
+    g, ms, pr = lamella("img_0146")
+    lam = [Image.fromarray(overlay(g, ms[k], SHOW, 0.45)) for k in "ABCD"]
+    vb = f"{REPO}/data/cryoet/CryoET_Synaptic_Vesicle"; vimg = tifffile.imread(f"{vb}/image/CryoET020.tiff").astype(np.float32)
+    gt = tifffile.imread(f"{vb}/sample_groundtruth/CryoET020_gt.tiff") > 0; z = int(np.argmax(gt.sum((1, 2))))
+    vs = grey_u8(ndi.gaussian_filter(vimg[z - 3:z + 4].mean(0), 1.2), 1, 99.5)
+    ves = [Image.fromarray(overlay(vs, (tifffile.imread(f)[z] > 0).astype(int), {1: ONE}, 0.6)) for f in sorted(glob.glob(f"{vb}/segmentations/CryoET020_pred_*.tif"))]
+    pb = f"{REPO}/data/placenta/Hackathon"; pimg = tifffile.imread(f"{pb}/image/WL011.tif").astype(np.float32); pz = pimg.shape[0] // 2
+    ps = grey_u8(ndi.gaussian_filter(pimg[pz], 0.7), 1, 99.5)
+    pla = [Image.fromarray(overlay(ps, (tifffile.imread(f, key=pz) > 0).astype(int), {1: ONE}, 0.35)) for f in sorted(glob.glob(f"{pb}/segmentations/WL011_pred_*.tif"))]
+    rows = [("Lamella", "4 masks of one image", lam, 4), ("Vesicles", "8 masks of one tomogram", ves, 8), ("Placenta", "10 masks of one volume", pla, 10)]
+    v = Video("data_candidates", 9.0)
+    for t, _ in v:
+        c = page(); d = ImageDraw.Draw(c)
+        for r, (name, sub, ims, n) in enumerate(rows):
+            y0 = 70 + r * 330; a = seg(t, 0.2 + 1.2 * r, 0.8 + 1.2 * r)
+            text(d, (70, y0 + 90), name, 34, 600, INK, alpha=a); text(d, (70, y0 + 136), sub, 24, 400, SUBTLE, alpha=a)
+            size = min(250, (1920 - 420 - 70 - (n - 1) * 12) // n)
+            for k, im in enumerate(ims):
+                b = seg(t, 0.4 + 1.2 * r + 0.08 * k, 0.9 + 1.2 * r + 0.08 * k)
+                if b <= 0: continue
+                w_, h_ = fit(im.size, (size, 250))
+                card(c, im, (420 + k * (size + 12), y0 + (250 - h_) // 2 + int(14 * (1 - b))), (w_, h_), alpha=b, radius=8)
+        v.put(c)
+    v.close()
+
+
+# ---------------------------------------------------------------- the architecture (methods)
+def arrow(d, a, b, colr=(150, 150, 150), w=4, p=1.0, head=14):
+    """A straight arrow from a to b, drawn up to the share p."""
+    a, b = np.array(a, float), np.array(b, float); e = a + (b - a) * p
+    if p <= 0: return
+    d.line([tuple(a), tuple(e)], fill=colr, width=w)
+    if p >= 1:
+        u = (b - a) / (np.linalg.norm(b - a) + 1e-9); n_ = np.array([-u[1], u[0]])
+        d.polygon([tuple(b), tuple(b - head * 1.4 * u + head * .8 * n_), tuple(b - head * 1.4 * u - head * .8 * n_)], fill=colr)
+
+
+def tag(d, x, y, s, colr, a):
+    f = font(20, 500); w = d.textlength(s, font=f) + 24
+    d.rounded_rectangle((x, y, x + w, y + 32), 16, fill=mix(PAGE, mix(PAGE, colr, .12), a), outline=mix(PAGE, colr, a), width=2)
+    d.text((x + 12, y + 16), s, font=f, fill=mix(PAGE, colr, a), anchor="lm"); return w + 8
+
+
+@clip
+def c_2a_architecture():
+    """The architecture for the video: few words, the voice says the rest."""
+    architecture("2a_architecture", words=False)
+
+
+@clip
+def c_fig_architecture():
+    """The same with every explanation, as a figure for the write-up (its last frame, fig_architecture.png)."""
+    architecture("fig_architecture", words=True)
+
+
+def architecture(name, words):
+    """How Grounded judges, from judge v7 (shared/app/mask_inbox/judge/v7/): a folder of masks, copies judged once, three questions (with the
+    objects each is used for), then the ranking, the error map and the verdict at one of three levels of care, a person on the unsure places, and
+    the corrected masks back to the lab. The last frame is the figure for the write-up."""
+    g, ms, pr = lamella("img_0146"); models = [k for k in "ABCD" if k != pr]
+    tw, th = 220, 147
+    thumbs = [Image.fromarray(g).resize((tw, th), Image.LANCZOS)] + [Image.fromarray(overlay(g, ms[k], SHOW, 0.45)).resize((tw, th), Image.LANCZOS) for k in models]
+    OBJ = {"Lamella": BLUE, "Vesicles": ONE, "Placenta": (140, 90, 40), "Any object": SUBTLE}
+    Q = [("Does it fit the image?", "Learns what each material looks like where all the masks agree, then scores each mask where they differ", ["Lamella", "Placenta"]),
+         ("Is it physically possible?", "A lamella is one slab: a mask that breaks it into pieces goes behind", ["Lamella"]),
+         ("Do the other masks back it up?", "Overlap with a vote of the other masks. No mask votes for itself", ["Lamella", "Vesicles", "Placenta", "Any object"])]
+    OUTS = [("Ranking", "every mask, best first"), ("Error map", "where each mask is probably wrong"), ("Verdict", "for each image, at one of three levels of care")]
+    ch, gap_ = (190, 22) if words else (140, 40)  # card height; the lean cards are shorter, with more room between
+    if not words:
+        OUTS = [("Ranking", "every mask, best first"), ("Error map", "likely mistakes"), ("Verdict", "")]
+    v = Video(name, 14.0, still=13.5)
+    for t, _ in v:
+        c = page(); d = ImageDraw.Draw(c)
+        # 1. the folder
+        a = seg(t, 0.2, 0.9)
+        text(d, (190, 250), "Your folder", 34, 600, INK, "ma", alpha=a)
+        if words: text(d, (190, 296), "an image or a volume,", 22, 400, SUBTLE, "ma", alpha=a); text(d, (190, 324), "and the masks of your models", 22, 400, SUBTLE, "ma", alpha=a)
+        for n, im in enumerate(thumbs):
+            b = seg(t, 0.3 + 0.15 * n, 0.8 + 0.15 * n)
+            if b > 0: card(c, im, (80 + 14 * n, 380 + 52 * n), alpha=b, radius=10)
+        if words:
+            text(d, (190, 712), "Copies are judged once", 22, 400, SUBTLE, "ma", alpha=seg(t, 1.2, 1.8))
+            text(d, (820, 928), "One or two masks: each is checked alone, and a person decides", 20, 400, SUBTLE, "ma", alpha=seg(t, 6.0, 6.6))
+        arrow(d, (345, 540), (420, 540), p=seg(t, 1.4, 1.9))
+        # 2. the judge: three questions
+        jb = seg(t, 1.8, 2.4)
+        if jb > 0:
+            d.rounded_rectangle((430, 170, 1210, 910 if words else 815), 22, fill=mix(PAGE, (248, 249, 252), jb), outline=mix(PAGE, LINE, jb), width=2)
+            text(d, (460, 196), "Judge v7", 30, 650, INK, alpha=jb)
+            text(d, (1180, 202), "no neural network · nothing to download", 22, 400, SUBTLE, "ra", alpha=jb)
+        for n, (q, how, objs) in enumerate(Q):
+            b = seg(t, 2.4 + 1.3 * n, 3.1 + 1.3 * n)
+            if b <= 0: continue
+            y = 260 + n * (ch + gap_) + (0 if words else 25)
+            d.rounded_rectangle((460, y, 1180, y + ch), 16, fill=mix(PAGE, (255, 255, 255), b), outline=mix(PAGE, BLUE, b), width=2)
+            d.ellipse((482, y + 24, 526, y + 68), fill=mix(PAGE, BLUE, b)); text(d, (504, y + 46), str(n + 1), 26, 650, (255, 255, 255), "mm")
+            text(d, (546, y + 28), q, 32, 600, BLUE, alpha=b)
+            for k, ln in enumerate(wrap(how, font(22, 400), 600, d)[:2] if words else []):
+                text(d, (546, y + 80 + k * 30), ln, 22, 400, TEXT, alpha=b)
+            x = 546
+            for o in objs: x += tag(d, x, y + ch - 46, o, OBJ[o], b)
+        # 3. what comes out
+        arrow(d, (1215, 540), (1290, 540), p=seg(t, 6.4, 6.9))
+        for n, (h, sub) in enumerate(OUTS):
+            b = seg(t, 6.8 + 0.5 * n, 7.4 + 0.5 * n)
+            if b <= 0: continue
+            y = 260 + n * (ch + gap_) + (0 if words else 25)
+            d.rounded_rectangle((1300, y, 1600, y + ch), 16, fill=mix(PAGE, (255, 255, 255), b), outline=mix(PAGE, LINE, b), width=2)
+            text(d, (1324, y + 28), h, 32, 600, INK, alpha=b)
+            for k, ln in enumerate(wrap(sub, font(22, 400), 250, d)[:2]):
+                text(d, (1324, y + 80 + k * 30), ln, 22, 400, SUBTLE, alpha=b)
+            if n == 2:
+                x = 1324
+                for lab, colr in (("Accept", GREEN), ("Ask you", BLUE), ("Send back", RED)):
+                    text(d, (x, y + ch - 44), lab, 20, 600, colr, alpha=b); x += d.textlength(lab, font=font(20, 600)) + 10
+        cm = seg(t, 8.4, 9.0)
+        text(d, (1450, 880 if words else 800), "cautious · balanced · lenient", 22, 500, SUBTLE, "ma", alpha=cm)
+        # 4. a person, and back to the lab
+        arrow(d, (1605, 540), (1660, 540), p=seg(t, 9.2, 9.6))
+        b = seg(t, 9.5, 10.1)
+        if b > 0:
+            d.rounded_rectangle((1670, 400, 1880, 680), 16, fill=mix(PAGE, (255, 255, 255), b), outline=mix(PAGE, LINE, b), width=2)
+            text(d, (1775, 424), "You", 32, 600, INK, "ma", alpha=b)
+            for k, ln in enumerate(["answer A or B", "where it is", "unsure"] if words else ["A or B?"]):
+                text(d, (1775, 476 + k * 30), ln, 22, 400, SUBTLE, "ma", alpha=b)
+            for k, (lab, colr) in enumerate((("A", BLUE), ("B", GREY_FILL))):
+                x = 1712 + k * 70; d.rounded_rectangle((x, 606, x + 56, 656), 10, fill=mix(PAGE, colr, b))
+                text(d, (x + 28, 631), lab, 28, 650, (255, 255, 255) if k == 0 else INK, "mm", alpha=b)
+        lp = seg(t, 10.4, 11.8)  # the loop back: corrected masks go to the lab, the model is retrained
+        if lp > 0:
+            pts = [(1775, 690), (1775, 990), (190, 990), (190, 752)]
+            seglen = [abs(pts[i + 1][0] - pts[i][0]) + abs(pts[i + 1][1] - pts[i][1]) for i in range(3)]; todo = lp * sum(seglen)
+            for i in range(3):
+                q = min(1.0, todo / seglen[i]) if todo > 0 else 0
+                if q > 0: arrow(d, pts[i], pts[i + 1], colr=BLUE, w=4, p=q, head=14 if i == 2 else 0)
+                todo -= seglen[i]
+            text(d, (980, 1000), "Export: the right masks go back to the lab, to train a better model" if words else "Back to the lab", 24, 500, BLUE, "ma", alpha=seg(t, 11.4, 12.0))
         v.put(c)
     v.close()
 
