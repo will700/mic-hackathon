@@ -70,9 +70,8 @@ class Walk:
         """What is there once it holds still."""
         until, before = time.monotonic() + 60, None
         while time.monotonic() < until:
-            if self.page.evaluate("tour.flip"):  # the mask as it was, for a moment, before the corrected one
-                look = self.page.evaluate("$('[data-look][aria-checked=true]')?.dataset.look")  # the picture that is there for a moment, without words
-                if look not in self.flip and self.page.locator(".frame:not(.waiting)").count(): self.flip.add(look); self.shot({"none": True, "why": {"mask": "The mask, for a moment, and then the red over it", "before": "The mask before their answers, for a moment"}[look]})
+            if look := self.page.evaluate("tour.flip && ($('[data-look][aria-checked=true]')?.dataset.look || 'none')"):  # a picture that is there for a moment, without words. Asked in one go, as it changes meanwhile
+                if look in ("mask", "before") and look not in self.flip and self.page.locator(".frame:not(.waiting)").count(): self.flip.add(look); self.shot({"none": True, "why": {"mask": "The mask, for a moment, and then the red over it", "before": "The mask before their answers, for a moment"}[look]})
                 before = None; self.page.wait_for_timeout(100); continue
             s = self.page.evaluate(NOW); key = json.dumps({k: s.get(k) for k in ("tip", "ring", "head", "text", "over", "none", "page")})
             if key == before and (not s.get("none") or self.page.locator("[data-ab], .answers, .foot, [data-again]").count()):
