@@ -389,8 +389,7 @@ function caseView(c, checking) {
   const unseen = (j) => c.masks[j].flags.map((f, i) => i).filter((i) => answers()[`${j}:${i}`] == null && told(c).every((t) => t.m === j || t.m === 's' || t.f.by.join() !== c.masks[j].flags[i].by.join() || apart(t.f, c.masks[j].flags[i])));
   // Of those, the ones to ask about now. The rest waits behind a quiet button, which adds ROUND more
   const due = (j) => unseen(j).filter((i) => i < (st.round[j] ?? first(c, c.masks[j])));
-  const nextOf = (j) => due(j).find((i) => !c.masks[j].flags[i].tangled) ?? due(j)[0];  // in their order, but one where A and B are only a tangle of lines comes last. Only in volumes: tangled() in judging.py
-  const open = () => nextOf(st.mask) ?? -1;
+  const open = () => due(st.mask)[0] ?? -1;
 
   const top = () => { const queueNow = inRoute(r), at = queueNow.indexOf(c), go = (k) => queueNow[k] && link(queueNow[k]); return `<header class="top">${brand()}<a class="btn quiet" href="#/">${icon('back')}All images</a>
     <h1 class="strong">${named(c.id)}</h1>${routeChip(r)}<span class="grow">${noteHtml()}</span><span class="hide-small late">${docsLink('#checking-images')}</span>
@@ -828,7 +827,9 @@ function caseView(c, checking) {
     if (!n) return '';
     const many = (k, w) => (n < MOST ? plural(k, w) : `${k} or more ${w}s`), rows = doubts(j).map(({ f, i }, k) => spotRow(j, i, `<span class="pin">${k + 1}</span>`, against(f, j), `<span class="worth num" data-worth="${i}"></span>`)).join('');
     if (r !== 'accept' && first(c, c.masks[j])) return `<div class="part"><h3>${compared(c) ? 'Likely' : 'May be'} wrong</h3><span class="worth-head">${others > 1 ? 'Disagree' : 'Doubt'}</span>${rows}</div>`;
-    return `<div class="part"><details id="doubts" ${st.doubts ? 'open' : ''}><summary>${r !== 'accept' ? many(n, 'less clear place') : `${many(n, 'place')} in doubt`}${icon('down')}</summary>${rows}</details></div>`;
+    // Of an accepted image: what they are, and not how many, as that reads like a reason against it. The number is inside
+    const what = r !== 'accept' ? many(n, 'less clear place') : others > 1 ? 'Where other masks differ' : others ? 'Where the other mask differs' : 'Where the tool has some doubt', all = doubts(j).length;
+    return `<div class="part"><details id="doubts" ${st.doubts ? 'open' : ''}><summary>${what}${icon('down')}</summary>${r === 'accept' && n > all ? `<p class="small">The first ${all} of ${many(n, 'place')}.</p>` : ''}${rows}</details></div>`;
   }
   function panel() {
     drawnFor = JSON.stringify(said(c));
@@ -882,7 +883,7 @@ function caseView(c, checking) {
       b.onclick = () => aim(f);
     });
     if ($('#now')) $('#now').onclick = result;
-    if ($('#again')) $('#again').onclick = () => { const j = sel(); st.mask = j; st.last = null; if (!due(j).length) st.round[j] = unseen(j).slice(0, ROUND).at(-1) + 1; pick(nextOf(j)); };
+    if ($('#again')) $('#again').onclick = () => { const j = sel(); st.mask = j; st.last = null; if (!due(j).length) st.round[j] = unseen(j).slice(0, ROUND).at(-1) + 1; pick(due(j)[0]); };
     if ($('#reask')) $('#reask').onclick = () => { const x = told(c).filter((x) => vague_(x) && (x.f.sure || !compared(c)))[0]; st.mask = x.m; st.last = null; pick(x.i); };
     if ($('#missed')) $('#missed').onclick = drawing;
     if ($('#own')) $('#own').onclick = drawing;

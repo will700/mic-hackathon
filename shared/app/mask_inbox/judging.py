@@ -22,6 +22,7 @@ MOST_OF_IT = .5     # a map of one or two masks that marks more than this share 
 SUSPECT = 0.5                              # a pixel of the judge's map counts as likely wrong from here up
 LEAST, LEAST_DEEP, LEAST_ALONE = 200, 60, 4 # smallest place in display pixels: in a flat image, in a volume, and with one mask. Chosen in workspaces/yoel/one-answer
 WINDOW = 96                                # of a place in a volume, at most this many display pixels of a slice are asked about, so that a person sees what it is about
+ASKED = 6                                  # how many places the page asks about at first: ROUND in app.js
 TANGLED = 30                               # a question about a volume whose two pictures have more separate pieces than this is asked last, as nobody can see what it is about. On 10 volumes the first one had up to 14, or 66 and 68
 MOST = 24                                  # how many places to keep. 63 fit in the file. The page asks about a few of them
 DISK = np.hypot(*np.mgrid[-3:4, -3:4]) < 3.5  # a bridge thinner than this, in display pixels, does not join two places
@@ -227,7 +228,7 @@ def tangled(mine, theirs):
 
 
 def places(bad, masks, i, least, doubt):
-    """The error map of mask i as a short list of places: the sure ones first, the biggest first in each group. Each says what every
+    """The error map of mask i as a short list of places: the sure ones first, the biggest first in each group, and in a volume one that nobody can read later. Each says what every
     mask has there. Also a picture with the number of the place in each of its pixels. doubt: how strong the
     doubt is in each pixel, from 0 to 1. With two other masks or more it is the share of them that disagree."""
     lab, n = apart(bad, masks, i, least)
@@ -265,6 +266,13 @@ def places(bad, masks, i, least, doubt):
             mine = masks[i][box][here]
             if tangled(mine, np.where(region[here], 255 if found[-1]["others"] is None else found[-1]["others"], mine)):
                 found[-1]["tangled"] = True
+    # Of those that are asked about, the tangled ones come last. Here, so that the list, the numbers on the image and the questions agree by themselves
+    asked = min(ASKED, sum(f["sure"] for f in found) or len(found))
+    order = sorted(range(asked), key=lambda n: found[n].get("tangled", False))
+    if order != list(range(asked)):
+        table = np.arange(MOST + 1, dtype=np.uint8)
+        table[np.array(order) + 1] = np.arange(1, asked + 1)
+        found[:asked], number = [found[n] for n in order], table[number]
     return found, number
 
 

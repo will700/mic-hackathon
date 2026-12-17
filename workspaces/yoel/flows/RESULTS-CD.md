@@ -79,7 +79,7 @@ under the names of their files and in the order of the page. The error map and t
 
 ### Which question comes first (17 Dec, 03:40)
 
-The first placenta question was still hard inside its window: A and B were both a tangle of lines. Tried on 10 volumes (4 placenta, 6 vesicle), looking at the first question of 8 of them: **a place with more than 30 separate pieces between the corners, A and B together, is asked last** (`tangled()` in `judging.py`, `nextOf()` in `app.js`).
+The first placenta question was still hard inside its window: A and B were both a tangle of lines. Tried on 10 volumes (4 placenta, 6 vesicle), looking at the first question of 8 of them: **a place with more than 30 separate pieces between the corners, A and B together, is asked last** (`tangled()` in `judging.py`; since 17 Dec, morning, it also stands last in the list, so the questions begin with 1).
 
 | | First question before | Now |
 |---|---|---|
