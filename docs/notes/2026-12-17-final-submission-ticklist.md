@@ -64,6 +64,9 @@ State: branch `submission` exists with README, `LICENSE` (MIT), the app and both
 - [ ] Fred and Yoel: the uncut takes `workspaces/fred/recording/fred-long.mp4` (53 MB) and `workspaces/yoel/recording/yoel-raw.mp4` (25 MB) become public too. Yes, or delete them from `main` first?
 - [ ] Will: the repository's "About" still says "MIC hackathon project", with no website and no topics
 - [ ] The caution block at the top of `README.md` on `main` and the STOP block in `AGENTS.md` taken out once the links are in
+**Links, checked 21:40 (Will with Claude):** `submission` rebuilt and pushed (`760a441`, from `main` at `b64d4eb`); it still shows `[VIDEO LINK]` and `[SUMMARY LINK]`, as nobody has either address yet. Every web address in any file of the public version was tried (128): all answer, the five Zenodo downloads and the demo's Pyodide included, except the 18 that lead to this repository, which open once it is public; each of their paths exists on `main` or `submission`. https://try-grounded.vercel.app serves the same files as `main`. https://seg-explorer.vercel.app is one commit behind (Fred's mend of one paper's label; deploy request for Yoel in `AGENTS.md`). The film and the two-page draft show the right addresses. No broken link between pages on `main`.
+**When the two addresses exist, they go in these places:** `VIDEO` and `SUMMARY` in `workspaces/yoel/public/build.py`, then rebuild and push; `\videolink` in `workspaces/fred/writeup/summary.tex`, then the PDF again; the two "URL is written down here" lines above; the form. Then take out the caution block of `README.md` and the STOP block of `AGENTS.md`.
+- [ ] After the release `video-media` is deleted, its link in `workspaces/fred/video/README.md` leads nowhere (Fred: say there where the clips are kept)
 - [ ] Yoel's 12 branches `yoel/*` become public as well (11 are not merged into `main`). Harmless; delete only if Yoel wants
 
 ## 2. What the challenge organisers (RFI) score
