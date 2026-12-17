@@ -116,7 +116,7 @@ The film is in the repo: `workspaces/yoel/part3-film/yoel-part3.mp4` (21.5 s, no
 
 **WILL:** The masks we're evaluating agree on 99% of pixels, so we're hunting tiny mistakes.
 
-**WILL:** It's like marking a maths olympiad champion: you have to find the one answer they got wrong.
+**WILL:** And only first place counts: second best scores zero.
 
 **WILL:** On 37 new lamella images, it ranks the best of four masks first 68% of the time.
 
@@ -124,7 +124,7 @@ The film is in the repo: `workspaces/yoel/part3-film/yoel-part3.mp4` (21.5 s, no
 
 **WILL:** The user picks one of three modes to suit their data: the most cautious accepted 19 of 37 masks, and all 19 were good; the most lenient accepted 28, and 26 were good.
 
-_Changed 17 Dec, ~19:30 (Will's fourth pass): the judge is not "the best check for each dataset": that made it look like a choice of three. It combines several checks for each kind of data, and the picture names them (lamella: image fit, borders on image edges, one piece and no holes; vesicles: STAPLE with six or more masks, middle overlap with three to five; placenta: a vote weighted by image fit; copies judged once; with one or two masks a person decides). The three modes are "picked by the user to suit their data". **Open, Will decides:** what replaces the maths olympiad line in part 4, which he does not want; it has to say why 68% is a hard score._
+_Changed 17 Dec, ~19:30 (Will's fourth pass): the judge is not "the best check for each dataset": that made it look like a choice of three. It combines several checks for each kind of data, and the picture names them (lamella: image fit, borders on image edges, one piece and no holes; vesicles: STAPLE with six or more masks, middle overlap with three to five; placenta: a vote weighted by image fit; copies judged once; with one or two masks a person decides). The three modes are "picked by the user to suit their data". The maths olympiad line in part 4 is out (Will); in its place, why 68% is a hard score: "And only first place counts: second best scores zero." The picture is the best mask beside the second best of the same dev image, with the pixels that differ lit up._
 
 _Changed 17 Dec, ~18:40 (Will's third pass): the techniques are named (image fit; STAPLE, and so "3D vesicles", as the placenta vote is weighted another way); the maths olympiad champion is back, in place of the "strict test" line; the dial counts the accepted masks that were good (19 of 19, 26 of 28); the end is "give it a go". **Yoel's parts 3 and 5 are his own recording now** (`workspaces/yoel/recording/`), so his lines are as he said them: only the caption under "The error map" is new ("The shade of red shows how likely it is wrong"), laid over his film in the edit._
 

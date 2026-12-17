@@ -32,10 +32,12 @@ for n,c in enumerate((2,1,4,0)):
     q=N.distance_transform_edt(np.pad((m[0]==c)&~apart&((c!=0)|(N.gaussian_filter(g[...,0],4)>70)),1))[1:-1,1:-1];y,x=np.unravel_index(q.argmax(),q.shape);h=int(max(14,min(q[y,x]*.7,60)));y=min(max(y,h),im.shape[0]-h);x=min(max(x,int(1.5*h)),im.shape[1]-int(1.5*h));save(Image.fromarray(g[y-h:y+h,x-int(1.5*h):x+int(1.5*h)].astype('uint8')).resize((720,480),Image.LANCZOS),f'p{n}')
 fit=[x['pillars']['image_fit']['score'] for x in o['masks']]
 w,k=N.label(N.binary_dilation(m[worst]!=m[t],iterations=3));z=np.bincount(w.ravel());z[0]=0;spot=[int(v.mean()) for v in np.where(w==z.argmax())][::-1]
+# the second best mask, and where it differs from the best one
+sec=int(np.argsort(wrong)[1]);d2=m[sec]!=m[t];f=paint(m[sec]);save(f,'second');f[N.binary_dilation(d2,iterations=1)]=(232,33,39);save(f,'second_diff');w2,_=N.label(N.binary_dilation(d2,iterations=3));z2=np.bincount(w2.ravel());z2[0]=0;spot2=[int(v.mean()) for v in np.where(w2==z2.argmax())][::-1]
 import qrcode;q=qrcode.QRCode(border=0,box_size=12);q.add_data('https://try-grounded.vercel.app');q.make(fit=True);q.make_image(fill_color='#1a1a18',back_color='white').save(OUT/'qr.png')
 l,n=N.label(N.binary_dilation(apart,iterations=6));z=np.bincount(l.ravel());z[0]=0;y,x=np.where(l==z.argmax());box=[int(x.min()),int(y.min()),int(x.max()),int(y.max())]
 pair=np.mean([(m[i]==m[j]).mean() for i in range(4) for j in range(i)])*100
-json.dump(dict(image=I,size=im.shape[::-1],rank=rank,true=[int(i) for i in np.argsort(wrong)],wrong=wrong,corrected=t,verdict=o['verdict'],worst=worst,box=box,fit=fit,spot=spot,pair=pair,differ=float(d.mean()*100)),open(OUT/'scene.json','w'))
+json.dump(dict(image=I,size=im.shape[::-1],rank=rank,true=[int(i) for i in np.argsort(wrong)],wrong=wrong,corrected=t,verdict=o['verdict'],worst=worst,box=box,fit=fit,spot=spot,second=sec,spot2=spot2,differ2=float(d2.mean()*100),pair=pair,differ=float(d.mean()*100)),open(OUT/'scene.json','w'))
 print(open(OUT/'scene.json').read())
 for n in('vesicles','placenta'):
     v=REPO/f'data/_work/video/beauty_{n}_page.mp4'
