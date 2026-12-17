@@ -35,3 +35,27 @@ Grounded is available at https://try-grounded.vercel.app; the code and both 3D r
 - **Kept to what is safe to say:** no "never seen" for the 37 images, nothing about our later versions being better on them, the 3D order compares masks and does not merge them into a true mask, and the Accept limit on other models' masks is stated.
 - **Before it goes in the form:** the repository address in the last line only works once the repository is public. The form's description has no room for the limits, so the write-up must carry them.
 - `[?]` Fred, Giorgia: does the short one lead with the right result? It gives lamella 68% and both 3D orders; the retraining result (5.5% to 3.1%) did not fit.
+
+## For YouTube: the description under the video (draft, Fred with Claude, 17 Dec, ~23:00)
+
+Shorter than the 500-word version, as YouTube shows only the first two lines before "more". The chapter times follow `workspaces/fred/video/TIMINGS.md` (2:10); check them against the final upload. YouTube needs the first at 0:00, at least three, each at least 10 s. The GitHub links work only once the repository is public.
+
+> Which segmentation mask can you trust when there is no ground truth? Grounded ranks every candidate mask, shows where the best one is probably wrong, and sorts each image into Accept, Review or Reject. No neural network, nothing to download.
+>
+> Try it in your browser: https://try-grounded.vercel.app
+> Code and our 3D rankings: https://github.com/will700/mic-hackathon
+> All 40 methods we reviewed: https://github.com/will700/mic-hackathon/blob/submission/docs/methods-reviewed.md
+>
+> Our entry to challenge 1.8, "Segmentation quality assessment without ground truth" (Rosalind Franklin Institute), at the Machine Learning for Microscopy Hackathon 3, December 2026.
+>
+> On 37 held-out lamella images, Grounded put the expert-corrected mask first of four 68% of the time (chance 25%). On the labelled 3D volumes its order matched the true order at 0.98 for vesicles and 0.96 for placenta.
+>
+> 0:00 The problem
+> 0:25 How it judges
+> 1:08 The tool
+> 1:29 Results
+> 1:58 Try it
+>
+> Giorgia Riley, Fred Levy, Will Talbott, Yoel Gal
+>
+> #microscopy #segmentation #machinelearning #electronmicroscopy
