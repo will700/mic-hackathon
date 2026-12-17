@@ -41,9 +41,9 @@ Change any line that doesn't sound like you; keep the numbers and the limits as 
 
 *Cut to one lamella image. Its four masks flick over it. Brain tissue and placenta appear beside it at the end.*
 
-**GIORGIA:** Segmentation models save us labelling by hand.
+**GIORGIA:** Automated segmentation models save us labelling by hand.
 
-**GIORGIA:** But with no ground truth, which one do you trust?
+**GIORGIA:** But with no ground truth, how can we trust the segmentation output?
 
 **GIORGIA:** Here are four masks of one FIB-SEM image.
 
@@ -61,7 +61,7 @@ _Changed 17 Dec, ~14:40 (Will: "techniques oversimplifies what we tested and wha
 
 **FRED:** Using Valency, we reviewed forty published methods for scoring a segmentation.
 
-**FRED:** Then we ran over two hundred experiments on our own compute.
+**FRED:** Then we ran over two hundred experiments, testing these methods alone and combined on our data.
 
 **FRED:** One example finding: on our 2D lamellae, image fit is the best check: it learns what each material looks like where the masks agree, then scores each mask where they differ.
 
@@ -70,6 +70,8 @@ _Changed 17 Dec, ~14:40 (Will: "techniques oversimplifies what we tested and wha
 **FRED:** For more detail on all forty, check out our GitHub.
 
 **FRED:** Grounded combines several checks for each kind of data, and gives a ranking, an error map and a verdict.
+
+_Changed 17 Dec, ~20:30 (Fred's review of Will's 2:12 film; Fred with Claude): Giorgia says "Automated segmentation models" and "how can we trust the segmentation output?"; Fred's experiments line says what they were ("testing these methods alone and combined on our data"), and the caption under 219 says the same in place of "on our own compute". In `scenes.html` (2b): the footnote "Copies of a mask are judged once. With one or two masks, a person decides." is gone, and the third verdict reads "Needs human review" in place of "Ask a person". Still open from Fred: the image-fit finding at 0:35 looks basic, is it the best way to show the judge? And the wording of 4b (1:46), to come back to._
 
 _Changed again 17 Dec, ~18:00 (Will's second pass): the audits are out (not clear what they are); the 219 experiments come first and the two techniques are given as findings of them; a new line points to `docs/methods-reviewed.md` (all 40 methods, their papers, and where each fits), while the papers flick past._
 
