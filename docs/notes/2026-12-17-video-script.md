@@ -1,6 +1,6 @@
 # The script of our video
 
-_2026-12-17, Yoel with Claude. Source: the team call of 17 Dec, steers from Yoel and Fred the same day, and how each of us explains things on our calls of 15 to 17 Dec. Status: rough first draft to read aloud and change. About 400 words, roughly 2:30 at a normal pace (the form allows 2 to 3 minutes)._
+_2026-12-17, Yoel with Claude. Source: the team call of 17 Dec, steers from Yoel and Fred the same day, and how each of us explains things on our calls of 15 to 17 Dec. Status: rough first draft to read aloud and change. About 330 words, about two minutes at a normal pace. The organisers ask for about 2 minutes (submissions page and their message of 17 Dec); the form itself says "2–3 minutes max", so a few seconds over is fine (all checked again on 17 Dec)._
 
 Change any line that doesn't sound like you; keep the numbers and the limits as they are.
 
@@ -12,7 +12,7 @@ Change any line that doesn't sound like you; keep the numbers and the limits as 
 
 ### 1. Us, then the problem (Giorgia)
 
-*On screen: four windows join a call, two by two. Under each face a caption fades in as that person says their name: name in bold, then degree and university. All four stay up until "three days building [NAME]", about five seconds, so they can be read.*
+*On screen: four windows join a call, two by two. Under each face a caption fades in as that person says their name: name in bold, then degree and university. All four stay up until "we built [NAME]" and a moment after, about five seconds, so they can be read.*
 
 | Caption | Second line (Yoel's idea, 17 Dec). `[?]` each of us: correct your own |
 |---|---|
@@ -31,17 +31,17 @@ Change any line that doesn't sound like you; keep the numbers and the limits as 
 
 **YOEL:** Yoel.
 
-**GIORGIA:** We met surfing, and we've spent three days building [NAME].
+**GIORGIA:** We met surfing, and in three days we built [NAME].
 
 *Cut to one lamella image. Its four masks flick over it. Brain tissue and placenta appear beside it at the end.*
 
-**GIORGIA:** So, if a model is segmenting your images, it's because you've got way too many to do by hand. Which means no one's drawn the right answer either. So how do you know if it got it right? Here are four masks of the same image. One was corrected by a person. It's really hard to tell which, right? And we had to do it for brain tissue and placenta too, in 3D.
+**GIORGIA:** If a model is segmenting your images, it's because you've got way too many to do by hand. So no one's drawn the right answer either. How do you know if it got it right? Here are four masks of the same image. One was corrected by a person. It's really hard to tell which, right?
 
 ### 2. How it judges (Fred)
 
-*On screen: a wall of 40 techniques. Most go grey. Three stay lit and slide onto the same lamella image, each with its paper in small type.*
+*On screen: a wall of 40 techniques. Most go grey, our own neural network too. Three stay lit and slide onto the same lamella image, each with its paper in small type.*
 
-**FRED:** We didn't want to just invent a metric, because no one would take it seriously. So we went through forty published techniques and ran over two hundred experiments. Even our own neural network got left out, because its lead disappeared on masks from new models. What's left is basically three questions. Does the mask fit the image? Is it physically possible? Like, this slab should be one solid piece. And do the other masks back it up?
+**FRED:** We didn't want to just invent a metric, because no one would take it seriously. So we went through forty published techniques, ran over two hundred experiments, and kept three questions. Does the mask fit the image? Is it physically possible? Like, this slab should be one solid piece. And do the other masks back it up?
 
 *The error map appears.*
 
@@ -51,21 +51,21 @@ Change any line that doesn't sound like you; keep the numbers and the limits as 
 
 *On screen: the loop film, then about 10 seconds in the app. Small text: "microscope and segmentation replayed".*
 
-**YOEL:** So this is the actual tool. Images come in from the microscope. If it's sure, they go straight through. If they're bad, they get sent back. Everything in between comes to you, worst first. It takes you to the exact spot and asks, which one's better, A or B? You click one, the mask gets fixed, and it goes back to the lab.
+**YOEL:** So this is the actual tool. Images come in from the microscope. If it's sure, they go straight through. If they're bad, they get sent back. Everything in between comes to you, worst first. It asks, which one's better, A or B? You click one, the mask gets fixed, and it goes back to the lab.
 
 ### 4. Results (Will)
 
 *On screen: two masks on top of each other, zooming in until the few different pixels show. Then 68 against 25.*
 
-**WILL:** These masks already agree on about 99% of their pixels. So it's like marking a maths olympian's homework and finding the one line that's wrong. On images we held back, it picks the corrected mask 68% of the time. Guessing gets you 25.
+**WILL:** These masks already agree on about 99% of their pixels, so we're hunting for tiny mistakes. On images we held back, it picks the corrected mask 68% of the time. Guessing gets you 25.
 
 *A dial: cautious, 19 of 37 accepted, 0 bad. Balanced, 26, 1 bad. Lenient, 28, 2 bad. Then small: "3D order 0.98 and 0.96, on 5 and 2 labelled volumes".*
 
-**WILL:** And you choose how careful it is. On cautious, it accepted half of them, and none were bad. With a model it's never seen, it's less reliable, so keep a person checking.
+**WILL:** You choose how careful it is. But with a model it's never seen, keep a person checking.
 
 *Two falling lines: 5.5 to 3.4, and 5.5 to 4.3.*
 
-**WILL:** It also helps you train better models. Fix the ten images it thinks are worst, retrain, and the error drops from 5.5% to 3.4. Ten random ones only get you to 4.3.
+**WILL:** It helps you train better models too. Fix the ten images it thinks are worst, retrain, and the error drops from 5.5% to 3.4. Ten random ones only get you to 4.3.
 
 ### 5. Why it matters (Fred, Yoel, Giorgia)
 
@@ -73,11 +73,13 @@ Change any line that doesn't sound like you; keep the numbers and the limits as 
 
 **FRED:** We're not trying to take the person out. But going from redrawing masks to clicking a few buttons already feels like a really big step.
 
-**YOEL:** And any lab can run it themselves. It's open source, and your images never leave your computer.
+**YOEL:** Any lab can run it. It's open source, and your images never leave your computer.
 
-**GIORGIA:** So if you've got more images than people to check them, try it.
+**GIORGIA:** So if you've got more images than people, try it.
 
-**If it runs long,** cut first: "And we had to do it for brain tissue and placenta too, in 3D" (the picture says it), then the maths olympian line.
+**If it runs long,** cut first: Fred's line in part 5, then "You choose how careful it is" (the dial shows it).
+
+**Cut to reach two minutes (17 Dec),** and still shown on screen: brain tissue and placenta, our own neural network, the numbers for each level of care. Gone: the maths olympian.
 
 ## What it has to do
 

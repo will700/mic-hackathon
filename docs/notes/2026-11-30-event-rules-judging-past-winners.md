@@ -46,7 +46,7 @@ What the organisers have said about the rules and the judging, and what won in t
   - **Brief Project Description:** 2–3 sentences summarizing problem, approach, and result (**max 500 characters**).
   - **Modality / prize tags** (multi-select checkboxes): `SEM/TEM/STEM`, `SPM/AFM`, `Digital Twin`, `AI agents`, `Valency MCP`, `Claude API credits`, `Student team*` (single person or 2+ students), `Other`. Optional **Keywords** field.
   - **Code Repository Link:** public GitHub/GitLab repo (or Colab), accessible without login, including a README (non-public links may be deemed ineligible for awards; no PR required — organisers archive with credit).
-  - **Video Pitch Link:** preferred YouTube (Public or Unlisted), **2–3 minutes max**.
+  - **Video Pitch Link:** preferred YouTube (Public or Unlisted), **2–3 minutes max**. The submissions page and the agenda say "~2 minutes" (checked 17 Dec), so we aim for 2:00.
   - **Documentation / Write-up Link:** preferred Google Docs or PDF, **2 pages max**, sharing set to *"Anyone with the link can view"*.
   - **Team Information:** Team Lead first; per member: Full Name, Email, Affiliation, Role (High-school / Undergrad / Grad / Postdoc / Faculty-Staff / Industry-Other), Participation Site (e.g., `Manchester` or `Online`).
   - **Confirmations:** Hackathon Integrity Agreement (public/open access without login or paywall; any pre-hackathon work disclosed; external code/data/pretrained models attributed; developed primarily by listed team) + Public Showcase Consent.
