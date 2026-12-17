@@ -63,9 +63,9 @@ Change any line that doesn't sound like you; keep the numbers and the limits as 
 
 **WILL:** You choose how careful it is. But with a model it's never seen, keep a person checking.
 
-*Two falling lines: 5.5 to 3.4, and 5.5 to 4.3.*
+*Two falling lines: 5.5 to 3.1, and 5.5 to 3.8.*
 
-**WILL:** It helps you train better models too. Fix the ten images it thinks are worst, retrain, and the error drops from 5.5% to 3.4. Ten random ones only get you to 4.3.
+**WILL:** It helps you train better models too. Fix ten of the images it thinks are worst, retrain, and the error drops from 5.5% to 3.1. Ten random ones get you to 3.8.
 
 ### 5. Why it matters (Fred, Yoel, Giorgia)
 
@@ -107,7 +107,7 @@ Made by people, a bit artistic, with a soundscape and no AI look. Lean on being 
 - **"Backed by literature":** the ideas are, our exact settings are not. Say "built on published methods, tested by us". What each part rests on: `2026-12-15-targeted-literature.md`, section 7.
 - **40, 79 and 200:** 40 techniques with 79 sources (`shared/explorer/web/techniques.json`; mostly abstracts were read, so say "went through", not "read 79 papers"). 219 entries in the experiment log on 17 Dec, 42 of them dropped (`shared/explorer/web/results/experiments.json`).
 - **The 37 images:** 25 of 37, with a wide range (43 to 85% per milling sequence). Even the low end beats luck. "Bad" is more than 0.4% wrong pixels. `2026-12-17-lamella-holdout-locked.md`. Don't say "never seen", and don't say they prove that our later versions got better: read the caveats there. 3D numbers: `shared/app/mask_inbox/judge/v7/card.json`.
-- **5.5 to 3.4%:** our experiment, outside the app, with the one-mask checks that judge v7 took over from v6. The gain over random is 0.9 points (0.5 to 1.6). With 3 or 5 images it is not clear, one of the run's own checks failed, and on vesicles and mitochondria it is not proven. `shared/night2/out_closed_loop_lamella.md`.
+- **5.5 to 3.1%, against 3.8% (changed 17 Dec, 12:20):** now from the larger run, 25 repeats, where the gain over random is 0.7 points (0.4 to 1.0) and shows at 5, 10, 15 and 20 images, not at 3. The 3.4 and 4.3 said before came from a run of 15 repeats that failed one of its own checks, so don't use them. The ten are bad ones from different scenes, not simply the ten worst. Our experiment, outside the app, with the one-mask checks that judge v7 took over from v6. On vesicles and mitochondria it is not proven. `shared/night2/out_closed_loop_lamella_curve.md`.
 - **"Any lab can run it today":** yes for installing it (one command, or a container built from the code). No for trusting its Accept on their own models without checking. The code must be public first; the ready-made container is not published.
 - **Industry:** nothing was tested there, so name it as where it could go. On an object it doesn't know, it ranks and marks places, and a person decides about every image.
 - **Agreement:** the organisers said on 16 to 17 Dec that rebuilding the truth by combining the masks is against the purpose of the challenge (`2026-12-15-challenge-1.8-brief-and-data.md`, "Organiser Q&A"). Our 3D order does compare each mask with the others. So say that it picks the best mask and compares them as evidence, never that it merges or votes for a true mask.
