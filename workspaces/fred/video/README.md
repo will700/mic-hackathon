@@ -29,7 +29,16 @@ Setup (Node 22+, ffmpeg, HyperFrames): "Software" in the production plan note.
 
 ## Who edits and who renders (Will, 17 Dec)
 
-Anyone's agent may change the edit: the script note, `timeline.json`, `build.mjs`, then `node build.mjs` and push. The real film (with Will's clips and the AI voice, neither in git) is rendered on Will's workstation from what is on `main`. The clips stay there unless Will says yes to sending them.
+Anyone's agent may change the edit: the script note, `timeline.json`, `build.mjs`, then `node build.mjs` and push.
+
+**The clips and the AI voice are in the GitHub release `video-media` (Will said yes, 17 Dec, 15:50):** https://github.com/will700/mic-hackathon/releases/tag/video-media, `media.zip` (25 MB: the 12 films the edit uses and the four name captions) and `voice.zip` (4 MB: one `.wav` per spoken line). To render the real film on any computer, in this folder:
+
+```
+gh release download video-media -D assets --clobber && cd assets && unzip -o media.zip && unzip -o voice.zip && cd ..
+node build.mjs && hyperframes render -o out/grounded.mp4
+```
+
+A line whose words changed after the upload has no `.wav` in the zip: the build makes it with `hyperframes tts` if that is set up ("The AI voice" below), otherwise that line is silent. **When a clip or a voice line changes on Will's workstation,** his agent uploads new zips (`gh release upload video-media media.zip voice.zip --clobber`, zipped from `assets/` with only the files `index.html` and `compositions/` name); download again before a final render.
 
 ## The AI voice, and no placeholder cards (17 Dec, Will with Claude)
 
