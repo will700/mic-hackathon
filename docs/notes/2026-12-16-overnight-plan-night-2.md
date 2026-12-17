@@ -30,7 +30,7 @@ _Written by the Night 2 runner (headless Claude on Will's workstation). Every nu
 - **Closed loop:** fine for the write-up and video with the wording above and the CIs; lamella is now the strongest case (25 runs, three budgets). Do not say "proved" for SynapseNet or MitoEM.
 - **Holdout:** `shared/night2/eval_holdout_locked.py` is written, dry-run on 8 dev images, and NOT run; it needs `--team-yes` with all four names.
 
-**Still running after 08:30 (until 11:00):** Yoel's `team-yoel-v6-own-models-volumes` (vesicles in progress; not this runner's). Results go into the brief as they land.
+**After 08:30 (until 11:00):** the lamella curve finished at 08:40 (above). Yoel's `yoel-v6-own-models-volumes` stopped at its cap: vesicles measured (v6 = old judge; one own-model mask 50% bad, three 20–22%, all 11 masks 11%), placenta not reached (brief). Running: an exploratory extra, the 25-run curve design at K = 3 and 5 (`run_curve_small.py`, not pre-registered), to settle 4A's under-powered small budgets; results here by about 10:30.
 
 ---
 
