@@ -7,6 +7,6 @@
 
 - **One column, `file`:** the file names as they were given, without a folder.
 - **The masks of a volume stand together, the best one in the top row.** The order of the volumes means nothing.
-- **All volumes are in it,** also the 7 whose right answer was published. Judge v7 made the order and saw none of these answers.
+- **All volumes are in it,** also the 7 whose right answer was published. The order comes from judge v7, which does not read these answers.
 
 **Made by** the tool in this repository: `[COMMAND] run FOLDER --ranking`. How good the order is: [evidence](../evidence/README.md).

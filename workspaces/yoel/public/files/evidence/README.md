@@ -9,7 +9,7 @@
 | **Retraining:** 10 images that our checks helped to choose, against 10 by chance | Error from 5.5% to 3.1%, against 3.8%. The gain over chance is 0.7 points (0.4 to 1.0) | [retrain.py](retrain.py), [its parts](retrain_parts.py) | [retrain.md](retrain.md), [with 3 and 5 images](retrain_3_and_5.md) |
 | **Other models:** bad masks among the accepted ones, with three masks | Lamella 50% (25 to 78%), vesicles 22% (10 to 35%) | Not here: it needs the masks of models that we trained. Measured with the version before v7, which has the same limits | [lamella](other_models_lamella.md), [vesicles](other_models_vesicles.md) |
 
-Ranges are 95%, from drawing the milling series, or the volumes, again by chance.
+For the order of volumes, the range is the lowest and the highest of them. All others are 95% ranges, from drawing the milling series or the images again by chance.
 
 ## Run it again
 
