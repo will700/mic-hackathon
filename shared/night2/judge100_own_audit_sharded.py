@@ -66,7 +66,9 @@ def run_shard(k: int, n: int):
     out = SHARD_DIR / f"shard_{k}_of_{n}.jsonl"
     done = {json.loads(l)["i"] for l in open(out)} if out.exists() else set()
     t0 = time.time()
-    for dr in draws[k::n]:
+    todo = draws[k::n]
+    order = np.random.default_rng(1000 + k).permutation(len(todo))  # random order, so a partial run covers all images evenly
+    for dr in (todo[j] for j in order):
         if dr["i"] in done:
             continue
         iid = dr["iid"]
@@ -104,7 +106,7 @@ def run_shard(k: int, n: int):
         print(f"shard {k}: draw {dr['i']} {iid} [{time.time() - t0:.0f}s]", flush=True)
 
 
-def merge(t_start: float | None = None):
+def merge(partial: bool = False):
     cfg, draws = plan_draws()
     rows = {}
     for f in SHARD_DIR.glob("shard_*.jsonl"):
@@ -112,8 +114,11 @@ def merge(t_start: float | None = None):
             r = json.loads(l)
             rows[r["i"]] = r
     missing = [d["i"] for d in draws if d["i"] not in rows]
-    if missing:
+    if missing and not partial:
         sys.exit(f"MERGE REFUSED: {len(missing)} of {len(draws)} draws missing")
+    n_all = len(draws)
+    if partial:
+        draws = [d for d in draws if d["i"] in rows]
     v6_4m_seq, j100_4m_seq = defaultdict(list), defaultdict(list)
     v6_3m_lost_seq, j100_3m_lost_seq, rand_3m_lost_seq = defaultdict(list), defaultdict(list), defaultdict(list)
     for d in draws:  # the audit's order, so lists are built in the same order
@@ -163,6 +168,13 @@ def merge(t_start: float | None = None):
         "",
     ]
     sanity = {"holdout_checked": True, "zero_model_1_to_3_in_pool": True, "all_passed": len(v6_4m) > 0}
+    if partial:
+        md.insert(2, f"**PARTIAL: {len(draws)} of {n_all} pre-registered draws ({len(set(d['iid'] for d in draws))} images), in random order within shards; "
+                     "not the pre-registered result and no receipt.**")
+        md.insert(3, "")
+        (HERE / "out_judge100_own_audit_PARTIAL.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+        print("\n".join(md), flush=True)
+        return
     A.REPORT_MD.write_text("\n".join(md) + "\n", encoding="utf-8")
     guards.stamp_result(A.RECEIPT_JSON, __file__, "night2_judge100_own_audit", cfg, metrics, sanity)
     print("\n".join(md), flush=True)
@@ -174,14 +186,15 @@ def main():
     ap.add_argument("--of", type=int)
     ap.add_argument("--run", type=int, help="start this many pinned shards, wait, merge")
     ap.add_argument("--merge", action="store_true")
+    ap.add_argument("--merge-partial", action="store_true", help="metrics over the draws done so far, clearly marked, no receipt")
     ap.add_argument("--plan", action="store_true")
     a = ap.parse_args()
     if a.plan:
         cfg, draws = plan_draws(); print(len(draws), "draws;", draws[0], draws[-1]); return
     if a.shard is not None:
         run_shard(a.shard, a.of); return
-    if a.merge:
-        merge(); return
+    if a.merge or a.merge_partial:
+        merge(partial=a.merge_partial); return
     n = a.run
     ncpu = os.cpu_count() or 16
     per = max(1, (ncpu - 8) // n)
