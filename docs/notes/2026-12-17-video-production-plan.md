@@ -20,7 +20,7 @@ Nothing on the footage side has been agreed by all four yet. Will: say yes or no
 **Planned by Yoel for his own part (confirm they go in):**
 1. The loop film, recorded again with the name Grounded, no captions burnt in, twice 1080p (part 3, and again in part 5). The films now on Yoel's laptop still show the old name.
 2. One image a person corrects with "A or B?", recorded again the same way (part 3; `workspaces/yoel/clip-fix/`).
-   _Yoel, 17 Dec, 14:00: for part 3, one new film replaces 1 and 2: `yoel-part3.mp4`, 21 seconds, with the list, the ranking, the error map and "A or B?". The loop film is then only needed for part 5. See part 3 of `2026-12-17-video-script.md`._
+   _Yoel, 17 Dec, 14:40: for part 3, one new film replaces 1 and 2: `yoel-part3.mp4`, **25.4 seconds** (before: 21), on the cream `#f7f5ef` of the edit, no captions burnt in. What it shows and when: part 3 of `2026-12-17-video-script.md`. **Fred:** set `s3` in `timeline.json` to `"fixed": 25.4`. The loop film is then only needed for part 5._
 3. The install line typed and the tool opening, about 5 s (part 5).
 4. Yoel's line-by-line shot list for part 3, with Yoel as a round picture in the bottom left corner (in the script note). Is the round picture the format for every speaker? It decides how everyone films their webcam.
 
@@ -87,7 +87,7 @@ Checked on Fred's laptop on 17 Dec: Windows 11, Intel Iris Xe graphics (no separ
 - [ ] 5. Optional: switching between cautious, balanced and lenient (part 4), if the tool shows it
 - [ ] 6. Optional: a folder being judged and sorted, or the series screen, as a two-second flash
 
-**Feedback on the part 3 film (Fred and Giorgia with Yoel, 17 Dec, about 14:00):**
+**Feedback on the part 3 film (Fred and Giorgia with Yoel, 17 Dec, about 14:00). All of it is in the film of 14:40, and the labels in the app are changed too:**
 - They like the movement, the zooms and the darkened screen. Keep those.
 - It shows too much of the app. "Places", "Ranking 2, 3, 1" and "35 of 100" mean nothing to somebody who sees the tool for the first time, and it is not clear at 0:10 that the red is an error map. Show the pictures large and simple instead.
 - Show drawing the right edge by hand as well as "A or B?" (Giorgia's favourite, as somebody who segments). About 3 more seconds.

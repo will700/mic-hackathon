@@ -1,52 +1,79 @@
 <!doctype html><meta charset="utf-8"><title>Part 3</title>
 <style>
 @font-face{font-family:Inter;src:url(assets/inter.woff2);font-weight:100 900}
-*{box-sizing:border-box}html,body{margin:0;background:#fafafa}
-#stage{position:relative;width:1920px;height:1080px;overflow:hidden;background:#fafafa;font-family:Inter;color:#1f1f1f}
-.scene{position:absolute;inset:0;opacity:0}.cam{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0}
-.cam img{position:absolute;left:0;top:0;width:1600px;height:900px}
-.dim{position:absolute;border-radius:10px;box-shadow:0 0 0 4000px rgba(15,15,18,.42);opacity:0}.ring{position:absolute;border:3px solid #1d5fe0;border-radius:12px;opacity:0}
-#ptr{position:absolute;width:44px;height:44px;opacity:0;filter:drop-shadow(0 3px 5px rgba(0,0,0,.35))}#rip{position:absolute;width:90px;height:90px;margin:-45px;border-radius:50%;border:5px solid #1d5fe0;opacity:0}
-.tag{position:absolute;right:40px;bottom:36px;background:rgba(20,20,22,.82);color:#fff;font-size:24px;font-weight:500;border-radius:10px;padding:10px 18px;opacity:0}
-.card{position:absolute;background:#fff;border:2px solid #d9d9d9;border-radius:22px;padding:26px;font-size:34px;font-weight:600;box-shadow:0 12px 40px rgba(0,0,0,.07)}.card img{display:block;width:100%;border-radius:12px;margin-top:18px}.card small{display:block;font-size:25px;font-weight:400;color:#666;margin-top:14px}
-#move{position:absolute;width:150px;height:100px;border-radius:12px;background-size:cover;border:4px solid #fff;box-shadow:0 8px 24px rgba(0,0,0,.3);opacity:0}
-#sub{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);background:rgba(15,15,17,.88);color:#fff;font-size:40px;font-weight:500;padding:14px 28px;border-radius:16px;white-space:nowrap}
+:root{--paper:#f7f5ef;--ink:#1a1a18;--soft:#525252;--yes:#4f8a3a;--ask:#d9a12b;--no:#c0452f;--line:#dcd7c9}
+*{box-sizing:border-box}html,body{margin:0}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;background:var(--paper);font-family:Inter;color:var(--ink)}
+#stage>*,.scene>*{position:absolute}.scene{inset:0}
+.pic{overflow:hidden;border-radius:18px;background:#0b0b0c;box-shadow:0 14px 44px rgba(60,45,20,.20)}.pic img{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0}
+.cap{font-size:44px;font-weight:600;letter-spacing:-.02em;white-space:nowrap}.cap small{display:block;font-size:29px;font-weight:400;color:var(--soft);letter-spacing:-.005em;margin-top:6px}.cap i{display:inline-block;width:27px;height:27px;border-radius:7px;background:#e82127;margin-right:13px;vertical-align:-2px}
+#app{left:80px;top:56px;width:1760px;border-radius:18px;background:#fff;border:2px solid var(--line);overflow:hidden;box-shadow:0 14px 44px rgba(60,45,20,.12)}#app .bar{height:84px;padding:22px 30px;border-bottom:2px solid #ececec}#app .bar img{height:40px}#app .bar span{position:absolute;right:30px;top:28px;font-size:24px;color:var(--soft)}
+#app .page{position:relative;height:292px;overflow:hidden}#app .page img{position:absolute;width:2514px;left:-377px;top:-97px}
+.t{width:180px;height:120px;transform-origin:0 0;border-radius:14px;background-image:url(assets/wall.jpg);background-size:2160px 1320px}.t:after{content:"";position:absolute;inset:0;border-radius:14px;border:12px solid var(--c);opacity:var(--o)}
+.group{width:540px;text-align:left}.group b{font-size:112px;font-weight:600;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}.group span{display:block;font-size:38px;font-weight:600;margin-top:4px}.group small{display:block;font-size:27px;color:var(--soft);margin-top:4px}
+.letter{width:92px;height:92px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:50px;font-weight:600;box-shadow:0 5px 18px rgba(0,0,0,.28)}
+.ring{border-radius:22px;border:9px solid var(--yes)}
+.card{background:#fff;border:2px solid var(--line);border-radius:22px;padding:24px;width:440px;font-size:34px;font-weight:600;box-shadow:0 12px 40px rgba(60,45,20,.10)}.card .pic{position:relative;height:240px;margin-top:18px;border-radius:12px;box-shadow:none}
+.lab{width:440px;height:130px;border:4px dashed #b5aa8f;border-radius:22px;display:grid;place-items:center;font-size:34px;font-weight:500;color:#6b5f45}
+#ptr{width:54px;height:54px;filter:drop-shadow(0 3px 5px rgba(0,0,0,.35))}#rip{width:100px;height:100px;margin:-50px;border-radius:50%;border:6px solid var(--ink)}
 </style>
 <div id="stage">
- <div class="scene" id="s1"><div class="cam"><img id="jud"></div><div class="tag" id="t1"></div></div>
- <div class="scene" id="s2"><div class="cam"><img src="cap/list.jpg"><div class="dim" id="d2"></div></div></div>
- <div class="scene" id="s3"><div class="cam"><img src="cap/err.jpg"><div class="dim" id="d3"></div></div></div>
- <div class="scene" id="s4"><div class="cam"><img src="cap/q1.jpg"><img id="before" src="cap/mask_before.jpg"><img id="after" src="cap/done.jpg"></div><div class="tag" id="t4" style="bottom:200px">The other 3 places: same answer</div></div>
- <div class="scene" id="s5"><svg width="1920" height="1080" style="position:absolute" fill="none" stroke="#b9b9b9" stroke-width="5"><defs><marker id="m" markerWidth="8" markerHeight="8" refX="5" refY="4" orient="auto"><path d="M1 1 L6 4 L1 7" stroke="#8a8a8a" stroke-width="1.4"/></marker></defs>
-   <path d="M610 470H706" marker-end="url(#m)"/><path d="M1130 470H1226" marker-end="url(#m)"/><path id="back" d="M1490 716V836Q1490 866 1460 866H430Q400 866 400 836V728" marker-end="url(#m)"/></svg>
-  <div class="card" style="left:190px;top:230px;width:420px">Microscope<img src="assets/raw.jpg"></div><div class="card" style="left:710px;top:230px;width:420px">Segmentation<img src="assets/model.jpg"></div>
-  <div class="card" style="left:1230px;top:206px;width:520px;border-color:#1f1f1f"><img src="assets/logo.svg" style="width:230px;margin:0;border-radius:0"><img src="assets/good.jpg"></div><div id="move" style="background-image:url(assets/good.jpg)"></div>
-  <div style="position:absolute;left:0;width:1920px;top:884px;text-align:center;font-size:30px;color:#666">Back to the lab</div></div>
+ <div class="scene" id="s1"><div id="app"><div class="bar"><img src="assets/logo.svg"><span id="fast"></span></div><div class="page"><img id="jud"></div></div></div>
+ <div class="scene" id="s2">
+  <div class="group" id="g0"><b style="color:var(--yes)"></b><span>Accepted</span><small>go straight through</small></div>
+  <div class="group" id="g1"><b style="color:var(--no)"></b><span>Sent back</span><small>to be done again</small></div>
+  <div class="group" id="g2"><b style="color:#9a6b0c"></b><span>Need a person</span><small>worst first</small></div></div>
+ <div class="scene" id="wall"></div>
+ <div class="scene" id="s3"><div class="pic" id="m"><img src="parts/mask.jpg"></div><div class="pic" id="e"><img src="parts/mask.jpg"><img src="parts/error.jpg" id="red"></div>
+  <div class="cap" id="cm">The mask<small>What a model drew. Each colour is one material</small></div><div class="cap" id="ce"><i></i>The error map<small>Red is where the mask is probably wrong</small></div></div>
+ <div class="scene" id="s4"><div class="cap" id="q" style="left:430px;top:56px">Which one fits the image better?</div>
+  <div class="pic" id="A" style="left:430px;top:146px;width:690px;height:858px"><img src="parts/A.jpg"></div><div class="pic" id="B" style="left:1150px;top:146px;width:690px;height:858px"><img src="parts/B.jpg"></div><div class="ring" id="pick" style="left:421px;top:137px;width:708px;height:876px"></div><div class="letter" id="LA" style="left:438px;top:154px">A</div><div class="letter" id="LB" style="left:1158px;top:154px">B</div></div>
+ <div class="scene" id="s5"><div class="cap" id="dr" style="left:430px;top:56px">Or draw around the mistake</div><div class="cap" id="fx" style="left:430px;top:56px;color:var(--yes)">The better mask comes out on top</div><div class="pic" id="D" style="left:430px;top:146px;width:1287px;height:858px"><img id="dd"><img id="aft" src="parts/after.jpg"></div></div>
+ <div class="scene" id="s6"><svg width="1920" height="1080" fill="none" stroke-width="6" stroke-linecap="round"><defs><marker id="k" markerWidth="8" markerHeight="8" refX="5" refY="4" orient="auto"><path d="M1 1 L6 4 L1 7" stroke="#1a1a18" stroke-width="1.3" fill="none"/></marker><marker id="n" markerWidth="8" markerHeight="8" refX="5" refY="4" orient="auto"><path d="M1 1 L6 4 L1 7" stroke="#9b8e70" stroke-width="1.3" fill="none"/></marker></defs>
+   <path id="x" d="M886 300H1256" stroke="#1a1a18" marker-end="url(#k)" pathLength="1"/><g id="lp" stroke="#b5aa8f" stroke-dasharray="4 16"><path d="M1490 500V676" marker-end="url(#n)"/><path d="M1262 760H900" marker-end="url(#n)"/><path d="M660 690V514" marker-end="url(#n)"/></g></svg>
+  <div class="card" id="c1" style="left:440px;top:120px"><img src="assets/logo.svg" style="height:44px;display:block"><div class="pic"><img src="parts/after.jpg" style="height:auto"></div></div><div class="cap" id="xt" style="left:990px;top:218px">Export</div>
+  <div class="card" id="c2" style="left:1270px;top:120px">Checked masks<div class="pic"><img src="parts/after.jpg" style="height:auto"></div></div>
+  <div class="lab" id="l1" style="left:1270px;top:696px">Your microscope</div><div class="lab" id="l2" style="left:440px;top:696px">Your model</div><div class="cap" id="lt" style="left:440px;width:1270px;top:872px;text-align:center;font-size:36px;color:#6b5f45;font-weight:500">Plug it into your own lab</div></div>
  <svg id="ptr" viewBox="0 0 24 24"><path d="M4 2 L4 19 L8.6 15 L11.6 21.6 L14.6 20.2 L11.7 13.8 L17.8 13.4 Z" fill="#111" stroke="#fff" stroke-width="1.4"/></svg><div id="rip"></div>
- <div id="sub" hidden></div>
 </div>
 <script>
 const $=q=>document.querySelector(q), C=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), E=x=>{x=C(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2}, L=(a,b,p)=>a+(b-a)*p, at=(t,a,b)=>E((t-a)/(b-a));
-// When each line starts, in seconds, and the words. Change these to his voice, and everything follows.
-const CUT=window.CUT||[0,4.6,9.6,13.8,18.4,21.2], SAY=[[0,1.9,'So this is the actual tool.'],[0,9,'Give it a folder, and it checks every mask.'],[1,1.2,'Good ones go through,'],[1,2.4,'bad ones go back,'],[1,9,'the rest come to you, worst first.'],[2,1.4,'It ranks them,'],[2,9,'and marks in red where it’s probably wrong.'],[3,2,'Then it asks, A or B?'],[3,9,'You click, and the right mask wins.'],[4,9,'And it all goes back to the lab.']];
-const J=window.FRAMES, FROM=16, preview=location.search.includes('preview');
-// a camera over the 1600 x 900 page: the middle and how close. It never looks past the edge of the page.
-const cam=(s,x,y,z)=>{const k=1.2*z,w=1920/k,h=1080/k;x=C(x,w/2,1600-w/2);y=C(y,h/2,900-h/2);$(s+' .cam').style.transform=`scale(${k}) translate(${w/2-x}px,${h/2-y}px)`;return p=>[(p[0]-x+w/2)*k,(p[1]-y+h/2)*k]};
-const box=(q,r,o)=>{const e=$(q);e.style.opacity=o;if(r){e.style.left=r[0]+'px';e.style.top=r[1]+'px';e.style.width=r[2]+'px';e.style.height=r[3]+'px'}};
-const R=window.RECTS, tab=n=>{const t=R.tabs.find(t=>t.t.includes(n));return[t.x,t.y,t.w,t.h]};
+// When each line starts, in seconds. The words are below. Change these to his voice, and the pictures follow.
+const CUT=window.CUT||[0,5.6,10.8,16,18.2,21.2,25.4];
+// [0,'So this is the actual tool.'],[1.9,'You give it a folder, and it checks every mask.'],[5.6,'Good ones go through, bad ones go back,'],[8.3,'and the rest come to you, worst first.'],[10.8,'Here’s a mask a model drew.'],[12.9,'And the error map: red is probably wrong.'],[16,'You pick A or B,'],[18.2,'or just draw around it yourself.'],[21.2,'Then you export it, and any lab can plug it into their own setup.']
+const W=window.WALL, J=window.FRAMES, R=window.RECTS, FROM=10, GO={accept:0,reject:1,review:2}, COL=['var(--yes)','var(--no)','var(--ask)'], n=W.ids.length;
+const show=(q,o,dy=0)=>{const e=$(q);e.style.opacity=o;e.style.transform=dy?`translateY(${dy}px)`:''}, put=(q,r)=>{const e=$(q);['left','top','width','height'].forEach((k,i)=>e.style[k]=r[i]+'px')}, mix=(a,b,p)=>a.map((v,i)=>L(v,b[i],p));
+// the wall of pictures: where each is while the tool works, and in its group after
+const wall=$('#wall'), kind=W.said.map(s=>GO[s]??GO[{'image again':'reject','segment again':'reject'}[s]]), star=W.ids.indexOf('img_0130');
+const grid=W.ids.map((_,i)=>[430+(i%17)*83.2,490+Math.floor(i/17)*66,78]), GX=[430,1070,1400], PER=[8,3,6];
+const groups=[0,1,2].map(g=>W.ids.map((id,i)=>i).filter(i=>kind[i]===g)); groups[2].sort((a,b)=>W.order.indexOf(W.ids[a])-W.order.indexOf(W.ids[b]));
+const home=[];groups.forEach((l,g)=>l.forEach((i,k)=>home[i]=[GX[g]+(k%PER[g])*74,400+Math.floor(k/PER[g])*51,69,k/l.length]));
+W.ids.forEach((_,i)=>{const d=document.createElement('div');d.className='t';d.style.backgroundPosition=`${-(i%12)*180}px ${-Math.floor(i/12)*120}px`;d.style.setProperty('--c',COL[kind[i]]);d.style.zIndex=i===star?2:1;wall.append(d)}); const T=[...wall.children];
+[0,1,2].forEach(g=>{$('#g'+g).style.left=GX[g]+'px';$('#g'+g).style.top='130px'});
+const z={k:R.zoom.width/R.draw.width,x:(R.zoom.x-R.draw.x)/R.draw.width,y:(R.zoom.y-R.draw.y)/R.draw.height}, zoomed=(e,p)=>{const k=L(1,z.k,p);e.style.transform=`translate(${L(0,z.x,p)*100}%,${L(0,z.y,p)*100}%) scale(${k})`};
+const D=window.STROKES; let last='';
+async function src(q,s){const m=$(q);if(m.getAttribute('src')!==s){m.src=s;await m.decode()}}
 async function seek(t){
- const i=C(CUT.findLastIndex(c=>t>=c),0,4), u=t-CUT[i], d=CUT[i+1]-CUT[i], f=.28;
- for(let k=0;k<5;k++){const a=t-CUT[k];$('#s'+(k+1)).style.opacity=k<i-1||k>i?0:k===i?(k?C(a/f):1):(a-(CUT[k+1]-CUT[k])<f?1:0)}
- $('#ptr').style.opacity=$('#rip').style.opacity=0;
- const point=(x,y)=>{const p=$('#ptr');p.style.opacity=1;p.style.left=x+'px';p.style.top=y+'px'}, ripple=(x,y,p)=>{const r=$('#rip');if(p>0&&p<1){r.style.opacity=1-p;r.style.left=x+'px';r.style.top=y+'px';r.style.transform=`scale(${.3+p})`}};
- if(i===0||(i===1&&u<f)){const v=i?d:u, D=CUT[1], n=Math.round(L(FROM,J-1,C((t-.2)/(D-.55))));cam('#s1',800,330,L(1,1.36,at(t,0,1.6)));const s='cap/j'+String(n).padStart(3,'0')+'.jpg',m=$('#jud');if(m.getAttribute('src')!==s){m.src=s;await m.decode()}$('#t1').textContent=`132 images, ${Math.round(window.SECS)} seconds, sped up`;$('#t1').style.opacity=at(t,1.7,2)}
- if(i===1||(i===2&&u<f)){const v=i===1?u:CUT[2]-CUT[1], q=cam('#s2',800,330,1.36), a=tab('Accepted'),b=tab('Sent back'),c=tab('Needs you'),r=[R.row.x,R.row.y,R.row.w,R.row.h], K=[[.15,a],[1.25,b],[2.45,c],[3.45,r]];
-  let j=K.findLastIndex(k=>v>=k[0]);if(j>=0){const p=j?at(v,K[j][0],K[j][0]+.35):1,o=K[Math.max(0,j-1)][1],w=K[j][1];box('#d2',w.map((x,n)=>L(o[n],x,p)),at(v,.15,.45))}else box('#d2',0,0);
-  if(v>3.3){const e=q([980,r[1]+60]),p=at(v,3.3,4.2);point(L(1500,e[0],p),L(1000,e[1],p));ripple(e[0]+6,e[1]+6,(v-4.4)/.45)}}
- if(i===2||(i===3&&u<f)){const v=i===2?u:9, z=at(v,1.5,2.5);cam('#s3',L(800,650,z),L(450,190,z),L(1,2.1,z));const k=R.rank,x=Math.min(...k.map(b=>b.x))-10,e=Math.max(...k.map(b=>b.x+b.w))+10;box('#d3',[x,k[0].y-34,e-x,k[0].h+44],Math.min(at(v,.25,.5),1-at(v,1.25,1.55)))}
- if(i===3||(i===4&&u<f)){const v=i===3?u:9, g=at(v,2.35,2.6);const q=cam('#s4',800,450,1);$('#before').style.opacity=g;$('#after').style.opacity=at(v,2.95,3.3);
-  const a=R.a,e=q([a.x+95,a.y+40]);if(v<2.45){const p=at(v,.7,1.6);point(L(900,e[0],p),L(950,e[1],p));ripple(e[0]+6,e[1]+6,(v-1.95)/.4)}$('#t4').style.opacity=Math.min(at(v,3.1,3.4),1)}
- if(i===4){const m=$('#move'),b=$('#back'),p=at(u,.45,d-.35),w=b.getPointAtLength(p*b.getTotalLength());m.style.opacity=Math.min(C(u/.4),1);m.style.left=w.x-75+'px';m.style.top=w.y-50+'px'}
- if(preview){$('#sub').hidden=false;$('#sub').textContent=SAY.find(s=>s[0]===i&&u<s[1])?.[2]||'';document.querySelectorAll('#t1').forEach(e=>e.style.bottom='120px')}
+ const [a,b,c,d,e,f,end]=CUT, pt=$('#ptr'), rp=$('#rip'); pt.style.opacity=rp.style.opacity=0;
+ const point=(x,y,o=1)=>{pt.style.opacity=o;pt.style.left=x-9+'px';pt.style.top=y-5+'px'}, ripple=(x,y,p)=>{if(p>0&&p<1){rp.style.opacity=1-p;rp.style.left=x+'px';rp.style.top=y+'px';rp.style.transform=`scale(${.3+p})`}};
+ // 1. the app works through the folder
+ const run=C((t-.5)/(b-a-1)), i=Math.round(L(FROM,J-1,run)), done=t>=b-.5?n:window.DONE[i];
+ show('#s1',1-at(t,b-.1,b+.45),-60*at(t,b-.1,b+.45)); if(t<b+.5)await src('#jud',i===J-1?'cap/list.jpg':'cap/j'+String(i).padStart(3,'0')+'.jpg'); $('#fast').textContent="132 images in under a minute, sped up here";
+ // 2. every picture goes to its group
+ const when=[b+.15,b+1.5,b+2.6];
+ [0,1,2].forEach(g=>{const p=at(t,when[g]+.1,when[g]+.6);show('#g'+g,p*(1-at(t,c-.35,c)),20*(1-p));$('#g'+g+' b').textContent=Math.round(groups[g].length*C((t-when[g])/.9))});
+ const left=[80,236,860,573], mid=[530,236,860,573], out=at(t,c-.35,c);
+ show('#wall',t<c+.6?1:0);
+ if(t<c+.6)T.forEach((x,k)=>{const g=kind[k],h=home[k],p=at(t,when[g]+h[3]*.45,when[g]+h[3]*.45+.6),r=mix(grid[k],h,p);let [X,Y,w]=r,o=k<done?1:.28*at(t,.1,.6);if(k!==star)o*=1-out;else{const q=at(t,c-.45,c+.3);X=L(X,mid[0],q);Y=L(Y,mid[1],q);w=L(w,mid[2],q);o*=1-at(t,c+.25,c+.55)}
+   x.style.opacity=o;x.style.transform=`translate(${X}px,${Y}px) scale(${w/180})`;x.style.setProperty('--o',k<done?(k===star?1-at(t,c-.4,c):1):0)});
+ // 3. one mask, then its error map beside it, then both closer
+ const s3=at(t,c+.2,c+.5)*(1-at(t,d-.15,d+.2)); show('#s3',s3); if(s3){const q=at(t,c+1.75,c+2.5),zz=at(t,c+3.2,c+4.1);const now=mix(mid,left,q);put('#m',now);put('#e',mix(mid,[980,236,860,573],q));$('#e').style.opacity=q?1:0;$('#red').style.opacity=at(t,c+2.35,c+2.9);document.querySelectorAll('#s3 .pic img').forEach(x=>zoomed(x,zz));
+  put('#cm',[now[0],112]);put('#ce',[980,112]);show('#cm',at(t,c+.3,c+.7));show('#ce',at(t,c+2.2,c+2.6))}
+ // 4. A or B
+ const s4=at(t,d,d+.3)*(1-at(t,e-.1,e+.2)), hit=d+1.35; show('#s4',s4); if(s4){const p=at(t,d+.35,d+1.2);point(L(1180,820,p),L(1010,640,p),C((t-d-.2)/.2));ripple(820,640,(t-hit)/.45);show('#pick',at(t,hit,hit+.15));$('#B').style.opacity=$('#LB').style.opacity=1-.6*at(t,hit,hit+.3)}
+ // 5. or draw it
+ const s5=at(t,e,e+.3)*(1-at(t,f-.1,f+.25)), k=C((t-e-.35)/1.25); show('#s5',s5); if(s5){const j=Math.round(k*(D-1)),sc=1287/R.draw.width,p=R.path[Math.min(j,R.path.length-1)];await src('#dd','parts/d'+String(j).padStart(3,'0')+'.jpg');const g=at(t,e+1.85,e+2.2);zoomed($('#aft'),1);$('#aft').style.opacity=g;show('#dr',1-g);show('#fx',g);if(g<.5)point(430+p[0]*sc,146+p[1]*sc,C((t-e-.15)/.2))}
+ // 6. out to the lab
+ const s6=at(t,f,f+.35); show('#s6',s6); if(s6){const p=at(t,f+.45,f+1.1),l=at(t,f+1.9,f+2.6);$('#x').style.strokeDasharray='1';$('#x').style.opacity=p?1:0;$('#x').style.strokeDashoffset=1-p;$('#x').setAttribute('marker-end',p>.98?'url(#k)':'');show('#xt',p);show('#c2',at(t,f+.8,f+1.2),14*(1-at(t,f+.8,f+1.2)));for(const q of ['#l1','#l2','#lt','#lp'])show(q,l);$('#lp').style.strokeDashoffset=-(t-f)*40}
 }
 </script>
