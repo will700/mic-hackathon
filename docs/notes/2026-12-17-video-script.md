@@ -103,6 +103,7 @@ Made by people, a bit artistic, with a soundscape and no AI look. Lean on being 
 - **How careful (the dial in part 4):** the three modes on the 37 held-back images: 19, 26 and 28 accepted, with 0, 1 and 2 bad. `2026-12-17-lamella-holdout-locked.md`.
 - **"About 99% of their pixels":** the model masks match the corrected one on 99.7% of pixels in the middle case, and differ from each other by about the same (`2026-12-15-lamella-signal-sweep.md`). Lamella only.
 - **Our own neural network:** on the given masks it led 83% to 60%; on masks from our eight other models it was 5.6 points behind judge v6, but the range includes no difference (-13.0 to +1.9). So "its lead disappeared", not "it failed" or "it overfit". It is left out of the tool; whether we hand it in separately is still open in `AGENTS.md`.
+- **"You click one, the mask gets fixed":** true in the app for flat images, when the answer shows that the mask is wrong there. Volumes cannot be corrected, only ranked. In the short loop film the one answer corrects nothing, so put the clip `clip-fix.mp4` under this line (being recorded on 17 Dec, on Yoel's laptop).
 - **Fewer clicks than redrawing:** nobody has timed it and nobody outside the team has used it. "Feels like a big step" is fine. "Saves hours" or "ten times faster" is not.
 
 **Still open**
