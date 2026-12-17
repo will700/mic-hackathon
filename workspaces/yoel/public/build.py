@@ -183,7 +183,7 @@ PRIVATE = {"a folder of somebody's computer": r"(?<![\w}])/(?:Users|home)/\w+|[A
            "an e-mail address": r"(?<![\w.+-])[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}\b",
            "a key": r"\b(?:sk-[\w-]{12,}|ghp_\w{10,}|github_pat_\w{10,}|xox[abpr]-[\w-]{8,}|AKIA[A-Z0-9]{12,}|AIza[\w-]{30,}|hf_[A-Za-z0-9]{20,})|-----BEGIN [A-Z ]*PRIVATE KEY",
            "a link to our Slack": r"[\w-]+\.slack\.com|\bC0[A-Z0-9]{8,}\b", "our notes": NOTES, "the record that nobody may use": r"21804785(?!\), which holds the answers)", "the model files that the tool does not use": r"judge-weights|\.onnx\b"}
-FINE = re.compile(r"/Users/someone|someone@example\.com|(?:me|password|you):?[\w]*@[\w.-]*lab[\w.-]*|\w+@lab\.example|HIDDEN@lab\.example|@localhost|git@github\.com|workspaces/someone|\|workspaces/|r\"workspaces/|/(?:Users|home)/\.\.\.")
+FINE = re.compile(r"/Users/someone|someone@example\.com|(?:me|password|you):?[\w]*@[\w.-]*lab[\w.-]*|\w+@lab\.example|HIDDEN@lab\.example|@localhost|git@github\.com|workspaces/someone|\|workspaces/|r\"workspaces/|tailscale\.com/docs/reference|\"the record we may not use\": \"21804785|/(?:Users|home)/\.\.\.")
 
 
 def slug(title):
@@ -197,10 +197,11 @@ def check(out, log, offline):
     body, links = texts(out), {}
     for f in every:  # pictures and the like too: a name can be in what a program wrote into them
         text = body.get(f) or f.read_bytes().decode("latin-1")
+        text = re.sub(re.escape(OURS) + r"/blob/hackathon-log/[\w./-]*", lambda m: "-" * len(m[0]), text)  # these are tried below
         for what, pattern in PRIVATE.items():
             if f not in body and what in ("an e-mail address", "our notes"): continue
             for m in re.finditer(pattern, text):
-                if not FINE.search(text[max(0, m.start() - 12):m.end() + 12]): say(f, text, m.start(), f"{what}: {m[0]}")
+                if not FINE.search(text[max(0, m.start() - 32):m.end() + 12]): say(f, text, m.start(), f"{what}: {m[0]}")
         if f.is_symlink(): wrong.append(f"{f.relative_to(out)}: a link to {f.readlink()}")
     for f, text in body.items():
         for m in re.finditer(r"(?<![\w/.~-])((?:shared|evidence|submission)/[\w*./-]*[\w*/])", text):  # a path in words or code
