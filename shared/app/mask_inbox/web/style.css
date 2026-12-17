@@ -99,7 +99,7 @@ a { color: inherit; }
 #tour-again:not(.quiet):hover { background: #dfe9ff; }
 .btn.icon-only { width: var(--tap); padding: 0; }
 .btn[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
-.btn:disabled { opacity: .4; cursor: default; }
+.btn:disabled, .link:disabled { opacity: .4; cursor: default; }
 .on-stage .btn { background: var(--stage-wait); border-color: var(--stage-line); color: var(--stage-text); }
 .on-stage .btn:hover { background: #2a2a2d; }
 .on-stage .btn[aria-pressed="true"] { background: var(--stage-text); color: var(--stage); border-color: var(--stage-text); }

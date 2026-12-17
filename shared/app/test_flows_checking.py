@@ -110,8 +110,16 @@ def walk(context, page):
     with flow("C4"):
         go(f"#/case/{id}"); assert all_() == before, "after Undo answer it is not as before"
         go(f"#/case/{id}/check"); press("a"); press("b"); page.reload(); page.wait_for_function("!document.querySelector('.frame.waiting')"); go(f"#/case/{id}")
-        for _ in range(page.locator("[data-back]").count()): press("[data-back]")
+        for n in reversed(range(page.locator("[data-back]").count())): press("[data-back]"); until("an answer was not taken back", lambda: page.locator("[data-back]").count() == n)
         go(f"#/case/{id}"); assert undone(id) and all_() == before, "after taking back answers of long ago it is not as before"
+    with flow("C4, pressed twice quickly"):
+        c = case(id); keys = [f"{best}:{k}" for k in range(3)]; left = lambda: sorted(case(id)["said"].get("flags", {}))
+        def three():  # answers, the list of them, and where their buttons are
+            assert tool.ask("say", {"lines": [{"kind": "answer", "case": id, "files": c["files"], "judge": c["judge"], "mask": best + 1, "place": k + 1, "says": "unsure"} for k in range(3)]}) == {"ok": True}
+            go("#/"); go(f"#/case/{id}"); page.locator("[data-back]").nth(2).wait_for(); page.wait_for_timeout(600); return [(b["x"] + 8, b["y"] + 8) for b in (page.locator("[data-back]").nth(k).bounding_box() for k in range(3))]
+        at = three(); page.mouse.click(*at[0]); page.locator("[data-back]").nth(2).wait_for(state="detached"); page.mouse.click(*at[0]); page.wait_for_timeout(700); assert left() == keys[1:], f"the list moved up, and the second click took back another answer: {left()} are left"
+        three(); page.evaluate("() => { const real = ask; ask = async (what, x) => { if (what === 'say') await new Promise((r) => setTimeout(r, 900)); return real(what, x); }; }")  # a slow computer
+        page.mouse.click(*at[0]); page.wait_for_timeout(200); page.mouse.click(*at[2]); until(f"one of two was lost without a word: {left()}", lambda: left() == keys[1:2], 8); page.reload(); page.locator("[data-back]").wait_for(); press("[data-back]"); until("the last one was not taken back", lambda: undone(id))
     with flow("C15, answers"):
         two = context.new_page(); two.set_default_timeout(15000); two.goto(f"{tool.url}#/case/{id}"); two.locator(".panel .head").wait_for(); was = two.locator(".panel .head").inner_text()
         go(f"#/case/{id}/check")

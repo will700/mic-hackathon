@@ -90,3 +90,12 @@ The first placenta question was still hard inside its window: A and B were both 
 WL009, WL003, CryoET010 and CryoET045 were judged again in the real tool; the pictures are in `data/_work/shots/flows-2/` on Yoel's laptop. "Likely wrong", its numbers, the error map, the scores and flat images are as before, so the questions can begin with place 2.
 
 **Tried and dropped:** "fewest pieces first" begins CryoET045 with a worse place, and "largest piece for the length of the outlines" does so on CryoET010. The limit of 30 was chosen by eye on these volumes, not tested with people.
+
+### C4 once more: Undo pressed twice quickly (17 Dec, morning)
+
+C4 failed once on GitHub's Linux (run 49977785228). It was a fault of the page, and not only of the check. In the list "Your answers":
+- **The wrong answer was taken back:** after a press the list moves up, so a second click on the same spot, 150 ms later, took back the next answer.
+- **A press was lost without a word:** on a slow computer, pressing "Undo" in a second row while the first was still being saved did nothing.
+
+Now a press there counts only on a list that has stood still for 400 ms, as everywhere else, and one that comes while another is being saved waits for its turn; its button is grey meanwhile. Check: "C4, pressed twice quickly" in `test_flows_checking.py`; each half fails without its half of the repair.
+Left as it is: a press within 400 ms after the list has moved up does nothing, and the answer stays visible in the list.

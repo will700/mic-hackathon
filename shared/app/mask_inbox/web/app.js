@@ -889,8 +889,13 @@ function caseView(c, checking) {
     if ($('#own')) $('#own').onclick = drawing;
     document.querySelectorAll('[data-ab]').forEach((b) => (b.onclick = () => answer([st.flag], b.dataset.ab)));
     if ($('#reopen')) $('#reopen').onclick = async () => { if (await tell([decisionLine(c, {})]) && here_()) { note = null; render(); } };
-    document.querySelectorAll('[data-back]').forEach((b) => (b.onclick = async () => { const [m, i] = b.dataset.back.split(':'); st.last = null; const from = m !== 's' ? [`${m}:${i}`] : told(c).filter((x) => x.m !== 's' && x.v === 'else' && !apart(x.f, said(c).spots[i])).map((x) => `${x.m}:${x.i}`);  // drawn from a question: the answer "a mix" that came with it goes too
-      if (await tell([...(m === 's' ? [spotLine(+i, null, null)] : []), ...answerLines(c, Object.fromEntries(from.map((k) => [k, null])))]) && here_()) result(null, st.pick); }));
+    document.querySelectorAll('[data-back]').forEach((b) => (b.onclick = async () => {
+      if (!meant()) return;  // the list has just moved up, so another answer lies under the pointer now
+      b.disabled = true;
+      while (sync.sending) await new Promise((r) => setTimeout(r, 30));  // they pressed two, one after the other: each is taken back, in its turn
+      const [m, i] = b.dataset.back.split(':'); if (!here_() || !(m === 's' ? said(c).spots?.[i] : answers()[`${m}:${i}`] != null)) return;
+      st.last = null; const from = m !== 's' ? [`${m}:${i}`] : told(c).filter((x) => x.m !== 's' && x.v === 'else' && !apart(x.f, said(c).spots[i])).map((x) => `${x.m}:${x.i}`);  // drawn from a question: the answer "a mix" that came with it goes too
+      if (await tell([...(m === 's' ? [spotLine(+i, null, null)] : []), ...answerLines(c, Object.fromEntries(from.map((k) => [k, null])))]) && here_()) result(null, st.pick); else b.disabled = false; }));
     if ($('#stop')) $('#stop').onclick = leave;
     if ($('#redraw')) $('#redraw').onclick = () => { const { id } = st.line; drawing(); st.line.id = id; };
     if ($('#remove')) $('#remove').onclick = () => spotIs(null);
