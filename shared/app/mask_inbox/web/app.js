@@ -518,7 +518,7 @@ function caseView(c, checking) {
       canvas.setAttribute('aria-label', `Picture ${'AB'[n]}: ${word_(theirs ? f.others : f.says)} inside the corners`);
       // Corners around the place, the same in both, as the two differ only inside them
       if (f.z === st.z) {
-        const m = 7 / eye.s, in_ = 5 / eye.s, [a, e] = [f.box[0] - m, f.box[2] + m].map((x) => Math.min(eye.x + half[0] - in_, Math.max(eye.x - half[0] + in_, x))), [b, q] = [f.box[1] - m, f.box[3] + m].map((y) => Math.min(eye.y + half[1] - in_, Math.max(eye.y - half[1] + in_, y))), l = Math.min(14 / eye.s, (e - a) / 3, (q - b) / 3), p = new Path2D();
+        const m = 7 / eye.s, in_ = 5 / eye.s, [a, e] = [f.box[0] - m, f.box[2] + m].map((x) => Math.min(eye.x + half[0] - in_, W - in_, Math.max(eye.x - half[0] + in_, in_, x))), [b, q] = [f.box[1] - m, f.box[3] + m].map((y) => Math.min(eye.y + half[1] - in_, H - in_, Math.max(eye.y - half[1] + in_, in_, y))), l = Math.min(14 / eye.s, (e - a) / 3, (q - b) / 3), p = new Path2D();
         for (const [x, y, i, j] of [[a, b, 1, 1], [e, b, -1, 1], [a, q, 1, -1], [e, q, -1, -1]]) { p.moveTo(x + i * l, y); p.lineTo(x, y); p.lineTo(x, y + j * l); }
         g.lineCap = 'butt'; g.lineWidth = 5 / eye.s; g.strokeStyle = 'rgb(0 0 0 / .6)'; g.stroke(p); g.lineWidth = 2 / eye.s; g.strokeStyle = '#fff'; g.stroke(p);
       }
@@ -810,7 +810,7 @@ function caseView(c, checking) {
   };
   // What is wrong there, in words: what this mask says against what each of the others says
   function against(f, j) {
-    const n = c.masks.length - 1, count = {}, name = (k) => `${swatch(c.classes[k])}${esc(c.classes[k])}`;
+    const n = c.masks.length - 1, count = {}, name = (k) => `<span class="named">${swatch(c.classes[k])}${esc(c.classes[k])}</span>`;
     f.by.forEach((k, m) => { if (m !== j && k !== f.by[j]) count[k] = (count[k] || 0) + 1; });
     const l = Object.entries(count).sort((a, b) => b[1] - a[1]), it = `${c.slices > 1 ? `Slice ${slice(f.z)}: ` : ''}${name(f.by[j])}`;
     if (!n) return it;
@@ -838,7 +838,7 @@ function caseView(c, checking) {
         <div class="spots">${places().map((x) => `<button class="pin ${got(x.i) != null ? 'done' : ''}" data-pick="${x.i}" aria-current="${x.i === st.flag}" aria-label="Place ${count_(x)}, ${got(x.i) != null ? 'answered' : 'not answered yet'}">${mark(x)}</button>`).join('')}</div>
         ${ab() ? `<h2 class="question" tabindex="-1">Which one fits the image better?</h2><p>${c.slices > 1 ? 'Your answer ranks the masks. It does not correct what is between the corners.' : 'Your answer corrects what is between the corners.'}</p>
         <div class="answers pick">${['A', 'B'].map((n) => `<button class="answer" data-ab="${n}" aria-pressed="${letter(f, got(st.flag)) === n}"><b>${n}</b><kbd>${n}</kbd></button>`).join('')}</div>
-        <div class="others finer">${c.classes.length > 2 ? '<button class="btn quiet" data-say="name">Neither fits, name the material <kbd>E</kbd></button>' : ''}${c.slices > 1 ? '' : '<button class="btn quiet" id="own">Neither fits, draw the edge <kbd>D</kbd></button>'}<button class="btn quiet" data-say="unsure" aria-pressed="${got(st.flag) === 'unsure'}">${c.slices > 1 ? 'Not sure, or both are wrong' : 'Not sure'} <kbd>U</kbd></button></div>` : `<h2 class="question" tabindex="-1">What is inside the outline?</h2>${c.slices > 1 ? '<p>Your answer ranks the masks. It does not correct them.</p>' : ''}
+        <div class="others finer">${c.classes.length > 2 ? '<button class="btn quiet" data-say="name">Neither fits, name the material <kbd>E</kbd></button>' : ''}${c.slices > 1 ? '' : '<button class="btn quiet" id="own">Neither fits, draw the edge <kbd>D</kbd></button>'}<button class="btn quiet" data-say="unsure" aria-pressed="${got(st.flag) === 'unsure'}">${c.slices > 1 ? 'Not sure, or both are wrong' : 'Not sure'} <kbd>U</kbd></button></div>` : `<h2 class="question" tabindex="-1">What is inside the outline?</h2>${c.slices > 1 ? `<p>${c.masks.length > 1 ? 'Your answer ranks the masks. It does not correct them.' : 'Your answer does not correct the mask.'}</p>` : ''}
         <div class="answers">${answerButtons(choices(f), got(st.flag) == null ? null : means(f, got(st.flag)))}</div>
         <div class="others">${extra(f).map(([name, v]) => `<button class="btn quiet" data-say="${v}" aria-pressed="${got(st.flag) === v}">${name} <kbd>${keyOf(name, v)}</kbd></button>`).join('')}</div>`}
         ${lastLine()}</div>`;

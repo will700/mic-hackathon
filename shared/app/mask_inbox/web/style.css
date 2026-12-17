@@ -184,6 +184,7 @@ kbd { font: var(--regular) var(--t-12)/1 var(--font); color: var(--subtle); bord
 .queue > .small.subtle { margin-top: var(--s-4); }
 .queue-head:has(+ #live > .working:not(.accept, .alert)) p { display: none; }  /* the strip says it */
 .queue-head p { margin-top: var(--s-1); max-width: 60ch; }
+.queue-head p:empty { display: none; }
 .menu { position: relative; }
 .menu summary { list-style: none; }
 .menu[open] > summary { background: var(--fill); }
@@ -244,7 +245,7 @@ li:first-child .row { border-top: 0; }
 #app:has(.case) .top { flex: none; }
 .stage { background: var(--stage); color: var(--stage-text); display: grid; grid-template-rows: minmax(0, 1fr) auto; min-width: 0; }
 .view { position: relative; overflow: hidden; display: grid; place-items: center; padding: var(--s-4); container-type: size;
-  --in-x: calc(var(--s-4) + var(--s-2) + max(0px, 100cqw - 100cqh * var(--ar)) / 2); --in-y: calc(var(--s-4) + var(--s-2) + max(0px, 100cqh - 100cqw / var(--ar)) / 2); }  /* from its edge to 8 pixels inside the image: for what lies on the image */
+  --off-x: max(0px, (100cqw - 100cqh * var(--ar)) / 2); --off-y: max(0px, (100cqh - 100cqw / var(--ar)) / 2); }  /* how much black is beside the image, and above it */
 .frame { position: relative; overflow: hidden; aspect-ratio: var(--ar); width: min(100cqw, 100cqh * var(--ar)); }
 .frame .zoom { position: absolute; inset: 0; transform-origin: 0 0; transition: transform .25s cubic-bezier(.2, 0, 0, 1); }
 .frame canvas, .frame svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -255,7 +256,8 @@ li:first-child .row { border-top: 0; }
 .zoomer { display: flex; gap: var(--s-1); }
 .frame .pin { position: absolute; transform: translate(-50%, -50%); border: 1.5px solid var(--stage); cursor: pointer; }
 .frame .pin[aria-current="true"] { box-shadow: 0 0 0 2px var(--mark); }
-.map { position: absolute; top: var(--in-y, var(--s-4)); right: var(--in-x, var(--s-4)); width: 150px; aspect-ratio: var(--ar); border: 1px solid var(--stage-text); border-radius: var(--r-1); overflow: hidden; background: var(--stage); }
+/* The small map and the key lie 8 pixels inside the image, or beside it where there is room (152 and 290 pixels), but never over its edge. The clamp is an "if" */
+.map { --in: (152px - var(--off-x, 999px)) * 999; position: absolute; top: calc(var(--s-4) + clamp(0px, var(--in), var(--off-y, 0px) + var(--s-2))); right: calc(var(--s-4) + clamp(0px, var(--in), var(--off-x, 0px) + var(--s-2))); width: 150px; aspect-ratio: var(--ar); border: 1px solid var(--stage-text); border-radius: var(--r-1); overflow: hidden; background: var(--stage); }
 .map canvas, .map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .map rect { fill: none; stroke: #fff; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .under { display: flex; align-items: center; gap: var(--s-2) var(--s-4); flex-wrap: wrap; padding: var(--s-3) var(--s-4); border-top: 1px solid var(--stage-line); }
@@ -633,12 +635,13 @@ body:has(.connect) #lab { display: none; }  /* this page says it itself */
 #scores p + h3, #scores .scale + h3 { margin-top: var(--s-4); }
 .part .rank { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: var(--s-2); }
 .rank button { display: grid; align-content: center; min-height: 44px; padding: 4px 12px; border: 1px solid var(--line); border-radius: var(--r-2); background: none; font-size: var(--t-13); text-align: left; line-height: 1.35; }
+.spot .named { white-space: nowrap; }  /* a colour stays with its word */
 .spot .swatch { display: inline-block; width: 10px; height: 10px; margin-right: 4px; border-radius: 2px; }
 /* The key of the colours. KEY in app.js says where it is */
 .keys { display: flex; flex-wrap: wrap; gap: var(--s-1) 20px; color: var(--stage-text); }
 .keys:empty { display: none !important; }
-.keys.at-image { position: absolute; left: var(--in-x); bottom: var(--in-y); z-index: 1; display: grid; gap: 6px; padding: 10px 14px; border-radius: var(--r-2); background: rgb(0 0 0 / .72); pointer-events: none; }
-.keys.at-image.right { left: auto; right: var(--in-x); }
+.keys.at-image { --in: (290px - var(--off-x)) * 999; --x: calc(var(--s-4) + clamp(0px, var(--in), var(--off-x) + var(--s-2))); position: absolute; left: var(--x); bottom: calc(var(--s-4) + clamp(0px, var(--in), var(--off-y) + var(--s-2))); z-index: 1; display: grid; gap: 6px; padding: 10px 14px; border-radius: var(--r-2); background: rgb(0 0 0 / .72); pointer-events: none; }
+.keys.at-image.right { left: auto; right: var(--x); }
 .keys.at-under { flex: 1 0 100%; min-height: 24px; order: -1; }
 .case:has(> .keys.at-panel) { grid-template-rows: auto minmax(0, 1fr); }
 .case:has(> .keys.at-panel) > .stage { grid-row: 1 / 3; }
