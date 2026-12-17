@@ -11,7 +11,7 @@ You have microscopy images and segmentation masks from models, with no ground tr
 
 *A thin frozen cell slice, called a lamella, milled for cryo-electron tomography. Red areas mark where the other two masks disagree with the top-ranked mask.*
 
-This is our entry for challenge 1.8 of the Machine Learning for Microscopy Hackathon 3, "Segmentation quality assessment without ground truth". Watch the video at https://www.youtube.com/watch?v=qPiZsD8Tyc8 and read the two-page summary at https://drive.google.com/drive/folders/16wQhCWcLGzXOBj0T_FpxcrRwqZooLdZW?usp=drive_link.
+This is our entry for challenge 1.8 of the Machine Learning for Microscopy Hackathon 3, "Segmentation quality assessment without ground truth". Watch the video at https://www.youtube.com/watch?v=qPiZsD8Tyc8 and read the two-page summary at https://drive.google.com/drive/folders/16wQhCWcLGzXOBj0T_FpxcrRwqZooLdZW.
 
 ## Try it
 
