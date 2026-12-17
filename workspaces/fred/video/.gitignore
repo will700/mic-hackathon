@@ -2,3 +2,4 @@ assets/
 out/
 .hyperframes/
 .thumbnails/
+.transcode-cache/

@@ -44,17 +44,14 @@ const rows = T.rows.map(r => {
 const total = t;
 for (const [p, lines] of Object.entries(parts)) lines.filter(l => !l.used).forEach(l => console.warn(`WARNING: part ${p}, ${l.who}: "${l.text.slice(0, 50)}..." is in no row of timeline.json`));
 
-function card(r) {
+function cardBits(r, tagText) {
   const id = r.id;
   const words = r.voice.split(/\s+/);
   const pace = Math.min(1 / T.wordsPerSecond, (r.seconds - 0.8) / words.length); // squeeze if the line overruns its slot
   const spans = words.map((w, i) => `<span id="${id}-w${i}" class="${id}-w">${esc(w)}</span>`).join(' ');
   const over = r.need > r.seconds - 0.4;
   const tweens = words.map((_, i) => `tl.fromTo("#${id}-w${i}",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},${(0.4 + i * pace).toFixed(2)});`).join('\n    ');
-  return `<!-- placeholder: made by build.mjs from timeline.json; set "placeholder": false on the row before editing this file by hand -->
-<template>
-  <style>
-    #${id} { position:absolute; inset:0; background:${C.paper}; color:${C.ink}; font-family:Inter, sans-serif; }
+  const css = `    #${id} { position:absolute; inset:0; background:${C.paper}; color:${C.ink}; font-family:Inter, sans-serif; }
     #${id} .top { position:absolute; left:150px; right:150px; top:110px; display:flex; align-items:baseline; gap:28px; }
     #${id} .chip { background:${C.ochre}; color:${C.ink}; font-weight:900; font-size:44px; padding:6px 20px; border-radius:12px; }
     #${id} .title { font-weight:700; font-size:64px; letter-spacing:-0.02em; flex:1; }
@@ -63,18 +60,27 @@ function card(r) {
     #${id} .voice { position:absolute; left:150px; right:150px; top:290px; font-size:50px; line-height:1.3; font-weight:400; }
     #${id} .meta { position:absolute; left:150px; right:150px; bottom:120px; display:grid; grid-template-columns:150px 1fr; row-gap:10px; font-size:28px; color:${C.grey}; }
     #${id} .meta b { color:${C.canopy}; font-weight:700; }
-    #${id} .tag { position:absolute; right:150px; top:232px; font-size:28px; font-weight:700; letter-spacing:0.12em; color:${C.clay}; }
+    #${id} .tag { position:absolute; right:150px; top:232px; font-size:28px; font-weight:700; letter-spacing:0.12em; color:${C.clay}; }`;
+  const html = `    <div class="top"><span class="chip">${esc(r.label)}</span><span class="title">${esc(r.title)}</span><span class="time">${mmss(r.start)}–${mmss(r.start + r.seconds)} · ${r.seconds} s</span></div>
+    <div class="who">${esc(r.speaker)}</div>
+    <div class="tag">${tagText}${over ? ' · LINE TOO LONG FOR SLOT' : ''}</div>
+    <div class="voice">${spans}</div>
+    <div class="meta"><b>Picture</b><span>${esc(r.picture)}</span><b>From</b><span>${esc(r.source)}</span><b>Status</b><span>${esc(r.status)}</span></div>`;
+  return { css, html, tweens };
+}
+function card(r) {
+  const id = r.id, b = cardBits(r, 'PLACEHOLDER');
+  return `<!-- placeholder: made by build.mjs from timeline.json; set "placeholder": false on the row before editing this file by hand -->
+<template>
+  <style>
+${b.css}
   </style>
   <div id="${id}" data-composition-id="${id}" data-width="1920" data-height="1080">
-    <div class="top"><span class="chip">${esc(r.label)}</span><span class="title">${esc(r.title)}</span><span class="time">${mmss(r.start)}–${mmss(r.start + r.seconds)} · ${r.seconds} s</span></div>
-    <div class="who">${esc(r.speaker)}</div>
-    <div class="tag">PLACEHOLDER${over ? ' · LINE TOO LONG FOR SLOT' : ''}</div>
-    <div class="voice">${spans}</div>
-    <div class="meta"><b>Picture</b><span>${esc(r.picture)}</span><b>From</b><span>${esc(r.source)}</span><b>Status</b><span>${esc(r.status)}</span></div>
+${b.html}
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });
-    ${tweens}
+    ${b.tweens}
     tl.set({}, {}, ${r.seconds});
     window.__timelines["${id}"] = tl;
   </script>
@@ -88,18 +94,28 @@ function card(r) {
 // data/_work/video/for-edit/ (made by workspaces/will/video/collect.py); elsewhere put them in assets/media/ by hand.
 const MAX_RATE = 1.5;
 const FOR_EDIT = join(REPO, 'data', '_work', 'video', 'for-edit');
+const IN_REPO = [join(REPO, 'workspaces', 'yoel', 'part3-film')];
 mkdirSync(join(HERE, 'assets', 'media'), { recursive: true });
 const probe = f => { try { return Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f], { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim()); } catch { console.warn(`WARNING: ${f} is not a readable film (still being written?)`); return null; } };
+// clips.json (in git): each film's length as last measured, so a computer without the films (or without ffprobe)
+// still writes the same edit. A computer that has a film measures it again and updates the file.
+const LENGTHS_FILE = join(HERE, 'clips.json');
+const LENGTHS = existsSync(LENGTHS_FILE) ? JSON.parse(readFileSync(LENGTHS_FILE, 'utf8')) : {};
+const missing = new Set();
 function fetchClip(name) {
   const dst = join(HERE, 'assets', 'media', `${name}.mp4`);
-  if (existsSync(FOR_EDIT)) {
+  const inRepo = IN_REPO.map(d => join(d, `${name}.mp4`)).find(existsSync); // small films that are in git (Yoel's part 3)
+  if (inRepo) copyFileSync(inRepo, dst);
+  else if (existsSync(FOR_EDIT)) {
     for (const d of readdirSync(FOR_EDIT, { withFileTypes: true }).filter(d => d.isDirectory())) {
       const hit = readdirSync(join(FOR_EDIT, d.name)).find(f => f === `${name}.mp4` || f.replace(/^\d+_/, '') === `${name}.mp4`);
       if (hit) { copyFileSync(join(FOR_EDIT, d.name, hit), dst); break; }
     }
   }
-  if (!existsSync(dst)) { console.warn(`WARNING: clip ${name}.mp4 is missing from assets/media/`); return null; }
-  return probe(dst);
+  if (!existsSync(dst)) { missing.add(name); return LENGTHS[name] ?? null; }
+  const len = probe(dst);
+  if (len) LENGTHS[name] = Math.round(len * 1000) / 1000;
+  return len ?? LENGTHS[name] ?? null;
 }
 function media(r) {
   const id = r.id;
@@ -116,17 +132,26 @@ function media(r) {
     at += show; return tag;
   }).join('\n');
   r.rate = rate; r.clipSum = sum;
+  const b = cardBits(r, 'FILM NOT ON THIS COMPUTER');
   return `<!-- made by build.mjs from the row's "clips" in timeline.json (films in assets/media/); change the row, not this file -->
 <template>
   <style>
-    #${id} { position:absolute; inset:0; background:${C.paper}; }
+${b.css}
+    #${id} .fallback { position:absolute; inset:0; }
     #${id} video { position:absolute; left:0; top:0; width:1920px; height:1080px; object-fit:contain; }
   </style>
   <div id="${id}" data-composition-id="${id}" data-width="1920" data-height="1080">
+    <div class="fallback">
+${b.html}
+    </div>
 ${tags}
   </div>
   <script>
+    // The card shows only while a film is not on this computer (films are too big for git); a film that loads hides it.
+    const fb = document.querySelector("#${id} .fallback");
+    document.querySelectorAll("#${id} video").forEach(v => { const hide = () => { fb.style.display = "none"; }; if (v.readyState >= 1) hide(); v.addEventListener("loadedmetadata", hide); });
     const tl = gsap.timeline({ paused: true });
+    ${b.tweens}
     tl.set({}, {}, ${r.seconds});
     window.__timelines["${id}"] = tl;
   </script>
@@ -136,9 +161,12 @@ ${tags}
 
 for (const r of rows) {
   const f = join(HERE, 'compositions', `${r.id}.html`);
-  if (r.clips?.length) writeFileSync(f, media(r));
+  if (r.clips?.length) { if (r.clips.every(n => fetchClip(n))) writeFileSync(f, media(r)); else console.warn(`WARNING: ${r.label}: no length known for a clip, ${r.id}.html left as it is`); }
   else if (r.placeholder !== false || !existsSync(f)) writeFileSync(f, card(r));
 }
+
+writeFileSync(LENGTHS_FILE, JSON.stringify(Object.fromEntries(Object.entries(LENGTHS).sort()), null, 2) + '\n');
+if (missing.size) console.warn(`NOTE: ${missing.size} films are not in assets/media/ on this computer (${[...missing].join(', ')}); their sections show a card in the preview. Get them from Will's for-edit folder.`);
 
 // The guide strip over everything: progress bar, a tick at each section, the running time.
 const ticks = rows.slice(1).map(r => `<div class="tick" style="left:${(r.start / total * 100).toFixed(3)}%"></div>`).join('');
