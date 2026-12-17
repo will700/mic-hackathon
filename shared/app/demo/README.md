@@ -57,7 +57,7 @@ With samples:
 
 - The run is a replay, faster than the real one.
 - "Where your models go wrong" was worked out beforehand, so answers do not change it. The page says so.
-- **Export** is the tool's own: the worker gets the results of the samples, what the visitor said, and the files it needs, one by one (`samples()` in `inside.py`). It is ready after about 5 s and the 25 MB, and the replay ends then. Earlier exports are kept while the page is open.
+- **Export** is the tool's own: the worker gets the results of the samples, what the visitor said, and the files it needs, one by one (`samples()` in `inside.py`). It is ready after about 5 s and the 25 MB, and the replay ends then. The 25 MB begin quietly when the pointer comes to Export and when the tour ends, never on the first page, and not where the browser saves data. The page shows how far they are. Earlier exports are kept while the page is open.
 - The images of volumes and the masks of the placenta are too large for a free web host (100 MB for all), so Export has no such parts there and says so.
 - The tour runs on the lamella images from the start. Check it with `uv run shared/app/test_tour.py --url http://127.0.0.1:8344/`. Back to the first page ends it. Who has answered something there gets a copy for it, and comes back to their own answers after it.
 

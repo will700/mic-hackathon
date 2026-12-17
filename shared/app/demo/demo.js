@@ -142,16 +142,25 @@ window.DEMO ??= (() => {  // own.js is first, when somebody opens their own fold
 
   /* The page Export. The tool's own Python writes the files, in a worker (own.js). It comes the first time somebody opens that page, and hears what they said here */
   let writer = null;
-  const writing = () => { const el = document.getElementById('ex-live'); if (el && writer?.state === 'coming') el.textContent = `Getting the part that writes the files${writer.got < writer.all || !writer.all ? `, ${soFar(writer)}` : ''}`; };
+  function writing() {  // on that page, until it has its numbers: how far it is. Something moves all the time
+    const el = document.getElementById('ex-now'); if (!el || !writer || document.getElementById('ex-go')) return;
+    if (!document.getElementById('ex-wait')) el.innerHTML = '<div class="working" id="ex-wait" role="status"><i class="spin" aria-hidden="true"></i><div><b></b><p></p></div><progress max="1"></progress></div>';
+    const [b, p, bar] = document.querySelectorAll('#ex-wait b, #ex-wait p, #ex-wait progress'), come = loading(writer);
+    b.textContent = come ? 'Getting the part that writes the files' : writer.doing; p.textContent = come ? [soFar(writer), 'Only the first time.'].filter(Boolean).join('. ') : 'Only the first time.'; bar.value = come ? .7 * writer.got / (writer.all || 1) : Math.min(.98, .7 + .05 * writer.steps);
+  }
+  const begin = () => { if (!writer) { const w = insideTool(() => writing()); writer = w; w.heard = real(`demo/export/${KIND}.json`).then((r) => { if (!r.ok) throw r; return r.json(); }).then(({ files, ...data }) => w.call({ samples: KIND, data: JSON.stringify(data), files })); w.heard.catch(() => {}); } return writer; };
+  // 25 MB, so never on the first page. Quietly once the tour is over, as Export is the next thing then, and when the pointer comes near the button. Not where data is saved, and not after the tour on a phone
+  const early = () => { if (!navigator.connection?.saveData) begin(); };
+  for (const x of ['pointerover', 'focusin']) addEventListener(x, (e) => { if (D && e.target.closest?.('#export')) early(); });
   async function write(method, path, body) {
     S.t = 1; S.held = null; save();  // an export is about all of them, so the replay ends here
-    const w = writer ??= insideTool(() => writing());
-    w.heard = (w.heard ?? real(`demo/export/${KIND}.json`).then((r) => { if (!r.ok) throw r; return r.json(); }).then(({ files, ...data }) => w.call({ samples: KIND, data: JSON.stringify(data), files }))).then((was) => {
+    const w = begin(); writing();
+    w.heard = w.heard.then((was) => {
       const lines = S.lines.slice(w.sent); w.sent = S.lines.length;
       return lines.length && !was.broken ? w.call({ said: JSON.stringify(lines) }) : was;
     });
     const was = await w.heard.catch(() => ({ broken: true })), r = was.broken ? was : await w.call({ method, path: `/${path}`, body });
-    if (r.broken && writer === w) writer = null;  // the next try begins anew
+    if (r.broken && writer === w) { writer = null; document.getElementById('ex-wait')?.remove(); }  // the next try begins anew
     return r;
   }
   savesFiles(async (path) => { const r = await write('GET', path); return r.status === 200 ? r : {}; });
@@ -187,14 +196,15 @@ window.DEMO ??= (() => {  // own.js is first, when somebody opens their own fold
   addEventListener('storage', (e) => { if (e.key === key(KIND)) { S = load(KIND); writer = null; boot = Math.random().toString(36).slice(2); } });  // they answered in another tab
 
   /* What only the demo shows: a strip above the inbox, the first page, and where the images come from */
-  const NAMES = (k) => D.state.objects[k];
+  const NAMES = (k) => D.state.objects[k], WHAT_IS = { lamella: 'thin slice of a cell', vesicle: 'tiny bubbles in cells', placenta: 'human tissue in 3D' };  // words of the trade, for somebody who comes from a link
   const have = () => KINDS.filter((k) => D.counts[k]);
   const bar = () => (D && !landing() && !/^#\/(case|series)\//.test(location.hash) ? `<div class="notice sample demo" id="demo-bar">${inside()}</div>` : '');
-  const inside = () => (COPY ? '<span>The tour runs on a copy of the images. Your own answers are kept.</span><a href="?lamella#/">Back to them</a>' : `<nav aria-label="What is in the images">${have().map((k) => `<a href="?${k}#/" ${k === KIND ? 'aria-current="page"' : ''}>${NAMES(k)}</a>`).join('')}</nav>
-    ${going() ? '<span>A replay of a real run, faster.</span><button class="link" data-demo="skip">Skip to the end</button>' : '<span>Demo with finished results. Answers stay in this browser.</span><span><button class="link" data-demo="again">Start again</button> <a href="#/start">About</a></span>'}`);
+  const inside = () => (COPY ? '<span>The tour runs on a copy of the images. Your own answers are kept.</span><a href="?lamella#/">Back to them</a>' : `<nav aria-label="What is in the images">${have().map((k) => `<a href="?${k}#/" ${k === KIND ? 'aria-current="page"' : ''}><b>${NAMES(k)}</b><small>${WHAT_IS[k]}</small></a>`).join('')}</nav>
+    ${going() ? '<span>A replay of a real run, faster.</span><button class="link" data-demo="skip">Skip to the end</button>' : '<span>Demo. Answers stay in this browser.</span><span><button class="link" data-demo="again">Start again</button> <a href="#/start">Start page</a></span>'}`);
   function bar_() { const el = document.getElementById('demo-bar'), now = going(); if (el && el.dataset.going !== String(now)) { el.dataset.going = now; el.innerHTML = inside(); } }
   const link = (to, text) => `<a href="${to}" target="_blank" rel="noopener">${text}</a>`;
-  const credit = () => `<p class="small subtle">${D.credits[KIND].text} ${link(D.credits[KIND].url, D.credits[KIND].where)}, ${link(D.credits[KIND].terms, D.credits[KIND].licence)}. We made them smaller.</p>`;
+  const whole = (s) => s.replace(/ /g, '&nbsp;');  // a line must not break inside "CC0 1.0"
+  const credit = () => `<p class="small subtle">${D.credits[KIND].text} ${link(D.credits[KIND].url, whole(D.credits[KIND].where))}, ${link(D.credits[KIND].terms, whole(D.credits[KIND].licence))}. We made them smaller.</p>`;
   function start() {
     if (!D) return;  // the page asks again once the results are here
     const begun = KINDS.find((k) => load(k).lines.some((l) => l.case));
@@ -211,7 +221,7 @@ window.DEMO ??= (() => {  // own.js is first, when somebody opens their own fold
   const at = location.search; addEventListener('popstate', () => { if (location.search !== at) { memory('tour', false); location.reload(); } });  // back from the tour to the first page, or to another set. That ends the tour
   addEventListener('hashchange', () => { if (D) poll(); });  // from the first page into the inbox: the replay starts now
   if (!location.hash && !Object.values(KINDS).some((k) => load(k).t)) history.replaceState(null, '', '#/start');  // the first visit
-  const tourEnd = () => COPY && (location.assign('?lamella#/'), true);
+  const tourEnd = () => { if (COPY) { location.assign('?lamella#/'); return true; } if (matchMedia('(hover: hover)').matches) early(); return false; };
   const without = () => D.without, left = () => (D.without.length ? `<p class="small subtle">The ${D.without.join(' and the ')} of these volumes are too large for this demo.</p>` : '');
   return { bar, credit, start, tourEnd, without, left, calls: [...Object.keys(CALLS), 'export'] };
 })();

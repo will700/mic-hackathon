@@ -2,21 +2,22 @@
 // runs in a worker of this browser (inside.mjs, inside.py). This file opens the folder, passes the calls on, and says how far the download is.
 // demo.js takes the first three things here too: the tool in a worker, files to save, and the first page.
 
-// The tool in a worker. changed() is called when there is something new to say about it. state: coming, ready or broken. got, all: bytes of the download
+// The tool in a worker. changed() is called when there is something new to say about it. state: coming, ready or broken. got, all: bytes of the download. doing: what it does after that
 function insideTool(changed) {
-  const worker = new Worker('demo/inside.mjs', { type: 'module' }), waiting = new Map(), tool = { state: 'coming', got: 0, all: 0 }; let n = 0;
+  const worker = new Worker('demo/inside.mjs', { type: 'module' }), waiting = new Map(), tool = { state: 'coming', got: 0, all: 0, doing: 'Starting', steps: 0 }; let n = 0;
   tool.call = (what) => (tool.state === 'broken' ? Promise.resolve({ broken: true }) : new Promise((ok) => { waiting.set(++n, ok); worker.postMessage({ id: n, ...what }); }));
   function broke(why) { console.error(why); tool.state = 'broken'; waiting.forEach((ok) => ok({ broken: true })); waiting.clear(); changed(); }
   worker.onmessage = ({ data }) => {
     if (data.id) { waiting.get(data.id)?.(data.broken ? data : data.r); waiting.delete(data.id); }
     if (data.got) ({ got: tool.got, all: tool.all } = data);
+    if (data.doing) { tool.doing = data.doing; tool.steps += 1; }
     if (data.ready) tool.state = 'ready';
     data.broken ? broke(data.broken) : changed();
   };
   worker.onerror = (e) => broke(e.message);
   return tool;
 }
-const soFar = ({ got, all }) => `${Math.round(got / 1e6)} of ${Math.round(all / 1e6) || '?'} MB`;
+const loading = ({ got, all }) => got < all || !all, soFar = ({ got, all }) => (all ? `${(got / 1e6).toFixed(1)} of ${(all / 1e6).toFixed(1)} MB` : '');
 
 // The page makes a link to a file of the tool and clicks it, or a person does. Here no server stands behind it. get(path): { out, type }, or { error }
 function savesFiles(get) {
@@ -50,11 +51,14 @@ if (location.search === '?own') window.DEMO = (() => {
   let last = '', taken = true;  // taken: what they decided is in a file they have
 
   /* One line at the top: that nothing leaves this computer, and how far the download is */
-  const coming = () => inside_.got < inside_.all || !inside_.all;
-  const says = () => (inside_.state === 'broken' ? `<span>${coming() ? 'The judge could not be loaded. Reload this page.' : 'The judge stopped. Most often this browser ran out of memory. Reload this page, and open fewer or smaller images.'}</span>`
-    : `<span>Your images stay on this computer. Nothing is uploaded.</span>${inside_.state === 'coming' ? `<span role="status">${coming() ? `Getting the judge, ${soFar(inside_)}` : 'Starting the judge'}</span>` : ''}`) + '<a href="./#/start">Back to the demo</a>';
+  const doing = () => (loading(inside_) ? ['Getting the judge', soFar(inside_)].filter(Boolean).join(', ') : `Starting the judge, step ${Math.max(1, inside_.steps)} of 3`);
+  const says = () => (inside_.state === 'broken' ? `<span>${loading(inside_) ? 'The judge could not be loaded. Reload this page.' : 'The judge stopped. Most often this browser ran out of memory. Reload this page, and open fewer or smaller images.'}</span>`
+    : `<span>Your images stay on this computer. Nothing is uploaded.</span>${inside_.state === 'coming' ? `<span role="status" class="now"><i class="spin" aria-hidden="true"></i><span id="own-now">${doing()}</span></span>` : ''}`) + '<a href="./#/start">Back to the demo</a>';
   const bar = () => { last = says(); return `<div class="notice sample demo" id="own-bar">${last}</div>`; };
-  function line() { const el = document.getElementById('own-bar'), now = says(); if (el && now !== last) el.innerHTML = last = now; }
+  function line() {
+    const el = document.getElementById('own-bar'), text = document.getElementById('own-now'), now = says(); if (!el || now === last) return;
+    if (text && inside_.state === 'coming') { text.textContent = doing(); last = now; } else el.innerHTML = last = now;  // only the words, so that the wheel beside them turns on
+  }
 
   /* Their folder: by the browser's window, or dropped on the page. Only names and sizes are read here */
   const keep = (path) => !path.split('/').some((x) => x.startsWith('.') || x === '__MACOSX');
