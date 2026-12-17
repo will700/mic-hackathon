@@ -17,7 +17,7 @@ my-images/
       grid1.tif
 ```
 
-- **One folder in `masks` for each model,** with a name you choose. Three or more are best: [with one or two](your-folder.md#one-or-two-masks), a person decides about nearly every image.
+- **One folder in `masks` for each model,** with a name you choose. Three or more are best: [with one or two](your-folder.md#one-or-two-masks), a person decides about every image.
 - **A mask has the name of its image.** The types can differ: `grid1.mrc` and `grid1.tif` match.
 
 The result files call an image with its masks a **case**. Its name is the file name without the ending.
@@ -82,21 +82,15 @@ If the masks mark only one thing, leave out `--numbers`. At most 7 names are pos
 
 ## One or two masks
 
-With one or two masks there is too little to compare, so the tool asks you. It then compares each mask with one that a model of ours draws. It fetches the file for that once: 30 MB from GitHub.
+The tool finds mistakes by comparing masks, so with one or two it cannot help you much. You decide about each of these images:
 
-| | With the file | Without it |
-|---|---|---|
-| **Where a mask may be wrong** | Error map and places. For one lamella mask, only the map | Nothing. It says "Look for yourself" |
-| **Vesicles and placenta** | Some are accepted by themselves | You decide |
-| **Lamellae** | You decide | You decide |
+| | What the tool still does |
+|---|---|
+| **One lamella mask** | Puts the images in order, the worst first |
+| **Two lamella masks** | Says which one looks better |
+| **Vesicles and placenta** | Nothing. No mask comes first, and the images come as they arrived |
 
-If the file cannot be fetched, the inbox says so. Start the tool again later, and it tries again. For a computer without internet, get the files from [the release](https://github.com/will700/mic-hackathon/releases/tag/judge-weights), and put the name of their folder in `MASKCHECK_MODELS`:
-
-```text
-export MASKCHECK_MODELS="$PWD/maskcheck-models"
-```
-
-On Windows: `$env:MASKCHECK_MODELS = "$PWD\maskcheck-models"`. Macs with an Intel chip or macOS 13 cannot use the file. [How good the map of one mask is](what-it-cannot-do.md#one-or-two-masks)
+It shows no error map and no places, and says "Look for yourself". **A third mask changes that.** It can come from another model, or from the same model with other settings. [How good the order is](what-it-cannot-do.md#one-or-two-masks)
 
 ## If your masks look different
 

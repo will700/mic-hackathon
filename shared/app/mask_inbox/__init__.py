@@ -2,7 +2,7 @@
 import os, pathlib, sys
 
 NAME = "maskcheck"  # a working name. The real one is not chosen. It is written here and in pyproject.toml
-REPOSITORY = "https://github.com/will700/mic-hackathon"  # where strangers get the code and the model files. Also written in the docs. To move: README.md, "Moving to another repository"
+REPOSITORY = "https://github.com/will700/mic-hackathon"  # where strangers get the code. Also written in the docs. To move: README.md, "Moving to another repository"
 PASSWORD = f"{NAME.upper()}_PASSWORD"  # the environment variable that opens --listen
 SECRET = f"{NAME.upper()}_WEBHOOK_SECRET"  # and the one that signs messages to the lab, if the tool should not make one itself
 FORMAT = 8          # raise it when the files in a results folder change shape, or when an old result may be wrong. Every case is then judged again

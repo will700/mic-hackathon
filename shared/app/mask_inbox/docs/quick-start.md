@@ -67,7 +67,7 @@ maskcheck my-images
 Results are saved all the time, in `my-images/results`. Open the same folder again to go on.
 
 
-**Three or more models are best.** With one or two masks for an image, the tool asks you about nearly all of them. For those it fetches a file of 30 MB from GitHub once. [More about one or two masks](your-folder.md#one-or-two-masks)
+**Three or more models are best.** With one or two masks for an image it cannot compare, so it asks you about each one. [More about one or two masks](your-folder.md#one-or-two-masks)
 
 
 ## 4. Use the masks

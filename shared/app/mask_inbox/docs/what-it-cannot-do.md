@@ -58,19 +58,22 @@ The screen with [images that look the same](checking-images.md#images-that-look-
 
 We tried [this message](checking-images.md#when-the-images-get-worse) on scores of real masks, in streams with and without a drop:
 
-| | Lamella | Vesicles | Vesicles in nerve cells |
-|---|---|---|---|
-| **False alarm in a steady stream** | 8 in 100 | 2 in 100 | 2 in 100 |
-| **Finds a drop that lasts** | 80 in 100 | 50 in 100 | 73 in 100 |
-| **Finds eight bad images in a row** | 72 in 100 | 67 in 100 | 82 in 100 |
+| | Lamella | Vesicles in nerve cells |
+|---|---|---|
+| **False alarm in a steady stream** | 8 in 100 | 2 in 100 |
+| **Finds a drop that lasts** | 80 in 100 | 73 in 100 |
+| **Finds eight bad images in a row** | 72 in 100 | 82 in 100 |
 
-It takes 5 to 14 images to notice. No message does not mean that all is well. No real lab has tried it, and the scores came from an earlier judge.
+It never comes for `--object vesicle` or `placenta`, as a single mask of those has no score. It takes 5 to 14 images to notice. No message does not mean that all is well. No real lab has tried it, and the scores came from an earlier judge.
 
 ## One or two masks
 
-The tool compares masks, so it needs three or more. With one or two, it compares them with a mask that a model of ours draws, and fetches [a file](your-folder.md#one-or-two-masks) for that. Without the file it cannot say where a mask is wrong, so it shows no error map and no places.
+The tool compares masks, so it needs three or more. With one or two it accepts nothing, shows no error map and asks about no places.
 
-**For one lamella mask, the error map is only a hint.** We tried it on 396 masks from the hackathon, with models that had never seen those images. Of what the map marks, 19 in 100 pixels were really wrong. It marked 62 in 100 of the pixels that were wrong. So you see the map, and the tool does not ask you about places in it. We have not measured this for one vesicle or placenta mask.
+- **Lamellae:** it still puts masks in order. On the 132 images of the hackathon, one mask at a time, it told the worst quarter of the masks from the others at 0.90, where 0.5 is luck and 1 is perfect. Of two masks it put the better one first in 80 of 100 pairs.
+- **Vesicles and placenta:** no order. The checks we tried on a single mask were no better than luck, or nearly so.
+
+We also tried small neural networks that draw a mask of their own to compare with. They helped for volumes. We left them out, so that the tool runs on any computer and fetches nothing.
 
 ## Another object
 
@@ -103,7 +106,7 @@ A judge has no time limit. After a minute without news, the page and the termina
 ## Who can see what
 
 - **Your images and masks** stay on your computer. The tool sends them nowhere.
-- **One download:** for images with few masks, the tool fetches a model file from GitHub, once.
+- **Nothing is downloaded.** After the install, the tool works without the internet.
 - **The page** opens only on the same computer, or [through SSH](on-a-lab-computer.md#open-the-page-from-your-desk). Everyone who is logged in there while the tool runs can see it, decide, and change the lab's address.
 - **Decisions leave the computer only if you ask for it,** [with `--notify` or on the page "Connect your lab"](receiving-decisions.md). A message holds the image's name and the decision, and no picture.
 - **Other computers can send images only after you let them in,** on the page "Connect your lab" or with [`--listen`](sending-images.md#from-another-computer) and a password. They see no picture and no page.

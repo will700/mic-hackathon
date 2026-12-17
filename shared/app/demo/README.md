@@ -12,7 +12,6 @@ The app in a browser, with nothing to install. It is a folder of plain files: no
 It needs the three datasets in `data/` (see the main `README.md`). The first build judges everything and takes a few minutes, the next ones a few seconds.
 
 ```
-gh release download judge-weights -p '*loop*' -D data/_work/demo/models      once: the model for the volume with one mask
 uv run shared/app/demo/build.py                                              makes data/_work/demo-site, and checks it
 python3 -m http.server -d data/_work/demo-site 8344                          then open http://127.0.0.1:8344
 ```
@@ -68,7 +67,6 @@ With the visitor's own folder:
 
 - One image at a time. A lamella image takes 1.5 to 2 s, the organisers' 169 images a bit over 5 minutes, a volume of 512 x 512 x 135 with 8 masks 40 s. The first images can be checked after 30 s.
 - Volumes up to about that size, as a page gets 4 GB of memory at most. A larger one goes to the person, with the reason.
-- No model file for one or two masks (there is an `onnxruntime` for browsers, not tried).
 - TIFF files compressed with JPEG or JPEG 2000 cannot be read, and the page names the compression.
 - The results are in the page only. It warns before it is closed, until an export, the approved masks or a table are saved.
 - Of the organisers' lamella folder it shows all images, and the four masks as `pred_A` to `pred_D`. `key.csv`, which says which one a person corrected, is never opened.

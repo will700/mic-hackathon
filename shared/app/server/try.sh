@@ -73,8 +73,7 @@ echo "A new line." >> ../mask_inbox/docs/quick-start.md; sed -i '/^git pull$/d' 
 until_ "state .run.done" 33; has "$(curl -s $HERE_/docs/quick-start.md)" "A new line" "the new version runs"; is "$(judged)" "$was" "nothing is judged again"
 decide r4 > /dev/null; is "$(decided)" 5 "one more decision"; page "tar xzf"; until_ "state .run.done" 33; is "$(decided)" 4 "back to the backup"; [ ! -e data/.config ] || ls -l data/.config/maskcheck; is "$(judged)" "$was" "nothing is judged again"
 
-say "The model file, and a folder it may not write in"
-[ -z "${GH_TOKEN:-}" ] || { gh release download judge-weights --dir data/.cache/maskcheck; is "$(docker compose exec maskcheck python -c "from mask_inbox.judge import models as m; print([bool(m.file(k)) for k in m.FILES])")" "[True, True, True]" "the judge finds its model files"; }
+say "A folder it may not write in"
 has "$(MASKCHECK_USER=4321:4321 docker compose run --rm maskcheck 2>&1 || true)" "cannot be" "not its folder"
 docker stats --no-stream; docker compose down 2> /dev/null; kill $RECEIVER 2> /dev/null || true
 

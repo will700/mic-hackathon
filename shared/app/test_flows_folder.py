@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11,<3.15"
-# dependencies = ["playwright", "numpy", "tifffile", "imagecodecs", "mrcfile>=1.5", "pillow", "scipy", "scikit-image", "onnxruntime; sys_platform != 'darwin' or (platform_machine == 'arm64' and platform_release >= '23')"]
+# dependencies = ["playwright", "numpy", "tifffile", "imagecodecs", "mrcfile>=1.5", "pillow", "scipy", "scikit-image"]
 # ///
 """The first minutes, and a folder of their own, as a person does it: uv run shared/app/test_flows_folder.py [chrome, msedge, or the path of a browser]
 
@@ -16,7 +16,7 @@ SAMPLE, NAMES = HERE / "mask_inbox/sample", sorted(f.name for f in (HERE / "mask
 TMP = pathlib.Path(tempfile.mkdtemp(prefix="flows-")).resolve()
 with socket.socket() as s:
     s.bind(("127.0.0.1", 0)); USUAL = s.getsockname()[1]  # in the place of the tool's usual port, as you may be using that one
-ENV = {**os.environ, "HOME": str(TMP / "home"), "USERPROFILE": str(TMP / "home"), "APPDATA": str(TMP / "config"), "XDG_CONFIG_HOME": str(TMP / "config"), "MASKCHECK_MODELS": str(TMP / "no models"), "PYTHONUTF8": "1"}
+ENV = {**os.environ, "HOME": str(TMP / "home"), "USERPROFILE": str(TMP / "home"), "APPDATA": str(TMP / "config"), "XDG_CONFIG_HOME": str(TMP / "config"), "PYTHONUTF8": "1"}
 START = f"import sys; sys.path.insert(0, {str(HERE)!r}); from mask_inbox import cli, server; server.USUAL = {USUAL}; sys.exit(cli.main())"
 now = "before the first one"
 

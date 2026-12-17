@@ -33,7 +33,7 @@ New images never move the list while you look at it: press **Update the list**.
 | Red | The other masks disagree there. Light red is half of them, dark red is all of them |
 | A white outline with a number | Likely wrong, as most of the others disagree |
 
-Beside the image it says what is wrong. Point at a line to light up its place, or click to go there. With one or two masks you see the largest doubts, or none if the tool [cannot tell](your-folder.md#one-or-two-masks).
+Beside the image it says what is wrong. Point at a line to light up its place, or click to go there. With one or two masks the tool [cannot tell](your-folder.md#one-or-two-masks), except for [another object](your-folder.md#another-object).
 
 ## Answering a question
 
@@ -86,7 +86,7 @@ Your decision always wins, also over an image that the tool accepted or sent bac
 
 While your lab sends images, the inbox can say **New images look worse**. Perhaps the microscope lost its focus. Once closed, it only comes back for a new drop.
 
-It needs one mask for each image, and ten images before the drop. [How often it is right](what-it-cannot-do.md#when-it-says-that-images-get-worse).
+It needs one mask for each image, no volumes of vesicles or placenta, and ten images before the drop. [How often it is right](what-it-cannot-do.md#when-it-says-that-images-get-worse).
 
 ## Images that look the same
 

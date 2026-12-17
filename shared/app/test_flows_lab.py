@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11,<3.15"
-# dependencies = ["playwright", "numpy", "tifffile", "imagecodecs", "mrcfile>=1.5", "pillow", "scipy", "scikit-image", "onnxruntime; sys_platform != 'darwin' or (platform_machine == 'arm64' and platform_release >= '23')"]
+# dependencies = ["playwright", "numpy", "tifffile", "imagecodecs", "mrcfile>=1.5", "pillow", "scipy", "scikit-image"]
 # ///
 """The command line, a lab's own software, and everything that leads somewhere: uv run shared/app/test_flows_lab.py [chrome, msedge, or the path of a browser]
 
@@ -15,7 +15,7 @@ TMP = pathlib.Path(tempfile.mkdtemp(prefix="flows-lab-")).resolve()
 holes = [socket.create_server(("127.0.0.1", 0)) for _ in range(5)]
 USUAL, SECOND, *LABS, SMALL = (h.getsockname()[1] for h in holes)  # in the place of the tool's 8321 and 8400, and two addresses of the lab
 [h.close() for h in holes]
-ENV = {**os.environ, "HOME": str(TMP / "home"), "USERPROFILE": str(TMP / "home"), "APPDATA": str(TMP / "config"), "XDG_CONFIG_HOME": str(TMP / "config"), "MASKCHECK_MODELS": str(TMP / "no models"), "PYTHONUTF8": "1",
+ENV = {**os.environ, "HOME": str(TMP / "home"), "USERPROFILE": str(TMP / "home"), "APPDATA": str(TMP / "config"), "XDG_CONFIG_HOME": str(TMP / "config"), "PYTHONUTF8": "1",
        "SSH_CONNECTION": "1 1 1 1"}  # no window of this computer opens
 # The second address opens on this computer only, whatever the page asks for
 START = f"""import sys; sys.path.insert(0, {str(HERE)!r})

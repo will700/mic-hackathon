@@ -401,13 +401,15 @@ def judge_arrays(case, kind, judge, cuts, entry, seen):
         map = m.pop("map")  # pop: ten maps of a big volume fill a laptop
         map = np.zeros(image.shape, np.float16) if map is None else np.asarray(map)
         marks.append(map >= SUSPECT)
+        if kind.get("deep") is False and len(masks) > 2:  # v7 also doubts some pixels on which all masks agree. The page says that red is where others disagree, so there it must be true
+            marks[-1] &= np.any([m_ != masks[len(marks) - 1] for m_ in masks], 0)
         # With three or more masks the judge's map says where the places are. How sure each place is comes from counting the other masks, also
         # for a judge from outside: "sure" then means what the page says (most of them disagree), and the order of the places was measured
         # with this count, not with a judge's own values (workspaces/yoel/review-order/EVAL.md, workspaces/yoel/adaptive-triage/README.md, test 4)
         warm.append(heat(cube(map), fz, f) if len(masks) < 3 else np.mean([small[len(warm)] != m for k, m in enumerate(small) if k != len(warm)], 0, dtype=np.float32))
         del map
     bad = np.stack([shrink(cube(m), fz, f, how).astype(bool) for m in marks])
-    # With one or two masks our judge's map is not worth showing. Two masks have none. For one mask of a lamella, half of what it marks is too thin to be seen, and the biggest red
+    # With one or two masks our judge's map is not worth showing. Two masks have none. For one mask of a lamella, most of what it marks is too thin to be seen, and the biggest red
     # place can be right (looked at ten images, 17 Dec). It is better to say that nobody knows than to send a person to wrong places, or to let them think that all is well.
     # A judge from outside is shown as it is. Measured: workspaces/yoel/one-mask and shared/night2/out_em3_red_calibration.md
     blind = [kind.get("deep") is not None and (len(masks) < 3 or none) for none in nothing]

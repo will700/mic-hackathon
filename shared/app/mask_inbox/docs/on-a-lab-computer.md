@@ -50,8 +50,6 @@ Or let your software [send them](sending-images.md), to `http://localhost:8321/c
 
 To be told each decision, set `MASKCHECK_NOTIFY` to [your own address](receiving-decisions.md), or set it on the page "Connect your lab". For a program on the lab computer itself, the address starts with `http://host.docker.internal`, and the program must listen on `0.0.0.0`.
 
-**One or two masks for each image?** The tool fetches a [model file](your-folder.md#one-or-two-masks) once, into `data/.cache`.
-
 ## Backup
 
 Everything is in `data`. Stop the tool, copy it, and start again:

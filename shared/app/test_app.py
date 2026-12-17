@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11,<3.15"
-# dependencies = ["numpy", "tifffile", "imagecodecs", "mrcfile>=1.5", "pillow", "scipy", "scikit-image", "onnxruntime; sys_platform != 'darwin' or (platform_machine == 'arm64' and platform_release >= '23')"]
+# dependencies = ["numpy", "tifffile", "imagecodecs", "mrcfile>=1.5", "pillow", "scipy", "scikit-image"]
 # ///
 """Checks the parts that can break: uv run shared/app/test_app.py   (about a minute, makes its own small images, needs no dataset. The last check needs uv, and a network the first time)"""
 import collections, concurrent.futures, contextlib, csv, gzip, http.client, http.server, io, json, multiprocessing, os, pathlib, re, shutil, signal, socket, struct, subprocess, sys, tempfile, threading, time, tomllib, traceback, types, urllib.error, urllib.request, zipfile
@@ -15,7 +15,6 @@ HERE = pathlib.Path(__file__).resolve().parent
 TMP = pathlib.Path(tempfile.mkdtemp(prefix="app-test-")) if __name__ == "__main__" else None  # not once more in every process of the judge
 if TMP:
     os.environ["APPDATA" if os.name == "nt" else "XDG_CONFIG_HOME"] = str(TMP / "config")  # where the lab's address is kept. Not yours
-    os.environ[f"{NAME.upper()}_MODELS"] = str(TMP / "no models")  # the checks fetch nothing, and judge one or two masks as on a computer without the files
 
 
 def begin(args, **more):
@@ -1042,9 +1041,9 @@ def test_package():
     """What gets installed is complete, has nothing in it that should stay here, and works far from the repository."""
     about = tomllib.loads((HERE / "pyproject.toml").read_text())["project"]
     assert about["name"] == NAME and list(about["scripts"]) == [NAME], "the working name is not the same everywhere"
-    for script, more in (("run.py", []), ("test_app.py", []), ("make_sample.py", []), ("demo/build.py", about["optional-dependencies"]["models"])):
+    for script in ("run.py", "test_app.py", "make_sample.py", "judge_numbers.py", "demo/build.py", "loop/run.py"):
         head = (HERE / script).read_text(encoding="utf-8")
-        assert json.loads(re.search(r"# dependencies = (.*)", head)[1]) == about["dependencies"] + more and f'# requires-python = "{about["requires-python"]}"' in head, script
+        assert json.loads(re.search(r"# dependencies = (.*)", head)[1]) == about["dependencies"] and f'# requires-python = "{about["requires-python"]}"' in head, script
     if not shutil.which("uv"):
         return print("    skipped the rest: uv is not here")
     opened = lambda p: next(line for line in p.stdout if "open at" in line).split()[-1]
@@ -2640,34 +2639,29 @@ def test_quality_drops():
     s.approved.stop(); again.approved.stop()
 
 
-def test_one_mask_without_the_file():
-    """Without a reference model the map of one or two masks is nearly all red and nearly all of it is wrong (workspaces/yoel/one-mask). So there is none, and the tool says so. It never says that nothing is wrong."""
+def test_one_or_two_masks():
+    """There is too little to compare, so a person decides. No error map of ours is worth showing (judging.py), and the tool says so. It never says that nothing is wrong."""
     from mask_inbox import errormaps
     for n, words in ((1, "With one mask"), (2, "With two masks")):
         f = folder(f"only{n}", 2, [f"model_{k}" for k in range(1, n + 1)]); s = go(f); c = s.cases["c0"]
         assert set(c["verdict"].values()) == {"review"} and c["why"].startswith(words) and "Look for yourself" in c["why"] and all(m["blind"] and not m["flags"] for m in c["masks"]), c
-        assert not (np.frombuffer(gzip.decompress((f / f"results/cases/{c['file']}.masks.gz").read_bytes()), "<u2") >> 4).any() and {r["places_to_check"] for r in csv.DictReader(open(f / "results/scores.csv"))} == {""} and "cannot say where" in s.run["notes"][0]
+        assert not (np.frombuffer(gzip.decompress((f / f"results/cases/{c['file']}.masks.gz").read_bytes()), "<u2") >> 4).any() and {r["places_to_check"] for r in csv.DictReader(open(f / "results/scores.csv"))} == {""}
         fails(lambda: errormaps.write(s), "no error map to save"); assert errormaps.write(s, what="pictures")[1] == 2
         say = lambda **d: s.say([{"case": "c0", "files": c["files"], "judge": c["judge"], **d}]); say(kind="spot", spot=None, path=[[60, 50], [90, 50], [90, 70], [60, 70]], says=3); say(kind="decision", outcome="accept", mask=1, corrected=correct.fixes(c, s.said("c0")["c0"], 0)[1]); assert s.said("c0")["c0"]["corrected"]["places"] == 1, "they can still mark what they see"
+    # a volume: no mask comes first, no image is called the worst, and it says what helps
+    ball = sum((a - 20) ** 2 for a in np.ogrid[:40, :40, :40]) < 90; rng = np.random.default_rng(0)
+    for object in ("vesicle", "placenta"):
+        f_ = TMP / f"few-{object}"
+        for id, n in (("one", 1), ("one-more", 1), ("two", 2)):
+            save(f_ / f"images/{id}.tif", (rng.normal(90, 9, ball.shape) + 40 * ball).astype(np.uint8)); [save(f_ / f"masks/m{k}/{id}.tif", np.roll(ball, 2 * k, 1).astype(np.uint8)) for k in range(n)]
+        v = go(f_, object=object); assert all(set(c_["verdict"].values()) == {"review"} and "three or more" in c_["why"] and len({m["rank_score"] for m in c_["masks"]}) == 1 and all(m["blind"] and m["quality"] is None for m in c_["masks"]) for c_ in v.cases.values()), v.cases
+        app = App(); app.show(v.path); assert app.state(0, None)["run"]["why"] == ""
+    # three masks of which two are the same count as two. And with three, red is only where another mask says something else
+    f_ = folder("twins", 1); shutil.copy(f_ / "masks/model_1/c0.tif", f_ / "masks/model_2/c0.tif"); c_ = go(f_).cases["c0"]; assert set(c_["verdict"].values()) == {"review"} and all(m["blind"] for m in c_["masks"]), c_
+    a = np.frombuffer(gzip.decompress((go(folder("three red", 1)).path / "cases/c0.masks.gz").read_bytes()), "<u2").reshape(3, -1); assert ((a >> 10).any()) and all(len(set(f__["by"])) > 1 for m in go(TMP / "three red").cases["c0"]["masks"] for f__ in m["flags"])
     # a judge of their own, and three masks, are not touched by this
     all_red = judge_file("red", "def judge(image, masks, *a):\n    r = good(image, masks, None, v='review')\n    for x in r['masks']: x['map'] = np.ones(image.shape)\n    return r\n"); assert go(f, TMP / "own-red", spec=all_red).cases["c0"]["masks"][0]["flags"]
     assert not any("blind" in m for m in go(folder("three", 1)).cases["c0"]["masks"])
-
-
-def test_one_flat_mask_with_the_file():
-    """Then the map of one lamella mask is a hint: a fifth of its red is really wrong, and few of its first places are. So the red is there, and no place to ask about (workspaces/yoel/one-mask)."""
-    from mask_inbox import judging, kinds
-    f, real = folder("hint", 1, ["model_1"]), judging.blank; kind = {**kinds.kind("lamella", None, {}), "deep": False}
-    def judge(image, masks, *a):
-        red = np.zeros(image.shape); red[20:40, 30:70] = 1
-        return {"verdict": dict.fromkeys(("cautious", "balanced", "lenient"), "review"), "why": "x", "masks": [{"rank_score": .5, "quality": None, "map": red, "pillars": {"image_fit": {"score": .5, "reason": "x"}, "physics": None, "disagreement": None}}]}
-    judging.blank = lambda *a: False
-    try:
-        entry = {"masks": []}; case = next(c for c in readers.scan(f)["cases"]); out = judging.judge_arrays(case, kind, judge, lambda *a: None, entry, {})
-    finally:
-        judging.blank = real
-    m, all_ = entry["masks"][0], np.frombuffer(gzip.decompress(out["masks.gz"]), "<u2"); assert m["rough"] and m["flags"] == [] and "only a hint" in entry["why"] == entry["limit"], entry
-    assert (all_ >> 10).any() and not (all_ >> 4 & 63).any(), "the red is there, and no place has a number"
 
 
 def taken(exports_):

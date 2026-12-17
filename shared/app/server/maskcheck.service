@@ -8,7 +8,7 @@ After=network-online.target
 User=maskcheck
 EnvironmentFile=/etc/maskcheck.env
 Environment=PYTHONUNBUFFERED=1
-ExecStart=/usr/local/bin/uvx --from /opt/mic-hackathon/shared/app[models] maskcheck serve /srv/maskcheck/data --no-browser
+ExecStart=/usr/local/bin/uvx --from /opt/mic-hackathon/shared/app maskcheck serve /srv/maskcheck/data --no-browser
 KillMode=mixed
 Restart=on-failure
 

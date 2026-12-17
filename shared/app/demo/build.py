@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11,<3.15"
-# dependencies = ["numpy", "tifffile", "imagecodecs", "mrcfile>=1.5", "pillow", "scipy", "scikit-image", "onnxruntime; sys_platform != 'darwin' or (platform_machine == 'arm64' and platform_release >= '23')"]
+# dependencies = ["numpy", "tifffile", "imagecodecs", "mrcfile>=1.5", "pillow", "scipy", "scikit-image"]
 # ///
 """Makes the public demo, a folder of plain files that any web host can serve: uv run shared/app/demo/build.py
 
@@ -13,7 +13,6 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from mask_inbox import REPOSITORY, SHARED, judging, models, readers  # noqa: E402
 from mask_inbox import judge as judges  # noqa: E402
-from mask_inbox.judge.models import FOLDER  # noqa: E402
 from mask_inbox.results import Runner, Store  # noqa: E402
 from mask_inbox.server import App  # noqa: E402
 
@@ -207,16 +206,7 @@ def bare(code):
         if isinstance(n, (ast.Module, ast.ClassDef, ast.FunctionDef)) and ast.get_docstring(n, clean=False) is not None:
             n.body = n.body[1:] or [ast.Pass()]
     code = ast.unparse(tree) + "\n"
-    return code if PUBLIC else code.replace(REPOSITORY, "")  # only to fetch the model files, which a browser cannot use
-
-
-def version(name):
-    """What the tool calls this judge on a computer without model files. It comes from the files as they are, with their comments."""
-    judges.models.off = True
-    try:
-        return judging.load_judge(name)[1]["version"]
-    finally:
-        judges.models.off = False
+    return code if PUBLIC else code.replace(REPOSITORY, "")
 
 
 def tool(to):
@@ -229,7 +219,7 @@ def tool(to):
             z.writestr(f.relative_to(app.parent).as_posix(), bare(text) if f.suffix == ".py" else text)
         z.writestr("mask_inbox/judgement.py", bare((SHARED / "interface/judgement.py").read_text(encoding="utf-8")))
         z.writestr("inside.py", bare((HERE / "inside.py").read_text(encoding="utf-8")))
-        z.writestr("versions.json", json.dumps({name: version(name) for name in judges.names()}))
+        z.writestr("versions.json", json.dumps({name: judging.load_judge(name)[1]["version"] for name in judges.names()}))
 
 
 def inside(out, work):

@@ -47,19 +47,19 @@ uvx --from path/to/mic-hackathon/shared/app maskcheck      installed from a copy
   measured with it. `DEFAULT` in `mask_inbox/judge/__init__.py` names the one in use. **To swap it, change that line and nothing else.** `--judge v5` uses another one for one run. The page shows the name in
   the menu of the mode, and the numbers in "What it cannot do" come from the card of the judge in use. A results folder that another judge made is judged again by itself, and decisions stay.
 - **To bring in a new version** (about 10 minutes, with the data in `data/`):
-  `uv run shared/app/judge_numbers.py take PATH.py:FUNCTION v7` copies it with the files it needs, checks it, measures it, and prints its numbers beside those of the default. Whoever runs it decides: the
+  `uv run shared/app/judge_numbers.py take PATH.py:FUNCTION v8` copies it with the files it needs, checks it, measures it, and prints its numbers beside those of the default. Whoever runs it decides: the
   tool does not refuse a judge for being worse. Read the sentences that it prints, as people will see them: they must make sense to someone who does not know our notes.
-  `measure v6` fills in a card again, and `compare v5 v6` prints the table from the cards.
-- **v6, the default,** is `judge_v6` from `workspaces/yoel/judge-audit/judge_v6.py`, and **v5** is Will's `judge_with_reference_accept` with the numbers in `workspaces/will/overnight/judge/`. Both were
-  written anew here with the same maths and plain sentences. Do not tune them here. `uv run --with onnxruntime shared/app/test_app.py team` runs the originals and ours on small cases, and fails when a number,
-  a verdict or a map differs. Without `onnxruntime` and the model files it compares only a part. The files: `gh release download judge-weights --dir data/_work/judge-weights`.
-- **v6 builds on v5:** it uses its checks, limits and numbers, so v5 stays. A judge from outside can do the same: `from mask_inbox.judge import checks, models, N`.
-- **Not measured:** v6 on masks from our own models. The docs show the numbers of v5 there, and say so. Put them into `own` of its card, and the objects whose limits held into `holds`.
+  `measure v7` fills in a card again, and `compare v5 v7` prints the table from the cards. The push check of this repository stops exact copies of a file, so a copied judge needs the team's yes.
+- **No neural network, and no file to fetch** (Yoel, 17 Dec, `docs/decisions.md`). We tried small networks that draw a mask of their own to compare with, and left them out. They are in `workspaces/yoel/judge-audit/reference_models.py`,
+  with what they gave. A judge from outside may use a network and its own packages: `uv tool install --with torch ...`, see "Writing a judge".
+- **v7, the default,** is `shared/night2/judge_v7_zero_nn.py`, and **v5** is Will's `judge_with_reference_accept` without its model files, with the numbers in `workspaces/will/overnight/judge/`. Both were
+  written anew here with the same maths and plain sentences. Do not tune them here. `uv run shared/app/test_app.py team` runs the originals and ours on small cases, and fails when a number,
+  a verdict or a map differs. The few places where ours differ on purpose are in `same_as_original` there. v6 was the default for a night, and v7 holds all that was left of it.
+- **v7 builds on v5:** it uses its checks, limits and numbers, so v5 stays. A judge from outside can do the same: `from mask_inbox.judge import checks, N`.
+- **With one or two masks the tool compares nothing,** so a person decides. For a volume there is no order either: all masks get the same score, as our checks were no better than luck there. For one mask of a lamella the
+  judge has an error map, and the page does not show it (`blind` in `judging.py`): too thin to see in most images, and its biggest red place can be right. Pictures of ten: ask Yoel for `data/_work/shots/em3`.
+- **Not measured:** v7 on masks from our own models. v6, which works almost the same way there, was level with v5 (`workspaces/yoel/judge-v6/README.md`). The docs show the numbers of v5 and say so.
 - **Vesicles keep their Accept** (Yoel, 16 Dec). To turn it off: `NEVER_ACCEPT` in `judge/v5/__init__.py`.
-- **The model files** for one or two masks are on the release [`judge-weights`](https://github.com/will700/mic-hackathon/releases/tag/judge-weights). `mask_inbox/judge/models.py` holds their address
-  and their digests. The package `onnxruntime` is in the normal install since 16 Dec, as without it the tool says nothing about where one
-  mask is wrong: 25 MB more to download, 82 MB more on disk (188 to 270). The line in `pyproject.toml` leaves it out on Macs with an Intel chip or macOS 13, where uv would find nothing to install. While this
-  repository is private, the tool gets a 404 for the files, says so, and goes on without them.
 - **Where the limits are drawn:** only lamella images with three or more masks have limits on the score. For volumes the limit is on the overlap, so the page shows none (`cuts` of each judge).
 
 ## Windows and Linux
@@ -103,7 +103,7 @@ Every text as it was, with the verdict and the number of words for each screen: 
 - **20 small lamella images,** each with the masks of three models, in `mask_inbox/sample` (7 MB). All are from our dev set. The masks a person corrected are not in there.
 - **The sample page has four images more,** from `mask_inbox/scene` (1.3 MB): one place seen four times, with the mask of one model, so that the overview of images that look the same comes once. With one mask
   the tool always asks, whatever the judge. They are not in what `maskcheck sample` copies. So the page shows 24 images, and 10 need a person.
-- **Judge v6 accepts 12, asks about 6 and sends 2 back,** in balanced mode. That is close to the whole set: `judge_numbers.py compare v6`.
+- **Judge v7 accepts 12, asks about 6 and sends 2 back,** in balanced mode. That is close to the whole set: `judge_numbers.py compare v7`.
 - **Half the size is not what the judge was measured on.** Against the full size, 9 of the 132 images go to another list, and in 99 another mask comes first, as the fit to the image is measured in
   pixels. So do not quote numbers from the sample.
 - **Credit and licence:** `mask_inbox/sample/CREDITS.txt`. We made them half as wide and half as high. `uv run shared/app/make_sample.py` makes both folders again from `data/fibsem`.
@@ -113,7 +113,7 @@ Every text as it was, with the verdict and the number of words for each screen: 
 - **Whoever changes a step, or a screen that it points at,** runs `uv run shared/app/test_tour.py` (10 minutes; `--size 1440 --way first` takes half a minute). It walks the tour in Chrome in six ways at three sizes, measures
   the ring, the tip and the words at every step (no line of text is covered in part, and a button that a tip names is inside the ring), and puts the pictures into `data/_work/shots/tour`. `--judge v5` walks it with another judge.
 - **The tour never touches your own data.** The sample is a page of its own, `/sample/`, with its own run in a temporary folder. Your run carries on, and you come back to where you were.
-- The sample always uses our own judge without the model files, also with `--judge`, so it looks the same on every computer.
+- The sample always uses our own judge, also with `--judge`, so it looks the same on every computer.
 
 ## The public demo
 
@@ -206,7 +206,7 @@ Do not break these. Each has a check in `test_app.py`.
 
 **Size and speed** (8-core laptop with 16 GB, 16 Dec): a lamella image takes half a second and four run at once, so the 132 dev images take 20 s. A vesicle volume of 103 x 512 x 512 with 8 masks takes 6 s and
 2.9 GB. A placenta volume of 512 cubed with 10 masks takes 58 s and 5.1 GB. Copying the approved masks of 1,000 small images takes 0.9 s, and one of 134 MB 0.7 s or less. Error maps (a busy laptop, made-up results): 2.5 s for 1,000 small images, and 0.2 s and 3 MB for a volume of 512 cubed, or 1.4 s and 38 MB for all ten masks of it.
-With a model file, one or two masks of a volume took 60 to 90 s on the same laptop while it was busy. Big volumes run one at a time.
+Big volumes run one at a time.
 
 ## The loop, for a talk or a video
 
@@ -239,8 +239,7 @@ git grep -l will700/mic-hackathon -- shared/app | xargs sed -i '' 's#will700/mic
 git grep -l mic-hackathon/shared/app -- shared/app | xargs sed -i '' 's#mic-hackathon/shared/app#NAME/shared/app#g'
 ```
 
-Then make the release `judge-weights` with the model files in the new repository. The docs are written for a public repository. Until then, installing needs a GitHub account that may read this one (`gh auth setup-git` once),
-and the tool cannot fetch the model files by itself: `gh release download judge-weights --dir FOLDER`, and `MASKCHECK_MODELS=FOLDER`.
+The docs are written for a public repository. Until then, installing needs a GitHub account that may read this one (`gh auth setup-git` once).
 
 ## Publishing the container
 

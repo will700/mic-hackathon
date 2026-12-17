@@ -163,7 +163,8 @@ const best = (c) => c.masks[c.order[0]];
 // How many places of a mask the tool asks about by itself. They are the first in its list: the sure ones, where most other masks say
 // something else. With fewer than two others nothing can be sure, and it asks about the biggest. Why: workspaces/yoel/review-order/EVAL.md
 const ROUND = 6, MOST = 24,  // MOST: the tool keeps no more than these (judging.py)
-  compared = (c) => c.masks.length > 2;
+  compared = (c) => c.masks.length > 2,
+  even = (c) => c.masks.length > 1 && c.masks.every((m) => m.rank_score === c.masks[0].rank_score);  // the judge puts none of them first
 const first = (c, m) => Math.min(ROUND, compared(c) ? m.flags.filter((f) => f.sure).length : m.flags.length);
 // For the order of the list: the area of the sure places, and after those the images without any
 const toCheck = (c) => {
@@ -314,7 +315,7 @@ const row = (c) => {
   return `<li data-id="${esc(c.id)}"><a class="row" href="#/case/${encodeURIComponent(c.id)}">${thumb(c)}
     <div><span class="first"><span class="id">${named(c.id)}</span> ${c.slices > 1 ? `<span class="subtle small">${c.raw[2]} slices</span>` : ''} <span class="subtle small why">${r === 'review' ? reason(c) : ''}</span></span>${line ? `<p>${esc(line)}</p>` : ''}</div>
     <span class="cell"><small>Places</small>${f ? (done ? `${done} of ${f} done` : f) : m ? `<i>${m.blind ? 'cannot tell' : m.flags.length ? 'none clear' : 'none'}</i>` : ''}</span>
-    <span class="cell"><small>Ranking</small>${!m ? '' : c.masks.length === 1 ? 'one mask' : `${top}${c.order.length > 3 ? ` <i>+${c.order.length - 3}</i>` : ''}`}</span>
+    <span class="cell"><small>Ranking</small>${!m ? '' : c.masks.length === 1 ? 'one mask' : even(c) ? 'cannot tell' : `${top}${c.order.length > 3 ? ` <i>+${c.order.length - 3}</i>` : ''}`}</span>
     <span class="cell big-n"><small>Score</small>${q != null ? Math.round(q * 100) : m ? '<i>none</i>' : ''}</span>
     ${icon('next', 18)}</a></li>`;
 };
@@ -806,7 +807,7 @@ function caseView(c, checking) {
     const t = asked(), on = sel(), why = `${on === c.order[0] && c.limit && !c.problem ? `<p class="small">${esc(c.limit)}</p>` : ''}${checks(c.masks[on])}`;
     const q = best(c).quality;
     return `${ranked()[0] !== c.order[0] || q == null ? '' : `<h3>Score</h3><p class="one-score"><b class="num">${pc(q)}</b> of 100</p>${scale()}`}
-      ${c.masks.length > 1 ? `<h3 id="rank-h">Ranking${t ? ' by your answers' : ''}</h3><div class="rank" role="radiogroup" aria-labelledby="rank-h">
+      ${c.masks.length > 1 ? `<h3 id="rank-h">${t ? 'Ranking by your answers' : even(c) ? 'Masks, in no order' : 'Ranking'}</h3><div class="rank" role="radiogroup" aria-labelledby="rank-h">
       ${ranked().map((j) => { const x = c.masks[j], w = tally(c, j); return `<button role="radio" aria-checked="${j === on}" data-mask="${j}"><b>Mask ${j + 1}</b>${x.source ? `<small>${esc(x.source)}</small>` : ''}${t ? `<small>fits ${w.right} of ${w.right + w.wrong}</small>` : ''}</button>`; }).join('')}</div>` : ''}
       ${why ? `<details ${st.open ? 'open' : ''} id="checks"><summary>What it checked${icon('down')}</summary>${why}</details>` : ''}`;
   };
