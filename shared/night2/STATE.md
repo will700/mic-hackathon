@@ -1,12 +1,14 @@
 # Night 2: state for whoever takes over
 
-_17 Dec 04:30 UK. Run by a headless Claude (`night2-worker-*`), restarted by the `night2-keepalive` timer until 08:30 UK.
+_17 Dec 04:55 UK. Will (04:20, via AFTER_PRIMARY.md): 08:30 report checkpoint, then keep computing until 11:00._ Run by a headless Claude (`night2-worker-*`), restarted by the `night2-keepalive` timer until 08:30 UK.
 To stop it: `touch data/_work/night2/STOP` in the main checkout. Results so far: Morning brief in `docs/notes/2026-12-16-overnight-plan-night-2.md`._
 
 Jobs started 23:18 from Will's T3 worktree (`~/.t3/worktrees/mic-hackathon/t3-df7fee48-...`) wrote `out_*.md`/`receipt_*.json` into THAT
 worktree's `shared/night2/` (all copied here). `n2-j100-audit2` was started by this runner and writes here. Caches: `data/_work/night2/`.
 
 ## Running
+- `n2-cl-lam-curve` (AFTER_PRIMARY GPU #2, from 04:55, cap 4 h, 16 GB RAM): 5 folds × 5 seeds, K = 10/15/20; resumes from its rows if rerun. Its K = 10 is an independent replication of 4A's one clear win.
+- **Claimed by this runner next (AFTER_PRIMARY):** GPU #3 MitoEM closed loop (`closed_loop_mitoem.py`, to write), CPU #2 v7 robustness (`robustness_v7.py`, to write). Not claimed: CPU #3 triage savings, GPU #4 R2.
 - `n2-j100-shards2` (Track 0.4, from 04:35, cap 3 h → ~07:35): sharded audit, random order per shard (deviation 5). ~260 s per draw per shard, so likely ~75–85% of 396 draws by 07:30. Then: `uv run shared/night2/judge100_own_audit_sharded.py --merge-partial` (no receipt) or `--merge` if all 396 are done.
 - `team-yoel-v6-own-models` ended 03:11 by its cap (hung since 01:24 after OOM kills); lamella complete, vesicles 33 volumes, placenta none. Not ours to restart.
 
