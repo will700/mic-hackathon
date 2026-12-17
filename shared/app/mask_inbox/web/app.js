@@ -193,7 +193,7 @@ const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const notice = () => (RUN?.placeholder ? `<div class="notice">${icon('info')} Placeholder scores. Do not use them.</div>` : '<div class="notice" hidden></div>') + offline() + `<div id="wait" role="status">${waitLine()}</div>` + `<div id="lab" role="status">${labLine()}</div>`
   + (DEMO ? DEMO.bar() : SAMPLE ? `<div class="notice sample"><span>Sample. Nothing you do is kept.</span><a href="${home()}">${memory('own') ? 'Back to your images' : 'Open your own folder'}</a></div>` : '');
 // The name leads to the first page, from everywhere. What is open stays open, and "Go on" there leads back to it
-const brand = () => `<a class="brand" href="${SAMPLE && !DEMO ? '/' : ''}#/start" title="To the first page">Grounded</a>`;
+const brand = () => `<a class="brand" href="${SAMPLE && !DEMO ? '/' : ''}#/start" title="To the first page"><img src="logo.svg" width="124.75" height="24" alt="Grounded"></a>`;
 // In a tab of its own, so whatever they have open here stays as it is
 const docsLink = (page = '') => `<a class="btn quiet" href="docs/${page}" target="_blank" title="Opens in a new tab">Docs</a>`;
 const routeChip = (r) => `<span class="route ${r}">${icon(ROUTES[r].icon, 14)}${ROUTES[r].name}</span>`;

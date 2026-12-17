@@ -29,3 +29,5 @@ bars = lambda colours: "".join(f'<path fill="{c}" d="M0 {10 * i}h48v8H0z"/>' for
 logo = lambda colours, ink: f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {RIGHT} 48" role="img" aria-label="Grounded">{bars(colours)}<path fill="{ink}" d="{pen.getCommands()}"/></svg>\n'
 (out / "logo.svg").write_text(logo(LIGHT, "#1a1a18")); (out / "logo-dark.svg").write_text(logo(DARK, "#f7f5ef"))
 (out / "mark.svg").write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">{bars(LIGHT)}</svg>\n')
+tab = "".join(f'<path fill="{c}" d="M1 {1 + 3 * i}h14v2H1z"/>' for i, c in enumerate(DARK))  # for the tab of a browser: whole pixels at 16 px, or the gaps blur. Tabs can be dark too
+(out / "icon.svg").write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">{tab}</svg>\n')

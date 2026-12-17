@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The loop</title>
-<link rel="icon" href="data:,">
+<link rel="icon" href="/icon.svg">
 <link rel="stylesheet" href="/style.css">
 <style>
 /* Colours, type and buttons come from the tool's style.css. Here is only what a canvas needs. */
@@ -40,7 +40,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 /* Seen from outside, the tool's own screen is too small to read. So this says in large letters what it does now, until the camera goes in */
 #now { position: absolute; inset: 0; display: grid; grid-template-columns: 296px 1fr; gap: 28px; align-items: center; padding: 0 32px; background: var(--paper); transition: opacity calc(.5s * var(--slow, 1)); }
 #now img { width: 296px; aspect-ratio: 3 / 2; border-radius: 8px; background: var(--fill); object-fit: cover; }
-#now h2 { font-size: 24px; }
+#now h2 img { width: auto; height: 32px; aspect-ratio: auto; border-radius: 0; background: none; }
 #now b { display: block; margin-top: 12px; font-size: 34px; line-height: 1.15; font-weight: var(--medium); color: var(--ink); }
 #now p { font-size: 19px; min-height: 1.4em; }
 .inside #now { opacity: 0; }
@@ -53,6 +53,8 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 .trip img { display: block; width: 104px; aspect-ratio: 3 / 2; border-radius: 6px; border: 2px solid var(--ink); background: var(--stage); object-fit: cover; box-shadow: 0 4px 14px rgb(0 0 0 / .25); }
 .trip b { position: absolute; left: 50%; top: calc(100% + 5px); transform: translateX(-50%); white-space: nowrap; background: var(--ink); color: var(--paper); font-size: 14px; font-weight: var(--medium); padding: 2px 9px; border-radius: 6px; }
 .bar { position: fixed; z-index: 2; left: 0; right: 0; top: 0; height: 56px; display: flex; align-items: center; gap: var(--s-2); padding: 0 var(--s-4); background: var(--paper); border-bottom: 1px solid var(--line); }
+.bar .brand .subtle { font-weight: var(--regular); }
+.bar:has(#out:not([hidden])) .brand { display: none; }  /* inside, the tool's own header has it */
 .bar .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 var(--s-2); }
 /* In a film nobody presses these */
 .film .bar #fit, .film .bar #demo, .film .bar #pause, .film .bar #again, .film .bar #check { display: none; }
@@ -71,7 +73,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
     <section class="node" id="scope"><h2>Microscope</h2><p class="subtle">Replayed</p><img class="shot" alt="" hidden><p class="says">Starting</p></section>
     <section class="node" id="seg"><h2>Segmentation</h2><p class="subtle">Three models. Replayed</p><img class="shot" alt="" hidden><p class="says">Waiting for an image</p></section>
     <section class="node" id="tray"><h2><span class="big num">0</span> waiting for a person</h2><div class="grid"></div></section>
-    <section class="node" id="tool"><iframe src="/" title="Grounded, running"></iframe><div id="now"><img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><div><h2>Grounded</h2><b>Ready</b><p>Waiting for the first masks</p></div></div><button id="enter" aria-label="Open Grounded"><span>Open</span></button></section>
+    <section class="node" id="tool"><iframe src="/" title="Grounded, running"></iframe><div id="now"><img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><div><h2><img src="/logo.svg" width="166.33" height="32" alt="Grounded"></h2><b>Ready</b><p>Waiting for the first masks</p></div></div><button id="enter" aria-label="Open Grounded"><span>Open</span></button></section>
     <section class="node" id="accept"><span class="big num">0</span><h2>Accepted</h2><p>The mask is used, and milling goes on.</p><div class="grid"></div></section>
     <section class="node" id="pile"><span class="big num">0</span><h2>Set aside</h2><p>Another try did not help. Good examples to train on.</p><div class="grid"></div></section>
   </div>
@@ -79,7 +81,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 <div id="hand" hidden><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 2l7.5 19 2.6-7.9L21 10.5z" fill="#1f1f1f" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
 <header class="bar">
   <button class="btn" id="out" hidden>Back to the loop</button>
-  <span class="brand">The loop</span>
+  <span class="brand"><img src="/logo.svg" width="124.75" height="24" alt="Grounded"><span class="subtle">The loop</span></span>
   <span class="grow small subtle" id="line" role="status"></span>
   <button class="btn quiet" id="fit">Whole loop</button>
   <button class="btn" id="demo" hidden>Show a check</button>

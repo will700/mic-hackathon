@@ -41,6 +41,7 @@ uvx --from path/to/mic-hackathon/shared/app grounded       installed from a copy
 - **The scores are real.** What they are worth: [What it cannot do](mask_inbox/docs/what-it-cannot-do.md#how-good-it-is).
 - **The name can still change.** One command does all of it: `python3 shared/app/rename.py newname "New Name"`, first the command and then the name that people read. It changes the code, the docs, the container, the settings' names
   (`NEWNAME_DEV` and so on) and `uv.lock`. Then: the checks `package docs cli`, and one look at the pages. The folder of settings moves too (`~/.config/newname`): the old one stays and is not read.
+  The logo is a drawing of the old name until it is drawn again: `word` and `RIGHT` (where the word ends) in `shared/app/logo.py`, whose first lines say how to run it. The docs' pictures `inbox`, `question` and `result` show it too.
 - **Always install with our address.** On PyPI the name can be a package of somebody else, as it is now (17 Dec). So no text may say `uvx NAME`, `uv tool install NAME` or `pip install NAME` without it. `test_app.py settings` looks for that.
 
 ## The judge

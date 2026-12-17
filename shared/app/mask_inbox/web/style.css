@@ -175,7 +175,7 @@ kbd { font: var(--regular) var(--t-12)/1 var(--font); color: var(--subtle); bord
 .acts { display: flex; align-items: center; gap: var(--s-1); margin-right: -12px; }  /* the last word ends where the page ends */
 .top > .btn.quiet:first-child { margin-left: -12px; }
 .top > .btn.quiet:last-child, .top > .hide-small:last-child { margin-right: -12px; }
-.brand { display: inline-flex; align-items: center; gap: 0 .35em; min-height: var(--tap); font-weight: var(--medium); color: var(--ink); text-decoration: none; white-space: nowrap; }
+.brand { display: inline-flex; align-items: center; gap: 0 var(--s-3); min-height: var(--tap); font-weight: var(--medium); color: var(--ink); text-decoration: none; white-space: nowrap; }
 
 /* Queue */
 .queue { max-width: 1120px; margin: 0 auto; padding: var(--s-6) var(--s-5) var(--s-7); }
@@ -325,9 +325,9 @@ details[open]:not(#export) > summary .icon { transform: rotate(180deg); }
 /* The first page (start.js): the name, one sentence, a picture, and three ways in. Large, as somebody may look for ten seconds */
 .welcome { max-width: 1200px; margin: 0 auto; padding: clamp(32px, 9vh, 112px) 60px var(--s-7); display: grid; gap: clamp(32px, 6vh, 64px); }
 .hero { display: grid; grid-template-columns: minmax(0, 1fr) 580px; gap: 60px; align-items: center; }
-.hero h1 { font-size: var(--t-40); line-height: 1.15; }
+.hero h1 img { width: auto; height: 48px; aspect-ratio: auto; border-radius: 0; background: none; }  /* at 24 and 48 px every layer of the logo is whole pixels high */
 .hero p + p { margin-top: var(--s-1); color: var(--ink); font-weight: var(--medium); }
-.hero h1 + p { margin-top: var(--s-4); }
+.hero h1 + p { margin-top: var(--s-5); }
 .hero p { font-size: var(--t-20); line-height: 1.5; max-width: 24em; }
 .hero figure { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); }
 .hero figure > div { position: relative; }
@@ -380,7 +380,7 @@ details[open]:not(#export) > summary .icon { transform: rotate(180deg); }
 .folders p { padding: 10px 16px; border-top: 1px solid var(--line); font-size: var(--t-13); color: var(--subtle); }
 .btn .spin { width: 16px; height: 16px; border-width: 2px; }
 @media (max-width: 1100px) { .hero { grid-template-columns: 1fr; gap: var(--s-5); } .hero figure { max-width: 580px; } .halves { grid-template-columns: 1fr; gap: var(--s-5); } .welcome, .opening { padding-inline: var(--s-5); } }
-@media (max-width: 700px) { .ways { grid-template-columns: 1fr; gap: var(--s-3); } .way { min-height: 0; padding: 20px; } .way svg { margin-bottom: 4px; } .hero h1 { font-size: 2rem; } }
+@media (max-width: 700px) { .ways { grid-template-columns: 1fr; gap: var(--s-3); } .way { min-height: 0; padding: 20px; } .way svg { margin-bottom: 4px; } }
 
 @media (max-width: 900px) {
   .top { padding: 0 var(--s-4); gap: var(--s-2); }
@@ -509,7 +509,8 @@ details[open]:not(#export) > summary .icon { transform: rotate(180deg); }
 .only-small { display: none; }
 .also { display: flex; flex-wrap: wrap; gap: 0 var(--s-5); margin-top: var(--s-2); }
 @media (max-width: 900px) { .only-small { display: inline; } }
-@media (max-width: 900px) { .top { gap: var(--s-1); } .top .brand { font-size: var(--t-13); line-height: 1.25; white-space: normal; } }  /* two lines, so the buttons all fit on a phone */
+@media (max-width: 900px) { .top { gap: var(--s-1); } }
+@media (max-width: 480px) { .top .brand img { width: 24px; object-fit: cover; object-position: left; } }  /* the layers without the word, so the buttons all fit on a phone */
 @media (max-width: 380px) { .top .btn { padding: 0 5px; } }
 .pin.fixed { background: var(--ink); color: var(--paper); box-shadow: none; }
 .foot .link.plain { justify-self: center; padding: var(--s-1) var(--s-2); }
