@@ -1,6 +1,6 @@
 # Making the video: decisions, open choices and the to-do list
 
-_2026-12-17, Fred with Claude. Source: Fred's steers on 17 Dec, Yoel's shared video plan (https://claude.ai/artifact/Vn3oPz5tDU6FDy42ZGgKUD) and the script note. Status: live working list; Fred and Giorgia lead the video jointly (Will and Yoel are busy)._
+_2026-12-17 (updated 12:50), Fred with Claude. Source: Fred's steers on 17 Dec, Yoel's shared video plan (https://claude.ai/artifact/Vn3oPz5tDU6FDy42ZGgKUD) and the script note. Status: live working list; Fred and Giorgia lead the video jointly (Will and Yoel are busy)._
 
 What we still have to choose and make for the video. The words live in `2026-12-17-video-script.md` and what is safe to say is there too; this note is only about making it.
 
@@ -13,14 +13,16 @@ What we still have to choose and make for the video. The words live in `2026-12-
 ## Decided (Fred, 17 Dec)
 
 - **Order of work: the clips come first, then the script.** Yoel films short clips of the tool doing each thing, and we write the script to fit them, not the other way round. Yoel's stuff gets done before he leaves.
-- **Look: match the website** (https://seg-explorer.vercel.app). From `shared/explorer/web/styles.css`: font IBM Plex Sans; background `#f3f4f2`, white panels `#ffffff`, text `#16181a`, grey `#6b7075`, lines `#dfe1de`, dark panel `#0a0b0c`; blue `#2f6bff` (the corrected mask), green `#1f8a4c` (good), red `#c9372c` (bad); corners 6 px.
+- **Steps, in order (Fred, 17 Dec, 12:50):** (1) logo drawn (Fred) and the look locked with Yoel; (2) all four agree the list of screen clips and send it to Yoel; (3) the other animations; (4) the script. Keep the script in mind throughout.
+- **Look: match the website, locked with Yoel before anything is made.** `[conflict]` (found 17 Dec, 12:50): our two websites look different. The tool Grounded and its online demo (`shared/app/mask_inbox/web/style.css`): font Inter, blue `#1d5fe0`, near-black stage `#0b0b0c`, page `#fafafa`, text `#1f1f1f`, red `#e82127`. The research site https://seg-explorer.vercel.app (`shared/explorer/web/styles.css`): IBM Plex Sans, blue `#2f6bff`, background `#f3f4f2`, green `#1f8a4c`, red `#c9372c`. Suggested: follow the tool, as most footage shows it and the end link opens its demo. Fred and Yoel decide.
 - **Each person films a webcam video while recording their part,** so faces can go in later if we want.
 - **Name, degree and university stay on screen under each face** whenever that person is visible, so nobody says them aloud and the opening is shorter.
 - **A new YouTube channel with the tool's name** for the video we submit, so it looks like its own thing. Will can also post it on his own channel.
 
 ## Still to decide
 
-- **The name:** JudgeMent or Truthpaste. Needed for the channel, the captions and the end card.
+- **The name:** Grounded for now (Yoel, 17 Dec, a placeholder). Final? Needed for the logo, the channel, the captions and the end card.
+- **Who talks about the techniques and runs:** Will would like to (his wish in the script note); it is Fred's part 2 now. Fred and Will settle it.
 - **The script:** once the clips are in. Is Yoel's draft the start, and do our own lines sound like us?
 - **Sound:** soundscape only, or with light music (Fred comes back to this).
 - **Faces:** in a corner, full screen, or not at all (decided once the webcam videos are in).
@@ -30,16 +32,15 @@ What we still have to choose and make for the video. The words live in `2026-12-
 
 ## To make
 
-**Screen clips (Yoel, before he leaves).** Plain screen recordings at 1080p, 5 to 15 seconds each, no e-mail, Slack or other tabs on screen. From `2026-12-16-features-for-the-presentation.md`:
-- [ ] The loop films: `loop-short-v3.mp4`, `loop-v3.mp4` (on Yoel's laptop)
-- [ ] One image that a person corrects: `clip-fix.mp4` (`workspaces/yoel/clip-fix/`)
-- [ ] A folder of images being judged and sorted into accept, needs you and sent back
-- [ ] "Which one fits better, A or B?" answered once
-- [ ] The error map on a mask
-- [ ] The series screen: one look for the images of one scene
-- [ ] Choosing how careful it is (cautious, balanced, lenient)
-- [ ] A volume (vesicles or placenta) being ranked
-- [ ] Anything else Yoel thinks looks good
+**Screen clips for Yoel: the list for all four to agree, then send.** Part 3 has Yoel's own line-by-line shot list in `2026-12-17-video-script.md`. Every clip: the name Grounded, no captions burnt in, twice 1080p (Yoel's plan, as shots get zoomed), nothing private on screen.
+- [ ] 1. The loop film, recorded again (part 3; the whole loop once more in part 5)
+- [ ] 2. One image that a person corrects, recorded again (`workspaces/yoel/clip-fix/`; part 3)
+- [ ] 3. The install line typed and the tool opening, about 5 s (part 5)
+- [ ] 4. Optional: the error map appearing on one mask (end of part 2), if real footage beats an animation
+- [ ] 5. Optional: switching between cautious, balanced and lenient (part 4), if the tool shows it
+- [ ] 6. Optional: a folder being judged and sorted, or the series screen, as a two-second flash
+
+**3D pictures (Will):** a turntable of the vesicles and judge v7's first against last mask, vesicles and placenta, for part 4. First drafts by `workspaces/will/video/render3d.py`; on Will's workstation, they leave it only with his yes.
 
 **People**
 - [ ] Each of the four: a webcam video for the opening, and their own lines, 2 or 3 takes
