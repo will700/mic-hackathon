@@ -370,6 +370,7 @@ no replies stacked inside a bullet.
     what each does.
 - **Open questions** (one line each; the evidence is in the file named):
   - **Will:**
+    - **Please cross-check tonight's submission work yourself (Fred, 17 Dec, 21:20):** the mended public build, the new README row, the two 3D CSVs, the lamella ranking and the two-page draft. Seven boxes, each with what to run or open: "For Will to check himself" in `docs/notes/2026-12-17-final-submission-ticklist.md`.
     - **The video (Yoel, 17 Dec, 16:10): whole, in one look, 1:59.9, with a machine voice.** Everything: `shared/video/README.md`. Left for all four: read your own lines in the script (some changed), record voice and face (`shared/video/recording.md`), and check your name card (`shared/video/scenes/people.json`).
     - **Yoel's parts are recorded and finished (17 Dec, 16:28):** `workspaces/yoel/recording/s3-preview.mp4` (20.75 s) and `s5b-preview.mp4` (5.5 s), with voice, head and pictures. Please put them in the edit with their own sound, in place of `s3` and `s5b` and the machine voice there. **The same for everybody else's recording:** `shared/video/scenes/talk.py`, explained in "Cut it tight" in `shared/video/recording.md`.
     - **Two new tests in the queue (17 Dec):** a stranger's run from a fresh clone, and the first-day brightness check on the 37 held-back images beside judge v7 (needs all four's yes). `python3 shared/test-queue/tq.py`.

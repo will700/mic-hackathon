@@ -75,6 +75,17 @@ Format, delivery and scoring were all confirmed by Michele Darrow on 17 Dec; not
 - [ ] Integrity agreement and public showcase consent ticked
 - [ ] Submitted before 05:00 UK, and the confirmation saved
 
+## For Will to check himself (Fred, 17 Dec, 21:20)
+
+Fred's Claude did or checked each of these on Fred's laptop this evening. Will: please check each one again yourself, on the workstation, so that two of us have seen it. Tick the box when it holds, or write what is wrong.
+- [ ] **The link mend is right.** `git show 3eee190`: in `shared/explorer/web/techniques.json` and `docs/methods-reviewed.md` the DOI of Zhang 1996 now has `%28` and `%29` for its brackets and the label is "Zhang 1996, Pattern Recognition 29(8)", not "Y". The page was changed by hand, not by running `workspaces/will/video/methods_doc.py`: run it and see that `git diff` stays empty
+- [ ] **The public build passes on your computer:** `uv run workspaces/yoel/public/build.py /tmp/public-check-1` (no `--branch`) ends with the file count and only the warning about `[SUMMARY LINK]` and `[VIDEO LINK]`, no "NOT READY". On Fred's laptop: 240 files, 13.0 MB
+- [ ] **The new row in the public README** (`workspaces/yoel/public/files/README.md`, the layout table) names `docs/methods-reviewed.md` and you are happy with its words
+- [ ] **The two 3D CSVs** in that trial build (`submission/`) are the ones you made with judge v7: `workspaces/will/submission-3d/test_csv.py` passes, and they are the same files as on `origin/submission`. Fred's side found 376 and 200 rows, each once, and exactly the `_pred_` names in the two zip files
+- [ ] **The lamella ranking:** not run again by Fred's side. It rests on Yoel's run of today (`shared/test-queue/done/does-a-stranger-get-our-two-3d-csvs.md`: 132 dev images without the key, 132 rows, no problems). Is that enough for you, or do you run `grounded run FOLDER --ranking` once more yourself?
+- [ ] **The two-page draft** (`workspaces/fred/writeup/summary.pdf`): every number against its home, above all section 4 (results), section 6 (limits) and the three lines in section 7 on data, pretrained models tried in experiments, and what we did before the opening session
+- [ ] **Section 4 below, the jobs for Giorgia:** right, and nothing of yours given away by mistake?
+
 ## 4. What Giorgia could take (Fred's suggestion, 17 Dec, 21:15; hers to accept)
 
 Will is editing the film and Fred is on the video with him, so these are the jobs that need neither the edit nor the workstation.
