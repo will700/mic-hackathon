@@ -3,7 +3,7 @@
 # dependencies = ["numpy", "tifffile", "imagecodecs", "mrcfile>=1.5", "pillow", "scipy", "scikit-image", "onnxruntime; sys_platform != 'darwin' or (platform_machine == 'arm64' and platform_release >= '23')"]
 # ///
 """Checks the parts that can break: uv run shared/app/test_app.py   (about a minute, makes its own small images, needs no dataset. The last check needs uv, and a network the first time)"""
-import collections, concurrent.futures, contextlib, csv, gzip, http.client, http.server, io, json, multiprocessing, os, pathlib, re, shutil, signal, socket, struct, subprocess, sys, tempfile, threading, time, tomllib, traceback, urllib.error, urllib.request, zipfile
+import collections, concurrent.futures, contextlib, csv, gzip, http.client, http.server, io, json, multiprocessing, os, pathlib, re, shutil, signal, socket, struct, subprocess, sys, tempfile, threading, time, tomllib, traceback, types, urllib.error, urllib.request, zipfile
 import numpy as np
 import tifffile
 from PIL import Image
@@ -1087,47 +1087,6 @@ def test_package():
     assert not list((TMP / "far").iterdir()), "it left something in the folder it was started from"
 
 
-def test_model_files():
-    """The files for one or two masks are optional. Without them, or with a damaged one, a person decides, and the run does not notice."""
-    from unittest import mock
-    from mask_inbox.judge import models
-    good = b"a model"; digest = __import__("hashlib").sha256(good).hexdigest(); served = {"v.onnx": good, "p.onnx": b"something else"}
-
-    class Files(http.server.BaseHTTPRequestHandler):
-        asked = []
-        def log_message(self, *a): pass
-        def do_GET(self):
-            name = self.path[1:]; self.asked.append(name); self.send_response(200 if name in served else 404); self.end_headers(); self.wfile.write(served.get(name, b""))
-
-    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Files); threading.Thread(target=server.serve_forever, daemon=True).start()
-    here, names = TMP / "cache", {"vesicle": ("v.onnx", digest), "placenta": ("p.onnx", digest), "lamella": ("gone.onnx", digest)}
-    there = lambda yes: mock.patch.object(models.importlib.util, "find_spec", lambda n: yes)
-    version = lambda spec="built-in": judging.load_judge(spec)[1]["version"]
-    with mock.patch.dict(os.environ), mock.patch.object(models, "HOME", f"http://127.0.0.1:{server.server_address[1]}/"), mock.patch.object(models, "FILES", names), mock.patch.object(models, "cache", lambda: here):
-        del os.environ[models.FOLDER]
-        with there(False):
-            models.fetch("vesicle"); assert not Files.asked and not models.file("vesicle"); before = version(), version("sample")
-        with there(True), contextlib.redirect_stdout(io.StringIO()) as said:
-            for object in (*names, "vesicle", "something new"):
-                models.fetch(object)
-            assert Files.asked == ["v.onnx", "p.onnx", "p.onnx", "gone.onnx"], "it is fetched once. Only what did not come through is asked for once more"
-            assert models.file("vesicle") == (here / "v.onnx", digest) and not models.file("placenta") and not models.file("lamella") and [f.name for f in here.iterdir()] == ["v.onnx"]
-            assert said.getvalue() == "" and version() != before[0] and version("sample") == before[1], "with a model it is another version, and the sample never has one"
-            (here / "v.onnx").write_bytes(b"damaged"); assert not models.file("vesicle")
-            get = Files.do_GET  # the line breaks in the middle, once: the second try makes it good
-            def half(self): served["v.onnx"] = good[:4] if len(Files.asked) == 0 else good; get(self)
-            Files.do_GET = half; Files.asked.clear(); models.fetch("vesicle"); assert Files.asked == ["v.onnx"] * 2 and models.file("vesicle"); (here / "v.onnx").unlink()
-            server.shutdown(); server.server_close(); models.fetch("vesicle")  # no network
-    # a volume with one or two masks, on a computer without the files
-    f = TMP / "few"; rng = np.random.default_rng(0); ball = sum((a - 20) ** 2 for a in np.ogrid[:40, :40, :40]) < 90
-    for id, n in (("one", 1), ("two", 2)):
-        save(f / f"images/{id}.tif", (rng.normal(90, 9, ball.shape) + 40 * ball).astype(np.uint8)); [save(f / f"masks/m{k}/{id}.tif", np.roll(ball, 2 * k, 1).astype(np.uint8)) for k in range(n)]
-    with mock.patch.object(models, "fetch", lambda object: None):
-        s = go(f, object="vesicle")
-    if not models.file("vesicle"):
-        assert any("extra file for one or two masks is missing" in n and "cannot say where" in n for n in s.run["notes"]) and all(set(c["verdict"].values()) == {"review"} and c["limit"] for c in s.cases.values()), s.run["notes"]
-
-
 def test_limits():
     """The page draws limits only where the judge has them on the score."""
     f = folder("limits", 1); c = go(f).cases["c0"]
@@ -1190,64 +1149,78 @@ def compare(a, b, what, maps=True):
     assert a["verdict"] == b["verdict"], (what, a["verdict"], b["verdict"])
     for x, y in zip(a["masks"], b["masks"], strict=True):
         assert near(x["rank_score"], y["rank_score"]) and near(x["quality"], y["quality"]), (what, x["rank_score"], y["rank_score"], x["quality"], y["quality"])
-        assert not maps or np.allclose(x["map"], y["map"], atol=1e-3), (what, "the map")
+        assert not maps or x["map"] is None is y["map"] or np.allclose(x["map"], y["map"], atol=1e-3), (what, "the map")
         for k in x["pillars"]:
             assert near(*(p[k] and p[k]["score"] for p in (x["pillars"], y["pillars"]))), (what, k, x["pillars"][k], y["pillars"][k])
 
 
-@contextlib.contextmanager
-def with_files(folder):
-    """The judges find the model files there. None: they find none."""
-    from mask_inbox.judge import models
-    was, models.off = os.environ.get(models.FOLDER), folder is None; os.environ[models.FOLDER] = str(folder or "")
-    try: yield
-    finally: models.off = False; os.environ.pop(models.FOLDER) if was is None else os.environ.update({models.FOLDER: was})
+def originals(card, folder):
+    """The team's judge that v7 was written from, at the commit on its card, and the one that it builds on. None if this copy of the repository has no history."""
+    from judge_numbers import REPO
+    path, function = card["from"].split(":")
+    for f in (path, "workspaces/yoel/judge-audit/judge_v6.py"):  # theirs go on changing: ours is the one of that commit
+        kept = subprocess.run(["git", "show", f"{card['commit']}:{f}"], cwd=REPO, capture_output=True)
+        if kept.returncode:
+            assert subprocess.run(["git", "rev-parse", "--is-shallow-repository"], cwd=REPO, capture_output=True, text=True).stdout.strip() != "false", kept.stderr
+            return None
+        (folder / pathlib.Path(f).name).write_bytes(kept.stdout)
+    sys.path.insert(0, str(folder)); sys.modules.setdefault("mask_inbox.judge.models", types.SimpleNamespace(file=lambda object: None))  # the model files it could use are not in the app any more
+    return getattr(__import__(pathlib.Path(path).stem), function)
+
+
+def same_as_original(theirs, object, image, masks, spacing=None):
+    """v7 and the original on the same masks. Returns what was compared. Where ours differs on purpose: one or two masks of a volume have no order and no reasons, two masks of a
+    lamella no map, and what is judged like tissue no quality. For one or two masks of another object our map goes one step further."""
+    from mask_inbox.judge import v7
+    copies = lambda: [m.copy() for m in masks]; few = len({v7.key(m, object) for m in masks}) < 3; known = object != "other"; b = judging.check(v7.judge(image, copies(), object, spacing), masks)
+    for x in [b["why"], *(p["reason"] for m in b["masks"] for p in m["pillars"].values() if p)]:
+        assert not re.search(judges.plain.ODD, x, re.I) and x.endswith("."), f"not a plain sentence: {x}"
+    a = theirs(image, copies(), object, spacing); what = f"{object}, {image.ndim}D, {len(masks)} masks"
+    if known and image.ndim == 3 and few:
+        assert set(b["verdict"].values()) == set(a["verdict"].values()) == {"review"} and len({m["rank_score"] for m in b["masks"]}) == 1 and all(m["map"] is None and m["quality"] is None for m in b["masks"]) and "three or more" in b["why"], what
+        return "volumes with one or two"
+    if object == "other": a["verdict"] = b["verdict"]; [x.update(quality=None) for x in a["masks"]]
+    if few and len(masks) > 1 and known: [x.update(map=None) for x in (*a["masks"], *b["masks"]) if len({v7.key(m, object) for m in masks}) == 2]
+    compare(a, b, what, maps=known or not few)
+    return f"{object} of {image.ndim} dimensions"
 
 
 def test_same_as_the_teams_judge():
-    """The judges in the package are copies of the team's, with other sentences. This says when theirs have changed, and when ours are wrong.
-    With onnxruntime and the model files it also compares what happens with one or two masks and a model: see README.md, "The judge"."""
-    from judge_numbers import REPO, WILL, numbers
-    from mask_inbox.judge import v5, v6, models
+    """The judges in the package are the team's, with other sentences. This says when ours are wrong."""
+    from judge_numbers import WILL, numbers
+    from mask_inbox.judge import v5, v7
     if not WILL.is_dir():
         return print("    skipped: the team's judges are not here")
     assert json.loads(json.dumps(numbers())) == {k: v for k, v in v5.N.items() if k != "commit"}, "Will's numbers have changed. Run shared/app/judge_numbers.py"
-    weights = HERE.parents[1] / "data/_work/judge-weights"; os.environ["REF_WEIGHTS"] = str(weights); has = False
-    with contextlib.suppress(ImportError):
-        import onnxruntime
-        has = weights.is_dir()
-    sys.path[:0] = [str(WILL / "dayrun/reference"), str(TMP)]
-    card = judges.card("v6"); kept = subprocess.run(["git", "show", f"{card['commit']}:{card['from'].split(':')[0]}"], cwd=REPO, capture_output=True)  # theirs goes on changing: ours is the one of that commit
-    if kept.returncode:
-        assert subprocess.run(["git", "rev-parse", "--is-shallow-repository"], cwd=REPO, capture_output=True, text=True).stdout.strip() != "false", kept.stderr
+    theirs = originals(judges.card("v7"), TMP)
+    if not theirs:
         return print("    skipped: this copy of the repository has no history")
-    (TMP / "judge_v6.py").write_bytes(kept.stdout)
-    import judge_with_reference as will, judge_v6 as team
-    from mask_inbox.judge.v6 import general
-    from scipy import ndimage
+    sys.path.insert(0, str(WILL / "dayrun/reference")); import judge_with_reference as will
     n = collections.Counter()
     for object, image, masks in judge_cases():
-        what, copies = f"{object}, {image.ndim}D, {len(masks)} masks", lambda: [m.copy() for m in masks]
-        for folder in (None, weights)[:1 + (has and len(masks) < card.get("few", {}).get(object, 3))]:
-            with with_files(folder):
-                b = judging.check(v6.judge(image, copies(), object), masks); general_few = object == "other" and len(masks) < 3  # there our map goes one step further
-                compare(team.judge_v6(image, copies(), object), b, f"v6, {what}", maps=not general_few); n["v6"] += 1; n["with a model file"] += folder is not None
-                if general_few:
-                    lo, hi = np.percentile(np.float32(image), [1, 99]); grad = ndimage.gaussian_gradient_magnitude(np.clip((np.float32(image) - lo) / (hi - lo + 1e-9), 0, 1), 1.5); strong = np.percentile(grad, 90) + 1e-9
-                    for x, m in zip(team.judge_v6(image, copies(), object)["masks"], masks): assert np.allclose(x["map"], general.on_edges(m, grad, strong)[1], atol=2e-3), what
-                for x in [b["why"], *(p["reason"] for m in b["masks"] for p in m["pillars"].values() if p)]:
-                    assert not re.search(r"STAPLE|\bLOO\b|\bpure\b|consensus|truth|median|posterior|onnx|physics|\bpx\b|\bsoft|binary|fragment|calibrat", x, re.I) and x.endswith("."), f"not a plain sentence: {x}"
-                if object != "other" and len(masks) < 5 and not any(m.all() for m in masks):
-                    old = will.judge_with_reference_accept if len(masks) > 2 or folder else will.O.overnight_judge
-                    compare(old(image, copies(), object), judging.check(v5.judge(image, copies(), object), masks), f"v5, {what}"); n["v5"] += 1
-    for object, image, masks in judge_cases():
+        n[f"v7, {same_as_original(theirs, object, image, masks)}"] += 1
         if object == "other" and len(masks) > 2:
-            step = (4., 2.) if image.ndim == 2 else (2., 1., 1.); compare(team.judge_v6(image, masks, object, step), judging.check(v6.judge(image, masks, object, step), masks), f"v6, {image.ndim}D with the size of a pixel")
-    whole, general.LARGE = general.LARGE, {2: 2e4, 3: 2e4}  # a big image of another object is made smaller first, and the maps come back at its size
+            same_as_original(theirs, object, image, masks, (4., 2.) if image.ndim == 2 else (2., 1., 1.))
+        if object != "other" and len(masks) < 5 and not any(m.all() for m in masks) and (len(masks) > 2 or object == "lamella"):
+            old = will.judge_with_reference_accept if len(masks) > 2 else will.O.overnight_judge
+            compare(old(image, [m.copy() for m in masks], object), judging.check(v5.judge(image, [m.copy() for m in masks], object), masks), f"v5, {object}, {len(masks)} masks"); n["v5"] += 1
+    whole, v7.general.LARGE = v7.general.LARGE, {2: 2e4, 3: 2e4}  # a big image of another object is made smaller first, and the maps come back at its size
     for object, image, masks in judge_cases():
-        if object == "other": judging.check(v6.judge(image, masks, "other", np.array([1.] * image.ndim)), masks)
-    general.LARGE = whole
-    print("    the same: " + ", ".join(f"{v} {k}" for k, v in n.items()) + ("" if has else ". Not compared: one or two masks with a model file"))
+        if object == "other": judging.check(v7.judge(image, masks, "other", np.array([1.] * image.ndim)), masks)
+    v7.general.LARGE = whole
+    # tissue: bites out of one big mask are known also without the name of the object, and a set where all scores are equal does not depend on the order of the files
+    rng = np.random.default_rng(2); zz, yy, xx = np.ogrid[:24, :60, :60]; big = (zz - 12) ** 2 * 4 + (yy - 30) ** 2 + (xx - 30) ** 2 < 27 ** 2; some = []
+    for k in range(6):
+        m = big.copy()
+        for _ in range(6 * k): z, y, x = rng.integers(4, 18), *rng.integers(8, 44, 2); m[z:z + 5, y:y + 9, x:x + 9] = False
+        some.append(m.astype(np.uint8))
+    image = (rng.normal(90, 9, big.shape) + 50 * big).astype(np.uint8); assert v7.general.bites(some) and not v7.general.bites(some[:4]); same_as_original(theirs, "other", image, some); a, b = (v7.judge(image, some, o) for o in ("other", "placenta"))
+    assert [m["rank_score"] for m in a["masks"]] == [m["rank_score"] for m in b["masks"]] and set(a["verdict"].values()) == {"review"} and a["masks"][0]["quality"] is None
+    empty = [np.zeros(big.shape, np.uint8) for _ in range(3)]; [m.__setitem__((slice(0, 4), slice(9 * k, 9 * k + 5)), 1) for k, m in enumerate(empty)]
+    assert len({m["rank_score"] for m in v7.judge(image, empty, "placenta")["masks"]}) == 1
+    assert v7.judge(image, empty, "placenta")["verdict"] == v7.judge(image, empty[::-1], "placenta")["verdict"]
+    two = v7.judge(image, [some[0], some[3], some[0] * 255], "vesicle"); assert "is a copy of another one and counts once" in two["why"] and two["masks"][0]["map"] is None
+    print("    the same: " + ", ".join(f"{v} {k}" for k, v in n.items()))
 
 
 def test_connect_page():

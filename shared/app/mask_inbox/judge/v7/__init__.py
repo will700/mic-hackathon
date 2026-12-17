@@ -1,15 +1,18 @@
-"""Judge v6, by Yoel's judge thread (workspaces/yoel/judge-audit/judge_v6.py), on top of the work of Will and his Claudes (workspaces/will/overnight
-and dayrun/reference) and of Fred. The maths and the limits are theirs, unchanged, and test_app.py compares the two. Ours are the sentences,
-written for someone who does not know our notes, and a smaller copy of very big images of other objects. How good it is: card.json.
+"""Judge v7: the same sentences and limits as v6 before it, and no neural network anywhere. It is shared/night2/judge_v7_zero_nn.py, put together by Will's
+night run from judge v6 (workspaces/yoel/judge-audit/judge_v6.py, by Yoel's judge thread) and from what passed its tests that night, on top of the work
+of Will and his Claudes and of Fred. The maths and the limits are theirs, unchanged, and test_app.py compares the two. Ours are the sentences, written for
+someone who does not know our notes. How good it is: card.json.
 
     lamella.py   flat images of lamellae
     volumes.py   vesicles and placenta
     general.py   any other object. A person decides about every image
-    checks.py    the single checks that v5 does not have: one number for one mask
-    reference.py what the reference models think, for one or two masks, and for three or four of placenta, if their files are on this computer"""
+    checks.py    the single checks that v5 does not have: one number, or one map, for one mask
+
+We also tried small networks that draw a mask of their own to compare with. They helped with one or two masks of a volume, and are left out: the tool
+has to work on any computer, with nothing to download, and say why (docs/decisions.md, 17 Dec)."""
+import hashlib
 import numpy as np
-from .. import models
-from ..v5 import CFG, MODES, N, NEVER_ACCEPT, ONE_PIECE  # the limits have not changed since
+from ..v5 import CFG, MODES, N, NEVER_ACCEPT, ONE_PIECE, undecided  # the limits have not changed since
 
 
 def unit(x):
@@ -70,15 +73,34 @@ def careful(out, object):
     return out
 
 
+def key(mask, object):
+    """The same for two masks that mark the same, also if one file says 1 and the other 255."""
+    data = np.packbits(mask > 0) if object in ("vesicle", "placenta") else np.ascontiguousarray(mask)
+    return hashlib.sha1(str(mask.shape).encode() + data.tobytes()).hexdigest()
+
+
 def judge(image, masks, object, spacing=None):
+    """Copies of a mask are judged once, or they would vote for each other. They share the result."""
+    bites = object not in CFG and general.bites(masks)
+    if bites:
+        object = "placenta"
+    keys = [key(m, object) for m in masks]; first = {k: i for i, k in reversed([*enumerate(keys)])}
+    some = sorted(first, key=None if object == "placenta" else first.get)  # tissue in an order of its own, so that equal scores do not depend on which file came first
+    out = one_each(image, [masks[first[k]] for k in some], object, spacing); n = len(masks) - len(some)
+    out["masks"] = [dict(out["masks"][some.index(k)]) for k in keys]
+    if n:
+        out["why"] += f" {n} of the {len(masks)} masks {'is a copy of another one and counts' if n == 1 else 'are copies of another one and count'} once."
+    return general.as_tissue(out) if bites else out
+
+
+def one_each(image, masks, object, spacing):
     if object not in CFG:
         return general.any_object(image, masks, spacing)
     bits16, image = image.dtype == np.uint16 or image.max(initial=0) > 255, np.asarray(image, np.float32)
-    with_model = len(masks) < (volumes.ENOUGH if object == "placenta" else 3) and bool(models.file(object))
     if object == "lamella":
-        return lamella.several(image, masks, bits16) if len(masks) > 2 else lamella.few(image, masks, with_model)
+        return lamella.several(image, masks, bits16) if len(masks) > 2 else lamella.few(image, masks)
     masks = [(m > 0).astype(np.uint8) for m in masks]
-    return careful(volumes.several(image, masks, object, with_model) if len(masks) > 2 else (volumes.few_with_model if with_model else volumes.few)(image, masks, object), object)
+    return careful(volumes.several(image, masks, object), object) if len(masks) > 2 else undecided(masks)
 
 
 def cuts(object, masks):

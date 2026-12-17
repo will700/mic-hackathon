@@ -9,8 +9,26 @@ import numpy as np
 import scipy.ndimage as ndi
 from . import back, between, checks, one_mask, person, smaller, volumes
 
+MANY = 5  # masks for a vote, one fewer than for vesicles: on two other kinds of volumes it was better from five on (workspaces/will/dayrun/e44)
 LARGE = {2: 4e6, 3: 40e6}  # an image with more pixels is made smaller first, as Will asks for big volumes
 PERSON = "The tool knows no limits for this kind of object, so a person always decides."
+
+
+def bites(masks):
+    """Do these masks of a volume look like one big one from which each leaves out some parts, as those of tissue do? Then a plain vote puts the worst first."""
+    if len(masks) < 5 or masks[0].ndim != 3:
+        return False
+    on = [m > 0 for m in masks]; size = np.array([int(m.sum()) for m in on], float); big = int(size.argmax())
+    if np.mean([m.mean() for m in on]) < .15:
+        return False
+    inside = [float((m & on[big]).sum() / size[j]) for j, m in enumerate(on) if j != big and size[j] > 10]
+    return bool(inside) and np.mean(inside) >= .88 and np.median(size) / max(size[big], 1) <= .92
+
+
+def as_tissue(out):
+    """Judged like placenta, but the limits of placenta say nothing about another object. So without a quality, and a person decides."""
+    for m in out["masks"]: m["quality"] = None
+    return {"masks": out["masks"], **person(out["masks"]), "why": f"The masks are only compared with each other. {PERSON}"}
 
 
 def overlap(a, b, classes):
@@ -50,8 +68,8 @@ def any_object(image, masks, spacing=None):
     image, ms = smaller(np.asarray(image, np.float32), masks, down); n, shape = len(ms), masks[0].shape
     classes = sorted(set().union(*(np.unique(m).tolist() for m in ms)) - {0}) or [1]
     if n > 2:
-        if len(classes) == 1 and n >= volumes.ENOUGH:
-            found, _ = volumes.by_vote(ms)
+        if len(classes) == 1 and n >= MANY:
+            found, _ = volumes.by_vote(ms, MANY)
         else:
             found = []
             for i, m in enumerate(ms):

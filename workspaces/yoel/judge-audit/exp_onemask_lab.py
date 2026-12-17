@@ -25,7 +25,8 @@ import tifffile
 
 REPO = pathlib.Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / "shared/app"))
-from mask_inbox.judge import checks, prepare, CFG, few, models
+from mask_inbox.judge import checks, prepare, CFG, few
+import reference_models as models  # was in the app until 17 Dec
 
 WEIGHTS = REPO / "data/_work/judge-weights"
 

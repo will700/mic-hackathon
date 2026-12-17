@@ -1,5 +1,5 @@
 """What was measured with a judge, as the tables of the page "What it cannot do". The numbers are in the card.json of each judge, and nowhere else.
-"uv run shared/app/judge_numbers.py measure v6" writes them, and "own" is written by hand, as that test needs the models we trained."""
+"uv run shared/app/judge_numbers.py measure v7" writes them, and "own" is written by hand, as that test needs the models we trained."""
 import re
 
 HOW, OWN = "[How good the judge is]", "[The judge with other models]"  # the paragraphs of the page that start so are replaced
@@ -46,7 +46,7 @@ def own(card, load):
     if not last.get("own"):
         return "This was not measured for the judge that the tool uses now."
     held = [k for k in KINDS if k in last["holds"]]; not_ = [KINDS[k][0].lower().replace("lamella", "lamellae") for k in KINDS if k not in held]
-    return "\n\n".join([("" if last is card else f"**{'Measured only in part' if card.get('own_so_far') else 'Not measured yet'} for the judge that the tool uses now,** {card['name']}. {card.get('own_so_far', '')} These are the numbers of an earlier one, {last['name']}. ".replace("  ", " ")) + (f"For {' and '.join(not_)}, **the limits did not hold.**" if not_ else "The limits held."),
+    return "\n\n".join([("" if last is card else f"**Not measured for the judge that the tool uses now,** {card['name']}. {card.get('own_so_far', '')} These are the numbers of an earlier one, {last['name']}. ".replace("  ", " ")) + (f"For {' and '.join(not_)}, **the limits did not hold.**" if not_ else "The limits held."),
                         "\n".join(["| In Balanced mode | Accepted without a person | Bad masks among those |", "|---|---|---|", *(f"| {' | '.join(row)} |" for row in last["own"])])])
 
 

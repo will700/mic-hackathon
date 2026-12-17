@@ -1,11 +1,16 @@
-"""The reference models: for an image with one or two masks, and for three or four of placenta, a small network we trained draws a mask of its own to compare with. The
+"""NOT IN THE APP since 17 Dec (docs/decisions.md): the app runs no neural network and fetches no file. Kept here, as it was in the app, for the comparisons with and without
+models: judge_v6.py uses it, and so does shared/night2.
+
+The reference models: for an image with one or two masks, and for three or four of placenta, a small network we trained draws a mask of its own to compare with. The
 work of Will's day-run Claude: workspaces/will/dayrun/reference/reference_check.py. The maths is theirs, unchanged.
 
 They are optional. A model needs the package onnxruntime (in the normal install, but it does not exist for every computer, such as Macs with an Intel chip) and a file of about 30 MB, which is fetched once. Without
 them the judge still works, and leaves images with one or two masks to a person."""
 import functools, hashlib, http.client, importlib.util, os, pathlib, socket, sys, tempfile, urllib.error, urllib.parse, urllib.request
 import numpy as np
-from .. import NAME, OBJECTS, REPOSITORY
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[3] / "shared/app"))
+from mask_inbox import NAME, OBJECTS, REPOSITORY  # noqa: E402
 
 # The one address of the files, and for each kind of object the file and its SHA-256 (gh release view judge-weights --json assets)
 HOME = f"{REPOSITORY}/releases/download/judge-weights/"

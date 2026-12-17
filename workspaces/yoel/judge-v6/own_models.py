@@ -29,8 +29,8 @@ def judges():
     os.environ["MASKCHECK_MODELS"] = os.environ["REF_WEIGHTS"] = str(WEIGHTS); sys.path.insert(0, str(DAY / "reference"))
     import judge_with_reference as old
     sys.path.insert(0, str(REPO / "shared/app"))
-    from mask_inbox import judge  # the one that the app ships. The file of the judge thread has gone on to v6.1
-    return {"old": old.judge_with_reference_accept, "v6": judge.load("v6")}
+    from mask_inbox import judge  # the one that the app ships: v7 since 17 Dec, which accepts by the same limits as v6. It is called v6 in the results
+    return {"old": old.judge_with_reference_accept, "v6": judge.load(judge.DEFAULT)}
 
 
 def stand_in(given, fam):  # only for "try"

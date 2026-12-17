@@ -58,7 +58,9 @@ import scipy.ndimage as ndi
 
 REPO = pathlib.Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / "shared/app"))
-from mask_inbox.judge import checks, models as base_models, CFG, MODES, N, ONE_PIECE, NEVER_ACCEPT  # noqa: E402
+from mask_inbox.judge import checks, CFG, MODES, N, ONE_PIECE, NEVER_ACCEPT  # noqa: E402
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import reference_models as base_models  # noqa: E402  was in the app until 17 Dec
 
 # Strict 5-fold OOF-validated 1-mask Lamella physics+edge standardization constants (fit on 132 dev model masks only)
 LAMELLA_1M_STATS = {

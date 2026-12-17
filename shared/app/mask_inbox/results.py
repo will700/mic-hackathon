@@ -570,7 +570,7 @@ class Store:
                 for rank, i in enumerate(c["order"], 1):
                     m = c["masks"][i]
                     rows.append([c["id"], rank, i + 1, m["source"], pc(m["rank_score"]), pc(m["quality"]),
-                                 "" if m.get("blind") or m.get("rough") else len(m["flags"]), c["placeholder_scores"], *(pc({r["key"]: r["score"] for r in m["reasons"]}.get(k)) for k in keys)])
+                                 "" if m.get("blind") else len(m["flags"]), c["placeholder_scores"], *(pc({r["key"]: r["score"] for r in m["reasons"]}.get(k)) for k in keys)])
         else:
             rows = [["case", "mask", "place", "slice", "box_x0_y0_x1_y1", "mask_says", "others_say", "person_says", "placeholder_scores"]]
             for id, s in said.items() if cases is None else [(c["id"], said.get(c["id"], {"flags": {}})) for c in cases]:
@@ -629,18 +629,16 @@ class Runner:
         if before and not same(before, self.folder) and pathlib.Path(before).is_dir() and store.path.parent != self.folder:  # in the folder itself they came along with a copy of it, and what was decided is about what is in the files
             raise Problem(f"{store.path} holds the results of another folder, {before}. Choose another place for these.")
         name = store.run.get("judge", {}).get("name")
-        if self.ours and store.run.get("placeholder_scores") is False and not judges.shipped(name):
+        if self.ours and store.run.get("placeholder_scores") is False and not judges.ours(name):
             raise Problem(f"{store.path} holds the results of another judge, {name}. Start the tool with that one, --judge FILE.py:{name}, or choose another place for these results.")
         was = store.run.get("object", object), store.run.get("called", self.kind["name"])  # with change, the person said so. Their decisions were about the other kind, so each comes back to them: see held()
         if not change and (was[0] != object or was[1].casefold() != self.kind["name"].casefold()) and any(s.get("outcome") for s in store.said().values()):
             raise Problem(f"{store.path} holds your decisions about {judging.as_word(was[1])}. Choose that kind, or another place for these results.")
         found = readers.scan(self.folder, empty=self.watch)  # says at once if the folder is no good
-        if self.ours and (self.watch or any(len(c["masks"]) < judges.card(self.ours).get("few", {}).get(object, 3) for c in found["cases"])):
-            judges.models.fetch(object)
         self.judge = judging.load_judge(spec)[1]
         was, self.renewed = store.run.get("judge", {}), []
         if store.judged() and was.get("version") != self.judge["version"]:  # nobody should wonder why the lists look different today
-            before, now_ = judges.shipped(was.get("name")) or was.get("name"), self.judge["name"]
+            before, now_ = judges.ours(was.get("name")) or was.get("name"), self.judge["name"]
             self.renewed = [("The judge has changed since the last time" if before == now_ else f"The judge is another one: {now_}. Before it was {before}") + ". So all images are judged again. Your decisions stay. "
                             "So does each answer about a place that this judge marks too."]
         self.held, self.stopping, self.tried, self.alone, self.settling = Lock(store.path / ".lock"), threading.Event(), set(), set(), {}
@@ -678,13 +676,6 @@ class Runner:
                 self.door.finish()
             return self.plan(readers.scan(self.folder, empty=self.watch), busy)
 
-    def alone_note(self, found):
-        """One or two masks need a model file (judge/models.py). Say so if it is not here, as the person may wonder why they see no error map, and why nothing is accepted."""
-        models = judges.models
-        if not self.ours or self.object not in models.FILES or not (n := sum(0 < len(c["masks"]) < 3 for c in found["cases"])):
-            return []
-        return [] if models.file(self.object) else [f"The extra file for one or two masks is missing, so the tool cannot say where they are wrong{'' if self.object == 'lamella' else ', and accepts none of them by itself'}. How to get it: Docs, Your folder, One or two masks."]
-
     def person_note(self):
         free = OBJECTS[self.object].get("free")
         return ["You decide about every image. The tool only ranks the masks and marks places."] if free else []
@@ -705,7 +696,7 @@ class Runner:
         # The limits of our judge were set on the masks we had. People must know that when the tool accepts masks from models of their own
         self.store.run["other_models"] = bool(self.ours) and self.object not in judges.card(self.ours).get("holds", []) and not OBJECTS[self.object].get("free") and not found.get("ours")
         odd = kinds.unfit(self.kind["name"], self.kind["deep"], found["cases"])
-        self.store.run["notes"] = ([odd] if odd else []) + self.renewed + found["notes"] + self.person_note() + self.alone_note(found) + ([f"{len(gone)} image{'s are' if len(gone) > 1 else ' is'} no longer in the folder. The results are kept."] if gone else [])
+        self.store.run["notes"] = ([odd] if odd else []) + self.renewed + found["notes"] + self.person_note() + ([f"{len(gone)} image{'s are' if len(gone) > 1 else ' is'} no longer in the folder. The results are kept."] if gone else [])
         queued, came, touched = {case["id"] for case in self.todo} if not self.first else (), [], set()
         if self.first:
             every = [f for case in found["cases"] for f in readers.files_of(case)]

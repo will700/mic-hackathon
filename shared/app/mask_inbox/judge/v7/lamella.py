@@ -2,14 +2,12 @@
 
 Three or more masks: the first one is the mask that fits the image best where the masks differ, and a mask whose lamella is in pieces comes
 after those in one piece (Fred's rule). The others follow by how far each agrees with the rest. The score comes from how far the first one agrees.
-One or two masks: each is judged alone, by five checks of its shape and its borders. A person decides. With the reference model, the
-map says how unlikely the model finds what the mask says."""
+One or two masks: each is judged alone, by five checks of its shape and its borders. A person decides."""
 import numpy as np
 from scipy import ndimage as ndi
-from . import MODES, N, ONE_PIECE, CFG, back, between, checks, reference, one_mask, person, smaller, squash, unit
+from . import MODES, N, ONE_PIECE, CFG, back, between, checks, one_mask, person, smaller, squash, unit
 
 DOWN = CFG["lamella"]["down"]
-NAMES = ("background", "platinum", "lamella", "crack", "vacuum")
 
 
 def pieces(share, what):
@@ -36,11 +34,12 @@ def several(image, masks, bits16):
     rank = np.ones(n)
     for place, i in enumerate(sorted((i for i in range(n) if i != top), key=lambda i: (not behind[i], agree[i], fits[i])), 1):
         rank[i] = place / (n + 1)
+    maps = checks.shared(img, ms, agree) if n == 3 else None
     place, trust, out = fits.argsort().argsort(), np.array([.5 + .5 * a for a in agree], np.float32), []
     for i, m in enumerate(ms):
         rest = [j for j in range(n) if j != i]
-        map = sum(trust[j] * (ms[j] != m).astype(np.float32) for j in rest) / max(float(trust[rest].sum()), 1e-6)
-        if likely is not None:  # where the masks differ, also how unlikely the image finds this one
+        map = maps[i] if maps else sum(trust[j] * (ms[j] != m).astype(np.float32) for j in rest) / max(float(trust[rest].sum()), 1e-6)
+        if likely is not None and not maps:  # where the masks differ, also how unlikely the image finds this one
             odd = np.zeros(m.shape, np.float32); odd[differ] = 1 - likely[np.arange(len(likely)), np.clip(m[differ], 0, 4)]
             map = .8 * map + .2 * odd
         out.append(one_mask(rank[i], unit(np.interp(agree[i], L["iso_x"], L["iso_y"])), back(map, DOWN, image.shape),
@@ -54,9 +53,8 @@ def several(image, masks, bits16):
 USUAL = {"crumbs": (-0.023341, 0.181303), "lamella": (0.0, 5.3e-05), "platinum": (0.0, 0.0), "holes": (0.0, 3.6e-05), "edge": (0.704776, 0.067609)}
 
 
-def few(image, masks, with_model):
+def few(image, masks):
     img, ms = smaller(image, masks, DOWN); img = between(img); ctx = checks.features(img, CFG["lamella"]["spacing"]); out = []
-    likely, drawn = reference.reference(image, "lamella") if with_model else (None, None)
     for i, (m, full) in enumerate(zip(ms, masks)):
         crumbs, edge = checks.shape_frag(m, ctx, frag=[1, 2, 4], fg=[2]), checks.fit_edge(m, ctx); on = edge["value"] / (1 + edge["value"])
         loose = {"lamella": checks.loose(full, 2), "platinum": checks.loose(full, 1)}
@@ -65,14 +63,10 @@ def few(image, masks, with_model):
         z = {k: float(np.clip((v - USUAL[k][0]) / (USUAL[k][1] + 1e-6), -4, 4)) for k, v in values.items()}
         shape = min((z["lamella"], pieces(loose["lamella"], "lamella")), (z["platinum"], pieces(loose["platinum"], "platinum")),
                     (z["holes"], "The lamella has holes that are not marked as cracks." if holes else "The lamella has no holes but cracks."), (z["crumbs"], crumbs["reason"]))[1]
-        if with_model:
-            map = (1 - np.take_along_axis(likely, np.clip(full, 0, 4)[None].astype(np.int64), 0)[0]).astype(np.float16)
-            says = reference.same(full, drawn, NAMES)
-        else:
-            map, says = ndi.maximum_filter((ndi.morphological_gradient(full, size=3) > 0).astype(np.float32), 11).astype(np.float16), edge["reason"]  # errors are mostly near a border
+        map = back(checks.suspects(img, m), DOWN, image.shape) if len(ms) == 1 else None  # with two masks nothing we tried said more than a band along every border
         with_other = None
         if len(ms) == 2:
             same = float((m == ms[1 - i]).mean())
             with_other = same, f"{100 * same:.1f}% of its pixels are the same as in the other mask. This does not say which of the two is right."
-        out.append(one_mask(squash(list(z.values())), None, map, fit=(on, says), shape=(squash([v for k, v in z.items() if k != "edge"]), shape), others=with_other))
+        out.append(one_mask(squash(list(z.values())), None, map, fit=(on, edge["reason"]), shape=(squash([v for k, v in z.items() if k != "edge"]), shape), others=with_other))
     return {"masks": out, **person(masks)}

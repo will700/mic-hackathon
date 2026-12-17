@@ -615,7 +615,7 @@ class App:
             waiting = store.waits(said)
             free = store.free(waiting, said)
             store.scenes.look(all_)
-            ours = bool(judges.shipped(run.get("judge", {}).get("name")))
+            ours = bool(judges.ours(run.get("judge", {}).get("name")))
             queue, why = upnext.choose(waiting, store.turn(), ours, lambda c: len(store.scenes.like(c, free)))
             series = store.series(free, said)
             judged = [c for c in all_ if c["status"] in ("done", "failed")]

@@ -18,7 +18,6 @@ except ImportError:
     from judgement import MODES, check  # in the repository: the one home of the judge's format
 
 FLAT, DEEP, SLICES, ROW = 768, 256, 64, 8  # longest side of a flat picture, of a slice, slices shown, slices in a row
-MOST_OF_IT = .5     # a map of one or two masks that marks more than this share of the object says nothing about where it is wrong
 SUSPECT = 0.5                              # a pixel of the judge's map counts as likely wrong from here up
 LEAST, LEAST_DEEP, LEAST_ALONE = 200, 60, 4 # smallest place in display pixels: in a flat image, in a volume, and with one mask. Chosen in workspaces/yoel/one-answer
 WINDOW = 96                                # of a place in a volume, at most this many display pixels of a slice are asked about, so that a person sees what it is about
@@ -44,11 +43,8 @@ def number(x):
 
 def load_judge(spec):
     """"path/to/file.py:function", the name of a judge that comes with the tool, "built-in" or "sample" -> (function, what a results folder says about it)."""
-    marks = ""
     if name := judges.shipped(spec):
-        judge, files = judges.load(name, spec != "sample"), judges.files(name)
-        if spec != "sample":  # with a model file it judges differently, so that is another version
-            marks = "".join(found[1] for object in judges.models.FILES if (found := judges.models.file(object)))
+        judge, files = judges.load(name), judges.files(name)
     else:
         path, _, name = spec.rpartition(":")
         path = pathlib.Path(path).expanduser().resolve()
@@ -67,7 +63,7 @@ def load_judge(spec):
         if not callable(judge):
             raise Problem(f"There is no function called {name} in {path.name}.")
         files = sorted(f for f in path.parent.iterdir() if f.suffix in (".py", ".json"))  # a change in a helper or a settings file beside it is a change of judge too
-    seen = hashlib.sha1(f"{FORMAT}:{name}{marks}".encode())
+    seen = hashlib.sha1(f"{FORMAT}:{name}".encode())
     for f in files:
         seen.update(f.read_bytes())
     cuts = getattr(judge, "cuts", None)
@@ -198,12 +194,6 @@ def smooth(region, own, taken, big, least):
     small &= np.isin(np.arange(n + 1), scraps[ndi.binary_dilation(out, np.ones((3, 3)))])  # only what touches it
     small[np.concatenate([[0], scraps[0], scraps[-1], scraps[:, 0], scraps[:, -1]])] = False  # it goes on outside this window
     return out | small[scraps] & ~taken
-
-
-def blank(object, share):
-    """Does the map of one or two masks say nothing? share: how much of what the mask marks is red."""
-    from .judge import models
-    return not models.file(object) or share > MOST_OF_IT
 
 
 def densest(region):
@@ -406,7 +396,7 @@ def judge_arrays(case, kind, judge, cuts, entry, seen):
         raise Problem("The judge gave an answer the tool cannot use.", str(e)[:400], crash)
     if OBJECTS[object].get("free") and set(said["verdict"].values()) != {"review"}:  # whatever a judge says: nobody has set limits for this object
         said.update(verdict=dict.fromkeys(MODES, "review"), why=said["why"] + " But nobody has set limits for this object, so a person decides.")
-    marks, warm = [], []
+    marks, warm, nothing = [], [], [m["map"] is None for m in said["masks"]]
     for m in said["masks"]:
         map = m.pop("map")  # pop: ten maps of a big volume fill a laptop
         map = np.zeros(image.shape, np.float16) if map is None else np.asarray(map)
@@ -417,22 +407,19 @@ def judge_arrays(case, kind, judge, cuts, entry, seen):
         warm.append(heat(cube(map), fz, f) if len(masks) < 3 else np.mean([small[len(warm)] != m for k, m in enumerate(small) if k != len(warm)], 0, dtype=np.float32))
         del map
     bad = np.stack([shrink(cube(m), fz, f, how).astype(bool) for m in marks])
-    # With one or two masks and without the file of a reference model, the judge's map is of no use: nearly all red for lamellae, with 2 in 100 of it really wrong, and empty for
-    # vesicles. Then it is better to say that nobody knows than to send a person to 24 wrong places, or to let them think that all is well. Measured: workspaces/yoel/one-mask
-    blind = [kind.get("deep") is not None and len(masks) < 3 and blank(object, bad[i][small[i] > 0].mean()) for i in range(len(masks))]
+    # With one or two masks our judge's map is not worth showing. Two masks have none. For one mask of a lamella, half of what it marks is too thin to be seen, and the biggest red
+    # place can be right (looked at ten images, 17 Dec). It is better to say that nobody knows than to send a person to wrong places, or to let them think that all is well.
+    # A judge from outside is shown as it is. Measured: workspaces/yoel/one-mask and shared/night2/out_em3_red_calibration.md
+    blind = [kind.get("deep") is not None and (len(masks) < 3 or none) for none in nothing]
     for i in np.flatnonzero(blind):
         bad[i], marks[i][...] = False, False
 
     one = len(masks) == 1
-    # Of one flat mask the map is a hint and no more: 19 in 100 of the red is really wrong, and 15 in 100 of the first three places. So the red is shown, and nobody is asked about places
-    rough = one and kind.get("deep") is False and not blind[0]
     found, numbers = zip(*(places(bad[i], small, i, LEAST_ALONE if one else LEAST_DEEP if deep else LEAST, warm[i]) for i in range(len(masks))))
-    if rough:
-        found, numbers = ([],), (numbers[0] * 0,)
     level = np.where(bad, np.clip(np.round([126 * (w - SUSPECT) for w in warm]), 1, 63), 0).astype(np.uint16)  # 1 to 63: a doubt from 0.5 to 1
     for i, (m, source) in enumerate(zip(said["masks"], sources)):
         entry["masks"].append({"source": source, "rank_score": number(m["rank_score"]), "quality": number(m["quality"]),
-                               "reasons": reasons(m), "flags": found[i], **({"blind": True} if blind[i] else {"rough": True} if rough else {}), **({"profile": bad[i].sum((1, 2)).tolist()} if deep else {})})
+                               "reasons": reasons(m), "flags": found[i], **({"blind": True} if blind[i] else {}), **({"profile": bad[i].sum((1, 2)).tolist()} if deep else {})})
     order = sorted(range(len(masks)), key=lambda i: -said["masks"][i]["rank_score"])
     best = entry["masks"][order[0]]
     D, H, W = grey.shape
@@ -441,9 +428,7 @@ def judge_arrays(case, kind, judge, cuts, entry, seen):
     thumb = [int((W - w) / 2), int((H - h) / 2), max(1, int(w)), max(1, int(h))]
     entry.update(size=[W, H], slices=D, raw=[X, Y, Z], step=[f, fz], thumb=thumb, order=order, verdict=dict(said["verdict"]), why=said["why"], cuts=best["quality"] is not None and cuts(object, len(masks)) or None)
     if blind[order[0]] and "review" in said["verdict"].values():
-        entry["why"] = entry["limit"] = f"With {'one mask' if one else 'two masks'}, the tool cannot say where {'it is' if one else 'they are'} wrong. Look for yourself."
-    elif rough and "review" in said["verdict"].values():
-        entry["why"] = entry["limit"] = "With one mask, the error map is only a hint. Look for yourself."
+        entry["why"] = entry["limit"] = f"With {'one mask' if one else 'two masks'}, the tool cannot say where {'it is' if one else 'they are'} wrong. With three or more it compares them. Look for yourself."
     elif "review" in said["verdict"].values():
         entry["why"], entry["limit"] = question(best["flags"], names, one) or said["why"], said["why"]  # what to look at, and why it asks at all
     elif "reject" not in said["verdict"].values():

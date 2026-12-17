@@ -313,7 +313,7 @@ const row = (c) => {
   const done = Object.keys(a.flags || {}).filter((k) => k.startsWith(`${c.order[0]}:`) && +k.split(':')[1] < f).length, top = c.order.slice(0, 3).map((i) => i + 1).join(', ');
   return `<li data-id="${esc(c.id)}"><a class="row" href="#/case/${encodeURIComponent(c.id)}">${thumb(c)}
     <div><span class="first"><span class="id">${named(c.id)}</span> ${c.slices > 1 ? `<span class="subtle small">${c.raw[2]} slices</span>` : ''} <span class="subtle small why">${r === 'review' ? reason(c) : ''}</span></span>${line ? `<p>${esc(line)}</p>` : ''}</div>
-    <span class="cell"><small>Places</small>${f ? (done ? `${done} of ${f} done` : f) : m ? `<i>${m.blind || m.rough ? 'cannot tell' : m.flags.length ? 'none clear' : 'none'}</i>` : ''}</span>
+    <span class="cell"><small>Places</small>${f ? (done ? `${done} of ${f} done` : f) : m ? `<i>${m.blind ? 'cannot tell' : m.flags.length ? 'none clear' : 'none'}</i>` : ''}</span>
     <span class="cell"><small>Ranking</small>${!m ? '' : c.masks.length === 1 ? 'one mask' : `${top}${c.order.length > 3 ? ` <i>+${c.order.length - 3}</i>` : ''}`}</span>
     <span class="cell big-n"><small>Score</small>${q != null ? Math.round(q * 100) : m ? '<i>none</i>' : ''}</span>
     ${icon('next', 18)}</a></li>`;
@@ -787,7 +787,7 @@ function caseView(c, checking) {
     if (held(c)) return [said(c).held === 'changed' ? 'This image or its masks changed' : said(c).held === 'kind' ? 'Another object, or other numbers' : said(c).held === 'answers' ? 'Your answers changed' : 'The tool leaves this one to you', held(c)];
     if (r === 'accept') return [`The tool accepted mask ${top + 1}`, ''];
     if (r === 'reject') return ['The tool sent this back', 'No mask is good enough.'];
-    if (best(c).blind || best(c).rough) return ['Look for yourself', c.why.replace(/ Look for yourself\.$/, '')];
+    if (best(c).blind) return ['Look for yourself', c.why.replace(/ Look for yourself\.$/, '')];
     const places_ = first(c, best(c)), more = c.limit && (c.problem || !places_ && !compared(c)) ? c.limit : '';  // else it stands with the checks
     const shy = compared(c) && !places_ && unseen(top).length;  // "nothing stands out" alone led a person in a hurry to accept (design-critics/round-two-first-time.md)
     if (shy) return [`No clear mistake, but ${plural(shy, 'place')} to check`, more];

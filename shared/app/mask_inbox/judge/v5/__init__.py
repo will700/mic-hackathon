@@ -1,4 +1,4 @@
-"""Judge v5, the judge of the tool until version 6 took its place on 16 Dec. Kept to compare with, and as what later ones build on. It is the work of Will and his Claudes, and of Yoel's and Fred's checks behind it:
+"""Judge v5, the judge of the tool until 16 Dec. Kept to compare with, and as what later ones build on. It is the work of Will and his Claudes, and of Yoel's and Fred's checks behind it:
 workspaces/will/dayrun/reference/judge_with_reference.py (judge_with_reference_accept), on top of workspaces/will/overnight/judge/
 overnight_judge.py (version 5). The maths and the limits are theirs, unchanged. Ours are the sentences, written for someone who does not
 know our notes. How to bring in a newer version: shared/app/README.md. How good it is: docs/notes/2026-12-16-best-results-by-deliverable.md.
@@ -6,12 +6,10 @@ know our notes. How to bring in a newer version: shared/app/README.md. How good 
 Three or more masks: the masks are compared with each other.
   Lamella: masks whose lamella is in one piece come first (Fred's rule), then by how well each mask fits the image. The score comes from how far the first one agrees with the others.
   Volumes: ordered by agreement. The first one is accepted if it agrees with the others at least as much as the good ones we have seen.
-One or two masks: a person decides, as there is too little to compare. With a reference model (models.py), each mask of a volume is
-compared with the one our own model draws, and accepted from a limit.
+One or two masks: a person decides, as there is too little to compare.
 Any other object: general.py. A person decides about every image."""
 import json, pathlib
 import numpy as np
-from .. import models
 from . import checks
 from .general import any_object
 
@@ -97,8 +95,14 @@ def several_deep(image, masks, object):
             "why": f"The best mask overlaps the others by {agree[top]:.2f}. " + (f"The tool accepts from {V['accept_floor']:.2f}." if ok else f"Below {V['accept_floor']:.2f} the tool asks you.")}
 
 
+def undecided(masks):
+    """One or two masks of a volume. All get the same score, so there is no order: our single checks put them in order no better than luck (vesicles 0.28, placenta 0.01, where
+    1 is right. shared/night2/judge_v7_zero_nn.py). A person is better served by hearing so than by a wrong hint."""
+    return {"masks": [one_mask(.5, None, None) for _ in masks], "verdict": dict.fromkeys(MODES, "review"), "why": f"With {'one mask' if len(masks) == 1 else 'two masks'} of a volume, the tool cannot tell how good {'it is' if len(masks) == 1 else 'they are'}, so you decide. It helps to have three or more: then it compares them."}
+
+
 def few(image, masks, object):
-    """One or two masks, without a reference model: each is judged alone, by the average of the single checks."""
+    """One or two masks of a lamella: each is judged alone, by the average of the single checks."""
     cfg, P = CFG[object], N["one_mask"][object]
     img, ms = prepare(image, masks, cfg, object == "lamella"); ctx, out = checks.features(img, cfg["spacing"]), []
     for m in ms:
@@ -115,44 +119,19 @@ def few(image, masks, object):
     return {"masks": out, "verdict": dict.fromkeys(MODES, "review"), "why": "There is only one mask, so there is nothing to compare it with." if len(ms) == 1 else "There are only two masks. Where they differ, the tool cannot tell which one is right."}
 
 
-def few_with_model(image, masks, object):
-    """One or two masks of a volume, compared with the mask our own model draws."""
-    ref, c, out, overlaps = models.reference(image, object), N["volumes"][object], [], []
-    for i, m in enumerate(masks):
-        r = models.compare(m, ref, object); overlaps.append(r["value"]); d = dice(m > 0, masks[1 - i] > 0) if len(masks) == 2 else None
-        out.append(one_mask(r["order"], unit(np.interp(r["value"], c["x"], c["y"])), r["map"], fit=(r["order"], r["reason"]),
-                            others=None if d is None else (d, f"It overlaps by {d:.2f} with the other mask, where 1 is a perfect match. That cannot say which of the two is right.")))
-    best = max(overlaps); cuts = c["dice_cuts"]
-    return {"masks": out, "verdict": {m: "accept" if best >= cuts[m] else "review" for m in MODES},
-            "why": f"The {'mask' if len(masks) == 1 else 'better mask'} overlaps by {best:.3f} with the one our own model drew. The tool accepts from " + ", ".join(f"{cuts[m]} ({m})" for m in MODES) + "."}
-
-
 def careful(out, object):
     if object in NEVER_ACCEPT and "accept" in out["verdict"].values():
         out.update(verdict=dict.fromkeys(MODES, "review"), why=out["why"] + " But for this kind of image that has not proved safe, so the tool asks you.")
     return out
 
 
-def without_models(image, masks, object, spacing=None):
-    """The judge as it is on a computer without the reference models. The sample uses this one, so it looks the same everywhere."""
+def judge(image, masks, object, spacing=None):
     if object not in CFG:
         out, why = any_object(image, masks, spacing, one_mask, back)
         return {"masks": out, "verdict": dict.fromkeys(MODES, "review"), "why": why}
     if len(masks) < 3:
-        return few(image, masks, object)
+        return few(image, masks, object) if object == "lamella" else undecided(masks)
     return several_flat(image, masks) if object == "lamella" else careful(several_deep(image, masks, object), object)
-
-
-def built_in_judge(image, masks, object, spacing=None):
-    if len(masks) > 2 or not models.file(object):
-        return without_models(image, masks, object, spacing)
-    if object != "lamella":
-        return careful(few_with_model(image, masks, object), object)
-    out, ref = few(image, masks, object), models.reference(image, object)  # lamella: the model says where to look, and not how good the mask is
-    for m, r in zip(masks, out["masks"]):
-        seen = models.compare(m, ref, object)
-        r["map"], r["pillars"]["image_fit"]["reason"] = seen["map"], seen["reason"]
-    return out
 
 
 def cuts(object, masks):
@@ -161,5 +140,5 @@ def cuts(object, masks):
     return {m: (L["accept_from"][m], L["reject_below"]) for m in MODES} if object == "lamella" and masks > 2 else None
 
 
-for judge in (without_models, built_in_judge):  # the last one is the one the app calls
-    judge.placeholder, judge.cuts = False, cuts
+judge.placeholder, judge.cuts = False, cuts
+built_in_judge = judge  # its name until 16 Dec, which the team's scripts still use
