@@ -47,6 +47,8 @@ step-by-step prompts.
 
 - **Lamella:** run experiments on the 132 `dev` images in `shared/splits/lamella_split.json` (`dev_folds` gives 5
   grouped folds). The 37 `holdout` images are kept for a final check the team agrees on.
+- **The app on `data/fibsem`: put `MASKCHECK_DEV=1` before the command** for anything we look at or measure, as in `MASKCHECK_DEV=1 uv run shared/app/run.py data/fibsem`. It then shows only the dev images and the
+  three model masks. Without it, since 17 Dec, it shows what any stranger gets: all 169 images, our 37 holdout ones too, with all four masks.
 - **Vesicles and placenta:** scoring against the 5 and 2 labelled volumes is fine. Don't point an automated search
   loop at them, because that few cases are easy to memorise.
 - **Scoring scripts** shuffle the candidates' slot order per case and ignore slot letters, filenames and batch IDs.
