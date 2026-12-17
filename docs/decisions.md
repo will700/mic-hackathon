@@ -241,3 +241,9 @@ Append-only. Newest at the bottom. See CLAUDE.md for the format and rules.
 - **Why:** Consolidates every pre-registered Night 2 and day-run winner that held up on real labels while passing `4/4 check-judge` and `27/27` torture tests (after adding the RGB-to-grayscale lamella guard in `v7/__init__.py`) with zero external weight downloads. Rejected: keeping `v6` (older placenta `0.938`, slot-order tie bug, ONNX path) or shipping `judge100` in the app (Track 0.4 showed it reverses on unseen models, `73.2%` vs `v6` `78.8%`).
 - **Affects:** `shared/app/mask_inbox/judge/v7/`, `workspaces/will/submission-3d/` (needs regeneration from v7), `docs/notes/2026-12-16-best-results-by-deliverable.md`, the write-up and video
 - **Supersedes:** 2026-12-16: Adopt Judge v6 for the app and 3D submission CSVs
+
+## 2026-12-17: This repository becomes the public one we hand in
+- **Who:** Yoel
+- **Decision:** `will700/mic-hackathon` itself is made public, with its history, and is the code link of our submission. Before that, `main` gets a short README for judges and only what they need (the tool, the two 3D ranking files, the evidence for each number). Everything as it is today stays to read on a branch `hackathon-log`, named in the README. A script builds the clean version (`workspaces/yoel/public/`). It is applied only once Will, Fred and Giorgia have said yes to their folders leaving `main`.
+- **Why:** It shows all the work of these days, and a judge with five minutes still finds the tool. Checked on 17 Dec: no keys or tokens in any version of any file on any pushed branch. Rejected: a new repository with one clean commit (no history, so the work does not show).
+- **Affects:** all four, `README.md`, `workspaces/`, the links in the app, the demo and the explorer
