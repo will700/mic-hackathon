@@ -30,7 +30,7 @@ process CHECK {
 
     script:  // 3: done, and some images could not be judged. They wait for a person
     """
-    maskcheck run '${params.cases}' --object lamella || [ \$? -eq 3 ]
+    grounded run '${params.cases}' --object lamella || [ \$? -eq 3 ]
     cp '${params.cases}/results/approved/approved.csv' .
     """
 }

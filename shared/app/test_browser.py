@@ -29,7 +29,7 @@ RULER = """() => {
 
 channel, out = (sys.argv[1:] + ["chrome", "shots"][len(sys.argv) - 1:])[:2]
 pathlib.Path(out).mkdir(parents=True, exist_ok=True)
-tool = subprocess.Popen(["uvx", "--from", str(pathlib.Path(__file__).parent), "maskcheck", "demo", "--no-browser", "--port", "0"], stdout=subprocess.PIPE, encoding="utf-8", env={**os.environ, "XDG_CONFIG_HOME": (mine := tempfile.mkdtemp())})
+tool = subprocess.Popen(["uvx", "--from", str(pathlib.Path(__file__).parent), "grounded", "demo", "--no-browser", "--port", "0"], stdout=subprocess.PIPE, encoding="utf-8", env={**os.environ, "XDG_CONFIG_HOME": (mine := tempfile.mkdtemp())})
 try:
     address = next(line for line in tool.stdout if "open at" in line).split()[-1]
     with sync_playwright() as p:

@@ -27,7 +27,7 @@ checkpoint check:
         expand(f"{CASES}/images/{{image}}.tif", image=IMAGES),
         expand(f"{CASES}/masks/{{model}}/{{image}}.tif", model=MODELS, image=IMAGES),
     output: f"{CASES}/results/approved/approved.csv"
-    shell: "maskcheck run {CASES} --object lamella || [ $? -eq 3 ]"  # 3: done, and some images could not be judged. They wait for a person
+    shell: "grounded run {CASES} --object lamella || [ $? -eq 3 ]"  # 3: done, and some images could not be judged. They wait for a person
 
 
 rule measure:

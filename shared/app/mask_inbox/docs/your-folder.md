@@ -56,10 +56,10 @@ Keep your files as they are. When you open the folder, the tool asks what each n
 
 > **Look at the colours before you start.** The tool cannot know that two numbers are swapped. If a colour is in the wrong place, click **Not right?**
 
-In the terminal, also with `maskcheck serve`:
+In the terminal, also with `grounded serve`:
 
 ```sh
-maskcheck run my-images --object lamella --numbers "1=platinum,2=lamella,3=crack,4=vacuum"
+grounded run my-images --object lamella --numbers "1=platinum,2=lamella,3=crack,4=vacuum"
 ```
 
 - **0 is background,** unless you say something else.
@@ -73,7 +73,7 @@ maskcheck run my-images --object lamella --numbers "1=platinum,2=lamella,3=crack
 For anything that is not in the table. Give it a name, and name each number in the masks. Leave a number empty if it is the same thing.
 
 ```sh
-maskcheck run my-images --object other:Mitochondrion --numbers "1=Outer membrane,2=Cristae,3=background,4=background"
+grounded run my-images --object other:Mitochondrion --numbers "1=Outer membrane,2=Cristae,3=background,4=background"
 ```
 
 If the masks mark only one thing, leave out `--numbers`. At most 7 names are possible, as more colours are hard to tell apart.
@@ -110,7 +110,7 @@ tifffile.imwrite("my-images/masks/model_1/grid1.tif", mask)  # the same name as 
 Did every image find its masks, and can the tool read them? This judges nothing:
 
 ```sh
-maskcheck check-folder my-images --object lamella --picture check.png
+grounded check-folder my-images --object lamella --picture check.png
 ```
 
 Then open `check.png`. **If a colour lies on the wrong thing, your numbers mean something else.** No program can find that out for you.
@@ -137,7 +137,7 @@ If one of several masks is bad, the others are still judged, but a person decide
 Into `results` inside your folder. To choose another place, open **Results go into** before you start, or use `--results`:
 
 ```sh
-maskcheck run my-images --object lamella --results elsewhere
+grounded run my-images --object lamella --results elsewhere
 ```
 
 The tool remembers that place for the next time. You can rename, move or copy your folder, and your decisions stay: a copy opens with all of them, and from then on the two are apart.
@@ -149,7 +149,7 @@ The tool remembers that place for the next time. You can rename, move or copy yo
 - **You changed a file after your decision:** the image comes back to you, with the reason.
 - **A mask you turned down** is never accepted by the tool.
 - **A new image needs new masks.** If you replace only the image, a person decides.
-- **Judge images as they arrive:** `maskcheck run --watch`. It waits until the files of an image have stopped changing, and half a minute for missing masks.
+- **Judge images as they arrive:** `grounded run --watch`. It waits until the files of an image have stopped changing, and half a minute for missing masks.
 
 ## Big volumes
 
@@ -169,7 +169,7 @@ These open as they were downloaded, and so do new images in the same layout:
 One command judges all images and ranks all their masks:
 
 ```text
-maskcheck run FOLDER --ranking
+grounded run FOLDER --ranking
 ```
 
 In `FOLDER/results` you find:

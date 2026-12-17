@@ -1,10 +1,10 @@
 {
  "openapi": "3.1.0",
  "info": {
-  "title": "maskcheck",
+  "title": "Grounded",
   "version": "0.1.0",
   "summary": "Send cases to the tool, ask what holds, and receive each decision",
-  "description": "The web calls of `maskcheck serve`. A case is one image with its masks."
+  "description": "The web calls of `grounded serve`. A case is one image with its masks."
  },
  "servers": [
   {

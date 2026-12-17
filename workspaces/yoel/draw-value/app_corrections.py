@@ -3,7 +3,7 @@
 # ///
 """Does the app's own correction make real masks better? A perfect expert answers every place the app marks in its best mask.
 
-    MASKCHECK_DEV=1 uv run shared/app/run.py run data/fibsem --object lamella --results <folder>
+    GROUNDED_DEV=1 uv run shared/app/run.py run data/fibsem --object lamella --results <folder>
     uv run workspaces/yoel/draw-value/app_corrections.py <folder>
 
 Dev images only. The human-corrected mask stands in for the truth, and is opened here, never by the app.
@@ -11,7 +11,7 @@ Dev images only. The human-corrected mask stands in for the truth, and is opened
 import csv, json, os, pathlib, shutil, sys, tempfile
 import numpy as np, tifffile
 ROOT = pathlib.Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "shared/app")); os.environ["MASKCHECK_DEV"] = "1"  # the dev images and the three models, or the app opens all 169 images
+sys.path.insert(0, str(ROOT / "shared/app")); os.environ["GROUNDED_DEV"] = "1"  # the dev images and the three models, or the app opens all 169 images
 from mask_inbox import correct, readers
 from mask_inbox.results import Store
 
@@ -22,7 +22,7 @@ truth = {r["image_id"]: data / r[f"label_{who[r['image_id']]}"] for r in csv.Dic
 dev = set(json.loads((ROOT / "shared/splits/lamella_split.json").read_text())["dev"])
 s, files, rows = Store(at), {c["id"]: dict(c["masks"]) for c in readers.scan(ROOT / "data/fibsem")["cases"]}, []
 for id, c in s.cases.items():
-    assert id in dev, f"{id} is no dev image. Make the results with MASKCHECK_DEV=1"
+    assert id in dev, f"{id} is no dev image. Make the results with GROUNDED_DEV=1"
     j = c["order"][0]
     if not c["masks"][j]["flags"]:
         continue

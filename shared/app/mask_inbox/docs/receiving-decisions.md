@@ -73,16 +73,16 @@ uv run receiver.py
 In a second terminal, start the tool with the address of the receiver and the same secret:
 
 ```sh
-maskcheck sample my-images
-MASKCHECK_WEBHOOK_SECRET="$(cat secret.txt)" maskcheck serve my-images --object lamella --port 8321 --notify "http://127.0.0.1:9000/decisions"
+grounded sample my-images
+GROUNDED_WEBHOOK_SECRET="$(cat secret.txt)" grounded serve my-images --object lamella --port 8321 --notify "http://127.0.0.1:9000/decisions"
 ```
 
 On Windows:
 
 ```powershell
-maskcheck sample my-images
-$env:MASKCHECK_WEBHOOK_SECRET = Get-Content secret.txt
-maskcheck serve my-images --object lamella --port 8321 --notify "http://127.0.0.1:9000/decisions"
+grounded sample my-images
+$env:GROUNDED_WEBHOOK_SECRET = Get-Content secret.txt
+grounded serve my-images --object lamella --port 8321 --notify "http://127.0.0.1:9000/decisions"
 ```
 
 The receiver prints one line for each of the 20 images, and another one when you decide about one in the inbox.
@@ -198,7 +198,7 @@ Nothing is lost. The tool tries again after 1 second, then 2, then 4, up to abou
 - **If the receiver runs on another computer than the tool,** write `"0.0.0.0"` instead of `"127.0.0.1"` in its last line.
 - **Use HTTPS on a real system,** or others can read the decisions on the way.
 - **If your address needs a name and password,** or a key, put them in it: `https://name:password@lab.example/decisions` or `https://lab.example/decisions?key=...`. Only the start of the address is ever shown.
-- **Each address has its own secret.** **New signing secret** makes another one, and for a day the messages carry both signatures. With `MASKCHECK_WEBHOOK_SECRET` the tool uses yours.
+- **Each address has its own secret.** **New signing secret** makes another one, and for a day the messages carry both signatures. With `GROUNDED_WEBHOOK_SECRET` the tool uses yours.
 - **Set it on the page or with `--notify`.** The page keeps it for the next start, in a file of your own account. `--notify` wins, is not kept, and cannot be changed on the page.
 - **A new address** gets what was not delivered yet and everything after that. The old one hears nothing more, so stop its software first.
 - **Without an address** the messages wait. If you set one on results you already have, you get one message for each image.

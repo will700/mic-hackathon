@@ -15,8 +15,8 @@ A **case** is one image together with its masks. All calls are described in [ope
 ## Start the tool
 
 ```sh
-maskcheck sample my-images
-maskcheck serve cases --object lamella --port 8321
+grounded sample my-images
+grounded serve cases --object lamella --port 8321
 ```
 
 This opens the inbox and waits for images. It keeps them in the folder `cases`, which must be new, empty, or hold the folders `images` and `masks`. Leave it running, and open a second terminal. On a computer without a screen, add `--no-browser`.
@@ -154,7 +154,7 @@ You get an error status and one sentence, and nothing is saved.
 
 For big volumes, and for software that can only save files. Save them in `cases/images` and `cases/masks/<model>`, as in [Your folder](your-folder.md). **Save a new image before its masks,** or the new masks are judged with the old image. The tool waits until the files have stopped changing, and half a minute for missing masks.
 
-Without the page and the web call, `maskcheck run cases --object lamella --watch` is enough.
+Without the page and the web call, `grounded run cases --object lamella --watch` is enough.
 
 ## From another computer
 
@@ -185,14 +185,14 @@ curl http://lab-computer:8400/cases \
 Without the page, choose a password yourself. It takes the place of the key:
 
 ```sh
-MASKCHECK_PASSWORD="a long password" maskcheck serve cases --object lamella --port 8321 --listen 0.0.0.0:8400
+GROUNDED_PASSWORD="a long password" grounded serve cases --object lamella --port 8321 --listen 0.0.0.0:8400
 ```
 
 On Windows:
 
 ```powershell
-$env:MASKCHECK_PASSWORD = "a long password"
-maskcheck serve cases --object lamella --port 8321 --listen 0.0.0.0:8400
+$env:GROUNDED_PASSWORD = "a long password"
+grounded serve cases --object lamella --port 8321 --listen 0.0.0.0:8400
 ```
 
 ## From somewhere else

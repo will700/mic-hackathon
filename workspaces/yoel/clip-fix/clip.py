@@ -6,7 +6,7 @@
 When the person has accepted, it says how many pixels were wrong before and after, against the mask a person corrected. The app never sees that one."""
 import csv, json, os, pathlib, sys, tempfile, time
 
-os.environ["MASKCHECK_DEV"] = "1"  # never one of the 37 held-back images, and never the corrected mask
+os.environ["GROUNDED_DEV"] = "1"  # never one of the 37 held-back images, and never the corrected mask
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "shared/app/loop"))
 import run

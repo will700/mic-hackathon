@@ -1,6 +1,6 @@
 # Docs
 
-Segmentation check judges masks that models drew on microscope images, without knowing the right answer.
+Grounded judges masks that models drew on microscope images, without knowing the right answer.
 
 ## Start
 

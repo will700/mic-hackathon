@@ -177,7 +177,7 @@ def names():
                 name = m[1].strip(" .,:").casefold()
                 if not re.fullmatch(r"\s*(- |\d+\. |> )?|.*\| ", line[:m.start()]) and name not in there and not m[1].endswith(".") and name not in NO_NAME and re.sub(r"^\d+ |\b\d+\b", "", name).strip() not in there and not re.fullmatch(r"judge \d+ images", name):
                     wrong.append(f"{f.name} names {m[1]!r}")
-        for said in re.findall(r"`(maskcheck [^`\n]+)`", bare) + re.findall(r'"(maskcheck [^"\n]+)"', text):  # in a sentence, and in the prompts
+        for said in re.findall(r"`(grounded [^`\n]+)`", bare) + re.findall(r'"(grounded [^"\n]+)"', text):  # in a sentence, and in the prompts
             words = said.split(); c = words[1] if words[1] in options else ""
             wrong += [f"{f.name}: {said}, and there is no {o}" for o in re.findall(r"--[\w-]+", said) if o not in options[c]]
     wrong += [f"the page has no {n!r}" for n in BEGIN if n.casefold() not in there] + [f"the docs have no {n!r} any more. Take it out of BEGIN" for n in BEGIN if n.casefold() not in "".join(p.read_text(encoding="utf-8") for p in DOCS.glob("*.md")).casefold()]
@@ -188,7 +188,7 @@ def walk(page):
     home = f"http://127.0.0.1:{USUAL}/"
     f = some("mine", GOOD, ASKS, BAD)
     with flow("F1: a wrong option, and one that would be lost"):
-        code, _, says = cli("run", f, "--port", "1"); assert code == 2 and "--port does not go with this command. It goes with: maskcheck," in says, says
+        code, _, says = cli("run", f, "--port", "1"); assert code == 2 and "--port does not go with this command. It goes with: grounded," in says, says
         code, _, says = cli(f, "--numbers", "1=platinum"); assert code == 2 and "--object" in says, says
     with flow("F2: one JSON object, true numbers, and the codes as in the docs"):
         code, out, _ = cli("run", f, "--object", "lamella", "--json", "--exit-code"); x = json.loads(out)

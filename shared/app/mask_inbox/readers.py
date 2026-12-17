@@ -156,7 +156,7 @@ def table(folder):
 
 def lamella_set(folder):
     """The organisers' lamella set: every image, and every mask of it, as data.csv names them. key.csv says which mask a person corrected. It is not opened, and the masks are only called
-    pred_A, pred_B and so on, after their column. Only our own tests read it, with MASKCHECK_DEV=1 inside our repository: they leave that mask out, and the images we kept for the final check."""
+    pred_A, pred_B and so on, after their column. Only our own tests read it, with GROUNDED_DEV=1 inside our repository: they leave that mask out, and the images we kept for the final check."""
     rows, split, notes = table(folder), SHARED / "splits/lamella_split.json", []
 
     def parts(name):  # of a path in the table. None if it is empty or leads out of the folder
@@ -178,11 +178,11 @@ def lamella_set(folder):
             left.append(id)
     if left:
         notes.append(f"Left out, as data.csv names no image for them, or a file outside this folder: {', '.join(left)}.")
-    if os.environ.get("MASKCHECK_DEV") and split.exists():
+    if os.environ.get("GROUNDED_DEV") and split.exists():
         dev = set(json.loads(split.read_text(encoding="utf-8"))["dev"])
         with open(folder / "key.csv", newline="", encoding="utf-8-sig") as f:
             who = {r["image_id"]: {f"pred_{k}": v for k, v in r.items()} for r in csv.DictReader(f)}
-        notes.append("Our own view (MASKCHECK_DEV): only the dev images, without the corrected mask.")
+        notes.append("Our own view (GROUNDED_DEV): only the dev images, without the corrected mask.")
         cases = [{"id": c["id"], "image": c["image"], "masks": [(who[c["id"]][s], m) for s, m in c["masks"] if who[c["id"]][s] != "proofread"]} for c in cases if c["id"] in dev]
     return {"cases": cases, "guess": "lamella", "ours": bool(cases) and all(re.fullmatch(r"img_\d{4}", c["id"]) for c in cases), "notes": notes}
 

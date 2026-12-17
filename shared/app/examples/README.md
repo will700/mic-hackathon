@@ -2,15 +2,15 @@
 
 _2026-12-16, Yoel with Claude. Status: both examples ran from start to end on the sample images, on a Mac, with Snakemake 9.27 and Nextflow 26.10._
 
-Two small pipelines that do the same: make masks with three models, let `maskcheck` judge them, and go on with the accepted ones only. What it did not accept waits for a person.
+Two small pipelines that do the same: make masks with three models, let Grounded judge them, and go on with the accepted ones only. What it did not accept waits for a person.
 
 ## Try one
 
-You need [uv](https://docs.astral.sh/uv/), `maskcheck` ([how to install it](../mask_inbox/docs/quick-start.md)), and Snakemake or Nextflow (which needs Java 17).
+You need [uv](https://docs.astral.sh/uv/), Grounded ([how to install it](../mask_inbox/docs/quick-start.md)), and Snakemake or Nextflow (which needs Java 17).
 
 ```
 cd snakemake                          or: cd nextflow
-maskcheck sample sample               20 images, and the masks the first step takes
+grounded sample sample               20 images, and the masks the first step takes
 mkdir cases && cp -R sample/images cases/images
 
 snakemake --cores 4                   or: nextflow run main.nf -resume
@@ -19,7 +19,7 @@ snakemake --cores 4                   or: nextflow run main.nf -resume
 `table.csv` then holds one line for each accepted image. For the rest:
 
 ```
-maskcheck view cases/results          decide about the images that wait. Stop it with Ctrl-C
+grounded view cases/results          decide about the images that wait. Stop it with Ctrl-C
 snakemake --cores 4                   or: nextflow run main.nf -resume
 ```
 

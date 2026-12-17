@@ -22,8 +22,8 @@ There are two ways to take results out:
 A **case** is one image together with its masks. The examples on this page come from the sample:
 
 ```sh
-maskcheck sample my-images
-maskcheck run my-images --object lamella
+grounded sample my-images
+grounded run my-images --object lamella
 ```
 
 ## The approved masks
@@ -56,7 +56,7 @@ If you changed your own files since the last run, run the tool again first. It t
 On the page, click **Export**, choose which images and what, and press **Export**. Or type:
 
 ```sh
-maskcheck export my-images --to my-export
+grounded export my-images --to my-export
 ```
 
 Without `--to`, it goes to `my-images/results/exports`, in a folder named after the day and time.
@@ -80,7 +80,7 @@ Without `--to`, it goes to `my-images/results/exports`, in a folder named after 
 |---|---|---|
 | **Approved masks** | `masks` | `masks/approved`: the accepted masks, in your file type and with your class numbers |
 | **Decisions** | `decisions` | `decisions.csv`, and `answers.csv` if a person answered about places |
-| **Ranking and scores** | `ranking` | `ranking.csv`: one column, `file`, with the best mask first for each image. Also without an export: `maskcheck run my-images --ranking` saves it in `results`. `scores.csv`: [the numbers](reading-the-results.md#scorescsv) |
+| **Ranking and scores** | `ranking` | `ranking.csv`: one column, `file`, with the best mask first for each image. Also without an export: `grounded run my-images --ranking` saves it in `results`. `scores.csv`: [the numbers](reading-the-results.md#scorescsv) |
 | **Error maps** | `error-maps` | `error-maps`: [where each mask may be wrong](reading-the-results.md#error-maps) |
 | **Pictures** | `pictures` | `pictures`: [each mask in colour](reading-the-results.md#pictures-to-look-at) |
 | **Images** | `images` | `images`: your own images, for the accepted masks |
@@ -108,7 +108,7 @@ To take over one export after another: go through the rows, copy `file` if there
 An export can hold them. To make them in a run, type:
 
 ```sh
-maskcheck run my-images --error-maps best
+grounded run my-images --error-maps best
 ```
 
 In `results/error-maps` you find the doubt of the page in three forms:
@@ -167,7 +167,7 @@ print(doubt.shape, f"{(doubt > 0).mean():.1%} of the pixels are in doubt")
 The masks in `approved` look black in most programs, as their pixels hold the numbers 1 to 4. To look at them, export **Pictures**, or make them in a run:
 
 ```sh
-maskcheck run my-images --pictures best
+grounded run my-images --pictures best
 ```
 
 This makes one PNG for each image in `results/pictures`: the mask in colour beside the error map. Of a volume it shows three slices. `--pictures all` makes one for every mask.
@@ -233,7 +233,7 @@ An export with decisions also holds `answers.csv`, if a person answered about pl
 
 ## For programs
 
-- **What happened, as JSON:** `maskcheck run my-images --json` prints one JSON object at the end, and everything else on stderr:
+- **What happened, as JSON:** `grounded run my-images --json` prints one JSON object at the end, and everything else on stderr:
 
 | Field | Holds |
 |---|---|
@@ -246,7 +246,7 @@ An export with decisions also holds `answers.csv`, if a person answered about pl
 | `mode` | How often the tool asks, as you last set it |
 | `error_maps`, `pictures` | The folders with those files, if you asked for them |
 
-- **Wait for the person:** `maskcheck my-images --object lamella --wait` opens the page if an image needs a person, ends ten seconds after the last decision, and prints the same object. `--timeout 2h` waits two hours at most. Closing the browser tab does not end it. The person can, with **Hand back now**: then `status` is `stopped`.
+- **Wait for the person:** `grounded my-images --object lamella --wait` opens the page if an image needs a person, ends ten seconds after the last decision, and prints the same object. `--timeout 2h` waits two hours at most. Closing the browser tab does not end it. The person can, with **Hand back now**: then `status` is `stopped`.
 - **The next round:** make new masks or images for what was sent back, under the same names, and run the same command again. It asks only about what is new.
 - **Exit codes:** see [Pipelines](pipelines.md#the-step). With `--exit-code`, it is 3 also if any image waits for a person.
 - **During a run,** a program sees the old table or the new one, never half of one.

@@ -32,12 +32,14 @@ Open a new terminal, and install the tool:
 uv tool install "git+https://github.com/will700/mic-hackathon#subdirectory=shared/app"
 ```
 
-If the terminal does not know `maskcheck` afterwards, type `uv tool update-shell` and open a new one. From a copy of the code: `uv tool install path/to/mic-hackathon/shared/app`.
+Use this address. On PyPI, the name `grounded` belongs to another program.
+
+If the terminal does not know `grounded` afterwards, type `uv tool update-shell` and open a new one. From a copy of the code: `uv tool install path/to/mic-hackathon/shared/app`.
 
 ## 2. Try the sample
 
 ```sh
-maskcheck demo
+grounded demo
 ```
 
 Your browser opens with 24 images. **Tour** shows you around in about a minute. Nothing you do on the sample is kept.
@@ -57,7 +59,7 @@ my-images/
 ```
 
 ```sh
-maskcheck my-images
+grounded my-images
 ```
 
 1. Say what is in the images: lamella, vesicles, placenta or [another object](your-folder.md#another-object).
@@ -79,28 +81,28 @@ As long as the folder holds `NOT-COMPLETE.txt`, some images need you or are not 
 ## Without a page
 
 ```sh
-maskcheck run my-images --object lamella
+grounded run my-images --object lamella
 ```
 
 ```text output
 12 accepted, 6 need a person, 2 sent back.
 ```
 
-Then `maskcheck my-images` opens the images that need you. Nothing is judged twice, and `--object` is needed only once. All options: `maskcheck --help`.
+Then `grounded my-images` opens the images that need you. Nothing is judged twice, and `--object` is needed only once. All options: `grounded --help`.
 
 ## A folder to practise on
 
 The examples in these docs use the sample images, in a new folder:
 
 ```sh
-maskcheck sample my-images
+grounded sample my-images
 ```
 
 ## Update or remove it
 
 ```sh
-uv tool upgrade maskcheck
-uv tool uninstall maskcheck
+uv tool upgrade grounded
+uv tool uninstall grounded
 ```
 
 Your images and results stay where they are.

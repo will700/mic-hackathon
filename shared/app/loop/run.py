@@ -4,7 +4,7 @@
 # ///
 """The whole loop on one canvas, for showing what the tool is for: uv run shared/app/loop/run.py
 
-Real: the tool (the same page, judge and web calls as "maskcheck serve"), the images, the masks of three models, and each decision.
+Real: the tool (the same page, judge and web calls as "grounded serve"), the images, the masks of three models, and each decision.
 Replayed: the microscope and the segmentation. They hand out files we already have. In the first try of the images in SPOILED we plant a
 mistake in each mask, so that a second try can be better. The page says so. Nothing here touches the tool's own files or a folder of yours."""
 import argparse, base64, http.client, io, json, os, pathlib, random, re, secrets, sys, tempfile, threading, time, webbrowser

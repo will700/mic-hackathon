@@ -111,7 +111,7 @@ A judge has no time limit. After a minute without news, the page and the termina
 - **Decisions leave the computer only if you ask for it,** [with `--notify` or on the page "Connect your lab"](receiving-decisions.md). A message holds the image's name and the decision, and no picture.
 - **Other computers can send images only after you let them in,** on the page "Connect your lab" or with [`--listen`](sending-images.md#from-another-computer) and a password. They see no picture and no page.
 - **The connection to that second address is not encrypted.** [Tailscale or an HTTPS server](sending-images.md#from-somewhere-else) solves that.
-- **The address after `--notify`** is visible to other users of the same computer, in the list of running programs. To avoid this, set it on the page, or in `MASKCHECK_NOTIFY`.
+- **The address after `--notify`** is visible to other users of the same computer, in the list of running programs. To avoid this, set it on the page, or in `GROUNDED_NOTIFY`.
 
 ## What differs between computers
 

@@ -33,7 +33,7 @@ def show_folder(path):
 
 
 class Wait:
-    """Between the page and "maskcheck FOLDER --wait" (cli.py). since: when the last image got its outcome. stay: the person said "Not yet".
+    """Between the page and "grounded FOLDER --wait" (cli.py). since: when the last image got its outcome. stay: the person said "Not yet".
     back: they handed back. over: the command is about to end, so nothing can be decided here any more."""
     GRACE = 10  # seconds after the last decision in which it can still be undone
 
@@ -122,7 +122,7 @@ class App:
             except OSError as e:
                 raise Problem(f"The sample needs a place for temporary files, and there is none: {e.strerror or e}. Is the disk full?")
             images = pathlib.Path(new.name) / "sample"
-            for part in ("scene", "sample"):  # scene: four images of one place with one mask each, for the overview. Not in the folder that "maskcheck sample" gives
+            for part in ("scene", "sample"):  # scene: four images of one place with one mask each, for the overview. Not in the folder that "grounded sample" gives
                 shutil.copytree(HERE / part, images, copy_function=shutil.copyfile, dirs_exist_ok=True)
             self.sample.open(images, "lamella", pathlib.Path(new.name) / "results")
             self.sample.temporary = new
@@ -888,7 +888,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             folder, results = pathlib.Path(app.look(ask.get("folder") or "")["folder"]), pasted(ask["results"]) if ask.get("results") else None
             try:
                 app.open(folder, ask.get("object") or "", results, numbers, change=True)
-            except Busy:  # another window or a command is at work there. This page shows the same results, as maskcheck FOLDER does
+            except Busy:  # another window or a command is at work there. This page shows the same results, as grounded FOLDER does
                 app.show(results or app.place(folder))
             return self.send({"ok": True})
         if path == "/api/loop":

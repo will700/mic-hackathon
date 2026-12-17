@@ -3,7 +3,7 @@
     FOLDER/.incoming/   uploads that are not complete yet
     FOLDER/replaced/    files that a newer upload took the place of. Nothing a lab sent is ever deleted
     results/messages.jsonl   every message made, and every one delivered. Lines are only ever added
-    ~/.config/maskcheck/     the lab's address, if it was set on the page, the secret that signs messages,
+    ~/.config/grounded/     the lab's address, if it was set on the page, the secret that signs messages,
                              and the key for other computers as a hash. Only this user can read it. last.json: which
                              lab was connected last, so that the first page can offer to go on. No secrets in it
 """

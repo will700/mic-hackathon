@@ -7,7 +7,7 @@ import collections, concurrent.futures, contextlib, csv, gzip, http.client, http
 import numpy as np
 import tifffile
 from PIL import Image
-from mask_inbox import NAME, OBJECTS, PASSWORD, REPOSITORY, Problem, correct, judge as judges, judging, kinds, lab, readers, results
+from mask_inbox import NAME, SHOWN, OBJECTS, PASSWORD, REPOSITORY, Problem, correct, judge as judges, judging, kinds, lab, readers, results
 from mask_inbox.results import Runner, Store, add_lines, read_lines
 from mask_inbox.server import App, listen, serve
 
@@ -173,7 +173,7 @@ def test_binary_masks_and_volumes():
 
 
 def test_our_view_of_the_lamella_set():
-    """With MASKCHECK_DEV, for our own tests: never an image that we kept for the final check, and never the mask that a person corrected."""
+    """With GROUNDED_DEV, for our own tests: never an image that we kept for the final check, and never the mask that a person corrected."""
     f, split = TMP / "fibsem", json.loads((HERE.parent / "splits/lamella_split.json").read_text())
     ids, (im, m) = [split["dev"][0], split["holdout"][0], split["dev"][1]], picture()
     f.mkdir()
@@ -185,9 +185,9 @@ def test_our_view_of_the_lamella_set():
             for s in "ABCD":
                 save(f / f"{s}/{i}.tif", m)
     (f / f"A/{ids[0]}.tif").write_bytes(b"broken")
-    os.environ["MASKCHECK_DEV"] = "1"
+    os.environ["GROUNDED_DEV"] = "1"
     try: s = go(f)
-    finally: del os.environ["MASKCHECK_DEV"]
+    finally: del os.environ["GROUNDED_DEV"]
     assert set(s.cases) == {ids[0], ids[2]}, "a holdout image was opened"
     assert [x["source"] for x in s.cases[ids[2]]["masks"]] == ["model_1", "model_2", "model_3"]
     for file in (f / "results").rglob("*.*"):
@@ -1043,7 +1043,7 @@ class Reader:
 
     def prompt_(self, label, body):
         """For a coding agent. The commands and pages it names must exist."""
-        there = {f.stem for f in DOCS.glob("*.md")}; named = set(re.findall(r"maskcheck docs ([\w-]+)", body)) | {w for line in re.findall(r"^Read (.+)\.$", body, re.M) for w in re.split(r", | and ", line)}
+        there = {f.stem for f in DOCS.glob("*.md")}; named = set(re.findall(r"grounded docs ([\w-]+)", body)) | {w for line in re.findall(r"^Read (.+)\.$", body, re.M) for w in re.split(r", | and ", line)}
         assert named and named <= there, named - there
         assert re.search(r"uv tool install .*", body)[0] in (DOCS / "quick-start.md").read_text(), "another install command than in the quick start"
 
@@ -1955,7 +1955,7 @@ def test_settings_and_agents():
     assert "invalid choice: 'spoon'" in run_("run", f, OBJECT="spoon").stderr and run_("run", f, "--object", "lamella", OBJECT="spoon").returncode == 0, "the command line wins"
     # the docs on disk, also from a folder that has a folder called docs
     (TMP / "project/docs").mkdir(parents=True); out = run_("docs", cwd=TMP / "project").stdout; pages = re.findall(r"^- \[.+?\]\((.+?)\): ", out, re.M)
-    assert out.startswith(f"# {NAME}\n\n> ") and {pathlib.Path(p) for p in pages} == set(DOCS.glob("*.md")) - {DOCS / "README.md"} and run_("docs", "quick-start").stdout.strip() == (DOCS / "quick-start.md").read_text().strip()
+    assert out.startswith(f"# {SHOWN}\n\n> ") and {pathlib.Path(p) for p in pages} == set(DOCS.glob("*.md")) - {DOCS / "README.md"} and run_("docs", "quick-start").stdout.strip() == (DOCS / "quick-start.md").read_text().strip()
     app = App(); server = serve(app, 0); port = server.server_address[1]; threading.Thread(target=server.serve_forever, daemon=True).start()
     def ask(path, **headers):
         h = http.client.HTTPConnection("127.0.0.1", port); h.request("GET", path, headers=headers); r = h.getresponse(); return r.status, r.read().decode()
@@ -1973,10 +1973,11 @@ def test_settings_and_agents():
     jobs = [b for kind, _, b in FENCE.findall((DOCS / "coding-agent.md").read_text()) if kind == "prompt"]; assert len(jobs) == 4 == len(re.findall(r"^## ", body, re.M)) == len(re.findall(r"^- \*\*", body, re.M)) and all(b.strip() in body for b in jobs) and "```" not in body
     # one address of the repository, so that moving it is one command
     home, name = REPOSITORY, REPOSITORY.rsplit("/", 1)[1]; assert home == home.rstrip("/") and home.startswith("https://github.com/")
-    for f in [*DOCS.glob("*.md"), *(HERE / "server" / x for x in ("Dockerfile", "compose.yaml", "example.env", "maskcheck.service"))]:
+    for f in [*DOCS.glob("*.md"), *(HERE / "server" / x for x in ("Dockerfile", "compose.yaml", "example.env", "grounded.service"))]:
         words = f.read_text(encoding="utf-8")
         assert "git@" not in words and "git+ssh" not in words and "not public" not in words, f"{f.name} is not for a public repository"
         for line in words.splitlines():
+            assert not re.search(rf"(uvx|uv tool install|uv tool run|pipx? install|pip install)\s+[\"'`]?{NAME}\b", line), f"{f.name}: on PyPI this name is another program: {line}"
             assert not re.search(r"uv tool install.*git\+|git clone|/releases/|blob/main", line) or home in line or "astral" in line, f"{f.name}: another repository: {line}"
             assert not re.search(r"[\w-]+/shared/app", line) or f"{name}/shared/app" in line or f"{home}/tree/main/shared/app" in line or "shared/app/server" in line, f"{f.name}: another repository: {line}"
 

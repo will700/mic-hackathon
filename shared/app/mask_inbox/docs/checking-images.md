@@ -1,6 +1,6 @@
 # Checking images
 
-Answer the questions about the images that need you, then accept a mask or send the image back. To try it first: `maskcheck demo`, and click **Tour**.
+Answer the questions about the images that need you, then accept a mask or send the image back. To try it first: `grounded demo`, and click **Tour**.
 
 > Pictures: [Zenodo 24786597](https://doi.org/10.5281/zenodo.24786597), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), made smaller.
 

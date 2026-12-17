@@ -1,7 +1,7 @@
 """The app around the judge. Formats: docs/notes/2026-12-15-product-system-design.md, "The interface"."""
 import os, pathlib, sys
 
-NAME, SHOWN = "maskcheck", "Segmentation check"  # the command, and the name that people read. To change them everywhere: shared/app/rename.py
+NAME, SHOWN = "grounded", "Grounded"  # the command, and the name that people read. To change them everywhere: shared/app/rename.py
 REPOSITORY = "https://github.com/will700/mic-hackathon"  # where strangers get the code. Also written in the docs. To move: README.md, "Moving to another repository"
 PASSWORD = f"{NAME.upper()}_PASSWORD"  # the environment variable that opens --listen
 SECRET = f"{NAME.upper()}_WEBHOOK_SECRET"  # and the one that signs messages to the lab, if the tool should not make one itself

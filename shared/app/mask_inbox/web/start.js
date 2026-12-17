@@ -1,7 +1,7 @@
 // The first page, #/start: what the tool is, and the three ways in. And #/open, where a person opens a folder of their own, one step at a time: which one, then #/open/<folder>.
 // It uses $, esc, icon, ask and others from app.js. The demo (shared/app/demo) shows WHAT on its own first page.
 const ONE_LINE = 'Models draw masks on microscope images. This tool accepts the good ones, sends back the bad ones and asks you about the rest.';
-const WHAT = `<div class="hero"><div><h1>Segmentation check</h1><p>${ONE_LINE}</p><p>No right answer needed.</p></div>
+const WHAT = `<div class="hero"><div><h1>Grounded</h1><p>${ONE_LINE}</p><p>No right answer needed.</p></div>
     <figure><div><img src="start-image.webp" width="520" height="390" alt="A microscope image of a thin slab. There is a small dark hole in it."></div>
       <div><img src="start-mask.webp" width="520" height="390" alt="The same image with the mask on it. The slab is green, also over the hole. The hole is marked red."><span>Mask</span><em>Likely wrong</em></div></figure></div>`;
 const SIGN = { play: '<path d="M7 5L18 12L7 19Z"/>', folder: '<path d="M3 7C3 5.9 3.9 5 5 5H9L11.5 7.5H19C20.1 7.5 21 8.4 21 9.5V17C21 18.1 20.1 19 19 19H5C3.9 19 3 18.1 3 17Z"/>', link: '<path d="M8 8L4 12L8 16M16 8L20 12L16 16M13.5 6L10.5 18"/>' };
@@ -34,7 +34,7 @@ function start() {
 async function enter() { tab = 'review'; note = null; sync.watched = true; await poll(); location.hash = '#/'; }  // into the folder that was opened. First the news, or the first page shows for a moment
 
 /* Opening a folder: first which one, then what is in it. Each is a page of its own, so nothing appears below what can be seen */
-let asked = '';  // maskcheck FOLDER: the folder that came with the command. Only what is in the images is still to say
+let asked = '';  // grounded FOLDER: the folder that came with the command. Only what is in the images is still to say
 const warn = (text) => { const el = $('#oops'); if (!el) return; el.hidden = !text; el.innerHTML = text ? `${icon('alert')}<span>${esc(text)}</span>` : ''; };
 const frameOf = (inside) => { $('#app').innerHTML = `${notice()}
   <header class="top">${brand()}<span class="grow"></span><div class="acts">${docsLink('#your-folder')}</div></header><main class="opening">${inside}</main>`; };

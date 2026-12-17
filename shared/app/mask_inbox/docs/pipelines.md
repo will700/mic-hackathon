@@ -7,7 +7,7 @@ Two small [examples](https://github.com/will700/mic-hackathon/tree/main/shared/a
 ## The step
 
 ```sh
-maskcheck run my-images --object lamella || [ $? -eq 3 ]
+grounded run my-images --object lamella || [ $? -eq 3 ]
 ```
 
 It opens no page, and ends with one of these numbers. The last part of the line is for bash: with it, a damaged image (3) does not stop your workflow.
@@ -27,7 +27,7 @@ Only the folder `my-images/results/approved`: one mask for each accepted image, 
 ## When a person decides
 
 ```text
-maskcheck view my-images/results
+grounded view my-images/results
 ```
 
 Then run the pipeline again. Nothing is judged twice, so this step takes seconds.

@@ -1,14 +1,14 @@
 # For a computer without Docker. How to: the page "On a lab computer" in the docs.
 [Unit]
-Description=maskcheck
+Description=Grounded
 Wants=network-online.target
 After=network-online.target
 
 [Service]
-User=maskcheck
-EnvironmentFile=/etc/maskcheck.env
+User=grounded
+EnvironmentFile=/etc/grounded.env
 Environment=PYTHONUNBUFFERED=1
-ExecStart=/usr/local/bin/uvx --from /opt/mic-hackathon/shared/app maskcheck serve /srv/maskcheck/data --no-browser
+ExecStart=/usr/local/bin/uvx --from /opt/mic-hackathon/shared/app grounded serve /srv/grounded/data --no-browser
 KillMode=mixed
 Restart=on-failure
 

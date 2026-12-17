@@ -63,7 +63,7 @@ function connection(up) {
   waiting();
 }
 const offline = () => (down && !handed() ? `<div class="notice off" role="alert">${icon('alert')} The tool has stopped, so nothing you do now is saved. Start it again and open the same folder.</div>` : '');
-// maskcheck FOLDER --wait: a coding agent or a script started this page and goes on when the person is done
+// grounded FOLDER --wait: a coding agent or a script started this page and goes on when the person is done
 const handed = () => { const w = RUN?.wait; return !!w && (w.over || (down && w.left != null)); };
 const waitLine = () => {
   const w = RUN?.wait; if (!w) return '';
@@ -193,7 +193,7 @@ const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const notice = () => (RUN?.placeholder ? `<div class="notice">${icon('info')} Placeholder scores. Do not use them.</div>` : '<div class="notice" hidden></div>') + offline() + `<div id="wait" role="status">${waitLine()}</div>` + `<div id="lab" role="status">${labLine()}</div>`
   + (DEMO ? DEMO.bar() : SAMPLE ? `<div class="notice sample"><span>Sample. Nothing you do is kept.</span><a href="${home()}">${memory('own') ? 'Back to your images' : 'Open your own folder'}</a></div>` : '');
 // The name leads to the first page, from everywhere. What is open stays open, and "Go on" there leads back to it
-const brand = () => `<a class="brand" href="${SAMPLE && !DEMO ? '/' : ''}#/start" title="To the first page">Segmentation check</a>`;
+const brand = () => `<a class="brand" href="${SAMPLE && !DEMO ? '/' : ''}#/start" title="To the first page">Grounded</a>`;
 // In a tab of its own, so whatever they have open here stays as it is
 const docsLink = (page = '') => `<a class="btn quiet" href="docs/${page}" target="_blank" title="Opens in a new tab">Docs</a>`;
 const routeChip = (r) => `<span class="route ${r}">${icon(ROUTES[r].icon, 14)}${ROUTES[r].name}</span>`;
@@ -1091,7 +1091,7 @@ function render() {
   const c = page === 'case' && CASES[name];
   if (from && c && from !== c && route(from) === 'review') left.add(from.id);
   c && isJudged(c) ? caseView(c, step === 'check') : page === 'series' && RUN ? seriesView(CASES[name]) : page === 'connect' ? connect() : page === 'open' && name ? (opening(name), look(name)) : page === 'open' || asked ? opening() : page === 'start' || !RUN ? start() : page === 'models' ? modelsPage() : page === 'export' ? exportPage() : queue();
-  document.title = `${page === 'case' && shown ? `${name}, ` : page === 'connect' ? 'Connect your lab, ' : page === 'export' ? 'Export, ' : ''}Segmentation check`;
+  document.title = `${page === 'case' && shown ? `${name}, ` : page === 'connect' ? 'Connect your lab, ' : page === 'export' ? 'Export, ' : ''}Grounded`;
   const list = $('#list'); scrollTo(0, sync.y || (list ? place : 0)); if (sync.ready) sync.y = 0;
   const row_ = list && from && [...document.querySelectorAll('#list li')].find((x) => x.dataset.id === from.id);  // back from an image: the list is where it was, and so is the keyboard
   if (row_) { $('.row', row_).focus({ preventScroll: true }); row_.scrollIntoView({ block: 'nearest' }); }

@@ -21,7 +21,7 @@ who work **on** the tool.
 ## In this repository
 
 ```
-uv run shared/app/run.py                                   the same as maskcheck, without installing
+uv run shared/app/run.py                                   the same as grounded, without installing
 uv run shared/app/test_app.py                              all checks, a bit over a minute
 uv run shared/app/test_app.py docs                         only the checks with "docs" in their name
 uv run workspaces/yoel/monkey/monkey.py                    a monkey clicks at random, and checks the files after every step (needs agent-browser)
@@ -32,16 +32,16 @@ uv run shared/app/test_flows_checking.py                    the same for checkin
 gh workflow run app.yml --ref BRANCH                       all of this on Windows and Linux, see below
 uv run shared/app/run.py FOLDER --object lamella --wait    what a coding agent runs: it ends when the person is done
 uv run --with torch shared/app/run.py run FOLDER ...       with more packages, for a judge that needs them
-uvx --from path/to/mic-hackathon/shared/app maskcheck      installed from a copy on disk
+uvx --from path/to/mic-hackathon/shared/app grounded       installed from a copy on disk
 ```
 
-- **Our data:** `MASKCHECK_DEV=1 uv run shared/app/run.py data/fibsem --results data/_work/app/lamella` opens our own view of the lamella set: the 132 dev images (about 30 seconds) with the masks of the three models, by name.
-  **Without `MASKCHECK_DEV=1` it is what everybody gets:** all 169 images with all four masks, also the 37 that we kept for the final check, and `key.csv` is not opened. So set it for anything that you look at or measure. `data/cryoet` and
+- **Our data:** `GROUNDED_DEV=1 uv run shared/app/run.py data/fibsem --results data/_work/app/lamella` opens our own view of the lamella set: the 132 dev images (about 30 seconds) with the masks of the three models, by name.
+  **Without `GROUNDED_DEV=1` it is what everybody gets:** all 169 images with all four masks, also the 37 that we kept for the final check, and `key.csv` is not opened. So set it for anything that you look at or measure. `data/cryoet` and
   `data/placenta` open too. Without `--results`, results go into the folder you open.
 - **The scores are real.** What they are worth: [What it cannot do](mask_inbox/docs/what-it-cannot-do.md#how-good-it-is).
 - **The name can still change.** One command does all of it: `python3 shared/app/rename.py newname "New Name"`, first the command and then the name that people read. It changes the code, the docs, the container, the settings' names
   (`NEWNAME_DEV` and so on) and `uv.lock`. Then: the checks `package docs cli`, and one look at the pages. The folder of settings moves too (`~/.config/newname`): the old one stays and is not read.
-- **Always install with our address.** On PyPI, `grounded` is a package of somebody else. So no text may say `uvx NAME`, `uv tool install NAME` or `pip install NAME` without it. `test_app.py settings` looks for that.
+- **Always install with our address.** On PyPI the name can be a package of somebody else, as it is now (17 Dec). So no text may say `uvx NAME`, `uv tool install NAME` or `pip install NAME` without it. `test_app.py settings` looks for that.
 
 ## The judge
 
@@ -104,12 +104,12 @@ Every text as it was, with the verdict and the number of words for each screen: 
 
 - **20 small lamella images,** each with the masks of three models, in `mask_inbox/sample` (7 MB). All are from our dev set. The masks a person corrected are not in there.
 - **The sample page has four images more,** from `mask_inbox/scene` (1.3 MB): one place seen four times, with the mask of one model, so that the overview of images that look the same comes once. With one mask
-  the tool always asks, whatever the judge. They are not in what `maskcheck sample` copies. So the page shows 24 images, and 10 need a person.
+  the tool always asks, whatever the judge. They are not in what `grounded sample` copies. So the page shows 24 images, and 10 need a person.
 - **Judge v7 accepts 12, asks about 6 and sends 2 back,** in balanced mode. That is close to the whole set: `judge_numbers.py compare v7`.
 - **Half the size is not what the judge was measured on.** Against the full size, 9 of the 132 images go to another list, and in 99 another mask comes first, as the fit to the image is measured in
   pixels. So do not quote numbers from the sample.
 - **Credit and licence:** `mask_inbox/sample/CREDITS.txt`. We made them half as wide and half as high. `uv run shared/app/make_sample.py` makes both folders again from `data/fibsem`.
-- **The tour starts only when someone asks:** with "Tour" at the top of the inbox, or "Try it on sample images" on the first page. `maskcheck demo` does not start it. It has seven steps (`TOUR` in `app.js`):
+- **The tour starts only when someone asks:** with "Tour" at the top of the inbox, or "Try it on sample images" on the first page. `grounded demo` does not start it. It has seven steps (`TOUR` in `app.js`):
   the tool judges, what it settled, why this image needs you, the questions, what the answers did, a whole series at once, and the way out. Each must be true whatever the judge said and the person answered. The number only goes
   up. Who leaves the page gets "Go on", and a reload goes on where it was.
 - **Whoever changes a step, or a screen that it points at,** runs `uv run shared/app/test_tour.py` (10 minutes; `--size 1440 --way first` takes half a minute). It walks the tour in Chrome in six ways at three sizes, measures
@@ -124,7 +124,7 @@ add it to `CALLS` in `demo/demo.js` too. `test_app.py demo` says when one is mis
 
 ## The judge's format
 
-`shared/interface/judgement.py` is the truth, and the docs describe it. The app runs that check on every case, and `maskcheck check-judge` runs it on something small.
+`shared/interface/judgement.py` is the truth, and the docs describe it. The app runs that check on every case, and `grounded check-judge` runs it on something small.
 
 **If the team changes the reasons:** today the check accepts only `image_fit`, `physics` and `disagreement`. Everything after it, on the page and in `scores.csv`, takes a list of any length
 with any names. Change the checker, `reasons()` in `mask_inbox/judging.py`, and the page [Writing a judge](mask_inbox/docs/writing-a-judge.md).
@@ -140,7 +140,7 @@ Do not break these. Each has a check in `test_app.py`.
 - **Stopping loses nothing.** A case counts once its own file is written. A run continues where it stopped, and tries failed cases again.
 - **The person wins.** Their lines in `answers.jsonl` are only added to. A decision holds while the content of the image and masks is the same (for files over 64 MB: size and
   date). An answer stays with its place in the image: it holds when the list gets another order, and with another judge that marks the same place. It never moves to another place.
-- **One folder, one place for its results.** `place()` in `results.py` is the only answer to where they are, for the page and the command line: the place of the command, of the last time, or in the folder. The last ones are in `~/.config/maskcheck/folders.json`, and not in the browser, which forgets them with another port.
+- **One folder, one place for its results.** `place()` in `results.py` is the only answer to where they are, for the page and the command line: the place of the command, of the last time, or in the folder. The last ones are in `~/.config/grounded/folders.json`, and not in the browser, which forgets them with another port.
 - **A changed file never undoes a decision in silence.** The case goes back to the person and says why. The exception is a change they asked for.
 - **One place, one answer.** A place ends where this mask or another one changes its answer (flat images, up to four masks). At a clear place where the others agree, the page shows it twice, as A and B. The order comes from the place (`mineIsA()` in `app.js`), and nothing on the page says whose is whose. Else the question offers every answer any mask gives there, in a fixed order.
 - **"Not sure" and "A mix" count as open.** Accept is the blue button only after the person's own answers, and not while a clear place is open.
@@ -165,12 +165,12 @@ Do not break these. Each has a check in `test_app.py`.
 - **"Another object" is never accepted or sent back by the tool,** only by the person.
 - **The judge never sees** the names of the mask sources. The human-corrected lamella mask, the true masks and the 37 holdout images are never opened.
 - **Only this computer** can reach the page, and other websites in the same browser are refused. In the container it listens for Docker
-  (`MASKCHECK_HOST`), and `compose.yaml` passes it on to `127.0.0.1` only.
+  (`GROUNDED_HOST`), and `compose.yaml` passes it on to `127.0.0.1` only.
 - **Other computers get in only after a person at this computer lets them,** on the page "Connect your lab" or with `--listen`. They need a key, and reach a second address that takes cases and tells decisions: never the page, a picture or an answer.
   The key is random, shown once and kept as a hash. It stays on after a restart, and the inbox says so.
 - **A lab can be disconnected, or moved to another folder or kind of object, on the page.** What came in stays, a decision about another kind goes back to the person, and the version numbers go on, or the lab's software would take new decisions for old ones.
 - **"Connected" means the lab's own software:** it sent an image and got a decision. A sample that the page sent itself does not count, and is called a sample.
-- **After a restart nothing opens by itself when no folder is given.** The first page offers to go on with the lab of before, and that click, or the command `serve`, is what lets other computers in again. `last.json` in `~/.config/maskcheck` remembers which lab, without any secret.
+- **After a restart nothing opens by itself when no folder is given.** The first page offers to go on with the lab of before, and that click, or the command `serve`, is what lets other computers in again. `last.json` in `~/.config/grounded` remembers which lab, without any secret.
 - **The prompt for a coding agent never holds the key,** only how it begins.
 - **Decisions that waited go out in the order they were made,** once the lab's address answers again.
 - **Software that asks misses nothing:** `GET /decisions?after=` gives every newest decision once or more, and none that is out of date.
@@ -178,7 +178,7 @@ Do not break these. Each has a check in `test_app.py`.
 - **A message to the lab can come twice, and never not at all.** It is in `messages.jsonl` before it is sent.
 - **Another address changes only where messages go.** What waits goes to the new one. What the old one confirmed is not sent again. Without an address, messages wait.
 - **Messages to the lab follow [Standard Webhooks](https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md),** signed with a secret that is shown once. `docs/openapi.json` describes every web call, and a check compares it with what the tool answers.
-- **The lab's address and the signing secret stay secret.** Only the start of the address is shown. Both are kept in `~/.config/maskcheck` (Windows: `%APPDATA%`), readable by this user only, and never in the results, a log or an error.
+- **The lab's address and the signing secret stay secret.** Only the start of the address is shown. Both are kept in `~/.config/grounded` (Windows: `%APPDATA%`), readable by this user only, and never in the results, a log or an error.
 - **A test message is never a decision:** it has no case and no outcome.
 
 ## How it fits together
@@ -202,8 +202,8 @@ Do not break these. Each has a check in `test_app.py`.
 | `judge_numbers.py` | Brings in a new version of it |
 | `mask_inbox/__init__.py` | The working name (one constant) and the kinds of object. Classes of a run come from the run, as the person may have named them |
 | `mask_inbox/web/` | The page. It started as a copy of `workspaces/yoel/mockup/app`. Its rules: `design-system.html` there. The font Inter 4.1 is in it as `inter.woff2`: weights 400 to 600, sizes 14 to 32 (large letters are narrower) and the Latin, Greek and arrow characters, made with `fonttools`. Licence beside it |
-| `mask_inbox/docs/` | The docs, and the page that shows them. Also as plain text: `maskcheck docs`, and `/llms.txt` for coding agents, both made from the list of pages. `coding-agent.md` is also the source of the skill that `maskcheck skill` writes |
-| `mask_inbox/look.py` | `maskcheck check-folder`: did every image find its masks, and a picture of what the class numbers mean |
+| `mask_inbox/docs/` | The docs, and the page that shows them. Also as plain text: `grounded docs`, and `/llms.txt` for coding agents, both made from the list of pages. `coding-agent.md` is also the source of the skill that `grounded skill` writes |
+| `mask_inbox/look.py` | `grounded check-folder`: did every image find its masks, and a picture of what the class numbers mean |
 | `server/` | The container, its compose file, the service for a computer without Docker, and `try.sh`, which follows the docs page on a throw-away Linux computer |
 
 **Size and speed** (8-core laptop with 16 GB, 16 Dec): a lamella image takes half a second and four run at once, so the 132 dev images take 20 s. A vesicle volume of 103 x 512 x 512 with 8 masks takes 6 s and
@@ -248,9 +248,9 @@ The docs are written for a public repository. Until then, installing needs a Git
 Not done. Today each lab builds it, which needs the code and a minute or two. With an image in GitHub's registry, a lab needs only `compose.yaml` and `example.env`, and no code. What it takes, once:
 
 1. `docker login ghcr.io`, with a token that may write packages.
-2. `docker buildx build --platform linux/amd64,linux/arm64 -f shared/app/server/Dockerfile -t ghcr.io/OWNER/maskcheck:0.1.0 --push shared`. One version number for each release, the same as in `pyproject.toml`.
+2. `docker buildx build --platform linux/amd64,linux/arm64 -f shared/app/server/Dockerfile -t ghcr.io/OWNER/grounded:0.1.0 --push shared`. One version number for each release, the same as in `pyproject.toml`.
 3. Make the package public on GitHub, and choose a licence first, as the image holds our code and our model's address.
-4. In `server/compose.yaml`: `image: ghcr.io/OWNER/maskcheck:0.1.0`, and take out the four lines of `build`. In the docs page: download the two files in place of `git clone`, and `docker compose pull` for a new version.
+4. In `server/compose.yaml`: `image: ghcr.io/OWNER/grounded:0.1.0`, and take out the four lines of `build`. In the docs page: download the two files in place of `git clone`, and `docker compose pull` for a new version.
 
 ## Files or a database
 

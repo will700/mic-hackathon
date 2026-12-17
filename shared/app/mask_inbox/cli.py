@@ -1,4 +1,4 @@
-"""The commands. maskcheck --help lists them, and the words for it are in main()."""
+"""The commands. grounded --help lists them, and the words for it are in main()."""
 import argparse, difflib, getpass, json, os, pathlib, re, shutil, signal, sys, threading, time, webbrowser
 from . import judge as judges
 from . import FORMAT, HERE, NAME, SHOWN, OBJECTS, PASSWORD, Problem, docs, kinds, say_utf8, version
@@ -194,7 +194,7 @@ def save_maps(store, args):
 
 
 def export(args):
-    """maskcheck export FOLDER: the same as the button on the page. It also works while the page or a run is open."""
+    """grounded export FOLDER: the same as the button on the page. It also works while the page or a run is open."""
     from . import exports
     from .results import Store
     folder, results, was = where(args)
@@ -232,7 +232,7 @@ def ends(args, store, status):
 
 
 def open_folder(app, args):
-    """maskcheck FOLDER: the page, with what is new judged meanwhile."""
+    """grounded FOLDER: the page, with what is new judged meanwhile."""
     from .results import Busy
     folder, results, was = where(args)
     args.before = sent_back(results) if args.wait else {}
@@ -255,7 +255,7 @@ def open_folder(app, args):
 
 
 def wait(app, args, out):
-    """maskcheck FOLDER --wait, for a coding agent or a script: come back when no image needs the person any more, as an editor does for git commit."""
+    """grounded FOLDER --wait, for a coding agent or a script: come back when no image needs the person any more, as an editor does for git commit."""
     store, mine, server, status, seen, left, code = app.store, app.wait, None, None, None, 0, None
     until = time.monotonic() + args.timeout if args.timeout else None
     stop_cleanly()
@@ -449,7 +449,7 @@ def run(args):
 
 
 def with_env(ap, sub):
-    """The command line, with each option that is not there taken from the environment: --no-browser is MASKCHECK_NO_BROWSER. The command
+    """The command line, with each option that is not there taken from the environment: --no-browser is GROUNDED_NO_BROWSER. The command
     line wins. Put in as if typed, so a wrong value is refused in the same words. Without a command it is "open"."""
     argv, at, skip = sys.argv[1:], None, False
     for i, a in enumerate(argv):  # the first word that is no option, and not the value of one

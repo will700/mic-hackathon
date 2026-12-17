@@ -34,7 +34,7 @@ def my_judge(image, masks, object, spacing=None):
 Check it on a small image that comes with the tool:
 
 ```sh
-maskcheck check-judge my_judge.py:my_judge
+grounded check-judge my_judge.py:my_judge
 ```
 
 ```text output
@@ -46,11 +46,11 @@ my_judge fits. Its scores count as placeholders
 Then use it on real files:
 
 ```sh
-maskcheck sample my-images
-maskcheck run my-images --object lamella --judge my_judge.py:my_judge
+grounded sample my-images
+grounded run my-images --object lamella --judge my_judge.py:my_judge
 ```
 
-`--judge` also works with `maskcheck`, `maskcheck serve` and `maskcheck view`, but not with `maskcheck demo`. It also takes the name of a judge that comes with the tool. `maskcheck --help` lists them, and the menu of the mode says which one is at work.
+`--judge` also works with `grounded`, `grounded serve` and `grounded view`, but not with `grounded demo`. It also takes the name of a judge that comes with the tool. `grounded --help` lists them, and the menu of the mode says which one is at work.
 
 ## What it gets
 
@@ -132,7 +132,7 @@ deciding_judge.cuts = LIMITS
 ```
 
 ```sh
-maskcheck check-judge deciding_judge.py:deciding_judge
+grounded check-judge deciding_judge.py:deciding_judge
 ```
 
 **`cuts`** is optional. With it, the page draws the limits of each mode next to the score, so use the same numbers as your function. A more cautious mode must accept later and send back later. If your limits differ between images, `cuts` can be a function: it gets the object and the number of masks, and returns the limits, or `None`.
@@ -161,4 +161,4 @@ What your function prints is shown in the terminal.
 - **Other files:** your file can import Python files beside it.
 - **Loading a model:** the tool starts up to 4 processes. Load the weights at the first call, and keep them in a global variable. If they do not fit in memory 4 times, use `--workers 1`.
 - **A changed judge judges every image again.** The tool notices a change in any `.py` or `.json` file in the folder of your judge, but not new weights. So change a version number in your file with them.
-- **Volumes:** try your judge on a small made-up one: `maskcheck check-judge my_judge.py:my_judge --object vesicle`.
+- **Volumes:** try your judge on a small made-up one: `grounded check-judge my_judge.py:my_judge --object vesicle`.

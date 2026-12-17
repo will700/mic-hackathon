@@ -5,28 +5,29 @@ Let Claude Code, Codex, Cursor or a similar program do the setup. It reads these
 **Copy one of the prompts below** into your agent. Or [install the tool](quick-start.md) and **add the skill,** which holds the same jobs. For Claude Code:
 
 ```sh
-maskcheck skill ~/.claude/skills
+grounded skill ~/.claude/skills
 ```
 
 For Codex and others:
 
 ```sh
-maskcheck skill ~/.agents/skills
+grounded skill ~/.agents/skills
 ```
 
-Start your agent again, and say what you want, for example "segment these images and check the masks with maskcheck". After an update of the tool, type the command again. The skill is one file in [the format that many agents share](https://agentskills.io).
+Start your agent again, and say what you want, for example "segment these images and check the masks with Grounded". After an update of the tool, type the command again. The skill is one file in [the format that many agents share](https://agentskills.io).
 
 ## Segment, check, and ask me only when needed
 
 The agent makes the masks with any model or script you choose, uses the approved ones, and comes to you only for the images that need your eyes.
 
 ```prompt
-I want masks of my images that I can use. Make them in the way we agree on, check them with the tool maskcheck, and come to me only for the images that need my eyes. Go round in this circle until it is closed.
+I want masks of my images that I can use. Make them in the way we agree on, check them with the tool Grounded, and come to me only for the images that need my eyes. Go round in this circle until it is closed.
 
 READ FIRST. Follow the tool's own docs and not your memory. Install it and print them:
   uv tool install "git+https://github.com/will700/mic-hackathon#subdirectory=shared/app"
-  maskcheck docs                 (lists the pages)
-  maskcheck docs your-folder     (prints one page)
+  (only from this address: on PyPI, the name grounded belongs to another program)
+  grounded docs                 (lists the pages)
+  grounded docs your-folder     (prints one page)
 Read quick-start, your-folder, reading-the-results and what-it-cannot-do.
 
 THE RULE ABOVE ALL OTHERS
@@ -47,10 +48,10 @@ ASK ME ONCE, before the first round, and wait for my answer:
 
 THE CIRCLE
 1. SEGMENT. In the first round all images, later only those that were sent back.
-2. CHECK. In the first round, run "maskcheck check-folder FOLDER --object ... --picture check.png", with --numbers if my numbers differ. Show me the picture, say which colour lies on what, and wait for my yes. Then, in every round, "maskcheck run FOLDER --json" with the same --object and --numbers, and read what it prints. Repair what stands under "problems" yourself, if the file is at fault and not the mask.
+2. CHECK. In the first round, run "grounded check-folder FOLDER --object ... --picture check.png", with --numbers if my numbers differ. Show me the picture, say which colour lies on what, and wait for my yes. Then, in every round, "grounded run FOLDER --json" with the same --object and --numbers, and read what it prints. Repair what stands under "problems" yourself, if the file is at fault and not the mask.
 3. USE THE APPROVED MASKS, and only those: the files that "approved.csv" names, in the folder "approved" of the results. It also says who accepted each one. While NOT-COMPLETE.txt lies there, more will come, so do not treat them as the whole set.
-4. IF IMAGES WAIT FOR ME, tell me how many, and start "maskcheck FOLDER --wait --timeout 2h" in the background. It opens the page for me and ends by itself when I am done. If it prints an address, as there is no screen, give me that. Do not open the page yourself and do not end the command. Until then, do only what does not need these images.
-5. READ WHAT IT PRINTED. "accepted": step 3. "sent_back": the next step is "segment again" or "image again", as I chose. If it is null, the tool sent the image back by itself and cannot tell which: treat it as "segment again" once, and ask me the second time. If no other image waits, --wait ends at once, so start "maskcheck FOLDER" without it. I open the image under "Sent back", decide, and tell you. Then stop that command and run step 2 again. "problems": why an image is not in "accepted" although I decided, for example as its files changed meanwhile. Run step 2 again. A "file" named there did not come from the tool: do not use it, and tell me. "waiting": I stopped early or the time is up, so ask me when I want to go on. If the command ended and printed nothing, start it again: what I decided is saved.
+4. IF IMAGES WAIT FOR ME, tell me how many, and start "grounded FOLDER --wait --timeout 2h" in the background. It opens the page for me and ends by itself when I am done. If it prints an address, as there is no screen, give me that. Do not open the page yourself and do not end the command. Until then, do only what does not need these images.
+5. READ WHAT IT PRINTED. "accepted": step 3. "sent_back": the next step is "segment again" or "image again", as I chose. If it is null, the tool sent the image back by itself and cannot tell which: treat it as "segment again" once, and ask me the second time. If no other image waits, --wait ends at once, so start "grounded FOLDER" without it. I open the image under "Sent back", decide, and tell you. Then stop that command and run step 2 again. "problems": why an image is not in "accepted" although I decided, for example as its files changed meanwhile. Run step 2 again. A "file" named there did not come from the tool: do not use it, and tell me. "waiting": I stopped early or the time is up, so ask me when I want to go on. If the command ended and printed nothing, start it again: what I decided is saved.
 6. SEGMENT AGAIN means new masks made in another way than before: another model, other settings, another starting point. Tell me in one line what you changed. Keep the old masks outside the folder, give the new ones the same file names, and go to 1. If step 2 then says "unchanged": true for an image that you gave new masks, its files are the same as before: this was no new try. In what --wait prints, the word only means that nothing changed since step 2. IMAGE AGAIN needs me or the microscope: list these images and ask. A new image needs new masks from every model. Put both in under the old names.
 7. STOP when nothing waits and nothing is sent back, after the rounds we agreed on, or when a round changed nothing. Do not go on trying in silence.
 
@@ -65,12 +66,13 @@ TELL ME AT THE END, in a few lines:
 Your files can be in any form: the agent arranges copies for the tool. Start it in their folder.
 
 ```prompt
-Try the tool maskcheck on my images. It looks at masks that models drew on microscope images, and says which ones I cannot trust.
+Try the tool Grounded on my images. It looks at masks that models drew on microscope images, and says which ones I cannot trust.
 
 READ FIRST. Follow the tool's own docs and not your memory. Install it and print them:
   uv tool install "git+https://github.com/will700/mic-hackathon#subdirectory=shared/app"
-  maskcheck docs                 (lists the pages)
-  maskcheck docs your-folder     (prints one page)
+  (only from this address: on PyPI, the name grounded belongs to another program)
+  grounded docs                 (lists the pages)
+  grounded docs your-folder     (prints one page)
 Read quick-start, your-folder, reading-the-results and what-it-cannot-do.
 
 LOOK. Change nothing yet. Open some files of each kind with a program, and do not judge them by their names alone. Find out:
@@ -87,7 +89,7 @@ THEN ASK ME all of this at once, and wait for my answer:
 Do not guess any of these, also when it looks obvious. 0 is not always the background. A wrong class number gives results that look fine and are wrong.
 
 RULES
-- Never change, move, rename or delete my files. Write copies into a new folder, maskcheck-images, beside mine. If it exists, ask me.
+- Never change, move, rename or delete my files. Write copies into a new folder, grounded-images, beside mine. If it exists, ask me.
 - Convert only what the tool cannot read as it is. Other class numbers need no conversion: give the table I said yes to with --numbers. Turn colours, probabilities or one file for each class into numbers only by that table, and stop at a value that is not in it.
 - Never resize, smooth or repair a mask. If a mask and its image differ in size, leave that mask out and tell me.
 - Everything stays on this computer. Do not use --listen or --notify.
@@ -98,11 +100,11 @@ ARRANGE the copies with one script that I can read and run again. Try it on one 
 - Every copied mask has, for each class, as many pixels as mine had.
 
 CHECK IT TOGETHER WITH ME, before anything is judged:
-  maskcheck check-folder maskcheck-images --object ... --picture check.png     (and --numbers ..., if my numbers are not those of the tool)
+  grounded check-folder grounded-images --object ... --picture check.png     (and --numbers ..., if my numbers are not those of the tool)
 1. Every image must have found its masks. Explain each line that says otherwise, or correct the script.
 2. Look at check.png yourself. Then show it to me, say in words which colour lies on what, and ask: is each colour on the right thing? Wait for my yes. If I say no, correct the table and start again with fresh copies.
 
-THEN RUN IT with "maskcheck run", the same --object and --numbers, and no page. Read all it prints. If it cannot read an image, look for a mistake in the copies first.
+THEN RUN IT with "grounded run", the same --object and --numbers, and no page. Read all it prints. If it cannot read an image, look for a mistake in the copies first.
 
 TELL ME AT THE END
 - How many images were accepted, need me, and were sent back, and the reasons for the last two in a few words.
@@ -119,12 +121,13 @@ For code of yours that makes masks. Start the agent in the folder of that code.
 If the tool runs already, click **Connect your lab** on its page and copy the prompt there: it also holds the address and the folder, and the page shows how far the agent is.
 
 ```prompt
-Connect the tool maskcheck to my pipeline. Each new image goes to the tool with its masks, and what was decided comes back to my code.
+Connect the tool Grounded to my pipeline. Each new image goes to the tool with its masks, and what was decided comes back to my code.
 
 READ FIRST. Follow the tool's own docs and not your memory. Install it and print them:
   uv tool install "git+https://github.com/will700/mic-hackathon#subdirectory=shared/app"
-  maskcheck docs                 (lists the pages)
-  maskcheck docs your-folder     (prints one page)
+  (only from this address: on PyPI, the name grounded belongs to another program)
+  grounded docs                 (lists the pages)
+  grounded docs your-folder     (prints one page)
 Read your-folder, sending-images, receiving-decisions and what-it-cannot-do.
 
 LOOK, THEN ASK ME. Find where my code saves the masks, and where it uses them next. Change nothing yet. Tell me what you found in a few lines. Then ask me all of this at once, and wait for my answer:
@@ -148,7 +151,7 @@ RULES
 - Passwords and secrets come from the environment. They are never in the code, in a log or in the repository.
 - The tool's page stays on its own computer. Open the second address only if answer 4 needs it, and only after my yes.
 
-TEST with the sample images, before any of mine. "maskcheck sample FOLDER" makes a folder of them. Start the tool on a new empty folder, with --no-browser. Show me what each test prints, and keep the tests beside my code:
+TEST with the sample images, before any of mine. "grounded sample FOLDER" makes a folder of them. Start the tool on a new empty folder, with --no-browser. Show me what each test prints, and keep the tests beside my code:
 1. An image sent by my sender arrives, and its decision comes back with the name of one of my models.
 2. The same decision twice: my code acts once. An older version after a newer one: it does nothing.
 3. Only with a receiver: a message that is not from the tool is refused.
@@ -165,12 +168,13 @@ THEN do one of my own images, with the switch off, and show me what came back be
 For a computer that is always on, with you at another one.
 
 ```prompt
-Set up the tool maskcheck on my lab's computer so that it is always on, and I can open its page from here.
+Set up the tool Grounded on my lab's computer so that it is always on, and I can open its page from here.
 
 READ FIRST. Follow the tool's own docs and not your memory. Install it here and print them:
   uv tool install "git+https://github.com/will700/mic-hackathon#subdirectory=shared/app"
-  maskcheck docs                       (lists the pages)
-  maskcheck docs on-a-lab-computer     (prints one page)
+  (only from this address: on PyPI, the name grounded belongs to another program)
+  grounded docs                       (lists the pages)
+  grounded docs on-a-lab-computer     (prints one page)
 Read on-a-lab-computer, your-folder and what-it-cannot-do.
 
 ASK ME all of this at once, and wait for my answer:
@@ -202,4 +206,4 @@ GIVE ME AT THE END, on half a page: the command that opens the page from here, h
 
 ## For agents
 
-`maskcheck docs` lists the pages, and `maskcheck docs NAME` prints one, as plain markdown. While the tool runs, the list is also at `http://127.0.0.1:8321/llms.txt`.
+`grounded docs` lists the pages, and `grounded docs NAME` prints one, as plain markdown. While the tool runs, the list is also at `http://127.0.0.1:8321/llms.txt`.

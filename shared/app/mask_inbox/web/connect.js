@@ -10,7 +10,7 @@ async function connect() {
   $('#app').innerHTML = `${notice()}
   <header class="top">${brand()}${RUN ? `<a class="btn quiet" href="#/">${icon('back')}All images</a>` : ''}<span class="grow"></span>${docsLink('#sending-images')}</header>
   <main class="connect"><h1>Connect your lab</h1>
-    <div class="flow" role="group" aria-label="The loop"><div><b>Your software</b><span>makes the masks</span></div>${arrow('in', 'Images')}<div class="us"><b>Segmentation check</b><span>judges them, or asks you</span></div>${arrow('out', 'Decisions')}<div><b>Your software</b><span>goes on</span></div></div>
+    <div class="flow" role="group" aria-label="The loop"><div><b>Your software</b><span>makes the masks</span></div>${arrow('in', 'Images')}<div class="us"><b>Grounded</b><span>judges them, or asks you</span></div>${arrow('out', 'Decisions')}<div><b>Your software</b><span>goes on</span></div></div>
     <div id="no" role="status"></div><div id="ends"></div></main>`;
   await labNews();
 }

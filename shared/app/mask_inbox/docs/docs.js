@@ -53,7 +53,7 @@ async function show(moved) {
     const k = PAGES.indexOf(page), near = (p, word) => (p ? `<a class="btn big" href="#${p.name}"><small>${word}</small>${esc(p.title)}</a>` : '<span></span>');
     shown = name;
     $('#page').innerHTML = `${page && navigator.clipboard ? '<button class="btn" id="copy-page" title="As markdown, for example for an AI agent">Copy page</button>' : ''}${html(md, name)}<nav class="near" aria-label="Previous and next page">${near(PAGES[k - 1], 'Previous')}${near(page ? PAGES[k + 1] : PAGES[0], 'Next')}</nav>`;
-    document.title = `${$('#page h1').textContent} · Segmentation check docs`;
+    document.title = `${$('#page h1').textContent} · Grounded docs`;
     const heads = $$('#page h2');
     $('#here').innerHTML = heads.length > 1 ? `<h2 class="small">On this page</h2><ul>${heads.map((h) => `<li>${h.innerHTML}</li>`).join('')}</ul>` : '';
     $$('#page pre, #page .wide').forEach((el) => { if (el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight) el.tabIndex = 0; });  // so the arrow keys can scroll it

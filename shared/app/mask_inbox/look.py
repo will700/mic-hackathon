@@ -1,4 +1,4 @@
-"""maskcheck check-folder: did every image find its masks, and do the class numbers mean what the tool thinks? Nothing is judged or changed.
+"""grounded check-folder: did every image find its masks, and do the class numbers mean what the tool thinks? Nothing is judged or changed.
 The numbers are the one thing no program can check, so it draws them over the images, for a person to look at."""
 import json, pathlib
 import numpy as np
