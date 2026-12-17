@@ -26,17 +26,26 @@ The video is **two minutes at most**, and due with everything else on 17 Dec, 11
 4. Then look at two or three frames at full size, and watch it once with sound.
 5. Push, and remove your line from `AGENTS.md`.
 
-## Set up a Mac, about five minutes (done on Yoel's on 17 Dec)
+## Get the whole film on your computer, about five minutes
+
+**Install once.** Mac: `brew install node ffmpeg`. Windows: `winget install OpenJS.NodeJS.LTS` and `winget install Gyan.FFmpeg`, then open a new terminal. Both: `npm install -g --allow-scripts=esbuild hyperframes`, then `hyperframes browser ensure`.
+
+**Then, from the top folder of the repo:**
 
 ```
-brew install node ffmpeg cairo
-npm install -g --allow-scripts=esbuild hyperframes && hyperframes browser ensure
-uv venv ~/.cache/hyperframes/tts-venv --python 3.12
-uv pip install --python ~/.cache/hyperframes/tts-venv/bin/python kokoro-onnx soundfile      # the machine voice
-cd workspaces/fred/video && node build.mjs && hyperframes render -o out/grounded.mp4
+git switch main && git pull
+cd workspaces/fred/video
+gh release download video-media -p voice.zip -D assets --clobber
+cd assets && unzip -o voice.zip && cd ..
+node build.mjs
+hyperframes render -o out/grounded.mp4
 ```
 
-**The film is made of the scenes in `scenes/clips/`, which are in git.** So the last line above gives the whole film on any computer, with the machine voice. Will's own clips, which an earlier version used, are in the GitHub release `video-media` (`workspaces/fred/video/README.md` has the download line). Most can also be made on any computer that has the data, with `workspaces/will/video/clips.py`. On a Mac put `DYLD_FALLBACK_LIBRARY_PATH=/opt/homebrew/lib` in front, and make them one after the other.
+Checked on 17 Dec, 16:10, in a new copy of the repo: this gives the whole film, 1:59.9, with sound. The scenes are in git (`scenes/clips/`). The machine voice is in the release.
+
+**Only if you change the words** you also need the speech model, or the changed sentence is silent: `uv venv ~/.cache/hyperframes/tts-venv --python 3.12`, then `uv pip install --python ~/.cache/hyperframes/tts-venv/bin/python kokoro-onnx soundfile` (Windows: `Scripts/python.exe` in place of `bin/python`). If you put in your own voice, you don't need it.
+
+**Only if you change a picture** you also need `agent-browser` (`npm install -g agent-browser`) and the working files of the scenes: [scenes/README.md](scenes/README.md).
 
 ## What we learned, so you don't have to
 

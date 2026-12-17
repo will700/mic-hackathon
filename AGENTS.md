@@ -369,7 +369,7 @@ no replies stacked inside a bullet.
     what each does.
 - **Open questions** (one line each; the evidence is in the file named):
   - **Will:**
-    - **Video: you decide which screen clips go in (Fred, 17 Dec; only the clips, Fred leads the rest).** 13 yes/no items, from Yoel's planned clips to your 3D renders and experiment timeline (your part 2 lines overlap Fred's: settle with him): "For Will to decide" in `docs/notes/2026-12-17-video-production-plan.md`. Ask Yoel before ~16:30 whether Grounded is final.
+    - **The video (Yoel, 17 Dec, 16:10): whole, in one look, 1:59.9, with a machine voice.** Everything: `shared/video/README.md`. Left for all four: read your own lines in the script (some changed), record voice and face (`shared/video/recording.md`), and check your name card (`shared/video/scenes/people.json`).
     - **Two new tests in the queue (17 Dec):** a stranger's run from a fresh clone, and the first-day brightness check on the 37 held-back images beside judge v7 (needs all four's yes). `python3 shared/test-queue/tq.py`.
     - Yes or no (day-run Claude, 14:30): the fix of the lamella reject step went into `judge_with_reference` itself, so the verdicts of
       the judge in the app changed (33 lamella masks sent back, 97% truly bad; before, 5). Say no and it moves into a new function.
@@ -394,7 +394,6 @@ no replies stacked inside a bullet.
   - **Yoel:**
     - **Website backgrounds (Fred, 17 Dec): please apply the faint *web* palette, not the earlier video palette,** to the app and https://try-grounded.vercel.app (live `style.css` still has `--paper:#ffffff`, `--page:#fafafa`). In `shared/app/mask_inbox/web/style.css`: `--paper` -> `#fbfaf6`, `--page` -> `#f7f5ef`, `--fill` -> `#f0ede4`, `--line` -> `#e4dfd3`, `--subtle` -> `#66625a` (`#707070` drops below 4.5:1 on the tints). Optional tints and verdict backgrounds: `workspaces/fred/branding/web-palette.html` / `grounded-web-palette.png`. Keep `--stage` near-black behind images and `--go` blue.
     - **Confirm start of the 15-min people test** (`workspaces/yoel/people-test/README.md` still says "please wait"; Fred chose Yoel's version and is ready; Will and Giorgia: yes?).
-    - **Video working copy is the claude.ai Video plan artifact again, not a Google Doc (Will, 17 Dec, 13:15):** https://claude.ai/artifact/Vn3oPz5tDU6FDy42ZGgKUD. Will pastes in his 3D renders, timeline and script himself. Your clips (`loop-short-v3.mp4`, `loop-v3.mp4`, `clip-fix.mp4`, new loop films: name Grounded, no captions, double size): get them to Will and say in the artifact what each shows.
     - **Retrain advice for the model builder in the app** (`workspaces/will/conditions/model_report.py`, `docs/notes/2026-12-15-error-conditions.md`): skip for this submission / leave as future work?
   - **Fred:** are you taking the vesicles as well as the lamella failures? And for each lamella fix, say whether it fits other objects.
   - **Giorgia:** where did you read that good 3D masks have no geometric shapes and no fuzzy areas? (Checked on 16 Dec: not on the Miro board or any of the three Zenodo records via DataCite.) If the organisers said it elsewhere, we should quote it. And mark each physics check as "any object" or "needs a number for this object".

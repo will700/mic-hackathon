@@ -4,6 +4,8 @@ _2026-12-17 (updated 15:45: the placeholder edit is built), Fred with Claude. So
 
 **Working copy: the shared claude.ai Video plan (Will, 17 Dec, 13:15):** https://claude.ai/artifact/Vn3oPz5tDU6FDy42ZGgKUD. The Google Doc tried at 12:55 is dropped: no Google Docs for the plan or the script. Will copies what is needed into the artifact by hand; agents don't write to it or to any Google Doc.
 
+> **Out of date since 17 Dec, 16:00, kept for the record.** The film is whole: see `shared/video/README.md`. All pictures are made, so "For Will to decide" and the list "To make" below are settled, except for our voices, our faces, the sound and the channel.
+
 What we still have to choose and make for the video. The words live in `2026-12-17-video-script.md` and what is safe to say is there too; this note is only about making it.
 
 ## Who does what
