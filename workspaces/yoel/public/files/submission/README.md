@@ -9,4 +9,4 @@
 - **The masks of a volume stand together, the best one in the top row.** The order of the volumes means nothing.
 - **All volumes are in it,** also the 7 whose right answer was published. The order comes from judge v7, which does not read these answers.
 
-**Made by** the tool in this repository: `[COMMAND] run FOLDER --ranking`. How good the order is: [evidence](../evidence/README.md).
+**Made by** the tool in this repository: `[COMMAND] run FOLDER --ranking`. It gives these two files again, byte for byte. How good the order is: [evidence](../evidence/README.md).

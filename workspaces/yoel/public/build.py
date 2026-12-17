@@ -49,7 +49,7 @@ mask, without any answer. Take the K worst from different scenes (K = 10, 15, 20
 images, the first K, the K worst of any scene, and the K that are truly worst.
 
     uv run evidence/retrain.py            the whole experiment: several hours on a large graphics card. Writes retrain.md again
-    uv run evidence/retrain.py --smoke    one tiny round, to see that it works. Its numbers mean nothing
+    uv run evidence/retrain.py --smoke    one tiny round, about 4 minutes on a laptop, to see that it works. Its numbers mean nothing
 
 This is the file that made retrain.md on 17 Dec 2026, apart from this text and the names of its helpers. For retrain_3_and_5.md, "budgets" was [3, 5].'''
 PARTS = '''The parts of retrain.py: the network, how it is trained, and how the images are scored and chosen. The score comes from judge v7 here, which has it unchanged from the

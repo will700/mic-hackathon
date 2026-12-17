@@ -7,3 +7,4 @@
 - **Needs:** the repository made public; a second computer (Yoel's laptop or CSF3)
 - **Owner:** Yoel, since 2026-12-17
 - **Source:** workspaces/will/organisers-run/README.md
+- **Result:** 2026-12-17. Yes. 17 Dec, Yoel's laptop, installed with uvx from a fresh clone of the public tree, no cache: grounded run FOLDER --ranking gives both 3D CSVs byte for byte (376 and 200 rows; vesicles 6 min, placenta 21 min, 3.8 GB at most). Lamella: run on the 132 dev images only, without the key: 132 rows, 0 problems, corrected mask first in 95, as on the card of judge v7. Not run on the 37 held-back ones this way, and not with a fresh download of the data.
