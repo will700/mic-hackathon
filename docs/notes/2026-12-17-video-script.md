@@ -16,10 +16,10 @@ Change any line that doesn't sound like you; keep the numbers and the limits as 
 
 | Caption | Second line (Yoel's idea, 17 Dec). `[?]` each of us: correct your own |
 |---|---|
-| **Giorgia Riley** | PhD [subject], Oxford |
-| **Fred Levy** | [degree] Physics, Manchester |
-| **Will Talbott** | PhD [subject], Manchester |
-| **Yoel Gal** | BSc Computer Science, Manchester |
+| **Giorgia Riley** | PhD [subject], Oxford University|
+| **Fred Levy** | 3rd/final year Physics, Manchester |
+| **Will Talbott** | PhD [electron ptychography, sarah haigh group], University of Manchester |
+| **Yoel Gal** | BSc Computer Science, Manchester | + software engineer at startup
 
 *Added in editing (HyperFrames), not while recording. When you film, sit so that the bottom fifth of your window is empty, and turn off the names that the call itself shows.*
 
@@ -31,7 +31,7 @@ Change any line that doesn't sound like you; keep the numbers and the limits as 
 
 **YOEL:** Yoel.
 
-**GIORGIA:** We met surfing, and in three days we built [NAME].
+**GIORGIA:** We met surfing, and in three days we built [  grounded for now]
 
 *Cut to one lamella image. Its four masks flick over it. Brain tissue and placenta appear beside it at the end.*
 
