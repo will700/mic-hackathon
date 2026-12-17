@@ -16,7 +16,7 @@ Change any line that doesn't sound like you; keep the numbers and the limits as 
 
 | Caption | Second line (Yoel's idea, 17 Dec). `[?]` each of us: correct your own |
 |---|---|
-| **Giorgia Riley** | PhD [subject], Oxford University|
+| **Giorgia Riley** | PhD [Intelligent Earth], University of Oxford |
 | **Fred Levy** | 3rd/final year Physics, Manchester |
 | **Will Talbott** | PhD [electron ptychography, sarah haigh group], University of Manchester |
 | **Yoel Gal** | BSc Computer Science, Manchester | + software engineer at startup
