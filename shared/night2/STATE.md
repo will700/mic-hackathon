@@ -1,12 +1,13 @@
 # Night 2: state for whoever takes over
 
-_17 Dec 08:45 UK. Will (04:20, via AFTER_PRIMARY.md): 08:30 report checkpoint, then keep computing until 11:00._ Run by a headless Claude (`night2-worker-*`), restarted by the `night2-keepalive` timer until 08:30 UK.
+_17 Dec 08:50 UK. Will (04:20, via AFTER_PRIMARY.md): 08:30 report checkpoint, then keep computing until 11:00._ Run by a headless Claude (`night2-worker-*`), restarted by the `night2-keepalive` timer until 08:30 UK.
 To stop it: `touch data/_work/night2/STOP` in the main checkout. Results so far: Morning brief in `docs/notes/2026-12-16-overnight-plan-night-2.md`._
 
 Jobs started 23:18 from Will's T3 worktree (`~/.t3/worktrees/mic-hackathon/t3-df7fee48-...`) wrote `out_*.md`/`receipt_*.json` into THAT
 worktree's `shared/night2/` (all copied here). `n2-j100-audit2` was started by this runner and writes here. Caches: `data/_work/night2/`.
 
 ## Running
+- `n2-curve-small-a/b/c` (from 08:50, cap 2 h each, GPU): exploratory extra `run_curve_small.py`, the curve design at K = 3 and 5 (folds 0-1, 2-3, 4; separate cache `closed_loop_lamella_curve_small/`, no overlap). Read with `uv run shared/night2/curve_partial.py --small`.
 - Nothing of this runner's. `team-yoel-v6-own-models-volumes` (Will's side, team-run) is on vesicles; read its output read-only when it ends.
 - Earlier `team-yoel-v6-own-models` ended 03:11 by its cap (hung after OOM kills): lamella complete, vesicles 33 volumes, placenta none.
 

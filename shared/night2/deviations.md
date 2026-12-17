@@ -2,7 +2,7 @@
 
 _Every crash-fix, OOM adjustment, or time-box park during Night 2 MUST be logged below with exact timestamp, commit hash, traceback, and reason. Do NOT modify pre-registered hyperparameters silently._
 
-- **Status:** 8 entries so far (below). Initialized 2026-12-16, 21:55 UTC.
+- **Status:** 9 entries so far (below). Initialized 2026-12-16, 21:55 UTC.
 
 - **2026-12-16 23:54 UK, `n2-em0` (runner):** the plan's verbatim command passes `--3d-split sealed` to `workspaces/yoel/judge-audit/eval_errormaps.py`, whose argparse accepts only `labelled` or `unlabelled` (its own docstring calls the unlabelled given volumes "sealed"). It exited 2 at once: `eval_errormaps.py: error: argument --3d-split: invalid choice: 'sealed' (choose from labelled, unlabelled)`. Relaunched unchanged except `--3d-split unlabelled`, as `n2-em0b`. No script edited (it is Yoel's workspace).
 
@@ -20,3 +20,5 @@ _Every crash-fix, OOM adjustment, or time-box park during Night 2 MUST be logged
 - **2026-12-17 05:00 UK, `n2-j100-shards2` (runner):** lowered its memory cap from 64 to 46 GB at runtime (peak 42.8 GB) so the launcher had room for the GPU jobs; a shard killed for memory resumes from its file.
 
 - **2026-12-17 08:40 UK, lamella curve (runner):** ran as two GPU processes sharing `data/_work/night2/closed_loop_lamella_curve/rows.jsonl`: `n2-cl-lam-curve2` (folds 0–2) and `n2-cl-lam-curve-f34` (folds 3–4 via `run_curve_folds.py`). `curve2` read the cache only at its start, so after fold 2 it would have retrained folds 3–4; the runner stopped it (its own job) at 08:39, right after fold 2 seed 4 wrote all 24 rows and before any fold-3 row. 600 rows, 0 duplicate keys. The full report then came from rerunning the unchanged script (`n2-cl-lam-curve-report`, every unit cached, no training; so its "Runtime 0s" and its sanity counts of base models are from that rerun, not the training runs, whose health assertions ran in the two processes). `curve_partial.py` gives the same table (CIs within 0.01).
+
+- **2026-12-17 08:50 UK, extra run (runner):** `run_curve_small.py` reruns the unchanged curve script at K = 3 and 5 (5 folds × 5 seeds) as an exploratory extra after the checkpoint, not pre-registered: 4A's K = 3/5 "no clear gain" was under-powered. Three GPU processes on disjoint folds, separate cache; capped at 2 h, so it may end partial at ~10:50.

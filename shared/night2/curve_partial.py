@@ -8,7 +8,7 @@ Uses only fold x seed units with every (budget, strategy, draw) row present, and
 script's own report (per-sequence mean error per strategy, difference to random, guards.cluster_bootstrap_ci).
 Writes shared/night2/out_closed_loop_lamella_curve_PARTIAL.md (no receipt; the full run writes its own).
 
-Usage: uv run shared/night2/curve_partial.py
+Usage: uv run shared/night2/curve_partial.py [--small]
 """
 from __future__ import annotations
 
@@ -23,9 +23,10 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import guards  # noqa: E402
 
-ROWS = HERE.parents[1] / "data/_work/night2/closed_loop_lamella_curve/rows.jsonl"
-OUT = HERE / "out_closed_loop_lamella_curve_PARTIAL.md"
-BUDGETS = [10, 15, 20]
+SMALL = "--small" in sys.argv  # the K = 3, 5 extra (run_curve_small.py)
+ROWS = HERE.parents[1] / ("data/_work/night2/closed_loop_lamella_curve" + ("_small" if SMALL else "") + "/rows.jsonl")
+OUT = HERE / ("out_closed_loop_lamella_curve" + ("_small" if SMALL else "") + "_PARTIAL.md")
+BUDGETS = [3, 5] if SMALL else [10, 15, 20]
 ORDER = ["base", "random", "arrival", "mc_worst_1m", "mc_diverse_1m", "mc_diverse_3m", "oracle"]
 
 
