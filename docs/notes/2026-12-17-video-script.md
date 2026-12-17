@@ -4,6 +4,8 @@ _2026-12-17, Yoel with Claude. Source: the team call of 17 Dec, steers from Yoel
 
 Change any line that doesn't sound like you; keep the numbers and the limits as they are.
 
+**Cut to 2:00 (Will with Claude, 17 Dec, ~15:10; Will: "2 min limit").** The words alone needed about 3:00 at 2.7 words a second, so every part is shorter. Gone: the surf-society line, the volumes line (2c, the 3D order is in part 4), "Big pretrained models ... hadn't seen", "a lamella has to be one piece", the verdict and error-map sentence of 2b (part 3 shows both), "You choose how careful it is" (the dial shows it) and Fred's part 5 line. Yoel's part 3 is unchanged (his film is fixed). The old wording is in git history (`git log -p` on this file). Put back a line only if another goes: `node build.mjs` in `workspaces/fred/video/` prints the total.
+
 **What changed since the skeleton:** Fred's two parts are one, the search first and then the three questions that survived it. The results show a choice of how careful to be, and not one score (Fred). The end says that people stay in, and that the step from redrawing to clicking is the point (Fred).
 
 **Who films and makes what, and what is still to settle:** the shared plan, https://claude.ai/artifact/Vn3oPz5tDU6FDy42ZGgKUD (opens once Yoel has shared it). The words stay here.
@@ -31,11 +33,11 @@ Change any line that doesn't sound like you; keep the numbers and the limits as 
 
 **YOEL:** Yoel.
 
-**GIORGIA:** We met a couple of years ago through surf society in Manchester, and in the last three days we've built this tool called grounded
+**GIORGIA:** In three days, we built a tool called Grounded.
 
 *Cut to one lamella image. Its four masks flick over it. Brain tissue and placenta appear beside it at the end.*
 
-**GIORGIA:** Segmentation models are used everywhere, from hospital scans to satellite images to microscopes, whenever there's too much data to label by hand. The catch is there is no ground truth to compare against. How do you know if it got it right? Here are four masks of the same microscope image. One was corrected by a person. It's really hard to tell which, right?
+**GIORGIA:** Segmentation models are used wherever there's too much data to label by hand. But there's no ground truth to check them against. Here are four masks of one microscope image. One was corrected by a person. Which one?
 
 ### 2. How it judges (Fred)
 
@@ -43,15 +45,13 @@ _Changed 17 Dec, ~14:40 (Will: "techniques oversimplifies what we tested and wha
 
 *On screen: `2a_techniques_manim` (29 s, Manim): the 40 techniques as papers, the 219 experiments as dots over three days, then the 40 in their 8 families (two greyed: they need the model, or two halves of the data), then a bar for each thing we tried on the lamellae, coloured kept, dropped or left out, then the vote again on vesicles, then the recipe per object.*
 
-**FRED:** We aimed to build a research backed judge that could quantify how good the segmentation models do. First, we wanted to understand the techniques currently used in the field. Using Valency MCP, we investigated forty published techniques and ran over two hundred experiments. On the lamellae, letting the masks vote barely beats guessing, because the models make the same mistakes. Big pretrained models did worse than simple checks, and a learned mix of signals fell apart on a milling run it hadn't seen. But on the 3D volumes the vote works. So each kind of object gets its own recipe.
+**FRED:** Using Valency, we read forty published techniques and ran over two hundred experiments. On lamellae, letting the masks vote barely beats guessing: the models make the same mistakes. On 3D volumes the vote works. So each object gets its own recipe.
 
 *On screen: `2a_judge_inside` (37 s, Manim, dev image `img_0147` and its three model masks): where they differ, the materials learned where all agree, each mask scored where they differ, one piece, the order, the verdict curve, the error map.*
 
-**FRED:** For a lamella, the judge learns what each material looks like where all the masks agree, then asks which mask the image supports where they differ. And a lamella has to be one piece. Here the best mask agrees least with the others, so a vote would have put it last. A curve measured on our own images then says accept, ask a person, or send back. And the map shows where it's probably wrong.
+**FRED:** For a lamella, the judge learns what each material looks like where the masks agree, then asks which mask the image supports where they differ. Here a vote would have put the best mask last.
 
 *On screen: `2a_judge_volumes` (17 s, Manim, volumes in 3D): eight vesicle masks around a vote, their scores and the true scores; ten placenta masks with their weights, the copy that counts once; two masks and a question mark.*
-
-**FRED:** For vesicles and placenta, each mask is checked against a weighted vote of the others. With one or two masks, a person decides.
 
 **If it runs long:** drop the volumes line and its clip first (the 3D order is shown in part 4), then "Big pretrained models ... hadn't seen". The clips are longer than the voice: play them faster, or cut `2a_judge_inside` to its steps 2, 3, 5 and 6.
 
@@ -80,21 +80,19 @@ The film is in the repo: `workspaces/yoel/part3-film/yoel-part3.mp4` (21.5 s, no
 
 *On screen: two masks on top of each other, zooming in until the few different pixels show. Then 68 against 25.*
 
-**WILL:** These masks already agree on about 99% of their pixels, so we're hunting for tiny mistakes. On images we held back, it picks the corrected mask 68% of the time. Guessing gets you 25.
+**WILL:** The masks agree on 99% of their pixels, so we're hunting tiny mistakes. On images we held back, it picks the corrected mask 68% of the time. Guessing gets 25.
 
 *A dial: cautious, 19 of 37 accepted, 0 bad. Balanced, 26, 1 bad. Lenient, 28, 2 bad. Then small: "3D order 0.98 and 0.96, on 5 and 2 labelled volumes".*
 
-**WILL:** You choose how careful it is. But with a model it's never seen, keep a person checking.
+**WILL:** With a model it's never seen, keep a person checking.
 
 *Two falling lines: 5.5 to 3.1, and 5.5 to 3.8.*
 
-**WILL:** It helps you train better models too. Fix ten of the images it thinks are worst, retrain, and the error drops from 5.5% to 3.1. Ten random ones get you to 3.8.
+**WILL:** Fix the ten images it rates worst, retrain, and the error drops from 5.5% to 3.1. Ten random ones: 3.8.
 
 ### 5. Why it matters (Fred, Yoel, Giorgia)
 
 *On screen: the whole loop once more. Then the four faces, the name, the link and a QR code.*
-
-**FRED:** We're not trying to take the person out. But going from redrawing masks to clicking a few buttons already feels like a really big step.
 
 **YOEL:** Any lab can run it. It's open source, and your images never leave your computer.
 

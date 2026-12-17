@@ -10,14 +10,14 @@
   </style>
   <div id="hud" data-composition-id="hud" data-width="1920" data-height="1080">
     <img class="logo" src="assets/logo.svg" alt="Grounded">
-    <div class="bar"><div id="hud-fill"></div><div class="tick" style="left:3.846%"></div><div class="tick" style="left:8.654%"></div><div class="tick" style="left:21.635%"></div><div class="tick" style="left:40.865%"></div><div class="tick" style="left:54.808%"></div><div class="tick" style="left:59.615%"></div><div class="tick" style="left:69.712%"></div><div class="tick" style="left:76.923%"></div><div class="tick" style="left:80.769%"></div><div class="tick" style="left:87.019%"></div><div class="tick" style="left:92.308%"></div><div class="tick" style="left:95.673%"></div></div>
-    <div id="hud-clock">0:00 / 3:28</div>
+    <div class="bar"><div id="hud-fill"></div><div class="tick" style="left:4.237%"></div><div class="tick" style="left:8.475%"></div><div class="tick" style="left:22.034%"></div><div class="tick" style="left:36.441%"></div><div class="tick" style="left:48.305%"></div><div class="tick" style="left:66.102%"></div><div class="tick" style="left:77.119%"></div><div class="tick" style="left:81.356%"></div><div class="tick" style="left:88.983%"></div><div class="tick" style="left:94.915%"></div></div>
+    <div id="hud-clock">0:00 / 1:58</div>
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });
-    tl.fromTo("#hud-fill", { scaleX: 0 }, { scaleX: 1, duration: 208, ease: "none" }, 0);
+    tl.fromTo("#hud-fill", { scaleX: 0 }, { scaleX: 1, duration: 118, ease: "none" }, 0);
     const clock = document.getElementById("hud-clock");
-    tl.eventCallback("onUpdate", () => { const s = Math.floor(tl.time()); clock.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") + " / 3:28"; });
+    tl.eventCallback("onUpdate", () => { const s = Math.floor(tl.time()); clock.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") + " / 1:58"; });
     window.__timelines["hud"] = tl;
   </script>
 </template>
