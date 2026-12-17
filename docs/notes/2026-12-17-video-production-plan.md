@@ -6,6 +6,13 @@ _2026-12-17 (updated 15:45: the placeholder edit is built), Fred with Claude. So
 
 > **Out of date since 17 Dec, 16:00, kept for the record.** The film is whole: see `shared/video/README.md`. All pictures are made, so "For Will to decide" and the list "To make" below are settled, except for our voices, our faces, the sound and the channel.
 
+## Fred's steers for our recorded faces and voices (17 Dec, ~21:10, for Will)
+
+1. **Square, not a circle.** The picture of whoever is speaking should be a square (rounded corners are fine), not the round picture (`frame.md`, `speaker`; `recording.md` step 3).
+2. **No zoom at the cuts.** Cutting a recording is fine, but don't zoom in or out between pieces (the 3.5% "hide the jump" step in `recording.md`, "Cut it tight", step 4). In Yoel's parts the small zoom at each cut looks odd.
+3. **Natural pace over the machine-voice timing.** Rather than cutting each recording into sentences to fit the times of the AI voice, keep each person's take as it was spoken, with as few cuts and jumps as possible, and move the pictures to the voice. It flows and sounds better.
+4. **Words may differ slightly from the script.** We humanised some lines as we read them: don't treat that as a mistake, and don't cut or re-take to match the script word for word.
+
 What we still have to choose and make for the video. The words live in `2026-12-17-video-script.md` and what is safe to say is there too; this note is only about making it.
 
 ## Who does what
