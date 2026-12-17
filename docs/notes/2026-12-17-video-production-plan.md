@@ -132,3 +132,5 @@ These are drafts for Fred to use, cut or restyle: Fred leads the look.
 - [ ] No private details in any footage
 - [ ] Someone who has not seen it watches it once
 - [ ] Upload Unlisted (or Public), with title, description (repo link, credits, all four names) and subtitles; put the link on the Tally form; check it logged out
+
+_17 Dec, 14:40 (Will with Claude): every clip and still for the video is on one page, playable, by part: https://claude.ai/artifact/Dwz2XubDDtpAKCPrV5kvBz (opens once Will has shared it with you). How it is made: `workspaces/will/video/README.md`._

@@ -14,3 +14,4 @@ Everything is written to `data/_work/video/` on Will's workstation, not to git, 
 - `render3d.py`: first 3D drafts, superseded. `experiments_timeline.py`: the experiment dots as one still.
 
 **Dead end (17 Dec):** the local humaniser (Smaug-Humanizer through Ollama, the `humanize` command on Will's workstation) does not suit on-screen text. On the 19 sentence-like labels of `clips.py` it gave them back unchanged, or added facts that are not ours (a "seed milling" reading, Kaggle links) and switched to Polish or Georgian. The labels stay as written; use it, if at all, on paragraphs of 100+ words and check every number.
+- **Every clip and still in one place for the team (17 Dec, 14:40, Will's yes):** the claude.ai page https://claude.ai/artifact/Dwz2XubDDtpAKCPrV5kvBz (opens once Will shares it). Made by `gallery.py` from the folder `collect.py` fills. To update: run both, copy the folder to plain files (the artifact tool refuses hard links), and update the artifact.
