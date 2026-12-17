@@ -58,7 +58,7 @@ if __name__=='__main__':
     w,h=map(int,sp.run(['ffprobe','-v','error','-select_streams','v','-show_entries','stream=width,height','-of','csv=p=0',src],capture_output=True,text=True).stdout.strip().strip(',').split(',')[:2]);crop=[int(x) for x in arg('--crop').split(',')] if arg('--crop') else [(w-int(h*.62))//2,int(h*.12),int(h*.62)]
     pcm=np.frombuffer(sp.run(['ffmpeg','-v','error','-i',src,'-vn','-ac','1','-ar','16000','-f','f32le','-'],check=True,capture_output=True).stdout,np.float32);v=loud(pcm)
     from faster_whisper import WhisperModel
-    seg,_=WhisperModel('small.en',compute_type='int8').transcribe(pcm,word_timestamps=True,condition_on_previous_text=False);H=[(k,x.start,x.end) for s in seg for x in s.words for k in words(x.word)];heard=[q[0] for q in H]
+    seg,_=WhisperModel(__import__('os').environ.get('WHISPER','small.en'),device=__import__('os').environ.get('WHISPER_DEVICE','auto'),compute_type='int8').transcribe(pcm,word_timestamps=True,condition_on_previous_text=False);H=[(k,x.start,x.end) for s in seg for x in s.words for k in words(x.word)];heard=[q[0] for q in H]
     only=arg('--only');secs={}
     for sec,n,p,text in lines():
         if p==who and (not only or sec in only.split(',')):secs.setdefault(sec,[]).append(text)

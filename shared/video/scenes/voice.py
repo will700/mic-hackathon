@@ -43,7 +43,7 @@ if __name__=='__main__':
     if not mine:sys.exit(f'{who} has no lines. Names in the script: '+', '.join(sorted({x[2] for x in lines()})))
     from faster_whisper import WhisperModel
     import numpy as np;pcm=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',src,'-vn','-ac','1','-ar','16000','-f','f32le','-'],check=True,capture_output=True).stdout,np.float32)
-    seg,_=WhisperModel('small.en',compute_type='int8').transcribe(pcm,word_timestamps=True,condition_on_previous_text=False,initial_prompt=' '.join(x[3] for x in mine))
+    seg,_=WhisperModel(__import__('os').environ.get('WHISPER','small.en'),device=__import__('os').environ.get('WHISPER_DEVICE','auto'),compute_type='int8').transcribe(pcm,word_timestamps=True,condition_on_previous_text=False,initial_prompt=' '.join(x[3] for x in mine))
     H=[(w,x.start,x.end) for s in seg for x in s.words for w in words(x.word)];heard=[h[0] for h in H];print('heard:',' '.join(heard),'\n');out=REPO/'shared/video/voice';out.mkdir(parents=True,exist_ok=True);bad=0
     for sec,n,_,text in mine:
         t=takes(words(text),heard)

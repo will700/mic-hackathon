@@ -133,7 +133,7 @@ const FOR_EDIT = join(REPO, 'data', '_work', 'video', 'for-edit');
 mkdirSync(join(HERE, 'assets', 'media'), { recursive: true });
 // Where the films and pictures come from on Will's workstation: his for-edit folder (any depth) and Yoel's film in the repo.
 // The scenes timed to the voice come first (shared/video/scenes/README.md).
-const SOURCES = [join(REPO, 'shared', 'video', 'scenes', 'clips'), FOR_EDIT, join(REPO, 'workspaces', 'yoel', 'part3-film'), join(REPO, 'workspaces', 'yoel', 'recording')];
+const SOURCES = [join(REPO, 'shared', 'video', 'scenes', 'clips'), FOR_EDIT, join(REPO, 'workspaces', 'yoel', 'part3-film'), ...['yoel', 'will', 'fred', 'giorgia'].map(n => join(REPO, 'workspaces', n, 'recording'))];
 function find(dir, file) {
   if (!existsSync(dir)) return null;
   for (const e of readdirSync(dir, { withFileTypes: true })) {
