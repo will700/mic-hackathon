@@ -1,6 +1,6 @@
 # Making the video: decisions, open choices and the to-do list
 
-_2026-12-17 (updated 13:15), Fred with Claude. Source: Fred's steers on 17 Dec, Yoel's shared video plan (https://claude.ai/artifact/Vn3oPz5tDU6FDy42ZGgKUD) and the script note. Status: live working list; Fred leads the video, jointly with Giorgia once she is back (Will and Yoel are busy)._
+_2026-12-17 (updated 14:00: timeline skeleton and software), Fred with Claude. Source: Fred's steers on 17 Dec, Yoel's shared video plan (https://claude.ai/artifact/Vn3oPz5tDU6FDy42ZGgKUD) and the script note. Status: live working list; Fred leads the video, jointly with Giorgia once she is back (Will and Yoel are busy)._
 
 What we still have to choose and make for the video. The words live in `2026-12-17-video-script.md` and what is safe to say is there too; this note is only about making it.
 
@@ -44,6 +44,39 @@ Nothing on the footage side has been agreed by all four yet. Will: say yes or no
 - **Each person films a webcam video while recording their part,** so faces can go in later if we want.
 - **Name, degree and university stay on screen under each face** whenever that person is visible, so nobody says them aloud and the opening is shorter.
 - **A new YouTube channel with the tool's name** for the video we submit, so it looks like its own thing. Will can also post it on his own channel.
+
+## Timeline skeleton (Fred's Claude, 17 Dec, 14:00)
+
+The edit's sections by time, so every clip, animation and voice take can be cut to length. Lengths come from the word count of the script note (333 words) at Yoel's measured pace (his 56-word part 3 fits 21 s in his rough cut, about 2.7 words a second), plus short silent beats where the picture has to land. **Draft total about 2:24**, over the 2:00 asked for but inside the form's "2–3 minutes max". The cuts already listed in the script note (Fred's part 5 line, then "You choose how careful it is") bring it to about 2:08. **Will's optional 20 s opening of part 2 does not fit on top:** if it goes in, something of the same length comes out. Re-time this table when the takes are recorded.
+
+| Time | Length | Part | Voice (words) | Picture | Source | Ready? |
+|---|---|---|---|---|---|---|
+| 0:00–0:08 | 8 s | 1a. The four of us | Names (6) | Call grid, two by two; name captions fade in, held about 5 s | 4 webcam videos + captions (HyperFrames) | No webcams yet |
+| 0:08–0:13 | 5 s | 1b. What we built | Giorgia (13): "We met surfing… Grounded" | Logo / name | Logo (Fred, done) | Name not final |
+| 0:13–0:36 | 23 s | 1c. The problem | Giorgia (56) | One lamella image, its four masks flick over it; brain tissue and placenta beside it at the end; 2 s hold on "right?" | Animation (part 1) | No |
+| 0:36–0:59 | 23 s | 2a. The search and three questions | Fred (57) | Wall of 40 techniques goes grey to three; the three slide onto the lamella; "one solid piece" | Animation (part 2); Will's timeline dots if he says yes | No |
+| 0:59–1:04 | 5 s | 2b. The error map | Fred (12) | Error map appears on one mask | Animation, or real clip 4 | No |
+| 1:04–1:25 | 21 s | 3. The loop | Yoel (56) | Yoel's 7-shot list in the script note, Yoel as a round picture bottom left | Clips 1 and 2 (to re-record) | Rough cut exists (old name) |
+| 1:25–1:39 | 14 s | 4a. Tiny mistakes, 68 vs 25 | Will (34) | Two masks overlaid, zoom to the few different pixels; 68 against 25 | Animation (part 4) | No |
+| 1:39–1:47 | 8 s | 4b. How careful | Will (17) | Dial: cautious 19/0, balanced 26/1, lenient 28/2; small "3D order 0.98 and 0.96" (or Will's 3D renders) | Animation; renders need Will's yes | No |
+| 1:47–1:59 | 12 s | 4c. Better models | Will (32) | Two falling lines, 5.5 → 3.1 and 5.5 → 3.8 | Animation | No |
+| 1:59–2:09 | 10 s | 5a. People stay in | Fred (25) | The whole loop once more | Clip 1 again | First to cut |
+| 2:09–2:15 | 6 s | 5b. Any lab can run it | Yoel (15) | Install line typed, the tool opens | Clip 3 (to record) | No |
+| 2:15–2:24 | 9 s | 5c. End card | Giorgia (10) | Four faces, name, link, QR code; music out | Animation + webcams | Link not public yet |
+
+Things the skeleton shows: part 4 is the longest (34 s) and all animation, so it is the biggest build; part 3 is the only part with footage half-made; nothing in 0:00–0:13 can be finished until the name is final and the webcams are in.
+
+## Software (proposal, Fred's Claude, 17 Dec; Fred decides)
+
+Checked on Fred's laptop on 17 Dec: Windows 11, Intel Iris Xe graphics (no separate graphics card), 16 GB memory. Only Clipchamp is installed; no ffmpeg, Node or Python yet.
+
+- **Animations, captions, end card: HyperFrames** (Yoel's recommendation, https://github.com/heygen-com/hyperframes). Each shot is an HTML page that an agent can write from the repo's numbers and re-render when a number changes; it can use the tool's own CSS (font Inter, the tool's colours), which settles the look. Needs **Node.js 22 or later and ffmpeg** (it renders frames in headless Chrome and joins them with ffmpeg). Render each shot as its own MP4 at 1920×1080, named by its row above (`1c-problem.mp4`), so the editor only places them.
+- **The edit: Clipchamp for tonight** (already installed, light on this laptop, 1080p export, captions from speech). DaVinci Resolve (free) is the better editor, but heavy on integrated graphics and slow to learn; worth it only if Fred already knows it. Round face pictures and captions are made in HyperFrames, so the editor needs nothing special.
+- **Recording:** OBS Studio (free) for screen and webcam at once, or the Windows Camera app for the webcam takes.
+- **Voices:** Audacity (free, offline) to cut noise and level the takes. Online "enhance" services upload our voices: ask everyone first.
+- **Sound:** only music and sounds whose licence allows use in a public video (YouTube Audio Library, Pixabay, Freesound CC0); write each source and licence in the YouTube description.
+- **Subtitles:** YouTube's automatic ones, corrected by hand, or Clipchamp's.
+- **To install (all free, one line in PowerShell):** `winget install OpenJS.NodeJS.LTS Gyan.FFmpeg astral-sh.uv OBSProject.OBSStudio Audacity.Audacity`. Not done yet: waits for Fred's yes.
 
 ## Still to decide
 
