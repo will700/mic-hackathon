@@ -5,4 +5,4 @@ memory: 64G
 gpu: 0
 hours: 4
 outputs: workspaces/yoel/judge-v6/out
-status: pending
+status: running (started 2026-12-17 03:52 UK, unit team-yoel-v6-own-models-volumes, 64G cap)
