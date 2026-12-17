@@ -21,7 +21,7 @@ State at 21:30 (Will): 2:10; Fred's, Will's and Yoel's own voices and faces are 
 - [ ] Every number is in "Get these right" in the script note; no holdout images shown except the counted result
 - [ ] Somebody who has not seen it watches it once
 - [ ] On YouTube (the new channel named after the tool), captions uploaded as a file, opened once logged out
-- [ ] The URL is written down here: ______
+- [x] The URL is written down here: https://www.youtube.com/watch?v=qPiZsD8Tyc8 (added to `workspaces/yoel/public/build.py` and rebuilt on `submission`)
 
 ### Two-page write-up (Google Doc or PDF, 2 pages at most, "anyone with the link can view")
 **Owners: Giorgia and Will. A full draft, exactly two pages, is in the repo since 21:15 (Fred with Claude): `workspaces/fred/writeup/summary.pdf`, source `summary.tex`, how to change it in the `README.md` there.** It is built only from numbers already checked in the public README and its evidence page, and it agrees with Will's 500-word text (`2026-12-17-submission-description.md`). If Giorgia or Will have their own draft elsewhere, merge the two into one: don't hand in both.
