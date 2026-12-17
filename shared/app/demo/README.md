@@ -63,7 +63,7 @@ With samples:
 - The images of volumes and the masks of the placenta are too large for a free web host (100 MB for all), so Export has no such parts there and says so.
 - The tour runs on the lamella images from the start. Check it with `uv run shared/app/test_tour.py --url http://127.0.0.1:8344/`. Back to the first page ends it. Who has answered something there gets a copy for it, and comes back to their own answers after it.
 
-With the visitor's own folder:
+With the visitor's own folder, it is the same judge as in the installed tool: judge v7 needs no model file, so nothing is missing in a browser. What differs:
 
 - One image at a time. A lamella image takes 1.5 to 2 s, the organisers' 169 images a bit over 5 minutes, a volume of 512 x 512 x 135 with 8 masks 40 s. The first images can be checked after 30 s.
 - Volumes up to about that size, as a page gets 4 GB of memory at most. A larger one goes to the person, with the reason.
