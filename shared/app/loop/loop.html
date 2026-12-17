@@ -60,10 +60,9 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 #hand { position: fixed; z-index: 4; left: 0; top: 0; pointer-events: none; transition: opacity calc(.2s * var(--slow, 1)); will-change: transform; }
 #hand svg { display: block; width: 34px; height: 34px; margin: -3px 0 0 -5px; filter: drop-shadow(0 2px 4px rgb(0 0 0 / .4)); transform-origin: 5px 3px; }
 #hand i { position: absolute; left: -24px; top: -24px; width: 48px; height: 48px; border-radius: 50%; border: 4px solid var(--go); opacity: 0; }
-#hand b { position: absolute; left: 34px; top: 22px; width: max-content; max-width: 340px; background: var(--ink); color: var(--paper); font-size: 17px; line-height: 1.35; font-weight: var(--medium); padding: 8px 14px; border-radius: 8px; box-shadow: 0 4px 16px rgb(0 0 0 / .3); transform-origin: 0 0; }
-#hand b:empty { display: none; }
-#hand.left b { left: auto; right: 24px; transform-origin: 100% 0; }
-#hand.up b { top: auto; bottom: 46px; }
+/* What the pointer says has one place: in our own line at the top, so it never lies on anything of the tool. measure() checks that */
+#caption { position: absolute; left: 50%; top: 50%; translate: -50% -50%; white-space: nowrap; background: var(--ink); color: var(--paper); font-size: clamp(15px, 1.25vw, 24px); line-height: 40px; font-weight: var(--medium); padding: 0 20px; border-radius: 8px; }
+#caption:empty { display: none; }
 </style>
 
 <main id="canvas" aria-label="The loop, as a canvas">
@@ -77,7 +76,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
     <section class="node" id="pile"><span class="big num">0</span><h2>Set aside</h2><p>Another try did not help. Good examples to train on.</p><div class="grid"></div></section>
   </div>
 </main>
-<div id="hand" hidden><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 2l7.5 19 2.6-7.9L21 10.5z" fill="#1f1f1f" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg><b role="status"></b></div>
+<div id="hand" hidden><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 2l7.5 19 2.6-7.9L21 10.5z" fill="#1f1f1f" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
 <header class="bar">
   <button class="btn" id="out" hidden>Back to the loop</button>
   <span class="brand">The loop</span>
@@ -87,6 +86,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
   <button class="btn" id="pause">Pause</button>
   <button class="btn" id="again">Start again</button>
   <button class="btn main" id="check" hidden></button>
+  <b id="caption" role="status"></b>
 </header>
 
 <script>
@@ -212,30 +212,42 @@ let acting = false;
 let at = { x: 0, y: 0 }, trip = 0;
 function spot(el) {  // where something is on the screen. Inside the tool: where it will be once the camera has stopped
   const b = el.getBoundingClientRect();
-  if (el.ownerDocument === document) return { x: b.left + b.width * .6, y: b.top + b.height * .6 };
+  if (el.ownerDocument === document) return { x: b.left + b.width * .6, y: b.top + b.height * .85 };  // under the words, not on them
   const c = inside ? near() : cam, k = c.z * W / innerWidth;
-  return { x: c.x + (b.left + Math.min(b.width * .5, 420)) * k, y: c.y + (b.top + b.height * .6) * k };
+  return { x: c.x + (b.left + b.width * (b.width > 200 ? .9 : .5)) * k, y: c.y + (b.top + b.height * .8) * k };
 }
 function put(p) { at = p; hand.style.transform = `translate(${p.x}px, ${p.y}px)`; }
 function glideTo(to) {  // a slight bow, as a hand does, and longer ways take a little longer
   const me = trip += 1, from = at, dx = to.x - from.x, dy = to.y - from.y, far = Math.hypot(dx, dy);
   return run(Math.min(1.6, .9 + far / 1500), (p) => { const bow = Math.sin(Math.PI * p) * .07; put({ x: from.x + dx * p + dy * bow, y: from.y + dy * p - dx * bow }); }, () => me !== trip);
 }
-function say(text) {
-  const b = $('b', hand);
-  b.textContent = text;
-  if (!text) return;
-  hand.classList.toggle('left', at.x > innerWidth - 400);
-  hand.classList.toggle('up', at.y > innerHeight - 130);
-  move(b, [{ opacity: 0, scale: .95 }, { opacity: 1, scale: 1 }], .45, LAND);
-}
 const SHORT = location.hash === '#short', HURRY = SHORT ? .6 : 1;  // the short film: one look, one answer
+let about = null, faults = new Set();  // about: is what the caption speaks about still there?
+function say(text, there) {
+  const b = $('#caption');
+  b.textContent = text; about = text ? there : null;
+  if (text) move(b, [{ opacity: 0 }, { opacity: 1 }], .35, 'ease-out');
+}
+// Twice a second while a caption is there: it lies on no word and no button, here or in the tool, it fits, and it leaves with what it speaks about
+function measure() {
+  const b = $('#caption'), c = b.getBoundingClientRect(); if (!b.textContent) return;
+  const f = frame.getBoundingClientRect(), k = f.width / innerWidth, bad = (why) => faults.add(`"${b.textContent}" ${why}`);
+  if (c.left < 0 || c.right > innerWidth || c.top < 0) bad('does not fit');
+  if (about && !about()) bad('stays longer than what it speaks about');
+  for (const d of inside ? [document, page()] : [document]) for (const el of d.querySelectorAll('body *')) {
+    if (el === b || hand.contains(el) || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || ![...el.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) && !el.matches('button, input, select')) continue;
+    const r = d.createRange(); r.selectNodeContents(el); const a = (el.matches('button, a, input, select') ? el : r).getBoundingClientRect();
+    const [x, y, z] = d === document ? [0, 0, 1] : [f.left, f.top, k];
+    if (a.width && a.left * z + x < c.right && a.right * z + x > c.left && a.top * z + y < c.bottom && a.bottom * z + y > c.top) bad(`lies on "${(el.textContent || el.id).trim().slice(0, 40)}"`);
+  }
+}
+setInterval(measure, 500);
 async function point(find, text, read = 1500) {  // go there, say why, and give people time to read it
   const el = find();
   if (!el || !acting) throw 0;
   say('');
   await glideTo(spot(el));
-  say(text);
+  say(text, () => el.isConnected && el.getClientRects().length);
   await wait(read * HURRY);
   if (!acting) throw 0;
 }
@@ -257,7 +269,7 @@ function better() {
   if (side == null) throw new Error(`No answer for ${says}`);
   return 'AB'[side];
 }
-async function tap(find, text, read) { await seen_(find); await point(find, text, read); await press(find()); }
+async function tap(find, text, read) { await seen_(find); await point(find, text, read); await press(find()); say(''); }  // the caption leaves with the click
 async function demo() {
   const waits = [...place].filter(([id, p]) => p.to === 'review' && rowOf(id)).map(([id]) => id);
   const one = waits.find((id) => ['img_0019', 'img_0020', 'img_0115', 'img_0149'].includes(id)) || waits[0];  // its three neighbours show the series
@@ -279,16 +291,15 @@ async function demo() {
     await enter(one);
     // 1. One look is enough, and the tool offers the same place again
     if (!SHORT) {
-      await tap(doc('[data-look="error"]'), 'Where could the mask be wrong? Darker red: more likely.', 1800);
+      await tap(doc('[data-look="error"]'), '', 300);
       await blend(() => doc('[data-look="error"]')().click());
-      await wait(2600);
+      say('Where could the mask be wrong? Darker red: more likely.', doc('[data-look="error"]'));
+      await wait(3600);
     }
     await tap(doc('[data-do="accept"]'), 'Nothing here is clearly wrong. The person accepts the mask.', 2200);
-    say('');
     await blend(() => doc('[data-do="accept"]')().click());
     if (waits.length > 3) {
       await tap(doc('#take'), 'Three more images show the same place. One click for all three.', 3600);
-      say('');
       await blend(() => doc('#take')().click());
     }
     // 2. The next one opens by itself, the worst first. A or B, until no clear place is left
@@ -305,15 +316,14 @@ async function demo() {
         continue;
       }
       const side = `[data-ab="${better()}"]`;
-      if (first) await tap(doc(side), 'The next image opens with a question. Which border fits it better?', 4200); else { say(''); await glideTo(spot(doc(side)())); await press(doc(side)()); }
+      if (first) await tap(doc(side), 'The next image opens with a question. Which border fits it better?', 4200); else { await glideTo(spot(doc(side)())); await press(doc(side)()); }
       doc(side)().click();
       await wait(850);
-      if (SHORT) { if (asks()) { say(''); await tap(doc('#now'), '', 0); doc('#now')().click(); await wait(700); } break; }
+      if (SHORT) { if (asks()) { await tap(doc('#now'), '', 0); doc('#now')().click(); await wait(700); } break; }
     }
     const done = () => page().querySelector('[data-do="corrected"], [data-do="accept"]');
     await seen_(done);
     await tap(done, doc('[data-do="corrected"]')() ? 'The mask now fits the answers. The person accepts it.' : 'The mask that fits the answer is now first. The person accepts it.', 2800);
-    say('');
     await blend(() => done().click());
     await wait(900 * HURRY);
     await point(() => $('#out'), SHORT ? '' : 'Back to the loop, to see where they go.', SHORT ? 0 : 1600);
@@ -321,10 +331,10 @@ async function demo() {
     say('');
     hand.style.opacity = 0;
     await leave();
-    document.body.dataset.shown = 'yes'; document.body.dataset.took = Math.round(performance.now() / 1000 / SLOW);  // for record.mjs
-  } catch (e) { if (e) { document.body.dataset.shown = e.message; throw e; } } finally { if (held && state.paused) await post('pause'); acting = false; hand.hidden = true; hand.style.opacity = ''; buttons(); }
+    document.body.dataset.shown = faults.size ? [...faults].join('; ') : 'yes'; document.body.dataset.took = Math.round(performance.now() / 1000 / SLOW);  // for record.mjs
+  } catch (e) { if (e) { document.body.dataset.shown = e.message; throw e; } } finally { if (held && state.paused) await post('pause'); acting = false; say(''); hand.hidden = true; hand.style.opacity = ''; buttons(); }
 }
-for (const what of ['pointerdown', 'keydown']) addEventListener(what, (e) => { if (acting && e.isTrusted) { acting = false; hand.hidden = true; } }, true);  // the person takes over
+for (const what of ['pointerdown', 'keydown']) addEventListener(what, (e) => { if (acting && e.isTrusted) { acting = false; say(''); hand.hidden = true; } }, true);  // the person takes over
 
 canvas.addEventListener('wheel', (e) => {
   e.preventDefault();
@@ -430,7 +440,7 @@ function buttons() {
   $('#check').textContent = n === 1 ? 'Check 1 image' : `Check ${n} images`;
   $('#pause').textContent = state.paused ? 'Go on' : 'Pause';
   const taken = (state.total || 0) - (state.left || 0);
-  $('#line').textContent = state.gone ? 'The program behind this page has stopped.' : inside ? 'This is the real tool, running. What you decide goes back into the loop.' : acting ? 'A check, step by step. The rest of the loop waits.' : state.paused ? 'Paused' : `${taken} of ${state.total || 24} images. The tool, its judge and its decisions are real. The microscope and the models replay files.`;
+  $('#line').textContent = state.gone ? 'The program behind this page has stopped.' : acting ? (inside ? 'The real tool, running' : 'The rest waits') : inside ? 'This is the real tool, running. What you decide goes back into the loop.' : state.paused ? 'Paused' : `${taken} of ${state.total || 24} images. The tool, its judge and its decisions are real. The microscope and the models replay files.`;
 }
 async function poll() {
   try {
