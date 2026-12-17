@@ -4,7 +4,7 @@ _2026-12-17, Yoel with Claude. Source: the team call of 17 Dec, steers from Yoel
 
 Change any line that doesn't sound like you; keep the numbers and the limits as they are.
 
-**One sentence, one picture (Yoel with Claude, 17 Dec, 16:00).** Each sentence is on a line of its own now, and each has its own picture that starts with it (`shared/video/words-and-pictures.md`). So a sentence can be recorded, moved or cut alone. **If our real voices take more than two minutes, cut these first, in this order:** "In 3D, a weighted vote wins.", "Ten random ones: 3.8.", "The question is the same in 2D and 3D, on any microscope." But keep one of the two about 3D. The lines of parts 1, 2 and 4 changed a little: the audience is scientists, so nothing basic is explained (Yoel), the judge's outputs are named (the brief asks for the ranking), and Will's dial now says what it shows. Numbers as before. Checked on the 132 dev images: a vote puts the corrected mask first in about 30% (29 to 34%), the fit to the image in 61%, guessing 25%; where two models are wrong, they are wrong in the same pixels far more often than by chance (median 190 times), so "correlated errors" is right.
+**One sentence, one picture (Yoel with Claude, 17 Dec, 16:00).** Each sentence is on a line of its own now, and each has its own picture that starts with it (`shared/video/words-and-pictures.md`). So a sentence can be recorded, moved or cut alone. **If our real voices take more than two minutes, cut these first, in this order:** "Ten random ones: 3.8.", "The question is the same in 2D and 3D, on any microscope.", then the half sentence about the four audits. The lines of parts 1, 2 and 4 changed a little: the audience is scientists, so nothing basic is explained (Yoel), the judge's outputs are named (the brief asks for the ranking), and Will's dial now says what it shows. Numbers as before. Checked on the 132 dev images: a vote puts the corrected mask first in about 30% (29 to 34%), the fit to the image in 61%, guessing 25%; where two models are wrong, they are wrong in the same pixels far more often than by chance (median 190 times), so "correlated errors" is right.
 
 **Changes from the review of 17 Dec (Will, Fred and Yoel; notes shared by Yoel; made by Will with Claude, ~15:45):** part 1 now opens on "how do you know which segmentation models are good?", asks "which is best?" instead of "which one was corrected by a person?", and says before the 3D part that the question comes up in 2D and 3D on every microscope and sample; Fred's lines are more technical (correlated errors, weighted consensus, a brightness and texture model per material), and every line was tightened again to stay under 2:00; the vesicle scores and the image-fit film are out of part 2, the 2D scores stay. In the edit: the techniques film stops after the lamella bars, 2b shows the simple judge v7 picture, and a "Literature review: Valency" line sits under the 40 papers.
 
@@ -57,21 +57,17 @@ _Changed 17 Dec, ~14:40 (Will: "techniques oversimplifies what we tested and wha
 
 *On screen: `2a_techniques_manim` (29 s, Manim): the 40 techniques as papers, the 219 experiments as dots over three days, then the 40 in their 8 families (two greyed: they need the model, or two halves of the data), then a bar for each thing we tried on the lamellae, coloured kept, dropped or left out, then the vote again on vesicles, then the recipe per object.*
 
-**FRED:** Using Valency, we reviewed forty methods, then ran over two hundred experiments.
+**FRED:** Using Valency, we reviewed forty published methods.
 
-**FRED:** On 2D lamellae, a majority vote barely beats guessing: the models make correlated errors.
+**FRED:** We tested them in over two hundred experiments, and four independent audits re-derived our early findings from the raw data.
 
-**FRED:** Checking each mask against the image works twice as well.
+**FRED:** On our 2D lamellae, the best check learns what each material looks like where the masks agree, then scores each mask where they differ.
 
-**FRED:** In 3D, a weighted vote wins.
+**FRED:** On our 3D volumes, a weighted vote works best: each mask is compared with a consensus of the others.
 
-*On screen: `2a_judge_v7` (13 s): one row per object, each giving an order, an error map and a verdict. (Review of 17 Dec: the image-fit film `2a_judge_inside` is out; simple pictures, more technical words.)*
+**FRED:** Grounded uses the best one for each dataset, and gives a ranking, an error map and a verdict.
 
-**FRED:** The judge models each material's brightness and texture where the masks agree.
-
-**FRED:** Where they disagree, it scores how well the image supports each one.
-
-**FRED:** Out come a ranking, an error map and a verdict.
+_Changed 17 Dec, ~17:00 (Will and Fred's review of the 1:59.9 film; Will with Claude; a draft until Fred has said the lines). The bars 25 / 31 / 61 and "a majority vote barely beats guessing" are out: one dataset of three, dev images only, and they read as a promise; part 4 has 68 against 25 on held-back images. In their place: one technique that works on our 2D data and one on our 3D data, about the same time each, each with the paper it builds on (image fit: Zhang et al. 2008, CVIU; the vote: STAPLE, Warfield et al. 2004, IEEE TMI; both checked against Crossref and against `judge/v7/checks.py` and `volumes.py`), and worded as "on our data". The judge is no longer described as one technique. "Four independent audits": `docs/notes/2026-12-15-findings-audit.md`._
 
 *On screen: `2a_judge_volumes` (17 s, Manim, volumes in 3D): eight vesicle masks around a vote, their scores and the true scores; ten placenta masks with their weights, the copy that counts once; two masks and a question mark.*
 
