@@ -6,9 +6,10 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// --short: the same loop in about 40 seconds, with one look at images that look the same and one A or B.
+// --short: the same loop in about 40 seconds, with one look at images that look the same and one image with questions.
+// --quiet: without captions, for somebody who speaks over it. --big: twice as many pixels each way, to zoom in later.
 // --check: OUT is a folder. Nothing is filmed, it plays at its own speed, saves a picture with each caption, and says if one lies on a word or a button.
-const short = process.argv.includes('--short'), check = process.argv.includes('--check'), [out, slow = check ? '1' : '8'] = process.argv.slice(2).filter((x) => !x.startsWith('--')), SLOW = Number(slow) * (short ? 1.15 : 1), PORT = 8339, [WIDE, HIGH] = [1920, 1080], MOST = 180, AFTER = short ? 3 : 14;  // seconds of film
+const short = process.argv.includes('--short'), check = process.argv.includes('--check'), quiet = process.argv.includes('--quiet'), big = process.argv.includes('--big') ? 2 : 1, [out, slow = check ? '1' : '8'] = process.argv.slice(2).filter((x) => !x.startsWith('--')), SLOW = Number(slow) * (short ? 1.15 : 1), PORT = 8339, [WIDE, HIGH] = [1920, 1080], MOST = 180, AFTER = short ? 3 : 14;  // seconds of film
 if (!out) { console.error('Say where the film goes: node record.mjs OUT.mp4 [slower]'); process.exit(2); }
 const browser = (...a) => execFileSync('agent-browser', a, { encoding: 'utf8' }).trim(), wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const loop = spawn('uv', ['run', join(dirname(fileURLToPath(import.meta.url)), 'run.py'), '--no-browser', '--port', PORT, '--slow', slow, ...(short ? ['--short'] : [])], { stdio: ['ignore', 'pipe', 'inherit'] });
@@ -33,10 +34,10 @@ try {
     last = Buffer.from(params.data, 'base64');
   };
   send('Page.enable');
-  send('Emulation.setDeviceMetricsOverride', { width: WIDE, height: HIGH, deviceScaleFactor: 1, mobile: false });
-  send('Page.navigate', { url: `http://127.0.0.1:${PORT}/loop/#${short ? 'short' : 'show'}` });
+  send('Emulation.setDeviceMetricsOverride', { width: WIDE, height: HIGH, deviceScaleFactor: big, mobile: false });
+  send('Page.navigate', { url: `http://127.0.0.1:${PORT}/loop/${quiet ? '?quiet' : ''}#${short ? 'short' : 'show'}` });
   await wait(1500);
-  send('Page.startScreencast', { format: 'jpeg', quality: 94, maxWidth: WIDE, maxHeight: HIGH });
+  send('Page.startScreencast', { format: 'jpeg', quality: 94, maxWidth: WIDE * big, maxHeight: HIGH * big });
   const start = Date.now(), film_ = () => (Date.now() - start) / 1000 / SLOW;
   while (!shown && film_() < MOST) { await wait(1000); send('Runtime.evaluate', { expression: 'document.body.dataset.shown' }); }
   if (shown !== 'yes') console.error(`The check did not come to its end: ${shown || 'it took too long'}`);
@@ -59,7 +60,7 @@ async function captions(ws) {
   const read = async (what) => (await ask('Runtime.evaluate', { expression: what })).result.value;
   mkdirSync(out, { recursive: true });
   await ask('Emulation.setDeviceMetricsOverride', { width: WIDE, height: HIGH, deviceScaleFactor: 1, mobile: false });
-  await ask('Page.navigate', { url: `http://127.0.0.1:${PORT}/loop/#${short ? 'short' : 'show'}` });
+  await ask('Page.navigate', { url: `http://127.0.0.1:${PORT}/loop/${quiet ? '?quiet' : ''}#${short ? 'short' : 'show'}` });
   for (const start = Date.now(); Date.now() - start < MOST * 1000; await wait(100)) {
     const text = await read(`document.querySelector('#caption')?.textContent ?? ''`), shown = await read('document.body?.dataset.shown');
     if (text && text !== last) { await wait(450); const { data } = await ask('Page.captureScreenshot', { format: 'png' }); writeFileSync(join(out, `${short ? 'short' : 'long'}-${String(i += 1).padStart(2, '0')}.png`), Buffer.from(data, 'base64')); console.log(`${i}. ${text}`); }

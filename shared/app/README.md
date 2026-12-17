@@ -222,7 +222,7 @@ To film that: `node shared/app/loop/record.mjs OUT.mp4`. 1920 x 1080, about 1 mi
 it. If the story does not play to its end, the command says so and fails.
 
 The captions stand in the loop's own line at the top and nowhere else. While it plays, the page measures that each one lies on no word and no button, fits, and leaves with what it speaks about. If not, the recording fails and says which. Only that, without a film, in two minutes:
-`node shared/app/loop/record.mjs FOLDER --check [--short]`, with a picture of each caption in FOLDER.
+`node shared/app/loop/record.mjs FOLDER --check [--short]`, with a picture of each caption in FOLDER. For somebody who speaks over it: `--quiet`, without captions, and `--big`, at 3840 x 2160.
 
 With `--short` behind it, the same loop in about 40 seconds, for a video: one image is sent back and gets better, the images that look the same, one A or B, and back. Seen from outside, the tool is covered by a card that says in large letters what it does now, as its own screen is
 too small to read there. The card goes away as the camera goes in.
