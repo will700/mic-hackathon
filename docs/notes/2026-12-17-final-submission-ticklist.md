@@ -51,7 +51,7 @@ State: branch `submission` exists with README, `LICENSE` (MIT), the app and both
 - [ ] Will, Fred and Giorgia have each said yes to the repo going public with its history (commit e-mail addresses and everything in `workspaces/` and `docs/` become readable). Yoel: yes
 - [ ] `VIDEO` and `SUMMARY` filled in `workspaces/yoel/public/build.py` and pushed to `main`
 - [ ] `submission` rebuilt and pushed; the build prints no "DO NOT SUBMIT YET"
-- [ ] A copy of the release `video-media` zips kept on a laptop, then the release deleted
+- [x] A copy of the release `video-media` zips kept on a laptop, then the release deleted (Will, 17 Dec, 22:15: backed up with verified SHA256 on Will's workstation, then `video-media` release and tag deleted)
 - [ ] Will: default branch set to `submission`
 - [ ] Will: repository made public
 - [ ] Logged out: the README shows working demo, video and summary links, and both CSV links open
