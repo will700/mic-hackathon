@@ -24,12 +24,15 @@ Opened from disk, without a web server, it cannot load its files.
 Any host for plain files will do, also in a folder of a bigger site. For example, as the explorer:
 
 ```
-vercel deploy data/_work/demo-site --prod
+mkdir -p data/_work/publish && cp -R data/_work/demo-site data/_work/publish/maskcheck-demo
+vercel deploy data/_work/publish/maskcheck-demo --prod --yes --scope YOUR-TEAM
 ```
+
+The name of the folder becomes the name of the project, so the address is https://maskcheck-demo.vercel.app if nobody has it by then.
 
 **Is the repository public now?** Set `PUBLIC = True` in `build.py` and build again. Until then the first page and the docs say "The code will be public with our submission" where they would lead to it, and the build stops if a link to it is left.
 
-That puts it on the open internet. The first time it asks for the name of the site, and later builds keep it. **Ask Yoel first.** Build again right before, so it has the newest page and judge.
+That puts it on the open internet. **Ask Yoel first.** Build again right before, so it has the newest page and judge.
 
 ## How it works
 
