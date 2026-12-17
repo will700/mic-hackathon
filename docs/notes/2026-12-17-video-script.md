@@ -35,7 +35,7 @@ Change any line that doesn't sound like you; keep the numbers and the limits as 
 
 *Cut to one lamella image. Its four masks flick over it. Brain tissue and placenta appear beside it at the end.*
 
-**GIORGIA:** In all fields of science, segmentation models are a handy tool when you have too much data to go through by hand. But the catch is there is no ground truth to compare the model against. How do you know if it got it right? Here are four masks of the same image. One was corrected by a person. It's really hard to tell which, right?
+**GIORGIA:** Segmentation models are used everywhere, from hospital scans to satellite images to microscopes, whenever there's too much data to label by hand. The catch is there is no ground truth to compare against. How do you know if it got it right? Here are four masks of the same microscope image. One was corrected by a person. It's really hard to tell which, right?
 
 ### 2. How it judges (Fred)
 
