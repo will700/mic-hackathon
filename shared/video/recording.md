@@ -30,6 +30,29 @@ Open **[teleprompter.html](teleprompter.html)** by double-clicking it in your co
 
 Don't chase the words if you fall behind. The clip can be cut to your voice, not the other way round.
 
+## Cut it tight
+
+People who make short videos rarely use one long shot. They cut out every pause, so that each phrase starts exactly with its picture. We do the same (Yoel, 17 Dec). One command does it for a whole recording:
+
+```
+uv run shared/video/scenes/talk.py RECORDING WILL WORK OUT
+```
+
+`WORK` holds the working files of the scenes ([scenes/README.md](scenes/README.md)). You get each of your parts twice: only your head, and the finished part with the pictures. Yoel's are in `workspaces/yoel/recording/`.
+
+What it does, and what to do if you cut by hand:
+
+1. **Cut on the sound, not on the words of a transcript.** A transcript is up to half a second off. Cut just before the first sound (0.07 s) and just after the last (0.12 s), so that no breath or consonant is lost.
+2. **Make all pauses the same.** At most 0.2 s inside a sentence and 0.3 s between two. Yoel's 24.1 seconds became 20.8 without speaking faster.
+3. **Take the best take of each sentence,** not the best whole take. The command keeps the last one that fits the script, so after a mistake just say the sentence again.
+4. **Hide the jump.** Every second piece is 3.5% closer. Without that a cut looks like a fault, and with more it looks restless.
+5. **Then draw the pictures to the cut voice,** never the other way round. A picture starts about 0.1 s before its phrase.
+6. **Fade the sound in and out over a hundredth of a second** at each cut, or it clicks.
+7. **Check the mirror.** Many webcams record mirrored. If writing in the background is backwards, add `--flip`.
+8. **Leave room around the head.** `--crop LEFT,TOP,SIDE` sets the square. Head and shoulders are better than only a face.
+
+Listen once with your eyes closed afterwards: you should not hear a single cut.
+
 ## If you want it as a video file
 
 Yoel's version is a film with the words in it, for playing in any player: `node render.mjs FILM out.mp4 --words` in `workspaces/yoel/part3-film/`. That only works for films made there. For all others, use the page.

@@ -370,6 +370,7 @@ no replies stacked inside a bullet.
 - **Open questions** (one line each; the evidence is in the file named):
   - **Will:**
     - **The video (Yoel, 17 Dec, 16:10): whole, in one look, 1:59.9, with a machine voice.** Everything: `shared/video/README.md`. Left for all four: read your own lines in the script (some changed), record voice and face (`shared/video/recording.md`), and check your name card (`shared/video/scenes/people.json`).
+    - **Yoel's parts are recorded and finished (17 Dec, 16:28):** `workspaces/yoel/recording/s3-preview.mp4` (20.75 s) and `s5b-preview.mp4` (5.5 s), with voice, head and pictures. Please put them in the edit with their own sound, in place of `s3` and `s5b` and the machine voice there. **The same for everybody else's recording:** `shared/video/scenes/talk.py`, explained in "Cut it tight" in `shared/video/recording.md`.
     - **Two new tests in the queue (17 Dec):** a stranger's run from a fresh clone, and the first-day brightness check on the 37 held-back images beside judge v7 (needs all four's yes). `python3 shared/test-queue/tq.py`.
     - Yes or no (day-run Claude, 14:30): the fix of the lamella reject step went into `judge_with_reference` itself, so the verdicts of
       the judge in the app changed (33 lamella masks sent back, 97% truly bad; before, 5). Say no and it moves into a new function.

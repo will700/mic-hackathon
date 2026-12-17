@@ -12,6 +12,7 @@ Every sentence has its own picture, and the picture starts when the sentence doe
 | `render.mjs` | Draws the scenes. With `--at=1,3.5` it only takes stills |
 | `all.sh` | Everything in one go: voice, scenes, film |
 | `voice.py` | Cuts one recording into one file for each sentence |
+| `talk.py` | One recording in, your finished parts out: cut tight, pictures drawn to your voice, your head in the corner. Changes nothing in the film itself |
 | `people.json` | Names and second lines of the opening. **Correct your own** |
 
 ## Change something
