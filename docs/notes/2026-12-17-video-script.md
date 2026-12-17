@@ -59,13 +59,13 @@ _Changed 17 Dec, ~14:40 (Will: "techniques oversimplifies what we tested and wha
 
 **FRED:** Using Valency, we reviewed forty published methods for scoring a segmentation.
 
-**FRED:** Then we ran over two hundred experiments on our data.
+**FRED:** Then we ran over two hundred experiments on our own compute.
 
-**FRED:** One finding: on our 2D lamellae, the best check learns what each material looks like where the masks agree, then scores each mask where they differ.
+**FRED:** One example finding: on our 2D lamellae, image fit is the best check: it learns what each material looks like where the masks agree, then scores each mask where they differ.
 
-**FRED:** Another: on our 3D volumes, a weighted vote works best, where each mask is compared with a consensus of the others.
+**FRED:** Another: on our 3D vesicles, STAPLE, a weighted vote, works best: each mask is compared with a consensus of the others.
 
-**FRED:** For all forty methods, we noted where each works and where it breaks: it's on our GitHub.
+**FRED:** For more detail on all forty, check out our GitHub.
 
 **FRED:** Grounded uses the best one for each dataset, and gives a ranking, an error map and a verdict.
 
@@ -114,13 +114,15 @@ The film is in the repo: `workspaces/yoel/part3-film/yoel-part3.mp4` (21.5 s, no
 
 **WILL:** The masks we're evaluating agree on 99% of pixels, so we're hunting tiny mistakes.
 
-**WILL:** On 37 new lamella images, it ranks the best of four masks first 68% of the time.
+**WILL:** It's like marking a maths olympiad champion: you have to find the one answer they got wrong.
 
-**WILL:** That is a strict test: second best counts as a miss, though its first pick has only 0.1% of pixels wrong on average.
+**WILL:** On 37 new lamella images, it ranks the best of four masks first 68% of the time.
 
 *A dial: cautious, 19 of 37 accepted, 0 bad. Balanced, 26, 1 bad. Lenient, 28, 2 bad. Then small: "3D order 0.98 and 0.96, on 5 and 2 labelled volumes".*
 
-**WILL:** The tool accepts masks on its own, in three modes: the most cautious accepted 19 of 37 and none were bad; the most lenient accepted 28, and two were.
+**WILL:** The tool accepts masks on its own, in three modes: the most cautious accepted 19 of 37, and all 19 were good; the most lenient accepted 28, and 26 were good.
+
+_Changed 17 Dec, ~18:40 (Will's third pass): the techniques are named (image fit; STAPLE, and so "3D vesicles", as the placenta vote is weighted another way); the maths olympiad champion is back, in place of the "strict test" line; the dial counts the accepted masks that were good (19 of 19, 26 of 28); the end is "give it a go". **Yoel's parts 3 and 5 are his own recording now** (`workspaces/yoel/recording/`), so his lines are as he said them: only the caption under "The error map" is new ("The shade of red shows how likely it is wrong"), laid over his film in the edit._
 
 _Changed 17 Dec, ~18:00 (Will's second pass): "held back" is now "new" (37 lamella images not used to build the judge, scored once when it was final). "Guessing gets 25" is out; in its place why the test is strict: only the best of four near-identical masks counts, and the judge's first pick has 0.118% of pixels wrong on average (95% range 0.045 to 0.204%, same note). The dial line says that it is about what the tool accepts on its own. "With a new model, keep a person checking." is out (Will: its point was not clear)._
 
@@ -134,7 +136,7 @@ _Changed 17 Dec, ~17:30 (Will's review of the draft; Will with Claude). "On any 
 
 **YOEL:** It's open source, and your images never leave your computer.
 
-**GIORGIA:** So if you've got more images than people, try it.
+**GIORGIA:** So if you need to evaluate your segmentations, give it a go!
 
 **If it runs long,** cut first: Fred's line in part 5, then "You choose how careful it is" (the dial shows it).
 

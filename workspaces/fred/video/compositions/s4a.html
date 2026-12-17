@@ -6,17 +6,20 @@
     #s4a .fallback b { color:#1a1a18; font-size:64px; }
     #s4a video { position:absolute; left:0; top:0; width:1920px; height:1080px; object-fit:contain; }
     #s4a .note { position:absolute; left:80px; bottom:80px; font-size:29px; color:#525252; opacity:0; }
+    #s4a .cover { position:absolute; background:#f7f5ef; font-size:29px; line-height:1; color:#525252; letter-spacing:-.005em; white-space:nowrap; visibility:hidden; }
+    #s4a .cover span { position:absolute; left:5px; top:9px; opacity:0; }
   </style>
   <div id="s4a" data-composition-id="s4a" data-width="1920" data-height="1080">
-    <div class="fallback"><b>4a. Tiny mistakes: 68 against 25</b><span>Film not on this computer: s4a</span></div>
-    <video id="s4a-v0" class="clip" src="assets/media/s4a.mp4" muted playsinline data-start="0.000" data-duration="24.100" data-hf-media-start-basis="local" data-track-index="0" style="z-index:1"></video>
+    <div class="fallback"><b>4a. Tiny mistakes: 68%</b><span>Film not on this computer: s4a</span></div>
+    <video id="s4a-v0" class="clip" src="assets/media/s4a.mp4" muted playsinline data-start="0.000" data-duration="20.800" data-hf-media-start-basis="local" data-track-index="0" style="z-index:1"></video>
   </div>
   <script>
     // The card shows only while a film is not on this computer (films are too big for git, Fred); a film that loads hides it.
     const fb = document.querySelector("#s4a .fallback");
     document.querySelectorAll("#s4a video").forEach(v => { const hide = () => { fb.style.display = "none"; }; if (v.readyState >= 1) hide(); v.addEventListener("loadedmetadata", hide); });
     const tl = gsap.timeline({ paused: true });
-    tl.set({}, {}, 24.1);
+
+    tl.set({}, {}, 20.8);
     window.__timelines["s4a"] = tl;
   </script>
 </template>

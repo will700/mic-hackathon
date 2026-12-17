@@ -5,7 +5,7 @@ REPO = pathlib.Path(__file__).resolve().parents[3]; D = json.load(open(REPO / "s
 FIT = {"good": "fits", "partial": "partly", "poor": "poor fit"}; cell = lambda x: str(x).replace("|", "/").replace("\n", " ")
 out = ["# The 40 methods we reviewed, and where each fits", "",
        "_Made by `workspaces/will/video/methods_doc.py` from `shared/explorer/web/techniques.json`: change a method there, not here. The review was written on 15 Dec 2026, before our experiments (sources opened that day, mostly abstracts); which methods went into the judge was decided by testing, not by the papers._", "",
-       "Forty published ways to score a segmentation without the true answer, in eight families. For each: the paper, how well it fits our three datasets (lamella, 2D FIB-SEM; vesicles, 3D cryo-ET; placenta, 3D X-ray), and the assumption that can break it. What the judge in Grounded uses, and the paper behind each part: section 7 of [`notes/2026-12-15-targeted-literature.md`](notes/2026-12-15-targeted-literature.md). Our own results: [`notes/2026-12-16-best-results-by-deliverable.md`](notes/2026-12-16-best-results-by-deliverable.md).", ""]
+       "Forty published ways to score a segmentation without the true answer, in eight families. For each: the paper, how well it fits our three datasets (lamella, 2D FIB-SEM; vesicles, 3D cryo-ET; placenta, 3D X-ray), and the assumption that can break it. The literature review was done with Valency. Which of these went into the judge of Grounded was decided by testing: the judge uses image fit on lamellae (it builds on Zhang et al. 2008, below), STAPLE on vesicles, and a vote weighted by image fit on placenta.", ""]
 fam = collections.OrderedDict()
 for t in T: fam.setdefault(t["family"], []).append(t)
 for f, ts in fam.items():

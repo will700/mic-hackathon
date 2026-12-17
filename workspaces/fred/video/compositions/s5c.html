@@ -6,17 +6,20 @@
     #s5c .fallback b { color:#1a1a18; font-size:64px; }
     #s5c video { position:absolute; left:0; top:0; width:1920px; height:1080px; object-fit:contain; }
     #s5c .note { position:absolute; left:80px; bottom:80px; font-size:29px; color:#525252; opacity:0; }
+    #s5c .cover { position:absolute; background:#f7f5ef; font-size:29px; line-height:1; color:#525252; letter-spacing:-.005em; white-space:nowrap; visibility:hidden; }
+    #s5c .cover span { position:absolute; left:5px; top:9px; opacity:0; }
   </style>
   <div id="s5c" data-composition-id="s5c" data-width="1920" data-height="1080">
     <div class="fallback"><b>5c. End card</b><span>Film not on this computer: s5c</span></div>
-    <video id="s5c-v0" class="clip" src="assets/media/s5c.mp4" muted playsinline data-start="0.000" data-duration="4.500" data-hf-media-start-basis="local" data-track-index="0" style="z-index:1"></video>
+    <video id="s5c-v0" class="clip" src="assets/media/s5c.mp4" muted playsinline data-start="0.000" data-duration="5.300" data-hf-media-start-basis="local" data-track-index="0" style="z-index:1"></video>
   </div>
   <script>
     // The card shows only while a film is not on this computer (films are too big for git, Fred); a film that loads hides it.
     const fb = document.querySelector("#s5c .fallback");
     document.querySelectorAll("#s5c video").forEach(v => { const hide = () => { fb.style.display = "none"; }; if (v.readyState >= 1) hide(); v.addEventListener("loadedmetadata", hide); });
     const tl = gsap.timeline({ paused: true });
-    tl.set({}, {}, 4.5);
+
+    tl.set({}, {}, 5.3);
     window.__timelines["s5c"] = tl;
   </script>
 </template>

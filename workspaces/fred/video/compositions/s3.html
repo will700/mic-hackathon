@@ -6,17 +6,25 @@
     #s3 .fallback b { color:#1a1a18; font-size:64px; }
     #s3 video { position:absolute; left:0; top:0; width:1920px; height:1080px; object-fit:contain; }
     #s3 .note { position:absolute; left:80px; bottom:80px; font-size:29px; color:#525252; opacity:0; }
+    #s3 .cover { position:absolute; background:#f7f5ef; font-size:29px; line-height:1; color:#525252; letter-spacing:-.005em; white-space:nowrap; visibility:hidden; }
+    #s3 .cover span { position:absolute; left:5px; top:9px; opacity:0; }
   </style>
   <div id="s3" data-composition-id="s3" data-width="1920" data-height="1080">
-    <div class="fallback"><b>3. The tool</b><span>Film not on this computer: s3</span></div>
-    <video id="s3-v0" class="clip" src="assets/media/s3.mp4" muted playsinline data-start="0.000" data-duration="22.100" data-hf-media-start-basis="local" data-track-index="0" style="z-index:1"></video>
+    <div class="fallback"><b>3. The tool</b><span>Film not on this computer: s3-preview</span></div>
+    <video id="s3-v0" class="clip" src="assets/media/s3-preview.mp4" muted playsinline data-start="0.000" data-duration="20.800" data-hf-media-start-basis="local" data-track-index="0" style="z-index:1"></video>
+    <div id="s3-cover0" class="cover" style="z-index:3;left:975px;top:168px;width:800px;height:50px"><span>The shade of red shows how likely it is wrong</span></div>
   </div>
   <script>
     // The card shows only while a film is not on this computer (films are too big for git, Fred); a film that loads hides it.
     const fb = document.querySelector("#s3 .fallback");
     document.querySelectorAll("#s3 video").forEach(v => { const hide = () => { fb.style.display = "none"; }; if (v.readyState >= 1) hide(); v.addEventListener("loadedmetadata", hide); });
     const tl = gsap.timeline({ paused: true });
-    tl.set({}, {}, 22.1);
+
+    tl.set("#s3-cover0", { visibility: "visible" }, 9.9);
+    tl.fromTo("#s3-cover0 span", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.inOut" }, 10.05);
+    tl.to("#s3-cover0 span", { opacity: 0, duration: 0.2, ease: "power2.inOut" }, 12.92);
+    tl.set("#s3-cover0", { visibility: "hidden" }, 13.14);
+    tl.set({}, {}, 20.8);
     window.__timelines["s3"] = tl;
   </script>
 </template>

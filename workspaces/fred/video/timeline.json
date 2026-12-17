@@ -1,5 +1,5 @@
 {
-  "about": "The video's sections in order. The words are NOT here: build.mjs reads them from docs/notes/2026-12-17-video-script.md (Giorgia edits that), part = the '### N.' heading, lines = which spoken lines of that part (0 = first), all = every line. Length = the words at wordsPerSecond + beat (a silent hold), unless 'fixed' is set (a film of known length). Run `node build.mjs` after any change to this file or the script. A row with \"placeholder\": false keeps its hand-made compositions/<id>.html. A row with \"clips\" (Will, 17 Dec) plays those films from assets/media/<name>.mp4 back to back instead of a card: sped up to at most 1.5x when longer than the slot, then cut; the last holds its final frame. On Will's workstation build.mjs copies them in from data/_work/video/for-edit/. voiceSpeed (Yoel, 17 Dec): 0.97 makes the AI voice nearly as slow as we really talk, so the film has its true length.",
+  "about": "The video's sections in order. The words are NOT here: build.mjs reads them from docs/notes/2026-12-17-video-script.md (Giorgia edits that), part = the '### N.' heading, lines = which spoken lines of that part (0 = first), all = every line. Length = the words at wordsPerSecond + beat (a silent hold), unless 'fixed' is set (a film of known length). Run `node build.mjs` after any change to this file or the script. A row with \"placeholder\": false keeps its hand-made compositions/<id>.html. A row with \"clips\" (Will, 17 Dec) plays those films from assets/media/<name>.mp4 back to back instead of a card: sped up to at most 1.5x when longer than the slot, then cut; the last holds its final frame. On Will's workstation build.mjs copies them in from data/_work/video/for-edit/. voiceSpeed (Yoel, 17 Dec): 0.97 makes the AI voice nearly as slow as we really talk, so the film has its true length. recorded (Will, 17 Dec): a finished part with the speaker's own voice and face, made by shared/video/scenes/talk.py; it plays as it is, with its own sound, and the section is as long as the file. cover: words laid over a film, each {text, x, y, w, h, from, to} in pixels and seconds, on a patch in the page colour.",
   "script": "docs/notes/2026-12-17-video-script.md",
   "wordsPerSecond": 2.7,
   "rows": [
@@ -98,17 +98,29 @@
       "lines": "all",
       "placeholder": true,
       "picture": "The real app on the 132 dev images, then the loop. Yoel as a round picture, bottom left.",
-      "source": "workspaces/yoel/part3-film/, timed to the voice by shared/video/scenes/all.sh",
-      "status": "In the edit, timed to the voice (17 Dec, 16:00)",
+      "source": "workspaces/yoel/recording/ (his own voice and face, made by shared/video/scenes/talk.py)",
+      "status": "His finished part, as recorded (17 Dec)",
       "clips": [
-        "s3"
+        "s3-preview"
       ],
-      "beat": 0.5
+      "beat": 0.5,
+      "recorded": "workspaces/yoel/recording/s3-preview.mp4",
+      "cover": [
+        {
+          "text": "The shade of red shows how likely it is wrong",
+          "x": 975,
+          "y": 168,
+          "w": 800,
+          "h": 50,
+          "from": 9.9,
+          "to": 13.14
+        }
+      ]
     },
     {
       "id": "s4a",
       "label": "4a",
-      "title": "Tiny mistakes: 68 against 25",
+      "title": "Tiny mistakes: 68%",
       "part": "4",
       "lines": [
         0,
@@ -117,7 +129,7 @@
       ],
       "beat": 0.5,
       "placeholder": true,
-      "picture": "A mask, closer, the few wrong pixels; 37 new lamella images, 25 with the best mask first, 68%; then its first pick: 0.1% of pixels wrong.",
+      "picture": "A mask, closer, the few wrong pixels; an exam with one wrong answer; 37 new lamella images, 25 with the best mask first, 68%.",
       "source": "shared/video/scenes/ (scenes.html)",
       "status": "In the edit, timed to the voice (17 Dec, 16:00)",
       "clips": [
@@ -151,11 +163,12 @@
       "beat": 0.5,
       "placeholder": true,
       "picture": "The command, the tool on a computer.",
-      "source": "shared/video/scenes/ (scenes.html)",
-      "status": "In the edit, timed to the voice (17 Dec, 16:00)",
+      "source": "workspaces/yoel/recording/",
+      "status": "His finished part, as recorded (17 Dec)",
       "clips": [
-        "s5b"
-      ]
+        "s5b-preview"
+      ],
+      "recorded": "workspaces/yoel/recording/s5b-preview.mp4"
     },
     {
       "id": "s5c",

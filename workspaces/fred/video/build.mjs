@@ -78,6 +78,11 @@ const rows = T.rows.map(r => {
   const voice = picked.map(l => l.text).join(' ');
   const who = [...new Set(picked.map(l => l.who))];
   const base = T.voiceSpeed || 1;
+  // a finished part with the speaker's own voice (Will, 17 Dec): its sound is the voice, and the section is as long as the file
+  if (r.recorded) { const f = join(REPO, r.recorded), rel = `assets/voice/own/${r.id}-recorded.wav`, len = (existsSync(f) ? probe(f) : null) ?? LENGTHS[`${r.id}-recorded`];
+    if (existsSync(f)) { mkdirSync(join(HERE, 'assets', 'voice', 'own'), { recursive: true }); execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', f, '-vn', '-ac', '2', '-ar', '48000', join(HERE, rel)]); LENGTHS[`${r.id}-recorded`] = Math.round(len * 1000) / 1000; }
+    const seconds = Math.ceil(len * 10) / 10, row = { ...r, voice: voice || '(no line in the script)', speaker: who.join(', ') || '—', need: len, seconds, start: t, takes: [{ file: rel, len, at: 0 }] };
+    t = Math.round((t + seconds) * 10) / 10; return row; }
   let spoken = voiceRow(picked, base, r.id);
   // a section of fixed length (a film): speak a little faster if the voice would overrun it
   if (spoken && r.fixed && spoken.len > r.fixed - 0.2) spoken = voiceRow(picked, Math.min(1.25, Math.round(base * spoken.len / (r.fixed - 0.3) * 100) / 100), r.id) || spoken;
@@ -127,7 +132,7 @@ const FOR_EDIT = join(REPO, 'data', '_work', 'video', 'for-edit');
 mkdirSync(join(HERE, 'assets', 'media'), { recursive: true });
 // Where the films and pictures come from on Will's workstation: his for-edit folder (any depth) and Yoel's film in the repo.
 // The scenes timed to the voice come first (shared/video/scenes/README.md).
-const SOURCES = [join(REPO, 'shared', 'video', 'scenes', 'clips'), FOR_EDIT, join(REPO, 'workspaces', 'yoel', 'part3-film')];
+const SOURCES = [join(REPO, 'shared', 'video', 'scenes', 'clips'), FOR_EDIT, join(REPO, 'workspaces', 'yoel', 'part3-film'), join(REPO, 'workspaces', 'yoel', 'recording')];
 function find(dir, file) {
   if (!existsSync(dir)) return null;
   for (const e of readdirSync(dir, { withFileTypes: true })) {
@@ -173,10 +178,12 @@ function media(r) {
     #${id} .fallback b { color:${C.ink}; font-size:64px; }
     #${id} video { position:absolute; left:0; top:0; width:1920px; height:1080px; object-fit:contain; }
     #${id} .note { position:absolute; left:80px; bottom:80px; font-size:29px; color:#525252; opacity:0; }
+    #${id} .cover { position:absolute; background:${C.paper}; font-size:29px; line-height:1; color:#525252; letter-spacing:-.005em; white-space:nowrap; visibility:hidden; }
+    #${id} .cover span { position:absolute; left:5px; top:9px; opacity:0; }
   </style>
   <div id="${id}" data-composition-id="${id}" data-width="1920" data-height="1080">
     <div class="fallback"><b>${esc(r.label)}. ${esc(r.title)}</b><span>Film not on this computer: ${esc(r.clips.join(', '))}</span></div>
-${tags}${r.note ? `\n    <div id="${id}-note" class="note" style="z-index:${clips.length + 1}">${esc(r.note.text)}</div>` : ''}
+${tags}${r.note ? `\n    <div id="${id}-note" class="note" style="z-index:${clips.length + 1}">${esc(r.note.text)}</div>` : ''}${(r.cover || []).map((c, i) => `\n    <div id="${id}-cover${i}" class="cover" style="z-index:${clips.length + 2};left:${c.x}px;top:${c.y}px;width:${c.w}px;height:${c.h}px"><span>${esc(c.text)}</span></div>`).join('')}
   </div>
   <script>
     // The card shows only while a film is not on this computer (films are too big for git, Fred); a film that loads hides it.
@@ -185,6 +192,11 @@ ${tags}${r.note ? `\n    <div id="${id}-note" class="note" style="z-index:${clip
     const tl = gsap.timeline({ paused: true });${r.note ? `
     tl.fromTo("#${id}-note", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.inOut" }, ${r.note.from ?? 0.3});
     tl.fromTo("#${id}-note", { opacity: 1 }, { opacity: 0, duration: 0.3, ease: "power2.inOut", immediateRender: false }, ${r.note.to ?? r.seconds - 0.4});` : ''}
+${(r.cover || []).map((c, i) => `
+    tl.set("#${id}-cover${i}", { visibility: "visible" }, ${c.from});
+    tl.fromTo("#${id}-cover${i} span", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.inOut" }, ${c.from + 0.15});
+    tl.to("#${id}-cover${i} span", { opacity: 0, duration: 0.2, ease: "power2.inOut" }, ${c.to - 0.22});
+    tl.set("#${id}-cover${i}", { visibility: "hidden" }, ${c.to});`).join('')}
     tl.set({}, {}, ${r.seconds});
     window.__timelines["${id}"] = tl;
   </script>

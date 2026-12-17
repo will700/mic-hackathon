@@ -24,6 +24,7 @@ LEAVE = ["shared/app/test_tour.py", "shared/app/loop/record.mjs", "shared/app/re
 PLACES = {  # taken as they are, under another name
     "submission/vesicle_ranking.csv": "workspaces/will/submission-3d/vesicle_ranking_draft.csv",
     "submission/placenta_ranking.csv": "workspaces/will/submission-3d/placenta_ranking_draft.csv",
+    "docs/methods-reviewed.md": "docs/methods-reviewed.md",  # the 40 methods we reviewed; the video points here (Will, 17 Dec)
     "evidence/lamella_37.json": "shared/night2/out_holdout_locked.json",
     "evidence/retrain.md": "shared/night2/out_closed_loop_lamella_curve.md",
     "evidence/retrain_3_and_5.md": "shared/night2/out_closed_loop_lamella_curve_small.md",
