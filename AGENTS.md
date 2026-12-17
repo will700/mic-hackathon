@@ -389,7 +389,7 @@ no replies stacked inside a bullet.
   - **Yoel:**
     - **Confirm start of the 15-min people test** (`workspaces/yoel/people-test/README.md` still says "please wait"; Fred chose Yoel's version and is ready; Will and Giorgia: yes?).
     - **Will's 3D renders and timeline** now go into the Google Doc working copy (Will, 17 Dec; link in `docs/notes/2026-12-17-video-production-plan.md`), not the claude.ai Video plan: nothing more for you here, but add to that doc's "Video plan" tab anything of your plan still missing.
-    - **Share the v7 demo clips** from your laptop for the video (`loop-short-v3.mp4`, `loop-v3.mp4`, and `clip-fix.mp4` for the mask-fix line in `2026-12-17-video-script.md`).
+    - **Add your videos to the video Google Doc (Will, 17 Dec):** put `loop-short-v3.mp4`, `loop-v3.mp4`, `clip-fix.mp4` and the new loop films (name Grounded, no captions, double size) in Will's Drive folder "Grounded video" (Will shares it), and list each in the doc's "Working copy" tab, under "Yoel's Video plan", with a line on what it shows. Doc link: `docs/notes/2026-12-17-video-production-plan.md`.
     - **Retrain advice for the model builder in the app** (`workspaces/will/conditions/model_report.py`, `docs/notes/2026-12-15-error-conditions.md`): skip for this submission / leave as future work?
   - **Fred:** are you taking the vesicles as well as the lamella failures? And for each lamella fix, say whether it fits other objects.
   - **Giorgia:** where did you read that good 3D masks have no geometric shapes and no fuzzy areas? (Checked on 16 Dec: not on the Miro board or any of the three Zenodo records via DataCite.) If the organisers said it elsewhere, we should quote it. And mark each physics check as "any object" or "needs a number for this object".
