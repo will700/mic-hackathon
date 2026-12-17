@@ -47,6 +47,8 @@ Change any line that doesn't sound like you; keep the numbers and the limits as 
 
 **GIORGIA:** Here are four masks of one FIB-SEM image.
 
+_Giorgia: say "fib sem", with FIB as one word, not F-I-B (Will, 17 Dec). Ask Will if anything about this line is unclear._
+
 **GIORGIA:** Which is best?
 
 **GIORGIA:** We built it for three kinds of microscopy data, in 2D and 3D.
@@ -63,11 +65,11 @@ _Changed 17 Dec, ~14:40 (Will: "techniques oversimplifies what we tested and wha
 
 **FRED:** One example finding: on our 2D lamellae, image fit is the best check: it learns what each material looks like where the masks agree, then scores each mask where they differ.
 
-**FRED:** Another: on our 3D vesicles, STAPLE, a weighted vote, works best: each mask is compared with a consensus of the others.
+**FRED:** Another example finding: on our 3D vesicles, STAPLE, a weighted vote, works best: each mask is compared with a consensus of the others.
 
 **FRED:** For more detail on all forty, check out our GitHub.
 
-**FRED:** Grounded uses the best one for each dataset, and gives a ranking, an error map and a verdict.
+**FRED:** Grounded combines several checks for each kind of data, and gives a ranking, an error map and a verdict.
 
 _Changed again 17 Dec, ~18:00 (Will's second pass): the audits are out (not clear what they are); the 219 experiments come first and the two techniques are given as findings of them; a new line points to `docs/methods-reviewed.md` (all 40 methods, their papers, and where each fits), while the papers flick past._
 
@@ -120,7 +122,9 @@ The film is in the repo: `workspaces/yoel/part3-film/yoel-part3.mp4` (21.5 s, no
 
 *A dial: cautious, 19 of 37 accepted, 0 bad. Balanced, 26, 1 bad. Lenient, 28, 2 bad. Then small: "3D order 0.98 and 0.96, on 5 and 2 labelled volumes".*
 
-**WILL:** The tool accepts masks on its own, in three modes: the most cautious accepted 19 of 37, and all 19 were good; the most lenient accepted 28, and 26 were good.
+**WILL:** The user picks one of three modes to suit their data: the most cautious accepted 19 of 37 masks, and all 19 were good; the most lenient accepted 28, and 26 were good.
+
+_Changed 17 Dec, ~19:30 (Will's fourth pass): the judge is not "the best check for each dataset": that made it look like a choice of three. It combines several checks for each kind of data, and the picture names them (lamella: image fit, borders on image edges, one piece and no holes; vesicles: STAPLE with six or more masks, middle overlap with three to five; placenta: a vote weighted by image fit; copies judged once; with one or two masks a person decides). The three modes are "picked by the user to suit their data". **Open, Will decides:** what replaces the maths olympiad line in part 4, which he does not want; it has to say why 68% is a hard score._
 
 _Changed 17 Dec, ~18:40 (Will's third pass): the techniques are named (image fit; STAPLE, and so "3D vesicles", as the placenta vote is weighted another way); the maths olympiad champion is back, in place of the "strict test" line; the dial counts the accepted masks that were good (19 of 19, 26 of 28); the end is "give it a go". **Yoel's parts 3 and 5 are his own recording now** (`workspaces/yoel/recording/`), so his lines are as he said them: only the caption under "The error map" is new ("The shade of red shows how likely it is wrong"), laid over his film in the edit._
 
