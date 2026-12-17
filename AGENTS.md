@@ -418,10 +418,7 @@ no replies stacked inside a bullet.
       `workspaces/will/judge100/judge_learned.py:judge_with_learned_pick` (passes `check-judge`; weights on Will's workstation, 5 files of 4 MB).
       **To decide:** (1) hand it in for the lamella question? (2) open the 37 holdout images once to check it (it was built on dev folds only)?
       Evidence and limits: `workspaces/will/judge100/README.md`.
-  - **Organisers:**
+  - **Organisers:** (16–17 Dec `#challenge-1-08` Q&A added to `docs/notes/2026-12-15-challenge-1.8-brief-and-data.md`: 3D candidates are synthetic + retrained-DL degradations of GT, combining them to reconstruct GT is discouraged; cryoET voxel size `15.84 Å` Bin 8, placenta `0.81 µm`; GT comparison metric previously used is **Dice/F1**; 2D supervised training on proofread labels is permitted.) Still open:
     - For the 3D CSV: one file or two, and is the top row the best mask? (Submission form is live at `https://tally.so/r/rD64k2`, recorded in `2026-11-30-event-rules-judging-past-winners.md`.)
-    - Which models are lamella `model_1` to `model_3`, and were they trained on these 169 images? How is the hidden lamella test scored?
-    - Are the 3D candidates real model outputs or damaged copies of the truth? Why are 4 pairs of placenta candidates identical files? Is
-      the placenta label the villous tissue (85% of WL011)? (Voxel size confirmed `0.81 µm` isotropic from `S-BIAD4303`, in `docs/notes/2026-12-15-placenta-first-look.md`.)
-    - Which measure gives your true ranking of the 3D masks? Our order holds against Dice or IoU, but not against borders on placenta
-      or a count of whole objects. `workspaces/will/submission-3d/truth_metric_report.md`.
+    - Which models are lamella `model_1` to `model_3`, and were they trained on these 169 images? Is 2D FIB-SEM judged strictly on picking the proofread mask or ranking all 4?
+    - Why are 4 pairs of placenta candidates identical files? Is the placenta label the villous tissue (85% of WL011)?
