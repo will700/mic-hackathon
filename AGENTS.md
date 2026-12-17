@@ -397,6 +397,7 @@ no replies stacked inside a bullet.
       8 vesicle masks agreement still wins (0.82 against 0.66), and the average of both ranks is best at most sizes. Yes or no?
       `docs/notes/2026-12-16-fred-lamella-failures.md`, "Proposal".
       More evidence (day-run Claude, 17:17, E36): on the 58 unlabelled volumes, against the vote of the given masks left out of each subset, the reference orders 3 masks at 0.55 vesicles / 0.61 placenta against agreement 0.38 / 0.46, and with 5 puts the best first 40% / 49% against 22% / 30%. Ready as `judge_with_reference_accept_small` (3 to 5 masks by the reference). `workspaces/will/dayrun/e36/report_e36.md`.
+    - **Judge v7, the final one (17 Dec): comment on the whiteboard** https://claude.ai/artifact/Vv6GvNT9epK5MjYXeFJvbL (opens once Yoel has shared it with you). It shows what goes in, what still needs a yes and what stays out, one row per person. Without the model files, 3 to 5 masks of a volume are ordered by the masks alone, not by the average of two ranks: `docs/notes/2026-12-16-judge-audit-and-v6.md`, "v7 without model files".
     - Yes or no to the judge's design: no pillars in the calculation, no image router, one small check per object. The draft entry
       for the ledger is at the end of `docs/notes/2026-12-15-judge-design-decision.md`.
     - 16-bit lamella images (Giorgia, Slack #b4): image fit finds the corrected mask in 32% of them, against 65% on 8-bit. The day run found

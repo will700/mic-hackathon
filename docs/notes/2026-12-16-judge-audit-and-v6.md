@@ -69,3 +69,13 @@ uv run --project shared/app maskcheck check-judge workspaces/yoel/judge-audit/ju
 MASKCHECK_MODELS=data/_work/judge-weights uv run workspaces/yoel/judge-audit/eval_suite.py \
     --judge workspaces/yoel/judge-audit/judge_v6.py:judge_v6 --tasks torture,lamella,vesicle,placenta --no-1-2
 ```
+
+## v7 without model files: what happens to 3 to 6 masks of a volume
+
+_Added 17 Dec 2026, Yoel with Claude. Read from the code (`judge_v6.py:_several_deep`, `shared/night2/judge_v7_zero_nn.py`) and from Will's tables in `workspaces/will/dayrun/e41/report_e41b.md`; nothing was run again._
+
+**Fred's average of two ranks (3 to 5 masks) and E54's suggestion to keep it at 6 masks cannot be part of v7: one of the two ranks comes from the reference model file, which we dropped on 17 Dec.** The code only takes that path when the file is there.
+
+- **Vesicles, 3 to 5 masks:** v7 uses the median overlap with the other masks. On the 5 labelled volumes with 5 masks that orders at 0.78, against 0.67 for the average of ranks and 0.46 for STAPLE, which v6 of the app used there.
+- **Vesicles, 6 masks:** STAPLE 0.74 and median overlap 0.77 on the same volumes, so level. Suggested: leave the switch at 6. From 7 masks STAPLE is best (0.90, and 0.98 with 8).
+- **Placenta, 3 to 5 masks:** v7 uses the vote in which masks that fit the image count for more. Not measured on real labels at these sizes.
