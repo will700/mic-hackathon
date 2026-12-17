@@ -1,7 +1,7 @@
 """The commands. maskcheck --help lists them, and the words for it are in main()."""
 import argparse, difflib, getpass, json, os, pathlib, re, shutil, signal, sys, threading, time, webbrowser
 from . import judge as judges
-from . import FORMAT, HERE, NAME, OBJECTS, PASSWORD, Problem, docs, kinds, say_utf8, version
+from . import FORMAT, HERE, NAME, SHOWN, OBJECTS, PASSWORD, Problem, docs, kinds, say_utf8, version
 from .approved import quote, to_open
 
 ABOUT = f"""Models draw masks on microscope images. This tool accepts the good ones, sends back the bad ones and asks you about the rest.
@@ -490,15 +490,15 @@ def skill():
     jobs = re.findall(r"^## ([^\n]+)\n\n([^\n]+)\n\n(?:[^\n`][^\n]*\n\n)*```prompt\n(.*?)```$", text, re.M | re.S)
     return f"""---
 name: {NAME}
-description: Segments microscope images and checks the masks with {NAME}, the tool that says which masks cannot be trusted, without the right answer. Only the images that need a person go to the person. Use it when somebody wants masks of lamellae, vesicles or placenta tissue, wants to check, rank or review masks, to arrange images and masks in the folders, file names, file types and class numbers that {NAME} needs, to connect a segmentation pipeline to it, or to run it on a lab computer.
-compatibility: Needs a terminal and uv. Reads the docs of {NAME} from the installed tool.
+description: Segments microscope images and checks the masks with {SHOWN}, the tool that says which masks cannot be trusted, without the right answer. Only the images that need a person go to the person. Use it when somebody wants masks of lamellae, vesicles or placenta tissue, wants to check, rank or review masks, to arrange images and masks in the folders, file names, file types and class numbers that {NAME} needs, to connect a segmentation pipeline to it, or to run it on a lab computer.
+compatibility: Needs a terminal and uv. Reads the docs of {SHOWN} from the installed tool.
 ---
 
-# {NAME}
+# {SHOWN}
 
 The first job is the usual one: make masks, check them, and go round until nothing is open. Do another one if it fits better what the person wants. If none fits, ask. In each job, "I", "me" and "my" are the person you work for.
 
-**In every job: you never answer the review questions of {NAME}, and you never decide about an image. Only the person does.**
+**In every job: you never answer the review questions of {SHOWN}, and you never decide about an image. Only the person does.**
 
 {chr(10).join(f"- **{name}.** {when}" for name, when, _ in jobs)}
 
@@ -513,7 +513,7 @@ def write_skill(args):
         to.write_text(skill(), encoding="utf-8")
     except OSError as e:
         raise Problem(f"The skill could not be saved as {to}. {e.strerror or e}.")
-    print(f"The skill is in {to}. Start your agent again, and ask it to set up {NAME}.")
+    print(f"The skill is in {to}. Start your agent again, and ask it to set up {SHOWN}.")
     return 0
 
 

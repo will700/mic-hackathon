@@ -16,7 +16,7 @@ How the window is cut: at one moment, with the lock, each image has one state. W
 so nothing is lost or given twice, whoever decides meanwhile. Only exports that held at least the same parts count: who took pictures yesterday has no masks yet.
 It is written beside its place and moved there when it is complete, so there is never half of one."""
 import contextlib, datetime, errno, itertools, json, os, pathlib, re, secrets, shutil, zipfile
-from . import NAME, OBJECTS, Problem, errormaps, readers, version
+from . import NAME, SHOWN, OBJECTS, Problem, errormaps, readers, version
 from .approved import count, quote, some
 from .judging import insist, swap_in
 
@@ -402,7 +402,7 @@ def about(cut, line, folder):
     judge, run = s.run.get("judge", {}), s.run
     waits = cut.undecided()
     flat = sum(len(c["masks"]) > 1 and len({m["rank_score"] for m in c["masks"]}) == 1 for c in cut.ranked()) if "ranking" in cut.parts else 0
-    text = [f"{said(cut)}. Exported on {when(cut.time)} with {NAME} {version()}.",
+    text = [f"{said(cut)}. Exported on {when(cut.time)} with {SHOWN} {version()}.",
             f"{n['accept']} accepted{' (only those that a person accepted)' if cut.checked else ''}, {n['reject']} sent back. It holds: {names(cut.parts)}.",
             *([f"{count(n['taken back'], 'image')} in decisions.csv {'is' if n['taken back'] == 1 else 'are'} marked \"taken back\": you had a mask of {'it' if n['taken back'] == 1 else 'them'} in an earlier export. Do not use it any more."] if n["taken back"] else []),
             f"What is in the images: {run.get('called') or run.get('object')}. Judge: {judge.get('name')} {judge.get('version')}, mode {cut.mode}.",

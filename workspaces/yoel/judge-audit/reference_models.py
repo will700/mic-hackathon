@@ -10,7 +10,7 @@ import functools, hashlib, http.client, importlib.util, os, pathlib, socket, sys
 import numpy as np
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[3] / "shared/app"))
-from mask_inbox import NAME, OBJECTS, REPOSITORY  # noqa: E402
+from mask_inbox import OBJECTS, REPOSITORY  # noqa: E402
 
 # The one address of the files, and for each kind of object the file and its SHA-256 (gh release view judge-weights --json assets)
 HOME = f"{REPOSITORY}/releases/download/judge-weights/"
@@ -18,13 +18,13 @@ FILES = {"vesicle": ("ves_loop_u2d_s0.onnx", "541ded0a867f28648846cebcc9175d4216
          "placenta": ("pla_loop_u2d_s0.onnx", "648118d7052e82f802c3330743cbe449ddd870e546f4b5090c1b40e7510ec3c8"),
          "lamella": ("lam_l_s0.onnx", "de0da2de12b1a0793eb7bcab2429f55a52f607cd8d3ae53a3acd8fbfeebdb15f")}
 off = False  # while the sample is judged: as if there were no model files
-FOLDER = f"{NAME.upper()}_MODELS"  # the environment variable with a folder that holds the files. They are then used as they are
+FOLDER = "MASKCHECK_MODELS"  # the environment variable with a folder that holds the files. They are then used as they are
 
 
 def cache():
     home = pathlib.Path.home()
     base = os.environ.get("LOCALAPPDATA") or home / "AppData/Local" if os.name == "nt" else home / "Library/Caches" if sys.platform == "darwin" else os.environ.get("XDG_CACHE_HOME") or home / ".cache"
-    return pathlib.Path(base) / NAME
+    return pathlib.Path(base) / "maskcheck"  # its name when the app fetched them
 
 
 @functools.lru_cache(None)

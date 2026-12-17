@@ -39,8 +39,9 @@ uvx --from path/to/mic-hackathon/shared/app maskcheck      installed from a copy
   **Without `MASKCHECK_DEV=1` it is what everybody gets:** all 169 images with all four masks, also the 37 that we kept for the final check, and `key.csv` is not opened. So set it for anything that you look at or measure. `data/cryoet` and
   `data/placenta` open too. Without `--results`, results go into the folder you open.
 - **The scores are real.** What they are worth: [What it cannot do](mask_inbox/docs/what-it-cannot-do.md#how-good-it-is).
-- **The name** `maskcheck` is a working name. To change it: `NAME` in `mask_inbox/__init__.py`, two lines in `pyproject.toml`, and the commands in the docs:
-  `sed -i '' 's/maskcheck/newname/g; s/MASKCHECK/NEWNAME/g' shared/app/mask_inbox/docs/*.md`. The checks fail until all of them are the same.
+- **The name can still change.** One command does all of it: `python3 shared/app/rename.py newname "New Name"`, first the command and then the name that people read. It changes the code, the docs, the container, the settings' names
+  (`NEWNAME_DEV` and so on) and `uv.lock`. Then: the checks `package docs cli`, and one look at the pages. The folder of settings moves too (`~/.config/newname`): the old one stays and is not read.
+- **Always install with our address.** On PyPI, `grounded` is a package of somebody else. So no text may say `uvx NAME`, `uv tool install NAME` or `pip install NAME` without it. `test_app.py settings` looks for that.
 
 ## The judge
 

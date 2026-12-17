@@ -944,7 +944,7 @@ function caseView(c, checking) {
 }
 // What the judge says about a mask, in its order: any number of checks, any names. One that is the same for every image tells nothing
 const dull = (key) => { const l = ALL.filter((c) => c.masks.length).map((c) => best(c).reasons.find((r) => r.key === key)?.reason); return l.length > 5 && l.every((x) => x === l[0]); };
-const checks = (m) => { const l = m.reasons.filter((r) => !dull(r.key)); return l.length ? `<dl class="reasons">${l.map((r) => `<div><dt>${esc(r.name)}</dt><dd>${esc(r.reason.replace(/(\d+)\.\d+%/g, '$1%'))}</dd></div>`).join('')}</dl>` : ''; };
+const checks = (m) => { const l = m.reasons.filter((r) => !dull(r.key)); return l.length ? `<dl class="reasons">${l.map((r) => `<div><dt>${esc(r.name)}</dt><dd>${esc(r.reason.replace(/\b([1-9]\d*)\.\d+%/g, '$1%'))}</dd></div>`).join('')}</dl>` : ''; };
 
 // The last decision, with its undo. It sits in the header, so it covers nothing and needs no timer.
 let note = null;

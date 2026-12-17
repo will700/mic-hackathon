@@ -1,7 +1,7 @@
 """The app around the judge. Formats: docs/notes/2026-12-15-product-system-design.md, "The interface"."""
 import os, pathlib, sys
 
-NAME = "maskcheck"  # a working name. The real one is not chosen. It is written here and in pyproject.toml
+NAME, SHOWN = "maskcheck", "Segmentation check"  # the command, and the name that people read. To change them everywhere: shared/app/rename.py
 REPOSITORY = "https://github.com/will700/mic-hackathon"  # where strangers get the code. Also written in the docs. To move: README.md, "Moving to another repository"
 PASSWORD = f"{NAME.upper()}_PASSWORD"  # the environment variable that opens --listen
 SECRET = f"{NAME.upper()}_WEBHOOK_SECRET"  # and the one that signs messages to the lab, if the tool should not make one itself
@@ -25,7 +25,7 @@ def docs(base):
     """The list of our docs as https://llmstxt.org wants it, for coding agents. Made from the list of pages. base: what goes before a page's file name."""
     import re
     head, text, rest = (HERE / "docs/README.md").read_text(encoding="utf-8").split("\n\n", 2)
-    return f"# {NAME}\n\n> {text}\n\n" + re.sub(r"\]\((?=[\w-]+\.md)", lambda m: f"]({base}", rest.partition("\n## Credits")[0])  # a function, as the \\U in C:\\Users would mean something
+    return f"# {SHOWN}\n\n> {text}\n\n" + re.sub(r"\]\((?=[\w-]+\.md)", lambda m: f"]({base}", rest.partition("\n## Credits")[0])  # a function, as the \\U in C:\\Users would mean something
 
 
 def home():

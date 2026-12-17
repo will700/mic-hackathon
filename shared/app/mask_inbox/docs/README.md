@@ -1,6 +1,6 @@
 # Docs
 
-Judges masks that models drew on microscope images, without knowing the right answer.
+Segmentation check judges masks that models drew on microscope images, without knowing the right answer.
 
 ## Start
 
