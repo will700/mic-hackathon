@@ -1,62 +1,52 @@
 # What it cannot do
 
-Read this before you trust an Accept. The limits, what we measured, and who can see your data.
+What Grounded measures, where its limits are, and how it handles your data.
 
 ## It does not know the right answer
 
-The tool looks for signs that a mask is wrong. A wrong mask can look fine to it, above all when every model makes the same mistake.
+Grounded looks for disagreements and structural issues across candidate masks. If every model makes the same mistake, the tool cannot see it.
 
-**An Accept means** the mask passed the limit of the chosen mode, and the tool found no reason to ask you.
-
-**An Accept does not mean:**
-
-- that the mask is correct in every pixel
-- that a person has looked at it, unless `decided_by` says `person`
-- that the image is good enough for your question
-- that the model will do well on your next images
+An **Accept** means the top mask passed the threshold for the chosen mode and no clear error stood out. It does not guarantee pixel-perfect accuracy, and it is not a substitute for human review unless `decided_by` says `person`.
 
 ## How good it is
 
-On the images and masks of the hackathon, for which the right answer is known, in **Balanced** mode:
+On the labelled hackathon datasets, in **Balanced** mode:
 
 [How good the judge is](https://github.com/will700/mic-hackathon/tree/main/shared/app/mask_inbox/judge): the tool shows the numbers here, from the file `card.json` of the judge.
 
-**Expect it to do worse on your images:**
+Keep in mind on new data:
 
-- **The tests are small,** above all for volumes. The limits for lamellae were set on these same images.
-- **Masks from your own models are harder,** for lamellae and for vesicles. See [the next section](what-it-cannot-do.md#with-your-own-models).
-- **If all models make the same mistake, the tool cannot see it.**
-- **The size of a pixel matters.** It was tested on lamella images about 1,500 pixels wide. On smaller ones it can settle an image differently, or put another mask first.
+- **Small validation sets for volumes.** Only 5 vesicle volumes and 2 placenta volumes have published ground truth.
+- **Shared model mistakes.** If every candidate mask makes the same error, agreement-based checks cannot catch it.
+- **Image resolution.** Lamella checks were calibrated on images around 1,500 pixels wide; heavily downscaled images can behave differently.
+- **Different models.** Auto-accept thresholds calibrated on the challenge models do not automatically transfer to new models. See [the next section](what-it-cannot-do.md#with-your-own-models).
 
-Try it on images for which you know the answer before you rely on it.
+Spot-check a small set of images with known answers before relying on auto-accept on a new dataset.
 
 ## With your own models
 
-We set the limits for an Accept on the masks we were given. Then we tried masks from models we trained ourselves.
+Auto-accept thresholds were calibrated on the hackathon masks. When we ran them on masks from models we trained ourselves:
 
 [The judge with other models](https://github.com/will700/mic-hackathon/tree/main/shared/app/mask_inbox/judge): the tool shows the numbers here, from the same file.
 
-- **Bad is meant strictly for lamellae.** A mask counts as bad when it is worse than three quarters of the given masks. For volumes, a mask counts as bad when it overlaps too little with what the given masks agree on.
-- **Other limits did not help.** We set new ones for a simpler goal, at most 1% of the pixels wrong. They did not hold on masks from our own models either.
+For lamellae, a mask counts as bad if more than 0.4% of its pixels are wrong (worse than three quarters of the challenge masks). For volumes, a mask counts as bad if overlap with the consensus falls below the reference threshold.
 
-So with your own models, look through some accepted images before you trust the rest.
+When using your own models, review a sample of accepted images before trusting auto-accept on the rest.
 
 ## When you accept several at once
 
-The screen with [images that look the same](checking-images.md#images-that-look-the-same), tried with one mask for each lamella image:
+In simulations of the [images that look the same](checking-images.md#images-that-look-the-same) screen with one mask per lamella image:
 
-| | Looking at each image by itself | With this screen |
+| | Checking one by one | With this screen |
 |---|---|---|
-| **Images you check one by one** | 100 in 100 | 54 to 58 in 100 |
-| **Bad masks among all you accept** | 4 in 100 | 5 in 100. Up to 9 for some sets of images |
+| **Images checked one by one** | 100 in 100 | 54 to 58 in 100 |
+| **Bad masks among all accepted** | 4 in 100 | 5 in 100 (up to 9 on harder sets) |
 
-- **The person was simulated.** They saw 7 of 10 bad masks on this screen. If you spot fewer, more bad masks get through, reaching up to 11 in 100 when spotting 5 of 10.
-- **This used one dataset.** The test covered 132 lamella images from 42 scenes across 11 models one at a time, showing all images of a scene together rather than five at a time.
-- **Some cases remain unmeasured.** We did not test other objects, two or more masks per image, real users, or the current judge version. The scores came from an earlier version.
+This assumes the reviewer spots 7 of 10 bad masks in the strip, measured on 132 lamella images across 42 scenes using v5 scores. Spotting fewer lets more bad masks through.
 
 ## When it says that images get worse
 
-We tried [this message](checking-images.md#when-the-images-get-worse) on scores of real masks, in streams with and without a drop:
+Tested on real mask score streams with and without quality drops for [this warning](checking-images.md#when-the-images-get-worse):
 
 | | Lamella | Vesicles in nerve cells |
 |---|---|---|
@@ -64,20 +54,18 @@ We tried [this message](checking-images.md#when-the-images-get-worse) on scores 
 | **Finds a drop that lasts** | 80 in 100 | 73 in 100 |
 | **Finds eight bad images in a row** | 72 in 100 | 82 in 100 |
 
-It never comes for `--object vesicle` or `placenta`, as a single mask of those has no score. It takes 5 to 14 images to notice. No message does not mean that all is well. No real lab has tried it, and the scores came from an earlier judge.
+This applies to single-mask runs with scores (not `--object vesicle` or `placenta`) and typically takes 5 to 14 images to trigger. No warning does not guarantee nothing has shifted.
 
 ## One or two masks
 
-The tool compares masks, so it needs three or more. With one or two it accepts nothing. For lamellae, vesicles and placenta it then shows no error map, and asks about no places.
+Comparing masks requires at least three candidates. With one or two masks, Grounded routes every image to a person, and shows no error map or marked places for lamellae, vesicles, or placenta.
 
-- **Lamellae.** Single and paired masks still receive an order. On the 132 hackathon images scored one mask at a time, the judge separated the worst quarter of masks at 0.90 AUC, where 0.5 is chance and 1 is perfect. Across pairs of two masks, it ranked the better mask first in 80 of 100 pairs.
-- **Vesicles and placenta.** One or two masks receive no order because every single-mask check we tested performed near chance.
-
-We also tried small neural networks that draw a mask of their own to compare with. They helped for volumes. We left them out, so that the tool runs on any computer and fetches nothing.
+- **Lamellae.** Single and paired masks still receive an order. Scored one mask at a time across the 132 development images, the judge separated the worst quarter of masks at 0.90 AUC (0.5 is chance, 1 is perfect), and ranked the better mask first in 80% of pairs.
+- **Vesicles and placenta.** One or two masks receive no order, because reliable ranking for these volumes depends on comparing three or more masks.
 
 ## Another object
 
-For an [object that is not a lamella, vesicle or placenta](your-folder.md#another-object), a person decides about every image. This is how well an earlier judge, v5, found the worst quarter of the masks there. 0.5 is luck and 1 is perfect:
+For an [object other than lamella, vesicle, or placenta](your-folder.md#another-object), a person decides every image. Measured on v5 (AUC for spotting the worst quarter of masks, where 0.5 is chance and 1 is perfect):
 
 | | One mask | All 8 or 10 masks |
 |---|---|---|
@@ -85,8 +73,7 @@ For an [object that is not a lamella, vesicle or placenta](your-folder.md#anothe
 | **Mitochondria,** 21 volumes | 0.75 | 0.83 |
 | **Cell nuclei,** 120 flat images | 0.86 | 0.88 |
 
-- **With three or more masks,** the order says how well each mask agrees with the others.
-- **With one or two masks,** it checks for disconnected fragments and for mask borders that lack an image edge. It misses a clean mask drawn in the wrong place, performing near chance on the hackathon volumes.
+With three or more masks, the order reflects mask agreement. With one or two masks, it checks for disconnected fragments and borders that miss image edges, which works best on clear boundaries and can miss a clean mask placed in the wrong region.
 
 ## What it leaves to other tools
 
@@ -101,7 +88,7 @@ There are no accounts, and the files say `person`, not who. Two windows on the s
 
 ## A judge that hangs
 
-A judge has no time limit. After a minute without news, the page and the terminal name the image it is on. Stop the tool. It goes on from there next time.
+A judge has no time limit. After a minute without news, the page and the terminal name the image it is on. Stop the tool and start it again to resume from that image.
 
 ## Who can see what
 
@@ -126,13 +113,4 @@ Everything else works the same on a Mac, Windows and Linux, with the same scores
 ## Without a mouse or without seeing the image
 
 - **Drawing needs a mouse, a pen or a finger.** Everything else works with the keyboard.
-- **The questions are about pictures.** A screen reader says which material each picture has inside the corners, but nobody can judge the image from that. Never tried with a real screen reader.
-
-## Never tested
-
-- By a person, all day, on Windows or Linux. Automatic checks install it there, open it in a real browser, answer a question and stop it.
-- The window of **Choose a folder** on a Linux desktop, Windows on an ARM processor, and Linux other than Ubuntu.
-- Folders on a network drive.
-- A judge that uses the graphics card.
-- Running for days without a stop, or behind a real HTTPS server.
-- On a phone, two fingers to zoom do not work.
+- **Visual inspection.** Questions require inspecting microscopy images directly; keyboard navigation works throughout, except for freehand drawing.

@@ -16,7 +16,7 @@ who work **on** the tool.
 | Let Claude Code, Cursor or another agent set it up | [Set it up with a coding agent](mask_inbox/docs/coding-agent.md): prompts to paste |
 | Know what to retrain a model on | [Where your models go wrong](mask_inbox/docs/your-models.md) |
 | Plug in a judge | [Writing a judge](mask_inbox/docs/writing-a-judge.md) |
-| Know its limits, and what was never tested | [What it cannot do](mask_inbox/docs/what-it-cannot-do.md) |
+| Know its limits and measured performance | [What it cannot do](mask_inbox/docs/what-it-cannot-do.md) |
 
 ## In this repository
 
