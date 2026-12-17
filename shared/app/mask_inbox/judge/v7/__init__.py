@@ -98,6 +98,8 @@ def one_each(image, masks, object, spacing):
         return general.any_object(image, masks, spacing)
     bits16, image = image.dtype == np.uint16 or image.max(initial=0) > 255, np.asarray(image, np.float32)
     if object == "lamella":
+        if image.ndim == 3 and image.shape[-1] in (3, 4):
+            image = image[..., :3].mean(-1)
         return lamella.several(image, masks, bits16) if len(masks) > 2 else lamella.few(image, masks)
     masks = [(m > 0).astype(np.uint8) for m in masks]
     return careful(volumes.several(image, masks, object), object) if len(masks) > 2 else undecided(masks)
