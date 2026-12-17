@@ -94,7 +94,7 @@ def main():
     for fold in cfg["folds"]:
         val_ids = sorted([i for i in all_dev if fold_map[i] == fold])
         tr_ids = sorted([i for i in all_dev if fold_map[i] != fold])
-        guards.assert_no_seq_leak(tr_ids, val_ids, seq_map, f"curve_f{fold}")
+        guards.assert_no_seq_leak(tr_ids, val_ids, f"curve_f{fold}")
 
         tr_seqs = sorted({seq_map[i] for i in tr_ids})
         for seed in cfg["seeds"]:
