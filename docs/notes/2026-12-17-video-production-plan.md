@@ -1,14 +1,14 @@
 # Making the video: decisions, open choices and the to-do list
 
-_2026-12-17 (updated 12:50), Fred with Claude. Source: Fred's steers on 17 Dec, Yoel's shared video plan (https://claude.ai/artifact/Vn3oPz5tDU6FDy42ZGgKUD) and the script note. Status: live working list; Fred and Giorgia lead the video jointly (Will and Yoel are busy)._
+_2026-12-17 (updated 13:15), Fred with Claude. Source: Fred's steers on 17 Dec, Yoel's shared video plan (https://claude.ai/artifact/Vn3oPz5tDU6FDy42ZGgKUD) and the script note. Status: live working list; Fred leads the video, jointly with Giorgia once she is back (Will and Yoel are busy)._
 
 What we still have to choose and make for the video. The words live in `2026-12-17-video-script.md` and what is safe to say is there too; this note is only about making it.
 
 ## Who does what
 
-- **Fred and Giorgia (joint leads):** story, look, sound, editing. Giorgia is away now and joins later.
+- **Fred (video lead; joint lead with Giorgia once she is back):** story, look, animations, sound, editing. Giorgia is away now.
 - **Yoel (until about 16:30 today) and Will:** the screen clips of the tool, and a check that every number and technical picture is true.
-- **Will decides which footage and which animations go in (Fred, 17 Dec, 13:05).** His choices are in "For Will to decide" below.
+- **Will decides which screen clips (real footage) go in (Fred, 17 Dec, 13:15).** Only the clips: the animations and everything else stay with Fred. His choices are in "For Will to decide" below.
 - **Agents:** build the animated graphics in HyperFrames (Yoel's recommendation) from the numbers in the repo.
 
 ## For Will to decide (sent by Fred, 17 Dec)
@@ -33,7 +33,7 @@ Nothing on the footage side has been agreed by all four yet. Will: say yes or no
 
 **Undecided:**
 11. A real microscope on film (you said you could ask).
-12. Which animations we make at all (part 1 four masks, part 2 techniques and three questions, part 4 numbers, end card). Anything not filmed becomes an animation.
+12. (For Fred, not Will) Which animations we make: part 1 four masks, part 2 techniques and three questions, part 4 numbers, end card. Anything not filmed becomes an animation.
 13. Ask Yoel before he leaves at about 16:30: is Grounded final, so nothing is filmed twice?
 
 ## Decided (Fred, 17 Dec)
