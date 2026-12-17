@@ -1,5 +1,5 @@
 {
-  "about": "The video's sections in order. The words are NOT here: build.mjs reads them from docs/notes/2026-12-17-video-script.md (Giorgia edits that), part = the '### N.' heading, lines = which spoken lines of that part (0 = first), all = every line. Length = the words at wordsPerSecond + beat (a silent hold), unless 'fixed' is set (a film of known length). Run `node build.mjs` after any change to this file or the script. A row with \"placeholder\": false keeps its hand-made compositions/<id>.html.",
+  "about": "The video's sections in order. The words are NOT here: build.mjs reads them from docs/notes/2026-12-17-video-script.md (Giorgia edits that), part = the '### N.' heading, lines = which spoken lines of that part (0 = first), all = every line. Length = the words at wordsPerSecond + beat (a silent hold), unless 'fixed' is set (a film of known length). Run `node build.mjs` after any change to this file or the script. A row with \"placeholder\": false keeps its hand-made compositions/<id>.html. A row with \"clips\" (Will, 17 Dec) plays those films from assets/media/<name>.mp4 back to back instead of a card: sped up to at most 1.5x when longer than the slot, then cut; the last holds its final frame. On Will's workstation build.mjs copies them in from data/_work/video/for-edit/.",
   "script": "docs/notes/2026-12-17-video-script.md",
   "wordsPerSecond": 2.7,
   "rows": [
@@ -14,7 +14,7 @@
         2,
         3
       ],
-      "fixed": 8,
+      "fixed": 5,
       "placeholder": true,
       "picture": "Call grid, two by two. Name, degree and university fade in under each face and stay about 5 s.",
       "source": "4 webcam videos (nobody has filmed yet) + Will's 1a_captions PNGs",
@@ -32,7 +32,10 @@
       "placeholder": true,
       "picture": "The Grounded name card.",
       "source": "Will's 1b_name_card + Fred's logo",
-      "status": "Clip made; is the name final?"
+      "status": "In the edit (Will's clips, 17 Dec)",
+      "clips": [
+        "1b_name_card"
+      ]
     },
     {
       "id": "s1c",
@@ -40,11 +43,16 @@
       "title": "The problem",
       "part": "1",
       "lines": "rest",
-      "beat": 2.5,
+      "beat": 1,
       "placeholder": true,
       "picture": "One lamella image, its four masks flick over it; vesicles and placenta beside it at the end. Hold on 'right?'.",
       "source": "Will's 1c_four_masks, 1c_three_datasets",
-      "status": "Clips made (Will's workstation)"
+      "status": "In the edit (Will's clips, 17 Dec)",
+      "clips": [
+        "1c_four_masks",
+        "1c_four_masks_reveal",
+        "1c_three_datasets"
+      ]
     },
     {
       "id": "s2a",
@@ -54,11 +62,14 @@
       "lines": [
         0
       ],
-      "beat": 2,
+      "beat": 1,
       "placeholder": true,
       "picture": "The techniques by family, with real results: kept, dropped, left out.",
       "source": "Will's techniques scene (Manim) and 2a clips",
-      "status": "Clips made (Will's workstation); part 2 rewritten by Will, 17 Dec"
+      "status": "In the edit (Will's clips, 17 Dec)",
+      "clips": [
+        "2a_techniques_manim"
+      ]
     },
     {
       "id": "s2b",
@@ -72,19 +83,10 @@
       "placeholder": true,
       "picture": "Judge v7 step by step on lamella img_0147: materials, one piece, a vote would put the best mask last, the curve, the error map.",
       "source": "Will's 2a_judge_inside / method scene",
-      "status": "Clips made (Will's workstation)"
-    },
-    {
-      "id": "s2c",
-      "label": "2c",
-      "title": "Volumes",
-      "part": "2",
-      "lines": "rest",
-      "beat": 1,
-      "placeholder": true,
-      "picture": "Judge v7 on vesicles and placenta in 3D.",
-      "source": "Will's 3D clips",
-      "status": "First to cut if long (the script says so)"
+      "status": "In the edit (Will's clips, 17 Dec)",
+      "clips": [
+        "2a_judge_inside"
+      ]
     },
     {
       "id": "s3",
@@ -106,11 +108,15 @@
       "lines": [
         0
       ],
-      "beat": 1.5,
+      "beat": 1,
       "placeholder": true,
       "picture": "Two masks overlaid, zoom to the few different pixels; then 68 against 25.",
       "source": "Will's 4a_tiny_diff, 4a_68_vs_25",
-      "status": "Clips made (Will's workstation)"
+      "status": "In the edit (Will's clips, 17 Dec)",
+      "clips": [
+        "4a_tiny_diff",
+        "4a_68_vs_25"
+      ]
     },
     {
       "id": "s4b",
@@ -120,11 +126,14 @@
       "lines": [
         1
       ],
-      "beat": 1.5,
+      "beat": 1,
       "placeholder": true,
       "picture": "Dial: cautious 19 of 37 accepted, 0 bad; balanced 26, 1; lenient 28, 2. Small: 3D order 0.98 and 0.96.",
       "source": "Will's 4b_dial, 4b_3d_order (or his 3D renders)",
-      "status": "Clips made (Will's workstation)"
+      "status": "In the edit (Will's clips, 17 Dec)",
+      "clips": [
+        "4b_dial"
+      ]
     },
     {
       "id": "s4c",
@@ -136,21 +145,10 @@
       "placeholder": true,
       "picture": "Two falling lines: 5.5 to 3.1, and 5.5 to 3.8.",
       "source": "Will's 4c_retrain",
-      "status": "Clip made (Will's workstation)"
-    },
-    {
-      "id": "s5a",
-      "label": "5a",
-      "title": "People stay in",
-      "part": "5",
-      "lines": [
-        0
-      ],
-      "beat": 1,
-      "placeholder": true,
-      "picture": "The whole loop once more.",
-      "source": "Will's 5a_loop or Yoel's loop film",
-      "status": "First to cut if long"
+      "status": "In the edit (Will's clips, 17 Dec)",
+      "clips": [
+        "4c_retrain"
+      ]
     },
     {
       "id": "s5b",
@@ -158,13 +156,16 @@
       "title": "Any lab can run it",
       "part": "5",
       "lines": [
-        1
+        0
       ],
       "beat": 1,
       "placeholder": true,
       "picture": "The install line typed, the tool opens.",
       "source": "Will's 5b_install",
-      "status": "Clip made (Will's workstation)"
+      "status": "In the edit (Will's clips, 17 Dec)",
+      "clips": [
+        "5b_install"
+      ]
     },
     {
       "id": "s5c",
@@ -172,11 +173,14 @@
       "title": "End card",
       "part": "5",
       "lines": "rest",
-      "beat": 5,
+      "beat": 2,
       "placeholder": true,
       "picture": "Four faces, the name, the link and a QR code. Music out.",
       "source": "Will's 5c_end_card + webcams",
-      "status": "Demo link live; repo not public yet"
+      "status": "In the edit (Will's clips, 17 Dec)",
+      "clips": [
+        "5c_end_card"
+      ]
     }
   ]
 }

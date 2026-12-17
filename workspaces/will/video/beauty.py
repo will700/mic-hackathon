@@ -4,11 +4,11 @@
 # ///
 """Second, better-looking 3D shots for the video (the first drafts are render3d.py).
 
-usage: uv run beauty.py SCENE [--frames N] [--arc DEG] [--size WxH] [--bg dark|white]
+usage: uv run beauty.py SCENE [--frames N] [--arc DEG] [--size WxH] [--bg dark|page|white]
   vesicles : the labelled vesicles of CryoET020, each its own warm colour, casting shadows on a denoised slice of the tomogram
   placenta : WL011 as an image block with one corner cut away; in the corner, the spaces between the tissue as the label draws them
-Output: data/_work/video/beauty_<scene>[_white].png or .mp4 (not in git). --frames > 1 sweeps the camera over --arc degrees.
---bg white: a white page (#ffffff) instead of the tool's near-black stage, with no dark vignette.
+Output: data/_work/video/beauty_<scene>[_page|_white].png or .mp4 (not in git). --frames > 1 sweeps the camera over --arc degrees.
+--bg page: the video's cream page (#f7f5ef, shared/video/frame.md) instead of the tool's near-black stage, with no dark vignette. --bg white: the old white page.
 Pictures of the organisers' labels; nothing here feeds the judge.
 """
 import os, sys, subprocess
@@ -18,10 +18,11 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(os.path.join(HERE, "../../.."))
 OUT = f"{REPO}/data/_work/video"; os.makedirs(OUT, exist_ok=True)
 VES = f"{REPO}/data/cryoet/CryoET_Synaptic_Vesicle"; PLA = f"{REPO}/data/placenta/Hackathon"
-WHITE = "--bg" in sys.argv and sys.argv[sys.argv.index("--bg") + 1] == "white"
-BG_BOT = "#ffffff" if WHITE else "#0b0b0c"  # white page, or the tool's near-black stage (shared/app/mask_inbox/web/style.css)
-BG_RGB = np.array([1.0, 1.0, 1.0]) if WHITE else np.array([11, 11, 12]) / 255
-SUFFIX = "_white" if WHITE else ""
+BG = sys.argv[sys.argv.index("--bg") + 1] if "--bg" in sys.argv else "dark"
+WHITE = BG in ("white", "page")  # a light page: no dark vignette
+BG_BOT = {"white": "#ffffff", "page": "#f7f5ef"}.get(BG, "#0b0b0c")  # a light page, or the tool's near-black stage (shared/app/mask_inbox/web/style.css)
+BG_RGB = np.array([int(BG_BOT[i:i + 2], 16) for i in (1, 3, 5)]) / 255
+SUFFIX = {"white": "_white", "page": "_page"}.get(BG, "")
 
 
 def arg(name, default):

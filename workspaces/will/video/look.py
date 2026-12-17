@@ -1,5 +1,5 @@
-"""The white look shared by the video clips (clips.py): the tool's font (Inter, from shared/app/mask_inbox/web/inter.woff2) and colours
-(shared/app/mask_inbox/web/style.css, colours.js) on a white page. Frames are drawn with Pillow and piped to ffmpeg, 1920x1080 at 30 fps."""
+"""The look shared by the video clips (clips.py), from shared/video/frame.md (17 Dec): cream page, the tool's font (Inter, from
+shared/app/mask_inbox/web/inter.woff2), green/amber/red for results only, OURS and OTHER for charts, ERROR for the error map, and frame.md's ease. Frames are drawn with Pillow and piped to ffmpeg, 1920x1080 at 30 fps."""
 import os, subprocess, functools
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
@@ -8,9 +8,13 @@ HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(os.pat
 OUT = f"{REPO}/data/_work/video/clips"; os.makedirs(OUT, exist_ok=True)
 W, H, FPS = 1920, 1080, 30
 
-PAGE, INK, TEXT, SUBTLE, LINE = (255, 255, 255), (20, 20, 20), (31, 31, 31), (112, 112, 112), (226, 226, 226)
-BLUE, RED, GREEN, AMBER = (29, 95, 224), (232, 33, 39), (46, 158, 79), (230, 140, 20)
-GREY, GREY_FILL = (190, 190, 190), (240, 240, 240)
+PAGE, INK, TEXT, SUBTLE, LINE = (247, 245, 239), (26, 26, 24), (26, 26, 24), (82, 82, 82), (220, 215, 201)
+GREEN, RED, AMBER = (79, 138, 58), (192, 69, 47), (217, 161, 43)   # results only (accept, reject, review)
+AMBER_TEXT = (154, 107, 12)                                        # the review amber as a big number or words
+OURS, OTHER, ERROR = (59, 80, 41), (181, 170, 143), (232, 33, 39)  # charts, and the error map
+OTHER_TEXT, ACCENT = (107, 95, 69), (191, 136, 44)                 # what we compare with, as words; one highlight at most
+GREY, GREY_FILL = (200, 193, 177), (240, 237, 228)
+SHADOW = (60, 45, 20)  # frame.md: 0 14px 44px rgba(60,45,20,.20)
 CLASSES = {1: (245, 166, 35), 2: (46, 158, 79), 3: (229, 56, 59), 4: (242, 210, 27)}  # platinum, lamella, crack, vacuum (colours.js)
 ONE = (40, 184, 176)  # vesicle or tissue
 DOUBT = [(255, 160, 150), (240, 78, 74), (170, 12, 24)]  # the error map, light to strong
@@ -45,8 +49,8 @@ def mix(a, b, t):
 
 
 def seg(t, a, b):
-    """0 before a, 1 after b, eased in between."""
-    x = np.clip((t - a) / max(b - a, 1e-9), 0, 1); return float(x * x * (3 - 2 * x))
+    """0 before a, 1 after b, eased in between (cubic in-out, frame.md)."""
+    x = float(np.clip((t - a) / max(b - a, 1e-9), 0, 1)); return 4 * x ** 3 if x < .5 else 1 - (-2 * x + 2) ** 3 / 2
 
 
 def ease_out(x):
@@ -60,11 +64,11 @@ def page():
 @functools.lru_cache(64)
 def _shadow(w, h, r):
     pad = 60; m = Image.new("L", (w + 2 * pad, h + 2 * pad), 0)
-    ImageDraw.Draw(m).rounded_rectangle((pad, pad + 10, pad + w, pad + h + 10), r, fill=46)
+    ImageDraw.Draw(m).rounded_rectangle((pad, pad + 14, pad + w, pad + h + 14), r, fill=51)
     return m.filter(ImageFilter.GaussianBlur(22)), pad
 
 
-def card(canvas, img, xy, size=None, radius=14, alpha=1.0, shadow=True):
+def card(canvas, img, xy, size=None, radius=18, alpha=1.0, shadow=True):
     """Paste an image as a card with rounded corners and the tool's soft shadow (--float)."""
     img = img if isinstance(img, Image.Image) else Image.fromarray(img)
     if size and img.size != tuple(size):
@@ -72,7 +76,7 @@ def card(canvas, img, xy, size=None, radius=14, alpha=1.0, shadow=True):
     w, h = img.size; x, y = int(xy[0]), int(xy[1])
     if shadow and alpha > 0:
         sh, pad = _shadow(w, h, radius)
-        canvas.paste(Image.new("RGB", sh.size, (0, 0, 0)), (x - pad, y - pad), sh.point(lambda v: int(v * alpha)))
+        canvas.paste(Image.new("RGB", sh.size, SHADOW), (x - pad, y - pad), sh.point(lambda v: int(v * alpha)))
     m = Image.new("L", (w, h), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, w - 1, h - 1), radius, fill=int(255 * alpha))
     canvas.paste(img.convert("RGB"), (x, y), m)
 

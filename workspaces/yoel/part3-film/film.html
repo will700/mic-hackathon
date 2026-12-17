@@ -16,7 +16,8 @@
 .card{background:#fff;border:2px solid var(--line);border-radius:22px;padding:24px;width:440px;font-size:34px;font-weight:600;box-shadow:0 12px 40px rgba(60,45,20,.10)}.card .pic{position:relative;height:240px;margin-top:18px;border-radius:12px;box-shadow:none}
 .lab{width:440px;height:130px;border:4px dashed #b5aa8f;border-radius:22px;display:grid;place-items:center;font-size:34px;font-weight:500;color:#6b5f45}
 #ptr{width:54px;height:54px;filter:drop-shadow(0 3px 5px rgba(0,0,0,.35))}#rip{width:100px;height:100px;margin:-50px;border-radius:50%;border:6px solid var(--ink)}
-#say{left:50%;bottom:26px;transform:translateX(-50%);background:rgba(15,15,17,.9);color:#fff;font-size:38px;font-weight:500;padding:13px 26px;border-radius:16px;white-space:nowrap}
+#say{position:absolute;left:0;top:0;width:1920px;height:216px;background:#0b0b0c;color:#fff;font-family:Inter;text-align:center}#say b{display:block;font-size:76px;font-weight:600;letter-spacing:-.02em;margin-top:34px;line-height:1.1}#say i{display:block;font-style:normal;font-size:38px;color:#9a9a96;margin-top:12px}
+.read{background:#0b0b0c;overflow:hidden}.read #stage{transform:translate(192px,216px) scale(.8);transform-origin:0 0}
 </style>
 <div id="stage">
  <div class="scene" id="s1"><div id="app"><div class="bar"><img src="assets/logo.svg"><span id="fast"></span></div><div class="page"><img id="jud"></div></div></div>
@@ -35,13 +36,14 @@
   <div class="card" id="c1" style="left:325px;top:120px"><img src="assets/logo.svg" style="height:44px;display:block"><div class="pic"><img src="parts/after.jpg" style="height:auto"></div></div><div class="cap" id="xt" style="left:875px;top:218px">Export</div>
   <div class="card" id="c2" style="left:1155px;top:120px">Checked masks<div class="pic"><img src="parts/after.jpg" style="height:auto"></div></div>
   <div class="lab" id="l1" style="left:1155px;top:696px">Your microscope</div><div class="lab" id="l2" style="left:325px;top:696px">Your model</div><div class="cap" id="lt" style="left:325px;width:1270px;top:872px;text-align:center;font-size:36px;color:#6b5f45;font-weight:500">Or plug it into your autonomous lab</div></div>
- <svg id="ptr" viewBox="0 0 24 24"><path d="M4 2 L4 19 L8.6 15 L11.6 21.6 L14.6 20.2 L11.7 13.8 L17.8 13.4 Z" fill="#111" stroke="#fff" stroke-width="1.4"/></svg><div id="rip"></div><div id="say" hidden></div>
+ <svg id="ptr" viewBox="0 0 24 24"><path d="M4 2 L4 19 L8.6 15 L11.6 21.6 L14.6 20.2 L11.7 13.8 L17.8 13.4 Z" fill="#111" stroke="#fff" stroke-width="1.4"/></svg><div id="rip"></div>
 </div>
+<div id="say" hidden><b></b><i></i></div>
 <script>
 const $=q=>document.querySelector(q), C=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), E=x=>{x=C(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2}, L=(a,b,p)=>a+(b-a)*p, at=(t,a,b)=>E((t-a)/(b-a));
 // When each line starts, in seconds. The words are below. Change these to his voice, and the pictures follow.
 const CUT=window.CUT||[0,4.3,9,13.6,15.1,17.7,21.5];
-// With ?words they are on the screen, to read along with. The film for the edit has none.
+// With ?words: to read from while recording. The words big at the top, near the camera, the next line under them, and 3 seconds to get ready. The film for the edit has none.
 const SAY=[[0,'So this is the actual tool.'],[1.9,'It checks every mask you give it.'],[4.3,'Good ones get accepted, bad ones rejected,'],[7,'and the rest for your review.'],[9,'Here’s a mask, as well as its error map:'],[11.7,'red indicates probably wrong.'],[13.6,'Pick A or B,'],[15.1,'or just draw around it.'],[17.7,'Then export the results,'],[19.2,'or plug it into your autonomous lab.']], WORDS=location.search.includes('words');
 const W=window.WALL, J=window.FRAMES, R=window.RECTS, FROM=10, GO={accept:0,reject:1,review:2}, COL=['var(--yes)','var(--no)','var(--ask)'], n=W.ids.length;
 const show=(q,o,dy=0)=>{const e=$(q);e.style.opacity=o;e.style.transform=dy?`translateY(${dy}px)`:''}, put=(q,r)=>{const e=$(q);['left','top','width','height'].forEach((k,i)=>e.style[k]=r[i]+'px')}, mix=(a,b,p)=>a.map((v,i)=>L(v,b[i],p));
@@ -77,6 +79,12 @@ async function seek(t){
  const s5=at(t,e,e+.3)*(1-at(t,f-.1,f+.25)), k=C((t-e-.2)/1.25); show('#s5',s5); if(s5){const j=Math.round(k*(D-1)),sc=1200/R.draw.width,p=R.path[Math.min(j,R.path.length-1)];await src('#dd','parts/d'+String(j).padStart(3,'0')+'.jpg');const g=at(t,e+1.65,e+2);zoomed($('#aft'),1);$('#aft').style.opacity=g;show('#dr',1-g);show('#fx',g);if(g<.5)point(360+p[0]*sc,162+p[1]*sc,C((t-e-.1)/.15));$('#ln').style.opacity=1-at(t,e+2.1,e+2.4);document.querySelectorAll('#ln path').forEach(x=>x.setAttribute('d','M'+R.path.slice(0,j+1).map(q=>q.map(v=>(v*sc).toFixed(1)).join(' ')).join('L')+(k===1?'Z':'')))}
  // 6. out to the lab
  const s6=at(t,f,f+.35); show('#s6',s6); if(s6){const p=at(t,f+.3,f+.85),l=at(t,f+1.35,f+1.95);$('#x').style.strokeDasharray='1';$('#x').style.opacity=p?1:0;$('#x').style.strokeDashoffset=1-p;$('#x').setAttribute('marker-end',p>.98?'url(#k)':'');show('#xt',p);show('#c2',at(t,f+.6,f+.95),14*(1-at(t,f+.6,f+.95)));for(const q of ['#l1','#l2','#lt','#lp'])show(q,l);$('#lp').style.strokeDashoffset=-(t-f)*40}
- if(WORDS){$('#say').hidden=false;$('#say').textContent=SAY.findLast(x=>t>=x[0])[1]}
+}
+// what render.mjs calls: the film itself, or the version to read from
+const READY=3, END=CUT.at(-1)+(WORDS?READY+1:0);
+async function frame(t){
+ if(!WORDS)return seek(t);
+ const u=t-READY, k=u<0?-1:SAY.findLastIndex(x=>u>=x[0]); document.body.className='read'; $('#say').hidden=false;
+ $('#say b').textContent=u<0?Math.ceil(-u):u>=CUT.at(-1)?'Done':SAY[k][1]; $('#say i').textContent=u>=CUT.at(-1)?'':SAY[k+1]?.[1]||''; return seek(C(u,0,CUT.at(-1)-.01))
 }
 </script>

@@ -14,6 +14,7 @@ import json
 import os
 import numpy as np
 from manim import *
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(f"{HERE}/../../..")
@@ -28,25 +29,19 @@ JUDGED = json.load(open(f"{A}/judged.json"))
 VES = json.load(open(f"{A}/vesicles.json"))
 PLA = json.load(open(f"{A}/placenta.json"))
 
-# Grounded palette
-BLUE_ = "#1d5fe0"
-BLUE_SOFT = "#edf3fe"
-GREEN_ = "#2e9e4f"
-GREEN_SOFT = "#eaf7ee"
-RED_ = "#e82127"
-RED_SOFT = "#fdecec"
+# Grounded palette, from shared/video/frame.md (17 Dec): BLUE_ is now 'ours', the three results only for results, cream page
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from frame_style import OURS as BLUE_, OURS_SOFT as BLUE_SOFT, ACCEPT as GREEN_, ACCEPT_SOFT as GREEN_SOFT, REJECT as RED_, REJECT_SOFT as RED_SOFT, \
+    REVIEW, REVIEW_SOFT, REVIEW_TEXT, INK as INK_, SOFT as SUB_, BORDER as LINE_, OTHER, OTHER_TEXT, MATERIALS, use_frame_motion
 TEAL_ = "#1fa19a"
 TEAL_SOFT = "#e8f7f6"
 BROWN_ = "#9a6324"
 BROWN_SOFT = "#f6efe7"
-AMBER_ = "#f5a623"
-SLATE_ = "#64748b"
-INK_ = "#141414"
-SUB_ = "#6e7684"
-LINE_ = "#d6dde8"
-CARD_BG = "#f6f8fc"
+AMBER_ = MATERIALS["platinum"]  # the platinum material
+SLATE_ = OTHER_TEXT
+CARD_BG = "#fbfaf6"
 
-config.background_color = WHITE
+use_frame_motion()
 
 
 def txt(s, size=16, color=INK_, weight=NORMAL):
@@ -91,7 +86,7 @@ def arrow_tip(point, direction, color=LINE_, size=0.095):
     )
 
 
-def bezier_connector(start, end, color="#9db4d8", sw=2.2, tip=True):
+def bezier_connector(start, end, color="#c9bfa6", sw=2.2, tip=True):
     dx = (end[0] - start[0]) * 0.5
     p0 = np.array([start[0], start[1], 0.0])
     p3 = np.array([end[0], end[1], 0.0])
@@ -123,7 +118,7 @@ def build_gaussian_plot(width=1.42, height=0.92):
     """Real 2D Gaussian feature-space clouds from inside.json."""
     bg = RoundedRectangle(
         corner_radius=0.06, width=width, height=height,
-        fill_color="#fafbfd", fill_opacity=1, stroke_color=LINE_, stroke_width=1.5,
+        fill_color="#fbfaf6", fill_opacity=1, stroke_color=LINE_, stroke_width=1.5,
     )
     x_min, x_max, y_min, y_max = -2.4, 2.8, -2.0, 3.6
     pad_l, pad_r, pad_b, pad_t = 0.10, 0.08, 0.10, 0.08
@@ -134,13 +129,13 @@ def build_gaussian_plot(width=1.42, height=0.92):
         ny = np.clip((y - y_min) / (y_max - y_min), 0, 1)
         return np.array([-width / 2 + pad_l + nx * pw, -height / 2 + pad_b + ny * ph, 0.0])
 
-    ax_x = Line(to_pt(x_min, y_min), to_pt(x_max, y_min), color="#cbd4e1", stroke_width=1.0)
-    ax_y = Line(to_pt(x_min, y_min), to_pt(x_min, y_max), color="#cbd4e1", stroke_width=1.0)
+    ax_x = Line(to_pt(x_min, y_min), to_pt(x_max, y_min), color="#d3cdbd", stroke_width=1.0)
+    ax_y = Line(to_pt(x_min, y_min), to_pt(x_min, y_max), color="#d3cdbd", stroke_width=1.0)
 
     ellipses, cloud_dots = VGroup(), VGroup()
     theta = np.linspace(0, 2 * np.pi, 44)
     uc = np.vstack([np.cos(theta), np.sin(theta)])
-    for cid, (col, opac) in (("2", (GREEN_, 0.22)), ("1", (AMBER_, 0.28)), ("0", (SLATE_, 0.16))):
+    for cid, (col, opac) in (("2", (MATERIALS["lamella"], 0.22)), ("1", (AMBER_, 0.28)), ("0", ("#9a9a9a", 0.16))):  # materials
         if cid not in INSIDE["clouds"]:
             continue
         cl = INSIDE["clouds"][cid]
@@ -160,7 +155,7 @@ def build_calibration_plot(width=1.32, height=0.92):
     """Real isotonic calibration curve from inside.json."""
     bg = RoundedRectangle(
         corner_radius=0.06, width=width, height=height,
-        fill_color="#fafbfd", fill_opacity=1, stroke_color=LINE_, stroke_width=1.5,
+        fill_color="#fbfaf6", fill_opacity=1, stroke_color=LINE_, stroke_width=1.5,
     )
     iso_x, iso_y = np.array(INSIDE["iso_x"], float), np.array(INSIDE["iso_y"], float)
     x_min, x_max = float(iso_x.min()), float(iso_x.max())
@@ -177,8 +172,8 @@ def build_calibration_plot(width=1.32, height=0.92):
     rej_band = Polygon(to_pt(x_min, 0.0), to_pt(x_max, 0.0), to_pt(x_max, rej_y + 0.07), to_pt(x_min, rej_y + 0.07),
                        fill_color=RED_, fill_opacity=0.16, stroke_width=0)
     acc_line = DashedLine(to_pt(x_min, acc_y), to_pt(x_max, acc_y), color=GREEN_, stroke_width=1.2, dash_length=0.05)
-    ax_x = Line(to_pt(x_min, 0.0), to_pt(x_max, 0.0), color="#cbd4e1", stroke_width=1.0)
-    ax_y = Line(to_pt(x_min, 0.0), to_pt(x_min, 1.0), color="#cbd4e1", stroke_width=1.0)
+    ax_x = Line(to_pt(x_min, 0.0), to_pt(x_max, 0.0), color="#d3cdbd", stroke_width=1.0)
+    ax_y = Line(to_pt(x_min, 0.0), to_pt(x_min, 1.0), color="#d3cdbd", stroke_width=1.0)
     curve = VMobject(color=BLUE_, stroke_width=2.2).set_points_as_corners([to_pt(x, y) for x, y in zip(iso_x, iso_y)])
     top_pt = to_pt(max(INSIDE["agree"]), INSIDE["quality"])
     dot_o = Dot(top_pt, radius=0.055, color=BLUE_, fill_opacity=0.26)
@@ -190,7 +185,7 @@ def build_mini_bars(values, color=TEAL_, width=1.42, height=0.88):
     """Real sorted score bars (STAPLE for vesicles, image-weighted vote for placenta)."""
     bg = RoundedRectangle(
         corner_radius=0.06, width=width, height=height,
-        fill_color="#fafbfd", fill_opacity=1, stroke_color=LINE_, stroke_width=1.4,
+        fill_color="#fbfaf6", fill_opacity=1, stroke_color=LINE_, stroke_width=1.4,
     )
     vals = sorted(values, reverse=True)
     lo, hi = min(vals) * 0.92, max(vals)
@@ -207,16 +202,16 @@ def build_mini_bars(values, color=TEAL_, width=1.42, height=0.88):
         y = -height / 2 + pad_b + bh / 2
         bars.add(RoundedRectangle(
             corner_radius=0.02, width=bw, height=bh,
-            fill_color=color if i == 0 else "#cbd5e1",
+            fill_color=color if i == 0 else "#e3ddcf",
             fill_opacity=1.0 if i == 0 else 0.85,
-            stroke_color=color if i == 0 else "#94a3b8",
+            stroke_color=color if i == 0 else OTHER,
             stroke_width=1.0,
         ).move_to([x, y, 0]))
     return VGroup(bg, bars)
 
 
 def mini_icon_box(label, color, icon_mob, w=0.92, h=0.62):
-    r = RoundedRectangle(corner_radius=0.07, width=w, height=h, fill_color="#fafbfd", fill_opacity=1, stroke_color=LINE_, stroke_width=1.3)
+    r = RoundedRectangle(corner_radius=0.07, width=w, height=h, fill_color="#fbfaf6", fill_opacity=1, stroke_color=LINE_, stroke_width=1.3)
     icon_mob.move_to(r.get_center() + UP * 0.08)
     t = txt(label, size=8.5, color=color, weight=MEDIUM).move_to(r.get_center() + DOWN * 0.20)
     return VGroup(r, icon_mob, t)
@@ -236,7 +231,7 @@ class JudgeArchitecture(MovingCameraScene):
         h_title = txt("Judge v7", size=32, color=INK_, weight=BOLD)
         h_badge = pill("No neural network  ·  Runs locally", BLUE_, BLUE_SOFT, font_size=12, pad_x=0.14, h=0.28)
         header = VGroup(h_title, h_badge).arrange(RIGHT, buff=0.24).to_edge(UP, buff=0.24).to_edge(LEFT, buff=0.40)
-        h_rule = Line([-6.70, 3.06, 0], [6.70, 3.06, 0], color="#e8edf5", stroke_width=1.4)
+        h_rule = Line([-6.70, 3.06, 0], [6.70, 3.06, 0], color=LINE_, stroke_width=1.4)
 
         # ------------------------------------------------------------------
         # 1. COLUMN 1: INPUTS + DEDUP / ROUTER
@@ -245,8 +240,8 @@ class JudgeArchitecture(MovingCameraScene):
         in_lbl = txt("Inputs", size=17, color=INK_, weight=BOLD).move_to([in_x, 2.72, 0])
 
         in_lam = framed_img(f"{A}/mask0.png", height=0.80, border=BLUE_, sw=1.8).move_to([in_x, 2.02, 0])
-        in_ves = framed_img(f"{VID}/beauty_vesicles_white.png", height=0.72, border=TEAL_, sw=1.8).move_to([in_x, 1.06, 0])
-        in_pla = framed_img(f"{VID}/beauty_placenta_white.png", height=0.72, border=BROWN_, sw=1.8).move_to([in_x, 0.14, 0])
+        in_ves = framed_img(f"{VID}/beauty_vesicles_page.png", height=0.72, border=TEAL_, sw=1.8).move_to([in_x, 1.06, 0])
+        in_pla = framed_img(f"{VID}/beauty_placenta_page.png", height=0.72, border=BROWN_, sw=1.8).move_to([in_x, 0.14, 0])
         in_stack = Group(in_lam, in_ves, in_pla)
 
         # Dedup + Router card
@@ -263,7 +258,7 @@ class JudgeArchitecture(MovingCameraScene):
         rt_t2 = txt("Route by object & N", size=9.5, color=SUB_).move_to([in_x, -1.56, 0])
         router = VGroup(rt_box, dedup_ico, rt_t1, rt_t2)
 
-        in_to_rt = Arrow([in_x, -0.26, 0], [in_x, -0.60, 0], buff=0, stroke_width=2.2, max_tip_length_to_length_ratio=0.4, color="#9db4d8")
+        in_to_rt = Arrow([in_x, -0.26, 0], [in_x, -0.60, 0], buff=0, stroke_width=2.2, max_tip_length_to_length_ratio=0.4, color="#c9bfa6")
 
         # ------------------------------------------------------------------
         # 2. COLUMN 2: INSIDE JUDGE v7 — 4 REAL BRANCHES
@@ -272,7 +267,7 @@ class JudgeArchitecture(MovingCameraScene):
         j_w, j_h = 7.46, 5.76
         judge_shell = RoundedRectangle(
             corner_radius=0.20, width=j_w, height=j_h,
-            fill_color=CARD_BG, fill_opacity=1, stroke_color="#cfd9e8", stroke_width=1.8,
+            fill_color=CARD_BG, fill_opacity=1, stroke_color=LINE_, stroke_width=1.8,
         ).move_to([j_x, j_y, 0])
 
         # 4 rows: Lamella 3+ (tall), Lamella 1-2 (slim), 3D Volumes (tall), Any object (slim)
@@ -284,7 +279,7 @@ class JudgeArchitecture(MovingCameraScene):
         row_hs = [1.58, 0.96, 1.66, 0.80]
 
         in_pipes = VGroup(*[
-            bezier_connector([in_x + 0.84, -1.24], [j_x - j_w / 2 - 0.02, ry], color="#9db4d8", sw=2.1)
+            bezier_connector([in_x + 0.84, -1.24], [j_x - j_w / 2 - 0.02, ry], color="#c9bfa6", sw=2.1)
             for ry in row_ys
         ])
 
@@ -323,7 +318,7 @@ class JudgeArchitecture(MovingCameraScene):
         )
 
         # --- BRANCH 2: LAMELLA (1-2 MASKS) ---
-        b2_box = row_card(y_lam1, row_hs[1], "#6488d4")
+        b2_box = row_card(y_lam1, row_hs[1], "#5d7c38")
         b2_tag = pill("Lamella  1–2", BLUE_, BLUE_SOFT, 10, 0.10, 0.22).move_to([-3.46, y_lam1, 0])
 
         # 4 tiny visual icons for the 5-check single-mask score
@@ -337,7 +332,7 @@ class JudgeArchitecture(MovingCameraScene):
 
         b2_em = framed_img(f"{A}/em_impossible.png", height=0.66, border=RED_, sw=1.5).move_to([0.92, y_lam1, 0])
         b2_em_lbl = txt("EM-3", size=9.5, color=RED_, weight=SEMIBOLD).next_to(b2_em, RIGHT, buff=0.10)
-        b2_ask = pill("→ Ask you", BLUE_, BLUE_SOFT, 10, 0.10, 0.24).move_to([2.38, y_lam1, 0])
+        b2_ask = pill("→ Ask you", REVIEW_TEXT, REVIEW_SOFT, 10, 0.10, 0.24).move_to([2.38, y_lam1, 0])
         b2_a1 = Arrow([0.16, y_lam1, 0], [0.38, y_lam1, 0], buff=0, stroke_width=1.8, max_tip_length_to_length_ratio=0.45, color=SUB_)
         branch2 = Group(b2_box, b2_tag, b2_checks, b2_a1, b2_em, b2_em_lbl, b2_ask)
 
@@ -346,7 +341,7 @@ class JudgeArchitecture(MovingCameraScene):
         b3_tag = pill("3D Volumes  3+", TEAL_, TEAL_SOFT, 10, 0.10, 0.22).move_to([-3.38, y_vol + 0.64, 0])
 
         # Left half: Vesicles (STAPLE EM)
-        b3_ves_img = framed_img(f"{VID}/beauty_vesicles_white.png", height=0.92, border=TEAL_, sw=1.6).move_to([-3.12, y_vol - 0.04, 0])
+        b3_ves_img = framed_img(f"{VID}/beauty_vesicles_page.png", height=0.92, border=TEAL_, sw=1.6).move_to([-3.12, y_vol - 0.04, 0])
         b3_ves_cap = txt("Vesicles", size=9.5, color=TEAL_, weight=SEMIBOLD).next_to(b3_ves_img, DOWN, buff=0.04)
         b3_ves_bars = build_mini_bars(VES["scores"], color=TEAL_, width=1.42, height=0.92).move_to([-1.36, y_vol - 0.04, 0])
         b3_ves_bcap = txt("STAPLE EM (LOO)", size=9.5, color=TEAL_, weight=MEDIUM).next_to(b3_ves_bars, DOWN, buff=0.04)
@@ -356,7 +351,7 @@ class JudgeArchitecture(MovingCameraScene):
         b3_div = DashedLine([-0.46, y_vol + 0.56, 0], [-0.46, y_vol - 0.64, 0], color=LINE_, stroke_width=1.4, dash_length=0.07)
 
         # Right half: Placenta (Image-weighted vote)
-        b3_pla_img = framed_img(f"{VID}/beauty_placenta_white.png", height=0.92, border=BROWN_, sw=1.6).move_to([0.46, y_vol - 0.04, 0])
+        b3_pla_img = framed_img(f"{VID}/beauty_placenta_page.png", height=0.92, border=BROWN_, sw=1.6).move_to([0.46, y_vol - 0.04, 0])
         b3_pla_cap = txt("Placenta", size=9.5, color=BROWN_, weight=SEMIBOLD).next_to(b3_pla_img, DOWN, buff=0.04)
         b3_pla_bars = build_mini_bars(PLA["rank"], color=BROWN_, width=1.42, height=0.92).move_to([2.18, y_vol - 0.04, 0])
         b3_pla_bcap = txt("Image-weighted vote", size=9.5, color=BROWN_, weight=MEDIUM).next_to(b3_pla_bars, DOWN, buff=0.04)
@@ -370,13 +365,13 @@ class JudgeArchitecture(MovingCameraScene):
         )
 
         # --- BRANCH 4: ANY UNKNOWN OBJECT ---
-        b4_box = row_card(y_any, row_hs[3], "#94a3b8")
-        b4_tag = pill("Any object", SLATE_, "#f1f4f8", 10, 0.10, 0.22).move_to([-3.54, y_any, 0])
+        b4_box = row_card(y_any, row_hs[3], OTHER)
+        b4_tag = pill("Any object", SLATE_, "#f0ede4", 10, 0.10, 0.22).move_to([-3.54, y_any, 0])
         b4_s1 = pill("≥5 binary → STAPLE", TEAL_, TEAL_SOFT, 9.5, 0.10, 0.24)
         b4_s2 = pill("3–4 / multi → Dice", BLUE_, BLUE_SOFT, 9.5, 0.10, 0.24)
-        b4_s3 = pill("1–2 → Pieces + Edges", SLATE_, "#f1f4f8", 9.5, 0.10, 0.24)
+        b4_s3 = pill("1–2 → Pieces + Edges", SLATE_, "#f0ede4", 9.5, 0.10, 0.24)
         b4_row = VGroup(b4_s1, b4_s2, b4_s3).arrange(RIGHT, buff=0.14).move_to([-0.55, y_any, 0])
-        b4_ask = pill("→ Ask you", BLUE_, BLUE_SOFT, 10, 0.10, 0.24).move_to([2.38, y_any, 0])
+        b4_ask = pill("→ Ask you", REVIEW_TEXT, REVIEW_SOFT, 10, 0.10, 0.24).move_to([2.38, y_any, 0])
         branch4 = VGroup(b4_box, b4_tag, b4_row, b4_ask)
 
         # ------------------------------------------------------------------
@@ -385,7 +380,7 @@ class JudgeArchitecture(MovingCameraScene):
         out_x, out_w = 4.34, 1.72
         o_ys = [1.76, 0.02, -1.72]
         out_pipes = VGroup(*[
-            bezier_connector([j_x + j_w / 2 + 0.02, ry], [out_x - out_w / 2 - 0.02, oy], color="#9db4d8", sw=2.1)
+            bezier_connector([j_x + j_w / 2 + 0.02, ry], [out_x - out_w / 2 - 0.02, oy], color="#c9bfa6", sw=2.1)
             for ry, oy in ((y_lam3, o_ys[0]), (y_lam1, o_ys[1]), (y_vol, o_ys[1]), (y_any, o_ys[2]))
         ])
 
@@ -394,7 +389,7 @@ class JudgeArchitecture(MovingCameraScene):
         o1_h = txt("Ranking", size=15, color=INK_, weight=BOLD).move_to([out_x - 0.70, o_ys[0] + 0.50, 0], aligned_edge=LEFT)
         ordered = [f"Mask {JUDGED['models'][i]}" for i in JUDGED["order"]]
         bars = VGroup()
-        for k, (rk, bw, col, bg, nm) in enumerate([("#1", 1.12, BLUE_, BLUE_SOFT, ordered[0]), ("#2", 0.86, SLATE_, "#f1f4f8", ordered[1]), ("#3", 0.66, "#94a3b8", "#f6f8fa", ordered[2])]):
+        for k, (rk, bw, col, bg, nm) in enumerate([("#1", 1.12, BLUE_, BLUE_SOFT, ordered[0]), ("#2", 0.86, SLATE_, "#f0ede4", ordered[1]), ("#3", 0.66, OTHER, "#f7f5ef", ordered[2])]):
             by = o_ys[0] + 0.10 - 0.32 * k
             rl = txt(rk, size=11, color=col, weight=BOLD).move_to([out_x - 0.70, by, 0], aligned_edge=LEFT)
             br = RoundedRectangle(corner_radius=0.04, width=bw, height=0.20, fill_color=bg, fill_opacity=1, stroke_color=col, stroke_width=1.3).move_to([out_x - 0.42 + bw / 2, by, 0])
@@ -414,7 +409,7 @@ class JudgeArchitecture(MovingCameraScene):
         o3_h = txt("Verdict", size=15, color=INK_, weight=BOLD).move_to([out_x - 0.70, o_ys[2] + 0.50, 0], aligned_edge=LEFT)
         v_icons = VGroup(
             VGroup(Circle(0.18, fill_color=GREEN_SOFT, fill_opacity=1, stroke_color=GREEN_, stroke_width=1.8), check_badge(True, 0.13)),
-            VGroup(Circle(0.18, fill_color=BLUE_, fill_opacity=1, stroke_color=BLUE_, stroke_width=1.8), txt("?", size=16, color=WHITE, weight=BOLD)),
+            VGroup(Circle(0.18, fill_color=REVIEW, fill_opacity=1, stroke_color=REVIEW, stroke_width=1.8), txt("?", size=16, color=WHITE, weight=BOLD)),
             VGroup(Circle(0.18, fill_color=RED_SOFT, fill_opacity=1, stroke_color=RED_, stroke_width=1.8), check_badge(False, 0.13)),
         )
         for vi in v_icons:
@@ -432,7 +427,7 @@ class JudgeArchitecture(MovingCameraScene):
         you_h = txt("You", size=18, color=INK_, weight=BOLD).move_to([you_x, o_ys[1] + 0.62, 0])
         btn_a = VGroup(RoundedRectangle(corner_radius=0.07, width=0.38, height=0.38, fill_color=BLUE_, fill_opacity=1, stroke_width=0), txt("A", size=16, color=WHITE, weight=BOLD))
         btn_a[1].move_to(btn_a[0])
-        btn_b = VGroup(RoundedRectangle(corner_radius=0.07, width=0.38, height=0.38, fill_color="#eef1f6", fill_opacity=1, stroke_color=LINE_, stroke_width=1.3), txt("B", size=16, color=INK_, weight=BOLD))
+        btn_b = VGroup(RoundedRectangle(corner_radius=0.07, width=0.38, height=0.38, fill_color="#f0ede4", fill_opacity=1, stroke_color=LINE_, stroke_width=1.3), txt("B", size=16, color=INK_, weight=BOLD))
         btn_b[1].move_to(btn_b[0])
         btns = VGroup(btn_a, btn_b).arrange(RIGHT, buff=0.09).move_to([you_x, o_ys[1] - 0.04, 0])
         you_foot = txt("1 click", size=10.5, color=BLUE_, weight=MEDIUM).move_to([you_x, o_ys[1] - 0.62, 0])
@@ -485,7 +480,7 @@ class JudgeArchitecture(MovingCameraScene):
         self.play(
             self.camera.frame.animate.set(width=4.6).move_to([-2.48, y_lam3 - 0.02, 0]),
             run_time=1.1,
-            rate_func=smooth,
+            rate_func=rate_functions.ease_in_out_cubic,
         )
         self.play(
             LaggedStart(*[Indicate(e, scale_factor=1.08, color=None) for e in b1_gplot[3]], lag_ratio=0.2),
@@ -500,7 +495,7 @@ class JudgeArchitecture(MovingCameraScene):
         self.play(
             self.camera.frame.animate.set(width=4.2).move_to([0.48, y_lam3 - 0.02, 0]),
             run_time=1.0,
-            rate_func=smooth,
+            rate_func=rate_functions.ease_in_out_cubic,
         )
         self.play(Indicate(b1_ok_b, scale_factor=1.25, color=None), Indicate(b1_no_b, scale_factor=1.25, color=None), run_time=0.9)
         self.wait(0.4)
@@ -509,7 +504,7 @@ class JudgeArchitecture(MovingCameraScene):
         self.play(
             self.camera.frame.animate.set(width=7.4).move_to([-0.55, y_vol - 0.02, 0]),
             run_time=1.2,
-            rate_func=smooth,
+            rate_func=rate_functions.ease_in_out_cubic,
         )
         self.play(
             Indicate(b3_ves_bars[1][0], scale_factor=1.18, color=None),
@@ -522,10 +517,10 @@ class JudgeArchitecture(MovingCameraScene):
         self.play(
             self.camera.frame.animate.set(width=5.8).move_to([4.65, 0.05, 0]),
             run_time=1.2,
-            rate_func=smooth,
+            rate_func=rate_functions.ease_in_out_cubic,
         )
         self.play(
-            Indicate(o2_img, scale_factor=1.06, color=None),
+            o2_img.animate(rate_func=there_and_back).scale(1.06),  # Indicate turns an ImageMobject black
             Indicate(v_icons[1], scale_factor=1.2, color=None),
             Indicate(btn_a, scale_factor=1.18, color=None),
             run_time=1.0,
@@ -535,15 +530,15 @@ class JudgeArchitecture(MovingCameraScene):
         # ==================================================================
         # ACT 3: ZOOM BACK OUT + LIVE SIGNAL PULSE THROUGH CLOSED LOOP
         # ==================================================================
-        self.play(Restore(self.camera.frame), run_time=1.2, rate_func=smooth)
+        self.play(Restore(self.camera.frame), run_time=1.2, rate_func=rate_functions.ease_in_out_cubic)
 
         p_in = [Dot(radius=0.055, color=BLUE_) for _ in in_pipes]
         p_out = [Dot(radius=0.055, color=BLUE_) for _ in out_pipes]
         p_loop = Dot(radius=0.07, color=BLUE_)
-        self.play(*[MoveAlongPath(d, p[0], rate_func=smooth) for d, p in zip(p_in, in_pipes)], run_time=0.7)
+        self.play(*[MoveAlongPath(d, p[0], rate_func=rate_functions.ease_in_out_cubic) for d, p in zip(p_in, in_pipes)], run_time=0.7)
         self.play(*[FadeOut(d, scale=0.5) for d in p_in], run_time=0.15)
-        self.play(*[MoveAlongPath(d, p[0], rate_func=smooth) for d, p in zip(p_out, out_pipes)], run_time=0.7)
+        self.play(*[MoveAlongPath(d, p[0], rate_func=rate_functions.ease_in_out_cubic) for d, p in zip(p_out, out_pipes)], run_time=0.7)
         self.play(*[FadeOut(d, scale=0.5) for d in p_out], run_time=0.15)
-        self.play(MoveAlongPath(p_loop, loop_path, rate_func=smooth), run_time=1.3)
+        self.play(MoveAlongPath(p_loop, loop_path, rate_func=rate_functions.ease_in_out_cubic), run_time=1.3)
         self.play(FadeOut(p_loop, scale=0.5), run_time=0.2)
         self.wait(1.6)

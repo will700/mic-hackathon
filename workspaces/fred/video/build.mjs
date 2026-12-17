@@ -1,7 +1,8 @@
 // node build.mjs: writes index.html and the placeholder cards in compositions/ from timeline.json.
 // A row with "placeholder": false keeps its compositions/<id>.html as it is (hand-made or real media).
 // Then: hyperframes preview (to watch and edit) or hyperframes render -o out/placeholder.mp4.
-import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync, readdirSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -81,9 +82,62 @@ function card(r) {
 `;
 }
 
+// Real clips (Will, 17 Dec): a row with "clips": ["1c_four_masks", ...] plays those films back to back
+// from assets/media/<name>.mp4, sped up (at most MAX_RATE) when together they are longer than the slot, then cut;
+// the last one holds its final frame to the end of the slot. On Will's workstation the films are copied in from
+// data/_work/video/for-edit/ (made by workspaces/will/video/collect.py); elsewhere put them in assets/media/ by hand.
+const MAX_RATE = 1.5;
+const FOR_EDIT = join(REPO, 'data', '_work', 'video', 'for-edit');
+mkdirSync(join(HERE, 'assets', 'media'), { recursive: true });
+const probe = f => { try { return Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f], { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim()); } catch { console.warn(`WARNING: ${f} is not a readable film (still being written?)`); return null; } };
+function fetchClip(name) {
+  const dst = join(HERE, 'assets', 'media', `${name}.mp4`);
+  if (existsSync(FOR_EDIT)) {
+    for (const d of readdirSync(FOR_EDIT, { withFileTypes: true }).filter(d => d.isDirectory())) {
+      const hit = readdirSync(join(FOR_EDIT, d.name)).find(f => f === `${name}.mp4` || f.replace(/^\d+_/, '') === `${name}.mp4`);
+      if (hit) { copyFileSync(join(FOR_EDIT, d.name, hit), dst); break; }
+    }
+  }
+  if (!existsSync(dst)) { console.warn(`WARNING: clip ${name}.mp4 is missing from assets/media/`); return null; }
+  return probe(dst);
+}
+function media(r) {
+  const id = r.id;
+  const clips = r.clips.map(name => ({ name, len: fetchClip(name) })).filter(c => c.len);
+  const sum = clips.reduce((a, c) => a + c.len, 0);
+  const rate = Math.min(MAX_RATE, Math.max(1, sum / r.seconds));
+  let at = 0;
+  const tags = clips.map((c, i) => {
+    const show = Math.min(c.len / rate, r.seconds - at);
+    if (show <= 0.05) { console.warn(`WARNING: ${r.label}: ${c.name} does not fit in the slot`); return ''; }
+    const last = i === clips.length - 1;
+    const slot = last ? r.seconds - at : show; // the last film holds its final frame to the end of the slot (HyperFrames does that itself)
+    const tag = `    <video id="${id}-v${i}" class="clip" src="assets/media/${c.name}.mp4" muted playsinline data-start="${at.toFixed(3)}" data-duration="${slot.toFixed(3)}" data-hf-media-start-basis="local"${rate > 1 ? ` data-playback-rate="${rate.toFixed(3)}"` : ''} data-track-index="0" style="z-index:${i + 1}"></video>`;
+    at += show; return tag;
+  }).join('\n');
+  r.rate = rate; r.clipSum = sum;
+  return `<!-- made by build.mjs from the row's "clips" in timeline.json (films in assets/media/); change the row, not this file -->
+<template>
+  <style>
+    #${id} { position:absolute; inset:0; background:${C.paper}; }
+    #${id} video { position:absolute; left:0; top:0; width:1920px; height:1080px; object-fit:contain; }
+  </style>
+  <div id="${id}" data-composition-id="${id}" data-width="1920" data-height="1080">
+${tags}
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.set({}, {}, ${r.seconds});
+    window.__timelines["${id}"] = tl;
+  </script>
+</template>
+`;
+}
+
 for (const r of rows) {
   const f = join(HERE, 'compositions', `${r.id}.html`);
-  if (r.placeholder !== false || !existsSync(f)) writeFileSync(f, card(r));
+  if (r.clips?.length) writeFileSync(f, media(r));
+  else if (r.placeholder !== false || !existsSync(f)) writeFileSync(f, card(r));
 }
 
 // The guide strip over everything: progress bar, a tick at each section, the running time.
@@ -140,12 +194,12 @@ ${hosts}
 
 console.log(`${rows.length} sections, ${mmss(total)} in all`);
 for (const r of rows) {
-  console.log(`${mmss(r.start).padStart(5)}  ${r.label.padEnd(3)} ${String(r.seconds).padStart(3)} s  (words need ${r.need.toFixed(1)} s)  ${r.title}${r.need > r.seconds - 0.4 ? "  <- LINE TOO LONG FOR SLOT" : ""}`);
+  console.log(`${mmss(r.start).padStart(5)}  ${r.label.padEnd(3)} ${String(r.seconds).padStart(3)} s  (words need ${r.need.toFixed(1)} s)  ${r.title}${r.need > r.seconds - 0.4 ? "  <- LINE TOO LONG FOR SLOT" : ""}${r.rate ? `  [clips ${r.clipSum.toFixed(1)} s${r.rate > 1 ? ` at ${r.rate.toFixed(2)}x` : ''}]` : ''}`);
 }
 
 // TIMINGS.md: the current times, for teammates who don't run this.
 writeFileSync(join(HERE, 'TIMINGS.md'), [
   '# Video timings (made by build.mjs; do not edit by hand)', '',
   `Words from \`${T.script}\` at ${T.wordsPerSecond} words a second, plus a silent hold per section. Total **${mmss(total)}**.`, '',
-  '| Time | Length | Section | Speaker | Words need | Note |', '|---|---|---|---|---|---|',
-  ...rows.map(r => `| ${mmss(r.start)}–${mmss(r.start + r.seconds)} | ${r.seconds} s | ${r.label}. ${r.title} | ${r.speaker} | ${r.need.toFixed(1)} s | ${r.need > r.seconds - 0.4 ? '**line too long for its slot**' : ''} |`), ''].join('\n'));
+  '| Time | Length | Section | Speaker | Words need | Picture | Note |', '|---|---|---|---|---|---|---|',
+  ...rows.map(r => `| ${mmss(r.start)}–${mmss(r.start + r.seconds)} | ${r.seconds} s | ${r.label}. ${r.title} | ${r.speaker} | ${r.need.toFixed(1)} s | ${r.clips?.length ? r.clips.join(', ') + (r.rate > 1 ? ` (${r.rate.toFixed(2)}x)` : '') : 'placeholder'} | ${r.need > r.seconds - 0.4 ? '**line too long for its slot**' : ''} |`), ''].join('\n'));

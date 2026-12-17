@@ -20,7 +20,7 @@ Nothing on the footage side has been agreed by all four yet. Will: say yes or no
 **Planned by Yoel for his own part (confirm they go in):**
 1. The loop film, recorded again with the name Grounded, no captions burnt in, twice 1080p (part 3, and again in part 5). The films now on Yoel's laptop still show the old name.
 2. One image a person corrects with "A or B?", recorded again the same way (part 3; `workspaces/yoel/clip-fix/`).
-   _Yoel, 17 Dec, 14:40: for part 3, one new film replaces 1 and 2: `yoel-part3.mp4`, **21.5 seconds**, on the cream `#f7f5ef` of the edit, no captions burnt in. What it shows and when: part 3 of `2026-12-17-video-script.md`. Fred: it fits the 21 s you have for it. The loop film is then only needed for part 5._
+   _Yoel, 17 Dec, 14:40: for part 3, one new film replaces 1 and 2: `yoel-part3.mp4`, **21.5 seconds**, on the cream `#f7f5ef` of the edit, no captions burnt in. What it shows and when: part 3 of `2026-12-17-video-script.md`. **It is in the repo: `workspaces/yoel/part3-film/yoel-part3.mp4`. Fred:** copy it to `assets/media/` in your edit, and give the row `s3` in `timeline.json` `"clips": ["yoel-part3"]` and `"fixed": 21.5`. The loop film is then only needed for part 5._
 3. The install line typed and the tool opening, about 5 s (part 5).
 4. Yoel's line-by-line shot list for part 3, with Yoel as a round picture in the bottom left corner (in the script note). Is the round picture the format for every speaker? It decides how everyone films their webcam.
 
@@ -38,6 +38,8 @@ Nothing on the footage side has been agreed by all four yet. Will: say yes or no
 11. A real microscope on film (you said you could ask).
 12. (For Fred, not Will) Which animations we make: part 1 four masks, part 2 techniques and three questions, part 4 numbers, end card. Anything not filmed becomes an animation.
 13. Ask Yoel before he leaves at about 16:30: is Grounded final, so nothing is filmed twice?
+
+**Will's clips placed in the HyperFrames edit (Will with Claude, 17 Dec, ~15:00; a first cut for Fred to change). Cut to 1:58 at ~15:15 (Will: "2 min limit"; which words went: top of the script note):** 1a 5 s (webcams, still a card); 1b `1b_name_card`; 1c `1c_four_masks`, `1c_four_masks_reveal`, `1c_three_datasets` (1.44x); 2a `2a_techniques_manim` (1.5x, its last ~2 s cut); 2b `2a_judge_inside` (1.5x, **only its first 21 s fit the 14 s slot: it needs a shorter cut, steps 2, 3 and 5 only**); 3 Yoel's film (21 s, still a card); 4a `4a_tiny_diff`, `4a_68_vs_25`; 4b `4b_dial` (5 s); 4c `4c_retrain`; 5b `5b_install`; 5c `5c_end_card`. Sections 2c (volumes) and 5a (Fred's loop line) are gone. Not used: data cards and candidates, `2a_judge_v7`, the architecture film, `2a_judge_volumes`, one piece, error map, dropped, the 3D beauty renders, `4b_3d_order`, scores explained, judge progress, folder sorted, `5a_loop`. How: `workspaces/fred/video/README.md`. A render of the whole film takes under a minute on Will's workstation; it waits for the clips in the cream look of `shared/video/frame.md`.
 
 ## Decided (Fred, 17 Dec)
 

@@ -10,7 +10,7 @@ usage: uv run manim_assets.py
 import json, os, sys
 import numpy as np, tifffile, scipy.ndimage as ndi
 from PIL import Image
-from clips import lamella, overlay, SHOW, CLASSES, RED, DOUBT, ROWS, FIB, REPO, OUT
+from clips import lamella, overlay, SHOW, CLASSES, ERROR as RED, DOUBT, ROWS, FIB, REPO, OUT
 
 IMG = "img_0147"  # same milling run as img_0146 of part 1; here image fit alone puts the truly best mask first, and no mask marks a material no agreed region shows (on img_0146 a few stray crack pixels decide it)
 A = f"{OUT}/../manim_assets"; os.makedirs(A, exist_ok=True)

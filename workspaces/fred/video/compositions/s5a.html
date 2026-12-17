@@ -1,51 +1,14 @@
-<!-- placeholder: made by build.mjs from timeline.json; set "placeholder": false on the row before editing this file by hand -->
+<!-- made by build.mjs from the row's "clips" in timeline.json (films in assets/media/); change the row, not this file -->
 <template>
   <style>
-    #s5a { position:absolute; inset:0; background:#f7f5ef; color:#1a1a18; font-family:Inter, sans-serif; }
-    #s5a .top { position:absolute; left:150px; right:150px; top:110px; display:flex; align-items:baseline; gap:28px; }
-    #s5a .chip { background:#bf882c; color:#1a1a18; font-weight:900; font-size:44px; padding:6px 20px; border-radius:12px; }
-    #s5a .title { font-weight:700; font-size:64px; letter-spacing:-0.02em; flex:1; }
-    #s5a .time { font-size:34px; color:#5b5b55; font-variant-numeric:tabular-nums; }
-    #s5a .who { position:absolute; left:150px; top:230px; font-size:28px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#8a5c30; }
-    #s5a .voice { position:absolute; left:150px; right:150px; top:290px; font-size:50px; line-height:1.3; font-weight:400; }
-    #s5a .meta { position:absolute; left:150px; right:150px; bottom:120px; display:grid; grid-template-columns:150px 1fr; row-gap:10px; font-size:28px; color:#5b5b55; }
-    #s5a .meta b { color:#3b5029; font-weight:700; }
-    #s5a .tag { position:absolute; right:150px; top:232px; font-size:28px; font-weight:700; letter-spacing:0.12em; color:#8a5c30; }
+    #s5a { position:absolute; inset:0; background:#f7f5ef; }
+    #s5a video { position:absolute; left:0; top:0; width:1920px; height:1080px; object-fit:contain; }
   </style>
   <div id="s5a" data-composition-id="s5a" data-width="1920" data-height="1080">
-    <div class="top"><span class="chip">5a</span><span class="title">People stay in</span><span class="time">3:02–3:13 · 11 s</span></div>
-    <div class="who">Fred</div>
-    <div class="tag">PLACEHOLDER</div>
-    <div class="voice"><span id="s5a-w0" class="s5a-w">We're</span> <span id="s5a-w1" class="s5a-w">not</span> <span id="s5a-w2" class="s5a-w">trying</span> <span id="s5a-w3" class="s5a-w">to</span> <span id="s5a-w4" class="s5a-w">take</span> <span id="s5a-w5" class="s5a-w">the</span> <span id="s5a-w6" class="s5a-w">person</span> <span id="s5a-w7" class="s5a-w">out.</span> <span id="s5a-w8" class="s5a-w">But</span> <span id="s5a-w9" class="s5a-w">going</span> <span id="s5a-w10" class="s5a-w">from</span> <span id="s5a-w11" class="s5a-w">redrawing</span> <span id="s5a-w12" class="s5a-w">masks</span> <span id="s5a-w13" class="s5a-w">to</span> <span id="s5a-w14" class="s5a-w">clicking</span> <span id="s5a-w15" class="s5a-w">a</span> <span id="s5a-w16" class="s5a-w">few</span> <span id="s5a-w17" class="s5a-w">buttons</span> <span id="s5a-w18" class="s5a-w">already</span> <span id="s5a-w19" class="s5a-w">feels</span> <span id="s5a-w20" class="s5a-w">like</span> <span id="s5a-w21" class="s5a-w">a</span> <span id="s5a-w22" class="s5a-w">really</span> <span id="s5a-w23" class="s5a-w">big</span> <span id="s5a-w24" class="s5a-w">step.</span></div>
-    <div class="meta"><b>Picture</b><span>The whole loop once more.</span><b>From</b><span>Will's 5a_loop or Yoel's loop film</span><b>Status</b><span>First to cut if long</span></div>
+    <video id="s5a-v0" class="clip" src="assets/media/5a_loop.mp4" muted playsinline data-start="0.000" data-duration="11.000" data-hf-media-start-basis="local" data-track-index="0" style="z-index:1"></video>
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });
-    tl.fromTo("#s5a-w0",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},0.40);
-    tl.fromTo("#s5a-w1",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},0.77);
-    tl.fromTo("#s5a-w2",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},1.14);
-    tl.fromTo("#s5a-w3",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},1.51);
-    tl.fromTo("#s5a-w4",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},1.88);
-    tl.fromTo("#s5a-w5",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},2.25);
-    tl.fromTo("#s5a-w6",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},2.62);
-    tl.fromTo("#s5a-w7",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},2.99);
-    tl.fromTo("#s5a-w8",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},3.36);
-    tl.fromTo("#s5a-w9",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},3.73);
-    tl.fromTo("#s5a-w10",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},4.10);
-    tl.fromTo("#s5a-w11",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},4.47);
-    tl.fromTo("#s5a-w12",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},4.84);
-    tl.fromTo("#s5a-w13",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},5.21);
-    tl.fromTo("#s5a-w14",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},5.59);
-    tl.fromTo("#s5a-w15",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},5.96);
-    tl.fromTo("#s5a-w16",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},6.33);
-    tl.fromTo("#s5a-w17",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},6.70);
-    tl.fromTo("#s5a-w18",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},7.07);
-    tl.fromTo("#s5a-w19",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},7.44);
-    tl.fromTo("#s5a-w20",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},7.81);
-    tl.fromTo("#s5a-w21",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},8.18);
-    tl.fromTo("#s5a-w22",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},8.55);
-    tl.fromTo("#s5a-w23",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},8.92);
-    tl.fromTo("#s5a-w24",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},9.29);
     tl.set({}, {}, 11);
     window.__timelines["s5a"] = tl;
   </script>

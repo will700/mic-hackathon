@@ -18,14 +18,17 @@ usage (Manim lives in its own conda env on Will's workstation, as pip cannot bui
 import json, os, shutil
 import numpy as np
 from manim import *
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(f"{HERE}/../../..")
 A = f"{REPO}/data/_work/video/manim_assets"; C3 = f"{REPO}/data/_work/video/cand3d"; OUT = f"{REPO}/data/_work/video/clips"; F = "Inter Variable"
 I = json.load(open(f"{A}/inside.json")); J = json.load(open(f"{A}/judged.json"))
-BLUE_, GREEN_, RED_, AMBER_, INK_, SUB_, LINE_ = "#1d5fe0", "#2e9e4f", "#e82127", "#e68c14", "#141414", "#707070", "#e2e2e2"
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from frame_style import OURS as BLUE_, ACCEPT as GREEN_, REJECT as RED_, ACCENT as AMBER_, INK as INK_, SOFT as SUB_, BORDER as LINE_, \
+    REVIEW_TEXT, OTHER_TEXT, CARD, use_frame_motion  # shared/video/frame.md: BLUE_ is now 'ours', AMBER_ the one accent
 MAT = {"1": ("#f5a623", "platinum"), "2": ("#2e9e4f", "lamella"), "4": ("#c9a800", "vacuum"), "0": ("#9a9a9a", "background")}
 TEAL_ = "#28b8b0"
-config.background_color = WHITE
+use_frame_motion()  # cream page, and every play() eases cubic in-out
 
 
 def pic(path, h):
@@ -52,7 +55,7 @@ def step(n, words):
 
 def badge(text, colour):
     t = T(text, 26, colour, SEMIBOLD)
-    return VGroup(RoundedRectangle(corner_radius=.15, width=t.width + .4, height=t.height + .3, stroke_color=colour, stroke_width=3, fill_color=WHITE, fill_opacity=1), t)
+    return VGroup(RoundedRectangle(corner_radius=.15, width=t.width + .4, height=t.height + .3, stroke_color=colour, stroke_width=3, fill_color=CARD, fill_opacity=1), t)
 
 
 class Base(Scene):
@@ -145,9 +148,9 @@ class Inside(Base):
         everything = [Group(rows[k], bars[k], ticks[k], ag[k]) for k in range(3)]
         self.play(FadeOut(note), *[everything[i].animate.set_y(slots[p]) for p, i in enumerate(order)], run_time=1.0, path_arc=0)
         place = [VGroup(Circle(.24, color=BLUE_ if p == 0 else SUB_, fill_opacity=1, stroke_width=0), T(str(p + 1), 24, WHITE, BOLD)).move_to([-6.75, slots[p], 0]) for p in range(3)]
-        truth = [T(f"{100 * wrong[i]:.2f}% wrong", 24, GREEN_).next_to(ag[i], RIGHT, .5) for i in order]
+        truth = [T(f"{100 * wrong[i]:.2f}% wrong", 24, OTHER_TEXT).next_to(ag[i], RIGHT, .5) for i in order]
         truth = [t_.set_y(slots[p]) for p, t_ in enumerate(truth)]
-        trh = T("truly", 22, GREEN_).next_to(truth[0], UP, .35)
+        trh = T("truly", 22, OTHER_TEXT).next_to(truth[0], UP, .35)
         self.play(FadeIn(VGroup(*place)), run_time=.5)
         self.play(FadeIn(VGroup(*truth)), FadeIn(trh), run_time=.7); self.wait(1.4)
 
@@ -172,7 +175,7 @@ class Inside(Base):
         guide = DashedLine(cx.c2p(top_ag, 0), cx.c2p(top_ag, I["quality"]), color=BLUE_, stroke_width=2)
         self.play(Create(guide), FadeIn(pt, scale=2), run_time=.8)
         q = T(f"{100 * I['quality']:.0f} in 100 were good", 26, BLUE_).next_to(pt, LEFT, .3).shift(UP * .35)
-        verdict = badge("below all three: ask a person", BLUE_).next_to(cx, UP, .1).shift(RIGHT * .6)
+        verdict = badge("below all three: ask a person", REVIEW_TEXT).next_to(cx, UP, .1).shift(RIGHT * .6)
         self.play(FadeIn(q), run_time=.5); self.play(FadeIn(verdict, scale=.9), run_time=.6); self.wait(1.4)
 
         # 7. the error map of the first mask, from three parts; then where it was truly wrong
@@ -210,7 +213,7 @@ class Volumes(Base):
         order = list(np.argsort(V["scores"])[::-1]); spots = [v.get_center() for v in ves]
         self.play(*[Group(ves[i], sc[i]).animate.move_to(spots[p] + DOWN * .25 * 0) for p, i in enumerate(order)], run_time=1.1)
         for p, i in enumerate(order): sc[i].next_to(ves[i], DOWN, .1)
-        tr = [T(f"true {d:.2f}", 22, GREEN_).next_to(sc[i], DOWN, .05) for i, d in enumerate(V["dice_true"])]
+        tr = [T(f"true {d:.2f}", 22, OTHER_TEXT).next_to(sc[i], DOWN, .05) for i, d in enumerate(V["dice_true"])]
         self.play(FadeIn(VGroup(*tr)), FadeOut(trust), run_time=.6); self.wait(1.4)
 
         # placenta: 10 masks, those that fit the image count for more; copies count once
@@ -236,7 +239,7 @@ class Volumes(Base):
         s3 = step(3, "One or two masks: a person decides")
         self.play(FadeOut(Group(*pla, *wb, wl, lab, *([link, ct] if cp else []))), FadeOut(s2), FadeIn(s3), run_time=.6)
         two = Group(framed(pic(f"{C3}/{V['case']}_{V['files'][0]}.png", 2.8)), framed(pic(f"{C3}/{V['case']}_{V['files'][1]}.png", 2.8))).arrange(RIGHT, buff=1.4).shift(DOWN * .2)
-        qm = T("?", 90, BLUE_, BOLD).move_to(two.get_center())
+        qm = T("?", 90, REVIEW_TEXT, BOLD).move_to(two.get_center())
         why = T("our checks could not tell a good one from a bad one here", 24, SUB_).next_to(two, DOWN, .35)
         self.play(FadeIn(two), run_time=.6); self.play(FadeIn(qm, scale=1.4), FadeIn(why), run_time=.6); self.wait(1.8)
 
