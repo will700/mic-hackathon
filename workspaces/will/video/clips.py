@@ -137,6 +137,9 @@ def c_1c_three_datasets():
 
 # ---------------------------------------------------------------- part 2
 LIT = {"render-and-compare": "Does it fit the image?", "topology-counts": "Is it physically possible?", "consensus-agreement": "Do the other masks back it up?"}
+# the first two sources of each in techniques.json, in small type under each question (the script: "each with its paper in small type")
+CITE = {"render-and-compare": "Culley et al. 2018 · Xia et al. 2020", "topology-counts": "Clough et al. 2019 · Hu et al. 2019",
+        "consensus-agreement": "Bouix et al. 2007 · Lampert et al. 2016"}
 
 
 def wrap(s, f, width, d):
@@ -185,6 +188,7 @@ def c_2a_techniques():
                 text(d, (x + w_ / 2, y + 66), LIT[id_], 34, 600, mix(PAGE, BLUE, a), "ma")
                 for n, ln in enumerate(wrap(name, font(24, 400), w_ - 60, d)):
                     text(d, (x + w_ / 2, y + 140 + n * 32), ln, 24, 400, mix(PAGE, SUBTLE, a), "ma")
+                text(d, (x + w_ / 2, y + h_ + 22), CITE[id_], 22, 400, mix(PAGE, SUBTLE, seg(t, 8.0, 8.8)), "ma")
                 continue
             if i in lit and move > 0: ink = mix(PAGE, ink, 1 - 2 * move); sub = mix(PAGE, sub, 1 - 2 * move)
             for n, ln in enumerate(wrap(name, f_name, cw - 28, dummy)[:3]):
@@ -547,6 +551,155 @@ def c_3_folder_sorted():
             card(c, thumb[i], (x, y), radius=6, alpha=app, shadow=False)
             if mv >= 1:
                 colr = cols[V[i]["verdict"]][1]; d.rounded_rectangle((x, y, x + tw - 1, y + th - 1), 6, outline=colr, width=3)
+        v.put(c)
+    v.close()
+
+# ---------------------------------------------------------------- parts 1a, 1b, 5a, 5b (added 17 Dec, afternoon)
+# Name captions under each face in the opening call. [?] each person: correct your own line, then `uv run clips.py 1a_captions`.
+PEOPLE = [("Giorgia Riley", "PhD [subject], University of Oxford"), ("Fred Levy", "Physics, University of Manchester"),
+          ("Will Talbott", "PhD, electron ptychography, University of Manchester"), ("Yoel Gal", "BSc Computer Science, University of Manchester")]
+
+
+@clip
+def c_1a_captions():
+    """One transparent PNG per person (captions/<name>.png, 1000x150): name in bold, then degree and university, white on a soft dark pill,
+    to lay over the bottom of each webcam window in the edit. Not a video: Fred fades them in."""
+    os.makedirs(f"{OUT}/captions", exist_ok=True)
+    for name, line in PEOPLE:
+        f1, f2 = font(44, 650), font(30, 400)
+        probe = ImageDraw.Draw(Image.new("RGBA", (10, 10)))
+        w = int(max(probe.textlength(name, font=f1), probe.textlength(line, font=f2))) + 56
+        im = Image.new("RGBA", (w, 150), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        d.rounded_rectangle((0, 0, w - 1, 149), 22, fill=(11, 11, 12, 170))
+        d.text((28, 22), name, font=f1, fill=(255, 255, 255, 255))
+        d.text((28, 84), line, font=f2, fill=(225, 225, 225, 255))
+        path = f"{OUT}/captions/{name.split()[0].lower()}.png"; im.save(path); print(path, im.size)
+
+
+def _logo(width):
+    import cairosvg, io
+    return Image.open(io.BytesIO(cairosvg.svg2png(url=f"{REPO}/shared/app/mask_inbox/web/logo.svg", output_width=width))).convert("RGBA")
+
+
+def _paste_alpha(c, im, xy, a):
+    im = im.copy(); im.putalpha(im.getchannel("A").point(lambda p: int(p * a))); c.paste(im, (int(xy[0]), int(xy[1])), im)
+
+
+@clip
+def c_1b_name_card():
+    """After "we built Grounded": the logo, and what it does in one line. 4 s. Wait for the final name before using it."""
+    logo = _logo(1000); lw, lh = logo.size
+    v = Video("1b_name_card", 4.0)
+    for t, _ in v:
+        c = page(); d = ImageDraw.Draw(c); a = seg(t, 0.1, 0.9)
+        _paste_alpha(c, logo, ((W - lw) // 2, (H - lh) // 2 - 60 + int(20 * (1 - a))), a)
+        text(d, (W / 2, (H + lh) // 2 + 10), "Checks segmentation masks when nobody has drawn the right answer", 38, 500, SUBTLE, "ma", alpha=seg(t, 0.9, 1.6))
+        v.put(c)
+    v.close()
+
+
+@clip
+def c_5a_loop():
+    """The whole loop once more (part 5): microscope images, a model draws masks, Grounded judges and ranks them, a person answers A or B on the
+    few it is unsure of, the corrected masks train a better model, and round again. Pictures from dev image img_0146."""
+    g, ms, pr = lamella("img_0146"); mod = [k for k in "ABCD" if k != pr][0]
+    ar = g.shape[1] / g.shape[0]; th = 170; tw = int(th * ar)
+    img = Image.fromarray(g).resize((tw, th), Image.LANCZOS)
+    msk = Image.fromarray(overlay(g, ms[mod], SHOW, 0.5)).resize((tw, th), Image.LANCZOS)
+    logo = Image.new("RGB", (tw, th), PAGE); lg = _logo(int(tw * 0.85)); logo.paste(lg, ((tw - lg.size[0]) // 2, (th - lg.size[1]) // 2), lg)
+    ab = Image.new("RGB", (tw, th), PAGE); dd = ImageDraw.Draw(ab)
+    for n, (lab, colr) in enumerate([("A", BLUE), ("B", SUBTLE)]):
+        x = tw // 2 - 115 + n * 130; dd.rounded_rectangle((x, 45, x + 100, 125), 16, fill=colr if n == 0 else GREY_FILL)
+        dd.text((x + 50, 85), lab, font=font(46, 650), fill=(255, 255, 255) if n == 0 else INK, anchor="mm")
+    curve = Image.new("RGB", (tw, th), PAGE); dc = ImageDraw.Draw(curve)
+    pts = [(20 + i * (tw - 40) / 9, 30 + (th - 60) * (1 - np.exp(-i / 3.0))) for i in range(10)]
+    dc.line(pts, fill=GREEN, width=6, joint="curve"); dc.line((20, th - 25, tw - 20, th - 25), fill=LINE, width=2); dc.line((20, 20, 20, th - 25), fill=LINE, width=2)
+    nodes = [("Microscope images", img), ("A model draws the masks", msk), ("Grounded ranks them", logo),
+             ("A person answers the few it is unsure of", ab), ("Fixed masks train a better model", curve)]
+    cx, cy, rx, ry = W / 2, 560, 660, 320
+    arx, ary, gap = 450, 215, 20  # the arrows run on a smaller ellipse inside the pictures, clear of the labels
+    ang = [-90 + 72 * i for i in range(5)]
+    pos = [(cx + rx * np.cos(np.radians(a)), cy + ry * np.sin(np.radians(a))) for a in ang]
+    v = Video("5a_loop", 9.0, still=8.0)
+    for t, _ in v:
+        c = page(); d = ImageDraw.Draw(c)
+        for i in range(5):  # arrows: arc from node i to node i+1, drawn in turn
+            a0, a1 = ang[i] + gap, ang[i] + 72 - gap; p_ = seg(t, 0.6 + 1.1 * i, 1.3 + 1.1 * i)
+            if p_ <= 0: continue
+            aa = np.radians(np.linspace(a0, a0 + (a1 - a0) * p_, 40)); xy = list(zip(cx + arx * np.cos(aa), cy + ary * np.sin(aa)))
+            d.line(xy, fill=BLUE if i == 4 else (150, 150, 150), width=5, joint="curve")
+            if p_ >= 1:
+                (x1, y1), (x0, y0) = xy[-1], xy[-4]; u = np.array([x1 - x0, y1 - y0]); u /= np.linalg.norm(u) + 1e-9; nrm = np.array([-u[1], u[0]])
+                tip = np.array([x1, y1]); d.polygon([tuple(tip + 10 * u), tuple(tip - 16 * u + 11 * nrm), tuple(tip - 16 * u - 11 * nrm)], fill=BLUE if i == 4 else (150, 150, 150))
+        for i, ((lab, pic), (x, y)) in enumerate(zip(nodes, pos)):
+            a = seg(t, 0.1 + 1.1 * i, 0.7 + 1.1 * i)
+            if a <= 0: continue
+            pw, ph = pic.size
+            if pic.mode == "RGBA":
+                _paste_alpha(c, pic, (x - pw / 2, y - ph / 2 - 20), a)
+            else:
+                card(c, pic, (x - pw / 2, y - ph / 2 - 20 + 12 * (1 - a)), alpha=a, radius=12)
+            lns = wrap(lab, font(28, 500), 330, d)
+            for n, ln in enumerate(lns):  # the top label goes above its picture, clear of the arrows
+                yy = y - th / 2 - 40 - 34 * (len(lns) - n) if i == 0 else y + th / 2 + n * 34
+                text(d, (x, yy), ln, 28, 500, INK, "ma", alpha=a)
+        if t > 6.2:  # a dot goes once round the loop
+            q = np.radians(-90 + 360 * ease_out((t - 6.2) / 2.6)); x, y = cx + arx * np.cos(q), cy + ary * np.sin(q)
+            d.ellipse((x - 12, y - 12, x + 12, y + 12), fill=BLUE)
+        v.put(c)
+    v.close()
+
+
+INSTALL = 'uvx --from "https://github.com/will700/mic-hackathon/archive/refs/heads/submission.zip#subdirectory=shared/app" grounded demo'
+
+
+def app_shot():
+    """A real screenshot of the tool, as `grounded demo` opens it (headless Chrome, 3840x2160). Cached."""
+    path = f"{OUT}/app_demo_shot.png"
+    if os.path.exists(path): return Image.open(path).convert("RGB")
+    import time, urllib.request
+    srv = subprocess.Popen(["uv", "run", f"{REPO}/shared/app/run.py", "demo", "--port", "8765"], env={**os.environ, "BROWSER": "true"},
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        for _ in range(60):
+            try: urllib.request.urlopen("http://127.0.0.1:8765/sample/", timeout=1); break
+            except Exception: time.sleep(0.5)
+        subprocess.run(["google-chrome", "--headless=new", "--disable-gpu", "--hide-scrollbars", "--window-size=1920,1080", "--force-device-scale-factor=2",
+                        "--virtual-time-budget=6000", f"--screenshot={path}", "http://127.0.0.1:8765/sample/"], check=True, capture_output=True)
+    finally:
+        srv.terminate(); srv.wait()
+    return Image.open(path).convert("RGB")
+
+
+@clip
+def c_5b_install():
+    """Yoel's "Any lab can run it": the one install command typed in a terminal, the tool's reply, and the tool opening (a real screenshot of
+    `grounded demo`, 24 sample images). 6 s. The command is the one in the submission README."""
+    from PIL import ImageFont
+    mono = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 28)
+    shot = app_shot(); sw, sh = 1500, int(1500 * shot.size[1] / shot.size[0]); shot = shot.resize((sw, sh), Image.LANCZOS)
+    tx, ty, tw_, th_ = 160, 200, 1600, 520
+    full = "$ " + INSTALL; cut = full.index("#"); lines_ = [full[:cut], full[cut:]]  # wrap at the "#", not inside a word
+    reply = ["The inbox is open at http://127.0.0.1:8765/sample/", "Keep this window open. Press Ctrl-C to stop."]
+    v = Video("5b_install", 6.0)
+    for t, _ in v:
+        c = page(); d = ImageDraw.Draw(c)
+        term = Image.new("RGB", (tw_, th_), (11, 11, 12)); dt_ = ImageDraw.Draw(term)
+        for n, col in enumerate([(255, 95, 87), (254, 188, 46), (40, 200, 64)]): dt_.ellipse((24 + n * 30, 22, 42 + n * 30, 40), fill=col)
+        typed = int(len(full) * seg(t, 0.3, 2.4)); left = typed
+        for n, ln in enumerate(lines_):
+            s_ = ln[:max(0, left)]; left -= len(ln)
+            dt_.text((40, 80 + n * 44), s_, font=mono, fill=(235, 235, 235))
+        if typed < len(full) and int(t * 2) % 2 == 0:
+            pass
+        r = seg(t, 2.7, 2.9)
+        if r > 0:
+            for n, ln in enumerate(reply): dt_.text((40, 80 + (len(lines_) + 1 + n) * 44), ln, font=mono, fill=mix((11, 11, 12), (160, 220, 160) if n == 0 else (170, 170, 170), r))
+        card(c, term, (tx, ty), radius=16)
+        o = seg(t, 3.1, 4.0)
+        if o > 0:
+            sc = 0.8 + 0.2 * ease_out((t - 3.1) / 0.9); w2, h2 = int(sw * sc), int(sh * sc)
+            card(c, shot, ((W - w2) // 2, H - h2 - 60 + int(80 * (1 - o))), (w2, h2), alpha=o, radius=14)
         v.put(c)
     v.close()
 
