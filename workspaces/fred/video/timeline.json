@@ -48,7 +48,7 @@
       "lines": "rest",
       "beat": 0.5,
       "placeholder": true,
-      "picture": "One image, its mask with the materials named; an empty place for the right answer; four masks; then lamella, vesicles and placenta.",
+      "picture": "One image, its mask with the materials named; an empty place for the right answer; four masks; then lamella, and vesicles and placenta as stacks of slices with a mask in colour.",
       "source": "shared/video/scenes/ (scenes.html)",
       "status": "In the edit, timed to the voice (17 Dec, 16:00)",
       "clips": [
@@ -68,7 +68,7 @@
       ],
       "beat": 0.5,
       "placeholder": true,
-      "picture": "40 papers, 219 dots, then three bars (guessing, vote, fit to the image), then the weighted vote in 3D.",
+      "picture": "40 papers with journal names and the Valency logo; 219 dots and the four audits; the 2D check (learn where masks agree, score where they differ); the 3D weighted vote. Each technique with its paper.",
       "source": "shared/video/scenes/ (scenes.html)",
       "status": "In the edit, timed to the voice (17 Dec, 16:00)",
       "clips": [
@@ -83,7 +83,7 @@
       "lines": "rest",
       "beat": 0.5,
       "placeholder": true,
-      "picture": "Where the masks agree, with the four materials; where they disagree; then the ranking, the error map and the verdict.",
+      "picture": "The check used for each of the three datasets, then the ranking, the error map and the verdict.",
       "source": "shared/video/scenes/ (scenes.html)",
       "status": "In the edit, timed to the voice (17 Dec, 16:00)",
       "clips": [
@@ -117,7 +117,7 @@
       ],
       "beat": 0.5,
       "placeholder": true,
-      "picture": "A mask, closer, the few wrong pixels; 25 of 37; 68 against 25.",
+      "picture": "A mask, closer, the few wrong pixels; 37 held-back lamella images, 25 with the best mask first; 68 against 25.",
       "source": "shared/video/scenes/ (scenes.html)",
       "status": "In the edit, timed to the voice (17 Dec, 16:00)",
       "clips": [
@@ -135,26 +135,11 @@
       ],
       "beat": 0.5,
       "placeholder": true,
-      "picture": "Cautious: 19 accepted, 0 bad. Then a new model goes to a person.",
+      "picture": "The dial on cautious: 19 of 37 accepted, 0 bad. It moves to lenient: 28 accepted, 2 bad. Then a new model goes to a person.",
       "source": "shared/video/scenes/ (scenes.html)",
       "status": "In the edit, timed to the voice (17 Dec, 16:00)",
       "clips": [
         "s4b"
-      ]
-    },
-    {
-      "id": "s4c",
-      "label": "4c",
-      "title": "Better models",
-      "part": "4",
-      "lines": "rest",
-      "beat": 0.5,
-      "placeholder": true,
-      "picture": "Three bars: 5.5, 3.1, 3.8.",
-      "source": "shared/video/scenes/ (scenes.html)",
-      "status": "In the edit, timed to the voice (17 Dec, 16:00)",
-      "clips": [
-        "s4c"
       ]
     },
     {

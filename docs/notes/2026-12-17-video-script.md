@@ -4,7 +4,7 @@ _2026-12-17, Yoel with Claude. Source: the team call of 17 Dec, steers from Yoel
 
 Change any line that doesn't sound like you; keep the numbers and the limits as they are.
 
-**One sentence, one picture (Yoel with Claude, 17 Dec, 16:00).** Each sentence is on a line of its own now, and each has its own picture that starts with it (`shared/video/words-and-pictures.md`). So a sentence can be recorded, moved or cut alone. **If our real voices take more than two minutes, cut these first, in this order:** "Ten random ones: 3.8.", "The question is the same in 2D and 3D, on any microscope.", then the half sentence about the four audits. The lines of parts 1, 2 and 4 changed a little: the audience is scientists, so nothing basic is explained (Yoel), the judge's outputs are named (the brief asks for the ranking), and Will's dial now says what it shows. Numbers as before. Checked on the 132 dev images: a vote puts the corrected mask first in about 30% (29 to 34%), the fit to the image in 61%, guessing 25%; where two models are wrong, they are wrong in the same pixels far more often than by chance (median 190 times), so "correlated errors" is right.
+**One sentence, one picture (Yoel with Claude, 17 Dec, 16:00).** Each sentence is on a line of its own now, and each has its own picture that starts with it (`shared/video/words-and-pictures.md`). So a sentence can be recorded, moved or cut alone. **If our real voices take more than two minutes, cut these first, in this order:** the half sentence about the four audits, then "With a new model, keep a person checking." The lines of parts 1, 2 and 4 changed a little: the audience is scientists, so nothing basic is explained (Yoel), the judge's outputs are named (the brief asks for the ranking), and Will's dial now says what it shows. Numbers as before. Checked on the 132 dev images: a vote puts the corrected mask first in about 30% (29 to 34%), the fit to the image in 61%, guessing 25%; where two models are wrong, they are wrong in the same pixels far more often than by chance (median 190 times), so "correlated errors" is right.
 
 **Changes from the review of 17 Dec (Will, Fred and Yoel; notes shared by Yoel; made by Will with Claude, ~15:45):** part 1 now opens on "how do you know which segmentation models are good?", asks "which is best?" instead of "which one was corrected by a person?", and says before the 3D part that the question comes up in 2D and 3D on every microscope and sample; Fred's lines are more technical (correlated errors, weighted consensus, a brightness and texture model per material), and every line was tightened again to stay under 2:00; the vesicle scores and the image-fit film are out of part 2, the 2D scores stay. In the edit: the techniques film stops after the lamella bars, 2b shows the simple judge v7 picture, and a "Literature review: Valency" line sits under the 40 papers.
 
@@ -49,7 +49,7 @@ Change any line that doesn't sound like you; keep the numbers and the limits as 
 
 **GIORGIA:** Which is best?
 
-**GIORGIA:** The question is the same in 2D and 3D, on any microscope.
+**GIORGIA:** We built it for three kinds of microscopy data, in 2D and 3D.
 
 ### 2. How it judges (Fred)
 
@@ -108,23 +108,19 @@ The film is in the repo: `workspaces/yoel/part3-film/yoel-part3.mp4` (21.5 s, no
 
 *On screen: two masks on top of each other, zooming in until the few different pixels show. Then 68 against 25.*
 
-**WILL:** The masks agree on 99% of pixels, so we're hunting tiny mistakes.
+**WILL:** The masks we're evaluating agree on 99% of pixels, so we're hunting tiny mistakes.
 
-**WILL:** On held-back images, it finds the human-corrected mask 68% of the time.
+**WILL:** On 37 lamella images we held back until the judge was final, it ranks the best of four masks first 68% of the time.
 
 **WILL:** Guessing gets 25.
 
 *A dial: cautious, 19 of 37 accepted, 0 bad. Balanced, 26, 1 bad. Lenient, 28, 2 bad. Then small: "3D order 0.98 and 0.96, on 5 and 2 labelled volumes".*
 
-**WILL:** You set how careful it is: on cautious, none it accepted were bad.
+**WILL:** Three modes let a lab choose: the most cautious accepted 19 of 37 masks and none were bad; the most lenient accepted 28, and two were.
 
 **WILL:** With a new model, keep a person checking.
 
-*Two falling lines: 5.5 to 3.1, and 5.5 to 3.8.*
-
-**WILL:** Fix the ten images it rates worst, retrain, and error drops from 5.5% to 3.1.
-
-**WILL:** Ten random ones: 3.8.
+_Changed 17 Dec, ~17:30 (Will's review of the draft; Will with Claude). "On any microscope" is out of part 1: we built it for three kinds of data, not for every microscope. Part 4 says which masks ("the masks we're evaluating"), what the held-back images are (37 lamella images, not used to build the judge, scored once when it was final) and what is counted (the best of the four masks ranked first; that is the mask a person corrected). The dial line names the trade: cautious 19 accepted, 0 bad; lenient 28 accepted, 2 bad, where "bad" is an accepted mask with more than 0.4% of its pixels wrong (`docs/notes/2026-12-17-lamella-holdout-locked.md`; balanced, 26 and 1, is not said). The retraining lines are out (Will: the numbers add little): "Fix the ten images it rates worst, retrain, and error drops from 5.5% to 3.1." and "Ten random ones: 3.8." Their scene is still in `scenes.html` as `s4c`, to bring back by adding its row to `timeline.json`._
 
 ### 5. Why it matters (Fred, Yoel, Giorgia)
 
