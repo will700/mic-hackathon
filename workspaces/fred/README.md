@@ -26,5 +26,6 @@ Results for the first two folders: `docs/notes/2026-12-15-fred-smallest-set-and-
   at 2560 x 1440. Images are CC BY 4.0 challenge data: credit them in the video description.
   `palette.html` (PNG: `grounded-palette.png`, 2000 x 2100): the Grounded palette for the video and pages. Logo strata Canopy `#3b5029`, Moss `#5d7c38`, Ochre `#bf882c`, Clay `#8a5c30`, Bedrock `#402a19`;
   Ink `#1a1a18`, Paper `#f7f5ef`, Stage `#0b0b0c` (app image background); verdicts Accept `#4f8a3a`, Review `#d9a12b`, Reject `#c0452f`. Mostly Ink and Paper, Ochre as the one accent.
+- `video/` (17 Dec, in progress): the video edit as one HyperFrames project. Placeholder cards for every section, words read from `docs/notes/2026-12-17-video-script.md` and timed at speaking pace; `node build.mjs`, then `hyperframes render`. Current times in `video/TIMINGS.md`. Its README says how to swap a card for real footage.
 - `overnight-plan-amendments.md`: Fred's additions to the overnight plan (look at the images every round, and where to look first).
 - `request-for-will-per-class.md`: request for Will to check the lamella masks one material at a time (done by Will).

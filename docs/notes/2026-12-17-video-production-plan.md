@@ -1,6 +1,6 @@
 # Making the video: decisions, open choices and the to-do list
 
-_2026-12-17 (updated 15:00: HyperFrames installed and chosen for the edit), Fred with Claude. Source: Fred's steers on 17 Dec, Yoel's shared video plan (https://claude.ai/artifact/Vn3oPz5tDU6FDy42ZGgKUD) and the script note. Status: live working list; Fred leads the video, jointly with Giorgia once she is back (Will and Yoel are busy)._
+_2026-12-17 (updated 15:45: the placeholder edit is built), Fred with Claude. Source: Fred's steers on 17 Dec, Yoel's shared video plan (https://claude.ai/artifact/Vn3oPz5tDU6FDy42ZGgKUD) and the script note. Status: live working list; Fred leads the video, jointly with Giorgia once she is back (Will and Yoel are busy)._
 
 **Working copy: the shared claude.ai Video plan (Will, 17 Dec, 13:15):** https://claude.ai/artifact/Vn3oPz5tDU6FDy42ZGgKUD. The Google Doc tried at 12:55 is dropped: no Google Docs for the plan or the script. Will copies what is needed into the artifact by hand; agents don't write to it or to any Google Doc.
 
@@ -48,26 +48,11 @@ Nothing on the footage side has been agreed by all four yet. Will: say yes or no
 - **Name, degree and university stay on screen under each face** whenever that person is visible, so nobody says them aloud and the opening is shorter.
 - **A new YouTube channel with the tool's name** for the video we submit, so it looks like its own thing. Will can also post it on his own channel.
 
-## Timeline skeleton (Fred's Claude, 17 Dec, 14:00)
+## Timeline skeleton (Fred's Claude, 17 Dec; now built, 15:45)
 
-The edit's sections by time, so every clip, animation and voice take can be cut to length. Lengths come from the word count of the script note (333 words) at Yoel's measured pace (his 56-word part 3 fits 21 s in his rough cut, about 2.7 words a second), plus short silent beats where the picture has to land. **Draft total about 2:24**, over the 2:00 asked for but inside the form's "2–3 minutes max". The cuts already listed in the script note (Fred's part 5 line, then "You choose how careful it is") bring it to about 2:08. **Will's optional 20 s opening of part 2 does not fit on top:** if it goes in, something of the same length comes out. Re-time this table when the takes are recorded.
+The sections by time now live in the edit itself, `workspaces/fred/video/`: `timeline.json` says which lines of the script each section covers, what is on screen and where it comes from, and `node build.mjs` re-times everything from the script's words (2.7 words a second, Yoel's measured pace, plus a short silent hold) and writes the current times to `workspaces/fred/video/TIMINGS.md`. A placeholder film of the whole video, one card per section with the words lit at speaking pace, renders from it (`hyperframes render`).
 
-| Time | Length | Part | Voice (words) | Picture | Source | Ready? |
-|---|---|---|---|---|---|---|
-| 0:00–0:08 | 8 s | 1a. The four of us | Names (6) | Call grid, two by two; name captions fade in, held about 5 s | 4 webcam videos + captions (HyperFrames) | No webcams yet |
-| 0:08–0:13 | 5 s | 1b. What we built | Giorgia (13): "We met surfing… Grounded" | Logo / name | Logo (Fred, done) | Name not final |
-| 0:13–0:36 | 23 s | 1c. The problem | Giorgia (56) | One lamella image, its four masks flick over it; brain tissue and placenta beside it at the end; 2 s hold on "right?" | Animation (part 1) | No |
-| 0:36–0:59 | 23 s | 2a. The search and three questions | Fred (57) | Wall of 40 techniques goes grey to three; the three slide onto the lamella; "one solid piece" | Animation (part 2); Will's timeline dots if he says yes | No |
-| 0:59–1:04 | 5 s | 2b. The error map | Fred (12) | Error map appears on one mask | Animation, or real clip 4 | No |
-| 1:04–1:25 | 21 s | 3. The loop | Yoel (56) | Yoel's 7-shot list in the script note, Yoel as a round picture bottom left | Clips 1 and 2 (to re-record) | Rough cut exists (old name) |
-| 1:25–1:39 | 14 s | 4a. Tiny mistakes, 68 vs 25 | Will (34) | Two masks overlaid, zoom to the few different pixels; 68 against 25 | Animation (part 4) | No |
-| 1:39–1:47 | 8 s | 4b. How careful | Will (17) | Dial: cautious 19/0, balanced 26/1, lenient 28/2; small "3D order 0.98 and 0.96" (or Will's 3D renders) | Animation; renders need Will's yes | No |
-| 1:47–1:59 | 12 s | 4c. Better models | Will (32) | Two falling lines, 5.5 → 3.1 and 5.5 → 3.8 | Animation | No |
-| 1:59–2:09 | 10 s | 5a. People stay in | Fred (25) | The whole loop once more | Clip 1 again | First to cut |
-| 2:09–2:15 | 6 s | 5b. Any lab can run it | Yoel (15) | Install line typed, the tool opens | Clip 3 (to record) | No |
-| 2:15–2:24 | 9 s | 5c. End card | Giorgia (10) | Four faces, name, link, QR code; music out | Animation + webcams | Link not public yet |
-
-Things the skeleton shows: part 4 is the longest (34 s) and all animation, so it is the biggest build; part 3 is the only part with footage half-made; nothing in 0:00–0:13 can be finished until the name is final and the webcams are in.
+What it shows (17 Dec, 15:45, after Giorgia's first edits): **about 2:42**, inside the form's "2–3 minutes max" but over the 2:00 asked for; the script's cut list (Fred's part 5 line, then "You choose how careful it is") saves about 15 s. **Yoel's part 3 words need about 23 s, but his film is 21 s**: trim the words or slow the film. Will's optional 20 s for part 2 does not fit on top.
 
 ## Software (Fred chose HyperFrames for the edit itself, 17 Dec, ~15:00)
 

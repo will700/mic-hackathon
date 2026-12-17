@@ -1,0 +1,39 @@
+<!-- placeholder: made by build.mjs from timeline.json; set "placeholder": false on the row before editing this file by hand -->
+<template>
+  <style>
+    #s2b { position:absolute; inset:0; background:#f7f5ef; color:#1a1a18; font-family:Inter, sans-serif; }
+    #s2b .top { position:absolute; left:150px; right:150px; top:110px; display:flex; align-items:baseline; gap:28px; }
+    #s2b .chip { background:#bf882c; color:#1a1a18; font-weight:900; font-size:44px; padding:6px 20px; border-radius:12px; }
+    #s2b .title { font-weight:700; font-size:64px; letter-spacing:-0.02em; flex:1; }
+    #s2b .time { font-size:34px; color:#5b5b55; font-variant-numeric:tabular-nums; }
+    #s2b .who { position:absolute; left:150px; top:230px; font-size:28px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#8a5c30; }
+    #s2b .voice { position:absolute; left:150px; right:150px; top:290px; font-size:50px; line-height:1.3; font-weight:400; }
+    #s2b .meta { position:absolute; left:150px; right:150px; bottom:120px; display:grid; grid-template-columns:150px 1fr; row-gap:10px; font-size:28px; color:#5b5b55; }
+    #s2b .meta b { color:#3b5029; font-weight:700; }
+    #s2b .tag { position:absolute; right:150px; top:232px; font-size:28px; font-weight:700; letter-spacing:0.12em; color:#8a5c30; }
+  </style>
+  <div id="s2b" data-composition-id="s2b" data-width="1920" data-height="1080">
+    <div class="top"><span class="chip">2b</span><span class="title">The error map</span><span class="time">1:12–1:18 · 6 s</span></div>
+    <div class="who">Fred</div>
+    <div class="tag">PLACEHOLDER</div>
+    <div class="voice"><span id="s2b-w0" class="s2b-w">Then</span> <span id="s2b-w1" class="s2b-w">it</span> <span id="s2b-w2" class="s2b-w">ranks</span> <span id="s2b-w3" class="s2b-w">them,</span> <span id="s2b-w4" class="s2b-w">and</span> <span id="s2b-w5" class="s2b-w">shows</span> <span id="s2b-w6" class="s2b-w">you</span> <span id="s2b-w7" class="s2b-w">where</span> <span id="s2b-w8" class="s2b-w">the</span> <span id="s2b-w9" class="s2b-w">mistakes</span> <span id="s2b-w10" class="s2b-w">probably</span> <span id="s2b-w11" class="s2b-w">are.</span></div>
+    <div class="meta"><b>Picture</b><span>The error map appears on one mask.</span><b>From</b><span>Will's 2b_error_map</span><b>Status</b><span>Clip made (Will's workstation)</span></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#s2b-w0",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},0.40);
+    tl.fromTo("#s2b-w1",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},0.77);
+    tl.fromTo("#s2b-w2",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},1.14);
+    tl.fromTo("#s2b-w3",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},1.51);
+    tl.fromTo("#s2b-w4",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},1.88);
+    tl.fromTo("#s2b-w5",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},2.25);
+    tl.fromTo("#s2b-w6",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},2.62);
+    tl.fromTo("#s2b-w7",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},2.99);
+    tl.fromTo("#s2b-w8",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},3.36);
+    tl.fromTo("#s2b-w9",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},3.73);
+    tl.fromTo("#s2b-w10",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},4.10);
+    tl.fromTo("#s2b-w11",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},4.47);
+    tl.set({}, {}, 6);
+    window.__timelines["s2b"] = tl;
+  </script>
+</template>
