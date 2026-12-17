@@ -14,7 +14,7 @@ import argparse, ast, concurrent.futures, csv, fnmatch, io, json, os, pathlib, r
 # ---- To fill in. Each is written here and nowhere else. (The name of the tool is taken from the app: shared/app/rename.py)
 DEMO = "https://try-grounded.vercel.app"  # address of the browser demo
 VIDEO = "https://www.youtube.com/watch?v=qPiZsD8Tyc8"  # of the video
-SUMMARY = None   # of the two pages
+SUMMARY = "https://drive.google.com/drive/folders/16wQhCWcLGzXOBj0T_FpxcrRwqZooLdZW"  # of the two pages
 # ----
 
 REPO = pathlib.Path(__file__).resolve().parents[3]
