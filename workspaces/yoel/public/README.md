@@ -48,6 +48,7 @@ GitHub -> **Settings** -> **General** -> bottom of page -> **Change visibility**
 
 ### 5. Final smoke test as a stranger (anybody)
 Open `https://github.com/will700/mic-hackathon` in a private/incognito browser window (logged out):
+0. Delete the GitHub release `video-media` (working files of the video, they would confuse the judges), after the final video is on YouTube: `gh release delete video-media --cleanup-tag --yes`.
 1. Confirm the `submission` README shows live Demo, Video, and Summary links (no `[... LINK]` placeholders).
 2. Copy the first `uvx ... grounded demo` command from the README into a terminal and confirm it launches cleanly without GitHub auth.
 
