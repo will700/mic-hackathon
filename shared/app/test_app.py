@@ -2815,7 +2815,10 @@ def test_exports_killed():
         p = subprocess.Popen([sys.executable, "-c", code], stdout=subprocess.PIPE); p.stdout.readline(); time.sleep(.03 + .037 * n); p.kill(); p.wait(30); p.stdout.close()
         known = {x["path"] for x in exports.history(Store(s.path))}; assert {str(d) for d in whole()} == known, (n, known)
         for d in whole(): assert all((d / k).exists() for k in ("README.txt", "export.json", "decisions.csv", "error-maps/places.csv")) and len(list((d / "masks/approved").iterdir())) == 3
-    assert known; n = len(known); exports.make(s, both, "all"); assert len(whole()) == n + 1 and not list(home.glob(".*")), "the next one clears up"
+    def again():  # Windows gives back the lock of a killed program a moment after its end. Until then the tool says so, and one tries again
+        try: return exports.make(s, both, "all")
+        except Problem as e: assert "Another export" in str(e), e
+    assert known; n = len(known); until(again, 60); assert len(whole()) == n + 1 and not list(home.glob(".*")), "the next one clears up"
     # killed between the last two steps: in its place, and not written down as done
     f_ = s.path / exports.LIST; lines = f_.read_text().splitlines(True); f_.write_text("".join(lines[:-1])); assert len(exports.history(s)) == n + 1 and exports.Cut(s, both).nothing() and f_.read_text().count('"done"') == n + 1
     lines = [json.loads(x) for x in lines if '"export"' in x][-1]; add_lines(f_, [{**lines, "id": "never", "path": str(home / "never")}]); assert len(exports.history(s)) == n + 1, "noted, and never put in its place"
