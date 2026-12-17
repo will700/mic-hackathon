@@ -45,12 +45,12 @@ Made by people, a bit artistic, with a soundscape and no AI look. Lean on being 
 
 | Time | Speaks | What is said | On screen |
 |---|---|---|---|
-| 0:00 to 0:10 **Us** | All, Will leads | Who we are, that we met surfing, and one line: we built [NAME], which judges segmentations when nobody has the answer | Four windows join a call. Names and places as small text, not spoken |
-| 0:10 to 0:30 **Problem** | Will | Microscopes now make more images than anybody can check by hand, and new data has no right answer to compare with. The Rosalind Franklin Institute gave us three very different sets | One lamella image, then its four masks over it: "Which one is right?" Then the three sets side by side: lamella (2D), vesicles in brain (3D), placenta (3D) |
+| 0:00 to 0:10 **Us** | All, Giorgia leads | Who we are, that we met surfing, and one line: we built [NAME], which judges segmentations when nobody has the answer | Four windows join a call. Names and places as small text, not spoken |
+| 0:10 to 0:30 **Problem** | Giorgia | Microscopes now make more images than anybody can check by hand, and new data has no right answer to compare with. The Rosalind Franklin Institute gave us three very different sets | One lamella image, then its four masks over it: "Which one is right?" Then the three sets side by side: lamella (2D), vesicles in brain (3D), placenta (3D) |
 | 0:30 to 0:55 **How it judges** | Fred | Three questions. Do the masks agree? Does the mask fit the image? Is it physically possible: a lamella is one piece? Then a rank, a map of where it is probably wrong, and a verdict. No neural network, so every verdict has a reason you can read | One diagram that stays up. Zoom into each question, drawn on the same lamella. The error map appears last |
 | 0:55 to 1:20 **The loop** | Yoel | It accepts the sure ones, sends bad ones back to the microscope, and asks a person about the rest, worst first. One answer, A or B, corrects the mask. One look covers a whole series. Then back to the lab | Cut from the 41-second loop film, going into the app for about 10 seconds. Small text: "microscope and segmentation replayed". Link or QR code |
-| 1:20 to 1:45 **Results** | Giorgia | On 37 images we held back, it picks the corrected mask out of four 68% of the time; luck is 25%. It accepted 26 by itself, and one was bad. In 3D its order nearly matches the true one. One limit: on masks from models it has not seen, it accepts too many bad ones, so a person stays in the loop | Bar: 68 against 25. Then 26 accepted, 1 bad. Then 0.98 vesicles and 0.96 placenta, with "5 and 2 labelled volumes" |
-| 1:45 to 2:00 **Why it matters** | Giorgia, then all | Experts spend their time only where it counts, every correction can train the next model, and an autonomous lab can know when to look again | The loop once more, whole. Then the four faces, name, link |
+| 1:20 to 1:45 **Results** | Will | On 37 images we held back, it picks the corrected mask out of four 68% of the time; luck is 25%. It accepted 26 by itself, and one was bad. In 3D its order nearly matches the true one. One limit: on masks from models it has not seen, it accepts too many bad ones, so a person stays in the loop | Bar: 68 against 25. Then 26 accepted, 1 bad. Then 0.98 vesicles and 0.96 placenta, with "5 and 2 labelled volumes" |
+| 1:45 to 2:00 **Why it matters** | Will, then all | Experts spend their time only where it counts, every correction can train the next model, and an autonomous lab can know when to look again | The loop once more, whole. Then the four faces, name, link |
 
 About 280 words in all, 60 for each 25 seconds.
 
@@ -78,7 +78,7 @@ About 280 words in all, 60 for each 25 seconds.
 
 - **The name.** Front runners on the call: JudgeMent and Truthpaste (one for, one against). Needed before anybody records.
 - **The link.** A short demo only works if people can try it, and the browser demo is not online yet. Waits for Yoel's yes.
-- **Who speaks where.** Not discussed; the table is a guess from what each person built.
+- **Who speaks where.** Giorgia leads the introduction (Yoel, 17 Dec). The rest is a guess from what each person built: Will has the results, as Giorgia now has the first 30 seconds.
 - **Recording together.** One of us has to leave at about 16:30 today, so film the opening call before that.
 - Will can ask about filming at a microscope. It would suit 0:10 or 1:45.
 
