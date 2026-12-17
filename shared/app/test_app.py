@@ -638,7 +638,7 @@ def test_never_a_wrong_accept():
     assert "after its masks" in told("c2", event="needs_person")["why"]
     # 4. nobody hears an Accept that a person has taken back meanwhile. 9. A message that is refused holds up no other
     r.code = {"c3": 400}; post(port, upload(3)); until(lambda: last("c3")); say("c3", outcome="reject", next_step="image again"); post(port, upload(4)); told("c4", outcome="accept")
-    got = [m for m in r.got if m["case"] == "c3"]; assert [m["outcome"] for m in got[:1]] == ["accept"] and "c3" in app.outbox.trouble
+    got = [m for m in r.got if m["case"] == "c3"]; assert [m["outcome"] for m in got[:1]] == ["accept"]; until(lambda: "c3" in (app.outbox.trouble or ""))  # it hears the refusal a moment after the lab has sent it
     r.code = 200; app.outbox.later.clear(); told("c3", outcome="reject"); until(lambda: not app.outbox.waiting and not app.outbox.trouble)
     # 5. whose files a message is about, and what holds now
     ask = lambda path, p=port, **h: (lambda a: (a.status, json.loads(a.read())))((lambda h_: (h_.request("GET", path, headers=h), h_.getresponse())[1])(http.client.HTTPConnection("127.0.0.1", p)))
