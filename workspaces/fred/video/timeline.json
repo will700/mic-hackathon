@@ -14,11 +14,17 @@
         2,
         3
       ],
-      "fixed": 5,
       "placeholder": true,
       "picture": "Call grid, two by two. Name, degree and university fade in under each face and stay about 5 s.",
       "source": "4 webcam videos (nobody has filmed yet) + Will's 1a_captions PNGs",
-      "status": "No webcams yet"
+      "status": "No webcams yet",
+      "images": [
+        "giorgia",
+        "fred",
+        "will",
+        "yoel"
+      ],
+      "beat": 1.5
     },
     {
       "id": "s1b",
@@ -185,5 +191,12 @@
         "5c_end_card"
       ]
     }
-  ]
+  ],
+  "voices": {
+    "Giorgia": "bf_emma",
+    "Fred": "bm_george",
+    "Will": "am_michael",
+    "Yoel": "am_adam"
+  },
+  "guide": false
 }

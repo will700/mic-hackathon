@@ -1,93 +1,20 @@
 <!-- made by build.mjs from the row's "clips" in timeline.json (films in assets/media/); change the row, not this file -->
 <template>
   <style>
-    #s3 { position:absolute; inset:0; background:#f7f5ef; color:#1a1a18; font-family:Inter, sans-serif; }
-    #s3 .top { position:absolute; left:150px; right:150px; top:110px; display:flex; align-items:baseline; gap:28px; }
-    #s3 .chip { background:#bf882c; color:#1a1a18; font-weight:900; font-size:44px; padding:6px 20px; border-radius:12px; }
-    #s3 .title { font-weight:700; font-size:64px; letter-spacing:-0.02em; flex:1; }
-    #s3 .time { font-size:34px; color:#5b5b55; font-variant-numeric:tabular-nums; }
-    #s3 .who { position:absolute; left:150px; top:230px; font-size:28px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#8a5c30; }
-    #s3 .voice { position:absolute; left:150px; right:150px; top:290px; font-size:50px; line-height:1.3; font-weight:400; }
-    #s3 .meta { position:absolute; left:150px; right:150px; bottom:120px; display:grid; grid-template-columns:150px 1fr; row-gap:10px; font-size:28px; color:#5b5b55; }
-    #s3 .meta b { color:#3b5029; font-weight:700; }
-    #s3 .tag { position:absolute; right:150px; top:232px; font-size:28px; font-weight:700; letter-spacing:0.12em; color:#8a5c30; }
-    #s3 .fallback { position:absolute; inset:0; }
+    #s3 { position:absolute; inset:0; background:#f7f5ef; font-family:Inter, sans-serif; }
+    #s3 .fallback { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; padding:0 150px; color:#5b5b55; font-size:40px; }
+    #s3 .fallback b { color:#1a1a18; font-size:64px; }
     #s3 video { position:absolute; left:0; top:0; width:1920px; height:1080px; object-fit:contain; }
   </style>
   <div id="s3" data-composition-id="s3" data-width="1920" data-height="1080">
-    <div class="fallback">
-    <div class="top"><span class="chip">3</span><span class="title">The tool</span><span class="time">0:57–1:19 · 21.5 s</span></div>
-    <div class="who">Yoel</div>
-    <div class="tag">FILM NOT ON THIS COMPUTER · LINE TOO LONG FOR SLOT</div>
-    <div class="voice"><span id="s3-w0" class="s3-w">So</span> <span id="s3-w1" class="s3-w">this</span> <span id="s3-w2" class="s3-w">is</span> <span id="s3-w3" class="s3-w">the</span> <span id="s3-w4" class="s3-w">actual</span> <span id="s3-w5" class="s3-w">tool.</span> <span id="s3-w6" class="s3-w">It</span> <span id="s3-w7" class="s3-w">checks</span> <span id="s3-w8" class="s3-w">every</span> <span id="s3-w9" class="s3-w">mask</span> <span id="s3-w10" class="s3-w">you</span> <span id="s3-w11" class="s3-w">give</span> <span id="s3-w12" class="s3-w">it.</span> <span id="s3-w13" class="s3-w">Good</span> <span id="s3-w14" class="s3-w">ones</span> <span id="s3-w15" class="s3-w">get</span> <span id="s3-w16" class="s3-w">accepted,</span> <span id="s3-w17" class="s3-w">bad</span> <span id="s3-w18" class="s3-w">ones</span> <span id="s3-w19" class="s3-w">rejected,</span> <span id="s3-w20" class="s3-w">and</span> <span id="s3-w21" class="s3-w">the</span> <span id="s3-w22" class="s3-w">rest</span> <span id="s3-w23" class="s3-w">for</span> <span id="s3-w24" class="s3-w">your</span> <span id="s3-w25" class="s3-w">review.</span> <span id="s3-w26" class="s3-w">Here's</span> <span id="s3-w27" class="s3-w">a</span> <span id="s3-w28" class="s3-w">mask,</span> <span id="s3-w29" class="s3-w">as</span> <span id="s3-w30" class="s3-w">well</span> <span id="s3-w31" class="s3-w">as</span> <span id="s3-w32" class="s3-w">its</span> <span id="s3-w33" class="s3-w">error</span> <span id="s3-w34" class="s3-w">map:</span> <span id="s3-w35" class="s3-w">red</span> <span id="s3-w36" class="s3-w">indicates</span> <span id="s3-w37" class="s3-w">probably</span> <span id="s3-w38" class="s3-w">wrong.</span> <span id="s3-w39" class="s3-w">Pick</span> <span id="s3-w40" class="s3-w">A</span> <span id="s3-w41" class="s3-w">or</span> <span id="s3-w42" class="s3-w">B,</span> <span id="s3-w43" class="s3-w">or</span> <span id="s3-w44" class="s3-w">just</span> <span id="s3-w45" class="s3-w">draw</span> <span id="s3-w46" class="s3-w">around</span> <span id="s3-w47" class="s3-w">it.</span> <span id="s3-w48" class="s3-w">Then</span> <span id="s3-w49" class="s3-w">export</span> <span id="s3-w50" class="s3-w">the</span> <span id="s3-w51" class="s3-w">results,</span> <span id="s3-w52" class="s3-w">or</span> <span id="s3-w53" class="s3-w">plug</span> <span id="s3-w54" class="s3-w">it</span> <span id="s3-w55" class="s3-w">into</span> <span id="s3-w56" class="s3-w">your</span> <span id="s3-w57" class="s3-w">autonomous</span> <span id="s3-w58" class="s3-w">lab.</span></div>
-    <div class="meta"><b>Picture</b><span>The real app on the 132 dev images, then the loop. Yoel as a round picture, bottom left.</span><b>From</b><span>Yoel's workspaces/yoel/part3-film/yoel-part3.mp4 (21.5 s, in the repo)</span><b>Status</b><span>Film in the edit (17 Dec); voice and round face not recorded</span></div>
-    </div>
+    <div class="fallback"><b>3. The tool</b><span>Film not on this computer: yoel-part3</span></div>
     <video id="s3-v0" class="clip" src="assets/media/yoel-part3.mp4" muted playsinline data-start="0.000" data-duration="21.500" data-hf-media-start-basis="local" data-track-index="0" style="z-index:1"></video>
   </div>
   <script>
-    // The card shows only while a film is not on this computer (films are too big for git); a film that loads hides it.
+    // The card shows only while a film is not on this computer (films are too big for git, Fred); a film that loads hides it.
     const fb = document.querySelector("#s3 .fallback");
     document.querySelectorAll("#s3 video").forEach(v => { const hide = () => { fb.style.display = "none"; }; if (v.readyState >= 1) hide(); v.addEventListener("loadedmetadata", hide); });
     const tl = gsap.timeline({ paused: true });
-    tl.fromTo("#s3-w0",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},0.40);
-    tl.fromTo("#s3-w1",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},0.75);
-    tl.fromTo("#s3-w2",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},1.10);
-    tl.fromTo("#s3-w3",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},1.45);
-    tl.fromTo("#s3-w4",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},1.80);
-    tl.fromTo("#s3-w5",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},2.15);
-    tl.fromTo("#s3-w6",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},2.51);
-    tl.fromTo("#s3-w7",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},2.86);
-    tl.fromTo("#s3-w8",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},3.21);
-    tl.fromTo("#s3-w9",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},3.56);
-    tl.fromTo("#s3-w10",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},3.91);
-    tl.fromTo("#s3-w11",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},4.26);
-    tl.fromTo("#s3-w12",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},4.61);
-    tl.fromTo("#s3-w13",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},4.96);
-    tl.fromTo("#s3-w14",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},5.31);
-    tl.fromTo("#s3-w15",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},5.66);
-    tl.fromTo("#s3-w16",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},6.01);
-    tl.fromTo("#s3-w17",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},6.36);
-    tl.fromTo("#s3-w18",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},6.72);
-    tl.fromTo("#s3-w19",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},7.07);
-    tl.fromTo("#s3-w20",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},7.42);
-    tl.fromTo("#s3-w21",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},7.77);
-    tl.fromTo("#s3-w22",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},8.12);
-    tl.fromTo("#s3-w23",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},8.47);
-    tl.fromTo("#s3-w24",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},8.82);
-    tl.fromTo("#s3-w25",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},9.17);
-    tl.fromTo("#s3-w26",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},9.52);
-    tl.fromTo("#s3-w27",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},9.87);
-    tl.fromTo("#s3-w28",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},10.22);
-    tl.fromTo("#s3-w29",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},10.57);
-    tl.fromTo("#s3-w30",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},10.93);
-    tl.fromTo("#s3-w31",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},11.28);
-    tl.fromTo("#s3-w32",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},11.63);
-    tl.fromTo("#s3-w33",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},11.98);
-    tl.fromTo("#s3-w34",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},12.33);
-    tl.fromTo("#s3-w35",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},12.68);
-    tl.fromTo("#s3-w36",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},13.03);
-    tl.fromTo("#s3-w37",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},13.38);
-    tl.fromTo("#s3-w38",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},13.73);
-    tl.fromTo("#s3-w39",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},14.08);
-    tl.fromTo("#s3-w40",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},14.43);
-    tl.fromTo("#s3-w41",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},14.78);
-    tl.fromTo("#s3-w42",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},15.14);
-    tl.fromTo("#s3-w43",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},15.49);
-    tl.fromTo("#s3-w44",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},15.84);
-    tl.fromTo("#s3-w45",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},16.19);
-    tl.fromTo("#s3-w46",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},16.54);
-    tl.fromTo("#s3-w47",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},16.89);
-    tl.fromTo("#s3-w48",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},17.24);
-    tl.fromTo("#s3-w49",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},17.59);
-    tl.fromTo("#s3-w50",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},17.94);
-    tl.fromTo("#s3-w51",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},18.29);
-    tl.fromTo("#s3-w52",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},18.64);
-    tl.fromTo("#s3-w53",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},18.99);
-    tl.fromTo("#s3-w54",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},19.35);
-    tl.fromTo("#s3-w55",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},19.70);
-    tl.fromTo("#s3-w56",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},20.05);
-    tl.fromTo("#s3-w57",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},20.40);
-    tl.fromTo("#s3-w58",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},20.75);
     tl.set({}, {}, 21.5);
     window.__timelines["s3"] = tl;
   </script>

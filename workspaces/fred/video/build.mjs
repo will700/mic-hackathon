@@ -1,8 +1,12 @@
-// node build.mjs: writes index.html and the placeholder cards in compositions/ from timeline.json.
-// A row with "placeholder": false keeps its compositions/<id>.html as it is (hand-made or real media).
-// Then: hyperframes preview (to watch and edit) or hyperframes render -o out/placeholder.mp4.
-import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync, readdirSync } from 'node:fs';
+// node build.mjs: writes index.html, one scene per section in compositions/ and TIMINGS.md from timeline.json.
+// The script's lines are spoken by an AI voice (hyperframes tts, Kokoro-82M, offline), one voice per speaker
+// ("voices" in timeline.json), cached in assets/voice/; each section lasts as long as its voice + "beat".
+// A row with "placeholder": false keeps its compositions/<id>.html as it is (hand-made).
+// Then: hyperframes preview (to watch and edit) or hyperframes render -o out/grounded.mp4.
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync, readdirSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -29,6 +33,40 @@ for (const line of readFileSync(join(REPO, T.script), 'utf8').split(/\r?\n/)) {
   if (m) parts[part].push({ who: m[1][0] + m[1].slice(1).toLowerCase(), text: m[2].trim(), used: false });
 }
 
+const probe = f => { try { return Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f], { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim()); } catch { console.warn(`WARNING: ${f} is not a readable film (still being written?)`); return null; } };
+
+// clips.json (in git, Fred): each film's and each voice take's length as last measured, so a computer without the
+// films or the voice (or without ffprobe) still writes the same edit. A computer that has the file measures it again.
+const LENGTHS_FILE = join(HERE, 'clips.json');
+const LENGTHS = existsSync(LENGTHS_FILE) ? JSON.parse(readFileSync(LENGTHS_FILE, 'utf8')) : {};
+const missing = new Set();
+
+// The AI voice (Will, 17 Dec): each line as its own .wav, made once and kept (named by a hash of voice, speed and words).
+// hyperframes tts needs Python with kokoro-onnx and soundfile: HYPERFRAMES_PYTHON, or ~/.cache/hyperframes/tts-venv.
+mkdirSync(join(HERE, 'assets', 'voice'), { recursive: true });
+const venv = join(homedir(), '.cache', 'hyperframes', 'tts-venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
+const ttsEnv = { ...process.env, ...(process.env.HYPERFRAMES_PYTHON || !existsSync(venv) ? {} : { HYPERFRAMES_PYTHON: venv }) };
+const LEAD = 0.3, GAP = 0.35; // silence before the first line of a section, and between two lines
+let ttsBroken = false;
+function speak(text, who, speed = 1) {
+  const voice = (T.voices || {})[who] || 'bm_george';
+  const f = join(HERE, 'assets', 'voice', createHash('sha1').update(`${voice}|${speed}|${text}`).digest('hex').slice(0, 12) + '.wav');
+  if (!existsSync(f) && !ttsBroken) {
+    try { execFileSync('hyperframes', ['tts', text, '--voice', voice, '--speed', String(speed), '-o', f], { env: ttsEnv, stdio: 'ignore', shell: process.platform === 'win32' }); }
+    catch { ttsBroken = true; console.warn('WARNING: hyperframes tts failed, so no voice: see README.md, "The AI voice"'); }
+  }
+  const key = 'voice/' + f.split(/[\\/]/).pop(), file = `assets/voice/${f.split(/[\\/]/).pop()}`;
+  const len = existsSync(f) ? probe(f) : null;
+  if (len) LENGTHS[key] = Math.round(len * 1000) / 1000;
+  const known = len ?? LENGTHS[key];
+  return known ? { file, len: known } : null;
+}
+function voiceRow(picked, speed) {
+  let at = LEAD; const takes = [];
+  for (const l of picked) { const v = speak(l.text, l.who, speed); if (!v) return null; takes.push({ ...v, at }); at += v.len + GAP; }
+  return { takes, len: at - GAP };
+}
+
 let t = 0;
 const rows = T.rows.map(r => {
   const pool = parts[r.part] || [];
@@ -36,51 +74,39 @@ const rows = T.rows.map(r => {
   picked.forEach(l => (l.used = true));
   const voice = picked.map(l => l.text).join(' ');
   const who = [...new Set(picked.map(l => l.who))];
-  const need = voice.split(/\s+/).filter(Boolean).length / T.wordsPerSecond;
-  const seconds = r.fixed ?? Math.ceil(need + (r.beat ?? 1));
-  const row = { ...r, voice: voice || '(no line in the script)', speaker: who.length > 2 ? 'All four' : who.join(', ') || '—', need, seconds, start: t };
-  t += seconds; return row;
+  let spoken = voiceRow(picked, 1);
+  // a section of fixed length (a film): speak a little faster if the voice would overrun it
+  if (spoken && r.fixed && spoken.len > r.fixed - 0.2) spoken = voiceRow(picked, Math.min(1.25, Math.round(spoken.len / (r.fixed - 0.3) * 100) / 100)) || spoken;
+  const need = spoken ? spoken.len : voice.split(/\s+/).filter(Boolean).length / T.wordsPerSecond;
+  const seconds = r.fixed ?? Math.round((need + (r.beat ?? 0.6)) * 10) / 10;
+  const row = { ...r, voice: voice || '(no line in the script)', speaker: who.length > 2 ? 'All four' : who.join(', ') || '—', need, seconds, start: t, takes: spoken?.takes || [] };
+  t = Math.round((t + seconds) * 10) / 10; return row;
 });
 const total = t;
 for (const [p, lines] of Object.entries(parts)) lines.filter(l => !l.used).forEach(l => console.warn(`WARNING: part ${p}, ${l.who}: "${l.text.slice(0, 50)}..." is in no row of timeline.json`));
 
-function cardBits(r, tagText) {
+// A section with no film yet: the cream page, with its "images" (e.g. the name captions) in a grid if it has any.
+// No words on screen: the voice carries them (Will, 17 Dec). Image i appears with the section's spoken line i (the names).
+function still(r) {
   const id = r.id;
-  const words = r.voice.split(/\s+/);
-  const pace = Math.min(1 / T.wordsPerSecond, (r.seconds - 0.8) / words.length); // squeeze if the line overruns its slot
-  const spans = words.map((w, i) => `<span id="${id}-w${i}" class="${id}-w">${esc(w)}</span>`).join(' ');
-  const over = r.need > r.seconds - 0.4;
-  const tweens = words.map((_, i) => `tl.fromTo("#${id}-w${i}",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},${(0.4 + i * pace).toFixed(2)});`).join('\n    ');
-  const css = `    #${id} { position:absolute; inset:0; background:${C.paper}; color:${C.ink}; font-family:Inter, sans-serif; }
-    #${id} .top { position:absolute; left:150px; right:150px; top:110px; display:flex; align-items:baseline; gap:28px; }
-    #${id} .chip { background:${C.ochre}; color:${C.ink}; font-weight:900; font-size:44px; padding:6px 20px; border-radius:12px; }
-    #${id} .title { font-weight:700; font-size:64px; letter-spacing:-0.02em; flex:1; }
-    #${id} .time { font-size:34px; color:${C.grey}; font-variant-numeric:tabular-nums; }
-    #${id} .who { position:absolute; left:150px; top:230px; font-size:28px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:${C.clay}; }
-    #${id} .voice { position:absolute; left:150px; right:150px; top:290px; font-size:50px; line-height:1.3; font-weight:400; }
-    #${id} .meta { position:absolute; left:150px; right:150px; bottom:120px; display:grid; grid-template-columns:150px 1fr; row-gap:10px; font-size:28px; color:${C.grey}; }
-    #${id} .meta b { color:${C.canopy}; font-weight:700; }
-    #${id} .tag { position:absolute; right:150px; top:232px; font-size:28px; font-weight:700; letter-spacing:0.12em; color:${C.clay}; }`;
-  const html = `    <div class="top"><span class="chip">${esc(r.label)}</span><span class="title">${esc(r.title)}</span><span class="time">${mmss(r.start)}–${mmss(r.start + r.seconds)} · ${r.seconds} s</span></div>
-    <div class="who">${esc(r.speaker)}</div>
-    <div class="tag">${tagText}${over ? ' · LINE TOO LONG FOR SLOT' : ''}</div>
-    <div class="voice">${spans}</div>
-    <div class="meta"><b>Picture</b><span>${esc(r.picture)}</span><b>From</b><span>${esc(r.source)}</span><b>Status</b><span>${esc(r.status)}</span></div>`;
-  return { css, html, tweens };
-}
-function card(r) {
-  const id = r.id, b = cardBits(r, 'PLACEHOLDER');
-  return `<!-- placeholder: made by build.mjs from timeline.json; set "placeholder": false on the row before editing this file by hand -->
+  const imgs = (r.images || []).map(n => fetchFile(n, '.png')).filter(Boolean);
+  const cols = imgs.length > 1 ? 2 : 1;
+  const tags = imgs.map((f, i) => `      <img id="${id}-i${i}" src="${f}" alt="">`).join('\n');
+  return `<!-- made by build.mjs: a section with no film yet (cream page${imgs.length ? ' and its images' : ''}); give its row "clips" or "images" in timeline.json -->
 <template>
   <style>
-${b.css}
+    #${id} { position:absolute; inset:0; background:${C.paper}; }
+    #${id} .grid { position:absolute; inset:0; display:grid; grid-template-columns:repeat(${cols}, auto); place-content:center; gap:60px 80px; }
+    #${id} img { display:block; max-width:800px; }
   </style>
   <div id="${id}" data-composition-id="${id}" data-width="1920" data-height="1080">
-${b.html}
+    <div class="grid">
+${tags}
+    </div>
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });
-    ${b.tweens}
+${imgs.map((_, i) => i === 0 ? '' : `    tl.fromTo("#${id}-i${i}", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.inOut" }, ${(r.takes[i]?.at ?? i * 0.6).toFixed(2)});`).filter(Boolean).join('\n')}
     tl.set({}, {}, ${r.seconds});
     window.__timelines["${id}"] = tl;
   </script>
@@ -94,26 +120,26 @@ ${b.html}
 // data/_work/video/for-edit/ (made by workspaces/will/video/collect.py); elsewhere put them in assets/media/ by hand.
 const MAX_RATE = 1.5;
 const FOR_EDIT = join(REPO, 'data', '_work', 'video', 'for-edit');
-const IN_REPO = [join(REPO, 'workspaces', 'yoel', 'part3-film')];
 mkdirSync(join(HERE, 'assets', 'media'), { recursive: true });
-const probe = f => { try { return Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f], { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim()); } catch { console.warn(`WARNING: ${f} is not a readable film (still being written?)`); return null; } };
-// clips.json (in git): each film's length as last measured, so a computer without the films (or without ffprobe)
-// still writes the same edit. A computer that has a film measures it again and updates the file.
-const LENGTHS_FILE = join(HERE, 'clips.json');
-const LENGTHS = existsSync(LENGTHS_FILE) ? JSON.parse(readFileSync(LENGTHS_FILE, 'utf8')) : {};
-const missing = new Set();
-function fetchClip(name) {
-  const dst = join(HERE, 'assets', 'media', `${name}.mp4`);
-  const inRepo = IN_REPO.map(d => join(d, `${name}.mp4`)).find(existsSync); // small films that are in git (Yoel's part 3)
-  if (inRepo) copyFileSync(inRepo, dst);
-  else if (existsSync(FOR_EDIT)) {
-    for (const d of readdirSync(FOR_EDIT, { withFileTypes: true }).filter(d => d.isDirectory())) {
-      const hit = readdirSync(join(FOR_EDIT, d.name)).find(f => f === `${name}.mp4` || f.replace(/^\d+_/, '') === `${name}.mp4`);
-      if (hit) { copyFileSync(join(FOR_EDIT, d.name, hit), dst); break; }
-    }
+// Where the films and pictures come from on Will's workstation: his for-edit folder (any depth) and Yoel's film in the repo.
+const SOURCES = [FOR_EDIT, join(REPO, 'workspaces', 'yoel', 'part3-film')];
+function find(dir, file) {
+  if (!existsSync(dir)) return null;
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    if (e.isFile() && (e.name === file || e.name.replace(/^\d+_/, '') === file)) return join(dir, e.name);
+    if (e.isDirectory()) { const hit = find(join(dir, e.name), file); if (hit) return hit; }
   }
-  if (!existsSync(dst)) { missing.add(name); return LENGTHS[name] ?? null; }
-  const len = probe(dst);
+  return null;
+}
+function fetchFile(name, ext, quiet = false) {
+  const base = name.split('/').pop() + ext, rel = `assets/media/${base}`, dst = join(HERE, rel);
+  for (const src of SOURCES) { const hit = find(src, base); if (hit) { copyFileSync(hit, dst); break; } }
+  if (!existsSync(dst)) { if (!quiet) console.warn(`WARNING: ${base} is missing from assets/media/`); return null; }
+  return rel;
+}
+function fetchClip(name) {
+  if (!fetchFile(name, '.mp4', true)) { missing.add(name); return LENGTHS[name] ?? null; }
+  const len = probe(join(HERE, 'assets', 'media', `${name}.mp4`));
   if (len) LENGTHS[name] = Math.round(len * 1000) / 1000;
   return len ?? LENGTHS[name] ?? null;
 }
@@ -132,26 +158,23 @@ function media(r) {
     at += show; return tag;
   }).join('\n');
   r.rate = rate; r.clipSum = sum;
-  const b = cardBits(r, 'FILM NOT ON THIS COMPUTER');
   return `<!-- made by build.mjs from the row's "clips" in timeline.json (films in assets/media/); change the row, not this file -->
 <template>
   <style>
-${b.css}
-    #${id} .fallback { position:absolute; inset:0; }
+    #${id} { position:absolute; inset:0; background:${C.paper}; font-family:Inter, sans-serif; }
+    #${id} .fallback { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; padding:0 150px; color:${C.grey}; font-size:40px; }
+    #${id} .fallback b { color:${C.ink}; font-size:64px; }
     #${id} video { position:absolute; left:0; top:0; width:1920px; height:1080px; object-fit:contain; }
   </style>
   <div id="${id}" data-composition-id="${id}" data-width="1920" data-height="1080">
-    <div class="fallback">
-${b.html}
-    </div>
+    <div class="fallback"><b>${esc(r.label)}. ${esc(r.title)}</b><span>Film not on this computer: ${esc(r.clips.join(', '))}</span></div>
 ${tags}
   </div>
   <script>
-    // The card shows only while a film is not on this computer (films are too big for git); a film that loads hides it.
+    // The card shows only while a film is not on this computer (films are too big for git, Fred); a film that loads hides it.
     const fb = document.querySelector("#${id} .fallback");
     document.querySelectorAll("#${id} video").forEach(v => { const hide = () => { fb.style.display = "none"; }; if (v.readyState >= 1) hide(); v.addEventListener("loadedmetadata", hide); });
     const tl = gsap.timeline({ paused: true });
-    ${b.tweens}
     tl.set({}, {}, ${r.seconds});
     window.__timelines["${id}"] = tl;
   </script>
@@ -159,16 +182,19 @@ ${tags}
 `;
 }
 
+// scene files of sections no longer in timeline.json go
+for (const f of readdirSync(join(HERE, 'compositions'))) if (/\.html$/.test(f) && !rows.some(r => `${r.id}.html` === f) && !(T.guide && f === 'hud.html')) rmSync(join(HERE, 'compositions', f));
 for (const r of rows) {
   const f = join(HERE, 'compositions', `${r.id}.html`);
   if (r.clips?.length) { if (r.clips.every(n => fetchClip(n))) writeFileSync(f, media(r)); else console.warn(`WARNING: ${r.label}: no length known for a clip, ${r.id}.html left as it is`); }
-  else if (r.placeholder !== false || !existsSync(f)) writeFileSync(f, card(r));
+  else if (r.placeholder !== false || !existsSync(f)) writeFileSync(f, still(r));
 }
 
 writeFileSync(LENGTHS_FILE, JSON.stringify(Object.fromEntries(Object.entries(LENGTHS).sort()), null, 2) + '\n');
 if (missing.size) console.warn(`NOTE: ${missing.size} films are not in assets/media/ on this computer (${[...missing].join(', ')}); their sections show a card in the preview. Get them from Will's for-edit folder.`);
 
-// The guide strip over everything: progress bar, a tick at each section, the running time.
+// The guide strip (progress bar, running time) over everything: only with "guide": true in timeline.json.
+if (T.guide) {
 const ticks = rows.slice(1).map(r => `<div class="tick" style="left:${(r.start / total * 100).toFixed(3)}%"></div>`).join('');
 writeFileSync(join(HERE, 'compositions', 'hud.html'), `<!-- made by build.mjs: the guide strip shown over the whole film -->
 <template>
@@ -195,6 +221,9 @@ writeFileSync(join(HERE, 'compositions', 'hud.html'), `<!-- made by build.mjs: t
 </template>
 `);
 
+}
+
+const voices = rows.flatMap(r => r.takes.map((v, i) => `      <audio id="vo-${r.id}-${i}" class="clip" src="${v.file}" data-start="${(r.start + v.at).toFixed(3)}" data-duration="${v.len.toFixed(3)}" data-volume="1" data-track-index="2"></audio>`)).join('\n');
 const hosts = rows.map(r => `      <div id="${r.id}" data-composition-id="${r.id}" data-composition-src="compositions/${r.id}.html" data-start="${r.start}" data-duration="${r.seconds}" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080"></div>`).join('\n');
 writeFileSync(join(HERE, 'index.html'), `<!doctype html>
 <!-- made by build.mjs from timeline.json: edit timeline.json, then run node build.mjs -->
@@ -211,7 +240,7 @@ writeFileSync(join(HERE, 'index.html'), `<!doctype html>
   <body>
     <div id="root" data-composition-id="main" data-start="0" data-duration="${total}" data-width="1920" data-height="1080">
 ${hosts}
-      <div id="hud" data-composition-id="hud" data-composition-src="compositions/hud.html" data-start="0" data-duration="${total}" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+${T.guide ? `      <div id="hud" data-composition-id="hud" data-composition-src="compositions/hud.html" data-start="0" data-duration="${total}" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>\n` : ''}${voices}
     </div>
     <script>
       window.__timelines["main"] = gsap.timeline({ paused: true });
@@ -222,12 +251,12 @@ ${hosts}
 
 console.log(`${rows.length} sections, ${mmss(total)} in all`);
 for (const r of rows) {
-  console.log(`${mmss(r.start).padStart(5)}  ${r.label.padEnd(3)} ${String(r.seconds).padStart(3)} s  (words need ${r.need.toFixed(1)} s)  ${r.title}${r.need > r.seconds - 0.4 ? "  <- LINE TOO LONG FOR SLOT" : ""}${r.rate ? `  [clips ${r.clipSum.toFixed(1)} s${r.rate > 1 ? ` at ${r.rate.toFixed(2)}x` : ''}]` : ''}`);
+  console.log(`${mmss(r.start).padStart(5)}  ${r.label.padEnd(3)} ${String(r.seconds).padStart(3)} s  (voice ${r.need.toFixed(1)} s)  ${r.title}${r.need > r.seconds - 0.4 ? "  <- VOICE TOO LONG FOR SLOT" : ""}${r.rate ? `  [clips ${r.clipSum.toFixed(1)} s${r.rate > 1 ? ` at ${r.rate.toFixed(2)}x` : ''}]` : ''}`);
 }
 
 // TIMINGS.md: the current times, for teammates who don't run this.
 writeFileSync(join(HERE, 'TIMINGS.md'), [
   '# Video timings (made by build.mjs; do not edit by hand)', '',
-  `Words from \`${T.script}\` at ${T.wordsPerSecond} words a second, plus a silent hold per section. Total **${mmss(total)}**.`, '',
-  '| Time | Length | Section | Speaker | Words need | Picture | Note |', '|---|---|---|---|---|---|---|',
-  ...rows.map(r => `| ${mmss(r.start)}–${mmss(r.start + r.seconds)} | ${r.seconds} s | ${r.label}. ${r.title} | ${r.speaker} | ${r.need.toFixed(1)} s | ${r.clips?.length ? r.clips.join(', ') + (r.rate > 1 ? ` (${r.rate.toFixed(2)}x)` : '') : 'placeholder'} | ${r.need > r.seconds - 0.4 ? '**line too long for its slot**' : ''} |`), ''].join('\n'));
+  `Words from \`${T.script}\`, spoken by the AI voice (or estimated at ${T.wordsPerSecond} words a second without it), plus a silent hold per section. Total **${mmss(total)}**.`, '',
+  '| Time | Length | Section | Speaker | Voice | Picture | Note |', '|---|---|---|---|---|---|---|',
+  ...rows.map(r => `| ${mmss(r.start)}–${mmss(r.start + r.seconds)} | ${r.seconds} s | ${r.label}. ${r.title} | ${r.speaker} | ${r.need.toFixed(1)} s | ${r.clips?.length ? r.clips.join(', ') + (r.rate > 1 ? ` (${r.rate.toFixed(2)}x)` : '') : (r.images?.length ? 'still: ' + r.images.join(', ') : 'cream page')} | ${r.need > r.seconds - 0.4 ? '**voice too long for its slot**' : ''} |`), ''].join('\n'));

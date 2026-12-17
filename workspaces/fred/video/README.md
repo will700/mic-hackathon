@@ -27,13 +27,19 @@ Setup (Node 22+, ffmpeg, HyperFrames): "Software" in the production plan note.
 - Then: `cd workspaces/fred/video && node build.mjs && hyperframes preview`. It opens at http://localhost:3002, plays the video, and reloads when the files change.
 - Every change to the edit is pushed to `main` straight away (Fred, 17 Dec), so `git pull` and the editor shows the newest version. Big media (footage, voices) is not in git: copy it into `assets/media/` from the team's shared folder.
 
+## The AI voice, and no placeholder cards (17 Dec, Will with Claude)
+
+Will: no placeholder cards and no script on screen; an AI voice speaks the script over the pictures. `build.mjs` speaks each line of the script note with `hyperframes tts` (Kokoro-82M, runs offline), one voice per speaker (`"voices"` in `timeline.json`: Giorgia `bf_emma`, Fred `bm_george`, Will `am_michael`, Yoel `am_adam`), keeps each take in `assets/voice/` (made again only when a line changes) and lays them on the film as `<audio>`. Each section now lasts as long as its voice plus its `beat`; a film of fixed length (Yoel's part 3) gets a slightly faster voice if it would overrun. A section with no film shows the cream page, with its `"images"` if it has any (1a: the four name captions, each appearing as its name is spoken). The progress-bar strip is off (`"guide": true` brings it back). Total 1:59.
+
+Setup once (Kokoro needs Python with two packages; HyperFrames downloads the ~340 MB model on first use): `uv venv ~/.cache/hyperframes/tts-venv --python 3.12 && uv pip install --python ~/.cache/hyperframes/tts-venv/bin/python kokoro-onnx soundfile` (the build finds that venv; elsewhere set `HYPERFRAMES_PYTHON`). Without it the build still runs, warns, and takes each take's length from `clips.json`, so the edit is the same on every computer (only the sound is missing there).
+
 ## Will's clips are in (17 Dec, Will with Claude)
 
 Rows in `timeline.json` with a `"clips"` list (1b, 1c, 2a, 2b, 4a, 4b, 4c, 5b, 5c; the film is 1:58 since Will's cut to two minutes, 17 Dec) play Will's films from `assets/media/<name>.mp4` back to back instead of a card: sped up (at most 1.5x) when they are longer than the slot, then cut; the last one holds its final frame to the end of the slot. `TIMINGS.md` shows which clips and what speed. To change a section's picture, change its `clips` list and run `node build.mjs` again; don't edit its `compositions/` file. On Will's workstation the build copies the films in from `data/_work/video/for-edit/` (`workspaces/will/video/collect.py`), so a re-render of his clips is picked up by `node build.mjs && hyperframes render`. Elsewhere, put the `.mp4` files in `assets/media/` by hand (they leave Will's workstation only with his yes). Still a card: 1a (webcams).
 
 **Part 3 is Yoel's film (Fred with Claude, 17 Dec):** `yoel-part3` is small enough to be in git (`workspaces/yoel/part3-film/`), so the build copies it in on every computer.
 
-**On a computer without Will's films (Fred's laptop, for one)** the build still writes the same edit: `clips.json` keeps each film's length (a computer that has a film measures it again; the first values were worked back from Will's builds, so five are upper limits until his next build). In the preview a section whose film is missing shows its card with the words, marked "FILM NOT ON THIS COMPUTER"; a film that loads hides the card. `hyperframes lint` reports the missing films as errors there, which is expected. Do not send a render from such a computer.
+**On a computer without Will's films (Fred's laptop, for one)** the build still writes the same edit: `clips.json` keeps each film's length (a computer that has a film measures it again; the first values were worked back from Will's builds, so five are upper limits until his next build). In the preview a section whose film is missing shows its title and "Film not on this computer"; a film that loads hides the card. `hyperframes lint` reports the missing films as errors there, which is expected. Do not send a render from such a computer.
 
 ## Replacing a placeholder with the real thing
 

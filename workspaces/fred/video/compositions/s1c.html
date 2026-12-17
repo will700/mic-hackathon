@@ -1,75 +1,23 @@
 <!-- made by build.mjs from the row's "clips" in timeline.json (films in assets/media/); change the row, not this file -->
 <template>
   <style>
-    #s1c { position:absolute; inset:0; background:#f7f5ef; color:#1a1a18; font-family:Inter, sans-serif; }
-    #s1c .top { position:absolute; left:150px; right:150px; top:110px; display:flex; align-items:baseline; gap:28px; }
-    #s1c .chip { background:#bf882c; color:#1a1a18; font-weight:900; font-size:44px; padding:6px 20px; border-radius:12px; }
-    #s1c .title { font-weight:700; font-size:64px; letter-spacing:-0.02em; flex:1; }
-    #s1c .time { font-size:34px; color:#5b5b55; font-variant-numeric:tabular-nums; }
-    #s1c .who { position:absolute; left:150px; top:230px; font-size:28px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#8a5c30; }
-    #s1c .voice { position:absolute; left:150px; right:150px; top:290px; font-size:50px; line-height:1.3; font-weight:400; }
-    #s1c .meta { position:absolute; left:150px; right:150px; bottom:120px; display:grid; grid-template-columns:150px 1fr; row-gap:10px; font-size:28px; color:#5b5b55; }
-    #s1c .meta b { color:#3b5029; font-weight:700; }
-    #s1c .tag { position:absolute; right:150px; top:232px; font-size:28px; font-weight:700; letter-spacing:0.12em; color:#8a5c30; }
-    #s1c .fallback { position:absolute; inset:0; }
+    #s1c { position:absolute; inset:0; background:#f7f5ef; font-family:Inter, sans-serif; }
+    #s1c .fallback { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; padding:0 150px; color:#5b5b55; font-size:40px; }
+    #s1c .fallback b { color:#1a1a18; font-size:64px; }
     #s1c video { position:absolute; left:0; top:0; width:1920px; height:1080px; object-fit:contain; }
   </style>
   <div id="s1c" data-composition-id="s1c" data-width="1920" data-height="1080">
-    <div class="fallback">
-    <div class="top"><span class="chip">1c</span><span class="title">The problem</span><span class="time">0:10–0:26 · 16 s</span></div>
-    <div class="who">Giorgia</div>
-    <div class="tag">FILM NOT ON THIS COMPUTER</div>
-    <div class="voice"><span id="s1c-w0" class="s1c-w">Segmentation</span> <span id="s1c-w1" class="s1c-w">models</span> <span id="s1c-w2" class="s1c-w">are</span> <span id="s1c-w3" class="s1c-w">used</span> <span id="s1c-w4" class="s1c-w">wherever</span> <span id="s1c-w5" class="s1c-w">there's</span> <span id="s1c-w6" class="s1c-w">too</span> <span id="s1c-w7" class="s1c-w">much</span> <span id="s1c-w8" class="s1c-w">data</span> <span id="s1c-w9" class="s1c-w">to</span> <span id="s1c-w10" class="s1c-w">label</span> <span id="s1c-w11" class="s1c-w">by</span> <span id="s1c-w12" class="s1c-w">hand.</span> <span id="s1c-w13" class="s1c-w">But</span> <span id="s1c-w14" class="s1c-w">there's</span> <span id="s1c-w15" class="s1c-w">no</span> <span id="s1c-w16" class="s1c-w">ground</span> <span id="s1c-w17" class="s1c-w">truth</span> <span id="s1c-w18" class="s1c-w">to</span> <span id="s1c-w19" class="s1c-w">check</span> <span id="s1c-w20" class="s1c-w">them</span> <span id="s1c-w21" class="s1c-w">against.</span> <span id="s1c-w22" class="s1c-w">Here</span> <span id="s1c-w23" class="s1c-w">are</span> <span id="s1c-w24" class="s1c-w">four</span> <span id="s1c-w25" class="s1c-w">masks</span> <span id="s1c-w26" class="s1c-w">of</span> <span id="s1c-w27" class="s1c-w">one</span> <span id="s1c-w28" class="s1c-w">microscope</span> <span id="s1c-w29" class="s1c-w">image.</span> <span id="s1c-w30" class="s1c-w">One</span> <span id="s1c-w31" class="s1c-w">was</span> <span id="s1c-w32" class="s1c-w">corrected</span> <span id="s1c-w33" class="s1c-w">by</span> <span id="s1c-w34" class="s1c-w">a</span> <span id="s1c-w35" class="s1c-w">person.</span> <span id="s1c-w36" class="s1c-w">Which</span> <span id="s1c-w37" class="s1c-w">one?</span></div>
-    <div class="meta"><b>Picture</b><span>One lamella image, its four masks flick over it; vesicles and placenta beside it at the end. Hold on 'right?'.</span><b>From</b><span>Will's 1c_four_masks, 1c_three_datasets</span><b>Status</b><span>In the edit (Will's clips, 17 Dec)</span></div>
-    </div>
-    <video id="s1c-v0" class="clip" src="assets/media/1c_four_masks.mp4" muted playsinline data-start="0.000" data-duration="7.652" data-hf-media-start-basis="local" data-playback-rate="1.438" data-track-index="0" style="z-index:1"></video>
-    <video id="s1c-v1" class="clip" src="assets/media/1c_four_masks_reveal.mp4" muted playsinline data-start="7.652" data-duration="3.478" data-hf-media-start-basis="local" data-playback-rate="1.438" data-track-index="0" style="z-index:2"></video>
-    <video id="s1c-v2" class="clip" src="assets/media/1c_three_datasets.mp4" muted playsinline data-start="11.130" data-duration="4.870" data-hf-media-start-basis="local" data-playback-rate="1.438" data-track-index="0" style="z-index:3"></video>
+    <div class="fallback"><b>1c. The problem</b><span>Film not on this computer: 1c_four_masks, 1c_four_masks_reveal, 1c_three_datasets</span></div>
+    <video id="s1c-v0" class="clip" src="assets/media/1c_four_masks.mp4" muted playsinline data-start="0.000" data-duration="7.333" data-hf-media-start-basis="local" data-playback-rate="1.500" data-track-index="0" style="z-index:1"></video>
+    <video id="s1c-v1" class="clip" src="assets/media/1c_four_masks_reveal.mp4" muted playsinline data-start="7.333" data-duration="3.333" data-hf-media-start-basis="local" data-playback-rate="1.500" data-track-index="0" style="z-index:2"></video>
+    <video id="s1c-v2" class="clip" src="assets/media/1c_three_datasets.mp4" muted playsinline data-start="10.667" data-duration="3.133" data-hf-media-start-basis="local" data-playback-rate="1.500" data-track-index="0" style="z-index:3"></video>
   </div>
   <script>
-    // The card shows only while a film is not on this computer (films are too big for git); a film that loads hides it.
+    // The card shows only while a film is not on this computer (films are too big for git, Fred); a film that loads hides it.
     const fb = document.querySelector("#s1c .fallback");
     document.querySelectorAll("#s1c video").forEach(v => { const hide = () => { fb.style.display = "none"; }; if (v.readyState >= 1) hide(); v.addEventListener("loadedmetadata", hide); });
     const tl = gsap.timeline({ paused: true });
-    tl.fromTo("#s1c-w0",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},0.40);
-    tl.fromTo("#s1c-w1",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},0.77);
-    tl.fromTo("#s1c-w2",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},1.14);
-    tl.fromTo("#s1c-w3",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},1.51);
-    tl.fromTo("#s1c-w4",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},1.88);
-    tl.fromTo("#s1c-w5",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},2.25);
-    tl.fromTo("#s1c-w6",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},2.62);
-    tl.fromTo("#s1c-w7",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},2.99);
-    tl.fromTo("#s1c-w8",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},3.36);
-    tl.fromTo("#s1c-w9",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},3.73);
-    tl.fromTo("#s1c-w10",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},4.10);
-    tl.fromTo("#s1c-w11",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},4.47);
-    tl.fromTo("#s1c-w12",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},4.84);
-    tl.fromTo("#s1c-w13",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},5.21);
-    tl.fromTo("#s1c-w14",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},5.59);
-    tl.fromTo("#s1c-w15",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},5.96);
-    tl.fromTo("#s1c-w16",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},6.33);
-    tl.fromTo("#s1c-w17",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},6.70);
-    tl.fromTo("#s1c-w18",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},7.07);
-    tl.fromTo("#s1c-w19",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},7.44);
-    tl.fromTo("#s1c-w20",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},7.81);
-    tl.fromTo("#s1c-w21",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},8.18);
-    tl.fromTo("#s1c-w22",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},8.55);
-    tl.fromTo("#s1c-w23",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},8.92);
-    tl.fromTo("#s1c-w24",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},9.29);
-    tl.fromTo("#s1c-w25",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},9.66);
-    tl.fromTo("#s1c-w26",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},10.03);
-    tl.fromTo("#s1c-w27",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},10.40);
-    tl.fromTo("#s1c-w28",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},10.77);
-    tl.fromTo("#s1c-w29",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},11.14);
-    tl.fromTo("#s1c-w30",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},11.51);
-    tl.fromTo("#s1c-w31",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},11.88);
-    tl.fromTo("#s1c-w32",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},12.25);
-    tl.fromTo("#s1c-w33",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},12.62);
-    tl.fromTo("#s1c-w34",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},12.99);
-    tl.fromTo("#s1c-w35",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},13.36);
-    tl.fromTo("#s1c-w36",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},13.73);
-    tl.fromTo("#s1c-w37",{opacity:0.35},{opacity:1,duration:0.12,ease:"none"},14.10);
-    tl.set({}, {}, 16);
+    tl.set({}, {}, 13.8);
     window.__timelines["s1c"] = tl;
   </script>
 </template>
