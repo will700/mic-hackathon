@@ -1,6 +1,6 @@
 # Judges v5, v6 and v6.1 of the app, measured by the app's own agent
 
-_17 Dec 2026, Yoel's agent I. Status: v6 is the default of the app; v6.1 (`judge_v6.py` of commit `113ece8b`) waits for Yoel's yes to an exact copy in the repository._
+_17 Dec 2026, Yoel's agent I. Status: history. Judge v7 is in the app since 17 Dec: v6.1 without its model files, plus what passed in Night 2. On full sets of masks its numbers are those of v6.1 below._
 
 v6 is level with or better than v5 on every full set of masks, except that it asks a person about more volumes. v6.1 is level with v6 there, and better on placenta.
 

@@ -2,6 +2,10 @@
 
 16 Dec 2026, agent K with Yoel. Source: own runs on the 132 lamella `dev` images and the 5 labelled vesicle volumes, judge v6. Status: lamella finished; vesicles and placenta with the model file not measured.
 
+**17 Dec (agent I, with Yoel): the app has no model file any more, so it shows no error map for one or two masks of a lamella, vesicle or placenta.** The table below is why we tried. Judge v7 has a new map for one lamella mask without
+a model (EM-3, `shared/night2/out_em3_red_calibration.md`). We looked at it on ten dev images at the size of the page. At its own strength (0.2% red, 16% of that right) it is a few pale hairlines in most of them, empty in one, and in `img_0112` the
+biggest, darkest place is a piece of lamella that is marked right. Made stronger (gamma 0.75) it outlines nearly every border. It clearly helps in about three of ten. So it stays hidden. It is still in the judge's answer, for who wants it.
+
 Without the model file the map of one mask is of no use and the app hides it. With the file, for one lamella mask, the app shows the map and asks about no places.
 
 | One mask | Red, of the image | Really wrong, of the red | Red, of what is wrong | Real mistakes among the first 3 places |
