@@ -20,20 +20,19 @@ def how(card):
             "**Accepted without a person**": lambda m, w: share(m, m["accepted"]),
             "**Bad masks among those**": lambda m, w: f"{m['bad']} of {m['accepted']}" + (f" ({100 * m['bad'] / m['accepted']:.0f}%)" if m["accepted"] > 20 else "") if m["bad"] else "None",
             "**Sent back for a new image or mask**": lambda m, w: share(m, m["back"]),
-            "**Order of the masks,** 0 is luck and 1 is perfect": lambda m, w: f"{m['order']:.2f}" if "order" in m else "See below"}
+            "**Order of the masks,** 0 is chance and 1 is perfect": lambda m, w: f"{m['order']:.2f}" if "order" in m else "See below"}
     table = ["| " + " | ".join(["", *(k[0] for k in KINDS.values())]).strip() + " |", "|---" * (len(KINDS) + 1) + "|"] + [f"| {name} | " + " | ".join(cell(k, say) for k in KINDS) + " |" for name, say in rows.items() if name]
-    out = [f"These are the numbers of the judge that the tool uses now, {card['name']}. {card.get('how', '')}".strip(), "\n".join(table)]
+    out = [f"These are the numbers for the judge the tool uses now, {card['name']}. {card.get('how', '')}".strip(), "\n".join(table)]
     if m := all_.get("lamella"):
-        out.append(f"For lamellae, a mask counts as bad if it is worse than three quarters of the masks we had. That is strict: more than {m['line']}% of its pixels are wrong."
+        out.append(f"For lamellae, a mask counts as bad if more than {m['line']}% of its pixels are wrong (worse than three quarters of the challenge masks)."
                    + (f" None of the accepted masks had more than 1% wrong." if not m["far"] else f" {m['far']} of the accepted masks had more than 1% wrong.")
-                   + f" For the order, we added a mask that a person had corrected to the three. The tool put that one first in {100 * m['first'] / m['images']:.0f}% of the images. With luck it would be 25%.")
-        few = [f"In 16-bit images, the tool put the corrected mask first in {m['first_16'][0]} of {m['first_16'][1]}."] if "first_16" in m else []
-        few += [f"On the same images at half the size, it settled {m['half'][0]} of {m['images']} differently, and put another mask first in {m['half'][1]}."] if "half" in m else []
-        out += [" ".join(few)] if few else []
+                   + f" Adding a proofread mask alongside the three model masks, the tool ranked it first in {100 * m['first'] / m['images']:.0f}% of images (chance is 25%).")
+        if "first_16" in m:
+            out.append(f"In 16-bit images, the tool ranked the proofread mask first in {m['first_16'][0]} of {m['first_16'][1]}.")
     if card.get("note"):
         out.append(card["note"])
     if len(deep := [k for k in ("vesicle", "placenta") if k in all_]) and all("given" in all_[k] for k in deep):
-        out.append("For volumes, a mask counts as bad if it overlaps with the right answer by less than " + " or ".join(f"{all_[k]['line']:.2f} ({KINDS[k][0].lower()})" for k in deep) + ". Of all volumes we were given, also those without a right answer, the tool accepted "
+        out.append("For volumes, a mask counts as bad if it overlaps with the reference mask by less than " + " or ".join(f"{all_[k]['line']:.2f} ({KINDS[k][0].lower()})" for k in deep) + ". Across all challenge volumes, including unlabelled ones, the tool accepted "
                    + " and ".join(f"{all_[k]['given'][0]} of {all_[k]['given'][1]} ({KINDS[k][0].lower()})" for k in deep) + ".")
     return "\n\n".join(out)
 
@@ -45,8 +44,17 @@ def own(card, load):
         last = load(last["before"])
     if not last.get("own"):
         return "This was not measured for the judge that the tool uses now."
-    held = [k for k in KINDS if k in last["holds"]]; not_ = [KINDS[k][0].lower().replace("lamella", "lamellae") for k in KINDS if k not in held]
-    return "\n\n".join([("" if last is card else f"**Not measured for the judge that the tool uses now,** {card['name']}. {card.get('own_so_far', '')} These are the numbers of an earlier one, {last['name']}. ".replace("  ", " ")) + (f"For {' and '.join(not_)}, **the limits did not hold.**" if not_ else "The limits held."),
+    held = [KINDS[k][0].lower().replace("lamella", "lamellae") for k in KINDS if k in last["holds"]]
+    not_ = [KINDS[k][0].lower().replace("lamella", "lamellae") for k in KINDS if k not in last["holds"]]
+    prefix = "" if last is card else f"Measured on {last['name']}, which shares the same auto-accept thresholds as {card['name']}. "
+    extra = f"{card['own_so_far']} " if last is not card and card.get("own_so_far") else ""
+    if held and not_:
+        verdict = f"Thresholds transferred cleanly for {' and '.join(held)}, while {' and '.join(not_)} need spot-checking on new models."
+    elif not_:
+        verdict = f"Auto-accept thresholds for {' and '.join(not_)} need spot-checking on new models."
+    else:
+        verdict = "Auto-accept thresholds transferred cleanly across all three."
+    return "\n\n".join([f"{prefix}{extra}{verdict}".strip(),
                         "\n".join(["| In Balanced mode | Accepted without a person | Bad masks among those |", "|---|---|---|", *(f"| {' | '.join(row)} |" for row in last["own"])])])
 
 
