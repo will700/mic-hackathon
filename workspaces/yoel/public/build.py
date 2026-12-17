@@ -38,24 +38,21 @@ CUT = {  # whole functions that only make sense beside our experiments
 }
 OTHERS = """In these tables, "given" are the masks of the challenge, and all others are masks of models that we trained ourselves: one, two or three of them, drawn by chance (rand3) or of one kind
 (seeds3, fam3), or all. g2o1 is two given ones and one of ours. "v6" is the version of the judge before v7, and "old" the one before that. v7 itself was not measured here. The masks of our
-models are too large for this repository, so this cannot be run again from it. "Bad" counts each image or volume sequence once, with the 95% range, and in brackets the plain share."""
+models are too large for this repository, so this cannot be run again from it. Only the rows with three or more masks say something about v7: with one or two, it accepts nothing. "Bad" counts each image or volume sequence once, with the 95% range, and in brackets the plain share."""
 
 # (files, what it says on main, what it says in public). A text that is not there any more does no harm: check() finds what is left.
 NOTES = r"workspaces/|docs/notes/|docs/decisions|docs/reference|shared/night2|shared/overnight|shared/explorer|shared/bench|shared/compute|shared/test-queue"
 CHANGES = [
-    ("*.py", '(format: shared/interface/judgement.py)', '(format: shared/interface/judgement.py)'),
     ("shared/interface/judgement.py", 'The format and the reasons are in\ndocs/notes/2026-12-15-product-system-design.md, "The interface".', 'The format is explained in\nshared/app/mask_inbox/docs/writing-a-judge.md.'),
     (".github/*", "# by hand only: gh workflow run app.yml --ref BRANCH. Why: shared/app/README.md, \"Windows and Linux\"", "# by hand only: gh workflow run app.yml"),
     ("shared/app/pyproject.toml", "Nothing is published, and no licence is chosen yet.", "Licence: MIT."),
     # the judges
     ("*/judge/v7/__init__.py", re.compile(r'^"""Judge v7: .*?How good it is: card\.json\.', re.S), '"""Judge v7, the judge of the tool. No neural network, and nothing is trained. How good it is: card.json.'),
     ("*/judge/v7/__init__.py", " (docs/decisions.md, 17 Dec)", ""),
-    ("*/judge/v7/lamella.py", "From judge_v6.py: _several_lamella, _energy_v6 (checks.image_fit) and _few_lamella.\n", "\n"),
-    ("*/judge/v7/lamella.py", "\n\nThree or more masks: the first", "\nThree or more masks: the first"),
+    ("*/judge/v7/lamella.py", " From judge_v6.py: _several_lamella, _energy_v6 (checks.image_fit) and _few_lamella.\n", "\n"),
     ("*/judge/v7/lamella.py", "(Fred's rule)", "(a lamella is one slab)"),
     ("*/judge/v7/lamella.py", " over the masks of our dev images: LAMELLA_1M_STATS in judge_v6.py", " over the masks of our 132 development images"),
-    ("*/judge/v7/volumes.py", "From judge_v6.py: _staple_active_loo (vote) and _several_deep.\n", "\n"),
-    ("*/judge/v7/volumes.py", "\n\nVesicles, six or more", "\nVesicles, six or more"),
+    ("*/judge/v7/volumes.py", " From judge_v6.py: _staple_active_loo (vote) and _several_deep.\n", "\n"),
     ("*/judge/v7/general.py", re.compile(r"described: _judge_general in .*?How good the one before was: \S+\n", re.S), "described. What is judged like tissue has no quality, and very big images are judged on a smaller copy (LARGE).\n"),
     ("*/judge/v7/general.py", " (workspaces/will/dayrun/e44)", ""),
     ("*/judge/v[57]/general.py", ", as Will asks for big volumes", ""),
@@ -92,6 +89,7 @@ CHANGES = [
     ("shared/app/judge_numbers.py", 'WILL = REPO / "workspaces/will"\n', ""),
     ("shared/app/judge_numbers.py", ": the lines of workspaces/will/dayrun/e22", ""),
     ("shared/app/test_app.py", "What the monkey found (workspaces/yoel/monkey)", "What clicking at random found"),
+    ("shared/app/test_app.py", "The judge is a copy of Will's general one.", "The judge is general.py."),
     ("shared/app/test_flows_*.py", re.compile(r"(Walks the flows) .*? of workspaces/\S+ that matter most"), r"\1 that matter most"),
     ("shared/app/examples/README.md", re.compile(r"^_2026-12-16, Yoel with Claude\. Status: both (.*)_$", re.M), r"Both \1"),
     ("shared/app/demo/build.py", "PUBLIC = False", "PUBLIC = True"),
@@ -190,6 +188,14 @@ def slug(title):
     return re.sub(r"[^\w\- ]", "", re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", title).strip().lower()).replace(" ", "-")
 
 
+def bare(text):
+    """The code alone, without comments and the texts at the top of files and functions."""
+    tree = ast.parse(text)
+    for n in ast.walk(tree):
+        if isinstance(n, (ast.Module, ast.FunctionDef, ast.ClassDef)) and n.body and isinstance(n.body[0], ast.Expr) and isinstance(n.body[0].value, ast.Constant): n.body.pop(0)
+    return ast.dump(tree)
+
+
 def check(out, log, offline):
     wrong, every = [], [f for f in out.rglob("*") if f.is_file() and ".git" not in f.relative_to(out).parts]
     say = lambda f, text, at, what: wrong.append(f"{f.relative_to(out)}:{text.count(chr(10), 0, at) + 1}: {what}")
@@ -219,6 +225,8 @@ def check(out, log, offline):
             path, _, anchor = to.partition("#"); goal = (f.parent / path).resolve() if path else f
             if not goal.exists() or not goal.is_relative_to(out.resolve()): say(f, words, m.start(), f"the link {to} leads nowhere")
             elif anchor and goal.suffix == ".md" and anchor not in {slug(t) for t in re.findall(r"^#+ (.+)$", goal.read_text(encoding="utf-8"), re.M)}: say(f, words, m.start(), f"{to}: no such heading")
+    for f in (out / "shared/app/mask_inbox").rglob("*.py"):  # only words may have changed, so the tool gives the same results. With another name, NAME and the like differ too
+        if not NAME and bare(body[f]) != bare(git("show", f"HEAD:{f.relative_to(out)}").decode()): wrong.append(f"{f.relative_to(out)}: its code is not the same as on main")
     split = json.loads((out / "shared/splits/lamella_split.json").read_text())
     wrong += [f"{f.relative_to(out)}: one of the 37 images that were kept back" for f in every if f.suffix != ".py" and f.stem in split["holdout"]]
     for kind, volumes, masks in (("vesicle", 47, 8), ("placenta", 20, 10)):

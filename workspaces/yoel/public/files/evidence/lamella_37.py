@@ -4,7 +4,7 @@
 # ///
 """The 37 lamella images that we kept back: how often does the judge put the mask first that a person corrected?
 
-    uv run evidence/lamella_37.py        about 20 seconds. Needs data/fibsem (evidence/README.md, "Get the data")
+    uv run evidence/lamella_37.py        about 20 seconds. Needs data/fibsem (evidence/README.md, "Run it again")
 
 lamella_37.json holds the one run that counts, of 17 Dec 2026. This does the same again and says whether every number is the same.
 The four masks of an image are shuffled first, and the judge never learns which is which. key.csv is used here to count, after the judge has spoken."""
