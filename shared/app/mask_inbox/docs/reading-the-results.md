@@ -2,8 +2,8 @@
 
 There are two ways to take results out:
 
-- **The live folder, for software:** `results`, inside the folder you opened. It follows every decision. The masks to use are in `results/approved`.
-- **[An export](reading-the-results.md#exports), for a person or to hand on:** a copy that never changes, of the images you choose.
+- **The live folder, for software.** The `results` folder inside your opened directory updates after every decision, with accepted masks in `results/approved`.
+- **[An export](reading-the-results.md#exports), for sharing.** An export saves a frozen copy of the images and decisions you choose.
 
 | File | Holds |
 |---|---|
@@ -11,9 +11,9 @@ There are two ways to take results out:
 | `exports/` | Your [exports](reading-the-results.md#exports) |
 | `decisions.csv` | One row for each image: what was decided, and which mask to use |
 | `scores.csv` | One row for each mask: rank, score and reasons |
-| `answers.jsonl` | Everything a person answered and decided. Never delete it: it is the only copy |
-| `run.json` | Everything the page shows, for programs |
-| `seen.jsonl` | Which image each mask came with. Do not delete it: it lets the tool notice old masks on a new image |
+| `answers.jsonl` | Every human answer and decision. Keep this file because it is the only copy |
+| `run.json` | Everything the page displays, formatted for scripts |
+| `seen.jsonl` | Records which image each mask belonged to. Keep this file so the tool detects reused masks on a new image |
 | `corrected/` | Copies of accepted masks [with a person's corrections](checking-images.md#the-corrected-mask) |
 | `cases/` | Files for the page |
 | `exports.jsonl` | What each export held, so that the next one knows what is new. Do not delete it |
@@ -101,7 +101,7 @@ Each export also has a `README.txt` that says in words what it holds and what no
 
 `corrected` is `True` or `False` there. The list of earlier exports on the page says how many of their decisions changed since.
 
-To take over one export after another: go through the rows, copy `file` if there is one, and delete your copy if `change` is `taken back`.
+To ingest sequential exports, read each row, copy `file` when present, and delete your copy when `change` is `taken back`.
 
 ## Error maps
 
@@ -147,7 +147,7 @@ img_0022,model_2,1,0,498,1.00
 
 ### TIFF
 
-0 is no doubt, and 130 to 255 is doubt: the value from 0 to 1, times 255. Run this with `uv run --with tifffile --with imagecodecs map.py`:
+0 means no doubt, and 130 to 255 represents the 0 to 1 doubt value multiplied by 255. Run this script with `uv run --with tifffile --with imagecodecs map.py`.
 
 ```python map.py
 import tifffile
@@ -158,9 +158,9 @@ print(doubt.shape, f"{(doubt > 0).mean():.1%} of the pixels are in doubt")
 
 ### Good to know
 
-- **Which mask?** The accepted one, or else the one ranked first. `--error-maps all` saves one for every mask.
-- **After your answers:** a place you have looked at is not in doubt any more and becomes 0.
-- **Made when you ask.** They do not follow later decisions.
+- **Which mask gets a map.** By default, the tool writes a map for the accepted mask or the top-ranked mask. Pass `--error-maps all` to save one for every mask.
+- **Updated after review.** Any place you already reviewed drops to 0 doubt.
+- **Generated on demand.** Saved error maps do not update after later decisions.
 
 ## Pictures to look at
 
@@ -220,10 +220,10 @@ img_0127,3,3,model_3,25.0,96.5,2,False,25.0,100.0,99.7
 
 **Take care which number you sort by:**
 
-- **The best mask of one image:** use `rank`. The best mask can have a lower `quality` than the second, as in this example.
-- **The worst images:** sort the rows with rank 1 by `quality`, lowest first.
+- **Picking the best mask for one image.** Sort by `rank`. The top-ranked mask can have a lower `quality` than the second mask, as in the example above.
+- **Finding the worst images.** Filter to rank 1 rows and sort by `quality`, lowest first.
 
-The two come from different checks. The quality is about agreement: 80 means that of the masks we tested that agreed as much, 80 in 100 were good. [How the judge puts masks in order](what-it-cannot-do.md#how-good-it-is)
+The two numbers come from different checks. Quality reflects agreement, where 80 means 80 in 100 tested masks with that agreement level were good. See [how the judge ranks masks](what-it-cannot-do.md#how-good-it-is).
 
 The names of the reasons come from the judge and can change, so let your software read the columns by name. Today they are `image_fit` (fits the image), `physics` (right shape) and `disagreement`. A **high** `disagreement` means that the mask agrees with the others.
 
@@ -246,9 +246,9 @@ An export with decisions also holds `answers.csv`, if a person answered about pl
 | `mode` | How often the tool asks, as you last set it |
 | `error_maps`, `pictures` | The folders with those files, if you asked for them |
 
-- **Wait for the person:** `grounded my-images --object lamella --wait` opens the page if an image needs a person, ends ten seconds after the last decision, and prints the same object. `--timeout 2h` waits two hours at most. Closing the browser tab does not end it. The person can, with **Hand back now**: then `status` is `stopped`.
-- **The next round:** make new masks or images for what was sent back, under the same names, and run the same command again. It asks only about what is new.
-- **Exit codes:** see [Pipelines](pipelines.md#the-step). With `--exit-code`, it is 3 also if any image waits for a person.
+- **Wait for human review.** Running `grounded my-images --object lamella --wait` opens the browser if any image needs review, exits 10 seconds after the last decision, and prints the JSON summary. Pass `--timeout 2h` to cap the wait at two hours. Closing the browser tab does not stop the process, while clicking **Hand back now** exits early with `status` set to `stopped`.
+- **Next round.** Write new masks or images for rejected cases under the same filenames and run the same command again. Only changed cases are judged and reviewed.
+- **Exit codes.** See [Pipelines](pipelines.md#the-step). With `--exit-code`, the command also returns 3 when images await review.
 - **During a run,** a program sees the old table or the new one, never half of one.
 - **A name that starts with `=`, `+`, `-` or `@`** gets a `'` in front in the tables, or a spreadsheet would run it as a formula.
 - **On Windows,** close the tables in Excel while the tool runs, or it cannot update them.

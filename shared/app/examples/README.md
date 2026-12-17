@@ -1,12 +1,12 @@
-# The tool as a step in a pipeline
+# Running Grounded in a pipeline
 
 _2026-12-16, Yoel with Claude. Status: both examples ran from start to end on the sample images, on a Mac, with Snakemake 9.27 and Nextflow 26.10._
 
-Two small pipelines that do the same: make masks with three models, let Grounded judge them, and go on with the accepted ones only. What it did not accept waits for a person.
+These two example pipelines generate masks with three models, run Grounded on them, and pass only accepted masks to downstream analysis. Images that Grounded does not auto-accept wait for human review.
 
-## Try one
+## Try an example
 
-You need [uv](https://docs.astral.sh/uv/), Grounded ([how to install it](../mask_inbox/docs/quick-start.md)), and Snakemake or Nextflow (which needs Java 17).
+Install [uv](https://docs.astral.sh/uv/), [Grounded](../mask_inbox/docs/quick-start.md), and either Snakemake or Nextflow with Java 17.
 
 ```
 cd snakemake                          or: cd nextflow
@@ -16,29 +16,28 @@ mkdir cases && cp -R sample/images cases/images
 snakemake --cores 4                   or: nextflow run main.nf -resume
 ```
 
-`table.csv` then holds one line for each accepted image. For the rest:
+`table.csv` records one row for each accepted image. Review the remaining images and rerun the pipeline.
 
 ```
 grounded view cases/results          decide about the images that wait. Stop it with Ctrl-C
 snakemake --cores 4                   or: nextflow run main.nf -resume
 ```
 
-The second run does only what is new. An image you accepted comes in, one you turned down goes out of the table, and for a corrected mask the corrected one is used.
+The second run processes only new or updated decisions. Newly accepted images enter `table.csv`, rejected images leave it, and corrected images use their corrected masks.
 
-## Make it yours
+## Adapt it to your workflow
 
-- **`segment` is where your model goes.** Here it copies the masks of the sample.
-- **`measure` is the step after the check.** Here it measures how much of the image is lamella (`measure.py`).
-- **`--object lamella`** says what is in the images: [Your folder](../mask_inbox/docs/your-folder.md#class-numbers).
-- The examples look for `.tif` files. For other types, change the ending.
+- Replace the `segment` step with your own models. In the examples, it copies the sample masks.
+- Replace the `measure` step with your downstream analysis. In the examples, `measure.py` calculates the lamella area fraction.
+- Change `--object lamella` to match your target structure, as described in [Your folder](../mask_inbox/docs/your-folder.md#class-numbers).
+- Update the file extension if your images are not `.tif`.
 
-## What to know
+## Pipeline notes
 
-How a pipeline talks to the tool (exit codes, files, when to run it again) is in the docs: [Pipelines](../mask_inbox/docs/pipelines.md).
+See [Pipelines](../mask_inbox/docs/pipelines.md) for exit codes, output files, and rerun rules.
 
-- **One check for all images, not one for each.** The tool keeps one results folder for one folder of images.
-- **The check does not run inside Nextflow's work folder,** as that is thrown away, and a person's answers must stay. It works in `cases`, so all steps must see that folder. Its step has `cache false`: a
-  decision of a person changes nothing that Nextflow looks at.
-- **Snakemake deletes the table before it runs the check again.** That is fine: the tool makes it again from its other files, which Snakemake does not know about.
+- **Check the whole folder together.** Grounded stores one results folder for each image folder rather than checking images in isolation.
+- **Keep Nextflow results outside the work directory.** Nextflow discards its work directory between runs, while human decisions must persist. The example writes into `cases` and sets `cache false` because human decisions do not change Nextflow's tracked inputs.
+- **Snakemake recreates `table.csv` on rerun.** Grounded regenerates the summary from its persistent results files.
 
-Not tested: on a cluster, in containers, on Windows (Nextflow needs WSL there).
+We have not tested these pipelines on a cluster, inside containers, or on Windows, where Nextflow requires WSL.

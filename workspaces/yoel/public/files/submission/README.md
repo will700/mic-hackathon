@@ -1,12 +1,12 @@
-# Our ranking of the 3D masks
+# Ranking of the 3D masks
 
-| File | Holds |
+| File | Contents |
 |---|---|
 | [vesicle_ranking.csv](vesicle_ranking.csv) | 47 volumes with 8 masks each |
 | [placenta_ranking.csv](placenta_ranking.csv) | 20 volumes with 10 masks each |
 
-- **One column, `file`:** the file names as they were given, without a folder.
-- **The masks of a volume stand together, the best one in the top row.** The order of the volumes means nothing.
-- **All volumes are in it,** also the 7 whose right answer was published. The order comes from judge v7, which does not read these answers.
+- Each CSV has a single column named `file` containing bare filenames without directory prefixes.
+- The masks for each volume appear consecutively, with the highest-ranked mask in the top row. The order of volumes has no meaning.
+- All volumes are included, including the 7 volumes with published ground truth. Judge v7 produced every ranking without reading ground truth.
 
-**Made by** the tool in this repository: `[COMMAND] run FOLDER --ranking`. It gives these two files again, byte for byte. How good the order is: [evidence](../evidence/README.md).
+Running `[COMMAND] run FOLDER --ranking` reproduces both files byte for byte. See [the evidence notes](../evidence/README.md) for accuracy on the 7 labelled volumes.

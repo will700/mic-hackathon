@@ -5,108 +5,108 @@
   </picture>
 </h1>
 
-You have images, and masks that models drew on them. Nobody has drawn the right answer. This tool puts the masks of each image in order, shows where they are probably wrong, and sorts the images: accepted, sent back, or needs a person.
+You have microscopy images and segmentation masks from models, with no ground truth. [NAME] ranks the candidate masks for each image, highlights likely error regions, and routes each image as accepted, rejected, or needing human review.
 
-![One image in the tool. Red areas mark where the best mask is probably wrong. Beside it: its score, the order of the three masks, and the three places to check](shared/app/mask_inbox/docs/result.webp)
+![One image in [NAME]. Red areas mark where the top-ranked mask disagrees with the other two masks. The side panel shows its score, the ranking of all three masks, and three places to inspect.](shared/app/mask_inbox/docs/result.webp)
 
-*A thin slice of frozen cell, called a lamella, being cut for cryo-electron tomography. Red: the other two masks disagree with this one.*
+*A thin frozen cell slice, called a lamella, milled for cryo-electron tomography. Red areas mark where the other two masks disagree with the top-ranked mask.*
 
-Our entry for challenge 1.8 of the Machine Learning for Microscopy Hackathon 3, "Segmentation quality assessment without ground truth". Video: [VIDEO LINK]. Two-page summary: [SUMMARY LINK].
+This is our entry for challenge 1.8 of the Machine Learning for Microscopy Hackathon 3, "Segmentation quality assessment without ground truth". Watch the video at [VIDEO LINK] and read the two-page summary at [SUMMARY LINK].
 
 ## Try it
 
-In your browser, with nothing to install: [DEMO LINK]
+Try [NAME] in your browser with nothing to install at [DEMO LINK].
 
-On your computer: [install uv](https://docs.astral.sh/uv/getting-started/installation/), open a new terminal, and paste this. It opens 24 sample images, and **Tour** shows you around.
+To run it locally, [install uv](https://docs.astral.sh/uv/getting-started/installation/), open a new terminal, and run this command. It opens 24 sample images with a guided tour.
 
 ```sh
 uvx --from "https://github.com/will700/mic-hackathon/archive/refs/heads/submission.zip#subdirectory=shared/app" [COMMAND] demo
 ```
 
-Press Ctrl-C to stop it. Your images stay on your computer.
+Press Ctrl-C to stop the server. Your images stay on your computer.
 
-## Run it on the challenge's data
+## Run it on the challenge data
 
 ```sh
 uv tool install "https://github.com/will700/mic-hackathon/archive/refs/heads/submission.zip#subdirectory=shared/app"
 [COMMAND] run FOLDER --ranking
 ```
 
-If the terminal does not know `[COMMAND]`, type `uv tool update-shell` and open a new one.
+If your terminal does not find `[COMMAND]`, run `uv tool update-shell` and open a new terminal.
 
-| Images | `FOLDER` holds | Time for one, on a laptop |
+| Dataset | Expected layout in `FOLDER` | Runtime per image on a laptop |
 |---|---|---|
-| **Lamella** | `data.csv` with the columns `image_id`, `image` and `label_A` to `label_D`, and the files it names | Half a second |
-| **Vesicles** | `image` and `segmentations`, as in `CryoET_Synaptic_Vesicle` | 6 seconds |
-| **Placenta** | The same, as in `Hackathon` | 1 minute, and 5 GB of memory |
+| Lamella | `data.csv` with columns `image_id`, `image`, and `label_A` through `label_D`, plus the files it lists | 0.5 seconds |
+| Vesicles | `image` and `segmentations` folders, as in `CryoET_Synaptic_Vesicle` | 6 seconds |
+| Placenta | `image` and `segmentations` folders, as in `Hackathon` | 1 minute, 5 GB RAM |
 
-**What comes out,** in `FOLDER/results`:
+Outputs written to `FOLDER/results`:
 
-- **`ranking.csv`** has one column, `file`. The masks of each image stand together, the best one first. For a lamella image, the first of its four rows is our pick for the mask that a person corrected.
-- **`picks.csv`** has one row for each image: the first mask, the order of all, and what was wrong with a file, if anything. `pred_C` is the mask from the column `label_C`.
+- `ranking.csv` has a single column, `file`. The masks for each image appear consecutively with the best mask in the top row. For a lamella image, the first of its four rows is our pick for the proofread mask.
+- `picks.csv` has one row per image with the top-ranked mask, the full ranking, and any file error. `pred_C` refers to the mask in column `label_C`.
 
-**Good to know:**
+Important details when running on new folders:
 
-- **No answers are needed.** `key.csv` can be missing. If it is there, it is not opened.
-- **A damaged or missing file stops nothing.** It is named at the end.
-- **Use the order, not the score.** The numbers in `scores.csv` say how far masks agree, so a corrected mask can score lower than a model's.
-- **New volumes:** if they are not called `CryoET001` or `WL001`, add `--object vesicle` or `--object placenta`.
+- **No ground truth is needed.** `key.csv` can be absent, and `[COMMAND]` never opens it if it is present.
+- **Bad files do not halt a run.** `[COMMAND]` skips damaged or missing files, ranks the remaining images, and lists any skipped files at the end.
+- **Use the ranking, not the score.** `scores.csv` records how closely a mask agrees with other masks, so a proofread mask can receive a lower score than a model mask while still ranking first.
+- **Custom volume names require `--object`.** If new volumes do not start with `CryoET` or `WL`, pass `--object vesicle` or `--object placenta`.
 
-Then `[COMMAND] FOLDER` shows the same results in your browser.
+Run `[COMMAND] FOLDER` to inspect the same results in your browser.
 
-## The four things the challenge asks for
+## The four challenge deliverables
 
-| Asked for | Where it is |
+| Deliverable | Where to find it |
 |---|---|
-| Quality without the right answer | A score, a decision and the reasons for each image: on the page, and in `results/decisions.csv` and `scores.csv` |
-| A ranking of all masks | 3D: [vesicles](submission/vesicle_ranking.csv) and [placenta](submission/placenta_ranking.csv), [how to read them](submission/README.md). Lamella: the command above |
-| Maps of wrong regions | The red areas on the page. As files: add `--error-maps best` |
-| What an expert should check first | The worst image first, and in it the places where most masks disagree. [How checking works](shared/app/mask_inbox/docs/checking-images.md) |
+| Quality score without ground truth | Per-image score, routing verdict, and reasons in the web interface, `results/decisions.csv`, and `results/scores.csv` |
+| Full mask ranking | For 3D datasets, see [vesicle_ranking.csv](submission/vesicle_ranking.csv), [placenta_ranking.csv](submission/placenta_ranking.csv), and [the format notes](submission/README.md). For lamella, run the command above. |
+| Error maps | Red regions in the web interface. Pass `--error-maps best` to save them as files. |
+| Expert review triage | The lowest-confidence image opens first, focused on the regions where masks disagree most. See [how checking works](shared/app/mask_inbox/docs/checking-images.md). |
 
-## How good it is
+## Results
 
-| Test | Result |
+| Evaluation | Result |
 |---|---|
-| **Lamella:** finds the mask that a person corrected, among four | **25 of 37 images (68%)**. Luck is 25%. If each series of similar images counts once: 65%, 95% range 43 to 85% |
-| **Lamella:** accepts without a person, with the three masks of models and the setting Balanced | 26 of those 37 images, and 1 was bad (more than 0.4% of its pixels wrong) |
-| **Vesicles:** order of 8 masks, where 1 is perfect and 0 is luck | **0.98** on 5 volumes (0.95 to 1.00) |
-| **Placenta:** order of 10 masks | **0.96** on 2 volumes (0.95 and 0.96) |
-| **Retraining:** a person corrects 10 images, and a model learns from them | Error from 5.5% to **3.1%** if our checks help to choose them, to 3.8% if chance does |
+| Lamella, picking the proofread mask among four | 25 of 37 held-out images, or 68%. Random chance is 25%. Counting each milling series once gives 65%, with a 95% interval of 43% to 85%. |
+| Lamella, auto-accepting on three model masks in Balanced mode | 26 of 37 images accepted, with 1 bad mask exceeding 0.4% pixel error. |
+| Vesicles, rank correlation over 8 masks | 0.98 mean across 5 labelled volumes, ranging from 0.95 to 1.00, where 1 is perfect and 0 is chance. |
+| Placenta, rank correlation over 10 masks | 0.96 mean across 2 labelled volumes, scoring 0.95 and 0.96. |
+| Retraining after correcting 10 images | Pixel error drops from 5.5% to 3.1% when our checks select the 10 images, compared to 3.8% for 10 random images. |
 
-**Know the limits:**
+Known limits:
 
-- **Do not trust an Accept on masks from models it has not seen.** There, about half of the accepted lamella masks were bad, and a fifth of the vesicle masks. We measured this with the version before this one, which has the same limits.
-- **These are small tests.** We kept the 37 images back while we set the limits. Only 7 volumes have a published answer.
-- **It needs three masks or more.** With one or two, a person decides. Lamella masks still get an order, masks of volumes do not.
-- **If all masks share a mistake, it cannot see it.**
+- **Auto-accept thresholds do not transfer to unseen models.** On masks from models we trained ourselves, roughly half of accepted lamella masks and a fifth of accepted vesicle masks were bad. We measured this with the previous judge version, which uses the same thresholds.
+- **Sample sizes are small.** We held out 37 lamella images while setting thresholds, and only 7 volumes have published ground truth.
+- **Reliable ranking requires at least three masks.** With one or two masks, `[COMMAND]` routes every image to human review. Lamella masks still receive an order, while volume masks do not.
+- **Shared model errors go undetected.** If all candidate masks make the same mistake, `[COMMAND]` cannot spot it.
 
-[Every number with its script, its output and its weak points](evidence/README.md). You can run the first four again.
+Read [the full evidence table, reproduction scripts, and caveats](evidence/README.md). You can reproduce the first four results locally.
 
 ## How it works
 
-It asks three questions about each mask. It compares the masks, and never gives out a merged one.
+Judge v7 evaluates each candidate mask with three checks. It compares candidate masks to rank them and never outputs a merged mask.
 
-1. **Does it fit the image?** It learns from the image how each material looks where all masks agree, and checks the places where they differ. It decides the first place for lamellae, and how much a placenta mask counts.
-2. **Is it physically possible?** A lamella is one slab, so a mask that shows it in pieces goes behind. Volumes have no such check.
-3. **Do the other masks back it up?** This orders vesicles and placenta, and decides what is accepted.
+1. **Image fit.** It estimates how each material looks where all masks agree, then scores each mask on the pixels where masks disagree. This picks the top lamella mask and weights each placenta mask.
+2. **Physical validity.** A lamella is a single slab, so any mask that splits the lamella into disconnected pieces ranks behind intact masks. Volumes do not use this check.
+3. **Mask agreement.** Pairwise and leave-one-out overlap orders vesicles and placenta and sets the auto-accept decision.
 
-There is no neural network and nothing to train. We set the limits for lamellae with the corrected masks of 132 other images, and those for volumes by how far the given masks agree.
+Judge v7 uses no neural networks and requires no training. We calibrated lamella thresholds on the proofread masks of 132 development images, and we calibrated volume thresholds on how closely the provided masks agree.
 
-## What is in here
+## Repository layout
 
-| Folder | Holds |
+| Path | Contents |
 |---|---|
-| [`submission`](submission/README.md) | The two ranking files for the 3D data |
-| [`evidence`](evidence/README.md) | Each number above, with its script and output |
-| [`shared/app`](shared/app/README.md) | The tool and its checks. The part that judges: [`judge/v7`](shared/app/mask_inbox/judge/v7) |
-| [`docs`](shared/app/mask_inbox/docs/README.md) | How to use it, connect a lab's software, or add another judge. [What it cannot do](shared/app/mask_inbox/docs/what-it-cannot-do.md) |
+| [`submission`](submission/README.md) | The two 3D ranking CSV files |
+| [`evidence`](evidence/README.md) | Reproduction scripts, saved outputs, and caveats for every number above |
+| [`shared/app`](shared/app/README.md) | The `[COMMAND]` tool, its test suite, and [`judge/v7`](shared/app/mask_inbox/judge/v7) |
+| [`docs`](shared/app/mask_inbox/docs/README.md) | User guides, lab integration docs, custom judge instructions, and [known limits](shared/app/mask_inbox/docs/what-it-cannot-do.md) |
 
-**All our work of these three days,** with every experiment, note and decision, is on the branch [`main`](https://github.com/will700/mic-hackathon/tree/main). [The explorer](https://seg-explorer.vercel.app) shows the data and what we tried.
+All three days of experiments, notes, and decisions live on the [`main`](https://github.com/will700/mic-hackathon/tree/main) branch. Browse the datasets and logged experiments in [the explorer](https://seg-explorer.vercel.app).
 
 ## Credits
 
-- **Images and masks:** lamella by Casper Berger and Michele Darrow ([Zenodo 24786597](https://doi.org/10.5281/zenodo.24786597), CC BY 4.0; the sample is made smaller). Vesicles by Calina Glynn and others ([24830753](https://doi.org/10.5281/zenodo.24830753), CC0). Placenta by Dolapo Adebo and others ([24831145](https://doi.org/10.5281/zenodo.24831145), CC0).
-- **From others:** NumPy, SciPy, scikit-image, Pillow, tifffile, imagecodecs and mrcfile, the font [Inter](https://rsms.me/inter/) (SIL Open Font License) and [Rune Icons](https://runeicons.com) (Apache 2.0). The vote for vesicles is STAPLE ([Warfield and others, 2004](https://doi.org/10.1109/TMI.2004.828354)).
-- **We used AI coding agents** for most of the code and many of the experiments.
-- **Team:** Yoel Gal, Fred Levy, Giorgia Riley, Will Talbott. Logo by Fred Levy.
-- **Licence:** [MIT](LICENSE).
+- **Datasets.** Lamella data is by Casper Berger and Michele Darrow on [Zenodo 24786597](https://doi.org/10.5281/zenodo.24786597), licensed CC BY 4.0, with downsampled images bundled in the demo. Vesicle data is by Calina Glynn and colleagues on [Zenodo 24830753](https://doi.org/10.5281/zenodo.24830753), licensed CC0. Placenta data is by Dolapo Adebo and colleagues on [Zenodo 24831145](https://doi.org/10.5281/zenodo.24831145), licensed CC0.
+- **Dependencies and methods.** Built with NumPy, SciPy, scikit-image, Pillow, tifffile, imagecodecs, and mrcfile, using the [Inter](https://rsms.me/inter/) font under the SIL Open Font License and [Rune Icons](https://runeicons.com) under Apache 2.0. Vesicle voting implements STAPLE by [Warfield and colleagues, 2004](https://doi.org/10.1109/TMI.2004.828354).
+- **AI disclosure.** We used AI coding agents to write most of the code and run many of the experiments.
+- **Team.** Yoel Gal, Fred Levy, Giorgia Riley, and Will Talbott. Fred Levy designed the logo.
+- **Licence.** Released under the [MIT licence](LICENSE).

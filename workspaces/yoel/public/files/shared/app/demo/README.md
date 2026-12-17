@@ -1,20 +1,20 @@
-# The demo for a browser
+# The browser demo
 
-The tool as a folder of plain files that any web host can serve: no server, no login. It shows samples that the judge has judged beforehand, and it opens a visitor's own folder: the tool's own Python then runs inside their browser with [Pyodide](https://pyodide.org), and nothing is uploaded.
+The browser demo packages [NAME] as static files that any web host can serve with no server and no login. It bundles pre-judged sample datasets and also opens local folders directly inside the browser using [Pyodide](https://pyodide.org), without uploading any files.
 
-It needs the three data sets in `data/` ([how to get them](../../../evidence/README.md#run-it-again)).
+Download the three datasets into `data/` first by following [the download steps](../../../evidence/README.md#run-it-again).
 
 ```sh
 uv run shared/app/demo/build.py
 python3 -m http.server -d data/_work/demo-site 8344
 ```
 
-Then open `http://127.0.0.1:8344`.
+Open `http://127.0.0.1:8344` in your browser.
 
-| File | Does |
+| File | Responsibility |
 |---|---|
-| `build.py` | Judges the samples, puts the page and the results together, and checks that nothing private is in there |
-| `demo.js` | Stands in for the tool: answers the page from the prepared files |
-| `own.js`, `inside.mjs`, `inside.py` | Open a visitor's folder, and run the tool inside the browser |
+| `build.py` | Runs the judge on sample images, bundles the web files and results, and checks for private data |
+| `demo.js` | Serves pre-judged sample data to the web interface |
+| `own.js`, `inside.mjs`, `inside.py` | Opens local folders and runs the Python judge inside a browser worker |
 
-**What differs from the tool:** it judges one image at a time, about 2 seconds for a lamella image. Volumes up to about 512 x 512 x 135 fit. The results are gone when the page is closed, unless you save them.
+Compared to the installed tool, the browser demo judges one image at a time, taking about 2 seconds per lamella image. It handles volumes up to roughly 512 x 512 x 135 voxels, and results stay in browser memory until you export or download them.

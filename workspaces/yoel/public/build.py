@@ -38,22 +38,17 @@ CUT = {  # whole functions that only make sense beside our experiments
     "shared/app/judge_numbers.py": ["numbers"],
     "evidence/retrain_parts.py": ["make_patch_corrected_mask", "main"],
 }
-OTHERS = """In these tables, "given" are the masks of the challenge, and all others are masks of models that we trained ourselves: one, two or three of them, drawn by chance (rand3) or of one kind
-(seeds3, fam3), or all. g2o1 is two given ones and one of ours. "v6" is the version of the judge before v7, and "old" the one before that. v7 itself was not measured here. The masks of our
-models are too large for this repository, so this cannot be run again from it. Only the rows with three or more masks say something about v7: with one or two, it accepts nothing. "Bad" counts each image or volume sequence once, with the 95% range, and in brackets the plain share."""
+OTHERS = """In these tables, `given` refers to the challenge masks, and all other rows use masks from models we trained ourselves. Those subsets test one, two, or three models drawn at random (`rand3`), from one architecture (`fam3`), or from repeated seeds (`seeds3`), plus mixed pools such as `g2o1` with two given masks and one of ours. Rows labelled `v6` use the previous judge version, and `old` uses the version before that; we did not re-measure v7 on these masks. We omit our trained model masks because of file size, so these tables cannot be reproduced from this repository alone. Only rows with three or more masks apply to v7, because v7 never auto-accepts one or two masks. The bad-mask rate counts each image or volume sequence once, showing the 95% interval followed by the raw fraction in brackets."""
 
-RETRAIN = '''Does it pay to let our checks choose which lamella images a person corrects? How to read the result: evidence/README.md.
+RETRAIN = '''Tests whether selecting lamella images with our single-mask checks improves retraining over random selection. See evidence/README.md for how to read the results.
 
-In each of 5 folds, five times: train a small network (a U-Net) on 6 milling series, let it draw masks for the series it has not seen, and score each mask alone with the judge's checks for one
-mask, without any answer. Take the K worst from different scenes (K = 10, 15, 20) with their corrected masks, train on, and measure the error on the images of the fold. The same with K random
-images, the first K, the K worst of any scene, and the K that are truly worst.
+In each of 5 folds, repeated 5 times, we train a small U-Net on 6 milling series, predict masks on unseen series, and score each single mask with judge v7 without ground truth. We select K worst masks from distinct scenes for K in 10, 15, and 20, replace them with proofread masks, continue training, and measure held-out pixel error. We compare this against selecting K random images, the first K images, the K worst images without scene diversity, and the truly worst K images.
 
-    uv run evidence/retrain.py            the whole experiment: several hours on a large graphics card. Writes retrain.md again
-    uv run evidence/retrain.py --smoke    one tiny round, about 4 minutes on a laptop, to see that it works. Its numbers mean nothing
+    uv run evidence/retrain.py            runs the full experiment on a GPU and regenerates retrain.md
+    uv run evidence/retrain.py --smoke    runs a 4-minute verification pass on a laptop with meaningless numbers
 
-This is the file that made retrain.md on 17 Dec 2026, apart from this text and the names of its helpers. For retrain_3_and_5.md, "budgets" was [3, 5].'''
-PARTS = '''The parts of retrain.py: the network, how it is trained, and how the images are scored and chosen. The score comes from judge v7 here, which has it unchanged from the
-version before it. The experiment was run with that one.'''
+This script generated retrain.md on 17 December 2026. For retrain_3_and_5.md, budgets was set to [3, 5].'''
+PARTS = '''Helper components for retrain.py, covering the U-Net architecture, training loop, and single-mask selection. Scoring uses judge v7's single-mask checks, which match the previous version used for the saved run.'''
 
 # (files, what it says on main, what it says in public). A text that is not there any more does no harm: check() finds what is left.
 NOTES = r"workspaces/|docs/notes/|docs/decisions|docs/reference|shared/night2|shared/overnight|shared/explorer|shared/bench|shared/compute|shared/test-queue"

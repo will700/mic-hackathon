@@ -1,6 +1,6 @@
 # Writing a judge
 
-Try your own way to score masks here. **You do not need this page to use the tool:** a judge comes with it.
+Try your own mask-scoring function here. **You do not need this page to use the tool**, because a built-in judge is included.
 
 A judge is one Python function. It gets an image and its masks, and returns the scores. The tool does the rest.
 
@@ -50,7 +50,7 @@ grounded sample my-images
 grounded run my-images --object lamella --judge my_judge.py:my_judge
 ```
 
-`--judge` also works with `grounded`, `grounded serve` and `grounded view`, but not with `grounded demo`. It also takes the name of a judge that comes with the tool. `grounded --help` lists them, and the menu of the mode says which one is at work.
+`--judge` also works with `grounded`, `grounded serve`, and `grounded view`, but not with `grounded demo`. It accepts built-in judge names as well, which `grounded --help` lists.
 
 ## What it gets
 
@@ -135,7 +135,7 @@ deciding_judge.cuts = LIMITS
 grounded check-judge deciding_judge.py:deciding_judge
 ```
 
-**`cuts`** is optional. With it, the page draws the limits of each mode next to the score, so use the same numbers as your function. A more cautious mode must accept later and send back later. If your limits differ between images, `cuts` can be a function: it gets the object and the number of masks, and returns the limits, or `None`.
+**`cuts`** is optional. When present, the interface draws each mode's threshold beside the score, so match the numbers used in your function. A stricter mode must accept at the same or higher score and reject at the same or higher score. If thresholds vary by image, `cuts` can be a function taking the object name and mask count and returning the limits or `None`.
 
 ## Mark it as real
 
@@ -145,20 +145,20 @@ Until you add this line, the page, the tables and the messages call the scores p
 my_judge.placeholder = False
 ```
 
-From then on, give `--judge` every time: the tool does not mix the results of two judges.
+From then on, pass `--judge` on every run so the tool does not mix results from two different judges.
 
 ## When it goes wrong
 
-- **It raises an error, or returns something that does not fit:** that image goes to a person with the reason, and the run goes on. `check-judge` shows the whole error.
-- **It crashes Python, or runs out of memory:** the same.
-- **It hangs:** see [What it cannot do](what-it-cannot-do.md#a-judge-that-hangs).
+- **Errors or invalid return values.** That image routes to human review with the error message, and the rest of the run continues. Run `check-judge` to see the full traceback.
+- **Crashes or out-of-memory failures.** Handled the same way as an exception.
+- **Hangs.** See [What it cannot do](what-it-cannot-do.md#a-judge-that-hangs).
 
 What your function prints is shown in the terminal.
 
 ## Bigger judges
 
-- **Other packages:** install them together with the tool: `uv tool install --with torch "git+https://github.com/will700/mic-hackathon#subdirectory=shared/app"`. NumPy, SciPy, scikit-image, Pillow and tifffile are always there.
-- **Other files:** your file can import Python files beside it.
-- **Loading a model:** the tool starts up to 4 processes. Load the weights at the first call, and keep them in a global variable. If they do not fit in memory 4 times, use `--workers 1`.
-- **A changed judge judges every image again.** The tool notices a change in any `.py` or `.json` file in the folder of your judge, but not new weights. So change a version number in your file with them.
-- **Volumes:** try your judge on a small made-up one: `grounded check-judge my_judge.py:my_judge --object vesicle`.
+- **Extra packages.** Install them alongside the tool with `uv tool install --with torch "git+https://github.com/will700/mic-hackathon#subdirectory=shared/app"`. NumPy, SciPy, scikit-image, Pillow, and tifffile are bundled.
+- **Local imports.** Your judge file can import helper Python files in the same folder.
+- **Model loading.** The tool spawns up to 4 worker processes, so load weights lazily on the first call and cache them in a module global. If 4 copies exceed RAM, pass `--workers 1`.
+- **Code changes trigger re-judging.** The tool hashes `.py` and `.json` files in your judge folder, but not external weight files, so bump a version constant in your code when weights change.
+- **3D volumes.** Test your judge on a small synthetic volume by running `grounded check-judge my_judge.py:my_judge --object vesicle`.
