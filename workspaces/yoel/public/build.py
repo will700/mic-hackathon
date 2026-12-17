@@ -11,8 +11,7 @@ stops if something in there leads to a file that is not, or is private. main sta
     --offline    do not try the links to other websites"""
 import argparse, ast, concurrent.futures, csv, fnmatch, io, json, os, pathlib, re, subprocess, sys, tarfile, tempfile, urllib.error, urllib.request
 
-# ---- To fill in. Each is written here and nowhere else.
-NAME = "Grounded"  # the name of the tool. The command is the same in small letters. If the app on main still has another one, it is renamed here
+# ---- To fill in. Each is written here and nowhere else. (The name of the tool is taken from the app: shared/app/rename.py)
 DEMO = "https://try-grounded.vercel.app"  # address of the browser demo
 VIDEO = None     # of the video
 SUMMARY = None   # of the two pages
@@ -87,6 +86,7 @@ CHANGES = [
     # the tool
     ("*/mask_inbox/__init__.py", ' Formats: docs/notes/2026-12-15-product-system-design.md, "The interface".', " The format of a judge: shared/interface/judgement.py."),
     ("*/mask_inbox/__init__.py", 'To move: README.md, "Moving to another repository"', "To move it, change it in both"),
+    ("*/mask_inbox/__init__.py", re.compile(r" To change them everywhere: shared/app/rename\.py[^\n]*"), ""),
     ("*/mask_inbox/models.py", re.compile(r"The idea and the method are Will's: .*?\n(?=A model counts)", re.S), ""),
     ("*/mask_inbox/models.py", re.compile(r", and what did not hold is not on the\npage: \S+"), ", and what did not hold is not on the page."),
     ("*/mask_inbox/judging.py", re.compile(r" Chosen in workspaces/\S+"), ""),
@@ -172,13 +172,13 @@ def texts(out):
     return {f: f.read_text(encoding="utf-8") for f in sorted(out.rglob("*")) if f.is_file() and ".git" not in f.relative_to(out).parts and f.suffix in TEXT and not f.name.startswith(".DS")}
 
 
-def named(out):
-    """The command as it is on main, and as it should be."""
-    return re.search(r'^([\w-]+) = "mask_inbox\.cli:main"', git("show", "HEAD:shared/app/pyproject.toml").decode(), re.M)[1], NAME.lower().replace(" ", "-")
+def named():
+    """The command, and the name that people read."""
+    return re.search(r'^NAME, SHOWN = "([^"]+)", "([^"]+)"', git("show", "HEAD:shared/app/mask_inbox/__init__.py").decode(), re.M).groups()
 
 
 def change(out):
-    old, command = named(out)
+    command, shown = named()
     for f, text in texts(out).items():
         path, was = f.relative_to(out).as_posix(), text
         for name in CUT.get(path, []):
@@ -186,14 +186,10 @@ def change(out):
         for files, a, b in CHANGES:
             if fnmatch.fnmatch(path, files):
                 text = a.sub(b, text) if isinstance(a, re.Pattern) else text.replace(a, b)
-        for token, to in (("[NAME]", NAME), ("[COMMAND]", command), ("[DEMO LINK]", DEMO), ("[VIDEO LINK]", VIDEO), ("[SUMMARY LINK]", SUMMARY), ("[LOG]", f"{OURS}/blob/{commit()}")):
+        for token, to in (("[NAME]", shown), ("[COMMAND]", command), ("[DEMO LINK]", DEMO), ("[VIDEO LINK]", VIDEO), ("[SUMMARY LINK]", SUMMARY), ("[LOG]", f"{OURS}/blob/{commit()}")):
             text = text.replace(token, to or token) if path.endswith("README.md") else text
-        if command != old:
-            text = text.replace(old, command).replace(old.upper(), command.upper().replace("-", "_"))
         if text != was:
             f.write_bytes(text.encode())
-    for f in list(out.rglob(f"*{old}*")) if command != old else []:
-        f.rename(f.with_name(f.name.replace(old, command)))
 
 
 # ---- what must not be in there, and what must not lead nowhere
@@ -238,7 +234,7 @@ def check(out, offline):
                 if m[2] and not there(m[2]): say(f, text, m.start(), f"{m[2]} is not here")
             elif m[1] not in ("main", commit()): say(f, text, m.start(), f"a link to {m[1]}")
             elif m[2] and subprocess.run(["git", "cat-file", "-e", f"HEAD:{m[2]}"], cwd=REPO, capture_output=True).returncode: say(f, text, m.start(), f"{m[2]} is not on main")
-        for m in re.finditer(rf"\b(?:uvx|uv tool (?:install|run)|pip3? install|pipx (?:install|run))(?: --?\w[\w-]*(?: \w+)?)*? {named(out)[1]}\b", text):  # on PyPI this name is a package of somebody else
+        for m in re.finditer(rf"\b(?:uvx|uv tool (?:install|run)|pip3? install|pipx (?:install|run))(?: --?\w[\w-]*(?: \w+)?)*? {named()[0]}\b", text):  # on PyPI this name is a package of somebody else
             say(f, text, m.start(), f"installs a package from PyPI that is not ours: {m[0]}")
         if f.suffix != ".md": continue
         words = re.sub(r"^```.*?^```", lambda m: "\n" * m[0].count("\n"), text, flags=re.M | re.S)
@@ -249,8 +245,8 @@ def check(out, offline):
             path, _, anchor = to.partition("#"); goal = (f.parent / path).resolve() if path else f
             if not goal.exists() or not goal.is_relative_to(out.resolve()): say(f, words, m.start(), f"the link {to} leads nowhere")
             elif anchor and goal.suffix == ".md" and anchor not in {slug(t) for t in re.findall(r"^#+ (.+)$", goal.read_text(encoding="utf-8"), re.M)}: say(f, words, m.start(), f"{to}: no such heading")
-    for f in (out / "shared/app/mask_inbox").rglob("*.py"):  # only words may have changed, so the tool gives the same results. If the script had to rename it, NAME and the like differ too
-        if len(set(named(out))) == 1 and bare(body[f]) != bare(git("show", f"HEAD:{f.relative_to(out)}").decode()): wrong.append(f"{f.relative_to(out)}: its code is not the same as on main")
+    for f in (out / "shared/app/mask_inbox").rglob("*.py"):  # only words may have changed, so the tool gives the same results
+        if bare(body[f]) != bare(git("show", f"HEAD:{f.relative_to(out)}").decode()): wrong.append(f"{f.relative_to(out)}: its code is not the same as on main")
     split = json.loads((out / "shared/splits/lamella_split.json").read_text())
     wrong += [f"{f.relative_to(out)}: one of the 37 images that were kept back" for f in every if f.suffix != ".py" and f.stem in split["holdout"]]
     for kind, volumes, masks in (("vesicle", 47, 8), ("placenta", 20, 10)):
