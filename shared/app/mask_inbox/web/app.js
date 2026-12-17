@@ -315,7 +315,7 @@ const row = (c) => {
   return `<li data-id="${esc(c.id)}"><a class="row" href="#/case/${encodeURIComponent(c.id)}">${thumb(c)}
     <div><span class="first"><span class="id">${named(c.id)}</span> ${c.slices > 1 ? `<span class="subtle small">${c.raw[2]} slices</span>` : ''} <span class="subtle small why">${r === 'review' ? reason(c) : ''}</span></span>${line ? `<p>${esc(line)}</p>` : ''}</div>
     <span class="cell"><small>Places</small>${f ? (done ? `${done} of ${f} done` : f) : m ? `<i>${m.blind ? 'cannot tell' : m.flags.length ? 'none clear' : 'none'}</i>` : ''}</span>
-    <span class="cell"><small>Ranking</small>${!m ? '' : c.masks.length === 1 ? 'one mask' : even(c) ? 'cannot tell' : `${top}${c.order.length > 3 ? ` <i>+${c.order.length - 3}</i>` : ''}`}</span>
+    <span class="cell"><small>Ranking</small>${!m ? '' : c.masks.length === 1 ? 'one mask' : even(c) ? '<i>cannot tell</i>' : `${top}${c.order.length > 3 ? ` <i>+${c.order.length - 3}</i>` : ''}`}</span>
     <span class="cell big-n"><small>Score</small>${q != null ? Math.round(q * 100) : m ? '<i>none</i>' : ''}</span>
     ${icon('next', 18)}</a></li>`;
 };
@@ -804,7 +804,7 @@ function caseView(c, checking) {
       <div class="line"><i style="left:${no}%"></i><i style="left:${yes}%"></i><u class="on" style="left:${q}%"></u></div></div>`;
   };
   const ranking = () => {
-    const t = asked(), on = sel(), why = `${on === c.order[0] && c.limit && !c.problem ? `<p class="small">${esc(c.limit)}</p>` : ''}${checks(c.masks[on])}`;
+    const t = asked(), on = sel(), why = `${on === c.order[0] && c.limit && !c.problem && !best(c).blind ? `<p class="small">${esc(c.limit)}</p>` : ''}${checks(c.masks[on])}`;
     const q = best(c).quality;
     return `${ranked()[0] !== c.order[0] || q == null ? '' : `<h3>Score</h3><p class="one-score"><b class="num">${pc(q)}</b> of 100</p>${scale()}`}
       ${c.masks.length > 1 ? `<h3 id="rank-h">${t ? 'Ranking by your answers' : even(c) ? 'Masks, in no order' : 'Ranking'}</h3><div class="rank" role="radiogroup" aria-labelledby="rank-h">
