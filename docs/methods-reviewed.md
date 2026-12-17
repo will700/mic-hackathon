@@ -1,6 +1,6 @@
 # The 40 methods we reviewed, and where each fits
 
-_Made by `workspaces/will/video/methods_doc.py` from `shared/explorer/web/techniques.json`: change a method there, not here. The review was written on 15 Dec 2026, before our experiments (sources opened that day, mostly abstracts); which methods went into the judge was decided by testing, not by the papers._
+_The review was written on 15 Dec 2026, before our experiments (sources opened that day, mostly abstracts). Fit is our judgement at that time._
 
 Forty published ways to score a segmentation without the true answer, in eight families. For each: the paper, how well it fits our three datasets (lamella, 2D FIB-SEM; vesicles, 3D cryo-ET; placenta, 3D X-ray), and the assumption that can break it. The literature review was done with Valency. Which of these went into the judge of Grounded was decided by testing: the judge uses image fit on lamellae (it builds on Zhang et al. 2008, below), STAPLE on vesicles, and a vote weighted by image fit on placenta.
 
