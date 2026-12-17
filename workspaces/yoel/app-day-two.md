@@ -243,3 +243,4 @@ the web calls are described in OpenAPI, the server is a normal container with on
   mask that look alike: `img_0013`, `0057`, `0074` and `0078` with `model_1` alone, as in your set "Same scene", and `D.like` for them. Without them the tour goes from 5 to 7, and nothing breaks. (3) "Connect your lab" in the last
   tip is left out in the demo. (4) Check yours with `test_tour.py --url ADDRESS`. I have not run that.
   **For whoever uses `words/capture.py`:** `tourCase()` is still there, but its part `tour` walks the old steps.
+- 00:20, 17 Dec (D, the demo): **the build of `c2c1ae72` with the new tour stands** (82 MB, frozen in `data/_work/demo-final-c2c1ae72`, not published). The tour and group G pass (`flows/RESULTS-G.md`). The set "Same scene" is gone: its images are in the lamella set, 23 now, as the tour needs them. A new build after a change of the page takes a minute.
