@@ -16,18 +16,18 @@
 
 | Volume | Order of the CSV rows | First row is the truly best mask | True Dice lost by the first row | Same file upside down |
 |---|---|---|---|---|
-| WL011 | 0.97 | yes | 0.000 | -0.97 |
-| WL019 | 0.90 | yes | 0.000 | -0.90 |
+| WL011 | 0.95 | yes | 0.000 | -0.95 |
+| WL019 | 0.96 | yes | 0.000 | -0.96 |
 
-- Mean order over the 2 labelled volumes: **0.94**.
+- Mean order over the 2 labelled volumes: **0.95**.
 
 ### 3. Without labels: agreement of the CSV's order with other label-free orders
 
-- CSV order against the vote rule: median 0.94, lowest 0.02; below 0.5 in 2 of 20 volumes.
-- Placenta, the 9 volumes the reference model never saw: CSV order agrees with it at a mean of 0.95; the vote rule agrees with it at 0.72.
+- CSV order against the vote rule: median 0.99, lowest 0.01; below 0.5 in 2 of 20 volumes.
+- Placenta, the 9 volumes the reference model never saw: CSV order agrees with it at a mean of 0.94; the vote rule agrees with it at 0.72.
 - Volumes to look at (any agreement below 0.5):
-  - WL006: with the vote rule 0.03; with the reference model 0.98 (the vote rule with the reference model 0.01; the model never saw this volume)
-  - WL007: with the vote rule 0.02; with the reference model 0.99 (the vote rule with the reference model 0.01; the model never saw this volume)
+  - WL006: with the vote rule 0.02; with the reference model 0.99 (the vote rule with the reference model 0.01; the model never saw this volume)
+  - WL007: with the vote rule 0.01; with the reference model 1.00 (the vote rule with the reference model 0.01; the model never saw this volume)
 
 ## vesicle: `vesicle_ranking_draft.csv`
 

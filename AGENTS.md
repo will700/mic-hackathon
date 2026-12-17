@@ -340,7 +340,7 @@ no replies stacked inside a bullet.
     (vesicles always to Review; Yoel said no), `judge_with_reference_accept_agree` (see the questions for Will), `judge_with_reference_accept_fixed`
     (fixes 2-mask `dice[top]`, 16-bit → Review, RGB input, `.cuts`), `judge_with_reference_accept_small` (3–5 masks by `@loop` reference), and
     `judge_general.py:judge_general` (any object; in the app since 16 Dec, 16:45, as `--object other:Nucleus`: a person decides about every image); `workspaces/will/damage-kinds/judge_with_kinds.py` (says what is wrong with a placenta mask).
-  - **The 3D CSVs:** regenerated with **Judge v6** and tested in `workspaces/will/submission-3d/` (Unix LF, 0 non-duplicate exact ties: **0.98** vesicles with 4/5 best picks, **0.94** placenta with 2/2 best picks; blind eye-check kit for `WL006`/`WL007` ready via `blind_eye_check.py`). The task is scored on the order of masks inside each volume, so
+  - **The 3D CSVs:** regenerated with **Judge v7** (`mask_inbox.judge.v7:judge`) and tested in `workspaces/will/submission-3d/` (header `file`, Unix LF, all format checks pass: **0.98** vesicles with 4/5 best picks, 0/47 vols changed vs v6; **0.95** CSV-row / **0.957** tie-averaged placenta with 2/2 best picks, 18/20 vols updated vs v6; blind eye-check kit for `WL006`/`WL007` ready via `blind_eye_check.py`). The task is scored on the order of masks inside each volume, so
     our "order" numbers count for 3D ("What we submit for the 3D sets" in the brief note).
   - **Also working:** `shared/explorer/`, live at https://seg-explorer.vercel.app (ramp-up, Explain and Results tabs). `shared/splits/`:
     lamella 132 dev / 37 holdout. `shared/bench/`: scores many lamella experiments in parallel on the dev images.
@@ -361,7 +361,6 @@ no replies stacked inside a bullet.
     what each does.
 - **Open questions** (one line each; the evidence is in the file named):
   - **Will:**
-    - **Regenerate 3D submission CSVs from Judge v7 (Yoel, 17 Dec):** Judge v7 is now confirmed and default in `shared/app/mask_inbox/judge/v7/` (`docs/decisions.md`, 17 Dec; passes `27/27` torture tests). The draft CSVs in `workspaces/will/submission-3d/` still come from older `v6` (`0.94` placenta vs v7's `0.957`); please regenerate them from `v7` so the submitted CSVs match the shipped app (Yoel's app thread is also checking which of the 67 volumes change order).
     - Judge v6 on masks from our own models (`yoel-v6-own-models-volumes` ran 03:52–07:52, stopped by its 4 h cap): lamella level with the old judge; **vesicles done**: v6 = old judge, Accept limits do not hold on own-model masks (one mask 50% bad, three 20–22%, all 11 masks 11%; target 10%); **placenta not reached**: a rerun of placenta alone needs your yes. Read-only report: `shared/night2/out_v6_own_models_vesicle_partial.md`; Yoel's own outputs are in `data/_work/team-runs/yoel-v6-own-models-volumes/repo/workspaces/yoel/judge-v6/out/` (not in his workspace yet).
     - Yes or no (day-run Claude, 14:30): the fix of the lamella reject step went into `judge_with_reference` itself, so the verdicts of
       the judge in the app changed (33 lamella masks sent back, 97% truly bad; before, 5). Say no and it moves into a new function.

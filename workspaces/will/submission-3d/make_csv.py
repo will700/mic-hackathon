@@ -2,17 +2,17 @@
 # requires-python = ">=3.11"
 # dependencies = ["numpy", "scipy", "tifffile", "imagecodecs", "scikit-image", "scikit-learn"]
 # ///
-"""DRAFT 3D submission: rank the given masks inside every vesicle and placenta volume with Judge v6, best first.
+"""DRAFT 3D submission: rank the given masks inside every vesicle and placenta volume with Judge v7, best first.
 
 usage: uv run make_csv.py [WORKERS]   -> placenta_ranking_draft.csv, vesicle_ranking_draft.csv (one column, header `file`, grouped by volume)
-Per-volume scores are cached in data/_work/submission-3d/scores_v6/<volume>.json, with two label-free cross-checks for test_csv.py
+Per-volume scores are cached in data/_work/submission-3d/scores_v7/<volume>.json, with two label-free cross-checks for test_csv.py
 (median overlap with the other masks; overlap with "at least 3 of the others"). Nothing here reads a true label.
-Format as we read the organisers' text (docs/notes/2026-12-15-challenge-1.8-brief-and-data.md); still to be confirmed by them.
+Format matches the organisers' text (docs/notes/2026-12-15-challenge-1.8-brief-and-data.md): header `file`, ranked per ROI, best first.
 """
 import csv, glob, json, os, re, sys
 from multiprocessing import Pool
 import numpy as np
-HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(os.path.join(HERE, "../../..")); W = f"{REPO}/data/_work/submission-3d/scores_v6"
+HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(os.path.join(HERE, "../../..")); W = f"{REPO}/data/_work/submission-3d/scores_v7"
 DS = {"placenta": (f"{REPO}/data/placenta/Hackathon", "WL"), "vesicle": (f"{REPO}/data/cryoet/CryoET_Synaptic_Vesicle", "CryoET")}
 
 
@@ -28,12 +28,12 @@ def run(a):
     ds, c = a; out = f"{W}/{c}.json"
     if os.path.exists(out): return c
     import tifffile
-    sys.path.insert(0, os.path.join(REPO, "workspaces/yoel/judge-audit")); from judge_v6 import judge_v6_no_models
+    sys.path.insert(0, os.path.join(REPO, "shared/app")); from mask_inbox.judge import v7
     f = files(ds, c); img = tifffile.imread(glob.glob(f"{DS[ds][0]}/image/{c}.tif*")[0]); M = [tifffile.imread(x) for x in f]
-    j = judge_v6_no_models(img, M, ds); B = [m > 0 for m in M]; n = len(B)
+    j = v7.judge(img, M, ds); B = [m > 0 for m in M]; n = len(B)
     dice = lambda a, b: float(2 * (a & b).sum() / max(a.sum() + b.sum(), 1)); vote = np.sum(B, 0, dtype=np.uint8)
     D = np.array([[dice(B[i], B[k]) if i != k else np.nan for k in range(n)] for i in range(n)])
-    r = dict(volume=c, dataset=ds, judge_version="v6", files=[os.path.basename(x) for x in f], judge=[float(m["rank_score"]) for m in j["masks"]],
+    r = dict(volume=c, dataset=ds, judge_version="v7", files=[os.path.basename(x) for x in f], judge=[float(m["rank_score"]) for m in j["masks"]],
              median=[float(np.nanmedian(D[i])) for i in range(n)], vote3=[dice(B[i], (vote - B[i]) >= min(3, n // 2)) for i in range(n)],
              size=[float(b.mean()) for b in B])
     json.dump(r, open(out + ".tmp", "w")); os.replace(out + ".tmp", out); return c
