@@ -325,6 +325,7 @@ no replies stacked inside a bullet.
 - **Project:** challenge 1.8, "Segmentation quality assessment without ground truth" (Rosalind Franklin Institute).
   Brief and data: `docs/notes/2026-12-15-challenge-1.8-brief-and-data.md`.
 - **Read first:**
+  - **Everything we hand in, as one ticklist (Fred, 17 Dec, 20:00):** `docs/notes/2026-12-17-final-submission-ticklist.md`. Biggest gaps: no draft of the two pages is in the repo, and nobody has drafted the form (500-character description, team lead, tags).
   - The calls of 16 Dec, before you write anything up or change the judge: `docs/notes/2026-12-16-team-call-roles-and-next-steps.md`.
   - **For the video and the two pages:** every feature of the app, headlines first, what is safe to say and what is not: `docs/notes/2026-12-16-features-for-the-presentation.md`.
     **The script of our video, first draft:** `docs/notes/2026-12-17-video-script.md`. **To work on the video, start with `shared/video/README.md`.** **How every clip has to look:** `shared/video/frame.md`. **What to show while somebody talks:** `shared/video/words-and-pictures.md`. How last year's winning videos are built: `docs/notes/2026-12-17-winning-video-skeletons.md`. What each part of judge v7 rests on, with papers: section 7 of `docs/notes/2026-12-15-targeted-literature.md`.
