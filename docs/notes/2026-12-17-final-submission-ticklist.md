@@ -1,6 +1,6 @@
 # Final submission ticklist: everything we hand in, in one list
 
-_2026-12-17, about 20:00, updated 21:15, Fred with Claude. Sources: the organisers' brief and submission form as recorded in `2026-11-30-event-rules-judging-past-winners.md` and `2026-12-15-challenge-1.8-brief-and-data.md`, our copy of the Miro board (`docs/reference/2026-12-14-challenge-board.txt`), `AGENTS.md` "Current state", `workspaces/yoel/public/README.md`, `shared/video/README.md` and the state of the repo. Not read live: Slack #b4 and the Miro board (no connector in this session), so anything said there after the last note was written is missing. Status: live list; tick a box, push._
+_2026-12-17, about 20:00, updated 21:15, Fred with Claude. Sources: the organisers' brief and submission form as recorded in `2026-11-30-event-rules-judging-past-winners.md` and `2026-12-15-challenge-1.8-brief-and-data.md`, our copy of the Miro board (`docs/reference/2026-12-14-challenge-board.txt`), `AGENTS.md` "Current state", `workspaces/yoel/public/README.md`, `shared/video/README.md` and the state of the repo. Not read live: Slack #b4 and the Miro board (no connector in this session), so anything said there after the last note was written is missing. Status: live list; tick a box, push. Added 21:15 by Will with Claude: what was checked before the repository goes public, at the end of the code repository part of section 1._
 
 One list of what must exist by the deadline, who has it and what state it is in. The steps and commands stay in the files linked; this note does not repeat them.
 
@@ -52,6 +52,16 @@ State: branch `submission` exists with README, `LICENSE` (MIT), the app and both
 - [ ] Logged out: the README shows working demo, video and summary links, and both CSV links open
 - [ ] Logged out: the `uvx ... grounded demo` line from the README starts the tool (it can only work once the repo is public)
 - [ ] https://try-grounded.vercel.app still loads
+
+**Checked before going public (Will with Claude, 17 Dec, 21:15):**
+- No key or token in any commit on any branch (pattern search over all 1,522 commits, the 12 `yoel/*` branches included). No `.env` was ever committed. The repository has no Actions secrets, deploy keys, webhooks, issues or pull requests.
+- A fresh build from `main` at `160399e` passes every check of `build.py`; only the two link placeholders are open. Against the pushed `submission` it adds `docs/methods-reviewed.md` and changes `evidence/README.md`, so a rebuild is needed even apart from the links.
+- From that build, `uvx --from .../shared/app grounded --help` installs and starts with nothing downloaded, and `grounded run data/fibsem --ranking` writes a `ranking.csv` of 677 lines (header and 169 x 4) in 33 s. It ranks all 169 images: `GROUNDED_DEV=1` has no effect on the public build. Nothing was scored against the labels, and the results were deleted.
+- [x] 100 e-mail addresses of organisers and other participants removed from `docs/reference/2026-12-14-challenge-board.txt` and from the brief note. Older commits still hold them.
+- [ ] Fred and Yoel: the uncut takes `workspaces/fred/recording/fred-long.mp4` (53 MB) and `workspaces/yoel/recording/yoel-raw.mp4` (25 MB) become public too. Yes, or delete them from `main` first?
+- [ ] Will: the repository's "About" still says "MIC hackathon project", with no website and no topics
+- [ ] The caution block at the top of `README.md` on `main` and the STOP block in `AGENTS.md` taken out once the links are in
+- [ ] Yoel's 12 branches `yoel/*` become public as well (11 are not merged into `main`). Harmless; delete only if Yoel wants
 
 ## 2. What the challenge organisers (RFI) score
 
