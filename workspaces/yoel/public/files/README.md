@@ -101,7 +101,7 @@ Judge v7 uses no neural networks and requires no training. We calibrated lamella
 | [`shared/app`](shared/app/README.md) | The `[COMMAND]` tool, its test suite, and [`judge/v7`](shared/app/mask_inbox/judge/v7) |
 | [`docs`](shared/app/mask_inbox/docs/README.md) | User guides, lab integration docs, custom judge instructions, and [known limits](shared/app/mask_inbox/docs/what-it-cannot-do.md) |
 | [`docs/methods-reviewed.md`](docs/methods-reviewed.md) | The 40 published methods we reviewed before our experiments, with the paper for each and how well it fits each dataset |
-| [`docs/references.bib`](docs/references.bib) | BibTeX bibliography of key papers checked and exported with Valency MCP |
+| [`docs/bibliography.bib`](docs/bibliography.bib) | BibTeX bibliography of key papers checked and exported with Valency MCP |
 
 All three days of experiments, notes, and decisions live on the [`main`](https://github.com/will700/mic-hackathon/tree/main) branch. Browse the datasets and logged experiments in [the explorer](https://seg-explorer.vercel.app).
 
@@ -109,7 +109,7 @@ All three days of experiments, notes, and decisions live on the [`main`](https:/
 
 - **Datasets.** Lamella data is by Casper Berger and Michele Darrow on [Zenodo 24786597](https://doi.org/10.5281/zenodo.24786597), licensed CC BY 4.0, with downsampled images bundled in the demo. Vesicle data is by Calina Glynn and colleagues on [Zenodo 24830753](https://doi.org/10.5281/zenodo.24830753), licensed CC0. Placenta data is by Dolapo Adebo and colleagues on [Zenodo 24831145](https://doi.org/10.5281/zenodo.24831145), licensed CC0.
 - **Dependencies and methods.** Built with NumPy, SciPy, scikit-image, Pillow, tifffile, imagecodecs, and mrcfile, using the [Inter](https://rsms.me/inter/) font under the SIL Open Font License and [Rune Icons](https://runeicons.com) under Apache 2.0. Vesicle voting implements STAPLE by [Warfield and colleagues, 2004](https://doi.org/10.1109/TMI.2004.828354).
-- **Literature workflow.** We used Valency MCP to search, verify, and export citations ([docs/references.bib](docs/references.bib)), surfacing Zenk et al. (2025) on pairwise agreement and risk-coverage and confirming primary sources for STAPLE and conformal risk control.
+- **Literature workflow.** We used Valency MCP to search, verify, and export citations ([docs/bibliography.bib](docs/bibliography.bib)), surfacing Zenk et al. (2025) on pairwise agreement and risk-coverage and confirming primary sources for STAPLE and conformal risk control.
 - **AI disclosure.** We used AI coding agents to write most of the code and run many of the experiments.
 - **Team.** Yoel Gal, Fred Levy, Giorgia Riley, and Will Talbott. Fred Levy designed the logo.
 - **Licence.** Released under the [MIT licence](LICENSE).
