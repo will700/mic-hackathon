@@ -94,11 +94,14 @@
       "title": "The tool",
       "part": "3",
       "lines": "all",
-      "fixed": 21,
+      "fixed": 21.5,
       "placeholder": true,
       "picture": "The real app on the 132 dev images, then the loop. Yoel as a round picture, bottom left.",
-      "source": "Yoel's yoel-part3.mp4 (21 s, his laptop)",
-      "status": "Film made; voice not recorded"
+      "source": "Yoel's workspaces/yoel/part3-film/yoel-part3.mp4 (21.5 s, in the repo)",
+      "status": "Film in the edit (17 Dec); voice and round face not recorded",
+      "clips": [
+        "yoel-part3"
+      ]
     },
     {
       "id": "s4a",
