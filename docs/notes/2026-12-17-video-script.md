@@ -43,7 +43,6 @@ Change any line that doesn't sound like you; keep the numbers and the limits as 
 
 **FRED:** We wanted to build a research backed judge that could quantify how good the segmentation models do. First, we wanted to understand the techniques currently used in the field. Using Valency MCP, we went through forty published techniques and ran over two hundred experiments to find what questions mattered on our data. Does the segmentation mask fit the image? Is the shape physically possible? Do the other masks agree?
 
-
 *The error map appears.*
 
 **FRED:** Then it ranks them, and shows you where the mistakes probably are.
