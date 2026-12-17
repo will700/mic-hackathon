@@ -3,7 +3,7 @@
 function modelsLink() {
   const named = ALL.filter((c) => c.slices === 1 && c.masks.length > 1 && !c.masks.some((m) => /^pred_\w+$/.test(m.source)));
   const on = !running() && named.length >= 10 && (named.some((c) => c.masks.length > 2) || named.filter((c) => told(c).length).length >= 5);
-  return on ? '<a class="link" href="#/models">Where your models go wrong</a>' : '';
+  return on ? `<a class="btn models-btn" href="#/models">${icon('layers')}<span>Where your models go wrong</span>${icon('next', 14)}</a>` : '';
 }
 async function modelsPage() {
   const top = `${notice()}<header class="top">${brand()}<a class="btn quiet" href="#/">${icon('back')}All images</a><span class="grow"></span><span class="hide-small">${docsLink('#your-models')}</span></header>`;

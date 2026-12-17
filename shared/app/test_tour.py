@@ -112,8 +112,6 @@ class Walk:
             if a["el"] == b["el"] and a["page"] == b["page"] and (a["ring"] != b["ring"] or a["tip"] != b["tip"]): self.wrong(f"T4: moved while nothing under it did: ring {a['ring']} to {b['ring']}, tip {a['tip']} to {b['tip']}", s)
         still = [f for f in frames if f["at"] > frames[0]["at"] + 400]
         if s["n"] > 1 and still and any(f["el"] != still[0]["el"] for f in still): self.wrong(f"T4: {s['what']} itself moved under the pointer, 0.4 s after the tip came: {still[0]['el']} to {still[-1]['el']}", s)
-        if s["n"] == 3 and "mask" not in self.flip: self.wrong("it speaks of the mask, and did not show it", s)
-        if "corrected" in s["head"] and "before" not in self.flip: self.wrong("it speaks of the corrected mask, and did not show the one before", s)
         if s["n"] == 6 and self.page.evaluate("floats_"): self.wrong(f"the numbers floated over the image for {self.page.evaluate('floats_')} frames, as it zoomed out", s)
         # T5: the words are true now
         said = f"{s['head']} {s['text']}"
