@@ -14,6 +14,7 @@ WORDS = [(re.compile(a), b) for a, b in (
     (r"^\d+ masks of an object with no custom settings: .*?a person decides\.", lambda m: "The masks are only compared with each other." + ALWAYS),
     (r"^There is only one mask, so a person decides( \(.*?\))?\.", lambda m: ONE),
     (r"^There are only two masks, so a person decides( \(.*?\))?\.", lambda m: TWO),
+    (r"There are fewer than three masks and no .*? loaded, so a person decides\.", lambda m: "There are fewer than three masks, so a person decides."),
     (r"^With \d+ masks, ordered by .*?\. (?=The best mask)", lambda m: ""),
     (rf"The best mask fits the image appearance best and matches the others on {X}% of pixels\. Of tested masks with that agreement, {N} in 100 were good\.", lambda m: f"The best mask agrees with the others in {m[1]}% of its pixels. Of the masks we tested that agreed as much, {m[2]} in 100 were good."),
     (rf"The best mask overlaps the others by {X} \(median\)\. Below {X} the tool asks you\.", lambda m: f"The best mask overlaps {pc(m[1])} with the others. Below {pc(m[2])} the tool asks you."),

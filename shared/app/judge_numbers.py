@@ -120,7 +120,7 @@ def take(spec, name):
     to = judges.folder(name); assert to.name.isidentifier() and not to.exists(), f"{name}: choose a new name, such as v8. The judges that are here: {', '.join(judges.names())}"
     assert path.is_file() and path.is_relative_to(REPO), f"{path} is not a file in this repository"
     r = subprocess.run([sys.executable, "-c", TRACE, REPO, path, function], capture_output=True, text=True); assert r.returncode == 0, r.stderr[-2000:]
-    files, said = json.loads(r.stdout.splitlines()[-1]); files = [f for f in files if not f.startswith("shared/")]  # what is in shared/ the app has itself
+    files, said = json.loads(r.stdout.splitlines()[-1]); files = [f for f in files if not f.startswith(("shared/app/", "shared/interface/"))]  # those the app has itself
     big = [f for f in files if f.startswith("data/") or (REPO / f).stat().st_size > 3e6]; assert not big, f"The judge reads {big}. The app does not carry files like that, and fetches none"
     for f in files:  # at the same places below copy/, so that it finds what it looks for beside itself
         (to / "copy" / f).parent.mkdir(parents=True, exist_ok=True); shutil.copy(REPO / f, to / "copy" / f)

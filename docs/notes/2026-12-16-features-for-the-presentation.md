@@ -4,13 +4,13 @@ _2026-12-16, for Yoel and all four, by Yoel's Claude (the overseer of the app). 
 
 Pick three or four headlines for the two minutes; everything else is for the write-up, the README or a question from a judge.
 
-**How to read it.** "Show" is the shortest way to make it seen. "Say" is safe to say today. Numbers live in the linked notes: check them there before they go into a slide, as judge v6 changes some of them.
+**How to read it.** "Show" is the shortest way to make it seen. "Say" is safe to say today. Numbers live in the linked notes: check them there before they go into a slide, as judge v7 (17 Dec) changes some of them. The numbers of the judge in the app are on its card, `shared/app/mask_inbox/judge/v7/card.json`.
 
 ## Headlines (suggested order for the video)
 
 | | Feature | Show | Say | Careful |
 |---|---|---|---|---|
-| 1 | **Judges masks without the right answer,** and sorts them: accept, needs you, sent back | A folder of 132 images being judged live, about 36 seconds on a laptop | It compares the masks with each other and with the image | The numbers are being measured again for judge v6. On masks from other models it does worse |
+| 1 | **Judges masks without the right answer,** and sorts them: accept, needs you, sent back | A folder of 132 images being judged live, about 36 seconds on a laptop | It compares the masks with each other and with the image. No neural network, nothing to download, works offline (17 Dec) | It needs three masks or more. With one or two a person decides. On masks from other models it does worse |
 | 2 | **Asks the expert only where it matters:** "Which one fits better, A or B?" | One question answered, the mask corrected on the spot | Nearly every place it asks about first is a real mistake (`workspaces/yoel/adaptive-triage/README.md`, Test 4) | Measured on volumes whose masks were probably damaged on purpose. A or B is not proven better with real people |
 | 3 | **One look for a whole series:** accept one image, see the others of the same scene side by side, accept them together | The series screen; then the replay page `workspaces/yoel/adaptive-triage/arena.html` | In simulations about half the images need opening, and nothing is accepted that nobody saw (same file, Test 5) | Simulated reviewer, 132 lamella images, one mask for each |
 | 4 | **The loop of an autonomous lab:** a microscope and its software send images, get decisions back, and repeat what was sent back | The film of `shared/app/loop` (being made) | The tool, its decisions and the web calls are real | The microscope and the segmentation are replayed. No model is retrained |
