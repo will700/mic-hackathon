@@ -190,6 +190,7 @@ kbd { font: var(--regular) var(--t-12)/1 var(--font); color: var(--subtle); bord
 .menu[open] > summary { background: var(--fill); }
 .menu summary::-webkit-details-marker { display: none; }
 .sheet h2, .sheet > p { padding: var(--s-1) 13px; }  /* on one line with the words of the rows */
+.sheet > p:empty { display: none; }
 .sheet { position: absolute; right: 0; top: calc(100% + 8px); z-index: 5; width: min(380px, calc(100vw - 32px)); padding: var(--s-4); background: var(--paper); border-radius: 12px; box-shadow: var(--float); display: grid; gap: var(--s-1); }
 .sheet [role="radiogroup"] { display: grid; gap: var(--s-1); }
 .sheet button { display: flex; justify-content: space-between; align-items: center; gap: var(--s-4); padding: var(--s-2) var(--s-3); border: 1px solid transparent; border-radius: var(--r-2); background: none; text-align: left; font-size: var(--t-13); }
