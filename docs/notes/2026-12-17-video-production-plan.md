@@ -102,6 +102,14 @@ Checked on Fred's laptop on 17 Dec: Windows 11, Intel Iris Xe graphics (no separ
 - [ ] 5. Optional: switching between cautious, balanced and lenient (part 4), if the tool shows it
 - [ ] 6. Optional: a folder being judged and sorted, or the series screen, as a two-second flash
 
+**Feedback on the part 3 film (Fred and Giorgia with Yoel, 17 Dec, about 14:00):**
+- They like the movement, the zooms and the darkened screen. Keep those.
+- It shows too much of the app. "Places", "Ranking 2, 3, 1" and "35 of 100" mean nothing to somebody who sees the tool for the first time, and it is not clear at 0:10 that the red is an error map. Show the pictures large and simple instead.
+- Show drawing the right edge by hand as well as "A or B?" (Giorgia's favourite, as somebody who segments). About 3 more seconds.
+- The end makes it look as if our tool runs the whole loop. Show an export, and the loop as something a lab can connect.
+- Background: not plain white, rather a pale earth colour. Fred's palette (`workspaces/fred/branding/palette.html`) has Paper, `#f7f5ef`.
+- **The same 35 on every row is not a coincidence, and must not be changed for the video.** Judge v7 gives only a few levels: on our 132 dev images with three masks, 8 different scores, 19 images with 35. So keep the score column out of the picture.
+
 **3D pictures (Will):** second versions, 17 Dec, 13:30, in the tool's look (near-black stage `#0b0b0c`, depth of field, vignette), made by `workspaces/will/video/beauty.py`:
 `beauty_vesicles` (the labelled vesicles of `CryoET020` rising out of the tomogram slice they were drawn on, a slow 60° camera move, 10 s) and `beauty_placenta` (`WL011` as an image block at full resolution with one corner cut away; in the corner, the spaces between the tissue as the label draws them, 10 s).
 Also `experiments_timeline.png` (every logged experiment as a dot). **White-background versions (17 Dec, 13:30, Will):** `beauty_vesicles_white.mp4`, `beauty_placenta_white.mp4` (same 10 s, 60° camera move, no vignette) and `experiments_timeline_white.png`, made with `--bg white` on both scripts; outputs in `data/_work/video/` on Will's workstation. The first drafts (`render3d.py`) are superseded; judge v7's first against last mask did not read well and is dropped for now.
