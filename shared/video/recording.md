@@ -28,6 +28,8 @@ Open **[teleprompter.html](teleprompter.html)** by double-clicking it in your co
 
 **Afterwards:** `uv run shared/video/scenes/voice.py RECORDING YOURNAME` cuts it into sentences and puts them in the film. See "Put in our own voices" in [scenes/README.md](scenes/README.md).
 
+To keep the words in a strip at the top of the screen, under the camera, untick **Fill the whole screen**, make the browser window low and wide, and drag it to the top. In a strip the clip is hidden and only the words show.
+
 While it runs, **Space** or **→** goes to the next phrase and **←** goes back, so you can read at your own pace.
 
 Don't chase the words if you fall behind. The clip can be cut to your voice, not the other way round.

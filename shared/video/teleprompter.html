@@ -12,6 +12,7 @@ button{font:600 18px Inter,system-ui;margin-top:32px;padding:13px 30px;border:0;
 #play{position:fixed;inset:0;background:#0b0b0c;color:#fff;text-align:center;display:flex;flex-direction:column;cursor:none}#play[hidden]{display:none}
 #now{font-size:4vw;font-weight:600;letter-spacing:-.02em;line-height:1.1;padding:3.2vh 3vw 0}#next{font-size:2vw;color:#9a9a96;padding:1.2vh 3vw 2vh;min-height:6.5vh}
 #film{flex:1;min-height:0;width:100%;object-fit:contain}#play.bare #now{font-size:5.5vw;padding-top:6vh}#play.bare #next{font-size:2.8vw}#play.bare #film{display:none}
+@media(max-height:420px){#now,#play.bare #now{font-size:min(5.5vw,26vh);padding-top:5vh}#next,#play.bare #next{font-size:min(2.8vw,13vh)}#film{display:none}}
 </style>
 <main><h1>Teleprompter</h1><p>Read your lines while your clip plays, and record your face at the same time. Nothing leaves this computer.</p>
 <div id="fill" hidden><label>Whose lines?</label><p>Pick your name, then all your lines or one part. A part comes with its clip, and the words keep the clip's time.</p><div id="who"></div><div id="parts"></div></div>
@@ -19,6 +20,7 @@ button{font:600 18px Inter,system-ui;margin-top:32px;padding:13px 30px;border:0;
 <textarea id="words"></textarea>
 <label for="pick">Your clip (you can leave this out)</label><input type="file" id="pick" accept="video/*">
 <label for="speed">Words per second</label><p>2.7 is a normal pace. With a clip, the words are spread over its length instead.</p><input type="number" id="speed" value="2.7" min="1" max="5" step="0.1">
+<label style="font-weight:400"><input type="checkbox" id="full" checked> Fill the whole screen</label><p>Untick it to keep the words in this window. Then make the window a low, wide strip and drag it to the top of your screen, under the camera.</p>
 <p id="sum" role="status"></p><button id="go">Start</button><p style="margin-top:14px">While it runs: <b>Space</b> or <b>→</b> goes to the next phrase, <b>←</b> goes back, <b>R</b> starts again, <b>Esc</b> comes back here.</p></main>
 <div id="play" hidden><div id="now"></div><div id="next"></div><video id="film" muted playsinline></video></div>
 <script src="lines.js"></script>
@@ -51,12 +53,12 @@ $('#pick').onchange=e=>{if(url)URL.revokeObjectURL(url); const f=e.target.files[
 film.onerror=()=>{if(url){$('#sum').textContent=url.startsWith('blob:')?'This browser cannot play that clip. Try an .mp4.':'The clip of this part is not here ('+url+'). Pull the repo, or read without a clip.';url=''}};
 function start(){
   const total=length_(), l=timed(phrases($('#words').value),total); if(!l.length){$('#sum').textContent='Paste your words first.';return $('#words').focus()}
-  const me=++run, t0=performance.now(); let playing=false, skew=0; cur={l,total,at:-1,to:t=>{if(url&&playing)film.currentTime=t;else skew+=t-((performance.now()-t0)/1000-READY+skew)}}; $('#play').hidden=false; $('#play').classList.toggle('bare',!url); if(url){film.pause();film.currentTime=0} document.documentElement.requestFullscreen?.().catch(()=>{});
+  const me=++run, t0=performance.now(); let playing=false, skew=0; cur={l,total,at:-1,to:t=>{if(url&&playing)film.currentTime=t;else skew+=t-((performance.now()-t0)/1000-READY+skew)}}; $('#play').hidden=false; $('#play').classList.toggle('bare',!url); if(url){film.pause();film.currentTime=0} if($('#full').checked)document.documentElement.requestFullscreen?.().catch(()=>{});
   (function tick(){ if(me!==run)return; const c=(performance.now()-t0)/1000-READY+skew; if(c>=0&&url&&!playing){playing=true;film.play()}
     const t=c<0?c:url?film.ended?total:film.currentTime:c, k=t<0?-1:l.findLastIndex(x=>t>=x.at), done=t>=total; cur.at=k;
     $('#now').textContent=t<0?Math.ceil(-t):done?'Done':l[Math.max(k,0)].s; $('#next').textContent=done?'':l[k+1]?.s||''; requestAnimationFrame(tick)})()}
 function stop(){run++;film.pause();$('#play').hidden=true;if(document.fullscreenElement)document.exitFullscreen()}
-$('#go').onclick=start; addEventListener('keydown',e=>{if($('#play').hidden)return; if(e.key==='Escape')stop(); else if(e.key.toLowerCase()==='r')start();
+$('#full').checked=localStorage.full!=='no'; $('#full').onchange=e=>localStorage.full=e.target.checked?'yes':'no'; $('#go').onclick=start; addEventListener('keydown',e=>{if($('#play').hidden)return; if(e.key==='Escape')stop(); else if(e.key.toLowerCase()==='r')start();
   else if(cur&&(e.key===' '||e.key==='ArrowRight')){e.preventDefault();cur.to(cur.at+1<cur.l.length?cur.l[cur.at+1].at:cur.total)} else if(cur&&e.key==='ArrowLeft'){e.preventDefault();cur.to(cur.l[Math.max(cur.at-1,0)].at)}});
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&!$('#play').hidden)stop()});
 </script></html>
