@@ -220,7 +220,7 @@ window.DEMO ??= (() => {  // own.js is first, when somebody opens their own fold
   });
   const at = location.search; addEventListener('popstate', () => { if (location.search !== at) { memory('tour', false); location.reload(); } });  // back from the tour to the first page, or to another set. That ends the tour
   addEventListener('hashchange', () => { if (D) poll(); });  // from the first page into the inbox: the replay starts now
-  if (!location.hash && !Object.values(KINDS).some((k) => load(k).t)) history.replaceState(null, '', '#/start');  // the first visit
+  if (!location.hash && !location.search) history.replaceState(null, '', '#/start');  // bare address always opens the start page
   const tourEnd = () => { if (COPY) { location.assign('?lamella#/'); return true; } if (matchMedia('(hover: hover)').matches) early(); return false; };
   const without = () => D.without, left = () => (D.without.length ? `<p class="small subtle">The ${D.without.join(' and the ')} of these volumes are too large for this demo.</p>` : '');
   return { bar, credit, start, tourEnd, without, left, calls: [...Object.keys(CALLS), 'export'] };

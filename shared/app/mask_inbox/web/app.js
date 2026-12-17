@@ -315,12 +315,12 @@ const row = (c) => {
   const done = Object.keys(a.flags || {}).filter((k) => k.startsWith(`${c.order[0]}:`) && +k.split(':')[1] < f).length, top = c.order.slice(0, 3).map((i) => i + 1).join(', ');
   return `<li data-id="${esc(c.id)}"><a class="row" href="#/case/${encodeURIComponent(c.id)}">${thumb(c)}
     <div><span class="first"><span class="id">${named(c.id)}</span> ${c.slices > 1 ? `<span class="subtle small">${c.raw[2]} slices</span>` : ''} <span class="subtle small why">${r === 'review' ? reason(c) : ''}</span></span>${line ? `<p>${esc(line)}</p>` : ''}</div>
-    <span class="cell"><small>Places</small>${f ? (done ? `${done} of ${f} done` : f) : m ? `<i>${m.blind ? 'cannot tell' : m.flags.length ? 'none clear' : 'none'}</i>` : ''}</span>
-    <span class="cell"><small>Ranking</small>${!m ? '' : c.masks.length === 1 ? '<i>one mask</i>' : even(c) ? `<i>${{ 2: 'two', 3: 'three' }[c.masks.length] ?? c.masks.length} masks</i>` : `${top}${c.order.length > 3 ? ` <i>+${c.order.length - 3}</i>` : ''}`}</span>
-    <span class="cell big-n"><small>Score</small>${q != null ? Math.round(q * 100) : m ? '<i>none</i>' : ''}</span>
+    <span class="cell"><small>Places to check</small>${f ? (done ? `${done} of ${f} done` : f) : m ? `<i>${m.blind ? 'cannot tell' : m.flags.length ? 'none clear' : 'none'}</i>` : ''}</span>
+    <span class="cell"><small>Best to worst</small>${!m ? '' : c.masks.length === 1 ? '<i>one mask</i>' : even(c) ? `<i>${{ 2: 'two', 3: 'three' }[c.masks.length] ?? c.masks.length} masks</i>` : `${top}${c.order.length > 3 ? ` <i>+${c.order.length - 3}</i>` : ''}`}</span>
+    <span class="cell big-n"><small>Best mask's score</small>${q != null ? Math.round(q * 100) : m ? '<i>none</i>' : ''}</span>
     ${icon('next', 18)}</a></li>`;
 };
-const columns = () => `<div class="row heads" aria-hidden="true"><span>Error map</span><span>Image</span><span>Places</span><span>Ranking</span><span>Score</span><span></span></div>`;
+const columns = () => `<div class="row heads" aria-hidden="true"><span>Error map</span><span>Image</span><span>Places to check</span><span>Best to worst</span><span>Best mask's score</span><span></span></div>`;
 const empty = () => {
   const early = RUN.done < RUN.total || !RUN.total, done = tab === 'review' && !early;
   return `<div class="list empty"><h2>${early ? 'Nothing here yet' : done ? `<span id="ready">${howMany()}</span>` : 'No images here'}</h2>${done ? '<p id="late"></p>' : ''}
@@ -709,10 +709,6 @@ function caseView(c, checking) {
   // What was corrected lights up and settles, so the eye finds it
   function glow() {
     if (!fixed().length) return;
-    if (tour.on && !tour.flip && !matchMedia('(prefers-reduced-motion: reduce)').matches) {  // in the tour they first see the mask as it was. The tip comes after that
-      tour.flip = true; st.view = 'before'; draw();
-      return setTimeout(() => { if ($('.frame') === frame && st.view === 'before') { st.view = null; draw(); glow(); } tour.flip = false; }, 2000);
-    }
     const from = performance.now(), still_ = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const step = (t) => { const x = still_ ? 1 : Math.min(1, (t - from) / 900); st.glow = Math.round(240 - 60 * x * x); if ($('.frame') !== frame || st.step !== 'result') return; draw(); if (x < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
@@ -800,17 +796,17 @@ function caseView(c, checking) {
   }
   const scale = () => {  // one line from 0 to 100 with the limits of this mode, if the judge says where they are
     if (!c.cuts?.[mode]) return '';
-    const [yes, no] = c.cuts[mode].map((x) => Math.round(x * 100)), q = pc(best(c).quality);
-    return `<div class="scale" role="img" aria-label="Score ${q}. Below ${no} is sent back, from ${no} the tool asks you, from ${yes} it accepts.">
+    const [yes, no] = c.cuts[mode].map((x) => Math.round(x * 100)), q = pc(best(c).quality), zone = c.verdict[mode];
+    return `<div class="scale" role="img" aria-label="Best mask's score ${q} out of 100. Below ${no} is sent back, from ${no} the tool asks you, from ${yes} it accepts.">
       <div class="zones"><span style="width:${no}%">Send back</span><span style="width:${yes - no}%">Ask you</span><span style="width:${100 - yes}%">Accept</span></div>
-      <div class="line"><i style="left:${no}%"></i><i style="left:${yes}%"></i><u class="on" style="left:${q}%"></u></div></div>`;
+      <div class="line" style="--no:${no}%;--yes:${yes}%"><i style="left:${no}%"></i><i style="left:${yes}%"></i><u class="on ${zone}" style="left:${q}%"></u></div></div>`;
   };
   const ranking = () => {
     const t = asked(), on = sel(), lies = byOverlap(c), why = `${on === c.order[0] && c.limit && !c.problem && !best(c).blind && !lies ? `<p class="small">${esc(c.limit)}</p>` : ''}${checks(c.masks[on])}`;
     const q = best(c).quality;
-    return `${ranked()[0] !== c.order[0] || q == null ? '' : lies ? `<h3>Why it asks you</h3><p class="small because">${esc(c.limit)}</p>` : `<h3>Score</h3><p class="one-score"><b class="num">${pc(q)}</b> of 100</p>${scale()}`}
+    return `${ranked()[0] !== c.order[0] || q == null ? '' : lies ? `<h3>Why it asks you</h3><p class="small because">${esc(c.limit)}</p>` : `<h3>Best mask's score</h3><p class="one-score"><b class="num">${pc(q)}</b> out of 100</p>${scale()}`}
       ${c.masks.length > 1 ? `<h3 id="rank-h">${t ? 'Ranking by your answers' : even(c) ? 'Masks, in no order' : 'Ranking'}</h3><div class="rank" role="radiogroup" aria-labelledby="rank-h">
-      ${ranked().map((j) => { const x = c.masks[j], w = tally(c, j); return `<button role="radio" aria-checked="${j === on}" data-mask="${j}"><b>Mask ${j + 1}</b>${x.source ? `<small>${esc(x.source)}</small>` : ''}${t ? `<small>fits ${w.right} of ${w.right + w.wrong}</small>` : ''}</button>`; }).join('')}</div>` : ''}
+      ${ranked().map((j) => { const x = c.masks[j], w = tally(c, j); return `<button role="radio" aria-checked="${j === on}" data-mask="${j}"><b>Mask ${j + 1}</b>${x.source ? `<small>from ${esc(x.source)}</small>` : ''}${t ? `<small>fits ${w.right} of ${w.right + w.wrong}</small>` : ''}</button>`; }).join('')}</div>` : ''}
       ${why ? `<details ${st.open ? 'open' : ''} id="checks"><summary>What it checked${icon('down')}</summary>${why}</details>` : ''}`;
   };
   // What is wrong there, in words: what this mask says against what each of the others says
@@ -934,13 +930,8 @@ function caseView(c, checking) {
   ups = (e) => { if (e.key.toUpperCase() === ANSWERS.plain) plain(false); };
   st.z = flags()[0]?.z ?? c.start ?? Math.floor(c.slices / 2);
   checking && r === 'review' && open() >= 0 ? pick(open()) : result();
-  // In the tour the mask comes first, for a moment, and then the red over it: so they know what "its mask" is
-  const bare = tour.on && TOUR[tour.i].n === 3 && c.id === tour.id && st.step === 'result' && look_() === 'error' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (bare) { tour.flip = true; st.view = 'mask'; draw(); }
-  const red = () => { if (bare && st.view === 'mask') { st.view = null; if ($('.frame') === frame) draw(); } if (bare) tour.flip = false; };
-  const both = () => { if (bare && st.img && st.data) setTimeout(red, 1200); };
-  const img = new Image(); img.onload = () => { st.img = img; frame.classList.remove('waiting'); if ($('.frame') === frame) draw(); both(); }; img.onerror = () => { red(); frame.classList.remove('waiting'); if ($('.frame') === frame) $('.under').insertAdjacentHTML('afterbegin', '<span>The image could not be loaded. Reload the page.</span>'); }; img.src = picture(c, 'webp');
-  unpack(c).then((d) => { st.data = d; if ($('.frame') === frame) { draw(); worths(); } both(); }, () => { red(); if ($('.frame') === frame) $('.under').insertAdjacentHTML('afterbegin', '<span>The masks could not be loaded. Reload the page.</span>'); });
+  const img = new Image(); img.onload = () => { st.img = img; frame.classList.remove('waiting'); if ($('.frame') === frame) draw(); }; img.onerror = () => { frame.classList.remove('waiting'); if ($('.frame') === frame) $('.under').insertAdjacentHTML('afterbegin', '<span>The image could not be loaded. Reload the page.</span>'); }; img.src = picture(c, 'webp');
+  unpack(c).then((d) => { st.data = d; if ($('.frame') === frame) { draw(); worths(); } }, () => { if ($('.frame') === frame) $('.under').insertAdjacentHTML('afterbegin', '<span>The masks could not be loaded. Reload the page.</span>'); });
 }
 // What the judge says about a mask, in its order: any number of checks, any names. One that is the same for every image tells nothing
 const dull = (key) => { const l = ALL.filter((c) => c.masks.length).map((c) => best(c).reasons.find((r) => r.key === key)?.reason); return l.length > 5 && l.every((x) => x === l[0]); };
