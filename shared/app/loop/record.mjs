@@ -27,6 +27,7 @@ try {
   ws.onmessage = (m) => {
     const { method, params, result } = JSON.parse(m.data);
     if (result?.result) shown = result.result.value;
+    if (result?.data) { got(Buffer.from(result.data, 'base64')); return; }
     if (method !== 'Page.screencastFrame') return;
     send('Page.screencastFrameAck', { sessionId: params.sessionId });
     began ??= params.metadata.timestamp;
@@ -37,7 +38,9 @@ try {
   send('Emulation.setDeviceMetricsOverride', { width: WIDE, height: HIGH, deviceScaleFactor: big, mobile: false });
   send('Page.navigate', { url: `http://127.0.0.1:${PORT}/loop/${quiet ? '?quiet' : ''}#${short ? 'short' : 'show'}` });
   await wait(1500);
-  send('Page.startScreencast', { format: 'jpeg', quality: 94, maxWidth: WIDE * big, maxHeight: HIGH * big });
+  let got = () => {};  // with --big: one screenshot after the other, as the screencast only has the page's own size
+  if (big > 1) (async () => { for (const from = Date.now(); ws.readyState === 1;) { const at = (Date.now() - from) / 1000, shot = await new Promise((ok) => { got = ok; send('Page.captureScreenshot', { format: 'jpeg', quality: 94 }); }); until(at); last = shot; } })();
+  else send('Page.startScreencast', { format: 'jpeg', quality: 94, maxWidth: WIDE, maxHeight: HIGH });
   const start = Date.now(), film_ = () => (Date.now() - start) / 1000 / SLOW;
   while (!shown && film_() < MOST) { await wait(1000); send('Runtime.evaluate', { expression: 'document.body.dataset.shown' }); }
   if (shown !== 'yes') console.error(`The check did not come to its end: ${shown || 'it took too long'}`);
