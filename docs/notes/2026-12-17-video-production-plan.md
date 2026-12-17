@@ -52,7 +52,7 @@ Nothing on the footage side has been agreed by all four yet. Will: say yes or no
 
 The sections by time now live in the edit itself, `workspaces/fred/video/`: `timeline.json` says which lines of the script each section covers, what is on screen and where it comes from, and `node build.mjs` re-times everything from the script's words (2.7 words a second, Yoel's measured pace, plus a short silent hold) and writes the current times to `workspaces/fred/video/TIMINGS.md`. A placeholder film of the whole video, one card per section with the words lit at speaking pace, renders from it (`hyperframes render`).
 
-What it shows (17 Dec, 15:45, after Giorgia's first edits): **about 2:42**, inside the form's "2–3 minutes max" but over the 2:00 asked for; the script's cut list (Fred's part 5 line, then "You choose how careful it is") saves about 15 s. **Yoel's part 3 words need about 23 s, but his film is 21 s**: trim the words or slow the film. Will's optional 20 s for part 2 does not fit on top.
+What it shows (17 Dec, 16:10, after Giorgia rewrote part 2): **about 2:43**, inside the form's "2–3 minutes max" but over the 2:00 asked for; the script's cut list (Fred's part 5 line, then "You choose how careful it is") saves about 15 s. **Yoel's part 3 words need about 23 s, but his film is 21 s**: trim the words or slow the film. Will's optional 20 s for part 2 does not fit on top.
 
 ## Software (Fred chose HyperFrames for the edit itself, 17 Dec, ~15:00)
 
