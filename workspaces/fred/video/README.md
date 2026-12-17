@@ -27,6 +27,10 @@ Setup (Node 22+, ffmpeg, HyperFrames): "Software" in the production plan note.
 - Then: `cd workspaces/fred/video && node build.mjs && hyperframes preview`. It opens at http://localhost:3002, plays the video, and reloads when the files change.
 - Every change to the edit is pushed to `main` straight away (Fred, 17 Dec), so `git pull` and the editor shows the newest version. Big media (footage, voices) is not in git: copy it into `assets/media/` from the team's shared folder.
 
+## Who edits and who renders (Will, 17 Dec)
+
+Anyone's agent may change the edit: the script note, `timeline.json`, `build.mjs`, then `node build.mjs` and push. The real film (with Will's clips and the AI voice, neither in git) is rendered on Will's workstation from what is on `main`. The clips stay there unless Will says yes to sending them.
+
 ## The AI voice, and no placeholder cards (17 Dec, Will with Claude)
 
 Will: no placeholder cards and no script on screen; an AI voice speaks the script over the pictures. `build.mjs` speaks each line of the script note with `hyperframes tts` (Kokoro-82M, runs offline), one voice per speaker (`"voices"` in `timeline.json`: Giorgia `bf_emma`, Fred `bm_george`, Will `am_michael`, Yoel `am_adam`), keeps each take in `assets/voice/` (made again only when a line changes) and lays them on the film as `<audio>`. Each section now lasts as long as its voice plus its `beat`; a film of fixed length (Yoel's part 3) gets a slightly faster voice if it would overrun. A section with no film shows the cream page, with its `"images"` if it has any (1a: the four name captions, each appearing as its name is spoken). The progress-bar strip is off (`"guide": true` brings it back). Total 1:59.
