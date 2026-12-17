@@ -15,22 +15,24 @@ PARTS = [
         ("data_cards", "the three datasets, the volumes turning in 3D: how many, masks each, how many have the answer"),
         ("data_candidates", "every mask we are given for one case of each dataset, the volumes in 3D")]),
     ("2_method", "Part 2: how it judges", [
-        ("2a_techniques_manim", "the search (Manim): 40 papers, 219 experiments as dots, 42 dropped, 3 questions as pictures"),
-        ("2a_method_manim", "the method in pictures (Manim): three questions, ranking, error map, verdict"),
-        ("2a_architecture", "the architecture, few words"), ("2a_techniques", "older version: the 40 techniques as named cards (wordy)"),
+        ("2a_techniques_manim", "the search (Manim): 40 papers, 219 experiments as dots, into one judge"),
+        ("2a_judge_v7", "judge v7 as it is: one rule per object, each giving an order, an error map and a verdict"),
+        ("2a_method_manim", "the lamella rule step by step (Manim): best image fit first, pieces behind, rest by agreement; ranking, error map, verdict"), ("2a_techniques", "older version: the 40 techniques as named cards (wordy)"),
         ("2a_experiments_timeline", "219 experiments over three days"), ("2a_dropped", "what we tried and dropped"),
         ("2a_one_piece", "a lamella is one piece"), ("2b_error_map", "the error map, then where it really was wrong")]),
     ("3_tool", "Part 3: the tool (Yoel's films are the main picture)", [
         ("3_folder_sorted", "132 dev images sorted: accepted, to a person, sent back")]),
     ("4_results", "Part 4: results", [
+        ("4_scores_explained", "what our numbers mean: corrected mask first (luck 1 in 4); our order against the true order (0 luck, 1 the same)"),
+        ("4_judge_progress", "how the judge grew: Night 1 -> v5 -> v6 -> v7 on each object, and 68% on 37 new lamella images"),
         ("4a_tiny_diff", "the few pixels that differ"), ("4a_68_vs_25", "68% against guessing 25%"),
         ("4b_dial", "cautious, balanced, lenient"), ("4b_3d_order", "3D order 0.98 and 0.96"), ("4c_retrain", "5.5% to 3.1% against 3.8%"),
         ("../beauty_vesicles_white", "3D: vesicles rising out of the tomogram"), ("../beauty_placenta_white", "3D: placenta block")]),
     ("5_end", "Part 5: why it matters", [
         ("5a_loop", "the whole loop"), ("5b_install", "one command, then the tool opens"), ("5c_end_card", "logo, link, QR code")]),
     ("figures", "Stills for the write-up (PNG, 1920 x 1080)", [
-        ("fig_architecture", "the architecture with every explanation"), ("data_cards", ""), ("data_candidates", ""),
-        ("4a_68_vs_25", ""), ("4b_dial", ""), ("4b_3d_order", ""), ("4c_retrain", ""), ("../experiments_timeline_white", "")]),
+        ("fig_judge_v7", "judge v7, one rule per object, with explanations (for the methods section)"), ("data_cards", ""), ("data_candidates", ""),
+        ("4_scores_explained", ""), ("4_judge_progress", ""), ("4a_68_vs_25", ""), ("4b_dial", ""), ("4b_3d_order", ""), ("4c_retrain", ""), ("../experiments_timeline_white", "")]),
 ]
 
 

@@ -1,6 +1,7 @@
 """How Grounded judges, in pictures (Manim), for part 2 of the video. Real data only: dev image img_0146 and its 3 model masks, judged by judge v7
 (order A, C, B, which is also their true order by wrong pixels: 0.38%, 0.81%, 1.06%; verdict: ask a person), and dev image img_0023 for the one-piece rule.
-Words only for the three questions, which the voice says too.
+The lamella rule of judge v7 (lamella.py), step by step: the mask that fits the image best where the masks differ comes first, one whose lamella
+is in pieces goes behind, the rest by agreement. Steps of one rule, not three scores (the other objects have rules of their own: clips.py judge_tree).
 
 usage (Manim lives in its own conda env on Will's workstation, as pip cannot build it here without system headers):
     uv run manim_assets.py                                   # the pictures
@@ -51,14 +52,14 @@ class Method(Scene):
         self.play(*[FadeOut(q) for q in qs], *[m.animate.scale(s.height / m.height).move_to(s.get_center()) for m, s in zip(masks, strip)], run_time=1.0)
 
         # 1. does it fit the image? where the masks differ, on the image
-        t1 = self.title(1, "Does it fit the image?")
+        t1 = self.title(1, "First: the best fit to the image")
         img = framed(pic("image", 5.4)).shift(RIGHT * .9 + DOWN * .3); dif = pic("differ", 5.4).move_to(img[0])
         self.play(FadeIn(t1), FadeIn(img), run_time=.8)
         self.play(FadeIn(dif), run_time=1.0); self.play(dif.animate.set_opacity(.35), run_time=.5); self.play(dif.animate.set_opacity(1), run_time=.5)
         self.wait(.6)
 
         # 2. is it physically possible? one piece against pieces
-        t2 = self.title(2, "Is it physically possible?")
+        t2 = self.title(2, "In pieces? It goes behind")
         one = framed(pic("onepiece", 3.4)); bits = framed(pic("pieces", 3.4))
         pair = Group(one, bits).arrange(RIGHT, buff=.5).shift(RIGHT * 1.1 + DOWN * .2)
         self.play(FadeOut(img), FadeOut(dif), FadeOut(t1, shift=UP * .2), FadeIn(t2, shift=UP * .2), FadeIn(pair), run_time=.9)
@@ -66,7 +67,7 @@ class Method(Scene):
         self.play(Create(ok), Create(no), run_time=.8); self.wait(1.0)
 
         # 3. do the other masks back it up? the three on top of each other, then the vote
-        t3 = self.title(3, "Do the other masks back it up?")
+        t3 = self.title(3, "The rest: by agreement")
         stack = [m.copy() for m in masks]
         centre = RIGHT * .9 + DOWN * .3
         self.play(FadeOut(pair), FadeOut(ok), FadeOut(no), FadeOut(t2, shift=UP * .2), FadeIn(t3, shift=UP * .2), run_time=.7)

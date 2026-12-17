@@ -893,6 +893,241 @@ def architecture(name, words):
     v.close()
 
 
+# ---------------------------------------------------------------- judge v7 as it really is: one rule per object
+MA = f"{REPO}/data/_work/video/manim_assets"; C3 = f"{REPO}/data/_work/video/cand3d"
+
+
+def _pic(path, box):
+    im = Image.open(path).convert("RGB"); return im.resize(fit(im.size, box), Image.LANCZOS)
+
+
+def _stack(paths, box):
+    """Three candidate pictures fanned on top of each other: 'a vote of the others'."""
+    w, h = box; c = Image.new("RGB", box, PAGE)
+    for k, pth in enumerate(paths[:3]):
+        im = _pic(pth, (int(w * .72), int(h * .72))); x, y = int(k * w * .13), int(k * h * .13)
+        ImageDraw.Draw(c).rectangle((x - 2, y - 2, x + im.size[0] + 1, y + im.size[1] + 1), fill=LINE); c.paste(im, (x, y))
+    return c
+
+
+def _venn(box):
+    """Three overlapping outlines: masks of an unknown object, compared with each other."""
+    w, h = box; c = Image.new("RGBA", box, PAGE + (255,)); r = h * .3
+    for k, (dx, dy) in enumerate(((-.16, .1), (.16, .1), (0, -.14))):
+        o = Image.new("RGBA", box, (0, 0, 0, 0)); ImageDraw.Draw(o).ellipse((w / 2 + dx * w - r, h / 2 + dy * h - r, w / 2 + dx * w + r, h / 2 + dy * h + r),
+                                                                          fill=ONE + (70,), outline=ONE + (255,), width=3)
+        c = Image.alpha_composite(c, o)
+    return c.convert("RGB")
+
+
+def _rank_icon(box):
+    w, h = box; c = Image.new("RGB", box, PAGE); d = ImageDraw.Draw(c)
+    for k, f in enumerate((1.0, .7, .45)):
+        y = 14 + k * (h - 28) / 3; d.rounded_rectangle((44, y, 44 + (w - 60) * f, y + (h - 28) / 3 - 10), 8, fill=BLUE if k == 0 else GREY)
+        d.text((14, y + (h - 28) / 6 - 5), str(k + 1), font=font(26, 650), fill=BLUE if k == 0 else SUBTLE, anchor="lm")
+    return c
+
+
+def judge_tree(name, words):
+    """Judge v7 (shared/app/mask_inbox/judge/v7/) as it is: copies counted once, then one rule per object, each giving an order, an error map and
+    a verdict. Lamella (lamella.py): the mask that fits the image best where the masks differ comes first, masks in pieces go behind, the rest by
+    agreement; Accept, ask or send back at three levels of care. Vesicles (volumes.py): overlap with a vote of the others (STAPLE from 6 masks, the
+    middle overlap for 3 to 5). Placenta: a vote in which masks that fit the image count for more. Any other object (general.py): agreement, and a
+    person always decides. One or two masks: no order for volumes; a person decides."""
+    S = (170, 120)
+    gv = sorted(f for f in os.listdir(C3) if f.startswith("CryoET020_") and "label" not in f)
+    gp = sorted(f for f in os.listdir(C3) if f.startswith("WL011_") and "label" not in f)
+    objs = [_pic(f"{MA}/mask0.png", S), _pic(f"{C3}/CryoET020_label.png", S), _pic(f"{C3}/WL011_label.png", S), None]
+    lanes = [("Lamella", [(_pic(f"{MA}/differ.png", S), "Best image fit", "fits the image best where the masks differ"),
+                          (_pic(f"{MA}/pieces.png", S), "In pieces: behind", "a lamella in pieces goes behind"),
+                          (_pic(f"{MA}/vote.png", S), "Rest: agreement", "the others by agreement")], [("Accept", GREEN), ("Ask", BLUE), ("Back", RED)]),
+             ("Vesicles", [(_stack([f"{C3}/{f}" for f in gv], S), "Vote of the others", "vote of the others, each left out of its own (6+ masks)")], [("Accept", GREEN), ("Ask", BLUE)]),
+             ("Placenta", [(_pic(f"{REPO}/data/_work/video/beauty_placenta_white.png", S), "Image fit", "how well each fits the image"),
+                           (_stack([f"{C3}/{f}" for f in gp], S), "Weighted vote", "a vote where good fits count more")], [("Accept", GREEN), ("Ask", BLUE)]),
+             ("Any object", [(_venn(S), "Agreement", "agreement with the others (a vote from 5 masks)")], [("Ask", BLUE)])]
+    em = _pic(f"{MA}/errormap.png", (200, 133)); rk = _rank_icon((200, 133))
+    Y = [150, 370, 590, 810]; X0 = 300
+    v = Video(name, 13.0, still=12.5)
+    for t, _ in v:
+        c = page(); d = ImageDraw.Draw(c)
+        a = seg(t, .1, .7)  # the masks come in, copies count once
+        for k in range(3):
+            if a > 0: card(c, _pic(f"{MA}/mask{k}.png", (120, 80)), (30 + 10 * k, 470 + 26 * k), alpha=a, radius=6)
+        text(d, (95, 430), "Masks", 26, 600, INK, "ma", alpha=a)
+        if words: text(d, (95, 600), "copies count once", 20, 400, SUBTLE, "ma", alpha=a)
+        for n, (obj, steps, verdicts) in enumerate(lanes):
+            b = seg(t, .8 + 1.9 * n, 1.4 + 1.9 * n); y = Y[n]
+            if b <= 0: continue
+            arrow(d, (180, 540), (X0 - 14, y + 60), colr=mix(PAGE, (170, 170, 170), b), w=3, head=10)
+            if objs[n] is not None: card(c, objs[n], (X0, y), alpha=b, radius=10)
+            else:
+                d.rounded_rectangle((X0, y, X0 + S[0], y + S[1]), 10, fill=mix(PAGE, GREY_FILL, b)); text(d, (X0 + S[0] / 2, y + S[1] / 2), "?", 64, 650, SUBTLE, "mm", alpha=b)
+            text(d, (X0 + S[0] / 2, y + S[1] + 12), obj, 24, 600, INK, "ma", alpha=b)
+            x = X0 + S[0] + 60
+            for k, (im, short, long_) in enumerate(steps):
+                s_ = seg(t, 1.1 + 1.9 * n + .35 * k, 1.6 + 1.9 * n + .35 * k)
+                if s_ <= 0: continue
+                arrow(d, (x - 50, y + S[1] / 2), (x - 8, y + S[1] / 2), colr=mix(PAGE, (170, 170, 170), s_), w=3, head=9)
+                card(c, im, (x, y), alpha=s_, radius=10)
+                for j, ln in enumerate(wrap(long_ if words else short, font(20, 500), S[0] + 30, d)[:3]):
+                    text(d, (x + S[0] / 2, y + S[1] + 10 + j * 24), ln, 20, 500, TEXT if words else SUBTLE, "ma", alpha=s_)
+                x += S[0] + 70
+            g = seg(t, 1.9 + 1.9 * n, 2.4 + 1.9 * n); xv = 1330
+            if g > 0:
+                arrow(d, (max(x - 50, xv - 110), y + S[1] / 2), (xv - 12, y + S[1] / 2), colr=mix(PAGE, (170, 170, 170), g), w=3, head=9)
+                for j, (lab, col) in enumerate(verdicts):
+                    chip(d, (xv, y + 4 + j * 40), lab, 22, fg=mix(PAGE, col, g), border=mix(PAGE, col, g))
+        o = seg(t, 9.0, 9.8)  # what every lane gives
+        if o > 0:
+            d.line((1500, 140, 1500, 960), fill=mix(PAGE, LINE, o), width=2)
+            text(d, (1700, 150), "Each gives", 26, 600, INK, "ma", alpha=o)
+            card(c, rk, (1600, 210), alpha=o, radius=10, shadow=False); text(d, (1700, 352), "an order", 22, 500, SUBTLE, "ma", alpha=o)
+            card(c, em, (1600, 420), alpha=o, radius=10); text(d, (1700, 562), "an error map", 22, 500, SUBTLE, "ma", alpha=o)
+            for j, (lab, col) in enumerate((("Accept", GREEN), ("Ask", BLUE), ("Back", RED))):
+                chip(d, (1700, 630 + j * 42), lab, 22, fg=mix(PAGE, col, o), border=mix(PAGE, col, o), anchor="ma")
+            text(d, (1700, 770), "a verdict", 22, 500, SUBTLE, "ma", alpha=o)
+            if words: text(d, (1700, 800), "lamella: at 3 levels of care", 20, 400, SUBTLE, "ma", alpha=o)
+        f = seg(t, 10.4, 11.0)
+        text(d, (900, 1020), "1 or 2 masks: a person decides" if not words else "1 or 2 masks: lamella by 5 shape and edge checks, volumes unordered; a person decides",
+             22, 500, SUBTLE, "ma", alpha=f)
+        if words: text(d, (W / 2, 60), "Judge v7: one rule per object · no neural network · nothing to download", 26, 600, INK, "ma", alpha=seg(t, .1, .7))
+        v.put(c)
+    v.close()
+
+
+@clip
+def c_2a_judge_v7():
+    """Judge v7 as it really is, few words, for the video."""
+    judge_tree("2a_judge_v7", False)
+
+
+@clip
+def c_fig_judge_v7():
+    """The same with the explanations, a figure for the methods section."""
+    judge_tree("fig_judge_v7", True)
+
+
+# ---------------------------------------------------------------- part 4: what our numbers mean, and how they grew
+def _lam_thumb(g, m, box):
+    im = Image.fromarray(overlay(g, m, SHOW, 0.42)); return im.resize(fit(im.size, box), Image.LANCZOS)
+
+
+@clip
+def c_4_scores_explained():
+    """What our two kinds of number mean, on real data. Lamella: the 4 masks of dev image img_0146 (D is the corrected one); judge v7 orders them
+    D, A, C, B, so the corrected mask is put first: one hit. The score is the share of images with a hit; guessing gets 1 in 4.
+    3D: the 8 masks of vesicle volume CryoET020 in our order (submission CSV) and in the true order (Dice with the label), joined by lines;
+    the order score (Spearman) is 1 when the two orders are the same and 0 when ours is no better than luck. Here 0.95: two neighbours swapped."""
+    g, ms, pr = lamella("img_0146"); judged = ["D", "A", "C", "B"]; assert pr == "D"
+    S = (170, 113); th = {k: _lam_thumb(g, ms[k], S) for k in "ABCD"}
+    ours = ["329", "091", "225", "124", "195", "121", "286", "090"]
+    dice = {"329": .876, "091": .8831, "225": .8688, "124": .8676, "195": .8215, "121": .8188, "286": .802, "090": .8029}
+    true = sorted(ours, key=lambda k: -dice[k])
+    V = {k: _pic(f"{C3}/CryoET020_{k}.png", (96, 66)) for k in ours}
+    v = Video("4_scores_explained", 14.0, still=13.5)
+    for t, _ in v:
+        c = page(); d = ImageDraw.Draw(c)
+        # left: lamella, corrected first?
+        a = seg(t, .2, .8); X = 90
+        text(d, (X + 390, 90), "Lamella", 34, 600, INK, "ma", alpha=a)
+        m = ease_out(seg(t, 2.0, 3.4))
+        for k in "ABCD":
+            x0 = X + "ABCD".index(k) * 200; x1 = X + judged.index(k) * 200; x = x0 + (x1 - x0) * m
+            y = 200 + 40 * np.sin(np.pi * m) * (1 if k == "D" else -1) * (judged.index(k) != "ABCD".index(k))
+            card(c, th[k], (int(x), int(y)), alpha=a, radius=8)
+            if k == pr: chip(d, (int(x) + S[0] // 2, int(y) + S[1] + 14), "corrected", 20, fg=mix(PAGE, GREEN, a), border=mix(PAGE, GREEN, a), anchor="ma")
+        b = seg(t, 3.4, 4.0)
+        for n in range(4): text(d, (X + n * 200 + S[0] // 2, 165), str(n + 1), 28, 650, BLUE if n == 0 else SUBTLE, "ma", alpha=b)
+        text(d, (X + 390, 400), "Judge's order", 24, 500, SUBTLE, "ma", alpha=b)
+        h = seg(t, 4.2, 4.8)
+        if h > 0:
+            cx, cy = X + 85, 520; d.line((cx - 34, cy, cx - 8, cy + 26, cx + 40, cy - 30), fill=mix(PAGE, GREEN, h), width=12, joint="curve")
+            text(d, (cx + 80, cy - 4), "Corrected mask put first", 32, 600, INK, "lm", alpha=h)
+        q = seg(t, 5.2, 5.8)
+        if q > 0:  # 1 image -> the share of images
+            for n in range(20):
+                hit = n % 3 != 2; xx = X + 40 + n * 36
+                d.rounded_rectangle((xx, 640, xx + 26, 666), 5, fill=mix(PAGE, BLUE if hit else (222, 222, 222), seg(t, 5.2 + n * .04, 5.6 + n * .04)))
+            text(d, (X + 390, 700), "Score: share of images where it is first", 26, 500, SUBTLE, "ma", alpha=q)
+            text(d, (X + 390, 790), "Guessing: 1 in 4 (25%)", 30, 600, (150, 150, 150), "ma", alpha=seg(t, 6.0, 6.6))
+        # right: 3D, our order against the true order
+        r = seg(t, 7.0, 7.6); RX = 1060
+        d.line((1000, 120, 1000, 960), fill=mix(PAGE, LINE, r), width=2)
+        text(d, (RX + 380, 90), "Vesicles, placenta", 34, 600, INK, "ma", alpha=r)
+        text(d, (RX + 60, 150), "Our order", 24, 500, SUBTLE, "ma", alpha=r); text(d, (RX + 700, 150), "True order", 24, 500, SUBTLE, "ma", alpha=r)
+        for n, k in enumerate(ours):
+            y = 190 + n * 80; s_ = seg(t, 7.2 + n * .08, 7.6 + n * .08)
+            if s_ > 0: card(c, V[k], (RX + 12, y), alpha=s_, radius=6, shadow=False)
+        ln = seg(t, 8.4, 9.6)
+        for n, k in enumerate(true):
+            y = 190 + n * 80; s_ = seg(t, 8.0 + n * .08, 8.4 + n * .08)
+            if s_ > 0: card(c, V[k], (RX + 652, y), alpha=s_, radius=6, shadow=False)
+            j = ours.index(k)
+            if ln > 0:
+                y0 = 190 + j * 80 + 33; y1 = y + 33; col = BLUE if j == n else (240, 120, 110)
+                xa, xb = RX + 120, RX + 640; xe = xa + (xb - xa) * ln
+                d.line((xa, y0, xe, y0 + (y1 - y0) * ln), fill=mix(PAGE, col, .9), width=4)
+        sc = seg(t, 10.2, 10.8)
+        if sc > 0:  # the 0..1 scale with this volume on it
+            x0, x1, y = RX + 60, RX + 700, 880
+            d.rounded_rectangle((x0, y, x1, y + 14), 7, fill=mix(PAGE, GREY_FILL, sc))
+            text(d, (x0, y + 30), "0  luck", 22, 500, SUBTLE, "la", alpha=sc); text(d, (x1, y + 30), "same order  1", 22, 500, SUBTLE, "ra", alpha=sc)
+            p = seg(t, 10.8, 11.8); xm = x0 + (x1 - x0) * .95 * p
+            if p > 0:
+                d.ellipse((xm - 14, y - 7, xm + 14, y + 21), fill=BLUE)
+                text(d, (xm, y - 58), f"{.95 * p:.2f}", 36, 650, BLUE, "ma", alpha=p)
+        v.put(c)
+    v.close()
+
+
+JUDGE_STEPS = ["Night 1", "v5", "v6", "v7"]
+PROGRESS = [  # (object, what, numbers per step, luck, axis top, format, held-back point)
+    ("Lamella", "corrected mask first, 132 images", [32, 59, 72, 72], 25, 100, "{:.0f}%", 67.6),
+    ("Vesicles", "order, 5 labelled volumes", [.72, .89, .98, .98], 0, 1, "{:.2f}", None),
+    ("Placenta", "order, 2 labelled volumes", [.93, .93, .94, .96], 0, 1, "{:.2f}", None)]
+
+
+@clip
+def c_4_judge_progress():
+    """How the judge grew, from the experiment log (shared/explorer/web/results/experiments.json) and judge/v7/card.json, all with every given mask:
+    lamella corrected mask first on the 132 dev images 32% (overnight judge, 16 Dec 08:18) -> 59% (v5, 09:12) -> 72% (v6, 16 Dec evening, with
+    Fred's one-piece rule and the 16-bit fixes) -> 72% (v7, 95 of 132; same maths, no neural network); then 68% on the 37 held-back images it never
+    saw (the honest number: part of the lamella rule was chosen on the 132). Vesicles order 0.72 -> 0.89 -> 0.98 -> 0.98, placenta 0.93 -> 0.93 ->
+    0.94 -> 0.96 (labelled volumes, real labels)."""
+    v = Video("4_judge_progress", 12.0, still=11.5)
+    PW, PH, Y0 = 500, 520, 230
+    for t, _ in v:
+        c = page(); d = ImageDraw.Draw(c)
+        for n, (obj, what, vals, luck, top, fmt, held) in enumerate(PROGRESS):
+            X = 120 + n * 600; a = seg(t, .2 + .3 * n, .8 + .3 * n)
+            text(d, (X + PW / 2, 90), obj, 36, 600, INK, "ma", alpha=a)
+            text(d, (X + PW / 2, 140), what, 22, 400, SUBTLE, "ma", alpha=a)
+            yv = lambda z: Y0 + PH - PH * z / top
+            d.line((X, Y0 + PH, X + PW, Y0 + PH), fill=mix(PAGE, LINE, a), width=2)
+            for x_ in range(X, X + PW, 22): d.line((x_, yv(luck), x_ + 10, yv(luck)), fill=mix(PAGE, (190, 190, 190), a), width=2)
+            text(d, (X + PW, yv(luck) - 10), "luck", 20, 500, (160, 160, 160), "rd", alpha=a)
+            xs = [X + 40 + k * (PW - 80) / 3 for k in range(4)]
+            for k, s_ in enumerate(JUDGE_STEPS): text(d, (xs[k], Y0 + PH + 18), s_, 22, 600 if k == 3 else 500, INK if k == 3 else SUBTLE, "ma", alpha=a)
+            for k in range(4):
+                p = seg(t, 1.5 + 1.2 * k, 2.3 + 1.2 * k)
+                if p <= 0: continue
+                if k: d.line((xs[k - 1], yv(vals[k - 1]), xs[k - 1] + (xs[k] - xs[k - 1]) * p, yv(vals[k - 1] + (vals[k] - vals[k - 1]) * p)), fill=BLUE, width=6)
+                if p >= 1:
+                    d.ellipse((xs[k] - 11, yv(vals[k]) - 11, xs[k] + 11, yv(vals[k]) + 11), fill=BLUE)
+                    text(d, (xs[k], yv(vals[k]) - 24), fmt.format(vals[k]), 28 if k == 3 else 22, 650 if k == 3 else 500, BLUE if k == 3 else SUBTLE, "md")
+            if held is not None:
+                h = seg(t, 7.2, 8.0)
+                if h > 0:
+                    hx = xs[3] + 50; hy = yv(held)
+                    d.ellipse((hx - 12, hy - 12, hx + 12, hy + 12), outline=mix(PAGE, INK, h), width=4, fill=PAGE)
+                    text(d, (hx + 4, hy + 24), f"{held:.0f}%", 26, 650, INK, "ma", alpha=h)
+                    text(d, (hx + 4, hy + 56), "37 new", 20, 500, SUBTLE, "ma", alpha=h)
+                    text(d, (hx + 4, hy + 80), "images", 20, 500, SUBTLE, "ma", alpha=h)
+        text(d, (W / 2, 950), "15 to 17 December · every mask given by the organisers", 24, 400, SUBTLE, "ma", alpha=seg(t, 8.5, 9.2))
+        v.put(c)
+    v.close()
+
+
 if __name__ == "__main__":
     names = sys.argv[1:] or list(CLIPS)
     for n in names: CLIPS[n]()
