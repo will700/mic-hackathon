@@ -515,7 +515,7 @@ class Store:
             raise Problem("That cannot be marked here.")
         if not (isinstance(path, list) and 3 <= len(path) <= 5000 and all(isinstance(p, list) and len(p) == 2 and all(type(v) in (int, float) and 0 <= v <= most for v, most in zip(p, (X, Y))) for p in path)):
             raise Problem("That outline cannot be used. Draw it again.")
-        shape, by = correct.look(self, c, path)
+        shape, by = correct.look(self, c, path, says)
         if type(n) is not int:
             n = 1 + max((x["spot"] for x in self.lines if x["kind"] == "spot" and x.get("case") == c["id"]), default=0)
         return {"spot": n, "says": says, "person_says": c["classes"][says], "path": [[round(v, 1) for v in p] for p in path], "shape": shape, "by": by}

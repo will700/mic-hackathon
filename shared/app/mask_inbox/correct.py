@@ -31,14 +31,25 @@ def inside(path, width, height, scale=1):
     return turn.cumsum(1) != 0
 
 
-def look(store, c, path):
-    """An outline the way the page needs it, and which class each mask has most of inside it."""
+def _by_class(vals, says):
+    """The class a mask has inside a drawn outline. If says is given, a mask matches only when under 2% of pixels disagree; otherwise return its main wrong class."""
+    n = np.bincount(vals, minlength=16)
+    if says is not None:
+        if int(len(vals) - n[says]) >= max(1, math.ceil(0.02 * len(vals))):
+            n[says] = 0
+            return int(n.argmax())
+        return says
+    return int(n.argmax())
+
+
+def look(store, c, path, says=None):
+    """An outline the way the page needs it, and which class each mask has inside it."""
     (W, H), f = c["size"], c["step"][0]
     region = inside(path, W, H, f)
     if region.sum() < 4:
         raise Problem("That is too small. Zoom in and draw it again.")
     ys, xs = np.nonzero(region)
-    by = {m["source"]: int(np.bincount(a[region] & 15).argmax()) for m, a in zip(c["masks"], small(store, c))}
+    by = {m["source"]: _by_class(a[region] & 15, says) for m, a in zip(c["masks"], small(store, c))}
     return {"z": 0, "box": [int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1], "size": int(region.sum()),
             "path": "M" + "L".join(f"{x / f:.1f} {y / f:.1f}" for x, y in path) + "Z"}, by
 

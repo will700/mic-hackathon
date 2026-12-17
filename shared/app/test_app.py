@@ -411,6 +411,8 @@ def test_corrected():
     s.say([{**base(), "kind": "decision", "outcome": None}]); spot(None, None, 1); assert not said().get("spots"); spot(box, 1); assert list(said()["spots"]) == [2]
     # two drawings, and the first one changed after the second: the page has them by their number, so the tool must too, or it refuses the corrected mask
     far = [[900, 500], [960, 500], [960, 550], [900, 550]]; spot(far); spot(box, 4, 2); assert list(said()["spots"]) == [2, 3] and correct.fixes(c(), said(), 1)[1].endswith("s:2=4;s:3=3"); spot(None, None, 3); spot(box, 3, 2)
+    # a loose drawing around a mistake where >50% is already the named class still counts as wrong and corrects it
+    loose = [[500, 100], [600, 100], [600, 360], [500, 360]]; spot(loose, 0); assert "s:4=0" in correct.fixes(c(), said(), 1)[1], said()["spots"]; spot(None, None, 4)
     for path in ([[0, 0]], [[0, 0], [5, 5], [9999, 1]], "x", [[1, 1], [2, "a"], [3, 3]], [[1, 1], [1.2, 1], [1, 1.2]]): fails(lambda: spot(path))
     fails(lambda: spot(box, 5)); fails(lambda: s.say([{**base(), "kind": "answer", "mask": 1, "place": 1, "says": 9}]))
     # the tool never accepts a mask in which they found a mistake, and the file they saw is the one that gets corrected
@@ -1478,6 +1480,8 @@ def test_demo():
     fails_with(lambda: build.check(site, dev=None), "results/cases")
     (TMP / "elsewhere").rename(site / "results/cases/c0.masks.bin")
     for name, bad in {"w.md": "after an idea of Fred", "v.js": "// see workspaces/someone", "x.md": "look in /Users/someone/data", "y.json": "write to someone@example.com", "z.js": "img_0000"}.items():  # each of these stops a build
+        if build.PUBLIC and name in ("w.md", "v.js"):
+            continue  # our names and folders may be read as soon as the repository may
         (site / name).write_text(bad, encoding="utf-8")
         fails_with(lambda: build.check(site, dev={"img_0001"}), name)
         (site / name).unlink()
