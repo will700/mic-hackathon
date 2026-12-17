@@ -8,5 +8,53 @@
  "before": "v5",
  "own_so_far": "The one before it, v6, works almost the same way there, and did as badly as v5 on the same masks of lamellae and vesicles.",
  "holds": [],
- "measured": {}
+ "measured": {
+  "lamella": {
+   "images": 132,
+   "masks": 3,
+   "line": 0.4,
+   "accepted": 85,
+   "bad": 3,
+   "far": 0,
+   "back": 9,
+   "first": 95,
+   "first_16": [
+    13,
+    19
+   ],
+   "half": [
+    6,
+    42
+   ],
+   "seconds": 0.4
+  },
+  "vesicle": {
+   "images": 5,
+   "masks": 8,
+   "line": 0.797,
+   "accepted": 3,
+   "bad": 0,
+   "back": 0,
+   "order": 0.976,
+   "given": [
+    41,
+    47
+   ],
+   "seconds": 2.4
+  },
+  "placenta": {
+   "images": 2,
+   "masks": 10,
+   "line": 0.835,
+   "accepted": 2,
+   "bad": 0,
+   "back": 0,
+   "order": 0.957,
+   "given": [
+    17,
+    20
+   ],
+   "seconds": 13.2
+  }
+ }
 }
