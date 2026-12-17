@@ -137,10 +137,13 @@ def lamella_curve():
     if not p.exists():
         return
     S = json.load(open(p))["summary"]
+    ps = WORK / "closed_loop_lamella_curve_small" / "summary.json"  # the K = 3, 5 extra (run_curve_small.py), same design
+    if ps.exists():
+        S = {**json.load(open(ps))["summary"], **S}
     arms = [("arrival", "Arrival order", C["arrival"]), ("mc_worst_1m", "Judge-worst (label-free)", C["mc2"]),
             ("mc_diverse_1m", "Judge-worst + diverse scenes (label-free)", C["mc"]), ("oracle", "Oracle (true worst)", C["oracle"])]
     ks = sorted(S, key=int)
-    fig, ax = plt.subplots(figsize=(8, 4.2))
+    fig, ax = plt.subplots(figsize=(9, 4.2))
     ax.axhline(0, color=INK2, lw=1)
     for i, (a, lab, col) in enumerate(arms):
         x = np.arange(len(ks)) + (i - 1.5) * 0.18
@@ -149,7 +152,8 @@ def lamella_curve():
         ax.errorbar(x, m, yerr=[m - [v["ci_lo"] for v in d], [v["ci_hi"] for v in d] - m], fmt="o", ms=8, color=col,
                     ecolor=col, elinewidth=2, capsize=0, label=lab)
     ax.set_xticks(range(len(ks)))
-    ax.set_xticklabels([f"K = {k} images corrected" for k in ks])
+    ax.set_xticklabels([f"K = {k}" for k in ks])
+    ax.set_xlabel("Images corrected and added (K)", color=INK)
     ax.set_ylabel("Wrong pixels vs random picks (pp, 95% CI)\nbelow 0 = better than random")
     _style(ax)
     fig.legend(loc="lower center", ncol=2, frameon=False, fontsize=8)

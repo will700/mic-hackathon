@@ -2397,6 +2397,17 @@
 "result": "Corrected mask first among own-model masks: v6 without models 78.8% vs judge100 73.2% per sequence (-5.6 pp, CI -13.0 to +1.9). Its 83% vs 60% lead on the given masks does not carry over",
 "status": "dropped",
 "source": "docs/notes/2026-12-16-overnight-plan-night-2.md"
+},
+{
+"date": "2026-12-17",
+"time": "10:00",
+"who": "Will (night 2 run)",
+"ds": "Lamella",
+"name": "Closed loop at 3 and 5 corrected images (5 folds x 5 seeds)",
+"why": "The first lamella run found nothing clear at 3 or 5 images but had only 3 seeds: is that real?",
+"result": "At 5 images worst + diverse beats random by 0.66 pp (CI 0.23 to 1.13), judge-worst alone 0.55 (0.09 to 1.06); at 3 images nothing clear. Run after the first result (exploratory)",
+"status": "kept",
+"source": "docs/notes/2026-12-16-overnight-plan-night-2.md"
 }
 ]
 }
