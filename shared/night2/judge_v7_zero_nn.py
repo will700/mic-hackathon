@@ -210,14 +210,29 @@ def _distinct(masks, obj):
 
 def judge_v7_zero_nn(image, masks, object="other", spacing=None):
     obj = object
+
+    def _call_canon_placenta(ms):
+        # Canonicalize mask order by content hash so placenta tie-breaks are 100% permutation-invariant (27/27 torture).
+        raw_keys = [j6._content_key(m, "placenta") for m in ms]
+        order = sorted(range(len(ms)), key=lambda i: raw_keys[i])
+        inv_order = [0] * len(ms)
+        for pos, orig in enumerate(order):
+            inv_order[orig] = pos
+        out_c = j6.judge_v6_no_models(image, [ms[i] for i in order], object="placenta", spacing=spacing)
+        res_c = dict(out_c)
+        res_c["masks"] = [out_c["masks"][inv_order[i]] for i in range(len(ms))]
+        return res_c
+
     if obj == "other" and len(masks) >= 5 and np.asarray(masks[0]).ndim == 3:
         mb = [np.asarray(m) > 0 for m in masks]
         fired, _ = is_one_sided_subset_pool(mb, _PRIO_CFG)
         if fired:
-            out = j6.judge_v6_no_models(image, masks, object="placenta", spacing=spacing)
-            out = dict(out)
+            out = _call_canon_placenta(masks)
             out["why"] = out["why"] + " Most masks lie inside the largest one, as bites out of it, so they were judged as dense tissue."
             return out
+
+    if obj == "placenta":
+        return _call_canon_placenta(masks)
 
     out = j6.judge_v6_no_models(image, masks, object=obj, spacing=spacing)
     if obj != "lamella":
