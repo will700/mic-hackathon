@@ -15,7 +15,7 @@ In your browser, with nothing to install: [DEMO LINK]
 On your computer: [install uv](https://docs.astral.sh/uv/getting-started/installation/), open a new terminal, and paste this. It opens 24 sample images, and **Tour** shows you around.
 
 ```sh
-uvx --from "https://github.com/will700/mic-hackathon/archive/refs/heads/main.zip#subdirectory=shared/app" maskcheck demo
+uvx --from "https://github.com/will700/mic-hackathon/archive/refs/heads/submission.zip#subdirectory=shared/app" maskcheck demo
 ```
 
 Press Ctrl-C to stop it. Your images stay on your computer.
@@ -23,7 +23,7 @@ Press Ctrl-C to stop it. Your images stay on your computer.
 ## Run it on the challenge's data
 
 ```sh
-uv tool install "https://github.com/will700/mic-hackathon/archive/refs/heads/main.zip#subdirectory=shared/app"
+uv tool install "https://github.com/will700/mic-hackathon/archive/refs/heads/submission.zip#subdirectory=shared/app"
 maskcheck run FOLDER --ranking
 ```
 
@@ -96,7 +96,7 @@ There is no neural network and nothing to train. We set the limits for lamellae 
 | [`shared/app`](shared/app/README.md) | The tool and its checks. The part that judges: [`judge/v7`](shared/app/mask_inbox/judge/v7) |
 | [`docs`](shared/app/mask_inbox/docs/README.md) | How to use it, connect a lab's software, or add another judge. [What it cannot do](shared/app/mask_inbox/docs/what-it-cannot-do.md) |
 
-**All our work of these three days,** with every experiment, note and decision, is in the branch [`hackathon-log`](https://github.com/will700/mic-hackathon/tree/hackathon-log). [The explorer](https://seg-explorer.vercel.app) shows the data and what we tried.
+**All our work of these three days,** with every experiment, note and decision, is on the branch [`main`](https://github.com/will700/mic-hackathon/tree/main). [The explorer](https://seg-explorer.vercel.app) shows the data and what we tried.
 
 ## Credits
 

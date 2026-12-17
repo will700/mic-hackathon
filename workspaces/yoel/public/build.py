@@ -5,11 +5,11 @@
 """Makes the public version of this repository, the one that we hand in: uv run workspaces/yoel/public/build.py OUT
 
 It takes the files in KEEP from the current commit (not from the working copy), puts those in files/ on top, makes the few changes below, and checks the result. It
-stops if something in there leads to a file that is not, or is private. Nothing is published and nothing here is changed. OUT must be new or empty.
+stops if something in there leads to a file that is not, or is private. main stays as it is. OUT must be new or empty.
 
-    --offline    do not try the links to other websites
-    --log REF    the commit that the branch hackathon-log is or will be, to check the links into it (default: the current commit)"""
-import argparse, ast, concurrent.futures, csv, fnmatch, io, json, pathlib, re, subprocess, sys, tarfile, urllib.error, urllib.request
+    --branch     then make the branch "submission" of it, on this computer only. The steps to publish it: README.md beside this file
+    --offline    do not try the links to other websites"""
+import argparse, ast, concurrent.futures, csv, fnmatch, io, json, os, pathlib, re, subprocess, sys, tarfile, tempfile, urllib.error, urllib.request
 
 # ---- To fill in. Each is written here and nowhere else.
 NAME = None      # the final name of the tool, such as "Truthpaste". None: as it is on main. The command is the same in small letters
@@ -140,6 +140,10 @@ def git(*args):
     return subprocess.run(["git", *args], cwd=REPO, capture_output=True, check=True).stdout
 
 
+def commit():
+    return git("rev-parse", "HEAD").decode().strip()
+
+
 def kept(out):
     """The files of the current commit, where they go in the public version."""
     with tarfile.open(fileobj=io.BytesIO(git("archive", "HEAD", "--", *KEEP))) as t:
@@ -177,7 +181,7 @@ def change(out):
         for files, a, b in CHANGES:
             if fnmatch.fnmatch(path, files):
                 text = a.sub(b, text) if isinstance(a, re.Pattern) else text.replace(a, b)
-        for token, to in (("[NAME]", NAME or old), ("[DEMO LINK]", DEMO), ("[VIDEO LINK]", VIDEO), ("[SUMMARY LINK]", SUMMARY)):
+        for token, to in (("[NAME]", NAME or old), ("[DEMO LINK]", DEMO), ("[VIDEO LINK]", VIDEO), ("[SUMMARY LINK]", SUMMARY), ("[LOG]", f"{OURS}/blob/{commit()}")):
             text = text.replace(token, to or token) if path.endswith("README.md") else text
         if command != old:
             text = text.replace(old, command).replace(old.upper(), command.upper().replace("-", "_"))
@@ -208,14 +212,14 @@ def bare(text):
     return ast.dump(tree)
 
 
-def check(out, log, offline):
+def check(out, offline):
     wrong, every = [], [f for f in out.rglob("*") if f.is_file() and ".git" not in f.relative_to(out).parts]
     say = lambda f, text, at, what: wrong.append(f"{f.relative_to(out)}:{text.count(chr(10), 0, at) + 1}: {what}")
     there = lambda p: any(out.glob(p)) if "*" in p else (out / p).exists()
     body, links = texts(out), {}
     for f in every:  # pictures and the like too: a name can be in what a program wrote into them
         text = body.get(f) or f.read_bytes().decode("latin-1")
-        text = re.sub(re.escape(OURS) + r"/blob/hackathon-log/[\w./-]*", lambda m: "-" * len(m[0]), text)  # these are tried below
+        text = re.sub(re.escape(OURS) + r"/blob/[0-9a-f]{40}/[\w./-]*", lambda m: "-" * len(m[0]), text)  # these are tried below
         for what, pattern in PRIVATE.items():
             if f not in body and what in ("an e-mail address", "our notes"): continue
             for m in re.finditer(pattern, text):
@@ -225,9 +229,10 @@ def check(out, log, offline):
         for m in re.finditer(r"(?<![\w/.~-])((?:shared|evidence|submission)/[\w*./-]*[\w*/])", text):  # a path in words or code
             if not there(m[1]) and not there(m[1].rstrip("/")): say(f, text, m.start(), f"{m[1]} is not here")
         for m in re.finditer(re.escape(OURS) + r"/(?:tree|blob)/([\w.-]+)(?:/([\w./-]*\w))?", text):
-            if m[1] == "main" and m[2] and not there(m[2]): say(f, text, m.start(), f"{m[2]} is not here")
-            elif m[1] == "hackathon-log" and m[2] and subprocess.run(["git", "cat-file", "-e", f"{log}:{m[2]}"], cwd=REPO, capture_output=True).returncode: say(f, text, m.start(), f"{m[2]} is not in {log}")
-            elif m[1] not in ("main", "hackathon-log"): say(f, text, m.start(), f"a link to the branch {m[1]}")
+            if m[1] == "submission":  # this tree
+                if m[2] and not there(m[2]): say(f, text, m.start(), f"{m[2]} is not here")
+            elif m[1] not in ("main", commit()): say(f, text, m.start(), f"a link to {m[1]}")
+            elif m[2] and subprocess.run(["git", "cat-file", "-e", f"HEAD:{m[2]}"], cwd=REPO, capture_output=True).returncode: say(f, text, m.start(), f"{m[2]} is not on main")
         if f.suffix != ".md": continue
         words = re.sub(r"^```.*?^```", lambda m: "\n" * m[0].count("\n"), text, flags=re.M | re.S)
         for m in re.finditer(r"\]\(([^)\s]+)\)|<(https?://[^>\s]+)>", words):
@@ -245,6 +250,8 @@ def check(out, log, offline):
         rows = list(csv.reader((out / f"submission/{kind}_ranking.csv").read_text().splitlines())); ids = [r[0].split("_pred_")[0] for r in rows[1:]]
         if rows[0] != ["file"] or len({r[0] for r in rows[1:]}) != volumes * masks or sum(a != b for a, b in zip(ids, ids[1:])) != volumes - 1 or {ids.count(i) for i in ids} != {masks}:
             wrong.append(f"submission/{kind}_ranking.csv: not {volumes} volumes of {masks} masks each")
+    if "| CryoET008 |" not in body[out / "evidence/volumes.md"]:
+        wrong.append("evidence/volumes.md is empty. Run evidence/volumes.py in OUT with the data, and save what it prints as files/evidence/volumes.md")
     sure, unsure = [], []
     def visit(url):
         try:
@@ -263,17 +270,34 @@ def check(out, log, offline):
     return every
 
 
+def branch(out):
+    """A commit that holds OUT and nothing else, on top of the commit of main that it was built from and of the last version of the branch. So the history stays, and nobody has to force a push."""
+    git("fetch", "-q", "origin")
+    if subprocess.run(["git", "merge-base", "--is-ancestor", "HEAD", "origin/main"], cwd=REPO).returncode:
+        raise SystemExit("The current commit is not on origin/main. Push it first, as the README links to it.")
+    with tempfile.TemporaryDirectory() as d:
+        env = {**os.environ, "GIT_INDEX_FILE": f"{d}/index", "GIT_WORK_TREE": str(out), "GIT_DIR": git("rev-parse", "--absolute-git-dir").decode().strip()}
+        subprocess.run(["git", "add", "-A", "-f", "."], cwd=out, env=env, check=True)
+        tree = subprocess.run(["git", "write-tree"], cwd=out, env=env, check=True, capture_output=True, text=True).stdout.strip()
+    old = subprocess.run(["git", "rev-parse", "-q", "--verify", "origin/submission"], cwd=REPO, capture_output=True, text=True).stdout.strip()
+    if old and git("rev-parse", f"{old}^{{tree}}").decode().strip() == tree:
+        return print("origin/submission holds exactly this already.")
+    made = git("commit-tree", tree, *(["-p", old] if old else []), "-p", commit(), "-m", f"The version we hand in, built from {commit()[:8]} of main by workspaces/yoel/public/build.py\n\nEverything we did is on the branch main.").decode().strip()
+    git("update-ref", "refs/heads/submission", made)
+    print(f"The branch submission is {made[:8]}, on this computer only. To publish it: git push origin submission")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("out", type=pathlib.Path); p.add_argument("--offline", action="store_true"); p.add_argument("--log", default="HEAD"); a = p.parse_args()
+    p.add_argument("out", type=pathlib.Path); p.add_argument("--offline", action="store_true"); p.add_argument("--branch", action="store_true"); a = p.parse_args()
     if a.out.exists() and any(a.out.iterdir()):
         raise SystemExit(f"{a.out} is not empty. Name a new folder.")
     a.out.mkdir(parents=True, exist_ok=True); out = a.out.resolve()
     if git("status", "--porcelain").strip(): print("Some changes here are not committed, so they are not in it.")
-    kept(out); change(out); every = check(out, a.log, a.offline)
+    kept(out); change(out); every = check(out, a.offline)
     print(f"{out}: {len(every)} files, {sum(f.stat().st_size for f in every) / 1e6:.1f} MB, from {git('log', '-1', '--format=%h %s').decode().strip()}")
-    if "| CryoET008 |" not in (out / "evidence/volumes.md").read_text(encoding="utf-8"): print("STILL TO DO: evidence/volumes.md is empty. Run evidence/volumes.py in OUT with the data, and save what it prints as files/evidence/volumes.md")
     if open_ := sorted({t for f in every if f.suffix == ".md" for t in re.findall(r"\[(?:DEMO|VIDEO|SUMMARY) LINK\]", f.read_text(encoding="utf-8"))}): print("STILL TO FILL IN, at the top of this script:", ", ".join(open_))
+    if a.branch: branch(out)
 
 
 if __name__ == "__main__":
