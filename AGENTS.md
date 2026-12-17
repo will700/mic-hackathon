@@ -307,13 +307,13 @@ https://seg-explorer.vercel.app does not update on push. Only Yoel's machine can
   nudge them.
 
 ## Current state
-_Last updated: 2026-12-17, 21:40 (Will: `submission` rebuilt and every link in it tried; only the video and summary links are missing)._
+_Last updated: 2026-12-17, 22:35 (Will: the default branch on GitHub is `submission`; the repository is public)._
 
 > **STOP — REQUIRED BEFORE SUBMITTING (Will, Fred, Giorgia — Yoel is leaving soon):**
 > The `submission` branch `README.md` still has literal placeholders **`[VIDEO LINK]`** and **`[SUMMARY LINK]`**. **Do NOT submit or make the repo public until both are replaced.**
 > 1. Fill in `VIDEO = "..."` and `SUMMARY = "..."` at lines 16–17 of `workspaces/yoel/public/build.py` and push to `main`.
 > 2. Rebuild and push `submission` (anyone can run this, ~15 s): `git pull --rebase origin main && uv run workspaces/yoel/public/build.py /tmp/public-final --branch && git push origin submission`
-> 3. **Will** flips GitHub Settings -> Default branch to `submission`, then Visibility to Public. Full checklist: `workspaces/yoel/public/README.md`.
+> 3. **Done (Will, 17 Dec, 22:35): the default branch on GitHub is `submission`, and the repository is public.** Its README has the video and summary links, no placeholder left (checked on `1df6747`). Full checklist: `workspaces/yoel/public/README.md`.
 > **Also delete the GitHub release `video-media` before the repository becomes public (Yoel, 17 Dec):** it only holds working files for the video and would confuse the judges. Do it once the final video is on YouTube and nobody edits any more: `gh release delete video-media --cleanup-tag --yes`. Keep a copy of its zips on a laptop first. The finished scenes stay in `shared/video/scenes/clips/`.
 
 Keep this under about 1,500 words, as every agent reads it on every session. Replace stale lines; don't add to them. A result or an
