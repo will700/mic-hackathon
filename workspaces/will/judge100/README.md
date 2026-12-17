@@ -1,7 +1,7 @@
 # judge100: a network that learns to pick the corrected lamella mask
 
-_2026-12-16, 20:20, Will with Claude (a second session, beside the day run). Source: runs on Will's workstation, code in this folder, per-image scores in
-`data/_work/judge100/` (not in git). Status: done; a judge proposal exists, not in the app._
+_2026-12-16, 20:20, Will with Claude (a second session, beside the day run; updated 2026-12-17, Will with Gemini). Source: runs on Will's workstation, code in this folder, per-image scores in
+`data/_work/judge100/` (not in git). Status: done; **kept as research/ablation evidence only, not submitted** (17 Dec: Judge v7 is frozen after the locked holdout run, and Michele Darrow confirmed they want all 4 lamella masks ranked rather than top-1 proofread pick only)._
 
 Eight small networks averaged, each trained on the corrected masks of other milling sequences, put the corrected lamella mask first in 83% of dev images
 (83% per sequence), against 70% (60%) for judge v6. It answers the organisers' lamella question only: it is not a quality number, and on pools of model
