@@ -1,4 +1,9 @@
-# [NAME]
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="shared/app/mask_inbox/web/logo-dark.svg">
+    <img src="shared/app/mask_inbox/web/logo.svg" alt="[NAME]" width="280">
+  </picture>
+</h1>
 
 You have images, and masks that models drew on them. Nobody has drawn the right answer. This tool puts the masks of each image in order, shows where they are probably wrong, and sorts the images: accepted, sent back, or needs a person.
 
@@ -103,5 +108,5 @@ There is no neural network and nothing to train. We set the limits for lamellae 
 - **Images and masks:** lamella by Casper Berger and Michele Darrow ([Zenodo 24786597](https://doi.org/10.5281/zenodo.24786597), CC BY 4.0; the sample is made smaller). Vesicles by Calina Glynn and others ([24830753](https://doi.org/10.5281/zenodo.24830753), CC0). Placenta by Dolapo Adebo and others ([24831145](https://doi.org/10.5281/zenodo.24831145), CC0).
 - **From others:** NumPy, SciPy, scikit-image, Pillow, tifffile, imagecodecs and mrcfile, the font [Inter](https://rsms.me/inter/) (SIL Open Font License) and [Rune Icons](https://runeicons.com) (Apache 2.0). The vote for vesicles is STAPLE ([Warfield and others, 2004](https://doi.org/10.1109/TMI.2004.828354)).
 - **We used AI coding agents** for most of the code and many of the experiments.
-- **Team:** Yoel Gal, Fred Levy, Giorgia Riley, Will Talbott.
+- **Team:** Yoel Gal, Fred Levy, Giorgia Riley, Will Talbott. Logo by Fred Levy.
 - **Licence:** [MIT](LICENSE).

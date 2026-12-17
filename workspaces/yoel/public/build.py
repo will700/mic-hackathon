@@ -21,7 +21,7 @@ SUMMARY = None   # of the two pages
 REPO = pathlib.Path(__file__).resolve().parents[3]
 FILES = "workspaces/yoel/public/files/"  # only the public version has these. Where main has a file of that name, they replace it
 KEEP = ["LICENSE", ".github/workflows/app.yml", "shared/app", "shared/interface", "shared/splits/lamella_split.json"]
-LEAVE = ["shared/app/test_tour.py", "shared/app/loop/record.mjs"]  # ten minutes of measuring tips, and the camera for our film
+LEAVE = ["shared/app/test_tour.py", "shared/app/loop/record.mjs", "shared/app/rename.py", "shared/app/logo.py"]  # ten minutes of measuring tips, the camera for our film, and two helpers that had one job
 PLACES = {  # taken as they are, under another name
     "submission/vesicle_ranking.csv": "workspaces/will/submission-3d/vesicle_ranking_draft.csv",
     "submission/placenta_ranking.csv": "workspaces/will/submission-3d/placenta_ranking_draft.csv",
@@ -150,7 +150,7 @@ def kept(out):
     with tarfile.open(fileobj=io.BytesIO(git("archive", "HEAD", "--", *KEEP))) as t:
         t.extractall(out, filter="data")
     for f in LEAVE:
-        (out / f).unlink()
+        (out / f).unlink(missing_ok=True)
     for to, f in PLACES.items():
         (out / to).parent.mkdir(parents=True, exist_ok=True); (out / to).write_bytes(git("show", f"HEAD:{f}"))
     own = git("ls-tree", "-r", "--name-only", "HEAD", "--", FILES).decode().split("\n")[:-1]
@@ -242,8 +242,8 @@ def check(out, offline):
             say(f, text, m.start(), f"installs a package from PyPI that is not ours: {m[0]}")
         if f.suffix != ".md": continue
         words = re.sub(r"^```.*?^```", lambda m: "\n" * m[0].count("\n"), text, flags=re.M | re.S)
-        for m in re.finditer(r"\]\(([^)\s]+)\)|<(https?://[^>\s]+)>", words):
-            to = m[1] or m[2]
+        for m in re.finditer(r"""\]\(([^)\s]+)\)|<(https?://[^>\s]+)>|\b(?:src|srcset|href)="([^"]+)\"""", words):
+            to = m[1] or m[2] or m[3]
             if to.startswith("http"):
                 links.setdefault(to.split("#")[0], (f, text, m.start())); continue
             path, _, anchor = to.partition("#"); goal = (f.parent / path).resolve() if path else f
