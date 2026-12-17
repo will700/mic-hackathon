@@ -1,6 +1,6 @@
-# How last year's winning videos are built, and a skeleton for ours
+# How last year's winning videos are built
 
-_2026-12-17, Yoel with Claude. Source: all 13 winning videos of 2025, linked from https://kaliningroup.github.io/mic_hackathon_2/submissions/, downloaded, machine-transcribed and looked at as 20 stills each. Status: times are good to a few seconds; where one part ends and the next starts is our reading. Our own skeleton comes from the team call of 17 Dec; its details are a proposal._
+_2026-12-17, Yoel with Claude. Source: all 13 winning videos of 2025, linked from https://kaliningroup.github.io/mic_hackathon_2/submissions/, downloaded, machine-transcribed and looked at as 20 stills each. Status: times are good to a few seconds; where one part ends and the next starts is our reading._
 
 Nearly all follow problem, what we built, show it, result, next step. They differ in how long they take to get to the tool, and few give a number.
 
@@ -35,63 +35,9 @@ Who won what, and the repositories: `2026-11-30-event-rules-judging-past-winners
 - **Length:** 1:48 to 5:46, middle 3:01. Don't copy that: our organisers ask for about 2 minutes, and the form says 2 to 3 at most.
 - **A warning:** H-065 says in the video "we control the microscope", and its summary says that control "was not implemented". We say what is replayed.
 
-## Our skeleton (2:20), from the team call of 17 Dec
+## Our video
 
-_Redone 17 Dec after the call at 10:31 UK (all four, 47 minutes, read in full from the machine transcript), then changed the same day by Yoel and Fred: more on why to trust it, training models, and labs and industry. Status: the order comes from the call; seconds, speakers and shots are Claude's proposal for the team to change._
-
-**Agreed on the call:** faces first, all four joining a call, in about 10 seconds. Problem in at most 20. Then method, results, conclusion. Everybody speaks, about 30 seconds each, faces in the corner.
-Method and results matter more than the product demo: about 10 seconds of its best parts and a link. Show the loop from the lab to review and back. Hit every point of the brief, with 5 to 10 seconds on the priority strategy.
-Made by people, a bit artistic, with a soundscape and no AI look. Lean on being young and mostly not microscopists.
-
-**Added by Yoel and Fred (17 Dec):** the bigger picture (training models, where else it fits, any lab can run it itself), and a short moment that shows the work behind it. Without that, a viewer may think we fitted our rules to a small set.
-
-| Time | Speaks | What is said | On screen |
-|---|---|---|---|
-| 0:00 to 0:10 **Us** | All, Giorgia leads | Who we are, that we met surfing, and one line: we built [NAME], which judges segmentations when nobody has the answer | Four windows join a call. Names and places as small text, not spoken |
-| 0:10 to 0:30 **Problem** | Giorgia | Microscopes now make more images than anybody can check by hand, and new data has no right answer to compare with. The Rosalind Franklin Institute gave us three very different sets | One lamella image, then its four masks over it: "Which one is right?" Then the three sets side by side: lamella (2D), vesicles in brain (3D), placenta (3D) |
-| 0:30 to 0:55 **How it judges** | Fred | Three questions. Does the mask fit the image? Is it physically possible: a lamella is one piece? Do the other masks back it up? Then a rank, a map of where it is probably wrong, and a verdict. No neural network, so every verdict has a reason you can read | One diagram that stays up. Zoom into each question, drawn on the same lamella, with its paper in small type under it. The error map appears last |
-| 0:55 to 1:07 **Why these three** | Fred | We didn't guess. We went through 40 published ways to do this, ran over 200 logged experiments, and threw out what failed, our own neural networks too | A wall of 40 techniques. Most go grey, the few we kept stay lit and slide into the diagram. One or two seconds of it is enough to make the point |
-| 1:07 to 1:30 **The loop** | Yoel | It accepts the sure ones, sends bad ones back to the microscope, and asks a person about the rest, worst first. One answer, A or B, corrects the mask. Then back to the lab | Cut from the 41-second loop film, going into the app for about 10 seconds. Small text: "microscope and segmentation replayed" |
-| 1:30 to 1:50 **Results** | Will | On 37 images we kept back until the judge was final, it picks the corrected mask out of four 68% of the time; luck is 25%. It accepted 26 by itself, and one was bad. In 3D its order nearly matches the true one. One limit: with new models it accepts too many bad masks, so start with a person checking | Bar: 68 against 25. Then 26 accepted, 1 bad. Then 0.98 vesicles and 0.96 placenta, with "5 and 2 labelled volumes" |
-| 1:50 to 2:00 **Better models** | Will | It also tells you what to train on next. Correct the 10 images it finds worst, and a model's error falls from 5.5% to 3.4%. With 10 random images: 4.3% | Two falling lines. Small text: "our experiment, lamella images" |
-| 2:00 to 2:20 **Use it** | Yoel, then all | It is open source and runs on a lab's own computer, so no image leaves the building. It plugs into the software a lab already has. And checking masks nobody has time to check is not only a problem of this challenge | One install command, then the loop once more with other labels on it. Then the four faces, name, link |
-
-About 320 words. Speaking time: Giorgia 30 s, Fred 37, Yoel 43, Will 30.
-
-**Why 2:20:** the form allows 2 to 3 minutes; the organisers' last message says about 2. The two new parts cost 20 seconds. If it must be 2:00, cut "Why these three" to its picture under Fred's voice (-8), Us to 6 (-4) and Use it to 12 (-8).
-
-**Check against what is marked.** The rubric is not published; this uses the brief's four expected outputs and what the organisers said they value.
-
-| Asked for | Where |
-|---|---|
-| Quality without ground truth | 0:30, and the number at 1:30 |
-| Ranking of all predictions | 0:30, and the 3D order at 1:40 |
-| Metrics or maps of wrong regions | 0:50, the error map |
-| Strategy for expert review | 1:07, worst first, A or B; 1:50, what to correct first |
-| Domain understanding, physical meaning | 0:35 to 0:45. The weakest part: give the physical rule a clear picture |
-| Robustness | 0:55 and 1:30: what we tried and dropped, held-back images, a stated limit |
-| A closed loop | 1:07 to 1:30, 1:50, and again at the end |
-| Understood by reviewers outside the field | 0:10: say what a mask is, in pictures |
-
-**Get these right**
-
-- **"Backed by literature":** the ideas are, our exact settings are not. Say "built on published methods, tested by us". What each part rests on: `2026-12-15-targeted-literature.md`, section 7.
-- **40, 79 and 200:** 40 techniques with 79 sources (`shared/explorer/web/techniques.json`; mostly abstracts were read, so say "went through", not "read 79 papers"). 219 entries in the experiment log on 17 Dec, 42 of them dropped (`shared/explorer/web/results/experiments.json`).
-- **The 37 images:** 25 of 37, with a wide range (43 to 85% per milling sequence). Even the low end beats luck. "Bad" is more than 0.4% wrong pixels. `2026-12-17-lamella-holdout-locked.md`. Don't say "never seen", and don't say they prove that our later versions got better: read the caveats there. 3D numbers: `shared/app/mask_inbox/judge/v7/card.json`.
-- **5.5 to 3.4%:** our experiment, outside the app, with the one-mask checks that judge v7 took over from v6. The gain over random is 0.9 points (0.5 to 1.6). With 3 or 5 images it is not clear, one of the run's own checks failed, and on vesicles and mitochondria it is not proven. `shared/night2/out_closed_loop_lamella.md`.
-- **"Any lab can run it today":** yes for installing it (one command, or a container built from the code). No for trusting its Accept on their own models without checking. The code must be public first; the ready-made container is not published.
-- **Industry:** nothing was tested there, so name it as where it could go. On an object it doesn't know, it ranks and marks places, and a person decides about every image.
-- **Agreement:** the organisers said on 16 to 17 Dec that rebuilding the truth by combining the masks is against the purpose of the challenge (`2026-12-15-challenge-1.8-brief-and-data.md`, "Organiser Q&A"). Our 3D order does compare each mask with the others. So say that it picks the best mask and compares them as evidence, never that it merges or votes for a true mask.
-- **Physical rule:** use "the lamella is one piece". Not "vesicles are round": judge v7 has no such check.
-- **Tests on other data** (synapses, mitochondria, nuclei): those scores are from judges before v7, so leave them out or run v7 first.
-
-**Still open**
-
-- **The name.** Front runners on the call: JudgeMent and Truthpaste (one for, one against). Needed before anybody records.
-- **The link.** A short demo only works if people can try it, and the browser demo is not online yet. Waits for Yoel's yes.
-- **Who speaks where.** Giorgia leads the introduction (Yoel, 17 Dec). The rest is a guess from what each person built.
-- **Recording together.** One of us has to leave at about 16:30 today, so film the opening call before that.
-- Will can ask about filming at a microscope. It would suit 0:10 or the end.
+The script, what it must cover and what is safe to say: `2026-12-17-video-script.md`.
 
 ## To watch or read them again
 
