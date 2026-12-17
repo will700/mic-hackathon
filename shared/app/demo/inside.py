@@ -1,7 +1,7 @@
 """The tool inside a browser: the same Python as on a computer, run by Pyodide in a worker (inside.mjs), for somebody who opens their own
 folder in the demo, and to write the exports of our samples there. Only what a browser lacks is replaced here: threads, processes, a folder window and the codec for LZW. Everything else, from
 reading the files to the judge, the corrections and the zip, is mask_inbox as it is."""
-import concurrent.futures, csv, datetime, email.message, io, json, pathlib, re, shutil
+import concurrent.futures, datetime, email.message, io, json, pathlib, re, shutil
 
 from mask_inbox import Problem, approved, correct, exports, judging, models, readers, results, server
 
@@ -153,22 +153,6 @@ def judge_arrays(case, *more):
 
 
 judging.judge_arrays = judge_arrays
-
-
-def lamella_set(folder):
-    """The organisers' lamella folder, all of its images. key.csv says which mask a person corrected. It is never opened here, so the masks are only called A to D."""
-    def inside(name):
-        p = pathlib.PurePosixPath(name)
-        if p.is_absolute() or ".." in p.parts:
-            raise Problem("data.csv names a file outside this folder.")
-        return folder / p
-
-    with open(folder / "data.csv", newline="") as f:
-        cases = [{"id": r["image_id"], "image": inside(r["image"]), "masks": [(f"pred_{k[6:]}", inside(v)) for k, v in r.items() if k.startswith("label_") and v]} for r in csv.DictReader(f)]
-    return {"cases": cases, "guess": "lamella", "notes": [], "ours": True}
-
-
-readers.lamella_set = lamella_set
 
 
 # The files of the judges come without their comments. Their version is worked out from the files as they are in the tool, so build.py wrote it down
