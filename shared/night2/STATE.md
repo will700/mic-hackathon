@@ -26,6 +26,9 @@ worktree's `shared/night2/` (all copied here). `n2-j100-audit2` was started by t
 - Figures `shared/night2/figures/` (`figures.py`); explorer Results section + experiment list; deploy request in AGENTS.md.
 - Unrun `shared/night2/eval_holdout_locked.py` (dev dry run OK).
 
+## After 10:00 (restarted runner)
+- Checked the queue: nothing left that the runner may or should run (CPU #3 would repeat Yoel's adaptive-triage work; GPU #4 is R2, skip unless asked, and its window ended at 07:30; test-queue items need people). Logged in `deviations.md`. Runner stopped 10:10 UK.
+
 ## Next (for people)
 - Read the Night 2 Morning Report at the top of `docs/notes/2026-12-16-overnight-plan-night-2.md`. Final audit 10:05: 7 PASS, 1 FAIL (`closed_loop_lamella`, its own sanity flag).
 - Open: placenta part of `yoel-v6-own-models-volumes` (needs Will's yes to rerun); deploy request for the Results tab; holdout run needs all four.
