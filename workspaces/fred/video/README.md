@@ -20,6 +20,13 @@ hyperframes render -o out/grounded-placeholder.mp4 # about 2:42 of 1080p, 30 fps
 
 Setup (Node 22+, ffmpeg, HyperFrames): "Software" in the production plan note.
 
+**Teammates, to watch and edit it yourself:** pull `main`, install once, then open the editor in this folder.
+
+- Mac: `brew install node ffmpeg && npm install -g --allow-scripts=esbuild hyperframes && hyperframes browser ensure`
+- Linux: Node 22+ from nodejs.org or your package manager, `ffmpeg` from it too, then the same `npm install -g ...` and `hyperframes browser ensure`.
+- Then: `cd workspaces/fred/video && node build.mjs && hyperframes preview`. It opens at http://localhost:3002, plays the video, and reloads when the files change.
+- Every change to the edit is pushed to `main` straight away (Fred, 17 Dec), so `git pull` and the editor shows the newest version. Big media (footage, voices) is not in git: copy it into `assets/media/` from the team's shared folder.
+
 ## Replacing a placeholder with the real thing
 
 1. Put the media in `assets/media/` (git-ignored; clips and voices are too big for git, and Will's clips leave his workstation only with his yes).
