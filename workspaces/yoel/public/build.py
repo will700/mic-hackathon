@@ -13,7 +13,7 @@ import argparse, ast, concurrent.futures, csv, fnmatch, io, json, os, pathlib, r
 
 # ---- To fill in. Each is written here and nowhere else.
 NAME = "Grounded"  # the name of the tool. The command is the same in small letters. If the app on main still has another one, it is renamed here
-DEMO = None      # address of the browser demo
+DEMO = "https://try-grounded.vercel.app"  # address of the browser demo
 VIDEO = None     # of the video
 SUMMARY = None   # of the two pages
 # ----
@@ -238,6 +238,8 @@ def check(out, offline):
                 if m[2] and not there(m[2]): say(f, text, m.start(), f"{m[2]} is not here")
             elif m[1] not in ("main", commit()): say(f, text, m.start(), f"a link to {m[1]}")
             elif m[2] and subprocess.run(["git", "cat-file", "-e", f"HEAD:{m[2]}"], cwd=REPO, capture_output=True).returncode: say(f, text, m.start(), f"{m[2]} is not on main")
+        for m in re.finditer(rf"\b(?:uvx|uv tool (?:install|run)|pip3? install|pipx (?:install|run))(?: --?\w[\w-]*(?: \w+)?)*? {named(out)[1]}\b", text):  # on PyPI this name is a package of somebody else
+            say(f, text, m.start(), f"installs a package from PyPI that is not ours: {m[0]}")
         if f.suffix != ".md": continue
         words = re.sub(r"^```.*?^```", lambda m: "\n" * m[0].count("\n"), text, flags=re.M | re.S)
         for m in re.finditer(r"\]\(([^)\s]+)\)|<(https?://[^>\s]+)>", words):
