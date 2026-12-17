@@ -5,4 +5,4 @@ memory: 64G
 gpu: 0
 hours: 3
 outputs: workspaces/yoel/judge-v6/out
-status: pending
+status: declined (Will, 17 Dec): v7 is the shipped judge, so v6 numbers on own-model masks no longer describe what we hand in; the vesicle half already ran overnight (yoel-v6-own-models-volumes). Re-file against v7 if still wanted.
