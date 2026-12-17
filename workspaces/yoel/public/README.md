@@ -2,7 +2,7 @@
 
 _2026-12-17, Yoel with Claude. Status: the script works. The branch `submission` is not pushed yet. `main` stays as it is, and is the log of our work._
 
-`build.py` takes what a judge needs from the current commit of `main`, adds the files in `files/`, rewrites the comments that point at our notes, and checks the result. To change the public README, edit `files/README.md`. The tool's name and the links to the demo, the video and the two pages are at the top of `build.py`.
+`build.py` takes what a judge needs from the current commit of `main`, adds the files in `files/`, rewrites the comments that point at our notes, and checks the result. To change the public README, edit `files/README.md`. The links to the demo, the video and the two pages are at the top of `build.py`. The tool's name comes from the app.
 
 ## The last steps, in this order
 
