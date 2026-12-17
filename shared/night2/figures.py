@@ -77,23 +77,29 @@ def lamella():
               ("mc_diverse_1m", "Worst, diverse scenes", C["mc2"]), ("mc_diverse_patch", "Worst, diverse, patch fix", C["mc3"]),
               ("oracle", "Oracle (true worst)", C["oracle"])]
     units = {(r["fold"], r["seed"]) for r in R}
-    fig, ax = plt.subplots(figsize=(7, 4.2))
-    base = np.mean([r["val_seq_err"] for r in R if r["strategy"] == "base"]) * 100
+    fig, ax = plt.subplots(figsize=(9, 4.2))
+    def seqmean(rows):  # mean over sequences of each sequence's mean error, as in out_closed_loop_lamella.md
+        acc = collections.defaultdict(list)
+        for r in rows:
+            for sq, e in r["per_seq_err"].items():
+                acc[sq].append(e)
+        return 100 * float(np.mean([np.mean(v) for v in acc.values()]))
+    base = seqmean([r for r in R if r["strategy"] == "base"])
     ax.axhline(base, color=C["base"], lw=1.5, ls="--")
-    ax.text(10.3, base, "no fine-tuning", va="center", fontsize=8, color=INK2)
+    ax.text(3, base + 0.04, "no fine-tuning", va="bottom", fontsize=8, color=INK2)
     for s, lab, col in strats:
         ks, ms = [], []
         for k in (3, 5, 10):
-            v = [r["val_seq_err"] for r in R if r["strategy"] == s and r["budget"] == k]
+            v = [r for r in R if r["strategy"] == s and r["budget"] == k]
             if v:
-                ks.append(k); ms.append(100 * np.mean(v))
+                ks.append(k); ms.append(seqmean(v))
         ax.plot(ks, ms, "-o", color=col, lw=2, ms=6, label=lab)
     ax.set_xticks([3, 5, 10])
     ax.set_xlabel("Images corrected and added to training (K)")
-    ax.set_ylabel("Wrong pixels on held-out sequences (%)")
+    ax.set_ylabel("Wrong pixels, held-out sequences (%)")
     ax.set_title(f"Closed loop, lamella ({len(units)} fold×seed runs): which images to correct next", fontsize=10, color=INK)
     _style(ax)
-    ax.legend(frameon=False, fontsize=8)
+    ax.legend(frameon=False, fontsize=8, loc="center left", bbox_to_anchor=(1.0, 0.5))
     fig.tight_layout()
     fig.savefig(FIG / "closed_loop_lamella.png", dpi=150)
     plt.close(fig)
