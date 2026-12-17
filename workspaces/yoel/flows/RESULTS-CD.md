@@ -43,9 +43,36 @@ _2026-12-16, for Yoel, by the agent for checking and taking the results. Source:
 
 **Not done**
 - Windows and Linux. The net is in `app.yml`, which nobody has started since.
-- A real placenta volume, and ten masks for one image. The volumes were three cut-outs of vesicles (24 x 256 x 256) with three and four masks.
 - "Open" of an approved folder or an export in a window of this computer: only the download, so that no window opened on Yoel's laptop.
 - C9 in a lab, where the tool always watched the folder: by `test_watch` and `test_cases_come_in`.
 - **Known and left:** a place answered on one mask stays red on the error map of another mask, on the page and in the file alike.
 
-## Real volumes (17 Dec, in progress)
+## Real volumes (17 Dec, 00:15 to 01:10)
+
+CryoET010 with its 8 masks (65 x 512 x 512) and WL009 with its 10 (512 x 512 x 512), copied into a folder of my own, with judge v6 and the model files, on the 8-core laptop with 16 GB. Judged behind the lock.
+Walked: B7, C1 to C8, C18, D1, D2, D6, by script in the browser, and I looked at the screens.
+
+| | Vesicles, 8 masks | Placenta, 10 masks |
+|---|---|---|
+| From the start until it can be opened | 7 s | 55 and 58 s |
+| Most memory while judging | 1.5 GB | 6.2 and 6.5 GB |
+| Most memory while checking | 0.13 GB | 0.24 GB |
+| Open the image | under 1 s | 0.2 s |
+| One slice further | 16 ms | 16 ms |
+| Accept, and lists, tables and `approved` agree | 0.2 s | 0.3 s |
+| Export with every part, and the download | 0.6 s, 69 MB, 0.3 GB of memory | 2.9 s, 546 MB, 0.7 GB of memory |
+| Start the tool again | 1.4 s, nothing judged again | 1.3 to 3.3 s, nothing judged again |
+
+**As expected:** progress at once (B7; with a single image there is no time left to tell), another mask accepted than the first, undo, sent back, accepted again. `approved`, the masks and the images in the export are the lab's files, byte for byte. `ranking.csv` has all 8 and 10 masks,
+under the names of their files and in the order of the page. The error map and the mask on the screen differ from the files in 0 pixels.
+
+**Repaired:**
+1. **The first question about the placenta pointed at nothing.** Its largest mistake is one thing in space that runs through all slices, so the corners went around 93% of the slice, and A and B differed in fifty spots, also outside the corners. Now a question is about the window (at most 96 of the 256 pixels of the page) where the mistake is densest,
+   and A and B differ only between the corners (`densest()` in `judging.py`). The answer still counts for the whole place. Results judged before keep their old questions until they are judged again.
+2. "Back to place 1" lay half under the small map.
+3. "Your answers" said "You said tissue" five times. Each now names its slice.
+4. The stated size of the pictures was 0.13 MB and is 0.49 MB. Now it comes from the number of pixels, and says 0.43.
+
+**D6** was one export of each with every part; exports in a row were done on the small volume cut-outs above, not on these.
+
+**Good to know:** the page shows every 2nd slice of the vesicle volume and every 8th of the placenta, and the numbers of the slices say so. A question about tissue stays hard where the picture itself does not show a border: "Not sure, or both are wrong" is there for it.

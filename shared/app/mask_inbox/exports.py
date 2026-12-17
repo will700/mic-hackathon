@@ -118,14 +118,13 @@ class Cut:
         here = {id: (self.paths[id]["image"], self.source(id)) for id in self.accepted if id in self.paths}
         out, drawn = {}, [r["case"] for r in self.rows if r["case"].get("masks")]
         small = {c["id"]: size(self.store.path / "cases" / f"{c['file']}.masks.gz") for c in drawn}
-        sheet = {c["id"]: size(self.store.path / "cases" / f"{c['file']}.webp") for c in drawn}
         maps = [c for c in drawn if not c["masks"][c["order"][0]].get("blind")]
         red = lambda c: sum(c["masks"][c["order"][0]].get("profile", ()))  # in blocks of the page's copy. The factors are from five vesicle volumes, one of placenta and the sample
         out["masks"] = len(self.accepted), sum(size(here[id][1]) if id in here else size(self.store.approved.folder / self.names.get(id, "")) for id in self.accepted)
         out["decisions"] = len(self.rows), 120 * len(self.rows)
         out["ranking"] = sum(len(c["masks"]) for c in self.ranked()), 100 * sum(len(c["masks"]) for c in self.ranked())
         out["error-maps"] = len(maps), sum(red(c) * (3.1 + 2.6 * c["step"][1] ** .5) if c["slices"] > 1 else 3 * small[c["id"]] / len(c["masks"]) for c in maps)
-        out["pictures"] = len(drawn), sum(9 * sheet[c["id"]] * min(3, c["slices"]) / c["slices"] for c in drawn)  # of a volume three slices are drawn
+        out["pictures"] = len(drawn), sum(1.1 * 2 * c["size"][0] * c["size"][1] * min(3, c["slices"]) for c in drawn)  # two for each slice, three slices of a volume, and about a byte for each pixel: 0.9 for vesicles, 1 for the sample, 1.3 for placenta
         out["images"] = len(here), sum(size(a) for a, _ in here.values())
         return {k: (n, round(size)) for k, (n, size) in out.items()}
 
