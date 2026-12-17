@@ -15,7 +15,7 @@ function start() {
   <header class="top"><span class="grow"></span><div class="acts">${docsLink()}</div></header>
   <main class="welcome">
     ${WHAT}
-    ${RUN ? `<div class="go-on"><div><b>${esc(folderName(RUN.folder))}</b><span>${running() ? `${RUN.done} of ${plural(RUN.total, 'image')} judged` : need ? `${plural(need, 'image')} need${need === 1 ? 's' : ''} you` : 'Nothing needs you'}</span></div><a class="btn main big" href="#/">Go on${icon('next')}</a></div>` : last ? `<div class="go-on"><div><b>${esc(folderName(last))}</b><span>${esc(last)}</span></div><button class="btn main big" id="last">Go on${icon('next')}</button></div>` : ''}
+    ${RUN ? `<div class="go-on"><div><b>${esc(folderName(RUN.folder))}</b><span>${running() ? `${RUN.done} of ${plural(RUN.total, 'image')} judged` : need ? `${plural(need, 'image')} need${need === 1 ? 's' : ''} you` : 'Nothing needs you'}</span></div><a class="btn main big" href="#/">Continue${icon('next')}</a></div>` : last ? `<div class="go-on"><div><b>${esc(folderName(last))}</b><span>${esc(last)}</span></div><button class="btn main big" id="last">Continue${icon('next')}</button></div>` : ''}
     <nav class="ways" aria-label="Start">${way('play', 'Try it on sample images', 'With a short tour', `id="try" ${RUN || last ? '' : 'data-blue'}`)}
       ${way('folder', 'Open your own folder', 'Your images stay on this computer', 'href="#/open"')}
       ${way('link', 'Connect your lab', 'New images come in by themselves', 'href="#/connect"')}</nav>

@@ -37,7 +37,7 @@ function firstPage(bar, on, samples) {
     <header class="top"><span class="grow"></span><div class="acts">${docsLink()}</div></header>
     <main class="welcome">
       ${WHAT}
-      ${on ? `<div class="go-on"><div><b>${esc(on[0])}</b><span>${on[1]}</span></div><a class="btn main big" href="${on[2]}">Go on${icon('next')}</a></div>` : ''}
+      ${on ? `<div class="go-on"><div><b>${esc(on[0])}</b><span>${on[1]}</span></div><a class="btn main big" href="${on[2]}">Continue${icon('next')}</a></div>` : ''}
       <nav class="ways" aria-label="Start">${way('play', 'Try it on sample images', 'With a short tour', samples)}
         ${way('folder', 'Open your own folder', 'Your images stay on this computer', 'href="?own#/open"')}
         ${window.NOT_PUBLIC ? way('link', 'Read the docs', NOT_PUBLIC, 'href="docs/" target="_blank"') : way('link', 'Install the tool', 'For large volumes and your lab', 'href="docs/#quick-start" target="_blank"')}</nav>

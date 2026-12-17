@@ -26,7 +26,7 @@ const icon = (n, size = 16) => `<svg class="icon" width="${size}" height="${size
 const ROUTES = {
   review: { name: 'Needs you', formal: 'Review', icon: 'review' },
   accept: { name: 'Accepted', icon: 'accept' },
-  reject: { name: 'Sent back', formal: 'Rejected', icon: 'reject' },
+  reject: { name: 'Sent back', formal: 'Rejected', icon: 'x' },
 };
 const MODES = {  // how often the tool asks a person
   cautious: ['Cautious', ''], balanced: ['Balanced', ''], lenient: ['Lenient', 'More mistakes can slip through.'],
@@ -1021,7 +1021,7 @@ function tourFrame() {  // follows the lit part on every frame, so scrolling, re
   const W = innerWidth, H = innerHeight, g = 12, words = step.text(), last = step === TOUR.at(-1), says = `${tour.i} ${lost} ${flip} ${words}`, size = `${W} ${H}`;
   if (tour.shown !== says) {
     const same = tour.shown.startsWith(`${tour.i} ${lost} ${flip} `); tour.was = tour.shown.startsWith(`${tour.i} ${lost} true `); tour.shown = says;
-    tip.innerHTML = `<p class="small subtle">${TOUR[tour.i].n} of ${TOUR.at(-1).n}</p><h2 id="tour-h">${esc(words[0])}</h2>${words[1] ? `<p>${esc(words[1])}</p>` : ''}<div>${last ? (DEMO ? '<span></span>' : '<button class="link" id="tour-lab">Connect your lab</button>') : '<button class="link" id="tour-x">Skip</button>'}${step.go ? `<button class="btn main" id="tour-n">${lost ? 'Go on' : last ? 'Finish' : 'Next'}</button>` : ''}</div>`;
+    tip.innerHTML = `<p class="small subtle">${TOUR[tour.i].n} of ${TOUR.at(-1).n}</p><h2 id="tour-h">${esc(words[0])}</h2>${words[1] ? `<p>${esc(words[1])}</p>` : ''}<div>${last ? (DEMO ? '<span></span>' : '<button class="link" id="tour-lab">Connect your lab</button>') : '<button class="link" id="tour-x">Skip</button>'}${step.go ? `<button class="btn main" id="tour-n">${lost ? 'Continue' : last ? 'Finish' : 'Next'}</button>` : ''}</div>`;
     if ($('#tour-x')) $('#tour-x').onclick = () => tourEnd(true);
     if ($('#tour-lab')) $('#tour-lab').onclick = () => { memory('tour', false); location.assign('/#/connect'); };
     if (step.go) { $('#tour-n').onclick = () => { step.go(); if (tour.on && !lost) tour.i += 1; }; if (!lost && !flip) $('#tour-n').focus({ preventScroll: true }); }
