@@ -2359,7 +2359,7 @@ def test_the_look_comes_along():
         for at in ("", "sample/"):
             with urllib.request.urlopen(f"http://127.0.0.1:{server.server_address[1]}/{at}{f}") as r:
                 assert r.read() == (web / f).read_bytes(), f
-                assert ("max-age" in r.headers["Cache-Control"], r.headers["Content-Type"]) == (True, {"woff2": "font/woff2", "webp": "image/webp"}[f.split(".")[-1]]) if f.endswith(("woff2", "webp")) else "no-store" in r.headers["Cache-Control"], f
+                assert ("max-age" in r.headers["Cache-Control"], r.headers["Content-Type"]) == (True, {"woff2": "font/woff2", "webp": "image/webp", "svg": "image/svg+xml"}[f.split(".")[-1]]) if f.endswith(("woff2", "webp", "svg")) else "no-store" in r.headers["Cache-Control"], f
     assert (web / "inter.woff2").stat().st_size < 60_000, "the font grew"
     f = lambda sure: {"by": [2, 2, 0], "sure": sure}; names = ("Background", "Platinum", "Lamella", "Crack", "Vacuum")
     assert (judging.question([f(False)], names, False), judging.question([f(False)] * 4, names, False), judging.question([f(True)], names, False)) == ("No clear mistake. Check 1 place.", "No clear mistake. Check 4 places.", "Is it lamella or background?")
