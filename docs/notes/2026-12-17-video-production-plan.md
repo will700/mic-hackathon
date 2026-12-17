@@ -20,7 +20,7 @@ Nothing on the footage side has been agreed by all four yet. Will: say yes or no
 **Planned by Yoel for his own part (confirm they go in):**
 1. The loop film, recorded again with the name Grounded, no captions burnt in, twice 1080p (part 3, and again in part 5). The films now on Yoel's laptop still show the old name.
 2. One image a person corrects with "A or B?", recorded again the same way (part 3; `workspaces/yoel/clip-fix/`).
-   _Yoel, 17 Dec, 14:40: for part 3, one new film replaces 1 and 2: `yoel-part3.mp4`, **21.2 seconds**, on the cream `#f7f5ef` of the edit, no captions burnt in. What it shows and when: part 3 of `2026-12-17-video-script.md`. Fred: it fits the 21 s you have for it. The loop film is then only needed for part 5._
+   _Yoel, 17 Dec, 14:40: for part 3, one new film replaces 1 and 2: `yoel-part3.mp4`, **21.5 seconds**, on the cream `#f7f5ef` of the edit, no captions burnt in. What it shows and when: part 3 of `2026-12-17-video-script.md`. Fred: it fits the 21 s you have for it. The loop film is then only needed for part 5._
 3. The install line typed and the tool opening, about 5 s (part 5).
 4. Yoel's line-by-line shot list for part 3, with Yoel as a round picture in the bottom left corner (in the script note). Is the round picture the format for every speaker? It decides how everyone films their webcam.
 
@@ -43,7 +43,7 @@ Nothing on the footage side has been agreed by all four yet. Will: say yes or no
 
 - **Order of work: the clips come first, then the script.** Yoel films short clips of the tool doing each thing, and we write the script to fit them, not the other way round. Yoel's stuff gets done before he leaves.
 - **Steps, in order (Fred, 17 Dec, 12:50):** (1) logo drawn (Fred) and the look locked with Yoel; (2) all four agree the list of screen clips and send it to Yoel; (3) the other animations; (4) the script. Keep the script in mind throughout.
-- **Look: match the website, locked with Yoel before anything is made.** `[conflict]` (found 17 Dec, 12:50): our two websites look different. The tool Grounded and its online demo (`shared/app/mask_inbox/web/style.css`): font Inter, blue `#1d5fe0`, near-black stage `#0b0b0c`, page `#fafafa`, text `#1f1f1f`, red `#e82127`. The research site https://seg-explorer.vercel.app (`shared/explorer/web/styles.css`): IBM Plex Sans, blue `#2f6bff`, background `#f3f4f2`, green `#1f8a4c`, red `#c9372c`. Suggested: follow the tool, as most footage shows it and the end link opens its demo. Fred and Yoel decide.
+- **Look: `shared/video/frame.md`** (Yoel, 17 Dec, 14:45): the exact colours, type, spacing and motion for every clip, with do's and don'ts, code to paste and six example pictures. It takes the cream page `#f7f5ef` that Fred's edit and Yoel's film already have. **Will's clips are on white: his to change,** three lines in `look.py` do most of it. Fred leads the look, so if he changes a value, it changes there.
 - **Each person films a webcam video while recording their part,** so faces can go in later if we want.
 - **Name, degree and university stay on screen under each face** whenever that person is visible, so nobody says them aloud and the opening is shorter.
 - **A new YouTube channel with the tool's name** for the video we submit, so it looks like its own thing. Will can also post it on his own channel.
@@ -132,3 +132,5 @@ These are drafts for Fred to use, cut or restyle: Fred leads the look.
 - [ ] No private details in any footage
 - [ ] Someone who has not seen it watches it once
 - [ ] Upload Unlisted (or Public), with title, description (repo link, credits, all four names) and subtitles; put the link on the Tally form; check it logged out
+
+_17 Dec, 14:40 (Will with Claude): every clip and still for the video is on one page, playable, by part: https://claude.ai/artifact/Dwz2XubDDtpAKCPrV5kvBz (opens once Will has shared it with you). How it is made: `workspaces/will/video/README.md`._

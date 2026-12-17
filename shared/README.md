@@ -34,6 +34,10 @@ rules in `test-queue/README.md`.
 Scores any number of experiment files on the lamella dev images across all cores and prints one ranked table.
 A prototype that anyone may change. How to run it and write an experiment: `bench/README.md`.
 
+### `video/`: how every clip of our video looks
+
+`video/frame.md`: colours, type, spacing, motion, do's and don'ts, and code to paste. HyperFrames reads it by itself when it lies in the project folder.
+
 ### `explorer/`: the team's ramp-up site and data viewer
 
 **Open it: https://seg-explorer.vercel.app** (no setup, works on a phone).

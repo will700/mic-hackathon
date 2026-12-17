@@ -39,7 +39,7 @@ def one_at_a_time(f):
         return
     import msvcrt
     with open(f, "ab") as held:
-        for left in range(1000, -1, -1):
+        for left in range(3000, -1, -1):  # half a minute: a slow computer may keep a line waiting
             os.lseek(held.fileno(), 1 << 30, os.SEEK_SET)  # far behind the end, as nobody can read a byte that is locked
             try:
                 msvcrt.locking(held.fileno(), msvcrt.LK_NBLCK, 1)

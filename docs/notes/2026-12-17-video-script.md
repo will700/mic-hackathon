@@ -59,18 +59,20 @@ _Changed 17 Dec, ~14:40 (Will: "techniques oversimplifies what we tested and wha
 
 _Changed 17 Dec, 14:40, after Fred and Giorgia watched the first film and Yoel agreed: less of the app's screens, large pictures, the mask and its error map side by side, drawing as well as A or B, and an export instead of a closed loop. Draft until Yoel has said the lines aloud._
 
-*On screen: one film, 21.2 seconds, with no captions burnt in. Yoel as a round picture in the bottom left corner: it covers nothing that matters.*
+*On screen: one film, 21.5 seconds, with no captions burnt in. Yoel as a round picture in the bottom left corner: it covers nothing that matters.*
 
-**YOEL:** So this is the actual tool. It checks every mask in a folder. Good ones go through, bad ones go back, the rest come to you. Here's a mask, and its error map: red is probably wrong. Pick A or B, or just draw around it. Then export it, and any lab can plug it in.
+**YOEL:** So this is the actual tool. It checks every mask you give it. Good ones get accepted, bad ones rejected, and the rest for your review. Here's a mask, as well as its error map: red indicates probably wrong. Pick A or B, or just draw around it. Then export the results, or plug it into your autonomous lab.
+
+_His own words (17 Dec, 14:50). Only "upload" became "give it": nothing is uploaded, and he says in part 5 that the images never leave the computer._
 
 | Starts | Line | On screen |
 |---|---|---|
-| 0.0 s | So this is the actual tool. It checks every mask in a folder | The real app works through our 132 dev images, and each small picture gets the colour of its result (sped up, and the film says so) |
-| 4.6 s | Good ones go through, bad ones go back, the rest come to you | The pictures settle into three rows, which light up one after the other: 85 accepted, 9 sent back, 38 for a person, worst first |
-| 9.2 s | Here's a mask, and its error map: red is probably wrong | The first of the 38, `img_0130`: its mask, then the error map beside it, then both closer |
-| 13.3 s | Pick A or B | Two large pictures, a click on A |
-| 15.0 s | or just draw around it | A line drawn around the whole mistake in the real app, then the mask it brings up |
-| 17.8 s | Then export it, and any lab can plug it in | Export to checked masks. The lab's own microscope and model are dotted, as that part is not ours |
+| 0.0 s | So this is the actual tool. It checks every mask you give it | The real app works through our 132 dev images, and each small picture gets the colour of its result (sped up, and the film says so) |
+| 4.3 s | Good ones get accepted, bad ones rejected, and the rest for your review | The pictures settle into three rows, which light up one after the other: 85 accepted, 9 rejected, 38 for review, worst first |
+| 9.0 s | Here's a mask, as well as its error map: red indicates probably wrong | The first of the 38, `img_0130`: its mask, then the error map beside it, then both closer |
+| 13.6 s | Pick A or B | Two large pictures, a click on A |
+| 15.1 s | or just draw around it | A line drawn around the whole mistake in the real app, then the mask it brings up |
+| 17.7 s | Then export the results, or plug it into your autonomous lab | Export to checked masks. The lab's own microscope and model are dotted, as that part is not ours |
 
 The film is on Yoel's laptop: `data/_work/films/yoel-part3.mp4`. `yoel-part3-words.mp4` is the same with his words on it, only to read along with. How to make it again, or move the cuts to his voice: `workspaces/yoel/part3-film/README.md`. The ranking is not in this part any more, so it needs a clear picture in part 2, under Fred's "it ranks them": the brief asks for it.
 
@@ -145,7 +147,7 @@ Made by people, a bit artistic, with a soundscape and no AI look. Lean on being 
 - **"About 99% of their pixels":** the model masks match the corrected one on 99.7% of pixels in the middle case, and differ from each other by about the same (`2026-12-15-lamella-signal-sweep.md`). Lamella only.
 - **Our own neural network:** on the given masks it led 83% to 60%; on masks from our eight other models it was 5.6 points behind judge v6, but the range includes no difference (-13.0 to +1.9). So "its lead disappeared", not "it failed" or "it overfit". It is left out of the tool; whether we hand it in separately is still open in `AGENTS.md`.
 - **A or B, and drawing, in part 3:** real, on `img_0130`. The tool had put the worst of the three masks first (1.5% of its pixels wrong) and marked the wrong part red. One outline around the mistake, named "Background", brings up a mask with 0.2% wrong. The film says "The better mask comes out on top". So don't say here that the tool picked the right mask by itself. Checked again on the app of 17 Dec, 14:28 (`a32e5f42`) with a line around the whole mistake: the same result. A volume cannot be corrected, only ranked.
-- **"Any lab can plug it in":** true for our side. The app takes images from other software and sends decisions back (`shared/app/mask_inbox/docs/sending-images.md`, `receiving-decisions.md`). We have not connected a real microscope or model, so don't say that the loop runs. **Don't use the A or B part of the long film `loop-v3.mp4`:** four of the first five answers on `img_0022` are wrong by the key, and it ends on a worse mask (4,250 wrong pixels) than the tool had put first (916).
+- **"Plug it into your autonomous lab":** true for our side. The app takes images from other software and sends decisions back (`shared/app/mask_inbox/docs/sending-images.md`, `receiving-decisions.md`). We have not connected a real microscope or model, so don't say that the loop runs. **Don't use the A or B part of the long film `loop-v3.mp4`:** four of the first five answers on `img_0022` are wrong by the key, and it ends on a worse mask (4,250 wrong pixels) than the tool had put first (916).
 - **Fewer clicks than redrawing:** nobody has timed it and nobody outside the team has used it. "Feels like a big step" is fine. "Saves hours" or "ten times faster" is not.
 
 **Still open**
