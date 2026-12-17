@@ -161,6 +161,10 @@ def test_binary_masks_and_volumes():
     assert p["size"] == (number == 1).sum() > .95 * m[0].sum() and p["z"] == 7 and max(p["box"][2] - p["box"][0], p["box"][3] - p["box"][1]) <= judging.WINDOW and p["box"][0] < 62 and p["box"][1] < 152 and p["box"][2] > 98 and p["box"][3] > 188, p
     assert "tangled" not in p  # lines, but few pieces. With fifty crumbs around it, it is called tangled
     m[0, 7, 100:148:4, 62:98:4] = 1; m[0, 6, 100:148:4, 62:98:4] = 1; m[0, 5:8, 100:148, 62] = 1; m[0, 5, 100:148:4, 62:98] = 1; p = judging.places(m[0] > 0, m, 0, 60, (m[0] > 0).astype(float))[0][-1]; assert p.get("tangled") is True and p["size"] > 80_000, p
+    # three masks of a volume that overlap too little: the page finds the limit in the judge's sentence, and shows that and no score
+    from mask_inbox.judge import v7 as j
+    x = j.judge(np.zeros((20, 40, 40), np.float32), [np.roll(np.pad(np.ones((8, 16, 16), np.uint8), ((6, 6), (12, 12), (12, 12))), 6 * k, 2) for k in range(3)], "vesicle"); assert x["verdict"]["balanced"] == "review" and re.search(r"Below .* the tool asks you", x["why"]) and not j.cuts("vesicle", 3), x["why"]
+    assert "/Below .* the tool asks you/" in (HERE / "mask_inbox/web/app.js").read_text(encoding="utf-8")
     # beside a place that one can read, the tangled one gets the last number, in the list and in the picture. How many are asked about is the same number on the page
     m[0, 12:17, 34:46, 226:232] = 1; found, number = judging.places(m[0] > 0, m, 0, 60, (m[0] > 0).astype(float)); assert len(found) > 1 and [bool(x.get("tangled")) for x in found] == [False] * (len(found) - 1) + [True] and all((number == n + 1).sum() == x["size"] for n, x in enumerate(found)), found
     assert number[14, 40, 229] == 1 and int(re.search(r"const ROUND = (\d+)", (HERE / "mask_inbox/web/app.js").read_text(encoding="utf-8"))[1]) == judging.ASKED

@@ -213,7 +213,7 @@ img_0127,3,3,model_3,25.0,96.5,2,False,25.0,100.0,99.7
 | `rank` | 1 is the best mask of this image, for the tool alone. Your answers do not change it. Equal masks share a rank, and [where there is no order](your-folder.md#one-or-two-masks) all have 1 |
 | `mask`, `source` | The mask's number on the page, and its folder name |
 | `rank_score` | 0 to 100. It only puts the masks of **one** image in order |
-| `quality` | 0 to 100. It means the same for every image. Empty if the tool cannot tell. This is the score on the page |
+| `quality` | 0 to 100. It means the same for every image. Empty if the tool cannot tell. This is the score on the page. A volume is accepted by how much its masks overlap, so one that needs you can have 100 here, and the page then names that limit |
 | `places_to_check` | How many places in this mask the tool doubts, at most 24 |
 | `placeholder_scores` | As in `decisions.csv` |
 | All columns after that | One for each reason, 0 to 100, higher is better. Empty if it could not be worked out |

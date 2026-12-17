@@ -164,6 +164,7 @@ const best = (c) => c.masks[c.order[0]];
 // something else. With fewer than two others nothing can be sure, and it asks about the biggest. Why: workspaces/yoel/review-order/EVAL.md
 const ROUND = 6, MOST = 24,  // MOST: the tool keeps no more than these (judging.py)
   compared = (c) => c.masks.length > 2,
+  byOverlap = (c) => c.verdict[mode] === 'review' && !c.cuts && /Below .* the tool asks you/.test(c.limit),  // a volume: its limit is on the overlap, and the score can be 100 there. So the page says that limit, and no score
   even = (c) => c.masks.length > 1 && c.masks.every((m) => m.rank_score === c.masks[0].rank_score);  // the judge puts none of them first
 const first = (c, m) => Math.min(ROUND, compared(c) ? m.flags.filter((f) => f.sure).length : m.flags.length);
 // For the order of the list: the area of the sure places, and after those the images without any
@@ -308,7 +309,7 @@ function fresh_() {
 }
 const listing = () => { const list = inRoute(tab); return list.length ? `${columns()}<ol class="list">${list.map(row).join('')}</ol>` : empty(); };
 const row = (c) => {
-  const a = said(c), m = c.masks.length && best(c), f = m ? first(c, m) : 0, r = route(c), q = m ? m.quality : null;
+  const a = said(c), m = c.masks.length && best(c), f = m ? first(c, m) : 0, r = route(c), q = m && !byOverlap(c) ? m.quality : null;
   const line = a.outcome === 'accept' ? `You: mask ${a.mask + 1}${a.like ? `, like ${short(a.like)}` : ''}${a.corrected ? `, corrected in ${plural(a.corrected.places, 'place')}` : ''}` : a.outcome === 'reject' ? `You: ${STEP[a.next].toLowerCase()}${a.again ? `. ${AGAIN}` : ''}`
     : held(c) || (r !== 'review' ? '' : c.why === c.limit ? 'Look for yourself' : c.why.replace(/^(The masks disagree\. )?Is it /, '').replace(/(No clear mistake)\. .*/, '$1').replace(/\.$/, '').replace(/^\w/, (x) => x.toUpperCase()));  // the judge's own long sentence is under "What the tool checked"
   const done = Object.keys(a.flags || {}).filter((k) => k.startsWith(`${c.order[0]}:`) && +k.split(':')[1] < f).length, top = c.order.slice(0, 3).map((i) => i + 1).join(', ');
@@ -805,9 +806,9 @@ function caseView(c, checking) {
       <div class="line"><i style="left:${no}%"></i><i style="left:${yes}%"></i><u class="on" style="left:${q}%"></u></div></div>`;
   };
   const ranking = () => {
-    const t = asked(), on = sel(), why = `${on === c.order[0] && c.limit && !c.problem && !best(c).blind ? `<p class="small">${esc(c.limit)}</p>` : ''}${checks(c.masks[on])}`;
+    const t = asked(), on = sel(), lies = byOverlap(c), why = `${on === c.order[0] && c.limit && !c.problem && !best(c).blind && !lies ? `<p class="small">${esc(c.limit)}</p>` : ''}${checks(c.masks[on])}`;
     const q = best(c).quality;
-    return `${ranked()[0] !== c.order[0] || q == null ? '' : `<h3>Score</h3><p class="one-score"><b class="num">${pc(q)}</b> of 100</p>${scale()}`}
+    return `${ranked()[0] !== c.order[0] || q == null ? '' : lies ? `<h3>Why it asks you</h3><p class="small because">${esc(c.limit)}</p>` : `<h3>Score</h3><p class="one-score"><b class="num">${pc(q)}</b> of 100</p>${scale()}`}
       ${c.masks.length > 1 ? `<h3 id="rank-h">${t ? 'Ranking by your answers' : even(c) ? 'Masks, in no order' : 'Ranking'}</h3><div class="rank" role="radiogroup" aria-labelledby="rank-h">
       ${ranked().map((j) => { const x = c.masks[j], w = tally(c, j); return `<button role="radio" aria-checked="${j === on}" data-mask="${j}"><b>Mask ${j + 1}</b>${x.source ? `<small>${esc(x.source)}</small>` : ''}${t ? `<small>fits ${w.right} of ${w.right + w.wrong}</small>` : ''}</button>`; }).join('')}</div>` : ''}
       ${why ? `<details ${st.open ? 'open' : ''} id="checks"><summary>What it checked${icon('down')}</summary>${why}</details>` : ''}`;
