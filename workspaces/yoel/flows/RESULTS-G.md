@@ -1,6 +1,6 @@
 # Flows, group G: the demo on the web
 
-_2026-12-17, 03:00, for Yoel, by agent D. How: a script in a real Chrome on the last build, commit `f1250591` (judge v6, the last round of the tour, the volumes judged again), served from this laptop. Status: all pass._
+_2026-12-17, 04:00, for Yoel, by agent D. How: a script in a real Chrome on the last build, commit `083917d1` (judge v6, the clear place of a volume asked first), served from this laptop. Status: all pass. The tour was walked one way at each size on this build; all ways, and the organisers' whole folder, on the one before (`f1250591`), which differs in the order of questions about volumes and in the docs._
 
 | | Result | Seen |
 |---|---|---|
@@ -18,4 +18,4 @@ _2026-12-17, 03:00, for Yoel, by agent D. How: a script in a real Chrome on the 
 
 **The organisers' whole lamella folder** (169 images, as it comes): judged in the browser in 4.5 minutes, no error.
 
-**Not happy with:** the first placenta question. A and B are both tangled, and somebody new cannot tell which is better; the second one is clear.
+**Repaired since:** the first placenta question was a tangle of lines; now a clear place comes first.
