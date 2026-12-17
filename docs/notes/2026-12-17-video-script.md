@@ -10,7 +10,16 @@ Change any line that doesn't sound like you; keep the numbers and the limits as 
 
 ### 1. Us, then the problem (Giorgia)
 
-*On screen: four windows join a call. Names and places in small text.*
+*On screen: four windows join a call, two by two. Under each face a caption fades in as that person says their name: name in bold, then degree and university. All four stay up until "three days building [NAME]", about five seconds, so they can be read.*
+
+| Caption | Second line (Yoel's idea, 17 Dec). `[?]` each of us: correct your own |
+|---|---|
+| **Giorgia Riley** | PhD [subject], Oxford |
+| **Fred Levy** | [degree] Physics, Manchester |
+| **Will Talbott** | PhD [subject], Manchester |
+| **Yoel Gal** | BSc Computer Science, Manchester |
+
+*Added in editing (HyperFrames), not while recording. When you film, sit so that the bottom fifth of your window is empty, and turn off the names that the call itself shows.*
 
 **GIORGIA:** Hi, I'm Giorgia.
 
@@ -111,5 +120,6 @@ Made by people, a bit artistic, with a soundscape and no AI look. Lean on being 
 - **The name.** Front runners on the call: JudgeMent and Truthpaste (one for, one against). Needed before anybody records.
 - **The link.** A short demo only works if people can try it, and the browser demo is not online yet. Waits for Yoel's yes.
 - **Who speaks where.** Giorgia leads the introduction (Yoel, 17 Dec). The rest is a proposal. Will can swap with whoever wants the results.
+- **The captions in part 1.** Degree and subject of all four, in the same pattern and short enough for one line.
 - **Recording together.** One of us has to leave at about 16:30 today, so film the opening call before that.
 - Will can ask about filming at a microscope. It would suit 0:10 or the end.
