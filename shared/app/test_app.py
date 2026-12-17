@@ -2658,9 +2658,9 @@ def test_one_or_two_masks():
     # three masks of which two are the same count as two. And with three, red is only where another mask says something else
     f_ = folder("twins", 1); shutil.copy(f_ / "masks/model_1/c0.tif", f_ / "masks/model_2/c0.tif"); c_ = go(f_).cases["c0"]; assert set(c_["verdict"].values()) == {"review"} and all(m["blind"] for m in c_["masks"]) and c_["why"].startswith("Only 2 of the 3 masks are different."), c_
     # two masks of a volume: no order, also not in the file, and it opens on the slice with the most of the mask, as the middle one may hold nothing of it
-    g = TMP / "off the middle"; top_ = (zz - 12) ** 2 + (yy - 150) ** 2 + (xx - 100) ** 2 < 90; save(g / "images/v.tif", (rng.normal(0, 1, ball.shape) - top_).astype(np.float32)); [save(g / f"masks/m{k}/v.tif", np.roll(top_, k, 2).astype(np.uint8)) for k in (0, 1)]
+    g = TMP / "off the middle"; z_, y_, x_ = np.ogrid[:70, :300, :260]; top_ = (z_ - 12) ** 2 + (y_ - 150) ** 2 + (x_ - 100) ** 2 < 90; save(g / "images/v.tif", (rng.normal(0, 1, top_.shape) - top_).astype(np.float32)); [save(g / f"masks/m{k}/v.tif", np.roll(top_, k, 2).astype(np.uint8)) for k in (0, 1)]
     s_ = go(g, object="vesicle"); c_ = s_.cases["v"]; assert c_["start"] == 6 and c_["slices"] == 35 and c_["limit"] == "With two masks, the tool cannot say where they are wrong. With three or more it can compare. Look for yourself.", c_
-    assert [r["rank"] for r in csv.DictReader(io.StringIO(s_.csv(s_.table("scores"))))] == ["1", "1"]
+    assert [r["rank"] for r in csv.DictReader(open(g / "results/scores.csv"))] == ["1", "1"]
     a = np.frombuffer(gzip.decompress((go(folder("three red", 1)).path / "cases/c0.masks.gz").read_bytes()), "<u2").reshape(3, -1); assert ((a >> 10).any()) and all(len(set(f__["by"])) > 1 for m in go(TMP / "three red").cases["c0"]["masks"] for f__ in m["flags"])
     # a judge of their own, and three masks, are not touched by this
     all_red = judge_file("red", "def judge(image, masks, *a):\n    r = good(image, masks, None, v='review')\n    for x in r['masks']: x['map'] = np.ones(image.shape)\n    return r\n"); assert go(f, TMP / "own-red", spec=all_red).cases["c0"]["masks"][0]["flags"]
