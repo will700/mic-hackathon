@@ -71,7 +71,9 @@ With the visitor's own folder, it is the same judge as in the installed tool: ju
 - The results are in the page only. It warns before it is closed, until an export, the approved masks or a table are saved.
 - Of the organisers' lamella folder it shows all images, and the four masks as `pred_A` to `pred_D`. `key.csv`, which says which one a person corrected, is never opened.
 
-Measured on 16 Dec, on an 8-core laptop in Chrome. The results were the same as from the tool to the last bit on 20 lamella images, and in the engines of Safari and Firefox on 6 more.
+With judge v7, compared on 17 Dec in Chrome: 7 lamella images and 3 vesicle volumes, with one, two, three and eight masks. Ranks, verdicts, sentences, places and error maps were the same as from the tool.
+
+Measured on 16 Dec, on an 8-core laptop in Chrome, with the judge before. The results were the same as from the tool to the last bit on 20 lamella images, and in the engines of Safari and Firefox on 6 more.
 
 ## Rights
 
