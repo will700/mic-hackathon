@@ -1,0 +1,73 @@
+# Making our video: start here
+
+_17 Dec 2026, Yoel with Claude, written so that anybody can go on from here. Status: the film is whole and voiced by a machine. Our own voices and faces are still missing._
+
+The video is **two minutes at most**, and due with everything else on 17 Dec, 11:59 PM US Eastern (05:00 UK time on 18 Dec).
+
+## Which file is for what
+
+| You want to | Go to |
+|---|---|
+| Change what is **said** | `docs/notes/2026-12-17-video-script.md`. Only the lines that start with a name in bold are spoken. The section "Get these right" says which claims are safe |
+| Change what is **shown, and when** | `workspaces/fred/video/timeline.json`, then `node build.mjs` there. Its `README.md` explains the rest |
+| Make a picture fit a sentence | [words-and-pictures.md](words-and-pictures.md): the rules, and a check for each scene |
+| Make a clip **look and move** like the others | [frame.md](frame.md) |
+| Change the scenes in HTML | `scenes/` here (sections 1c to 4c), and `workspaces/yoel/part3-film/` (the tool) |
+| Change Will's clips | `workspaces/will/video/` |
+| **Record** your face and voice | [recording.md](recording.md), with [teleprompter.html](teleprompter.html) |
+| See who does what | `docs/notes/2026-12-17-video-production-plan.md` |
+
+## How to work on it
+
+1. Pull `main`. Say in `AGENTS.md`, under "Open questions", which sections you take. Two agents on one scene lose each other's work.
+2. Write the sentence first, then the picture, then the timing. Doing it the other way round gave us 37 second films in 13 second slots.
+3. Look at stills before you draw a whole clip. A sheet of 12 to 16 small stills shows most mistakes in a minute:
+   `ffmpeg -i film.mp4 -vf "fps=1,scale=480:-1,tile=6x5" -frames:v 1 sheet.jpg`
+4. Then look at two or three frames at full size, and watch it once with sound.
+5. Push, and remove your line from `AGENTS.md`.
+
+## Set up a Mac, about five minutes (done on Yoel's on 17 Dec)
+
+```
+brew install node ffmpeg cairo
+npm install -g --allow-scripts=esbuild hyperframes && hyperframes browser ensure
+uv venv ~/.cache/hyperframes/tts-venv --python 3.12
+uv pip install --python ~/.cache/hyperframes/tts-venv/bin/python kokoro-onnx soundfile      # the machine voice
+cd workspaces/fred/video && node build.mjs && hyperframes render -o out/grounded.mp4
+```
+
+**Will's clips are not in git, but most can be made on any computer that has the data:**
+`cd workspaces/will/video && DYLD_FALLBACK_LIBRARY_PATH=/opt/homebrew/lib uv run clips.py 1b_name_card 1a_captions 5b_install 5c_end_card`. They land in `data/_work/video/clips/`. Copy them to `workspaces/fred/video/assets/media/`. On a Mac, the first part of that line is needed for the logo to be found. Make them one after the other: several at once overwrite each other's font file.
+
+## What we learned, so you don't have to
+
+**The film**
+- A clip that is too long for its slot must be cut or made again, never sped up. Above 1.2 times the speed nobody can read it.
+- Ask for each scene: what is the one thing to look at? If there are two, make two scenes.
+- App screens need somebody who knows the app. Crop to the part that matters, or draw it simply, and keep the real data.
+- Everything on screen gets read, also a column nobody meant to show. Giorgia and Fred stopped at "Places 4" and "35 of 100" before they saw the picture.
+- What changes on screen has to match what the viewer is shown to cause it. A line drawn around half of a mistake that then vanishes completely looks fake.
+- Put a scene in the middle. An empty side "for the speaker" looks like a mistake until the speaker is there.
+- People say about 2.7 words a second, the machine voice about 3.4. So **300 words is the most that fits in two minutes** with real voices, however well the machine version fits.
+
+**The voice**
+- Use our own. The machine voice only holds the place. It does not know which word matters.
+- Cut the pictures to the voice, not the other way round. Every scene here has a list of times at the top for that.
+- Upload captions to YouTube as a file. Don't burn them in.
+
+**Honesty.** The judges may know the data better than we do.
+- Never change a number, a score or an answer to make a picture nicer.
+- If something is sped up, replayed or only an example, say so in small text.
+- Use dev images only, never the 37 held-back ones (`shared/splits/`), except for the results counted on them.
+- "Upload" is the wrong word for the tool: images stay on the computer, and we say so.
+
+## Before it is handed in
+
+- [ ] Under two minutes with our real voices
+- [ ] Each of the four has recorded their lines, and their name for the opening
+- [ ] Every sentence passes the check in [words-and-pictures.md](words-and-pictures.md)
+- [ ] Every number is in "Get these right" in the script note
+- [ ] The ranking, the error map and the review order can all be seen: the brief asks for them
+- [ ] Somebody who has never seen it watches it once and says what the tool does
+- [ ] On YouTube, with captions as a file, and opened once while logged out
+- [ ] The link is in the form, and in place of `[VIDEO LINK]` in the README of the `submission` branch

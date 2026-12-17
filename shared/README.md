@@ -36,6 +36,8 @@ A prototype that anyone may change. How to run it and write an experiment: `benc
 
 ### `video/`: how every clip of our video looks, and how to record yourself
 
+**`video/README.md`: start here to work on the video.** Which file is for what, how to set up and render, what we learned, what is left.
+
 `video/frame.md`: colours, type, spacing, motion, do's and don'ts, and code to paste. HyperFrames reads it by itself when it lies in the project folder.
 
 `video/words-and-pictures.md`: how to make the voice and the picture help each other, with a check for every scene.
