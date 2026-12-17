@@ -7,7 +7,7 @@
 | **Vesicles:** order of the 8 masks of a volume | 0.98 on 5 volumes (0.95 to 1.00). The best mask is first in 4 of 5 | [volumes.py](volumes.py) | [volumes.md](volumes.md) |
 | **Placenta:** order of the 10 masks | 0.96 on 2 volumes (0.95 and 0.96). The best mask is first in both | The same | The same |
 | **Retraining:** 10 images that our checks helped to choose, against 10 by chance | Error from 5.5% to 3.1%, against 3.8%. The gain over chance is 0.7 points (0.4 to 1.0) | [retrain.py](retrain.py), [its parts](retrain_parts.py) | [retrain.md](retrain.md), [with 3 and 5 images](retrain_3_and_5.md) |
-| **Other models:** bad masks among the accepted ones, with three masks | Lamella 50% (25 to 78%), vesicles 22% (10 to 35%) | Not here: it needs the masks of models that we trained | [lamella](other_models_lamella.md), [vesicles](other_models_vesicles.md) |
+| **Other models:** bad masks among the accepted ones, with three masks | Lamella 50% (25 to 78%), vesicles 22% (10 to 35%) | Not here: it needs the masks of models that we trained. Measured with the version before v7, which has the same limits | [lamella](other_models_lamella.md), [vesicles](other_models_vesicles.md) |
 
 Ranges are 95%, from drawing the milling series, or the volumes, again by chance.
 

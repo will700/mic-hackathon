@@ -70,7 +70,7 @@ Then `maskcheck FOLDER` shows the same results in your browser.
 
 **Know the limits:**
 
-- **Do not trust an Accept on masks from models it has not seen.** There, about half of the accepted lamella masks were bad, and a fifth of the vesicle masks.
+- **Do not trust an Accept on masks from models it has not seen.** There, about half of the accepted lamella masks were bad, and a fifth of the vesicle masks. We measured this with the version before this one, which has the same limits.
 - **These are small tests.** We kept the 37 images back while we set the limits. Only 7 volumes have a published answer.
 - **It needs three masks or more.** With one or two, a person decides. Lamella masks still get an order, masks of volumes do not.
 - **If all masks share a mistake, it cannot see it.**
@@ -79,7 +79,7 @@ Then `maskcheck FOLDER` shows the same results in your browser.
 
 ## How it works
 
-It asks three questions about each mask, and compares it with the others as evidence. It never merges them into a new one.
+It asks three questions about each mask. It compares the masks, and never gives out a merged one.
 
 1. **Does it fit the image?** It learns from the image how each material looks where all masks agree, and checks the places where they differ. It decides the first place for lamellae, and how much a placenta mask counts.
 2. **Is it physically possible?** A lamella is one slab, so a mask that shows it in pieces goes behind. Volumes have no such check.
