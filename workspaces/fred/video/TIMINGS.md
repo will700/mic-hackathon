@@ -1,6 +1,6 @@
 # Video timings (made by build.mjs; do not edit by hand)
 
-Words from `docs/notes/2026-12-17-video-script.md`, spoken by the AI voice (or estimated at 2.7 words a second without it), plus a silent hold per section. Total **2:09**.
+Words from `docs/notes/2026-12-17-video-script.md`, spoken by the AI voice (or estimated at 2.7 words a second without it), plus a silent hold per section. Total **2:10**.
 
 | Time | Length | Section | Speaker | Voice | Picture | Note |
 |---|---|---|---|---|---|---|
@@ -10,7 +10,7 @@ Words from `docs/notes/2026-12-17-video-script.md`, spoken by the AI voice (or e
 | 0:25–0:57 | 32 s | 2a. The search | Fred | 32.0 s | s2a-preview | **voice too long for its slot** |
 | 0:57–1:08 | 11.3 s | 2b. Where to read more, and what comes out | Fred | 11.3 s | s2b-preview | **voice too long for its slot** |
 | 1:08–1:29 | 20.8 s | 3. The tool | Yoel | 20.8 s | s3-square | **voice too long for its slot** |
-| 1:29–1:45 | 16.3 s | 4a. Tiny mistakes: 68% | Will | 16.3 s | s4a-preview | **voice too long for its slot** |
-| 1:45–1:57 | 11.7 s | 4b. What it accepts on its own | Will | 11.7 s | s4b-preview | **voice too long for its slot** |
-| 1:57–2:03 | 5.6 s | 5b. Any lab can run it | Yoel | 5.5 s | s5b-square | **voice too long for its slot** |
-| 2:03–2:09 | 5.8 s | 5c. End card | Giorgia | 5.8 s | s5c-preview | **voice too long for its slot** |
+| 1:29–1:45 | 16 s | 4a. Tiny mistakes: 68% | Will | 15.9 s | s4a-preview | **voice too long for its slot** |
+| 1:45–1:58 | 13 s | 4b. What it accepts on its own | Will | 13.0 s | s4b-preview | **voice too long for its slot** |
+| 1:58–2:04 | 5.6 s | 5b. Any lab can run it | Yoel | 5.5 s | s5b-square | **voice too long for its slot** |
+| 2:04–2:10 | 5.8 s | 5c. End card | Giorgia | 5.8 s | s5c-preview | **voice too long for its slot** |

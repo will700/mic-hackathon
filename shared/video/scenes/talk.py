@@ -57,12 +57,14 @@ def where(cut,x):
     for a,b,t in cut:
         if x<b:return round(t+max(0,x-a),3)
     return cut[-1][2]+cut[-1][1]-cut[-1][0]
-def face(src,cut,end,crop,flip,out):
+def face(src,cut,end,crop,flip,out,free=9):
+    """free: how long the speaker stays silent after the last piece. The picture runs on only that long and then holds, so nobody is seen
+    starting their next sentence without a sound (Will, 17 Dec)"""
     x,y,s=crop;f=[]
     for i,(a,b,t) in enumerate(cut):
-        z=s/(ZOOM if i%2 else 1);nxt=cut[i+1][2] if i+1<len(cut) else end;hold=max(0,nxt-t-(b-a));k=f"trim={a}:{b+hold+(SOFT if i+1<len(cut) else 0)},setpts=PTS-STARTPTS"
+        z=s/(ZOOM if i%2 else 1);nxt=cut[i+1][2] if i+1<len(cut) else end;hold=max(0,nxt-t-(b-a));k=f"trim={a}:{b+(hold+SOFT if i+1<len(cut) else min(hold,free))},setpts=PTS-STARTPTS"
         f.append(f"[0:v]{k},{'hflip,' if flip else ''}crop={z:.0f}:{z:.0f}:{x+(s-z)/2:.0f}:{y+(s-z)*.45:.0f},scale=600:600,setsar=1,fps=30,format=yuv420p,settb=AVTB[v{i}];[0:a]atrim={a}:{b},asetpts=PTS-STARTPTS,afade=t=in:d=0.012,afade=t=out:st={b-a-.02:.3f}:d=0.02{f',apad=pad_dur={hold:.3f}' if hold>.001 else ''}[a{i}]")
-    n=len(cut);first=cut[0][2];lead=f"tpad=start_duration={first}:start_mode=clone"
+    n=len(cut);first=cut[0][2];lead=f"tpad=start_duration={first}:start_mode=clone:stop_duration={end:.2f}:stop_mode=clone"
     if SOFT:join=''.join(f"[{'v0' if i==1 else f'x{i-1}'}][v{i}]xfade=transition=fade:duration={SOFT}:offset={cut[i][2]-first:.3f}[{'v' if i==n-1 else f'x{i}'}];" for i in range(1,n))+('[v0]null[v];' if n==1 else '')+''.join(f'[a{i}]' for i in range(n))+f'concat=n={n}:v=0:a=1[a]'  # the old piece runs on a moment under the new one
     else:join=''.join(f'[v{i}][a{i}]' for i in range(n))+f'concat=n={n}:v=1:a=1[v][a]'
     run('ffmpeg','-v','error','-y','-i',src,'-filter_complex',';'.join(f)+';'+join+f';[v]{lead}[w];[a]adelay={int(first*1000)}:all=1,highpass=f=75,afftdn=nf=-28,loudnorm=I=-16:TP=-1.5:LRA=8[b]','-map','[w]','-map','[b]','-ar','48000','-t',end,'-c:v','libx264','-crf','18','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-movflags','+faststart',out)
@@ -105,7 +107,7 @@ if __name__=='__main__':
             P=pieces(v,*edge(v,H,ranges[0][0],ranges[-1][1]));t=.25;cut=[]
             for a,b in P:cut.append((a,b,t));t+=b-a
             end=round(t+.45,2);say=[[where(cut,H[a][1]),where(cut,H[b][2])] for a,b in ranges]
-        end=round(end+float(arg('--tail',0)),2);raw=H[ranges[-1][1]][2]-H[ranges[0][0]][1];print(f'{sec}: {raw:.1f} s of talking cut to {end} s, from {cut[0][0]:.2f} to {cut[-1][1]:.2f} s of the recording, {len(cut)} pieces'+(', cuts at '+', '.join(f'{c[2]:.1f}' for c in cut[1:]) if len(cut)>1 else ''));face(src,cut,end,crop,'--flip' in sys.argv,out/f'{sec}-face.mp4')
+        end=round(end+float(arg('--tail',0)),2);raw=H[ranges[-1][1]][2]-H[ranges[0][0]][1];print(f'{sec}: {raw:.1f} s of talking cut to {end} s, from {cut[0][0]:.2f} to {cut[-1][1]:.2f} s of the recording, {len(cut)} pieces'+(', cuts at '+', '.join(f'{c[2]:.1f}' for c in cut[1:]) if len(cut)>1 else ''));k=int(cut[-1][1]*100);free=max(0,next((j for j in range(k,len(v)) if v[j]),len(v))/100-cut[-1][1]-.12);face(src,cut,end,crop,'--flip' in sys.argv,out/f'{sec}-face.mp4',free)
         if sec=='s3':
             a,b=ranges[4];half=next((H[i][1] for i in range(a+3,b) if heard[i]=='or' and heard[i+1]!='b'),(H[a][1]+H[b][2])/2)
             new=[0,say[2][0]-.12,say[3][0]-.12,say[4][0]-.15,where(cut,half)-.1,say[5][0]-.05,end];run('node',REPO/'workspaces/yoel/part3-film/render.mjs',work/'part3-source',tmp/'s3.mp4','--new='+json.dumps([round(x,2) for x in new]))
