@@ -1,6 +1,6 @@
 # Lamella learning curve, PARTIAL (20 of 25 fold x seed units complete)
 
-Units used (fold, seed): [(0, 0), (0, 1), (0, 2), (0, 3), (0, 4), (1, 0), (1, 1), (1, 2), (1, 3), (1, 4), (2, 0), (2, 1), (3, 0), (3, 1), (3, 2), (3, 3), (3, 4), (4, 0), (4, 1), (4, 2)]. Rows read: 484. Same maths as `closed_loop_lamella_curve.py`; no receipt. Held-out wrong pixels, mean over sequences; difference to random in pp with a 95% sequence-bootstrap CI (negative = fewer wrong pixels than random).
+Units used (fold, seed): [(0, 0), (0, 1), (0, 2), (0, 3), (0, 4), (1, 0), (1, 1), (1, 2), (1, 3), (1, 4), (2, 0), (2, 1), (3, 0), (3, 1), (3, 2), (3, 3), (3, 4), (4, 0), (4, 1), (4, 2)]. Rows read: 487. Same maths as `closed_loop_lamella_curve.py`; no receipt. Held-out wrong pixels, mean over sequences; difference to random in pp with a 95% sequence-bootstrap CI (negative = fewer wrong pixels than random).
 
 | K | Strategy | Held-out seq error | Δ vs random (pp, 95% CI) | fold×seed runs beating random |
 |---:|---|---:|---|---:|

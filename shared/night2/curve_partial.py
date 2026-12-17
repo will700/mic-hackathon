@@ -30,7 +30,13 @@ ORDER = ["base", "random", "arrival", "mc_worst_1m", "mc_diverse_1m", "mc_divers
 
 
 def main():
-    rows = [json.loads(l) for l in open(ROWS)]
+    rows, seen = [], set()
+    for l in open(ROWS):  # keep the first row per (fold, seed, budget, strategy, draw): two processes may overlap
+        r = json.loads(l)
+        key = (r["fold"], r["seed"], r["budget"], r["strategy"], r["draw"])
+        if key not in seen:
+            seen.add(key)
+            rows.append(r)
     by_unit = defaultdict(list)
     for r in rows:
         by_unit[(r["fold"], r["seed"])].append(r)
