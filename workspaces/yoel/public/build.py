@@ -272,6 +272,7 @@ def main():
     if git("status", "--porcelain").strip(): print("Some changes here are not committed, so they are not in it.")
     kept(out); change(out); every = check(out, a.log, a.offline)
     print(f"{out}: {len(every)} files, {sum(f.stat().st_size for f in every) / 1e6:.1f} MB, from {git('log', '-1', '--format=%h %s').decode().strip()}")
+    if "| CryoET008 |" not in (out / "evidence/volumes.md").read_text(encoding="utf-8"): print("STILL TO DO: evidence/volumes.md is empty. Run evidence/volumes.py in OUT with the data, and save what it prints as files/evidence/volumes.md")
     if open_ := sorted({t for f in every if f.suffix == ".md" for t in re.findall(r"\[(?:DEMO|VIDEO|SUMMARY) LINK\]", f.read_text(encoding="utf-8"))}): print("STILL TO FILL IN, at the top of this script:", ", ".join(open_))
 
 
