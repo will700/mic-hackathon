@@ -10,14 +10,14 @@
   </style>
   <div id="hud" data-composition-id="hud" data-width="1920" data-height="1080">
     <img class="logo" src="assets/logo.svg" alt="Grounded">
-    <div class="bar"><div id="hud-fill"></div><div class="tick" style="left:3.846%"></div><div class="tick" style="left:8.654%"></div><div class="tick" style="left:21.635%"></div><div class="tick" style="left:41.346%"></div><div class="tick" style="left:59.615%"></div><div class="tick" style="left:69.712%"></div><div class="tick" style="left:76.923%"></div><div class="tick" style="left:80.769%"></div><div class="tick" style="left:87.019%"></div><div class="tick" style="left:92.308%"></div><div class="tick" style="left:95.673%"></div></div>
-    <div id="hud-clock">0:00 / 3:28</div>
+    <div class="bar"><div id="hud-fill"></div><div class="tick" style="left:3.828%"></div><div class="tick" style="left:8.612%"></div><div class="tick" style="left:21.531%"></div><div class="tick" style="left:41.148%"></div><div class="tick" style="left:55.024%"></div><div class="tick" style="left:59.809%"></div><div class="tick" style="left:69.856%"></div><div class="tick" style="left:77.033%"></div><div class="tick" style="left:80.861%"></div><div class="tick" style="left:87.081%"></div><div class="tick" style="left:92.344%"></div><div class="tick" style="left:95.694%"></div></div>
+    <div id="hud-clock">0:00 / 3:29</div>
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });
-    tl.fromTo("#hud-fill", { scaleX: 0 }, { scaleX: 1, duration: 208, ease: "none" }, 0);
+    tl.fromTo("#hud-fill", { scaleX: 0 }, { scaleX: 1, duration: 209, ease: "none" }, 0);
     const clock = document.getElementById("hud-clock");
-    tl.eventCallback("onUpdate", () => { const s = Math.floor(tl.time()); clock.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") + " / 3:28"; });
+    tl.eventCallback("onUpdate", () => { const s = Math.floor(tl.time()); clock.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") + " / 3:29"; });
     window.__timelines["hud"] = tl;
   </script>
 </template>
