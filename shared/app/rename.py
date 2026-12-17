@@ -1,4 +1,4 @@
-"""Gives the tool another name, everywhere at once: python3 shared/app/rename.py grounded "Grounded"
+"""Gives the tool another name, everywhere at once: python3 shared/app/rename.py newname "New Name"
 
 First the command (small letters, no spaces), then the name as people read it. It changes the files of the app and of its checks on GitHub, the names of files that hold the name, and
 in AGENTS.md and workspaces/yoel only the switch NAME_DEV. Notes, the ledger and the workspaces of others keep the old name. Then read the git diff, and run the checks that README.md names."""
