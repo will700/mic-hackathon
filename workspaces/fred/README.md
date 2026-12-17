@@ -24,5 +24,7 @@ Results for the first two folders: `docs/notes/2026-12-15-fred-smallest-set-and-
   and lamella thumbnails in `workspaces/yoel/mockup/app/results/`). Tile border colours are
   decorative, not real verdicts. `banners.html` shows all five options; re-export with headless Edge/Chrome on `banner-3-export.html`
   at 2560 x 1440. Images are CC BY 4.0 challenge data: credit them in the video description.
+  `palette.html`: the Grounded palette for the video and pages. Logo strata Canopy `#3b5029`, Moss `#5d7c38`, Ochre `#bf882c`, Clay `#8a5c30`, Bedrock `#402a19`;
+  Ink `#1a1a18`, Paper `#f7f5ef`, Stage `#0b0b0c` (app image background); verdicts Accept `#4f8a3a`, Review `#d9a12b`, Reject `#c0452f`. Mostly Ink and Paper, Ochre as the one accent.
 - `overnight-plan-amendments.md`: Fred's additions to the overnight plan (look at the images every round, and where to look first).
 - `request-for-will-per-class.md`: request for Will to check the lamella masks one material at a time (done by Will).

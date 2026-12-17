@@ -1,0 +1,44 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Grounded palette</title>
+<style>
+@font-face{font-family:Inter;src:url("../../../shared/app/mask_inbox/web/inter.woff2")}
+body{margin:0;padding:40px;background:#f7f5ef;color:#1a1a18;font:15px/1.4 Inter,system-ui,sans-serif}
+h1{font-weight:600;margin:0 0 4px}h2{font-weight:600;font-size:15px;text-transform:uppercase;letter-spacing:.08em;color:#8a5c30;margin:32px 0 10px}
+p{margin:0;color:#525252}
+.row{display:flex;gap:14px;flex-wrap:wrap}
+.sw{width:170px;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 1px 3px rgb(0 0 0/.12)}
+.sw div{height:110px;display:flex;align-items:flex-end;padding:10px;font-weight:600;font-size:22px}
+.sw span{display:block;padding:8px 10px;font-size:13px;color:#525252}
+.sw b{color:#1a1a18}
+.ratio{display:flex;height:40px;border-radius:10px;overflow:hidden;width:900px}
+</style>
+<h1>Grounded palette</h1>
+<p>Earth from the logo, two neutrals, three signals. Ratios are contrast against Ink / Paper.</p>
+
+<h2>Brand: the strata</h2>
+<div class="row">
+<div class="sw"><div style="background:#3b5029;color:#f7f5ef">Aa</div><span><b>Canopy</b> #3b5029<br>Paper text 8.1 · big fills</span></div>
+<div class="sw"><div style="background:#5d7c38;color:#f7f5ef">Aa</div><span><b>Moss</b> #5d7c38<br>4.4 / 3.7 · shapes, lines</span></div>
+<div class="sw"><div style="background:#bf882c;color:#1a1a18">Aa</div><span><b>Ochre</b> #bf882c<br>On Ink 5.6 · the accent</span></div>
+<div class="sw"><div style="background:#8a5c30;color:#f7f5ef">Aa</div><span><b>Clay</b> #8a5c30<br>On Paper 5.3 · labels</span></div>
+<div class="sw"><div style="background:#402a19;color:#f7f5ef">Aa</div><span><b>Bedrock</b> #402a19<br>Paper text 12.3 · deep fills</span></div>
+</div>
+
+<h2>Neutrals</h2>
+<div class="row">
+<div class="sw"><div style="background:#1a1a18;color:#f7f5ef">Aa</div><span><b>Ink</b> #1a1a18<br>Wordmark, dark scenes</span></div>
+<div class="sw"><div style="background:#f7f5ef;color:#1a1a18;border-bottom:1px solid #e6e6e6">Aa</div><span><b>Paper</b> #f7f5ef<br>Light scenes, text on dark</span></div>
+<div class="sw"><div style="background:#0b0b0c;color:#f2f2f2">Aa</div><span><b>Stage</b> #0b0b0c<br>Behind microscope images (app)</span></div>
+</div>
+
+<h2>Signals: the three verdicts</h2>
+<div class="row">
+<div class="sw"><div style="background:#4f8a3a;color:#f7f5ef">Accept</div><span><b>Accept</b> #4f8a3a<br>On Ink 4.2</span></div>
+<div class="sw"><div style="background:#d9a12b;color:#1a1a18">Review</div><span><b>Review</b> #d9a12b<br>On Ink 7.5</span></div>
+<div class="sw"><div style="background:#c0452f;color:#f7f5ef">Reject</div><span><b>Reject</b> #c0452f<br>On Paper 4.7</span></div>
+</div>
+
+<h2>How much of each on screen</h2>
+<div class="ratio"><div style="flex:60;background:#1a1a18"></div><div style="flex:22;background:#f7f5ef;border:1px solid #ddd"></div><div style="flex:10;background:#3b5029"></div><div style="flex:5;background:#5d7c38"></div><div style="flex:3;background:#bf882c"></div></div>
+<p style="margin-top:6px">60 Ink · 22 Paper · 10 Canopy · 5 Moss · 3 Ochre. Verdict colours only when they mean a verdict.</p>
