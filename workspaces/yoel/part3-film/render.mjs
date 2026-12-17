@@ -10,8 +10,8 @@ const log=readFileSync(join(F,'cap/log.txt'),'utf8').trim().split('\n'), J=readd
 await ask('Page.enable'); await ask('Emulation.setDeviceMetricsOverride',{width:1920,height:1080,deviceScaleFactor:big,mobile:false});
 await ask('Page.addScriptToEvaluateOnNewDocument',{source:`window.FRAMES=${J};window.SECS=${log.at(-1).split('\t')[1]/1000};window.DONE=${JSON.stringify(log.map(l=>/Judging image (\d+) of/.exec(l)).map((m,i)=>m?m[1]-1:i<5?0:132))};window.RECTS=${readFileSync(join(F,'parts/rects.json'),'utf8')};window.WALL=${readFileSync(join(F,'assets/wall.json'),'utf8')};window.STROKES=${readdirSync(join(F,'parts')).filter(x=>/^d\d/.test(x)).length}`});
 await ask('Page.navigate',{url:'file://'+join(F,'film.html')+(process.argv.includes('--words')?'?words':'')}); await new Promise(r=>setTimeout(r,1500)); await ev('Promise.all([...document.images].filter(i=>i.getAttribute("src")).map(i=>i.decode())).then(()=>document.fonts.ready).then(()=>1)');
-const shot=async()=>Buffer.from((await ask('Page.captureScreenshot',{format:'jpeg',quality:94})).data,'base64'), end=await ev('CUT.at(-1)');
-if(still){const {writeFileSync}=await import('node:fs');for(const t of still){await ev(`seek(${t}).then(()=>1)`);writeFileSync(`${OUT}-${String(t).padStart(5,'0')}.jpg`,await shot())}}
+const shot=async()=>Buffer.from((await ask('Page.captureScreenshot',{format:'jpeg',quality:94})).data,'base64'), end=await ev('END');
+if(still){const {writeFileSync}=await import('node:fs');for(const t of still){await ev(`frame(${t}).then(()=>1)`);writeFileSync(`${OUT}-${String(t).padStart(5,'0')}.jpg`,await shot())}}
 else{const ff=spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-c:v','mjpeg','-framerate','30','-i','-','-c:v','libx264','-crf','17','-pix_fmt','yuv420p','-movflags','+faststart',OUT],{stdio:['pipe','inherit','inherit']});
-for(let k=0;k<end*30;k++){await ev(`seek(${k/30}).then(()=>1)`);if(!ff.stdin.write(await shot()))await new Promise(r=>ff.stdin.once('drain',r))}ff.stdin.end();await new Promise(r=>ff.once('exit',r))}
+for(let k=0;k<end*30;k++){await ev(`frame(${k/30}).then(()=>1)`);if(!ff.stdin.write(await shot()))await new Promise(r=>ff.stdin.once('drain',r))}ff.stdin.end();await new Promise(r=>ff.once('exit',r))}
 ws.close(); ab('close');

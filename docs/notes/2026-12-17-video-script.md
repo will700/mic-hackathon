@@ -74,7 +74,7 @@ _His own words (17 Dec, 14:50). Only "upload" became "give it": nothing is uploa
 | 15.1 s | or just draw around it | A line drawn around the whole mistake in the real app, then the mask it brings up |
 | 17.7 s | Then export the results, or plug it into your autonomous lab | Export to checked masks. The lab's own microscope and model are dotted, as that part is not ours |
 
-The film is on Yoel's laptop: `data/_work/films/yoel-part3.mp4`. `yoel-part3-words.mp4` is the same with his words on it, only to read along with. How to make it again, or move the cuts to his voice: `workspaces/yoel/part3-film/README.md`. The ranking is not in this part any more, so it needs a clear picture in part 2, under Fred's "it ranks them": the brief asks for it.
+The film is in the repo: `workspaces/yoel/part3-film/yoel-part3.mp4` (21.5 s, no captions, no sound). `yoel-part3-words.mp4`, on his laptop, is only for him to read from while he records. How to make it again, or move the cuts to his voice: `workspaces/yoel/part3-film/README.md`. The ranking is not in this part any more, so it needs a clear picture in part 2, under Fred's "it ranks them": the brief asks for it.
 
 ### 4. Results (Will)
 
