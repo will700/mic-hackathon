@@ -1,6 +1,6 @@
 # The public demo
 
-_2026-12-16, Yoel with Claude. Status: built and tested on this laptop, **not published**. Yoel decides when and where._
+_2026-12-17, Yoel with Claude. Status: built and tested on this laptop. Yoel said on 17 Dec that it may go online._
 
 The app in a browser, with nothing to install. It is a folder of plain files: no server, no login, no database. Two things in one:
 
@@ -23,15 +23,15 @@ Opened from disk, without a web server, it cannot load its files.
 Any host for plain files will do, also in a folder of a bigger site. For example, as the explorer:
 
 ```
-mkdir -p data/_work/publish && cp -R data/_work/demo-site data/_work/publish/maskcheck-demo
-vercel deploy data/_work/publish/maskcheck-demo --prod --yes --scope YOUR-TEAM
+mkdir -p data/_work/publish && cp -R data/_work/demo-site data/_work/publish/try-grounded
+vercel deploy data/_work/publish/try-grounded --prod --yes --scope YOUR-TEAM
 ```
 
-The name of the folder becomes the name of the project, so the address is https://maskcheck-demo.vercel.app if nobody has it by then.
+The name of the folder becomes the name of the project, so the address is https://try-grounded.vercel.app (free on 17 Dec; `grounded-demo`, `grounded-app` and `grounded` belong to others).
 
 **Is the repository public now?** Set `PUBLIC = True` in `build.py` and build again. Until then the first page and the docs say "The code will be public with our submission" where they would lead to it, and the build stops if a link to it is left.
 
-That puts it on the open internet. **Ask Yoel first.** Build again right before, so it has the newest page and judge.
+That puts it on the open internet. Build again right before, so it has the newest page and judge.
 
 ## How it works
 
