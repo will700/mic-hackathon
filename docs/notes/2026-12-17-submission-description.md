@@ -1,12 +1,12 @@
 # The description of our project for the submission: the form's 500 characters and a 500-word version
 
-_2026-12-17, 21:40, Will with Claude. Source: the numbers and wordings already checked in the notes named at the end; nothing new was measured. Status: draft for Fred, Giorgia and Will to change; not yet in the form._
+_2026-12-17, 22:00, Will with Claude. Source: the numbers and wordings already checked in the notes named at the end; nothing new was measured. Status: draft for Fred, Giorgia and Will to change; not yet in the form._
 
 Two texts that describe Grounded for the submission: the short one for the form (it allows 500 characters, not 500 words) and a 500-word one for wherever a longer description is wanted.
 
-## For the form: "Brief Project Description" (491 characters; the limit is 500)
+## For the form: "Brief Project Description" (496 characters; the limit is 500)
 
-> Segmentation models label microscopy data faster than experts can check it, with no ground truth to check against. Grounded is an open-source tool that ranks the candidate masks of each image or volume, marks where the top one is likely wrong, and sorts each image into Accept, Review or Reject, with no neural network. On 37 held-back lamella images it ranked the corrected mask first of four in 68% (chance 25%). On labelled 3D volumes its order scored 0.98 (vesicles) and 0.96 (placenta).
+> Models segment microscopy data faster than anyone can check it, with no ground truth to go on. We built Grounded, an open-source tool that ranks the candidate masks for each image or volume, shows where the top one is likely wrong, and sorts each image into Accept, Review or Reject, without a neural network. On 37 lamella images we set aside, it put the corrected mask first of four 68% of the time (chance: 25%). On labelled 3D volumes its order scored 0.98 for vesicles and 0.96 for placenta.
 
 ## The 500-word description (499 words)
 
@@ -29,7 +29,7 @@ Try it: https://try-grounded.vercel.app. Code and both 3D ranking files: https:/
 ## How it was made, and what to check
 
 - **Written from the repo's checked numbers, then put through the humaniser** (`humanize -n 3` on Will's workstation: Smaug-Humanizer through Ollama, nothing leaves the computer). The wording above is taken from its three rewrites, but every fact was set back by hand, because each rewrite changed some. It wrote that the 37 images were kept back "to tune the rules" (they were kept out of that), that the masks were ones "we provided", that our network "beat the masks", that the A-or-B choice is "yes/no", and it added a line of Georgian, the word "RESPOND" four times and three web addresses that do not exist. So: fine for rhythm, never for facts. Same finding as on the video labels (`workspaces/will/video/README.md`, "Dead end").
-- **The short one was cut by hand from the long one.** The humaniser does not suit text under about 100 words.
+- **The short one (changed 22:00, Will: it had not been through the humaniser, and he does not want "held-back"):** `humanize -n 5` on the hand-cut version gave one rewrite over the limit (580 characters), one that fits but says the tool flags masks, not places in a mask, and three that ran on into invented facts (a "Zeno data set" of 472 lamella images, "unseen" images). The text above takes their plainer turns ("we built", "first of four", "68% of the time") with the facts as they were. The 37 images are "set aside", not "held-back" and not "unseen".
 - **Where the numbers come from** (change a number in its own note first, then here): the 37 held-back images, 25 of 37, 65% per milling sequence with 43% to 85%, and 26 accepted with 1 bad: `2026-12-17-lamella-holdout-locked.md`. 0.98 and 0.96: `shared/app/mask_inbox/judge/v7/card.json`. 40 techniques, over two hundred experiments, Segment Anything, our own network, 5.5% to 3.1% against 3.8%: "Get these right" in `2026-12-17-video-script.md`. How the judge works: the same card. The limits: `shared/app/mask_inbox/docs/what-it-cannot-do.md`.
 - **Kept to what is safe to say:** no "never seen" for the 37 images, nothing about our later versions being better on them, the 3D order compares masks and does not merge them into a true mask, and the Accept limit on other models' masks is stated.
 - **Before it goes in the form:** the repository address in the last line only works once the repository is public. The form's description has no room for the limits, so the write-up must carry them.

@@ -60,7 +60,7 @@ Format, delivery and scoring were all confirmed by Michele Darrow on 17 Dec; not
 
 - [ ] Who fills it in, and who is team lead (listed first): ______
 - [ ] Project title; problem number `1.8`
-- [ ] Brief description, 2 to 3 sentences on problem, approach and result, **500 characters at most**. **Draft, 491 characters, with a 500-word version (Will, 17 Dec, 21:40):** `2026-12-17-submission-description.md`; Fred and Giorgia to agree the wording
+- [ ] Brief description, 2 to 3 sentences on problem, approach and result, **500 characters at most**. **Draft, 496 characters, with a 500-word version (Will, 17 Dec, 21:40):** `2026-12-17-submission-description.md`; Fred and Giorgia to agree the wording
 - [ ] Tags to tick. Suggested: `SEM/TEM/STEM`, `Valency MCP`, `Student team` (all four are students), `Claude API credits` only if we used the hackathon's own credits, `Other` for X-ray CT. `AI agents` is for agent projects, so probably not
 - [ ] Keywords (optional)
 - [ ] The three links from section 1
