@@ -52,7 +52,7 @@ def picture(store, c, j, says, level):
         wrong = base.copy()
         if d.any():
             wrong[d > 0] = .2 * base[d > 0] + .8 * doubt_colours(d[d > 0].astype(float))
-        for x, a, words in ((GAP, mask, f"The mask{where}"), (2 * GAP + wide, wrong, "With one mask, the tool cannot say where it is wrong" if blind else f"Where it may be wrong{where}")):
+        for x, a, words in ((GAP, mask, f"The mask{where}"), (2 * GAP + wide, wrong, "The tool cannot say where it is wrong" if blind else f"Where it may be wrong{where}")):
             pen.text((x, y + 2), words, "black", small)
             page.paste(Image.fromarray(a.clip(0, 255).astype(np.uint8)).resize((wide, high), Image.NEAREST), (x, y + LINE))
         y += LINE + high + GAP

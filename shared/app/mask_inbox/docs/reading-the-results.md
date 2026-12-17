@@ -210,7 +210,7 @@ img_0127,3,3,model_3,25.0,96.5,2,False,25.0,100.0,99.7
 | Column | Meaning |
 |---|---|
 | `case` | The image |
-| `rank` | 1 is the best mask of this image, for the tool alone. Your answers do not change it |
+| `rank` | 1 is the best mask of this image, for the tool alone. Your answers do not change it. Equal masks share a rank, and [where there is no order](your-folder.md#one-or-two-masks) all have 1 |
 | `mask`, `source` | The mask's number on the page, and its folder name |
 | `rank_score` | 0 to 100. It only puts the masks of **one** image in order |
 | `quality` | 0 to 100. It means the same for every image. Empty if the tool cannot tell. This is the score on the page |

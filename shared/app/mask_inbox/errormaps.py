@@ -16,7 +16,7 @@ import csv, gzip, io, unicodedata
 import numpy as np
 import tifffile
 from . import Problem, correct, readers
-from .judging import insist, swap_in
+from .judging import insist, rank, swap_in
 
 PLACES = "places.csv"
 
@@ -114,7 +114,7 @@ def write(store, which="best", what="error-maps", folder=None, cases=None):
         best = mask - 1 if outcome == "accept" and mask else c["order"][0]
         for file, j in [(name, best)] + ([(f"{m['source']}/{name}", j) for j, m in enumerate(c["masks"])] if which == "all" else []):
             if not (maps and c["masks"][j].get("blind")):
-                rows.append([*(file + end for end in ends), c["id"], j + 1, c["masks"][j]["source"], c["order"].index(j) + 1])
+                rows.append([*(file + end for end in ends), c["id"], j + 1, c["masks"][j]["source"], rank(c, j)])
                 todo.append((c, mine, j))
     files = lambda r: r[:len(ends)]
     with store.approved.hold(f".{what}.lock", 600):

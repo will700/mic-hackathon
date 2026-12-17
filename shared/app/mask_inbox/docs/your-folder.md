@@ -89,8 +89,9 @@ The tool finds mistakes by comparing masks, so with one or two it cannot help yo
 | **One lamella mask** | Puts the images in order, the worst first |
 | **Two lamella masks** | Says which one looks better |
 | **Vesicles and placenta** | Nothing. No mask comes first, and the images come as they arrived |
+| **[Another object](your-folder.md#another-object)** | Puts masks in order, and marks places to look at |
 
-It shows no error map and no places, and says "Look for yourself". **A third mask changes that.** It can come from another model, or from the same model with other settings. [How good the order is](what-it-cannot-do.md#one-or-two-masks)
+In the first three cases it shows no error map and no places, and says "Look for yourself". **A third mask changes that.** It can come from another model, or from the same model with other settings. [How good the order is](what-it-cannot-do.md#one-or-two-masks)
 
 ## If your masks look different
 

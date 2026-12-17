@@ -382,6 +382,7 @@ def about(cut, line, folder):
     s, n = cut.store, {k: cut.count(k) for k in ("accept", "reject", "new", "changed", "taken back")}
     judge, run = s.run.get("judge", {}), s.run
     waits = cut.undecided()
+    flat = sum(len(c["masks"]) > 1 and len({m["rank_score"] for m in c["masks"]}) == 1 for c in cut.ranked()) if "ranking" in cut.parts else 0
     text = [f"{said(cut)}. Exported on {when(cut.time)} with {NAME} {version()}.",
             f"{n['accept']} accepted{' (only those that a person accepted)' if cut.checked else ''}, {n['reject']} sent back. It holds: {names(cut.parts)}.",
             *([f"{count(n['taken back'], 'image')} in decisions.csv {'is' if n['taken back'] == 1 else 'are'} marked \"taken back\": you had a mask of {'it' if n['taken back'] == 1 else 'them'} in an earlier export. Do not use it any more."] if n["taken back"] else []),
@@ -389,6 +390,7 @@ def about(cut, line, folder):
             f"Left out: {cut.open()}" if cut.open() else "Nothing waited for a decision.",
             *([files_changed(line["moved"])] if line["moved"] else []),
             *([f"The ranking holds all {len(cut.ranked())} images, also {waits} that still need{'s' if waits == 1 else ''} a person."] if waits else []),
+            *([f"For {count(flat, 'image')} the tool gives no order: all masks of one image have rank 1 in scores.csv."] if flat else []),
             f"The images come from {run.get('folder')}. Nothing changes in here any more. What is always up to date: {s.approved.folder}"]
     if {"masks", "images"} <= set(cut.parts) and cut.accepted:
         kind = run.get("object", "") + (f":{run.get('called')}" if OBJECTS.get(run.get("object"), {}).get("free") else "")

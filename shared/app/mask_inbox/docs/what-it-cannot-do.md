@@ -68,7 +68,7 @@ It never comes for `--object vesicle` or `placenta`, as a single mask of those h
 
 ## One or two masks
 
-The tool compares masks, so it needs three or more. With one or two it accepts nothing, shows no error map and asks about no places.
+The tool compares masks, so it needs three or more. With one or two it accepts nothing. For lamellae, vesicles and placenta it then shows no error map, and asks about no places.
 
 - **Lamellae:** it still puts masks in order. On the 132 images of the hackathon, one mask at a time, it told the worst quarter of the masks from the others at 0.90, where 0.5 is luck and 1 is perfect. Of two masks it put the better one first in 80 of 100 pairs.
 - **Vesicles and placenta:** no order. The checks we tried on a single mask were no better than luck, or nearly so.

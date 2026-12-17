@@ -266,6 +266,11 @@ def places(bad, masks, i, least, doubt):
     return found, number
 
 
+def rank(c, i):
+    """1 is the best mask of this image. Equal ones share it: copies, and all where the judge gives no order."""
+    return 1 + sum(m["rank_score"] > c["masks"][i]["rank_score"] for m in c["masks"])
+
+
 def as_word(name):
     """A class in the middle of a sentence. A name with capitals inside, like DNA, stays as it is."""
     return name if name[1:] != name[1:].lower() else name.lower()
@@ -281,6 +286,7 @@ def question(flags, names, one):
         if len(said := sorted(set(f["by"]), key=lambda k: (k == 0, k))) > 1:
             *most, last = (as_word(names[k]) for k in said)
             return (f"Is it {', '.join(most)} or {last}?" if len(names) > 2 else f"{names[1]} or not?")
+    return flags and "Some parts look wrong."  # two masks that draw a place differently, and neither says what else is there
 
 
 def insist(act, *what):
@@ -425,12 +431,21 @@ def judge_arrays(case, kind, judge, cuts, entry, seen):
     order = sorted(range(len(masks)), key=lambda i: -said["masks"][i]["rank_score"])
     best = entry["masks"][order[0]]
     D, H, W = grey.shape
-    z = best["flags"][0]["z"] if best["flags"] else D // 2
+    z = best["flags"][0]["z"] if best["flags"] else int((small[order[0]] > 0).sum((1, 2)).argmax())  # without places, the slice that shows most of the mask
     w, h = min(W, H * 1.5), min(H, W / 1.5)  # the middle of the picture, 3 wide to 2 high
     thumb = [int((W - w) / 2), int((H - h) / 2), max(1, int(w)), max(1, int(h))]
-    entry.update(size=[W, H], slices=D, raw=[X, Y, Z], step=[f, fz], thumb=thumb, order=order, verdict=dict(said["verdict"]), why=said["why"], cuts=best["quality"] is not None and cuts(object, len(masks)) or None)
+    entry.update(size=[W, H], slices=D, raw=[X, Y, Z], step=[f, fz], thumb=thumb, order=order, verdict=dict(said["verdict"]), why=said["why"], start=z, cuts=best["quality"] is not None and cuts(object, len(masks)) or None)
     if blind[order[0]] and "review" in said["verdict"].values():
-        entry["why"] = entry["limit"] = f"{said['why']} Look for yourself." if len(masks) > 2 else f"With {'one mask' if one else 'two masks'}, the tool cannot say where {'it is' if one else 'they are'} wrong. With three or more it compares them. Look for yourself."
+        n, all_ = sum(not any(np.array_equal(m, masks[j]) for j in range(i)) for i, m in enumerate(masks)), len(masks)  # copies are no help
+        if n > 2:
+            why = said["why"]
+        elif all_ > 2 and n == 2:
+            why = f"Only 2 of the {all_} masks are different. With three or more different ones the tool can compare."
+        elif all_ > 2:
+            why = f"All {all_} masks are the same. With three or more different ones the tool can compare."
+        else:
+            why = f"With {'one mask' if one else 'two masks'}, the tool cannot say where {'it is' if one else 'they are'} wrong. With three or more it can compare."
+        entry["why"] = entry["limit"] = f"{why} Look for yourself."
     elif "review" in said["verdict"].values():
         entry["why"], entry["limit"] = question(best["flags"], names, one) or said["why"], said["why"]  # what to look at, and why it asks at all
     elif "reject" not in said["verdict"].values():

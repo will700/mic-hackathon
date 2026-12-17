@@ -62,7 +62,7 @@ def few(image, masks):
         values = {"crumbs": crumbs["value"], "lamella": -loose["lamella"], "platinum": -loose["platinum"], "holes": -holes / max(int((m == 2).sum()), 1), "edge": on}
         z = {k: float(np.clip((v - USUAL[k][0]) / (USUAL[k][1] + 1e-6), -4, 4)) for k, v in values.items()}
         shape = min((z["lamella"], pieces(loose["lamella"], "lamella")), (z["platinum"], pieces(loose["platinum"], "platinum")),
-                    (z["holes"], "The lamella has holes that are not marked as cracks." if holes else "The lamella has no holes but cracks."), (z["crumbs"], crumbs["reason"]))[1]
+                    (z["holes"], "The lamella has holes that are not marked as cracks." if holes else "The lamella has no holes, apart from marked cracks."), (z["crumbs"], crumbs["reason"]))[1]
         map = back(checks.suspects(img, m), DOWN, image.shape) if len(ms) == 1 else None  # with two masks nothing we tried said more than a band along every border
         with_other = None
         if len(ms) == 2:

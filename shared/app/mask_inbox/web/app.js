@@ -315,7 +315,7 @@ const row = (c) => {
   return `<li data-id="${esc(c.id)}"><a class="row" href="#/case/${encodeURIComponent(c.id)}">${thumb(c)}
     <div><span class="first"><span class="id">${named(c.id)}</span> ${c.slices > 1 ? `<span class="subtle small">${c.raw[2]} slices</span>` : ''} <span class="subtle small why">${r === 'review' ? reason(c) : ''}</span></span>${line ? `<p>${esc(line)}</p>` : ''}</div>
     <span class="cell"><small>Places</small>${f ? (done ? `${done} of ${f} done` : f) : m ? `<i>${m.blind ? 'cannot tell' : m.flags.length ? 'none clear' : 'none'}</i>` : ''}</span>
-    <span class="cell"><small>Ranking</small>${!m ? '' : c.masks.length === 1 ? 'one mask' : even(c) ? '<i>cannot tell</i>' : `${top}${c.order.length > 3 ? ` <i>+${c.order.length - 3}</i>` : ''}`}</span>
+    <span class="cell"><small>Ranking</small>${!m ? '' : c.masks.length === 1 ? '<i>one mask</i>' : even(c) ? `<i>${{ 2: 'two', 3: 'three' }[c.masks.length] ?? c.masks.length} masks</i>` : `${top}${c.order.length > 3 ? ` <i>+${c.order.length - 3}</i>` : ''}`}</span>
     <span class="cell big-n"><small>Score</small>${q != null ? Math.round(q * 100) : m ? '<i>none</i>' : ''}</span>
     ${icon('next', 18)}</a></li>`;
 };
@@ -437,7 +437,7 @@ function caseView(c, checking) {
   $('.view').innerHTML = `<div class="frame waiting" style="--ar:${W / H}"><div class="zoom"><canvas role="img" width="${W}" height="${H}"></canvas><svg viewBox="0 0 ${W} ${H}"></svg></div><div class="pins"></div></div>
     <div class="pair" hidden>${['A', 'B'].map((n) => `<figure><canvas role="img" aria-label="Picture ${n}"></canvas><figcaption>${n}</figcaption></figure>`).join('')}</div>
     <div class="map" style="--ar:${W / H}" hidden><canvas width="${W}" height="${H}"></canvas><svg viewBox="0 0 ${W} ${H}"></svg></div><output id="value" hidden></output>`;
-  $('.under').innerHTML = `${c.slices > 1 ? `<div class="jump"><span><span class="num" id="z-now"></span></span><div class="track" title="Tall bars have more to check"><div class="bars">${'<i></i>'.repeat(c.slices)}</div><input type="range" min="0" max="${c.slices - 1}" aria-label="Slice"></div><button class="btn" id="back-z" hidden></button></div>` : ''}
+  $('.under').innerHTML = `${c.slices > 1 ? `<div class="jump"><span><span class="num" id="z-now"></span></span><div class="track"><div class="bars">${'<i></i>'.repeat(c.slices)}</div><input type="range" min="0" max="${c.slices - 1}" aria-label="Slice"></div><button class="btn" id="back-z" hidden></button></div>` : ''}
     <div class="choice looks" role="radiogroup" aria-label="What to show">${Object.entries(LOOKS).map(([k, n]) => `<button role="radio" data-look="${k}">${n}</button>`).join('')}</div>
     <span class="zoomer"><button class="btn icon-only" id="out" aria-label="Zoom out">−</button><button class="btn icon-only" id="in" aria-label="Zoom in">+</button><button class="btn" id="whole">Whole image</button></span>
     <button class="btn" id="plain" aria-pressed="false" hidden>Hold for the plain image <kbd>P</kbd></button>
@@ -675,6 +675,7 @@ function caseView(c, checking) {
     $('.keys').innerHTML = view === 'none' && !two_ ? '' : (view === 'error' ? [scaleBar()] : st.data ? legend.filter((_, k) => has(k + 1)) : legend).join('');
     if (c.slices > 1) {
       const p = c.masks[sel()].profile, most = Math.max(...p, 1), f = flags()[st.flag];
+      $('.bars').style.visibility = p.some(Boolean) ? '' : 'hidden'; $('.track').title = p.some(Boolean) ? 'Tall bars have more to check' : '';
       document.querySelectorAll('.bars i').forEach((el, i) => { el.style.height = `${100 * p[i] / most}%`; el.className = i === st.z ? 'on' : ''; });
       $('.jump input').value = st.z; $('#z-now').textContent = `Slice ${slice(st.z)} of ${c.raw[2]}`;
       $('#back-z').hidden = !(st.step === 'check' && f && f.z !== st.z); if (f) $('#back-z').textContent = `Back to place ${nth(st.flag)}`;
@@ -817,7 +818,7 @@ function caseView(c, checking) {
     f.by.forEach((k, m) => { if (m !== j && k !== f.by[j]) count[k] = (count[k] || 0) + 1; });
     const l = Object.entries(count).sort((a, b) => b[1] - a[1]), it = `${c.slices > 1 ? `Slice ${slice(f.z)}: ` : ''}${name(f.by[j])}`;
     if (!n) return it;
-    if (!l.length) return `${it}. The others draw it a little differently`;
+    if (!l.length) return `${it}. ${n === 1 ? 'The other one draws' : 'The others draw'} it a little differently`;
     return `${it}, ${n === 1 ? 'the other' : n > 2 ? 'others' : l.length > 1 || l[0][1] > 1 ? 'the others' : 'one other'} ${l.map(([k]) => name(k)).join(' or ')}`;  // how many is the number beside it, and a second count would differ, as that one goes over every pixel
   }
   const slice = (z) => Math.min(c.raw[2], z * c.step[1] + 1);
@@ -930,7 +931,7 @@ function caseView(c, checking) {
     e.preventDefault();
   };
   ups = (e) => { if (e.key.toUpperCase() === ANSWERS.plain) plain(false); };
-  st.z = flags()[0]?.z ?? Math.floor(c.slices / 2);
+  st.z = flags()[0]?.z ?? c.start ?? Math.floor(c.slices / 2);
   checking && r === 'review' && open() >= 0 ? pick(open()) : result();
   // In the tour the mask comes first, for a moment, and then the red over it: so they know what "its mask" is
   const bare = tour.on && TOUR[tour.i].n === 3 && c.id === tour.id && st.step === 'result' && look_() === 'error' && !matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -660,7 +660,7 @@ body:has(.connect) #lab { display: none; }  /* this page says it itself */
 .part:has(.worth-head) { position: relative; }
 .worth-head { position: absolute; right: var(--s-5); top: var(--s-4); font-size: var(--t-13); line-height: 1.4; color: var(--subtle); }
 .wrong-area.less { opacity: .4; }
-.reasons { padding-inline: 0; }
+.reasons { padding-inline: 0; } #checks > p { margin-bottom: var(--s-2); }
 
 /* A or B: the same place twice. One above the other on a phone */
 .view.both { display: block; }

@@ -91,5 +91,6 @@ def several(image, masks, object):
         found, agree = by_vote(masks)
     out = [one_mask(f["rank"], unit(np.interp(a, V["x"], V["y"])), back(f.pop("map"), down, image.shape), fit=f.get("fit"), others=f["others"]) for f, a in zip(found, agree)]
     top = int(np.argmax([r["rank_score"] for r in out])); ok = agree[top] >= V["accept_floor"]
+    d = next((d for d in (1, 2) if f"{100 * agree[top]:.{d}f}" != f"{100 * V['accept_floor']:.{d}f}"), 3)  # close to the limit they would look the same
     return {"masks": out, "verdict": dict.fromkeys(MODES, "accept" if ok else "review"),
-            "why": f"The best mask overlaps {100 * agree[top]:.1f}% with the others. " + (f"The tool accepts from {100 * V['accept_floor']:.1f}%." if ok else f"Below {100 * V['accept_floor']:.1f}% the tool asks you.")}
+            "why": f"The best mask overlaps {100 * agree[top]:.{d}f}% with a typical other one. " + (f"The tool accepts from {100 * V['accept_floor']:.{d}f}%." if ok else f"Below {100 * V['accept_floor']:.{d}f}% the tool asks you.")}
