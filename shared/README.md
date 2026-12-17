@@ -38,6 +38,8 @@ A prototype that anyone may change. How to run it and write an experiment: `benc
 
 `video/frame.md`: colours, type, spacing, motion, do's and don'ts, and code to paste. HyperFrames reads it by itself when it lies in the project folder.
 
+`video/words-and-pictures.md`: how to make the voice and the picture help each other, with a check for every scene.
+
 `video/recording.md`: record your face while your clip plays. `video/teleprompter.html` shows your words big at the top, near the camera, with your clip under them. Open it by double-clicking.
 
 ### `explorer/`: the team's ramp-up site and data viewer
