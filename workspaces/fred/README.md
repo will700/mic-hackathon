@@ -19,6 +19,8 @@ Results for the first two folders: `docs/notes/2026-12-15-fred-smallest-set-and-
 - `fewer-masks/` (16 Dec): does the ranking hold with only 2 to 3 masks? Agreement against each mask's own score, every group size, on the
   labelled 3D volumes and the lamella look half. Results: "Proposal" in `docs/notes/2026-12-16-fred-lamella-failures.md`.
   Run: `python pairs_3d.py <main checkout>/data`, then `python subsets_3d.py`; `subsets_lamella.py` needs the `failures/` viewer files.
+- `co2/` (17 Dec): `tally_tokens.py` counts the Claude Code tokens one machine spent on this project and turns them into kWh and kg CO2e.
+  Run on Fred's laptop; Yoel and Will still to run it. The estimate for the whole project: `docs/notes/2026-12-17-ai-co2-estimate.md`.
 - `branding/` (17 Dec): YouTube banner for Grounded. `grounded-youtube-banner-2560x1440.png` is the chosen one (option 3, "verdict strip", tiles only, no centre band:
   60 different lamella, vesicle and placenta images, none repeated, all challenge data: explorer figures in `shared/explorer/web/results/`
   and lamella thumbnails in `workspaces/yoel/mockup/app/results/`). Tile border colours are
