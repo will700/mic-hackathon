@@ -521,7 +521,7 @@
           "decision": "Who does what",
           "choice": "Four people, three datasets, one submission: code, a 2-minute video and a 1 to 2 page summary.",
           "constraints": [
-            "Will is the physics authority. Yoel is software. Nothing is recorded yet for Fred and Giorgia.",
+            "Will: physics and compute. Yoel: the app. Fred: lamella failures and the video. Giorgia: literature and the write-up.",
             "Each person works in their own folder. Work meets in shared/.",
             "The video and summary are due with the code."
           ],
@@ -594,7 +594,6 @@
     ["Will", "Do the 28 lamella pictures stored in 16-bit come from another detector or session?"],
     ["Will", "Voxel size of the tomograms. Why does a vesicle span 26 pixels but only 13 slices: slice spacing or missing wedge?"],
     ["Will or Giorgia", "Expected vesicle size range. The source paper gives 45.4 ± 2.2 nm, measured with the membrane."],
-    ["Fred, Giorgia", "What are you working on? Nothing is recorded yet."],
     ["Anyone", "Has the team's Claude API credit request been sent?"]
   ],
   "glossary": [

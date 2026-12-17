@@ -1,4 +1,4 @@
-_E-mail addresses removed on 17 Dec 2026, before the repository became public. They are on the organisers' Miro board._
+_E-mail addresses, one invite link and one share link removed on 17 Dec 2026, before the repository became public. They are on the organisers' Miro board._
 
 ===== [sticky_note] frame=Problems board x=748 y=342
 Claude API Credits Request
@@ -532,7 +532,7 @@ A model that predicts subpixel atomic-column coordinates and measures in-plane, 
 
 
 Dataset
-https://drive.google.com/drive/folders/1wsxEU55OP1QJIsK5rneBGxkC72Rs1HbX?usp=sharing
+[share link removed; it is on the organisers' board]
 
 Supporting files and code
 Supporting files 
@@ -1211,7 +1211,7 @@ Expected output
 
 
 Get started: Your Discourse account
-https://ar.discourse.group/invites/HPrrWpMRdR
+[invite link removed; it is on the organisers' board]
 click on this link and then create a user name and password for the forum.  We will then send you a private message with your user name and password for the digital twin which is on a separate site:
 https://smartafm.com/
 
