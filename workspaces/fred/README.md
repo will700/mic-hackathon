@@ -19,8 +19,8 @@ Results for the first two folders: `docs/notes/2026-12-15-fred-smallest-set-and-
 - `fewer-masks/` (16 Dec): does the ranking hold with only 2 to 3 masks? Agreement against each mask's own score, every group size, on the
   labelled 3D volumes and the lamella look half. Results: "Proposal" in `docs/notes/2026-12-16-fred-lamella-failures.md`.
   Run: `python pairs_3d.py <main checkout>/data`, then `python subsets_3d.py`; `subsets_lamella.py` needs the `failures/` viewer files.
-- `branding/` (17 Dec): YouTube banner for Grounded. `grounded-youtube-banner-2560x1440.png` is the chosen one (option 3, "verdict strip":
-  real lamella, vesicle and placenta tiles from `shared/`, logo and "No right answer needed." in the safe area). Tile border colours are
+- `branding/` (17 Dec): YouTube banner for Grounded. `grounded-youtube-banner-2560x1440.png` is the chosen one (option 3, "verdict strip", tiles only, no centre band:
+  real lamella, vesicle and placenta tiles from `shared/`). Tile border colours are
   decorative, not real verdicts. `banners.html` shows all five options; re-export with headless Edge/Chrome on `banner-3-export.html`
   at 2560 x 1440. Images are CC BY 4.0 challenge data: credit them in the video description.
 - `overnight-plan-amendments.md`: Fred's additions to the overnight plan (look at the images every round, and where to look first).
