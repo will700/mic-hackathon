@@ -6,6 +6,8 @@ Change any line that doesn't sound like you; keep the numbers and the limits as 
 
 **What changed since the skeleton:** Fred's two parts are one, the search first and then the three questions that survived it. The results show a choice of how careful to be, and not one score (Fred). The end says that people stay in, and that the step from redrawing to clicking is the point (Fred).
 
+**Who films and makes what, and what is still to settle:** the shared plan, https://claude.ai/artifact/Vn3oPz5tDU6FDy42ZGgKUD (opens once Yoel has shared it). The words stay here.
+
 ## Script
 
 ### 1. Us, then the problem (Giorgia)
