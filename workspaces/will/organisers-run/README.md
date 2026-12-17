@@ -28,7 +28,7 @@ uv run workspaces/will/organisers-run/lamella_rank.py FOLDER --out lamella_ranki
 - **The measure of truth hardly matters.** Among the 3 model masks, the judge's first is the truly best in 64% of images by wrong pixels and 66% by mean IoU over the classes (luck 33%), though the two measures name a different best mask in 22 of 132 images.
 - **The corrected mask is put last in 13 of 132 images** (places 1 to 4: 95, 16, 8, 13). This counts only if they score the whole order.
 
-## Still open
+## Status (updated 17 Dec)
 
-- Whether the organisers run our code, and on what: asked under "Open questions", "Organisers", in `AGENTS.md`.
-- The script lives in Will's workspace. If the team hands it in, the top-level `README.md` must name the command.
+- **Organisers confirmed (Michele Darrow email, 17 Dec):** the held-back lamella set will match the public `data.csv` layout so our command works directly, and they want **all 4 masks ranked** (`docs/notes/2026-12-15-challenge-1.8-brief-and-data.md`).
+- **Submission command:** superseded for the public submission by `grounded run FOLDER --ranking` in `shared/app/` (documented in the submission README), which reads the same `data.csv` layout without `key.csv` and writes both `ranking.csv` (all 4 masks in order per image) and `picks.csv` (`pick` + full `order`). This standalone script remains in Will's workspace as a lightweight reference.
