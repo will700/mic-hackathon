@@ -172,8 +172,17 @@ One command judges all images and ranks all their masks:
 maskcheck run FOLDER --ranking
 ```
 
-`FOLDER/results/ranking.csv` has one column, `file`: the masks of each image, the best one first. For lamellae the paths are those of `data.csv`. [`scores.csv`](reading-the-results.md#scorescsv) beside it holds the numbers, and names the masks `pred_A` to `pred_D` after their column, `label_A` to `label_D`.
+In `FOLDER/results` you find:
 
+| File | Holds |
+|---|---|
+| `picks.csv` | One row for each image: the mask that comes first, the order of all, and what was wrong with its files |
+| `ranking.csv` | One column, `file`: the masks of each image, the best one first. For lamellae with the paths of `data.csv` |
+| [`scores.csv`](reading-the-results.md#scorescsv) | The numbers behind it |
+
+For lamellae, `pred_A` to `pred_D` are the masks of the columns `label_A` to `label_D`.
+
+- **A damaged or missing file stops nothing.** The other masks and images are ranked, and the command names each image with a problem at the end.
 - **No answer is needed or read.** `key.csv`, which says which mask a person corrected, can be missing. If it is there, the tool does not open it.
 - **An empty cell in `data.csv`** means one mask fewer for that image.
 - **Other names?** If the images are not called `CryoET001` or `WL001`, add `--object vesicle` or `--object placenta`.

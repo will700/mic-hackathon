@@ -217,9 +217,16 @@ def test_lamella_set():
     assert list(rank[0]) == ["file"] and [r["file"] for r in rank] == [rows[c["id"]][f"label_{c['masks'][j]['source'][5:]}"] for c in s.judged() for j in c["order"]] and len({r["file"] for r in rank}) == len(rank) == 19, rank
     assert {id: rows[id][f"label_{slot[5:]}"] for id, slot in first.items()} == {r["file"].split("/")[-1][:-4]: r["file"] for r in reversed(rank)}, "the first of each image is the one that scores.csv calls the best"
     from mask_inbox import exports; x = exports.make(s, ["ranking"], "all"); assert pathlib.Path(x["path"], "ranking.csv").read_bytes() == (s.path / "ranking.csv").read_bytes()
-    # what can be wrong with it, and what is another kind of folder
-    g = organisers(TMP / "organisers/no images", 1); shutil.rmtree(g / "data"); fails(lambda: readers.scan(g), "names images that are not here"); (g / "data.csv").write_text("image_id,image,label_A\nx,../x.tif,a.tif\n"); fails(lambda: readers.scan(g), "outside this folder")
-    (g / "data.csv").write_text("image_id,image,label_A\nx,x.tif,a.tif\nx,y.tif,b.tif\n"); fails(lambda: readers.scan(g), "same image_id"); (g / "data.csv").write_text("time,value\n1,2\n"); fails(lambda: readers.scan(g), "needs two folders inside it")
+    with open(s.path / "picks.csv", encoding="utf-8", newline="") as t: picks = list(csv.DictReader(t)); assert {p["image"]: p["pick"] for p in picks} == first and all(p["order"].split(" > ")[0] == p["pick"] and not p["problem"] for p in picks)
+    # files that are damaged or away, and rows that are no good: the rest is ranked, and each one is named
+    g = organisers(TMP / "organisers/broken", 7); at = lambda k, what: next((g / "data").rglob(f"{what}/img_{2000 + k}.tif")); at(0, "sem-A").unlink(); at(1, "sem-A").write_bytes(b"no"); at(3, "sem-B_labels").write_bytes(b"no"); at(4, "sem-D_labels").unlink()
+    L = (g / "data.csv").read_text(encoding="utf-8-sig").splitlines(); L += [L[6], "img_3001,,a,b,c,d", "img_3002,../x.tif,a,b,c,d"]; (g / "data.csv").write_text("\n".join(L), encoding="utf-8")
+    out = subprocess.run([sys.executable, HERE / "run.py", "run", g, "--ranking"], capture_output=True, text=True, encoding="utf-8"); assert out.returncode == 3 and "4 of 8 images without a problem" in out.stdout and "img_3001, img_3002" in out.stdout and all(f"Problem with img_200{k}" in out.stdout for k in (0, 1, 3, 4)), out
+    with open(g / "results/picks.csv", encoding="utf-8", newline="") as t: picks = {p["image"]: p for p in csv.DictReader(t)}
+    assert len(picks) == 8 and [len(picks[f"img_200{k}"]["order"].split(" > ")) if picks[f"img_200{k}"]["pick"] else 0 for k in range(7)] == [0, 0, 3, 3, 3, 4, 4] and picks["img_2005, row 9"]["order"] == picks["img_2005"]["order"] and "missing" in picks["img_2000"]["problem"], picks
+    assert len((g / "results/ranking.csv").read_text().splitlines()) == 1 + 3 + 3 + 3 + 4 + 4 + 4
+    # what cannot be opened, and what is another kind of folder
+    g = organisers(TMP / "organisers/no images", 1); shutil.rmtree(g / "data"); fails(lambda: readers.scan(g), "names images that are not here"); (g / "data.csv").write_text("time,value\n1,2\n"); fails(lambda: readers.scan(g), "needs two folders inside it")
     h = folder("with a table", 1); (h / "data.csv").write_text("image_id,image,label_A\nx,x.tif,a.tif\n"); assert [c["id"] for c in readers.scan(h)["cases"]] == ["c0"], "images and masks come first"
 
 

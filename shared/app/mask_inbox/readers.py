@@ -158,28 +158,26 @@ def lamella_set(folder):
     """The organisers' lamella set: every image, and every mask of it, as data.csv names them. key.csv says which mask a person corrected. It is not opened, and the masks are only called
     pred_A, pred_B and so on, after their column. Only our own tests read it, with MASKCHECK_DEV=1 inside our repository: they leave that mask out, and the images we kept for the final check."""
     rows, split, notes = table(folder), SHARED / "splits/lamella_split.json", []
-    if len({r["image_id"] for r in rows}) < len(rows):
-        raise Problem("data.csv has two rows with the same image_id. Give each image a name of its own.")
 
-    def path(name, skip=0):  # a path from the table, which may not lead out of the folder
-        p = pathlib.PurePosixPath(name.strip().replace("\\", "/"))
-        if p.is_absolute() or ".." in p.parts:
-            raise Problem("data.csv names a file outside this folder.")
-        return pathlib.PurePosixPath(*p.parts[skip:])
+    def parts(name):  # of a path in the table. None if it is empty or leads out of the folder
+        p = pathlib.PurePosixPath((name or "").strip().replace("\\", "/"))
+        return None if not p.parts or p.is_absolute() or ".." in p.parts else p.parts
 
     # Where a zip was unpacked decides how much of these paths is there: all, less the first folders, or with one more around it
-    some, bases = [r["image"] for r in rows if r["image"]][:20], (folder, *sorted(d for d in folder.iterdir() if d.is_dir()))
-    base, skip = next(((b, k) for name in some for b in bases for k in range(len(path(name).parts)) if (b / path(name, k)).is_file()), (None, 0))
+    some, bases = [x for r in rows if (x := parts(r["image"]))][:20], (folder, *sorted(d for d in folder.iterdir() if d.is_dir()))
+    base, skip = next(((b, k) for x in some for b in bases for k in range(len(x)) if b.joinpath(*x[k:]).is_file()), (None, 0))
     if some and not base:
-        raise Problem(f"data.csv names images that are not here, such as {some[0]}. Unpack them beside data.csv.")
-    here = lambda name: base / path(name, skip)
-    cases = []
-    for r in rows:
-        labels = {k[6:]: v for k, v in r.items() if k and k.startswith("label_") and v and v.strip()}
-        if r["image_id"] and r["image"]:
-            cases.append({"id": r["image_id"], "image": here(r["image"]), "masks": [(f"pred_{k}", here(v)) for k, v in labels.items()], "written": {f"pred_{k}": v for k, v in labels.items()}})
-    if len(cases) < len(rows):
-        notes.append(f"{len(rows) - len(cases)} rows of data.csv were left out, as they name no image.")
+        raise Problem(f"data.csv names images that are not here, such as {'/'.join(some[0])}. Unpack them beside data.csv.")
+    cases, left, used = [], [], set()
+    for n, r in enumerate(rows, 2):  # a row that is no good costs one image, and not the run
+        id, files = r["image_id"] or f"row {n}", {f"pred_{k[6:]}": v for k, v in r.items() if k and k.startswith("label_") and v and v.strip()}
+        id = f"{id}, row {n}" if id in used else id; used.add(id)  # two rows with one name
+        if parts(r["image"]) and all(map(parts, files.values())):
+            cases.append({"id": id, "image": base.joinpath(*parts(r["image"])[skip:]), "masks": [(k, base.joinpath(*parts(v)[skip:])) for k, v in files.items()], "written": files})
+        else:
+            left.append(id)
+    if left:
+        notes.append(f"Left out, as data.csv names no image for them, or a file outside this folder: {', '.join(left)}.")
     if os.environ.get("MASKCHECK_DEV") and split.exists():
         dev = set(json.loads(split.read_text(encoding="utf-8"))["dev"])
         with open(folder / "key.csv", newline="", encoding="utf-8-sig") as f:
