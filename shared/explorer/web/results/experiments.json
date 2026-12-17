@@ -2254,6 +2254,116 @@
 "result": "",
 "status": "info",
 "source": "workspaces/will/dayrun/results.tsv"
+},
+{
+"date": "2026-12-16",
+"time": "23:43",
+"who": "Will (night 2 run)",
+"ds": "SynapseNet",
+"name": "Closed loop: label the tomograms where 3 models agree least",
+"why": "Does the label-free score pick the right data to retrain on?",
+"result": "Dice on 18 real-label test tomograms 0.63 to 0.74 (K=3) vs 0.65 for random picks; equals the oracle. All of the gain is 3 tomograms the base model fails on; level with random on the other 15. CI touches 0",
+"status": "kept",
+"source": "docs/notes/2026-12-16-overnight-plan-night-2.md"
+},
+{
+"date": "2026-12-16",
+"time": "23:53",
+"who": "Will (night 2 run)",
+"ds": "placenta",
+"name": "Weightless placenta order with 3 to 5 masks (Z1)",
+"why": "Can image statistics replace the model file?",
+"result": "Best on unlabelled volumes (0.77 to 0.90) but 0.05 to 0.67 on the 2 labelled ones, worse than plain median Dice",
+"status": "dropped",
+"source": "docs/notes/2026-12-16-overnight-plan-night-2.md"
+},
+{
+"date": "2026-12-16",
+"time": "23:53",
+"who": "Will (night 2 run)",
+"ds": "vesicles",
+"name": "Six published vesicle physics checks for 1 to 2 masks (Z2b)",
+"why": "Does physics order single vesicle masks?",
+"result": "Best composite Spearman 0.24 on the 5 labelled volumes (gate 0.50)",
+"status": "dropped",
+"source": "docs/notes/2026-12-16-overnight-plan-night-2.md"
+},
+{
+"date": "2026-12-17",
+"time": "00:08",
+"who": "Will (night 2 run)",
+"ds": "lamella",
+"name": "Error map for one lamella mask without a model (EM-3)",
+"why": "Where are the wrong pixels of a lone mask?",
+"result": "Locked check half: AP 0.08 to 0.15, the right region in the top 3 for 47% (was 10%)",
+"status": "kept",
+"source": "docs/notes/2026-12-16-overnight-plan-night-2.md"
+},
+{
+"date": "2026-12-17",
+"time": "00:08",
+"who": "Will (night 2 run)",
+"ds": "lamella",
+"name": "Shared-mistake error map for three lamella masks (EM-4)",
+"why": "Can the map flag mistakes all three masks share?",
+"result": "Locked check half: wrong pixels in the top 10% 61% to 70%, AP level (0.32)",
+"status": "kept",
+"source": "docs/notes/2026-12-16-overnight-plan-night-2.md"
+},
+{
+"date": "2026-12-17",
+"time": "00:08",
+"who": "Will (night 2 run)",
+"ds": "placenta",
+"name": "Bite-aware error map for placenta (EM-1)",
+"why": "Does an asymmetric map find the missing tissue?",
+"result": "2 labelled volumes: AP 0.79 to 0.94 but recall in top 10% 53%, short of the 65% gate",
+"status": "dropped",
+"source": "docs/notes/2026-12-16-overnight-plan-night-2.md"
+},
+{
+"date": "2026-12-17",
+"time": "00:10",
+"who": "Will (night 2 run)",
+"ds": "all",
+"name": "Skewness guard for unknown objects (5C)",
+"why": "Can the judge tell a placenta-like pool without its name?",
+"result": "Placenta judged as other: 0.45 to 0.96; vesicles unchanged at 0.98 (7 labelled volumes)",
+"status": "kept",
+"source": "docs/notes/2026-12-16-overnight-plan-night-2.md"
+},
+{
+"date": "2026-12-17",
+"time": "00:30",
+"who": "Will (night 2 run)",
+"ds": "lamella",
+"name": "Judge v7 candidate: v6 without model files plus the three passed changes",
+"why": "Does it fit the app and reproduce the numbers?",
+"result": "4/4 check-judge, ranks identical to v6, maps reproduce EM-3/EM-4; 26/27 torture, the one failure is v6's own",
+"status": "info",
+"source": "docs/notes/2026-12-16-overnight-plan-night-2.md"
+},
+{
+"date": "2026-12-17",
+"time": "01:58",
+"who": "Will (night 2 run)",
+"ds": "vesicles",
+"name": "Physics gate on vesicle Accept (Z3)",
+"why": "Fewer bad accepts on our own models?",
+"result": "Own models 7.0% to 3.6% bad, but it rejects every SynapseNet mask; plain v6 already meets the target by this bad line",
+"status": "dropped",
+"source": "docs/notes/2026-12-16-overnight-plan-night-2.md"
+},
+{
+"date": "2026-12-17",
+"time": "02:06",
+"who": "Will (night 2 run)",
+"ds": "lamella",
+"name": "Closed loop: correct the lamella images the judge rates worst",
+"why": "Do label-free picks retrain a model better than random?",
+"result": "K=10: 4.32% wrong pixels (random) to 3.38% (worst, diverse scenes), CI clear of 0; K=3 and 5 not; the oracle loses to random at K=5, so the run fails its own sanity check",
+"status": "kept",
+"source": "docs/notes/2026-12-16-overnight-plan-night-2.md"
 }
 ]
 }

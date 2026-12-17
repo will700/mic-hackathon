@@ -561,6 +561,22 @@ export async function mount(root) {
         ], { min: 0, max: 1, fmt: (v) => v.toFixed(2) }),
         h('p', { class: 'metric', style: { marginTop: '8px' } }, 'workspaces/will/dayrun/e49/, e51/, e52/ (reports with intervals).'))),
 
+    // ---- night 2, 16-17 Dec: closed loop and judge v7 candidate (docs/notes/2026-12-16-overnight-plan-night-2.md)
+    h('h2', {}, 'Night 2: does picking by the judge retrain a model faster?'),
+    h('p', { class: 'what' }, h('b', {}, 'Tested: '), 'a model is trained, then K more images are corrected and added, chosen by the judge without labels, at random, in arrival order, or by their true error (oracle). Lamella: 5 folds of milling sequences × 3 seeds. Cryo-ET vesicles: SynapseNet, 18 test tomograms with real labels, 3 seeds. Also error maps without model files, and a judge v7 candidate.'),
+    h('div', { class: 'figs', style: { gridTemplateColumns: '1fr', marginBottom: '14px' } },
+      fig('n2_loop_syn', [h('b', {}, 'Vesicles: the label-free pick finds the tomograms the model cannot do,'), ' and fixes them; elsewhere it is level with random']),
+      fig('n2_loop_lam', [h('b', {}, 'Lamella: with 10 images, the judge\'s picks beat random;'), ' with 3 or 5, not clearly'])),
+    h('div', {},
+      h('div', {},
+        h('p', { class: 'verdict' }, 'It helps where the model fails outright, and with 10 lamella images; not yet with 3 or 5.'),
+        h('p', {}, 'Vesicles: picking the 3 tomograms where three models agree least gives the same picks as the oracle and lifts Dice from 0.63 to 0.74 (random 0.65); all of it comes from 3 tomograms of a kind the model could not do, so the interval still touches zero. Lamella: correcting the 10 images the judge rates worst, spread over different scenes, leaves 3.38% wrong pixels against 4.32% for random (interval clear of zero); with 3 or 5 images no pick is clearly better, and at 5 even the oracle loses to random, so the lamella run fails its own sanity check. Error maps without model files: for one lamella mask the right place is in the top 3 for 47% of masks (was 10%); for three masks 70% of wrong pixels sit in the top 10% (was 61%). The weightless 3D orders and the vesicle physics checks failed on the real labels.'),
+        h('p', { class: 'metric' }, 'Wrong pixels on held-out lamella sequences after correcting 10 images (%, lower is better)'),
+        bars([
+          ['Worst by judge, diverse scenes', 3.38], ['Worst by judge', 3.55], ['Oracle (true worst)', 3.69], ['Arrival order', 4.05, true], ['Random', 4.32, true], ['No fine-tuning', 5.52, true],
+        ], { min: 0, max: 6, fmt: (v) => v.toFixed(2) }),
+        h('p', { class: 'metric', style: { marginTop: '8px' } }, 'shared/night2/out_closed_loop_lamella.md, out_closed_loop_synapsenet.md, out_error_maps_zero_nn.md; judge v7 candidate: shared/night2/judge_v7_zero_nn.py.'))),
+
     // ---- product meaning
     h('h2', {}, 'What this means for the tool'),
     h('div', { class: 'jobs' },
