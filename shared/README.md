@@ -34,9 +34,11 @@ rules in `test-queue/README.md`.
 Scores any number of experiment files on the lamella dev images across all cores and prints one ranked table.
 A prototype that anyone may change. How to run it and write an experiment: `bench/README.md`.
 
-### `video/`: how every clip of our video looks
+### `video/`: how every clip of our video looks, and how to record yourself
 
 `video/frame.md`: colours, type, spacing, motion, do's and don'ts, and code to paste. HyperFrames reads it by itself when it lies in the project folder.
+
+`video/recording.md`: record your face while your clip plays. `video/teleprompter.html` shows your words big at the top, near the camera, with your clip under them. Open it by double-clicking.
 
 ### `explorer/`: the team's ramp-up site and data viewer
 

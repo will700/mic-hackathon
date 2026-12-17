@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Teleprompter</title>
+<style>
+@font-face{font-family:Inter;src:url(../app/mask_inbox/web/inter.woff2);font-weight:100 900}
+*{box-sizing:border-box}body{margin:0;background:#f7f5ef;color:#1a1a18;font:17px/1.5 Inter,system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:56px 24px}h1{font-size:34px;letter-spacing:-.02em;margin:0 0 6px}p{margin:0;color:#525252}
+label{display:block;font-weight:600;margin:28px 0 6px}label+p{margin-bottom:8px;font-size:15px}
+textarea{width:100%;height:230px;font:inherit;padding:14px;border:1px solid #b5aa8f;border-radius:12px;background:#fff;color:inherit}
+input[type=number]{font:inherit;width:90px;padding:8px 10px;border:1px solid #b5aa8f;border-radius:10px;background:#fff}
+button{font:600 18px Inter,system-ui;margin-top:32px;padding:13px 30px;border:0;border-radius:12px;background:#1a1a18;color:#f7f5ef;cursor:pointer}
+:focus-visible{outline:3px solid #bf882c;outline-offset:2px}#sum{margin-top:12px}
+#play{position:fixed;inset:0;background:#0b0b0c;color:#fff;text-align:center;display:flex;flex-direction:column;cursor:none}#play[hidden]{display:none}
+#now{font-size:4vw;font-weight:600;letter-spacing:-.02em;line-height:1.1;padding:3.2vh 3vw 0}#next{font-size:2vw;color:#9a9a96;padding:1.2vh 3vw 2vh;min-height:6.5vh}
+#film{flex:1;min-height:0;width:100%;object-fit:contain}#play.bare #now{font-size:5.5vw;padding-top:6vh}#play.bare #next{font-size:2.8vw}#play.bare #film{display:none}
+</style>
+<main><h1>Teleprompter</h1><p>Read your lines while your clip plays, and record your face at the same time. Nothing leaves this computer.</p>
+<label for="words">Your words</label><p>Paste them as they are. To decide yourself where they break, put each phrase on its own line. A number in front is the second it starts, for example <b>4.3 Good ones get accepted,</b></p>
+<textarea id="words"></textarea>
+<label for="pick">Your clip (you can leave this out)</label><input type="file" id="pick" accept="video/*">
+<label for="speed">Words per second</label><p>2.7 is a normal pace. With a clip, the words are spread over its length instead.</p><input type="number" id="speed" value="2.7" min="1" max="5" step="0.1">
+<p id="sum" role="status"></p><button id="go">Start</button><p style="margin-top:14px">While it runs: <b>R</b> starts again, <b>Esc</b> comes back here.</p></main>
+<div id="play" hidden><div id="now"></div><div id="next"></div><video id="film" muted playsinline></video></div>
+<script>
+const $=q=>document.querySelector(q), film=$('#film'), READY=3, count=s=>s.split(/\s+/).filter(Boolean).length;
+// Words to phrases. Without line breaks: a phrase ends at a full stop, or at a comma or colon once it has four words
+function phrases(text){
+  text=text.replace(/\*\*[A-Z]+:\*\*/g,'').trim(); if(!text)return[];  // the names in our script note
+  const lines=text.split(/\n+/).map(s=>s.trim()).filter(Boolean); if(lines.length>1)return lines;
+  const out=['']; for(const w of text.split(/\s+/)){out.push((out.pop()+' '+w).trim()); if(/[.?!]$/.test(w)||/[,:;]$/.test(w)&&count(out.at(-1))>3)out.push('')} return out.filter(Boolean)}
+// When each one starts. A time that is written down holds, and the words between two times share the gap by their number
+function timed(list,total){
+  const l=list.map(s=>{const m=/^(\d+(?:\.\d+)?)\s+(?=\D)/.exec(s);return m&&list.filter(x=>/^\d/.test(x)).length>1?{at:+m[1],s:s.slice(m[0].length)}:{s}});
+  if(l.length&&l[0].at==null)l[0].at=0;
+  for(let i=0;i<l.length;){let j=i+1;while(j<l.length&&l[j].at==null)j++; const end=j<l.length?l[j].at:Math.max(total,l[i].at), n=l.slice(i,j).reduce((a,x)=>a+count(x.s),0); let t=l[i].at; for(let k=i;k<j;k++){l[k].at=t;t+=(end-l[i].at)*count(l[k].s)/n} i=j}
+  return l}
+console.assert(JSON.stringify(phrases('**WILL:** One two. A, b c d, e.'))==='["One two.","A, b c d,","e."]','phrases'); console.assert(timed(['a b','c d'],4)[1].at===2&&timed(['0 a','4.3 b'],9)[1].at===4.3,'times');
+let url='', run=0; $('#words').value=localStorage.words||'';
+const length_=()=>url&&film.duration?film.duration:phrases($('#words').value).reduce((a,s)=>a+count(s.replace(/^\d+(\.\d+)?\s/,'')),0)/(+$('#speed').value||2.7);
+function sum(){localStorage.words=$('#words').value; const n=phrases($('#words').value).reduce((a,s)=>a+count(s.replace(/^\d+(\.\d+)?\s/,'')),0), t=length_(); $('#sum').textContent=!n?'':url&&film.duration?`${n} words in a clip of ${t.toFixed(1)} seconds: ${(n/t).toFixed(1)} words per second.${n/t>3.1?' That is fast. Cut a few words.':''}`:`${n} words, about ${Math.round(t)} seconds.`}
+$('#words').oninput=$('#speed').oninput=film.onloadedmetadata=sum; sum();
+$('#pick').onchange=e=>{if(url)URL.revokeObjectURL(url); const f=e.target.files[0]; url=f?URL.createObjectURL(f):''; if(url)film.src=url; else film.removeAttribute('src'); sum()};
+film.onerror=()=>{if(url){$('#sum').textContent='This browser cannot play that clip. Try an .mp4.';url=''}};
+function start(){
+  const total=length_(), l=timed(phrases($('#words').value),total); if(!l.length){$('#sum').textContent='Paste your words first.';return $('#words').focus()}
+  const me=++run, t0=performance.now(); let playing=false; $('#play').hidden=false; $('#play').classList.toggle('bare',!url); if(url){film.pause();film.currentTime=0} document.documentElement.requestFullscreen?.().catch(()=>{});
+  (function tick(){ if(me!==run)return; const c=(performance.now()-t0)/1000-READY; if(c>=0&&url&&!playing){playing=true;film.play()}
+    const t=c<0?c:url?film.ended?total:film.currentTime:c, k=t<0?-1:l.findLastIndex(x=>t>=x.at), done=t>=total;
+    $('#now').textContent=t<0?Math.ceil(-t):done?'Done':l[Math.max(k,0)].s; $('#next').textContent=done?'':l[k+1]?.s||''; requestAnimationFrame(tick)})()}
+function stop(){run++;film.pause();$('#play').hidden=true;if(document.fullscreenElement)document.exitFullscreen()}
+$('#go').onclick=start; addEventListener('keydown',e=>{if($('#play').hidden)return; if(e.key==='Escape')stop(); else if(e.key.toLowerCase()==='r')start()});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&!$('#play').hidden)stop()});
+</script></html>

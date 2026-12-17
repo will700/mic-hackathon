@@ -112,7 +112,7 @@ These are drafts for Fred to use, cut or restyle: Fred leads the look.
 **Part 2 redone (17 Dec, ~14:40, Will's Claude, on Will's steer that it oversimplified what we tested and what the judge does):** `2a_techniques_manim` now ends on the eight families, a bar per thing we ran on lamellae (kept, dropped, left out), the vote on vesicles and the recipe per object, not on three questions. New: `2a_judge_inside` (37 s, judge v7 step by step on dev image `img_0147`) and `2a_judge_volumes` (17 s, in 3D). They replace `2a_method_manim`. Script part 2 rewritten to match; it is now about 65 s, so the cuts are listed there.
 
 **People**
-- [ ] Each of the four: a webcam video for the opening, and their own lines, 2 or 3 takes
+- [ ] Each of the four: a webcam video for the opening, and their own lines, 2 or 3 takes. **How, with a teleprompter page:** `shared/video/recording.md`
 - [ ] The name line on its own, in case the name changes
 
 **Graphics (HyperFrames; Will or Yoel check that they are true)**
