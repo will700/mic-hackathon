@@ -22,6 +22,7 @@ MOST_OF_IT = .5     # a map of one or two masks that marks more than this share 
 SUSPECT = 0.5                              # a pixel of the judge's map counts as likely wrong from here up
 LEAST, LEAST_DEEP, LEAST_ALONE = 200, 60, 4 # smallest place in display pixels: in a flat image, in a volume, and with one mask. Chosen in workspaces/yoel/one-answer
 WINDOW = 96                                # of a place in a volume, at most this many display pixels of a slice are asked about, so that a person sees what it is about
+TANGLED = 30                               # a question about a volume whose two pictures have more separate pieces than this is asked last, as nobody can see what it is about. On 10 volumes the first one had up to 14, or 66 and 68
 MOST = 24                                  # how many places to keep. 63 fit in the file. The page asks about a few of them
 DISK = np.hypot(*np.mgrid[-3:4, -3:4]) < 3.5  # a bridge thinner than this, in display pixels, does not join two places
 SURE = 0.75                                # a place is sure when more than this share of the other masks disagree there, on average, and there are two or more. Tested: workspaces/yoel/review-order/EVAL.md
@@ -220,6 +221,11 @@ def densest(region):
     return z, piece
 
 
+def tangled(mine, theirs):
+    """Are there so many separate pieces between the corners, in A and B together, that a person sees only lines?"""
+    return sum(ndi.label(m == k)[1] for m in (mine, theirs) for k in np.unique(m)) > TANGLED
+
+
 def places(bad, masks, i, least, doubt):
     """The error map of mask i as a short list of places: the sure ones first, the biggest first in each group. Each says what every
     mask has there. Also a picture with the number of the place in each of its pixels. doubt: how strong the
@@ -254,6 +260,11 @@ def places(bad, masks, i, least, doubt):
         found.append({"z": box[0].start + z, "box": [int(x0 + xs.min()), int(y0 + ys.min()), int(x0 + xs.max()) + 1, int(y0 + ys.max()) + 1], "size": int(region.sum()), "sure": bool(sure[k]), "strength": round(float(strong[k]), 2),
                       "path": "M" + "L".join(f"{min(W, max(0, x + x0)):.0f} {min(H, max(0, y + y0)):.0f}" for y, x in line) + "Z",
                       "says": by[i], "others": most if others and most != by[i] and others.count(most) * 2 > len(others) else None, "by": by})
+        if len(bad) > 1:
+            here = z, slice(ys.min(), ys.max() + 1), slice(xs.min(), xs.max() + 1)
+            mine = masks[i][box][here]
+            if tangled(mine, np.where(region[here], 255 if found[-1]["others"] is None else found[-1]["others"], mine)):
+                found[-1]["tangled"] = True
     return found, number
 
 

@@ -76,3 +76,17 @@ under the names of their files and in the order of the page. The error map and t
 **D6** was one export of each with every part; exports in a row were done on the small volume cut-outs above, not on these.
 
 **Good to know:** the page shows every 2nd slice of the vesicle volume and every 8th of the placenta, and the numbers of the slices say so. A question about tissue stays hard where the picture itself does not show a border: "Not sure, or both are wrong" is there for it.
+
+### Which question comes first (17 Dec, 03:40)
+
+The first placenta question was still hard inside its window: A and B were both a tangle of lines. Tried on 10 volumes (4 placenta, 6 vesicle), looking at the first question of 8 of them: **a place with more than 30 separate pieces between the corners, A and B together, is asked last** (`tangled()` in `judging.py`, `nextOf()` in `app.js`).
+
+| | First question before | Now |
+|---|---|---|
+| WL009 | Place 1, 68 pieces | Place 2, slice 9. Asked: 2, 4, 5, 6, 1, 3 |
+| WL003 | Place 1, 66 pieces | Place 2, slice 217. Asked: 2, 3, 4, 5, 6, 1 |
+| WL001, WL006 and the 6 vesicle volumes | Place 1, 2 to 14 pieces | The same |
+
+WL009, WL003, CryoET010 and CryoET045 were judged again in the real tool; the pictures are in `data/_work/shots/flows-2/` on Yoel's laptop. "Likely wrong", its numbers, the error map, the scores and flat images are as before, so the questions can begin with place 2.
+
+**Tried and dropped:** "fewest pieces first" begins CryoET045 with a worse place, and "largest piece for the length of the outlines" does so on CryoET010. The limit of 30 was chosen by eye on these volumes, not tested with people.

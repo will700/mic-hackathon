@@ -389,7 +389,8 @@ function caseView(c, checking) {
   const unseen = (j) => c.masks[j].flags.map((f, i) => i).filter((i) => answers()[`${j}:${i}`] == null && told(c).every((t) => t.m === j || t.m === 's' || t.f.by.join() !== c.masks[j].flags[i].by.join() || apart(t.f, c.masks[j].flags[i])));
   // Of those, the ones to ask about now. The rest waits behind a quiet button, which adds ROUND more
   const due = (j) => unseen(j).filter((i) => i < (st.round[j] ?? first(c, c.masks[j])));
-  const open = () => due(st.mask)[0] ?? -1;
+  const nextOf = (j) => due(j).find((i) => !c.masks[j].flags[i].tangled) ?? due(j)[0];  // in their order, but one where A and B are only a tangle of lines comes last. Only in volumes: tangled() in judging.py
+  const open = () => nextOf(st.mask) ?? -1;
 
   const top = () => { const queueNow = inRoute(r), at = queueNow.indexOf(c), go = (k) => queueNow[k] && link(queueNow[k]); return `<header class="top">${brand()}<a class="btn quiet" href="#/">${icon('back')}All images</a>
     <h1 class="strong">${named(c.id)}</h1>${routeChip(r)}<span class="grow">${noteHtml()}</span><span class="hide-small late">${docsLink('#checking-images')}</span>
@@ -881,7 +882,7 @@ function caseView(c, checking) {
       b.onclick = () => aim(f);
     });
     if ($('#now')) $('#now').onclick = result;
-    if ($('#again')) $('#again').onclick = () => { const j = sel(); st.mask = j; st.last = null; if (!due(j).length) st.round[j] = unseen(j).slice(0, ROUND).at(-1) + 1; pick(due(j)[0]); };
+    if ($('#again')) $('#again').onclick = () => { const j = sel(); st.mask = j; st.last = null; if (!due(j).length) st.round[j] = unseen(j).slice(0, ROUND).at(-1) + 1; pick(nextOf(j)); };
     if ($('#reask')) $('#reask').onclick = () => { const x = told(c).filter((x) => vague_(x) && (x.f.sure || !compared(c)))[0]; st.mask = x.m; st.last = null; pick(x.i); };
     if ($('#missed')) $('#missed').onclick = drawing;
     if ($('#own')) $('#own').onclick = drawing;

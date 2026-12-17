@@ -160,6 +160,8 @@ def test_binary_masks_and_volumes():
     # one mistake that runs through the whole volume, as in a placenta: the question is about the part where it is densest, or it points at nothing. The place is still all of it
     m = np.zeros((3, 20, 256, 256), np.uint8); m[0, :, ::16] = m[0, :, :, 8] = 1; m[0, 7, 150:190, 60:100] = 1; m[0, 3, 4:9, 200:215] = 1; whole, number = judging.places(m[0] > 0, m, 0, 60, (m[0] > 0).astype(float)); p = whole[0]
     assert p["size"] == (number == 1).sum() > .95 * m[0].sum() and p["z"] == 7 and max(p["box"][2] - p["box"][0], p["box"][3] - p["box"][1]) <= judging.WINDOW and p["box"][0] < 62 and p["box"][1] < 152 and p["box"][2] > 98 and p["box"][3] > 188, p
+    assert "tangled" not in p  # lines, but few pieces. With fifty crumbs around it, it is asked last, and is still the first in the list
+    m[0, 7, 100:148:4, 62:98:4] = 1; m[0, 6, 100:148:4, 62:98:4] = 1; m[0, 5:8, 100:148, 62] = 1; m[0, 5, 100:148:4, 62:98] = 1; p = judging.places(m[0] > 0, m, 0, 60, (m[0] > 0).astype(float))[0][0]; assert p.get("tangled") is True and p["size"] > 80_000, p
     save(f / "masks/m0/v.tif", np.where(ball, .97, .02).astype(np.float32))  # probabilities are not a mask: above 0 is nearly everywhere
     c = go(f, object="vesicle").cases["v"]; assert "probabilities" in c["why"] and len(c["masks"]) == 2 and set(c["verdict"].values()) == {"review"}, c["why"]
 

@@ -48,7 +48,7 @@ Beside the image it says what is wrong. Point at a line to light up its place, o
 
 **"What is inside the outline?"** comes instead if you have one or two masks, or if the others do not agree.
 
-The less clear places wait behind a button. If none is clear, look for yourself as well: all masks can share a mistake.
+In a volume, a place that breaks up into very many small pieces is asked last, so the questions can begin with place 2. The less clear places wait behind a button. If none is clear, look for yourself as well: all masks can share a mistake.
 
 **One answer counts for every mask.** The mask that fits your answers best moves to first place.
 
