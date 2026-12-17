@@ -22,10 +22,10 @@ NOT_PUBLIC = "The code will be public with our submission"  # until then
 FIRST, UNCLEAR = ("img_0004", "img_0147"), "img_0022"  # these arrive first: one that is accepted, then a clear question. And one left out, as it would open the list with a question that a newcomer cannot see
 SCENE = ("img_0013", "img_0057", "img_0074", "img_0078")  # one scene, as in the app's sample: with the mask of one model the tool always asks, and after an Accept the others come in one overview. The last step but one of the tour
 # What is in the demo. The lamella images are those of the app's own sample page but one, here at full size. For each image: which masks came in (None:
-# all of them). One volume came with a single mask, as a lab with one model has it. Nothing the judge said was changed.
+# all of them). CryoET011 is one of the 6 of the 47 vesicle volumes that the judge does not accept, and the one whose first question is the clearest. Nothing the judge said was changed.
 PICKS = {
     "lamella": {**{id: None for id in sorted((f.stem for f in (HERE.parent / "mask_inbox/sample/images").glob("*.tif") if f.stem != UNCLEAR), key=lambda id: (id not in FIRST, id))}, **{id: ["model_1"] for id in SCENE}},
-    "vesicle": {"CryoET010": None, "CryoET009": [1], "CryoET045": None},
+    "vesicle": {"CryoET010": None, "CryoET011": None, "CryoET045": None},
     "placenta": {"WL001": None, "WL009": None},
 }
 DATA = {"lamella": "fibsem", "vesicle": "cryoet/CryoET_Synaptic_Vesicle", "placenta": "placenta/Hackathon"}
