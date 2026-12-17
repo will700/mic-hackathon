@@ -66,7 +66,10 @@ Nothing on the footage side has been agreed by all four yet. Will: say yes or no
 - [ ] 5. Optional: switching between cautious, balanced and lenient (part 4), if the tool shows it
 - [ ] 6. Optional: a folder being judged and sorted, or the series screen, as a two-second flash
 
-**3D pictures (Will):** a turntable of the vesicles and judge v7's first against last mask, vesicles and placenta, for part 4. First drafts by `workspaces/will/video/render3d.py`; on Will's workstation, they leave it only with his yes.
+**3D pictures (Will):** second versions, 17 Dec, 13:30, in the tool's look (near-black stage `#0b0b0c`, depth of field, vignette), made by `workspaces/will/video/beauty.py`:
+`beauty_vesicles` (the labelled vesicles of `CryoET020` rising out of the tomogram slice they were drawn on, a slow 60° camera move, 10 s) and `beauty_placenta` (`WL011` as an image block at full resolution with one corner cut away; in the corner, the spaces between the tissue as the label draws them, 10 s).
+Also `experiments_timeline.png` (every logged experiment as a dot). The first drafts (`render3d.py`) are superseded; judge v7's first against last mask did not read well and is dropped for now.
+All on Will's workstation in `data/_work/video/`; they leave it only with his yes. Will is still improving them (he finds them "a bit ugly").
 
 **People**
 - [ ] Each of the four: a webcam video for the opening, and their own lines, 2 or 3 takes
