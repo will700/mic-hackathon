@@ -520,7 +520,7 @@ class JudgeArchitecture(MovingCameraScene):
             rate_func=rate_functions.ease_in_out_cubic,
         )
         self.play(
-            Indicate(o2_img, scale_factor=1.06, color=None),
+            o2_img.animate(rate_func=there_and_back).scale(1.06),  # Indicate turns an ImageMobject black
             Indicate(v_icons[1], scale_factor=1.2, color=None),
             Indicate(btn_a, scale_factor=1.18, color=None),
             run_time=1.0,

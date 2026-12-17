@@ -362,7 +362,6 @@ no replies stacked inside a bullet.
     what each does.
 - **Open questions** (one line each; the evidence is in the file named):
   - **Will:**
-    - **Please move your clips from white to the shared look (Yoel, 17 Dec):** `shared/video/frame.md`. Your 45 uses of blue and the two meanings of red (a result, the error map) need a look by hand.
     - **Video: you decide which screen clips go in (Fred, 17 Dec; only the clips, Fred leads the rest).** 13 yes/no items, from Yoel's planned clips to your 3D renders and experiment timeline (your part 2 lines overlap Fred's: settle with him): "For Will to decide" in `docs/notes/2026-12-17-video-production-plan.md`. Ask Yoel before ~16:30 whether Grounded is final.
     - **Two new tests in the queue (17 Dec):** a stranger's run from a fresh clone, and the first-day brightness check on the 37 held-back images beside judge v7 (needs all four's yes). `python3 shared/test-queue/tq.py`.
     - Yes or no (day-run Claude, 14:30): the fix of the lamella reject step went into `judge_with_reference` itself, so the verdicts of
