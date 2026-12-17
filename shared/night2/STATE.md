@@ -12,7 +12,7 @@ worktree's `shared/night2/` (all copied here). `n2-j100-audit2` was started by t
 - `n2-cl-mito` (AFTER_PRIMARY GPU #3, from 04:30, cap 3 h): `closed_loop_mitoem.py`, the 4B code on MitoEM (13 train-pool, 8 test vols, 5 seeds).
 - `n2-cl-syn-v6` (second session's job, GPU): 4B with 8 seeds + judge-v6 pick.
 - CPU #2 robustness: done 05:53 (`out_robustness_v7.md`). Not claimed: CPU #3 triage savings, GPU #4 R2.
-- `n2-j100-shards2` (Track 0.4, from 04:35, cap 3 h → ~07:35): sharded audit, random order per shard (deviation 5). ~260 s per draw per shard, so likely ~75–85% of 396 draws by 07:30. Then: `uv run shared/night2/judge100_own_audit_sharded.py --merge-partial` (no receipt) or `--merge` if all 396 are done.
+- `n2-j100-shards3` (Track 0.4, from 07:25, cap 3 h): resumes the sharded audit (291 of 396 done at 07:25); when all 396 are done run `uv run shared/night2/judge100_own_audit_sharded.py --merge` (writes the full report + receipt) and update the brief.
 - `team-yoel-v6-own-models` ended 03:11 by its cap (hung since 01:24 after OOM kills); lamella complete, vesicles 33 volumes, placenta none. Not ours to restart.
 
 ## Another session also works here (Will's side; commits 7801a5a, 285697c)
