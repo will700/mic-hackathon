@@ -1,0 +1,110 @@
+% The two-page summary for the submission form. Build: pdflatex summary.tex (twice). Must stay at 2 pages.
+% Every number here has its home in the public README and evidence/README.md (workspaces/yoel/public/files/). Change it there first.
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[a4paper,margin=1.55cm,top=1.3cm,bottom=1.3cm]{geometry}
+\usepackage{graphicx,booktabs,tabularx,array,xcolor}
+\usepackage[colorlinks=true,urlcolor=blue!55!black,linkcolor=black]{hyperref}
+\setlength{\parindent}{0pt}\setlength{\parskip}{3.5pt}
+\let\olditemize\itemize\let\endolditemize\enditemize
+\renewenvironment{itemize}{\vspace{-3pt}\begin{list}{\textbullet}{\setlength{\leftmargin}{1.2em}\setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}\setlength{\topsep}{0pt}\setlength{\partopsep}{0pt}}}{\end{list}}
+\pagestyle{empty}
+\newcommand{\head}[1]{\vspace{3pt}{\large\bfseries #1}\par\vspace{-1pt}}
+\newcommand{\videolink}{\textcolor{red}{[VIDEO LINK: add before handing in]}}
+\renewcommand{\arraystretch}{1.12}
+\begin{document}
+
+{\LARGE\bfseries Grounded: checking segmentations without ground truth}\par\vspace{2pt}
+{\small Challenge 1.8, ``Segmentation quality assessment without ground truth'' (Rosalind Franklin Institute). Machine Learning for Microscopy Hackathon 3, 15 to 17 December 2026.\par
+\textbf{Team:} Yoel Gal, Fred Levy, Will Talbott (University of Manchester) and Giorgia Riley (University of Oxford).\par
+\textbf{Code:} \url{https://github.com/will700/mic-hackathon} \ \textbf{Try it in a browser:} \url{https://try-grounded.vercel.app} \ \textbf{Video:} \videolink}
+\vspace{2pt}\hrule
+
+\head{1. The problem}
+A segmentation model draws a mask over a microscope image: this is lamella, this is vacuum, this is a vesicle. The usual way to know whether a mask is good is to compare it with one that an expert drew. Microscopes now make images much faster than experts can draw. So the challenge asks: given an image and several candidate masks, and no right answer, which mask is best, where is it probably wrong, and which images should a person look at first? There are three datasets: 2D FIB-SEM images of thin frozen cell slices (lamellae) during milling, 3D cryo-electron tomograms of synaptic vesicles, and 3D X-ray CT of placental tissue.
+
+\head{2. What we built}
+\begin{minipage}[t]{0.53\textwidth}\setlength{\parskip}{3.5pt}
+\textbf{Grounded} is an open-source tool. It takes a folder of images and candidate masks and gives back, for each image, (i) a ranking of the masks, (ii) a map of where the best mask is probably wrong, and (iii) a decision: \emph{accept}, \emph{needs human review} or \emph{send back}.
+
+It installs with one command, runs on a laptop without a graphics card (half a second for a lamella image), and nothing leaves the lab's computer.
+
+\textbf{The judge uses no neural network and needs no training.} It has one simple rule for each kind of data. Each rule builds on a published idea, and each was chosen because it tested best.
+\end{minipage}\hfill
+\begin{minipage}[t]{0.44\textwidth}\vspace{0pt}
+\includegraphics[width=\textwidth]{result.jpg}\par\vspace{1pt}
+{\footnotesize\itshape One lamella image in Grounded. Red marks where the top-ranked mask is probably wrong. The panel gives the decision, the ranking of the masks and the places to check.}
+\end{minipage}
+
+\begin{itemize}
+\item \textbf{Image fit (lamella).} Where all the masks agree, the judge learns what each material looks like. Then it scores each mask only on the pixels where the masks differ: do its labels match that look? This builds on region-uniformity scores (Zhang et al.\ 2008).
+\item \textbf{A physical rule (lamella).} A lamella is one slab. A mask that breaks it into loose pieces goes behind the masks that keep it whole.
+\item \textbf{Agreement (volumes).} Each vesicle mask is compared with a weighted vote of the other masks, itself left out (STAPLE, Warfield et al.\ 2004). For placenta, masks that fit the image count for more in the vote. The masks are compared only to put them in order: the tool never makes or hands out a merged mask.
+\item \textbf{The decision.} Limits on these scores sort each image into accept, review or send back. The user picks one of three levels of caution. With only one or two masks, a person always decides.
+\end{itemize}
+
+\textbf{How we got there.} With Valency MCP we reviewed 40 published ways to score a segmentation without labels, in eight families (listed in the repository, \texttt{docs/methods-reviewed.md}). We then ran over two hundred logged experiments in three days. The simple, physical checks won. A router that picks a check from the image, a trained mix of 32 signals, a 3D network that judges image and mask, and features from SAM2 and DINOv2 were all no better than one fixed rule, so they are left out. One finding surprised us: on lamellae, letting the masks vote finds the expert-corrected mask in only about 30\% of images, near luck (25\%). Models built alike share their mistakes and outvote the correction. Looking at the image is what helps there.
+
+\head{3. The four expected outputs}
+{\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{The brief asks for} & \textbf{What Grounded gives} \\
+\midrule
+Assessment of quality without ground truth & A score, a decision and plain-language reasons for every image, on screen and as CSV files. \\
+Ranking of all predictions for each tomogram & A ranking for every image or volume. The two CSV files for the 3D datasets are in the repository (\texttt{submission/}); one command ranks all four masks of each lamella image. \\
+Quality metrics or maps of incorrect regions & An error map for the top-ranked mask, shown in red and saved as a file on request. \\
+A strategy for prioritising expert review & The least certain image opens first, at the places where the masks disagree most. The tool asks ``which fits better, A or B?'' and the answer corrects the mask on the spot. \\
+\bottomrule
+\end{tabularx}}
+
+\newpage
+\head{4. Results}
+All results are on the masks the organisers gave us, scored against real labels. The lamella result is on 37 images that we set aside and scored once, after the judge was final.
+
+{\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{6.4cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Test} & \textbf{Result} \\
+\midrule
+Lamella: is the expert-corrected mask ranked first of the four? & \textbf{25 of 37 images (68\%)}; luck is 25\%. Counting each of the 15 milling series once: 65\% (95\% interval 43 to 85\%). \\
+Lamella: accepted with no person looking, from three model masks (``balanced'' level) & \textbf{26 of 37 accepted, 1 of them bad} (more than 0.4\% of pixels wrong; none above 1\%). Cautious level: 19 accepted, 0 bad. Lenient: 28 accepted, 2 bad. \\
+Vesicles: does our order of the 8 masks match their true order? (rank correlation: 0 is luck, 1 is the same order) & \textbf{0.98} on the 5 labelled volumes (0.95 to 1.00). The truly best mask is first in 4 of 5. \\
+Placenta: the same, for 10 masks & \textbf{0.96} on the 2 labelled volumes (0.95 and 0.96). The truly best mask is first in both. \\
+Does it choose useful images to correct? A small model is retrained after an expert corrects 10 lamella images. & Wrong pixels fall \textbf{from 5.5\% to 3.1\%} when our checks choose the 10 images, and to 3.8\% with 10 random images (gain 0.7 points, 95\% interval 0.4 to 1.0; 25 repeats). \\
+\bottomrule
+\end{tabularx}}
+
+The lamella test is harsh on purpose. The model masks match the expert-corrected one on about 99.7\% of pixels, so finding the corrected one means telling apart masks that look the same to the eye. The retraining experiment was run outside the tool, which trains nothing itself: it shows that the same checks that sort today's masks also pick the images worth an expert's time for the next model.
+
+\head{5. Why it matters in the lab}
+On an automated instrument, a bad mask leads to a bad action: the organisers' lamellae are thinned by a beam that is steered by the segmentation. Grounded is made to sit in that loop. Software sends it images and masks, and gets a decision back for each: use it, ask a person, or take a new image. The expert sees the worst image first and answers short questions, not whole redrawn masks. Every answer is saved as a corrected mask, ready to train the next model. We have not connected a real microscope: the tool's side of the loop is built and documented.
+
+\head{6. Limits}
+\begin{itemize}
+\item \textbf{The accept limits do not carry over to masks from new models.} On masks from models that we trained ourselves, about half of the accepted lamella masks and a fifth of the accepted vesicle masks were bad (measured with the version before, which has the same limits). A lab should check a few of its own accepted masks before it trusts ``accept''. The ranking and the error map do not depend on these limits.
+\item \textbf{The samples are small.} 37 lamella images from 15 milling series; 7 labelled volumes, which we looked at while we built the judge. Our first simple image-fit check would already have got about 32 of the 37 right, so the 37 show ``well above luck'', not that our later versions were better.
+\item \textbf{The 3D candidate masks were damaged on purpose} by the organisers, partly at random. Random mistakes cancel in a vote, so agreement does well on them. Masks from real models can share a mistake, and if all the masks share it, Grounded cannot see it.
+\item \textbf{It needs three or more masks} to rank well. With one or two, every image goes to a person.
+\item \textbf{Nobody outside the team has used it yet.}
+\end{itemize}
+
+\head{7. Open source, data and what we used}
+\begin{itemize}
+\item \textbf{Code:} MIT licence. The scripts and saved outputs behind the numbers in section 4 are in \texttt{evidence/} of the repository. All three days of notes, decisions and experiments are public on the branch \texttt{main}.
+\item \textbf{Data:} the tool and every result above use only the three challenge datasets (Zenodo 24786597, CC BY 4.0, Berger and Darrow; 24830753, CC0, Glynn et al.; 24831145, CC0, Adebo et al.). We did not use the upstream lamella record (Zenodo 21804785), which the rules forbid, or the segmentation models published with these datasets. Some side experiments used pretrained models (SAM2, micro-sam, DINOv2) and two other public datasets; none of that is in the tool.
+\item \textbf{When it was made:} nothing comes from an earlier project. Between the release of the challenges on 14 December and the opening session we read the brief, downloaded the data, surveyed the literature and built a data viewer. The judge, the tool and all experiments were made from 15 to 17 December.
+\item \textbf{AI:} AI coding agents wrote most of the code and ran many of the experiments, with our direction and review. Valency MCP was used for the literature review. No AI model is part of the judge.
+\item \textbf{Libraries:} NumPy, SciPy, scikit-image, Pillow, tifffile, imagecodecs, mrcfile.
+\end{itemize}
+
+\head{References}
+{\small
+Warfield, Zou and Wells (2004), STAPLE, \emph{IEEE Trans.\ Med.\ Imaging} 23, \href{https://doi.org/10.1109/TMI.2004.828354}{doi:10.1109/TMI.2004.828354}.
+Zhang, Fritts and Goldman (2008), Image segmentation evaluation: a survey of unsupervised methods, \emph{Comput.\ Vis.\ Image Underst.} 110, \href{https://doi.org/10.1016/j.cviu.2007.08.003}{doi:10.1016/j.cviu.2007.08.003}.
+Bouix et al.\ (2007), On evaluating brain tissue classifiers without a ground truth, \emph{NeuroImage} 36, \href{https://doi.org/10.1016/j.neuroimage.2007.04.031}{doi:10.1016/j.neuroimage.2007.04.031}.
+Glen et al.\ (2026), Adaptive Milling, bioRxiv, \href{https://doi.org/10.64898/2026.09.20.752565}{doi:10.64898/2026.09.20.752565}.
+Glynn et al.\ (2025), \emph{Cell Rep.\ Methods}, \href{https://doi.org/10.1016/j.crmeth.2025.101080}{doi:10.1016/j.crmeth.2025.101080}.
+The full list of 40 methods and their papers: \texttt{docs/methods-reviewed.md} in the repository.}
+
+\end{document}

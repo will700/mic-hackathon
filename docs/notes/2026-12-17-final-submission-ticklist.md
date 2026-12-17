@@ -1,6 +1,6 @@
 # Final submission ticklist: everything we hand in, in one list
 
-_2026-12-17, about 20:00, Fred with Claude. Sources: the organisers' brief and submission form as recorded in `2026-11-30-event-rules-judging-past-winners.md` and `2026-12-15-challenge-1.8-brief-and-data.md`, our copy of the Miro board (`docs/reference/2026-12-14-challenge-board.txt`), `AGENTS.md` "Current state", `workspaces/yoel/public/README.md`, `shared/video/README.md` and the state of the repo. Not read live: Slack #b4 and the Miro board (no connector in this session), so anything said there after the last note was written is missing. Status: live list; tick a box, push._
+_2026-12-17, about 20:00, updated 21:15, Fred with Claude. Sources: the organisers' brief and submission form as recorded in `2026-11-30-event-rules-judging-past-winners.md` and `2026-12-15-challenge-1.8-brief-and-data.md`, our copy of the Miro board (`docs/reference/2026-12-14-challenge-board.txt`), `AGENTS.md` "Current state", `workspaces/yoel/public/README.md`, `shared/video/README.md` and the state of the repo. Not read live: Slack #b4 and the Miro board (no connector in this session), so anything said there after the last note was written is missing. Status: live list; tick a box, push._
 
 One list of what must exist by the deadline, who has it and what state it is in. The steps and commands stay in the files linked; this note does not repeat them.
 
@@ -9,7 +9,7 @@ One list of what must exist by the deadline, who has it and what state it is in.
 ## 1. The three links the form asks for
 
 ### Video (YouTube, public or unlisted; form says 2 to 3 minutes at most, the site says about 2)
-State at 19:00: whole film, 2:12, machine voice for Giorgia, Fred and Will; Yoel's parts recorded. Full list: "Before it is handed in" in `shared/video/README.md`.
+State at 21:30 (Will): 2:10; Fred's, Will's and Yoel's own voices and faces are in. Giorgia's parts 1 and 5c still have the machine voice: her first file arrived broken, so she records again. Full list: "Before it is handed in" in `shared/video/README.md`.
 - [ ] Fred, Giorgia and Will have read their changed lines (parts 1c, 2, 4) in `docs/notes/2026-12-17-video-script.md`
 - [ ] Fred's voice and face recorded (`shared/video/recording.md`)
 - [ ] Giorgia's voice and face recorded
@@ -24,8 +24,12 @@ State at 19:00: whole film, 2:12, machine voice for Giorgia, Fred and Will; Yoel
 - [ ] The URL is written down here: ______
 
 ### Two-page write-up (Google Doc or PDF, 2 pages at most, "anyone with the link can view")
-**Owners: Giorgia and Will. No draft is in the repo, and this session could not see one elsewhere: the biggest open item.**
-- [ ] A draft exists and all four can open it
+**Owners: Giorgia and Will. A full draft, exactly two pages, is in the repo since 21:15 (Fred with Claude): `workspaces/fred/writeup/summary.pdf`, source `summary.tex`, how to change it in the `README.md` there.** It is built only from numbers already checked in the public README and its evidence page, and it agrees with Will's 500-word text (`2026-12-17-submission-description.md`). If Giorgia or Will have their own draft elsewhere, merge the two into one: don't hand in both.
+- [x] A draft exists and all four can open it
+- [ ] Giorgia and Will have read the draft and changed what is wrong or unclear
+- [ ] **The video link is in the write-up.** The draft shows a red `[VIDEO LINK: add before handing in]` at the top: replace `\videolink` in `summary.tex` (or the same line in the Google Doc) once the film is on YouTube
+- [ ] Section 7 of the draft says what we did before the opening session (read the brief, downloaded the data, surveyed the literature, built a data viewer, all on 14 and 15 Dec; the first commit is 15 Dec, 12:33 UK). All four: is that the whole truth? The form's integrity agreement asks for it
+- [ ] Where it lives is chosen: a Google Doc, or the PDF itself in the public repository (then its link works as soon as the repo is public, with no Google account; it needs one more line in `PLACES` of `workspaces/yoel/public/build.py`)
 - [ ] It covers the brief's four expected outputs: assessment without ground truth, ranking of all masks, metrics or error maps, a strategy for what a person reviews first (numbers: `2026-12-16-best-results-by-deliverable.md`; what is safe to say: `2026-12-16-features-for-the-presentation.md` and "Say it right in the write-up" in `2026-12-16-team-call-roles-and-next-steps.md`)
 - [ ] Given masks first, our own models' masks as test material only; the holdout result (`2026-12-17-lamella-holdout-locked.md`) and the known limit of Accept are stated
 - [ ] WL006 and WL007 are called "picked by eye", never ground truth
@@ -37,6 +41,8 @@ State at 19:00: whole film, 2:12, machine voice for Giorgia, Fred and Will; Yoel
 
 ### Code repository (public, no login, with a README)
 State: branch `submission` exists with README, `LICENSE` (MIT), the app and both CSVs, but its README still says `[VIDEO LINK]` and `[SUMMARY LINK]`, it is older than today's evening commits on `main`, and the repo is still private. Steps: `workspaces/yoel/public/README.md`.
+**The build was broken and is mended (Fred with Claude, 17 Dec, 21:00).** (1) Since the page of the 40 methods joined the public version, `build.py` stopped with "NOT READY" on every computer: one DOI has brackets in it and was read as a dead link. Mended in `shared/explorer/web/techniques.json` and `docs/methods-reviewed.md` (brackets written as `%28` and `%29`; the label "Y" is now "Zhang 1996"). (2) On Windows `build.py` also stops with git exit status 128 (backslashes in paths). Without changing Yoel's file: `py workspaces/fred/submission/build_on_windows.py OUT`. A trial build from `main` at 21:05 passes every check: 240 files, 13 MB, and only the two link placeholders are left. **Do the real `--branch` build on Mac or Linux (Will's workstation):** from Windows the file modes and line endings of the branch are not checked.
+- [x] The public README names the page of the 40 methods (`docs/methods-reviewed.md`), which the film sends people to ("check out our GitHub"); added to its layout table, 21:10
 - [ ] Will, Fred and Giorgia have each said yes to the repo going public with its history (commit e-mail addresses and everything in `workspaces/` and `docs/` become readable). Yoel: yes
 - [ ] `VIDEO` and `SUMMARY` filled in `workspaces/yoel/public/build.py` and pushed to `main`
 - [ ] `submission` rebuilt and pushed; the build prints no "DO NOT SUBMIT YET"
@@ -51,6 +57,7 @@ State: branch `submission` exists with README, `LICENSE` (MIT), the app and both
 
 Format, delivery and scoring were all confirmed by Michele Darrow on 17 Dec; nothing here needs new code.
 - [x] `submission/vesicle_ranking.csv` and `submission/placenta_ranking.csv`: one column `file`, best mask first per volume, made with judge v7 (`workspaces/will/submission-3d/`)
+- [x] Checked again on 17 Dec, 20:45, on the files a trial build puts in the public version: 376 and 200 rows, each row once, 8 and 10 per volume, grouped by volume, Unix line endings, and the names are exactly the `_pred_` files in the organisers' two zip files (none missing, none extra). The files on `submission` are the same as the judge v7 ones on `main`
 - [ ] Both CSVs are linked from the public README and open without a login (after the rebuild)
 - [x] Lamella: `grounded run FOLDER --ranking` ranks all 4 masks on a folder with `data.csv` and no `key.csv`, which is how the held-back set will be run
 - [ ] That command tried once from the public repo on a clean computer (test "a stranger's run from a fresh clone" in `shared/test-queue/`)
@@ -68,7 +75,16 @@ Format, delivery and scoring were all confirmed by Michele Darrow on 17 Dec; not
 - [ ] Integrity agreement and public showcase consent ticked
 - [ ] Submitted before 05:00 UK, and the confirmation saved
 
-## 4. Would be good, does not block
+## 4. What Giorgia could take (Fred's suggestion, 17 Dec, 21:15; hers to accept)
+
+Will is editing the film and Fred is on the video with him, so these are the jobs that need neither the edit nor the workstation.
+1. **Record parts 1 and 5c again.** Only she can, and the film waits for it (`shared/video/recording.md`; the first file was cut off, so check that it plays before sending).
+2. **Own the two pages from here:** read `workspaces/fred/writeup/summary.pdf`, correct the science and the wording, and make the sentence on Valency exact, since she ran that review and the Valency prize is judged on it. Then choose where it lives and make the link.
+3. **Fill in the form** (section 3): agree Will's description, collect the four sets of team details, tick the tags, and submit once the three links exist. She is the one person not tied to the film in the last hours.
+4. **Be the fresh pair of eyes:** watch the film once without having seen the latest cut and say what the tool does; then, once Will has made the repo public, do the logged-out test of the README, the three links and the install line.
+5. Her own yes or no to the repo going public, and a look at her name card ("PhD Intelligent Earth, University of Oxford").
+
+## 5. Would be good, does not block
 
 - [ ] The first-day brightness check beside judge v7 on the 37 held-back images (`shared/test-queue/open/2-on-the-37-held-back-lamella-images-does.md`): needs all four's yes. Until it is run, neither the video nor the write-up says v7 beats plain image fit on new images
 - [ ] Placenta WL006 and WL007 looked at by eye by two of us (`shared/test-queue/open/1-placenta-wl006-wl007-by-eye.md`)
