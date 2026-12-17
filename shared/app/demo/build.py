@@ -58,6 +58,9 @@ def folder(kind, work):
                 for part, f in (("images", c["image"]), *((f"masks/{s}", f) for s, f in c["masks"] if s in (picks[c["id"]] or ("model_1", "model_2", "model_3")))):
                     (to / part).mkdir(parents=True, exist_ok=True)
                     (to / part / f"{c['id']}.tif").symlink_to(f.resolve())
+        for id, sources in picks.items():  # else the reader gave other images or other names than those of the models, and nothing here may go on
+            got = sorted(f.parent.name for f in to.glob(f"masks/*/{id}.tif"))
+            assert got == (sources or ["model_1", "model_2", "model_3"]), f"{id} came with the masks {got}"
     else:
         for part in ("image", "segmentations"):
             (to / part).mkdir()
