@@ -1485,7 +1485,7 @@ def test_standard_webhooks():
 def test_openapi():
     """The description of the web calls says what the tool really answers. Read by the usual packages, not by us."""
     api, page = json.loads((DOCS / "openapi.json").read_text()), (DOCS / "sending-images.md").read_text(); about = tomllib.loads((HERE / "pyproject.toml").read_text())["project"]
-    assert (api["info"]["title"], api["info"]["version"]) == (NAME, about["version"]); said = api["paths"]["/cases"]["post"]["responses"]
+    assert (api["info"]["title"], api["info"]["version"]) == (SHOWN, about["version"]); said = api["paths"]["/cases"]["post"]["responses"]
     assert sorted(said) == re.findall(r"^\| (\d{3}) \|", page, re.M), "the table of errors in the docs"
     r = Receiver(); r.up(); app, port, f = lab_app("openapi", r.url, judge_file("fine too", "def judge(*a): return good(*a)\n")); seen = []; second = listen(app, "127.0.0.1:0", "open sesame"); threading.Thread(target=second.serve_forever, daemon=True).start()
 
