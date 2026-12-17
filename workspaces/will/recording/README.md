@@ -14,6 +14,8 @@ The parts of the film that people recorded themselves, as the edit plays them: v
 
 Every head takes up about half the height of its square (Will, 17 Dec): that is what the crops above are set for. Where a long pause was cut out of a take, the two pictures of the face melt into each other for 0.2 s (Will, 17 Dec, 'a couple of little skips'); Yoel's finished parts keep their own cuts.
 
+**A sliver of sound played twice where one take became two parts (found and mended 17 Dec, 22:00):** the speech model's word times are a few tenths of a second off, so the end of `s1b`, `s2a` and `s4a` and the start of the part after each shared the tail of a word. `talk.py` now ends and starts each part in the middle of the silence between the sentences. `python3 workspaces/will/video/repeats.py FILM.mp4` lists any sound that plays twice within two seconds; on the film it now finds only Giorgia's "2D ... 3D", which she says twice.
+
 The speech model: `WHISPER=large-v3 WHISPER_DEVICE=cpu HF_HUB_OFFLINE=1` in front of the command uses the one already on Will's workstation, so nothing is downloaded.
 
 The name and title under each face come from `shared/video/scenes/people.json` and are added by `workspaces/fred/video/build.mjs`.
