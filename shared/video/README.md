@@ -43,6 +43,8 @@ hyperframes render -o out/grounded.mp4
 
 **HyperFrames needs Node 22.19 or newer.** With an older default Node, `node build.mjs` only prints "hyperframes tts failed, so no voice" and the film is silent: switch first (e.g. `fnm use 22`). Will's workstation, 17 Dec: with Node 22 the voice is made on the computer, no download of `voice.zip` needed.
 
+**To draw scenes without `agent-browser`** (Will's workstation, 17 Dec): `render.mjs` only needs a command of that name that opens headless Chrome with a debugging port and answers `open URL`, `get cdp-url` and `close`. A ten-line shell script that starts `google-chrome --headless=new --remote-debugging-port=9377` does it. The pictures come from `assets.py` and `slices.py` (both need `data/`), plus an empty `assets/wall.json` (`{"ids":[],"said":[],"order":[]}`) unless you draw `s4c`, and the Valency logo as `assets/valency.svg` (from docs.valency.io).
+
 Checked on 17 Dec, 16:10, in a new copy of the repo: this gives the whole film, 1:59.9, with sound. The scenes are in git (`scenes/clips/`). The machine voice is in the release.
 
 **Only if you change the words** you also need the speech model, or the changed sentence is silent: `uv venv ~/.cache/hyperframes/tts-venv --python 3.12`, then `uv pip install --python ~/.cache/hyperframes/tts-venv/bin/python kokoro-onnx soundfile` (Windows: `Scripts/python.exe` in place of `bin/python`). If you put in your own voice, you don't need it.
