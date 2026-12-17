@@ -28,6 +28,7 @@ worktree's `shared/night2/` (all copied here). `n2-j100-audit2` was started by t
 
 ## After 10:00 (restarted runner)
 - Checked the queue: nothing left that the runner may or should run (CPU #3 would repeat Yoel's adaptive-triage work; GPU #4 is R2, skip unless asked, and its window ended at 07:30; test-queue items need people). Logged in `deviations.md`. Runner stopped 10:10 UK.
+- 10:10 restart by the keepalive timer checked again: no jobs running, GPU idle, nothing in the queue that fits before 11:00 (the shortest useful rerun, more MitoEM seeds, took 69 min last time, and the K = 3 lamella case needs a larger design, not a quick extra). Stopped without starting compute.
 
 ## Next (for people)
 - Read the Night 2 Morning Report at the top of `docs/notes/2026-12-16-overnight-plan-night-2.md`. Final audit 10:05: 7 PASS, 1 FAIL (`closed_loop_lamella`, its own sanity flag).
