@@ -8,7 +8,33 @@ What we still have to choose and make for the video. The words live in `2026-12-
 
 - **Fred and Giorgia (joint leads):** story, look, sound, editing. Giorgia is away now and joins later.
 - **Yoel (until about 16:30 today) and Will:** the screen clips of the tool, and a check that every number and technical picture is true.
+- **Will decides which footage and which animations go in (Fred, 17 Dec, 13:05).** His choices are in "For Will to decide" below.
 - **Agents:** build the animated graphics in HyperFrames (Yoel's recommendation) from the numbers in the repo.
+
+## For Will to decide (sent by Fred, 17 Dec)
+
+Nothing on the footage side has been agreed by all four yet. Will: say yes or no to each, and write the answer here.
+
+**Planned by Yoel for his own part (confirm they go in):**
+1. The loop film, recorded again with the name Grounded, no captions burnt in, twice 1080p (part 3, and again in part 5). The films now on Yoel's laptop still show the old name.
+2. One image a person corrects with "A or B?", recorded again the same way (part 3; `workspaces/yoel/clip-fix/`).
+3. The install line typed and the tool opening, about 5 s (part 5).
+4. Yoel's line-by-line shot list for part 3, with Yoel as a round picture in the bottom left corner (in the script note). Is the round picture the format for every speaker? It decides how everyone films their webcam.
+
+**Your own wishes (decide with Fred, as part 2 is his):**
+5. Your 3D renders in part 4 (vesicle turntable; judge v7's first against last mask for vesicles and placenta). They leave your workstation only with your yes.
+6. The experiment timeline (every logged experiment as a dot) under your ~20 s about what we tried and dropped, opening part 2 before Fred's three questions.
+
+**Proposed by Fred's Claude, nobody has said yes:**
+7. The opening as a fake call: each of the four films their own webcam window, put together in a grid in the edit (Giorgia is away, so a live call is not possible).
+8. Real footage of the error map appearing on one mask (end of part 2), or an animation instead.
+9. Real footage of switching between cautious, balanced and lenient (part 4), if the tool shows it, or the animated dial.
+10. A two-second flash of a folder being judged and sorted, to show the work is real.
+
+**Undecided:**
+11. A real microscope on film (you said you could ask).
+12. Which animations we make at all (part 1 four masks, part 2 techniques and three questions, part 4 numbers, end card). Anything not filmed becomes an animation.
+13. Ask Yoel before he leaves at about 16:30: is Grounded final, so nothing is filmed twice?
 
 ## Decided (Fred, 17 Dec)
 
