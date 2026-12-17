@@ -1,6 +1,6 @@
 # Night 2: state for whoever takes over
 
-_17 Dec 10:05 UK. Will (04:20, via AFTER_PRIMARY.md): 08:30 report checkpoint, then keep computing until 11:00._ Run by a headless Claude (`night2-worker-*`), restarted by the `night2-keepalive` timer until 08:30 UK.
+_17 Dec 10:05 UK. **Night 2 runner finished: no jobs running, backlog done.** Will (04:20, via AFTER_PRIMARY.md): 08:30 report checkpoint, then keep computing until 11:00._ Run by a headless Claude (`night2-worker-*`), restarted by the `night2-keepalive` timer until 08:30 UK.
 To stop it: `touch data/_work/night2/STOP` in the main checkout. Results so far: Morning brief in `docs/notes/2026-12-16-overnight-plan-night-2.md`._
 
 Jobs started 23:18 from Will's T3 worktree (`~/.t3/worktrees/mic-hackathon/t3-df7fee48-...`) wrote `out_*.md`/`receipt_*.json` into THAT
@@ -26,6 +26,6 @@ worktree's `shared/night2/` (all copied here). `n2-j100-audit2` was started by t
 - Figures `shared/night2/figures/` (`figures.py`); explorer Results section + experiment list; deploy request in AGENTS.md.
 - Unrun `shared/night2/eval_holdout_locked.py` (dev dry run OK).
 
-## Next
-- Morning Report draft is at the top of the plan note (pushed 07:30). 08:00–08:30: `audit_night2.py`, `figures.py`, `curve_partial.py`, refresh the report, push.
-- After 08:30 until 11:00: explorer Results entries for Track 0.4 and the curve; read Yoel's v6-own-models-volumes when it ends (read-only). Stop at 11:00 or STOP.
+## Next (for people)
+- Read the Night 2 Morning Report at the top of `docs/notes/2026-12-16-overnight-plan-night-2.md`. Final audit 10:05: 7 PASS, 1 FAIL (`closed_loop_lamella`, its own sanity flag).
+- Open: placenta part of `yoel-v6-own-models-volumes` (needs Will's yes to rerun); deploy request for the Results tab; holdout run needs all four.
