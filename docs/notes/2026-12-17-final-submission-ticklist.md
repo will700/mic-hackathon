@@ -117,6 +117,11 @@ Format, delivery and scoring were all confirmed by Michele Darrow on 17 Dec; not
 - [ ] Integrity agreement and public showcase consent ticked
 - [ ] Submitted before 05:00 UK, and the confirmation saved
 
+### A second, small prize for UK teams: one e-mail after submitting (Will with Claude, 18 Dec, 02:25)
+
+Source: an e-mail of 17 Dec from Alexander Eggeman to the participants, "Hackathon information", which Will showed as a screenshot. He is arranging a panel for a small prize for a team based at one of the UK institutions, and **it judges the team effort**. He asks every team that completes a submission to e-mail him the team members' details and a link to the submission documents. This is apart from the form above. All four of us are at UK universities (three Manchester, one Oxford), so we qualify.
+- [ ] Will sends it, with Fred, Giorgia and Yoel in copy: our four names with course and university (as in `shared/video/scenes/people.json`), the video, the two pages, the repository, the demo, and a few lines on who did what. Drafted 02:25, not sent yet.
+
 ## For Will to check himself (Fred, 17 Dec, 21:20)
 
 Fred's Claude did or checked each of these on Fred's laptop this evening. Will: please check each one again yourself, on the workstation, so that two of us have seen it. Tick the box when it holds, or write what is wrong.
